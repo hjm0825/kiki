@@ -1,0 +1,2 @@
+import {document} from './team-domain.mjs';
+export function evidenceLinks(db,refs){const found=new Map(),seen=new Set();function visit(ref,depth=0){if(seen.has(ref)||depth>8)return;seen.add(ref);const d=document(db,ref);if(!d)return;const b=d.body;if(b.url&&/^https?:\/\//.test(b.url)){try{const u=new URL(b.url);found.set(u.href,{url:u.href,title:b.title||b.name||u.hostname,date:b.asOf||b.date||null});}catch{}}for(const id of [...(b.evidenceIds||[]),...(b.sourceDocumentIds||[])])visit(id,depth+1);}for(const ref of refs||[])visit(ref);return [...found.values()];}
