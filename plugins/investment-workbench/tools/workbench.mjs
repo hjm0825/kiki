@@ -20,7 +20,7 @@ async function running(library) {
 }
 async function start(library) {
   if(await running(library))return url;
-  const runtimeEnv={...process.env, WORKBENCH_DATA:library.data, WORKBENCH_PORT:String(port)};
+  const runtimeEnv={...process.env, WORKBENCH_DATA:library.data, WORKBENCH_PORT:String(port),WORKBENCH_KNOWLEDGE_ROOT:library.knowledgeRoot||library.data};
   // Reuse explicitly bound local Python dependencies when the original project supplies them.
   const vendor=path.join(library.root,'资产管理工作台','vendor');
   const paths=[];

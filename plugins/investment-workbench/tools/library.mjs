@@ -42,7 +42,11 @@ export async function locate(input) {
     matches.set(data, {root,data,filename:await identify(data)});
   }
   if (matches.size !== 1) throw Error(matches.size ? '存在多个不同账本，请直接选择正式数据目录。' : '未发现已有账本。请核对位置和活跃账本配置。');
-  return [...matches.values()][0];
+  const result=[...matches.values()][0];
+  const parent=path.dirname(result.data);
+  if(path.basename(parent)==='知识库' && path.basename(result.data)==='工作台数据' &&
+     (root===parent || path.dirname(parent)===root)) result.knowledgeRoot=parent;
+  return result;
 }
 export async function checkedBinding() {
   const saved = await binding();

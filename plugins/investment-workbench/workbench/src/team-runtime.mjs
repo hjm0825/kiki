@@ -124,7 +124,7 @@ export class TeamRuntime {
  }
  async readArchivedSource(directory,sourceId){
    assert(/^[a-zA-Z0-9_-]+$/.test(sourceId),'来源原件标识无效');const resolved=await realpath(this.db.get('team_archive_location',hash(directory))?.directory||directory);
-   const roots=await Promise.all([this.directory,path.dirname(this.uploadDirectory)].map(async p=>realpath(p).catch(()=>path.resolve(p))));assert(roots.some(r=>resolved===r||resolved.startsWith(r+path.sep)),'来源原件不在已授权知识库目录');
+   const roots=await Promise.all([this.directory,path.dirname(this.uploadDirectory),...(process.env.WORKBENCH_KNOWLEDGE_ROOT?[process.env.WORKBENCH_KNOWLEDGE_ROOT]:[])].map(async p=>realpath(p).catch(()=>path.resolve(p))));assert(roots.some(r=>resolved===r||resolved.startsWith(r+path.sep)),'来源原件不在已授权知识库目录');
   return JSON.parse(await readFile(path.join(resolved,sourceId+'.json'),'utf8'));
  }
  async localTool(name,args,{independentPrior=false,sourceRows=false}={}){
