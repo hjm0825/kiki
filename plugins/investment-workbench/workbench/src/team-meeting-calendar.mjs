@@ -1,3 +1,4 @@
+import {activeProfile} from './local-profile.mjs';
 import path from 'node:path';
 import {id,now} from './core.mjs';
 import {documents,saveDocument,recordEvent} from './team-domain.mjs';
@@ -13,6 +14,10 @@ function meetingWatches(db,items){
    if(!/^\d{6}$/.test(row.issuer)||!row.name)continue;
    result.set(item.id+'/'+row.issuer,{fund:item.entity,observationKey:item.sourceKey,issuer:row.issuer,name:row.name});
   }
+ }
+ for(const watch of activeProfile().issuerWatches){
+  const target=items.find(o=>o.entity===watch.fund&&o.sourceKey===watch.observationKey);
+  if(target)result.set(target.id+'/'+watch.issuer,watch);
  }
  return [...result.values()];
 }

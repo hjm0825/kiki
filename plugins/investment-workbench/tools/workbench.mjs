@@ -1,3 +1,4 @@
+import {libraryProfile} from '../workbench/src/local-profile.mjs';
 import {spawn} from 'node:child_process';
 import {realpath, stat} from 'node:fs/promises';
 import path from 'node:path';
@@ -20,7 +21,9 @@ async function running(library) {
 }
 async function start(library) {
   if(await running(library))return url;
-  const runtimeEnv={...process.env, WORKBENCH_DATA:library.data, WORKBENCH_PORT:String(port),WORKBENCH_KNOWLEDGE_ROOT:library.knowledgeRoot||library.data};
+  const projectRoot=library.knowledgeRoot && path.dirname(library.knowledgeRoot)===library.root ? library.root : null;
+  const profile=await libraryProfile(library.data,projectRoot);
+  const runtimeEnv={...process.env,WORKBENCH_LOCAL_PROFILE:JSON.stringify(profile), WORKBENCH_DATA:library.data, WORKBENCH_PORT:String(port),WORKBENCH_KNOWLEDGE_ROOT:library.knowledgeRoot||library.data};
   // Reuse explicitly bound local Python dependencies when the original project supplies them.
   const vendor=path.join(library.root,'资产管理工作台','vendor');
   const paths=[];

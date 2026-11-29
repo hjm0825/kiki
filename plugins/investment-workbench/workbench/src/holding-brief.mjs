@@ -1,3 +1,4 @@
+import {activeProfile} from './local-profile.mjs';
 import {ledgerSignature} from './discipline-review.mjs';
 import {today} from './core.mjs';
 
@@ -161,7 +162,7 @@ function consolidatePositionPause(rows,code){
  return result;
 }
 export function holdingActionGaps(existing,positions=[],plan,disciplines=[]){
- const noSplitCodes=positions.filter(position=>disciplines.some(rule=>rule.positionId===position.id&&/不拆单|不得拆单|禁止拆单/.test(JSON.stringify(rule)))).map(position=>position.code);
+ const noSplitCodes=activeProfile().noSplitCodes.concat(positions.filter(position=>disciplines.some(rule=>rule.positionId===position.id&&/不拆单|不得拆单|禁止拆单/.test(JSON.stringify(rule)))).map(position=>position.code));
  const gaps=[...(existing||[])];
  // Drop only the generic fallback when the same fund has a specific check.
  // Keep the authored text, deadline, receipt conditions and both sets of evidence.
