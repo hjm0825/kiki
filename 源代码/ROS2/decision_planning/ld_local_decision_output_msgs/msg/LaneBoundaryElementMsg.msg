@@ -1,0 +1,7 @@
+string lane_id
+LineStringMsg left_boundary
+LineStringMsg right_boundary
+LineStringMsg centerline
+float64 lane_width
+bool lane_change_left_allowed
+bool lane_change_right_allowed

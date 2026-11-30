@@ -1,0 +1,9 @@
+int32 primary_scene
+int32[] secondary_scenes
+NarrowPassageInfoMsg narrow_passage_info
+FollowingSceneInfoMsg following_info
+ObstacleSceneInfoMsg obstacle_info
+LaneChangeSceneInfoMsg lane_change_info
+IntersectionSceneInfoMsg intersection_info
+EnvironmentRiskInfoMsg environment_risk_info
+float64 confidence

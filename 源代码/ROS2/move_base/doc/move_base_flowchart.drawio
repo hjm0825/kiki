@@ -1,0 +1,415 @@
+<mxfile host="app.diagrams.net" modified="2026-03-03" agent="Claude" version="21.0.0">
+  <diagram id="move_base_main" name="MoveBase Main Flow">
+    <mxGraphModel dx="2800" dy="4000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2000" pageHeight="6000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ==================== 标题 ==================== -->
+        <mxCell id="title" value="MoveBase Node 控制流程图（剥离 auto_pursuit_control_ 后）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="10" width="800" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ==================== 构造函数初始化 ==================== -->
+        <mxCell id="init_start" value="MoveBase 节点启动" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="70" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="init_tf" value="初始化 TF Buffer/Listener&#xa;创建 Action Server (move_base)&#xa;创建 16+ 话题订阅&#xa;创建 14 话题发布" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="140" width="280" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="init_local_planner" value="初始化 LocalPlannerNode 通信接口&#xa;• Service Client: /local_planner/set_plan&#xa;• Publisher: /local_planner/planning_input&#xa;• Publisher: /local_planner/decider_output&#xa;• Subscriber: /local_planner/planning_result" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="230" width="340" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="init_params" value="加载参数 (decider/limits/thresholds)&#xa;初始化 Decider 库 (g_scene_decider)&#xa;启动 pub_state_thread / heartbeat_thread" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="340" width="280" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="init_wait" value="等待 Action Goal" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="420" width="160" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 初始化连线 -->
+        <mxCell id="e1" edge="1" source="init_start" target="init_tf" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" edge="1" source="init_tf" target="init_local_planner" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" edge="1" source="init_local_planner" target="init_params" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" edge="1" source="init_params" target="init_wait" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ==================== Action Server 回调 ==================== -->
+        <mxCell id="handle_goal" value="handle_goal()&#xa;接收导航目标" style="shape=parallelogram;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="480" width="220" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="handle_accepted" value="handle_accepted()&#xa;创建 execute_thread_ 线程" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="540" width="220" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e5" edge="1" source="init_wait" target="handle_goal" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" edge="1" source="handle_goal" target="handle_accepted" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ==================== execute_cb 主循环 ==================== -->
+        <mxCell id="exec_start" value="execute_cb() 开始&#xa;提取 goal 信息&#xa;初始化控制标志" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="590" y="600" width="220" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e7" edge="1" source="handle_accepted" target="exec_start" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- 主循环入口 -->
+        <mxCell id="loop_start" value="while (rclcpp::ok() &amp;&amp;&#xa;!is_canceling &amp;&amp; running_)" style="shape=hexagon;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="670" width="240" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e8" edge="1" source="exec_start" target="loop_start" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ==================== 早期退出检查 ==================== -->
+        <mxCell id="check_pose" value="能否获取&#xa;robot_pose?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="740" width="140" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e9" edge="1" source="loop_start" target="check_pose" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="pose_fail" value="发布零速&#xa;continue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="830" y="745" width="90" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="N" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="check_pose" target="pose_fail" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10b" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="pose_fail" target="loop_start" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="920" y="765"/><mxPoint x="920" y="695"/></Array></mxGeometry>
+        </mxCell>
+
+        <mxCell id="check_reset" value="isreset_ / is_canceling&#xa;/ goal_reached&#xa;/ obs_control&#xa;/ nav_pause?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="610" y="820" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e11" value="Y" edge="1" source="check_pose" target="check_reset" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="early_exit" value="发布零速&#xa;reset_state()&#xa;abort/cancel/succeed&#xa;return" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="850" y="830" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="触发" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="check_reset" target="early_exit" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ==================== 全局规划 ==================== -->
+        <mxCell id="check_global" value="updateglobalplan?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="620" y="920" width="160" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e13" value="正常" edge="1" source="check_reset" target="check_global" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="global_plan" value="全局路径规划&#xa;• 检查距离 &lt; goal_dis_check?&#xa;• actiontype 10/11: request_path()&#xa;• actiontype 30: 跟随路径&#xa;• actiontype 40: 外部路网&#xa;• 失败则 abort, return" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="320" y="910" width="220" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e14" value="Y" edge="1" source="check_global" target="global_plan" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e14b" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="global_plan" target="check_local" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="430" y="1020"/><mxPoint x="700" y="1020"/></Array></mxGeometry>
+        </mxCell>
+
+        <!-- ==================== 局部规划 ==================== -->
+        <mxCell id="check_local" value="updatelocalplan?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1040" width="160" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e15" value="N" edge="1" source="check_global" target="check_local" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="local_plan" value="局部路径重规划&#xa;request_path() 仅当前路段" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1045" width="200" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e16" value="Y" edge="1" source="check_local" target="local_plan" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e16b" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="local_plan" target="check_setplan" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="440" y="1130"/><mxPoint x="700" y="1130"/></Array></mxGeometry>
+        </mxCell>
+
+        <!-- ==================== 设置控制计划 ==================== -->
+        <mxCell id="check_setplan" value="setcontrolplan?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1120" width="160" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e17" value="N" edge="1" source="check_local" target="check_setplan" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="wait_check" value="check_wait()&#xa;check_locate_wait()&#xa;check_cross_wait()&#xa;check_time_wait()&#xa;等待点检查" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1110" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e18" value="Y" edge="1" source="check_setplan" target="wait_check" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="set_plan_srv" value="调用 /local_planner/set_plan Service&#xa;发送 Curve 给 LocalPlannerNode&#xa;• wait_for_service(3s)&#xa;• async_send_request + wait(5s)&#xa;• 获取 success/fail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="1210" width="250" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e19" edge="1" source="wait_check" target="set_plan_srv" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="setplan_fail" value="setPlan 失败?&#xa;abort + return" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1310" width="130" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e20" edge="1" source="set_plan_srv" target="setplan_fail" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e20b" value="成功" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="setplan_fail" target="get_limit" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="415" y="1420"/><mxPoint x="700" y="1420"/></Array></mxGeometry>
+        </mxCell>
+
+        <!-- ==================== 主控制阶段 ==================== -->
+        <mxCell id="get_limit" value="get_limit()&#xa;获取当前 NavLimit&#xa;发布到 /nav/current_limit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1410" width="220" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e21" value="N" edge="1" source="check_setplan" target="get_limit" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="check_ctrl_type" value="control_type == 0?&#xa;(Auto Pursuit)" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="610" y="1480" width="180" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e22" edge="1" source="get_limit" target="check_ctrl_type" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ==================== 核心通信流程（高亮区域） ==================== -->
+        <mxCell id="stage1_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9E6;strokeColor=#D6B656;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="1560" width="520" height="620" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stage1_title" value="与 LocalPlannerNode 交互（核心流程）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontStyle=5;fontColor=#B85450;" vertex="1" parent="1">
+          <mxGeometry x="500" y="1565" width="400" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- Stage 1: PlanningInput -->
+        <mxCell id="pub_planning_input" value="📤 发布 PlanningInput&#xa;→ /local_planner/planning_input&#xa;&#xa;内容: nav_limit + robot_pose&#xa;+ is_narrow_channel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="1600" width="250" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e23" value="Y" edge="1" source="check_ctrl_type" target="pub_planning_input" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- LocalPlannerNode 处理（外部节点） -->
+        <mxCell id="lpn_process" value="【LocalPlannerNode 处理】&#xa;setGlobalLimit()&#xa;pathDeciderAndPlanning()&#xa;getLocalPath()&#xa;getObstacleInfo()&#xa;isGoalReached()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1600" width="200" height="95" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_lpn1" value="topic" style="dashed=1;endArrow=block;" edge="1" source="pub_planning_input" target="lpn_process" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Wait for PlanningResult -->
+        <mxCell id="wait_result" value="⏳ planning_cv_.wait_for(500ms)&#xa;等待 PlanningResult" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="555" y="1700" width="200" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e24" edge="1" source="pub_planning_input" target="wait_result" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="lpn_result" value="【LocalPlannerNode】&#xa;发布 PlanningResult" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="1710" width="170" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_lpn2" value="topic" style="dashed=1;endArrow=block;" edge="1" source="lpn_result" target="wait_result" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Timeout check -->
+        <mxCell id="check_timeout" value="超时?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="605" y="1760" width="100" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e25" edge="1" source="wait_result" target="check_timeout" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="timeout_err" value="error_code=0&#xa;跳过本周期" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="1770" width="100" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="e26" value="Y" edge="1" source="check_timeout" target="timeout_err" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Goal reached from PlanningResult -->
+        <mxCell id="check_goal_reach" value="goal_reached?&#xa;(从 PlanningResult)" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1830" width="130" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e27" value="N" edge="1" source="check_timeout" target="check_goal_reach" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="goal_reached_action" value="还有下一路段?&#xa;Y: currentcurve_++, continue&#xa;N: action over, succeed, return" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1835" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e28" value="Y" edge="1" source="check_goal_reach" target="goal_reached_action" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Feed Decider -->
+        <mxCell id="feed_decider" value="🧠 喂数据给 Decider 库&#xa;(g_scene_decider)&#xa;&#xa;SetCurrentPose / SetGlobalPath&#xa;SetLocalPlanObstacleInfo&#xa;SetLocalPlanPath / SetLocalPlanStatus&#xa;SetIntersection/Narrow/Platform Status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="1910" width="230" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e29" value="N" edge="1" source="check_goal_reach" target="feed_decider" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- SceneDeciderProcess -->
+        <mxCell id="decider_process" value="🧠 SceneDeciderProcess()&#xa;→ target_pose, target_speed, is_stop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="2025" width="230" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e30" edge="1" source="feed_decider" target="decider_process" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Stage 2: DeciderOutput -->
+        <mxCell id="pub_decider_output" value="📤 发布 DeciderOutput&#xa;→ /local_planner/decider_output&#xa;&#xa;内容: robot_pose + target_pose&#xa;+ target_speed + is_stop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="2085" width="250" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e31" edge="1" source="decider_process" target="pub_decider_output" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- LocalPlannerNode 计算并发布车控 -->
+        <mxCell id="lpn_compute" value="【LocalPlannerNode 处理】&#xa;computeVelocityCommands()&#xa;↓&#xa;直接发布 VehicleControl&#xa;→ /move_base/vehiclecontrol&#xa;→ /cmd_vel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1820" width="190" height="95" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_lpn3" value="topic" style="dashed=1;endArrow=block;" edge="1" source="pub_decider_output" target="lpn_compute" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="lpn_to_ctrl" value="→ 控制模块" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#82b366;fontSize=10;fontStyle=3;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="1845" width="100" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_lpn4" value="" style="dashed=1;endArrow=block;strokeColor=#82b366;strokeWidth=2;" edge="1" source="lpn_compute" target="lpn_to_ctrl" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ==================== 后处理: 错误/暂停判断 ==================== -->
+        <mxCell id="post_ctrl" value="compute_velocity_command&#xa;&amp;&amp; setlimitok?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="590" y="2200" width="220" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e32" edge="1" source="pub_decider_output" target="post_ctrl" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e32b" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="timeout_err" target="post_ctrl" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="470" y="2230"/></Array></mxGeometry>
+        </mxCell>
+
+        <!-- 正常路径 -->
+        <mxCell id="check_pause" value="ispause_?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="440" y="2290" width="110" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e33" value="Y" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="post_ctrl" target="check_pause" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="pause_action" value="MoveBase 发布零速&#xa;覆盖 LocalPlannerNode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="310" y="2295" width="110" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e34" value="Y" edge="1" source="check_pause" target="pause_action" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="check_traffic" value="traffic_wait_?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="445" y="2360" width="100" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e35" value="N" edge="1" source="check_pause" target="check_traffic" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="traffic_action" value="发布零速" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="330" y="2365" width="80" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e36" value="Y" edge="1" source="check_traffic" target="traffic_action" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="normal_ctrl" value="正常: 车控由&#xa;LocalPlannerNode&#xa;直接发布" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="445" y="2420" width="100" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="e37" value="N" edge="1" source="check_traffic" target="normal_ctrl" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- 错误处理路径 -->
+        <mxCell id="error_handler" value="error_code 处理" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="710" y="2290" width="130" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e38" value="N" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="post_ctrl" target="error_handler" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="err_0" value="code=0: 遇障等待&#xa;wait_obs_time 后重规划&#xa;updateglobalplan=true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="870" y="2230" width="160" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="err_1" value="code=1: 全局重规划&#xa;updateglobalplan=true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="870" y="2280" width="160" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="err_2" value="code=2: 局部重规划&#xa;updatelocalplan=true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="870" y="2320" width="160" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="err_3" value="code=3: 控制异常&#xa;3次后 isreset_=true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="870" y="2360" width="160" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="err_4" value="code=4: 障碍阻塞&#xa;等1s后重试" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="870" y="2400" width="160" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e39a" edge="1" source="error_handler" target="err_0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e39b" edge="1" source="error_handler" target="err_1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e39c" edge="1" source="error_handler" target="err_2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e39d" edge="1" source="error_handler" target="err_3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e39e" edge="1" source="error_handler" target="err_4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- 循环回 -->
+        <mxCell id="loop_sleep" value="r.sleep() (10Hz)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="600" y="2500" width="200" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e40a" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="pause_action" target="loop_sleep" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="365" y="2515"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e40b" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="normal_ctrl" target="loop_sleep" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="495" y="2515"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e40c" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="traffic_action" target="loop_sleep" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="370" y="2515"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e40d" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="err_0" target="loop_sleep" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1060" y="2252"/><mxPoint x="1060" y="2515"/></Array></mxGeometry>
+        </mxCell>
+
+        <!-- 回到循环顶部 -->
+        <mxCell id="e_loop_back" value="下一周期" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" source="loop_sleep" target="loop_start" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1120" y="2515"/><mxPoint x="1120" y="695"/></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== 图例 ==================== -->
+        <mxCell id="legend_bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="70" width="300" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_title" value="图例" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="75" width="60" height="25" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg1" value="" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="70" y="105" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg1t" value="起止/成功/目标到达" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="105" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg2" value="" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="70" y="130" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg2t" value="处理/计算 (MoveBase 内)" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="130" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg3" value="" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="70" y="155" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg3t" value="与 LocalPlannerNode 通信" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="155" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg4" value="" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="70" y="180" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg4t" value="等待/暂停/外部信号" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="180" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg5" value="" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="70" y="205" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg5t" value="错误/异常/零速" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="205" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg6" value="" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="230" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg6t" value="LocalPlannerNode (外部节点)" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="230" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg7" value="" style="shape=rhombus;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="70" y="255" width="30" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg7t" value="条件判断" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="110" y="255" width="200" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="leg8t" value="虚线箭头 = 跨节点 Topic 通信&#xa;实线箭头 = 进程内调用" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="70" y="285" width="250" height="35" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

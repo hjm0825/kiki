@@ -1,0 +1,114 @@
+<launch>
+  <!-- Production integration entry: localization and inflated voxel map are provided externally. -->
+  <arg name="odometry_topic" default="/exp/vehicle_odometry"/>
+  <!-- Preferred input: SetPlanningTarget service. The Path topic remains as a compatibility input. -->
+  <arg name="target_service" default="/planning/set_target"/>
+  <arg name="target_topic" default="/planning/target_path"/>
+  <arg name="log_session" default="$(anon ego_planner_log_session)"/>
+  <arg name="planning_frame" default="mapping_map"/>
+  <arg name="odom_timeout" default="0.5"/>
+  <arg name="odom_twist_in_body_frame" default="true"/>
+  <!-- Static-map integration test: disable map aging. Restore a positive timeout for flight. -->
+  <arg name="map_timeout" default="1.0"/>
+  <arg name="unknown_as_occupied" default="true"/>
+  <arg name="min_flight_z" default="0.1"/>
+  <arg name="max_flight_z" default="1.5"/>
+
+  <arg name="max_vel" default="1.0"/>
+  <arg name="max_acc" default="0.6"/>
+  <arg name="planning_horizon" default="7.5"/>
+  <arg name="hover_position_error" default="2.0"/>
+  <arg name="hover_error_duration" default="2.0"/>
+  <arg name="replan_start_position_error" default="1.5"/>
+  <arg name="replan_start_velocity_error" default="0.8"/>
+  <arg name="max_gen_new_traj_retry_time" default="15.0"/>
+  <arg name="terminal_end_tolerance" default="0.12"/>
+  <arg name="terminal_approach_dist" default="1.0"/>
+  <arg name="terminal_capture_exit_dist" default="1.1"/>
+  <arg name="terminal_approach_timeout" default="15.0"/>
+  <arg name="emergency_brake_acceleration" default="$(arg max_acc)"/>
+  <arg name="emergency_system_delay" default="0.5"/>
+  <arg name="emergency_distance_margin" default="0.1"/>
+
+  <include file="$(find ego_planner)/launch/advanced_param.xml">
+    <!-- These map-size arguments are ignored in external mode; metadata comes from LocalVoxelMap. -->
+    <arg name="map_size_x_" value="20.0"/>
+    <arg name="map_size_y_" value="20.0"/>
+    <arg name="map_size_z_" value="4.0"/>
+    <arg name="odometry_topic" value="$(arg odometry_topic)"/>
+    <arg name="target_service" value="$(arg target_service)"/>
+    <arg name="target_topic" value="$(arg target_topic)"/>
+    <arg name="log_session" value="$(arg log_session)"/>
+
+    <!-- Sensor inputs are disabled by grid_map/input_mode=external. -->
+    <arg name="camera_pose_topic" value="/unused/camera_pose"/>
+    <arg name="depth_topic" value="/unused/depth"/>
+    <arg name="cloud_topic" value="/unused/cloud"/>
+    <arg name="cx" value="0.0"/>
+    <arg name="cy" value="0.0"/>
+    <arg name="fx" value="0.0"/>
+    <arg name="fy" value="0.0"/>
+
+    <arg name="max_vel" value="$(arg max_vel)"/>
+    <arg name="max_acc" value="$(arg max_acc)"/>
+    <arg name="planning_horizon" value="$(arg planning_horizon)"/>
+    <arg name="hover_position_error" value="$(arg hover_position_error)"/>
+    <arg name="hover_error_duration" value="$(arg hover_error_duration)"/>
+    <arg name="replan_start_position_error" value="$(arg replan_start_position_error)"/>
+    <arg name="replan_start_velocity_error" value="$(arg replan_start_velocity_error)"/>
+    <arg name="max_gen_new_traj_retry_time" value="$(arg max_gen_new_traj_retry_time)"/>
+    <arg name="terminal_end_tolerance" value="$(arg terminal_end_tolerance)"/>
+    <arg name="terminal_approach_dist" value="$(arg terminal_approach_dist)"/>
+    <arg name="terminal_capture_exit_dist" value="$(arg terminal_capture_exit_dist)"/>
+    <arg name="terminal_approach_timeout" value="$(arg terminal_approach_timeout)"/>
+    <arg name="emergency_brake_acceleration" value="$(arg emergency_brake_acceleration)"/>
+    <arg name="emergency_system_delay" value="$(arg emergency_system_delay)"/>
+    <arg name="emergency_distance_margin" value="$(arg emergency_distance_margin)"/>
+
+    <!-- Manual target mode; waypoint values are unused but required by the shared launch. -->
+    <arg name="flight_type" value="1"/>
+    <arg name="point_num" value="0"/>
+    <arg name="point0_x" value="0.0"/>
+    <arg name="point0_y" value="0.0"/>
+    <arg name="point0_z" value="0.0"/>
+    <arg name="point1_x" value="0.0"/>
+    <arg name="point1_y" value="0.0"/>
+    <arg name="point1_z" value="0.0"/>
+    <arg name="point2_x" value="0.0"/>
+    <arg name="point2_y" value="0.0"/>
+    <arg name="point2_z" value="0.0"/>
+    <arg name="point3_x" value="0.0"/>
+    <arg name="point3_y" value="0.0"/>
+    <arg name="point3_z" value="0.0"/>
+    <arg name="point4_x" value="0.0"/>
+    <arg name="point4_y" value="0.0"/>
+    <arg name="point4_z" value="0.0"/>
+
+    <arg name="map_input_mode" value="external"/>
+    <arg name="voxel_map_topic" value="/mapping/local_voxel_map"/>
+    <arg name="map_timeout" value="$(arg map_timeout)"/>
+    <arg name="unknown_as_occupied" value="$(arg unknown_as_occupied)"/>
+    <arg name="expected_map_frame" value="$(arg planning_frame)"/>
+    <arg name="odom_timeout" value="$(arg odom_timeout)"/>
+    <arg name="expected_odom_frame" value="$(arg planning_frame)"/>
+    <arg name="expected_odom_child_frame" value="base_link"/>
+    <arg name="odom_twist_in_body_frame" value="$(arg odom_twist_in_body_frame)"/>
+    <arg name="expected_map_resolution" value="0.2"/>
+    <arg name="expected_map_size_x" value="100"/>
+    <arg name="expected_map_size_y" value="100"/>
+    <arg name="expected_map_size_z" value="20"/>
+    <arg name="min_flight_z" value="$(arg min_flight_z)"/>
+    <arg name="max_flight_z" value="$(arg max_flight_z)"/>
+
+    <!-- The upstream map already contains 0.5 m inflation; keep only a small optimizer clearance. -->
+    <arg name="optimization_dist0" value="0.3"/>
+  </include>
+
+  <node pkg="ego_planner" name="traj_server" type="traj_server" output="screen">
+    <env name="EGO_PLANNER_LOG_SESSION" value="$(arg log_session)"/>
+    <remap from="/position_cmd" to="planning/pos_cmd"/>
+    <param name="traj_server/time_forward" value="1.0" type="double"/>
+    <param name="traj_server/frame_id" value="$(arg planning_frame)"/>
+  </node>
+
+</launch>

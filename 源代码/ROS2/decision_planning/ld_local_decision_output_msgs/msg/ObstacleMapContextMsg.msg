@@ -1,0 +1,13 @@
+HeaderMsg header
+string map_id
+PoseMsg origin
+float64 resolution
+int32 width
+int32 height
+int8[] occupancy_grid
+ObstacleMapCellMsg[] occupied_cells
+ObstacleMapRegionMsg[] occupied_regions
+float64 look_forward_distance
+float64 look_backward_distance
+bool obstacle_map_valid
+string failure_reason

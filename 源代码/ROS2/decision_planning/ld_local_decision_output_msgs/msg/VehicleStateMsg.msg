@@ -1,0 +1,11 @@
+float64 x
+float64 y
+float64 yaw
+float64 velocity
+float64 acceleration
+float64 steering_angle
+int32 gear
+float64 vehicle_length
+float64 vehicle_width
+float64 vehicle_rear_overhang
+float64 vehicle_front_overhang

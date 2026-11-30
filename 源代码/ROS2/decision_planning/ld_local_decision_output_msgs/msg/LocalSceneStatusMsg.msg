@@ -1,0 +1,16 @@
+HeaderMsg header
+string task_id
+string mission_id
+string global_path_id
+int32 current_scene
+int32 current_behavior
+bool path_match_valid
+bool local_planner_failed
+bool continuous_planner_failed
+bool no_valid_trajectory
+bool reference_blocked
+int32 failure_code
+string blocking_obstacle_id
+float64 failure_duration
+int32 failure_count
+bool recovery_required

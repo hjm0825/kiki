@@ -1,0 +1,243 @@
+# 局部决策模块算法框架
+
+## 1. 文档范围
+
+本文描述 `local_decision` 当前代码实现，包括模块边界、算法输入输出、单帧处理流程、业务输出和 Debug 输出。本文以代码为准。2026-07-23 起，生产 ROS 节点已经形成完整的订阅、转换、周期决策、业务输出、调试输出和输入异常安全降级闭环。
+
+## 2. 模块定位
+
+局部决策位于全局路径与局部规划器之间：
+
+```text
+车辆/路径/地图/障碍物/环境/规划反馈
+                  │
+                  ▼
+           LocalDecisionEngine
+                  │
+       ┌──────────┼──────────┐
+       ▼          ▼          ▼
+决策业务帧   场景状态/恢复   Debug 全量快照
+       │
+       ▼
+MPC decision adapter → MPC 求解 → 后验安全验收 → 控制/规划状态反馈
+```
+
+核心算法不依赖 ROS；`local_decision_node` 负责缓存 Topic、消息转换、周期调用和发布。
+
+## 3. 目录与职责
+
+| 文件/模块 | 主要职责 |
+|---|---|
+| `route_matcher` | 车辆到全局路径的连续投影、`matched_s`、横向/航向误差以及局部参考路径截取 |
+| `obstacle_analyzer` | 结构化障碍物投影、距离、TTC、预测最小距离、风险排序和左右空间摘要 |
+| `narrow_passage_detector` | 基于道路边界与障碍物地图的切片式窄通道识别、几何/运动学校验和中心参考线生成 |
+| `scene_recognizer` | 识别巡航、窄通道、跟车、绕障、变道、固定路口、阻塞等主/次场景 |
+| `lane_change_scene_recognizer` | 目标侧车道允许性、前后间隙及安全性判断 |
+| `behavior_selector` | 按主场景生成原始行为、目标速度、停车要求、规划模式，并进行行为防抖 |
+| `obstacle_decider` | 对每个障碍物输出绕行侧、让行、忽略和安全距离 |
+| `scene_fusion_policy` | 融合主/次场景、障碍物决策、环境风险和规划反馈，得到最终行为 |
+| `constraint_builder` | 把最终行为转换为速度、加速度、曲率、横向边界和安全 buffer 约束 |
+| `failure_monitor` | 累计规划失败次数/持续时间，输出恢复要求和故障码 |
+| `ros_msg_converter` | C++ 数据结构与 `ld_local_decision_output_msgs` 的转换 |
+| `local_decision_engine` | 固定编排以上模块并生成业务输出和 Debug 输出 |
+
+## 4. 算法输入
+
+`DecisionInput` 的核心输入如下。
+
+| 输入 | 主要字段 | 用途 |
+|---|---|---|
+| `VehicleState` | `x/y/yaw`、速度、加速度、转角、挡位、车长宽、前后悬 | 路径匹配、几何包络、运动学和速度决策 |
+| `GlobalPath` | 路径 ID、任务 ID、路径点、总长、剩余长度、终点、有效位 | 路径投影、局部参考路径和任务完成判断 |
+| `RoadWidthContext` | 左右可用宽度、左右边界偏移、道路宽度、有效位 | 通行空间、变道、绕障和规划横向边界 |
+| `MapElementContext` | 车道/道路边界、窄通道、路口、停止线、冲突区、限速区 | 地图场景识别和约束生成 |
+| `ObstacleMapContext` | 栅格、稀疏占用点、占用区域/多边形、分辨率 | 当前主要用于窄通道物理边界提取 |
+| `ObstacleInfo[]` | ID、类型、外形、位姿、速度、航向、预测轨迹、动静态属性 | 跟车、绕障、TTC和动态风险分析 |
+| `EnvironmentContext` | 天气、能见度、附着系数、雨雪、侧风 | 速度、加减速度和安全距离修正 |
+| `LocalPlannerStatus` | 求解/验收状态、失败码、规划速度、阻塞障碍、完成标志 | 行为防抖、故障累计和恢复决策 |
+
+### 4.1 当前 ROS 接入状态
+
+生产节点 `local_decision_node` 已启用 8 路订阅，并由 `ros_msg_converter` 转换为内部结构：
+
+| 默认 Topic | 内部输入 | 必需性/时效策略 |
+|---|---|---|
+| `/vehicle/state` | `VehicleState` | 必需，默认超时 `0.2 s` |
+| `/planning/global_path` | `GlobalPath` | 必需，默认静态保持，不设置正超时 |
+| `/map/road_width_context` | `RoadWidthContext` | 默认可选，超时 `1.0 s` |
+| `/map/map_element_context` | `MapElementContext` | 默认可选，静态保持 |
+| `/environment/context` | `EnvironmentContext` | 默认可选，超时 `2.0 s` |
+| `/perception/obstacle_map` | `ObstacleMapContext` | 生产 YAML 默认必需，超时 `0.5 s` |
+| `/perception/obstacles` | `ObstacleInfo[]` | 默认可选，超时 `0.5 s` |
+| `/planning/local_planner_status` | `LocalPlannerStatus` | 反馈输入，超时 `0.5 s` |
+
+车辆状态和全局路径不满足条件时不进入正常算法。配置为必需的其他输入缺失或超时时同样拒绝正常决策；过期的可选输入不注入本帧 `DecisionInput`。ROS 时间发生回拨时，接收时间晚于当前时间的旧缓存被判为无效。
+
+节点使用多线程回调接收数据，以互斥保护缓存快照和算法处理，防止同一 `LocalDecisionEngine` 被重入调用。输入未就绪或 `ProcessToContext` 失败时，节点持续发布：
+
+- `BEHAVIOR_STOP_WAIT`；
+- `PLANNER_MODE_STOP`；
+- `need_stop=true`；
+- `max_speed=0`；
+- `FAIL_TIMEOUT` 及 `INPUT_NOT_READY`/算法处理失败原因。
+
+闭环窄通道测试节点仍会自行构造 `DecisionInput` 并运行 `LocalDecisionEngine`，因此闭环场景测试时不要再启动第二个生产 `local_decision_node`。
+
+## 5. 单帧算法流程
+
+`LocalDecisionEngine::ProcessToContext()` 的真实调用顺序为：
+
+```text
+1. ValidateInput
+2. BuildGlobalPathSummary
+3. route_matcher.Match
+4. obstacle_analyzer.Analyze
+5. narrow_passage_detector.Detect
+6. scene_recognizer.Recognize
+7. behavior_selector.SelectBehavior        → raw_behavior_decision
+8. obstacle_decider.Decide                 → obstacle_decision_list
+9. scene_fusion_policy.Fuse                → behavior_decision
+10. ApplyGeometryMotionTarget              → 曲率/宽度/障碍余量动态修正速度与预瞄
+11. constraint_builder.BuildConstraint     → planner_constraint
+12. failure_monitor.Update                 → scene_status
+13. BuildDecisionReason / confidence
+14. BuildOutput + BuildDebugOutput
+```
+
+### 5.1 路径匹配
+
+车辆投影到全局路径，输出 `matched_s`、横向偏差、航向误差和前后局部参考点。后续障碍物、窄通道、目标点和停止线统一使用路径里程 `s`，避免直接使用欧氏距离导致弯道错配。
+
+### 5.2 障碍物风险分析
+
+结构化障碍物逐个投影到参考路径，计算：
+
+- 前后关系及纵向距离；
+- 横向偏移和是否阻塞参考线；
+- 相对速度、TTC和预测最小距离；
+- 风险等级、最高风险目标、左右侧是否被占用。
+
+障碍物地图不在该模块中分析，当前由窄通道检测器独立处理。
+
+### 5.3 场景识别与优先级
+
+识别器可同时产生多个候选，最高优先级作为 `primary_scene`，其余作为 `secondary_scenes`。当前场景枚举包括：
+
+- `SCENE_NORMAL_CRUISE`；
+- `SCENE_NARROW_PASSAGE`；
+- `SCENE_FOLLOWING`；
+- `SCENE_OBSTACLE_AVOIDANCE`；
+- `SCENE_LANE_CHANGE`；
+- `SCENE_FIXED_INTERSECTION`；
+- `SCENE_BLOCKED`。
+
+固定路口和动态绕障目前只有基础规则骨架，尚不等价于完整交通博弈状态机。
+
+### 5.4 行为选择和融合
+
+原始行为包含目标速度、预瞄距离、停车距离、是否允许倒车/变道/绕障和优先级。行为选择器有连续帧保持，降低低优先级行为抖动。随后按以下原则融合：
+
+- 严重环境风险、关键障碍风险或规划失败：停车；
+- 安全且允许的次级变道场景：转为变道；
+- 任一障碍物要求让行：停车等待；
+- 其他情况保持原始行为。
+
+### 5.5 几何风险动态限速
+
+最终速度和预瞄距离不只依赖“是否识别为窄通道”，还综合前方参考线曲率、道路宽度和障碍物余量：曲率越大、宽度越小、前方净空越小，速度越低、预瞄越近。当前最低速度和最小预瞄分别为 `0.1 m/s` 和 `2.0 m`；明确停车或不可通行时不启用最低速度兜底。
+
+### 5.6 规划约束
+
+`PlannerConstraint` 输出：
+
+- 最大/最小速度；
+- 最大加速度、减速度、jerk；
+- 最大曲率；
+- 左右横向边界；
+- 静态/动态安全 buffer；
+- 是否严格跟踪参考线；
+- 是否允许跨参考线和倒车。
+
+## 6. 业务输出
+
+### 6.1 `/local_decision/local_decision_frame`
+
+`LocalDecisionFrame` 是给局部规划器的业务帧，包含：
+
+- 车辆、任务摘要和局部路径上下文；
+- 道路宽度、地图元素、障碍物地图和环境上下文；
+- 场景识别和障碍物分析；
+- 最终行为决策；
+- 规划约束；
+- 障碍物逐目标决策。
+
+它不包含原始行为和完整输入障碍物列表，避免把内部调试状态变成规划器强依赖。
+
+### 6.2 `/local_decision/local_scene_status`
+
+输出当前场景/行为、路径匹配状态、规划失败类型、连续失败次数和持续时间、阻塞目标、失败码以及是否要求恢复。
+
+## 7. Debug 输出
+
+### 7.1 `/local_decision/debug_output`
+
+`LocalDecisionDebugOutput` 是单帧全量快照，包含：
+
+1. 原始输入：全局路径、障碍物列表和规划状态；
+2. 标准上下文：车辆、路径摘要、局部路径、道路宽度、地图、障碍物地图和环境；
+3. 中间结果：窄通道检测、场景识别、障碍物分析、原始行为；
+4. 最终结果：融合行为、规划约束、逐障碍物决策和场景状态；
+5. 诊断摘要：`decision_reason`、置信度和单帧耗时。
+
+业务输出与 Debug 输出由两个独立接口生成：
+
+```cpp
+DecisionOutput BuildOutput(const DecisionContext& context);
+LocalDecisionDebugOutput BuildDebugOutput(const DecisionContext& context);
+```
+
+排查行为被改写时应对比 `raw_behavior_decision` 和 `behavior_decision`；二者不同通常说明场景融合、障碍物让行、环境风险或规划失败反馈生效。
+
+## 8. MPC闭环关系
+
+```text
+/local_decision/local_decision_frame
+          │
+          ▼
+local_decision_bridge_node
+  ├─选择参考速度和目标点
+  ├─采用窄通道 generated_centerline
+  ├─构造道路边界和动态障碍约束
+  └─调用 MPC
+          │
+          ├─→ /mpc/trajectory
+          ├─→ /mpc/control_cmd
+          └─→ /planning/local_planner_status
+                         │
+                         └─反馈下一帧局部决策
+```
+
+求解器 `SUCCESS` 仅代表优化收敛；轨迹仍需经过倒车、停滞、道路边界、障碍物包络和最小净空等后验验收，只有 `command_accepted=true` 且 `trajectory_safe=true` 才是可执行结果。
+
+## 9. 当前边界与扩展建议
+
+- 生产 Subscriber 和内部消息转换已经启用；下一步应结合真实上游时间戳、坐标系和传感器频率完成系统级时间同步验收；
+- 动态绕障已有预测轨迹和 MPC 动态障碍约束，但缺少完整绕出/保持/绕回状态机；
+- 固定路口已有地图触发和停止线字段，但缺少信号灯、路权、冲突时隙和停车完成状态机；
+- 车辆最大转角等平台参数仍有算法常量，应逐步迁移到车辆配置。
+
+## 10. 2026-07-23 独立节点工程化调整
+
+本次调整形成以下稳定接口：
+
+| 类型 | Topic | 消息 |
+|---|---|---|
+| 决策业务输出 | `/local_decision/local_decision_frame` | `LocalDecisionFrameMsg` |
+| 场景状态输出 | `/local_decision/local_scene_status` | `LocalSceneStatusMsg` |
+| 全量调试输出 | `/local_decision/debug_output` | `LocalDecisionDebugOutputMsg` |
+
+三路输出统一处于 `/local_decision` 命名空间。节点的代码默认值、`local_decision.yaml`、生产 launch、闭环仿真和测试程序均使用相同名称。
+
+新增 `ObstacleInfoArrayMsg` 作为结构化障碍物列表输入，`ros_msg_converter` 已覆盖车辆、全局路径、道路宽度、地图元素、环境、障碍物地图、障碍物数组和规划反馈的 ROS 到内部结构转换。
+
+`local_decision` 不再声明对 `mpc_decision_adapter` 的运行依赖，可独立编译和启动；它仍依赖公共消息包 `ld_local_decision_output_msgs`。

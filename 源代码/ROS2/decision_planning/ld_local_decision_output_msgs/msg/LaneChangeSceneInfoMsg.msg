@@ -1,0 +1,6 @@
+bool is_lane_change_scene
+bool target_lane_available
+bool target_lane_safe
+int32 target_side
+float64 target_lane_gap_front
+float64 target_lane_gap_rear

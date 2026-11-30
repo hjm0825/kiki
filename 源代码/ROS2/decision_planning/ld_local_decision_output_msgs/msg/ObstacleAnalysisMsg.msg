@@ -1,0 +1,10 @@
+ObstacleRiskInfoMsg[] obstacle_risks
+string highest_risk_obstacle_id
+int32 highest_risk_level
+bool has_blocking_obstacle
+bool has_dynamic_risk
+bool reference_line_blocked
+bool left_side_clear
+bool right_side_clear
+float64 nearest_static_distance
+float64 nearest_dynamic_distance

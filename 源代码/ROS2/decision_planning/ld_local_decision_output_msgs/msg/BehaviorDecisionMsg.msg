@@ -1,0 +1,23 @@
+int32 BEHAVIOR_UNKNOWN=0
+int32 BEHAVIOR_KEEP=1
+int32 BEHAVIOR_FOLLOW=2
+int32 BEHAVIOR_STOP=3
+int32 BEHAVIOR_OVERTAKE=4
+
+int32 behavior_type
+bool decision_valid
+uint64 decision_sequence
+uint64 source_trajectory_stamp_ns
+string target_obstacle_id
+string decision_reason
+int32 planner_mode
+float64 target_speed
+float64 target_acceleration
+float64 target_lookahead_distance
+bool need_stop
+float64 stop_distance
+bool allow_reverse
+bool allow_lane_change
+bool allow_obstacle_avoidance
+string target_reference_line_id
+int32 priority

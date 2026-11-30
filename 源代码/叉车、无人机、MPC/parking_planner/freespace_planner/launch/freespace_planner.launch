@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<launch>
+    <!--
+        Freespace parking-trajectory service node.
+        Exposes service: /freespace_planner/plan   (type: freespace_planner/GetTrajectory)
+    -->
+    <node name="freespace_planner"
+          pkg="freespace_planner"
+          type="freespace_service_node"
+          output="screen">
+        <!-- Remap the private service name "~plan" to a global name -->
+        <remap from="~plan" to="/freespace_planner/plan"/>
+    </node>
+</launch>

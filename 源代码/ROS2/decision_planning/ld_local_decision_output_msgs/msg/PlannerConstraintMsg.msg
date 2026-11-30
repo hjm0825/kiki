@@ -1,0 +1,13 @@
+float64 max_speed
+float64 min_speed
+float64 max_acceleration
+float64 max_deceleration
+float64 max_jerk
+float64 max_curvature
+float64 lateral_bound_left
+float64 lateral_bound_right
+float64 safety_buffer_static
+float64 safety_buffer_dynamic
+bool strict_reference_tracking
+bool allow_cross_reference_line
+bool allow_reverse

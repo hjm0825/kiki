@@ -1,0 +1,52 @@
+
+<launch>
+<node name="rviz" pkg="rviz" type="rviz" args="-d $(find route_planner)/launch/rp_planner.rviz" />
+<!-- <node name="route_planner_test" pkg="route_planner" type="route_planner_test"  output="screen">
+    
+</node> -->
+<!-- <param name="shapefile_dir" value="/home/zhang/tmp_nav1/src/map/route_map_server/data/geo.json"/>
+<node name="route_map_server" pkg="route_map_server" type="route_map_server"  output="screen">
+    <param name = "map_file" value= "$(find route_map_server)/data/route.txt"/>
+</node>
+<node pkg="map_server_3d" type="dxf_loader"  name="dxf_loader" output="screen">
+    <param name = "map_file" value= "$(find navigation)/diff_robot/maps/test.dxf"/>
+    <param name = "map_resolution" value= "0.05"/>
+</node> -->
+
+<param name="shapefile_dir" value="/home/zhang/sourcecode/routing/RoadNetworkTool/bin/map_001/shapefile"/>
+  <!-- <param name="shapefile_dir" value="/home/zhang/tmp/zhang/src/navigation/maps/shapefile"/> -->
+  <!-- /home/zhang/tmp/zhang/src/navigation/maps/shapefile -->
+  <!-- <param name="shapefile_dir" value="/home/zhang/Music/shapefile"/> -->
+<param name="glog_dir" value="/home/zhang/tmp/log/"/>
+<param name="route_planner_glog_dir" value="/home/zhang/tmp/log/plan"/>
+<node pkg="map_server_3d" name="shp_loader" type="shp_loader"  output="screen" />
+
+ <node pkg="route_map_server" name="route_map_server" type="route_map_server" output="screen">
+    <param name = "map_file" value= ""/>
+    <param name = "edge_limit_file" value= "$(find navigation)/diff_robot/maps/data/edgelimit.yaml"/>
+    <param name = "point_limit_file" value= "$(find navigation)/diff_robot/maps/data/pointlimit.yaml"/>
+    <rosparam file="$(find navigation)/diff_robot/maps/data/default_limit.yaml" command="load" />
+    <!-- <param name = "spy_dir" value= "$(find en_navigation)/maps/data/shp"/> -->
+  </node>
+
+<node pkg="plan_test" type="plan_test" respawn="false" name="plan_test" output="screen">
+
+    <param name="base_global_planner" value="route_planner/RoutePlanner"/>
+
+    <param name="base_local_planner" value="auto_pursuit_local_planner/AutoPursuitPlanner"/>
+    
+ 	  
+    <param name="controller_frequency" value="10.0"/>
+    <param name="controller_patiente" value="5.0"/>
+    
+    <rosparam file="$(find navigation)/diff_robot/config/costmap_common_params.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find navigation)/diff_robot/config/costmap_common_params.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find navigation)/diff_robot/config/local_costmap_params.yaml" command="load" />
+    <rosparam file="$(find navigation)/diff_robot/config/global_costmap_params.yaml" command="load" />
+    <rosparam file="$(find navigation)/diff_robot/config/base_local_planner_params.yaml" command="load" />
+    <rosparam file="$(find navigation)/diff_robot/config/move_base_params.yaml" command="load" />
+    
+    
+  </node>
+<node pkg="tf" type="static_transform_publisher" name="tf1" args="0 0 0 0 0 0 1 /map /base_link 100"/>
+</launch>
