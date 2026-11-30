@@ -427,6 +427,15 @@ ros1_catkin_build() {
     (
         set +u
         source "${ros_setup}"
+
+        # 加载主工作空间，确保能找到 ld_planning_msgs 等依赖包
+        if [ -f "${WORKSPACE_ROOT}/devel/setup.bash" ]; then
+            source "${WORKSPACE_ROOT}/devel/setup.bash"
+        elif [ -f "${WORKSPACE_ROOT}/install_isolated/setup.bash" ]; then
+            source "${WORKSPACE_ROOT}/install_isolated/setup.bash"
+        fi
+
+        echo_info "编译环境 CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}"
         set -e
 
         cd "${TEMP_WS}" || {
@@ -491,6 +500,15 @@ ros2_colcon_build() {
     (
         set +u
         source "${ros_setup}"
+
+        # 加载主工作空间，确保能找到 ld_planning_msgs 等依赖包
+        if [ -f "${WORKSPACE_ROOT}/devel/setup.bash" ]; then
+            source "${WORKSPACE_ROOT}/devel/setup.bash"
+        elif [ -f "${WORKSPACE_ROOT}/install_isolated/setup.bash" ]; then
+            source "${WORKSPACE_ROOT}/install_isolated/setup.bash"
+        fi
+
+        echo_info "编译环境 CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}"
         set -e
 
         cd "${WORKSPACE_ROOT}" || exit 1
@@ -664,6 +682,24 @@ prepare_deb_files() {
             mkdir -p "${deb_tmp_dir}${ros_sys_path}/lib/pkgconfig"
             find "${install_dir}/lib/pkgconfig" -name "*${PRJ_NAME}*" -exec cp {} "${deb_tmp_dir}${ros_sys_path}/lib/pkgconfig/" \; 2>/dev/null || true
             echo_info "复制pkgconfig文件完成"
+        fi
+
+        # 动态库(.so) —— catkin安装到 install/lib/ 下(install(TARGETS) LIBRARY/ARCHIVE DESTINATION)
+        if ls "${install_dir}/lib/"*.so* >/dev/null 2>&1; then
+            mkdir -p "${deb_tmp_dir}${ros_sys_path}/lib"
+            cp -a "${install_dir}/lib/"*.so* "${deb_tmp_dir}${ros_sys_path}/lib/"
+            echo_info "复制动态库(.so)完成"
+        else
+            echo_warning "未找到动态库(.so): ${install_dir}/lib/"
+        fi
+
+        # 可执行节点 —— catkin安装到 install/lib/${PRJ_NAME}/ 下(install(TARGETS) RUNTIME DESTINATION)
+        if [ -d "${install_dir}/lib/${PRJ_NAME}" ]; then
+            mkdir -p "${deb_tmp_dir}${ros_sys_path}/lib/${PRJ_NAME}"
+            cp -r "${install_dir}/lib/${PRJ_NAME}/"* "${deb_tmp_dir}${ros_sys_path}/lib/${PRJ_NAME}/"
+            echo_info "复制可执行节点完成"
+        else
+            echo_warning "未找到可执行节点目录: ${install_dir}/lib/${PRJ_NAME}"
         fi
 
         # Python文件
