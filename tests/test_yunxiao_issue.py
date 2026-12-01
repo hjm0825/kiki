@@ -1,4 +1,4 @@
-"""通过分发 CLI 验证问题单材料和报告的保存、接续与保护。"""
+"""通过分发 CLI 验证问题单材料的保存、接续与保护。"""
 
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -102,55 +102,50 @@ class YunxiaoIssueTests(unittest.TestCase):
         recovered = self.store(b"official attachment")
         self.assertEqual(self.result("lookup", *self.identity())["path"], str(recovered))
 
-    def test_report_preserves_prior_text_and_uses_fixed_path(self):
+    def test_concurrent_downloads_keep_single_verified_copy(self):
         self.result("inspect")
-        report = self.case / "详细分析报告.md"
-        prior = "历史现场报告\n"
-        report.write_text(prior, encoding="utf-8")
-        new = "## 问题根因\n请提供故障时段。\n\n## 解决方案\n现场补充后复核。\n"
-        self.assertEqual(self.result("report", body=new)["path"], str(report))
-        self.assertEqual(report.read_text(encoding="utf-8"), new)
-        self.assertTrue(any(
-            path.is_file() and path.read_bytes() == prior.encode()
-            for path in self.case.rglob("*")
-        ))
-        self.assertEqual(self.result("report", body=new)["path"], str(report))
-        self.assertEqual(report.read_text(encoding="utf-8"), new)
-
-    def test_concurrent_reports_preserve_every_version(self):
-        self.result("inspect")
-        original = "首次记录\n"
-        report = self.case / "详细分析报告.md"
-        report.write_text(original, encoding="utf-8")
-        versions = ["现场补充时间\n", "对照源码后的结论\n"]
+        self.download.write_bytes(b"event")
         start = Barrier(2)
 
-        def submit(body):
+        def submit(_):
             start.wait(timeout=10)
-            return self.run_cli("report", body=body)
+            return self.result("store", *self.identity(), "--file", self.download, "--name", "日志")
 
         with ThreadPoolExecutor(max_workers=2) as executor:
-            for result in executor.map(submit, versions):
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(report.read_text(encoding="utf-8"), versions)
-        contents = {p.read_bytes() for p in self.case.rglob("*") if p.is_file()}
-        for text in [original, *versions]:
-            self.assertIn(text.encode(), contents)
+            results = list(executor.map(submit, range(2)))
+        self.assertEqual(results[0]["path"], results[1]["path"])
+        self.assertEqual(Path(results[0]["path"]).read_bytes(), b"event")
 
-    def test_rejects_report_link_and_issue_outside_parent(self):
+    def test_no_revision_same_name_replacements_are_distinct_and_relocatable(self):
+        self.result("inspect")
+        options = ["--project", "p", "--attachment", "id", "--name", "日志", "--file", self.download]
+        self.download.write_bytes(b"111")
+        first = self.result("store", *options)
+        self.download.write_bytes(b"222")
+        second = self.result("store", *options)
+        self.assertNotEqual(first["path"], second["path"])
+        self.assertNotEqual(first["revision"], second["revision"])
+        relocated = self.base / "已搬迁"
+        self.parent.rename(relocated)
+        self.parent = relocated
+        found = self.result("lookup", "--project", "p", "--attachment", "id",
+                            "--revision", second["revision"])
+        self.assertEqual(Path(found["path"]).read_bytes(), b"222")
+        self.assertTrue(Path(found["path"]).is_relative_to(relocated))
+
+    def test_rejects_linked_attachment_path_and_issue_outside_parent(self):
         self.result("inspect")
         other = self.base / "outside"
         other.mkdir()
-        elsewhere = other / "report"
-        elsewhere.write_text("keep")
-        (self.case / "详细分析报告.md").symlink_to(elsewhere)
-        self.assertNotEqual(self.run_cli("report", body="new report").returncode, 0)
-        self.assertEqual(elsewhere.read_text(), "keep")
+        (self.case / "云效附件").symlink_to(other, target_is_directory=True)
+        self.download.write_bytes(b"event")
+        self.assertNotEqual(self.run_cli("store", *self.identity(), "--file", self.download,
+                                         "--name", "event.log").returncode, 0)
         (self.parent / "LINK").symlink_to(other, target_is_directory=True)
-        for issue in ("LINK", "../outside"):
+        for issue in ("LINK", "../outside", ".hutools"):
             with self.subTest(issue=issue):
                 self.assertNotEqual(self.run_cli("inspect", issue=issue).returncode, 0)
-        self.assertEqual(list(other.iterdir()), [elsewhere])
+        self.assertEqual(list(other.iterdir()), [])
 
 
 if __name__ == "__main__":

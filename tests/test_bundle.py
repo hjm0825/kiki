@@ -1,7 +1,8 @@
-"""以损坏包和迁移场景验证发布检查，不执行插件或修改用户工程。"""
+"""从 marketplace 实际指向的插件目录检查分发范围和离开源码树后的行为。"""
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,120 +12,83 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("check_bundle", ROOT / "scripts/check_bundle.py")
+SPEC = importlib.util.spec_from_file_location("bundle_checker", ROOT / "scripts/check_bundle.py")
 CHECKER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECKER)
 
 
 class BundleTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="hutools-bundle-test-")
+        self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
-        self.root = self.base / "original"
-        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        self.root = self.base / "marketplace with spaces"
+        self.market = self.root / ".agents/plugins/marketplace.json"
+        self.market.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / ".agents/plugins/marketplace.json", self.market)
         self.plugin = self.root / "plugins/hutools"
+        shutil.copytree(ROOT / "plugins/hutools", self.plugin,
+                        ignore=shutil.ignore_patterns("__pycache__"), symlinks=True,
+                        copy_function=shutil.copyfile)
 
-    def errors(self):
-        return CHECKER.validate(self.root)
+    def test_marketplace_install_has_one_discoverable_skill(self):
+        self.assertEqual([], CHECKER.validate(self.root))
+        files = sorted(path.relative_to(self.plugin).as_posix()
+                       for path in self.plugin.rglob("SKILL.md"))
+        self.assertEqual(["skills/hutools/SKILL.md"], files)
+        manifest = json.loads((self.plugin / ".codex-plugin/plugin.json").read_text())
+        self.assertEqual("./skills/hutools/SKILL.md", manifest["onboardingSkill"])
+        self.assertNotIn("hooks", manifest)
 
-    def test_release_bundle_is_valid(self):
-        self.assertEqual([], self.errors())
+    def test_rejects_reintroduced_skill_or_executable(self):
+        for relative in ["skills/grilling/SKILL.md", "tools/catalog.py", "hooks/guard.py"]:
+            with self.subTest(relative=relative):
+                path = self.plugin / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("legacy", encoding="utf-8")
+                self.assertTrue(any(relative in error for error in CHECKER.validate(self.root)))
+                path.unlink()
 
-    def test_move_with_original_absent_and_unrelated_cwd(self):
-        moved = self.base / "另一个位置 with spaces"
-        self.root.rename(moved)
-        result = subprocess.run(
-            [sys.executable, str(moved / "scripts/check_bundle.py")],
-            cwd=self.base, capture_output=True, text=True, timeout=10,
-        )
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertTrue(json.loads(result.stdout)["ok"])
-        self.assertFalse(self.root.exists())
+    def test_rejects_missing_required_file(self):
+        (self.plugin / "LICENSE").unlink()
+        self.assertTrue(any("LICENSE" in error for error in CHECKER.validate(self.root)))
 
-    def test_missing_codex_manifest_fails(self):
-        (self.plugin / ".codex-plugin/plugin.json").unlink(missing_ok=True)
-        self.assertTrue(any(".codex-plugin/plugin.json" in e for e in self.errors()))
-
-    def test_portable_manifest_shadowing_hooks_fails(self):
-        portable = self.plugin / "plugin.json"
-        if not portable.exists():
-            portable.write_text(json.dumps({"name": "hutools", "version": "0.2.0-rc.2"}))
-        self.assertTrue(any("portable" in e for e in self.errors()))
-
-    def test_missing_runtime_guard_fails(self):
-        (self.plugin / "hooks/guard.py").unlink()
-        self.assertTrue(any("guard.py" in e for e in self.errors()))
-
-    def test_hook_cannot_call_external_script(self):
-        path = self.plugin / "hooks/hooks.json"
-        data = json.loads(path.read_text())
-        data["hooks"]["PreToolUse"][0]["hooks"][0]["command"] = "python3 /external.py"
-        path.write_text(json.dumps(data))
-        self.assertTrue(any("包内正式处理器" in e for e in self.errors()))
-
-    def test_hook_matcher_and_async_regression_rejected(self):
-        path = self.plugin / "hooks/hooks.json"
-        original = json.loads(path.read_text())
-        for matcher in ["__hutools_no_real_tool__", "["]:
-            data = json.loads(json.dumps(original))
-            data["hooks"]["PreToolUse"][0]["matcher"] = matcher
-            path.write_text(json.dumps(data))
-            self.assertTrue(any("matcher" in e for e in self.errors()))
-        data = json.loads(json.dumps(original))
-        data["hooks"]["PreToolUse"][0]["hooks"][0]["async"] = True
-        path.write_text(json.dumps(data))
-        self.assertTrue(any("同步" in e for e in self.errors()))
-
-    def test_missing_skill_fails(self):
-        (self.plugin / "skills/diagnosing-bugs/SKILL.md").unlink()
-        self.assertTrue(any("diagnosing-bugs" in e for e in self.errors()))
-
-    def test_marketplace_cannot_escape_repository(self):
-        path = self.root / ".agents/plugins/marketplace.json"
-        data = json.loads(path.read_text())
-        data["plugins"][0]["source"]["path"] = "./../outside"
-        path.write_text(json.dumps(data))
-        self.assertTrue(any("越界" in e for e in self.errors()))
-
-    def test_symlink_escape_fails_without_reading_target(self):
-        secret = self.base / "outside.txt"
-        secret.write_text("outside input must remain unchanged")
-        (self.plugin / "linked.txt").symlink_to(secret)
-        self.assertTrue(any("符号链接" in e for e in self.errors()))
-        self.assertEqual("outside input must remain unchanged", secret.read_text())
-
-    def test_broken_nested_reference_fails(self):
-        path = self.plugin / "skills/hutools/references/analysis.md"
-        path.write_text(path.read_text() + "\n[失效资料](missing.md)\n")
-        self.assertTrue(any("missing.md" in e for e in self.errors()))
-
-    def test_installed_skill_cannot_depend_on_repository_only_file(self):
+    def test_rejects_outside_link_and_broken_skill_reference(self):
+        outside = self.base / "unrelated"
+        outside.write_text("private fixture")
+        (self.plugin / "external").symlink_to(outside)
+        self.assertTrue(any("符号链接" in error for error in CHECKER.validate(self.root)))
+        (self.plugin / "external").unlink()
         path = self.plugin / "skills/hutools/SKILL.md"
-        path.write_text(path.read_text() + "\n[错误依赖](../../../../README.md)\n")
-        self.assertTrue(any("包外引用" in e for e in self.errors()))
+        with path.open("a") as source:
+            source.write("\n[missing](missing.md) [outside](../../../../unrelated)\n")
+        errors = CHECKER.validate(self.root)
+        self.assertTrue(any("missing.md" in error for error in errors))
+        self.assertTrue(any("包外" in error for error in errors))
 
-    def test_missing_upstream_license_fails(self):
-        (self.plugin / "licenses/mattpocock-MIT.txt").unlink()
-        self.assertTrue(any("mattpocock-MIT.txt" in e for e in self.errors()))
+    def test_rejects_invalid_marketplace_and_corrupt_manifest(self):
+        path = self.plugin / ".codex-plugin/plugin.json"
+        path.write_text("{broken")
+        self.assertTrue(any("plugin.json" in e for e in CHECKER.validate(self.root)))
+        registry = json.loads(self.market.read_text())
+        registry["plugins"][0]["source"]["path"] = "./../outside"
+        self.market.write_text(json.dumps(registry))
+        self.assertTrue(any("source" in e for e in CHECKER.validate(self.root)))
 
-    def test_duplicate_marketplace_entry_fails(self):
-        path = self.root / ".agents/plugins/marketplace.json"
-        data = json.loads(path.read_text())
-        data["plugins"].append(data["plugins"][0])
-        path.write_text(json.dumps(data))
-        self.assertTrue(any("重复" in e for e in self.errors()))
-
-    def test_invalid_manifest_returns_actionable_cli_failure(self):
-        (self.plugin / ".codex-plugin/plugin.json").write_text("{broken")
-        result = subprocess.run(
-            [sys.executable, str(self.root / "scripts/check_bundle.py")],
-            capture_output=True, text=True, timeout=10,
-        )
-        self.assertNotEqual(0, result.returncode)
-        payload = json.loads(result.stdout)
-        self.assertFalse(payload["ok"])
-        self.assertTrue(any("plugin.json" in e for e in payload["errors"]))
+    def test_direct_clis_load_from_clean_installation(self):
+        installed = self.base / "isolated plugin"
+        self.plugin.rename(installed)
+        shutil.rmtree(self.root)
+        workdir = self.base / "unrelated"
+        workdir.mkdir()
+        env = {key: value for key, value in os.environ.items()
+               if key not in {"PYTHONHOME", "PYTHONPATH"}}
+        for path in sorted((installed / "tools").glob("*.py")):
+            with self.subTest(tool=path.name):
+                result = subprocess.run([sys.executable, "-B", str(path), "--help"],
+                                        cwd=workdir, env=env, capture_output=True,
+                                        text=True, timeout=10)
+                self.assertEqual(0, result.returncode, result.stderr)
 
 
 if __name__ == "__main__":
