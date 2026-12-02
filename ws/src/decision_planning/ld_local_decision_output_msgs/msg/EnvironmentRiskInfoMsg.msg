@@ -1,0 +1,8 @@
+bool has_environment_risk
+bool low_visibility
+bool slippery_road
+bool severe_weather
+float64 speed_limit_ratio
+float64 acceleration_limit_ratio
+float64 deceleration_limit_ratio
+float64 safety_buffer_scale

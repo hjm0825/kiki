@@ -1,0 +1,6 @@
+bool is_following_scene
+string lead_object_id
+float64 lead_distance
+float64 lead_velocity
+float64 relative_velocity
+float64 desired_follow_distance

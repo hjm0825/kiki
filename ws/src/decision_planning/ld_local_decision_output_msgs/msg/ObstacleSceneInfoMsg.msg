@@ -1,0 +1,6 @@
+bool is_obstacle_avoidance_scene
+string blocking_obstacle_id
+bool reference_line_blocked
+bool left_passable
+bool right_passable
+int32 recommended_pass_side

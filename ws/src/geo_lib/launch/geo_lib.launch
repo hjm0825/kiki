@@ -1,0 +1,14 @@
+
+<launch>
+<param name="shapefile_dir" value="/home/zhang/sourcecode/robot_tool/RoadNetworkTool/bin/debug/shapefile"/>
+  <node pkg="route_map_server" name="area_loader" type="area_loader"  output="screen" />
+<node pkg="geo_lib" type="georostest"  name="georostest" output="screen">
+    <!-- <param name = "map_file" value= "$(find navigation)/diff_robot/maps/test.dxf"/>
+    <param name = "map_resolution" value= "0.05"/> -->
+</node>
+<!-- <node pkg="plan_test" type="scripts/drawtest/drawpathros.py"  name="drawpath" output="screen">
+    
+</node> -->
+<node name="rviz" pkg="rviz" type="rviz" args="-d $(find geo_lib)/launch/geo_lib.rviz" required="true" />
+
+</launch>

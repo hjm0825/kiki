@@ -1,0 +1,4 @@
+string speed_limit_id
+float64 speed_limit
+float64 start_s_on_global_path
+float64 end_s_on_global_path

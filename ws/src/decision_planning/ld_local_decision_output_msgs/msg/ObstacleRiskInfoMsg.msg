@@ -1,0 +1,15 @@
+string obstacle_id
+float64 distance_to_vehicle
+float64 s_on_reference
+float64 longitudinal_distance
+float64 lateral_offset
+float64 relative_velocity
+float64 time_to_collision
+float64 predicted_min_distance
+bool in_front
+bool on_reference_path
+bool blocks_reference
+bool is_static
+bool is_dynamic
+int32 risk_level
+float64 risk_score

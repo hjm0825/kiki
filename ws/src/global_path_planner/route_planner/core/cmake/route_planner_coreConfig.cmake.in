@@ -1,0 +1,17 @@
+@PACKAGE_INIT@
+set(_route_core_prefix "${PACKAGE_PREFIX_DIR}")
+include("${CMAKE_CURRENT_LIST_DIR}/core_dependencies.cmake")
+if(@CORE_USES_PACKAGED_FAULT@ AND NOT TARGET planning_fault::planning_fault)
+  find_path(ROUTE_CORE_FAULT_INCLUDE planning_fault/plan_fault.h HINTS "${_route_core_prefix}/include")
+  find_library(ROUTE_CORE_FAULT_LIBRARY planning_fault HINTS "${_route_core_prefix}/lib")
+  if(NOT ROUTE_CORE_FAULT_INCLUDE OR NOT ROUTE_CORE_FAULT_LIBRARY)
+    set(route_planner_core_FOUND FALSE)
+    set(route_planner_core_NOT_FOUND_MESSAGE "The matching planning_fault headers and library are required")
+    return()
+  endif()
+  add_library(planning_fault::planning_fault UNKNOWN IMPORTED)
+  set_target_properties(planning_fault::planning_fault PROPERTIES
+    IMPORTED_LOCATION "${ROUTE_CORE_FAULT_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${ROUTE_CORE_FAULT_INCLUDE}")
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/route_planner_coreTargets.cmake")

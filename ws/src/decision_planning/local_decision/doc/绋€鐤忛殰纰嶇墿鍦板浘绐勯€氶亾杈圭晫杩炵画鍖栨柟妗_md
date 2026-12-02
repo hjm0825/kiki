@@ -1,0 +1,861 @@
+# 稀疏障碍物地图窄通道边界连续化方案
+
+## 1. 文档目的
+
+本文针对局部决策输入的障碍物地图点稀疏、相邻障碍物之间存在短间隙，进而导致窄通道识别、安全中心线和运动学可通行性结果不稳定的问题，给出一套可实施、可配置、可诊断、可回滚的轻量化解决方案。
+
+本方案仅定义设计和实施要求，不包含本次代码修改。
+
+## 2. 问题背景
+
+实车问题表现为：
+
+1. 障碍物地图中原本属于同一侧连续边界的障碍物点或小障碍物块呈稀疏分布。
+2. 相邻观测之间出现短暂空白切片，窄通道宽度在“障碍物限制”和“道路边界限制”之间跳变。
+3. 窄通道结果出现以下抖动：
+   - `is_narrow_passage` 不稳定；
+   - `passable`、`kinematic_passable` 在 `true/false` 间变化；
+   - `need_stop` 在 `0/1` 间变化；
+   - 安全中心线位置和曲率跳变。
+4. 局部规划因此反复执行：
+
+```text
+ACTIVE -> HOLD_STOP -> ACTIVE
+```
+
+5. 控制输出在低速与零速间切换，车辆卡顿或停在窄通道前。
+
+问题11日志中已经出现典型现象：几何可通行，但运动学结果周期性失败，并伴随安全中心线投影失败和中心线偏移不稳定。
+
+## 3. 当前实现分析
+
+当前 `SliceBasedNarrowPassageDetector` 已具有以下机制：
+
+### 3.1 切片式检测
+
+沿参考路径按照 `narrow_passage.slice_resolution` 生成切片。默认值：
+
+```yaml
+narrow_passage.slice_resolution: 0.2
+```
+
+每个切片根据道路边界、左右障碍物位置和车辆所需宽度判定为：
+
+```text
+FREE / NARROW / BLOCKED
+```
+
+### 3.2 逻辑区间合并
+
+普通短间隙由以下参数控制：
+
+```yaml
+narrow_passage.gap_merge_threshold: 1.0
+```
+
+零散障碍物组还存在 `3.5 m` 的逻辑分组合并距离。该距离用于判断多个障碍物组是否属于同一个逻辑窄通道，不应直接用于构造连续物理障碍边界。
+
+### 3.3 边界短间隙插值
+
+当前代码已有 `close_short_gaps()`，可以在线性插值后补齐左右边界。但是只有两端均满足 `continuous_boundary=true` 时才执行。稀疏栅格点、离散点云或不稳定轮廓通常无法稳定满足该条件，因此现场仍会出现边界断裂。
+
+### 3.4 当前不足
+
+当前逻辑存在以下缺口：
+
+1. 逻辑窄通道段能够合并，但边界数值不一定真正连续。
+2. 稀疏点通常没有可靠的连续边界标记，已有插值逻辑无法覆盖。
+3. 宽道路条件下，缺少真实物理支持的切片可能被恢复为 `FREE`，使已插值边界在分类阶段再次失效。
+4. 没有明确区分“真实障碍支持”和“虚拟连续化支持”。
+5. 单帧边界变化可能立即改变安全中心线曲率和 `kinematic_passable`。
+
+## 4. 方案目标
+
+### 4.1 功能目标
+
+1. 补齐同一侧障碍物边界中小于设定阈值的纵向短间隙。
+2. 保持左右边界独立，禁止跨越参考线连接。
+3. 稳定窄通道起终点、可用宽度和安全中心线。
+4. 降低 `passable`、`kinematic_passable` 和 `need_stop` 的逐帧抖动。
+5. 不改变局部规划原有碰撞检测、AEB和停车安全链路。
+
+### 4.2 安全目标
+
+1. 不直接修改或覆盖原始障碍物地图。
+2. 虚拟补齐边界只用于窄通道识别和安全中心线生成。
+3. 虚拟补齐点不得作为真实障碍物输入局部规划碰撞检测或AEB。
+4. 几何明确不可通行时仍立即停车。
+5. 补齐条件不满足时宁可不连接，不允许跨道路误连接。
+
+## 5. 总体设计
+
+推荐在局部决策窄通道检测器内部增加“参考路径坐标系单侧边界连续化”阶段：
+
+```text
+/perception/obstacle_map
+          |
+          v
+原始障碍物解析（grid/cell/region）
+          |
+          v
+投影到参考路径 s-l 坐标系
+          |
+          +--> 真实左边界支持
+          |
+          +--> 真实右边界支持
+          |
+          v
+切片级横向聚合（per-slice extent aggregation）
+          |
+          +--> 每切片左/右边界极值估计
+          +--> 支持点计数
+          |
+          v
+同侧短间隙连续化
+          |
+          +--> 真实支持掩码 physical_support
+          +--> 虚拟支持掩码 virtual_bridge
+          |
+          v
+剩余间隙全填充（跨任意距离线性插值）
+          |
+          v
+连续左右边界函数
+          |
+          v
+切片宽度计算、窄道分段、安全中心线生成
+          |
+          v
+几何与运动学检查、时间稳定、消息输出
+```
+
+不建议在二维地图中将任意欧氏距离小于 1 m 的点两两连接。二维无方向连接可能连接道路左右两侧、中央噪点或弯道内拓扑不相邻的点。
+
+## 6. 坐标与分组规则
+
+### 6.1 障碍物投影
+
+将每个障碍物点或轮廓交点投影到局部参考路径，得到：
+
+```text
+s：沿参考路径的累计距离
+l：相对参考路径的横向偏移，左正右负
+```
+
+连接距离使用 `s` 差值，不使用单纯二维欧氏距离。
+
+### 6.2 左右侧分类
+
+定义中央保护区：
+
+```yaml
+narrow_passage.bridge_side_deadband: 0.30
+```
+
+分类规则：
+
+```text
+l >  bridge_side_deadband：左侧边界候选
+l < -bridge_side_deadband：右侧边界候选
+|l| <= bridge_side_deadband：中央障碍，不作为边界连接端点
+```
+
+中央障碍仍保留为真实障碍物，但不得用于构造左右连续边界。
+
+### 6.3 切片级横向聚合
+
+当障碍物地图无连通区域（`regions=0`）时，检测器走 sparse cell fallback 路径，将每个障碍物 cell 独立投影到最近的切片。此方式存在投影不稳定问题：单个 cell 的帧间微动（如位置偏移 0.05~0.10 m）可能导致其被投影到不同切片，或使某切片的边界估计值发生突变。日志中已观察到 `left_width` 在 2.17 m 和 0.31 m 之间跳变的典型现象。
+
+为解决此问题，在间隙补齐之前，先对每个切片上所有投影 cell 进行横向范围聚合，构造稳定的切片级左右边界估计。
+
+#### 6.3.1 聚合规则
+
+对每个切片 `i`，收集所有投影到该切片的障碍物 cell，按横向位置分为左侧集合和右侧集合：
+
+```text
+left_set[i]  = { l_j | cell_j 投影到切片 i 且 l_j > bridge_side_deadband }
+right_set[i] = { l_j | cell_j 投影到切片 i 且 l_j < -bridge_side_deadband }
+```
+
+切片左边界取左侧集合的最小值（最靠近参考线的障碍物，即最严格的约束），右边界取右侧集合的最大值（绝对值最小，即最靠近参考线的障碍物）：
+
+```text
+slice_left_boundary[i]  = min(left_set[i])
+slice_right_boundary[i] = max(right_set[i])
+left_support_count[i]   = |left_set[i]|
+right_support_count[i]  = |right_set[i]|
+```
+
+其中 `min(left_set)` 取左侧最靠近参考线的障碍物（最严格约束），`max(right_set)` 取右侧最靠近参考线的障碍物（负值中绝对值最小者）。
+
+#### 6.3.2 最小支持点过滤
+
+当某切片的左侧或右侧支持点数量低于最小阈值时，该侧边界标记为不可靠，不参与后续间隙补齐的端点选择：
+
+```yaml
+narrow_passage.slice_min_support_points: 2
+```
+
+```text
+if left_support_count[i] < slice_min_support_points:
+    slice_left_boundary[i] = NO_SUPPORT
+```
+
+#### 6.3.3 聚合输出
+
+聚合步骤输出以下数据结构，供后续间隙补齐和宽度计算使用：
+
+```cpp
+struct SliceBoundarySupport {
+  double left_boundary;           // 左侧边界横向值，NO_SUPPORT 表示无有效支持
+  double right_boundary;          // 右侧边界横向值，NO_SUPPORT 表示无有效支持
+  int    left_support_count;      // 左侧支持点数量
+  int    right_support_count;     // 右侧支持点数量
+  bool   left_reliable;           // 左侧边界是否可靠（支持点 >= 最小阈值）
+  bool   right_reliable;          // 右侧边界是否可靠
+};
+std::vector<SliceBoundarySupport> slice_supports_;  // 每个切片一个
+```
+
+#### 6.3.4 与间隙补齐的关系
+
+聚合步骤在间隙补齐之前执行：
+
+1. **聚合**解决切片**内部**的稳定性——多个 cell 的极值估计抑制单 cell 微动。
+2. **间隙补齐**解决切片**之间**的连续性——填补无支持切片的边界空白。
+
+两者互补：聚合使间隙补齐的端点更稳定（不再依赖单个 cell 的偶然投影），间隙补齐使聚合结果在空间上连续（不再因个别切片无 cell 而断裂）。
+
+## 7. 短间隙补齐条件
+
+只有两个候选支持点同时满足以下所有条件时，才能补齐中间切片。
+
+### 7.1 同侧条件
+
+```text
+l1 * l2 > 0
+```
+
+并且二者均位于中央保护区之外。左侧只能连接左侧，右侧只能连接右侧。
+
+### 7.2 纵向间隙
+
+```text
+0 < delta_s <= bridge_max_longitudinal_gap
+```
+
+建议初始配置：
+
+```yaml
+narrow_passage.bridge_max_longitudinal_gap: 0.8
+```
+
+如果 0.8 m 仍不能覆盖现场采样缺口，再调整为 1.0 m。初期不建议超过 1.0 m。
+
+### 7.3 横向跳变
+
+```text
+abs(l2 - l1) <= bridge_max_lateral_jump
+```
+
+建议：
+
+```yaml
+narrow_passage.bridge_max_lateral_jump: 0.40
+```
+
+避免把横向位置明显不同的两个物体连接成同一边界。
+
+### 7.4 不跨越参考线
+
+插值后的所有虚拟边界点必须保持原侧符号，并满足：
+
+```text
+左侧：l >  bridge_side_deadband
+右侧：l < -bridge_side_deadband
+```
+
+任一插值点进入中央保护区，整段连接拒绝。
+
+### 7.5 方向一致性
+
+有可靠轮廓方向时，连接方向与局部参考路径方向差应满足：
+
+```yaml
+narrow_passage.bridge_max_heading_error: 0.52
+```
+
+即约 30 度。稀疏点无法可靠估计方向时，以 `delta_s`、`delta_l` 和同侧约束为主。
+
+### 7.6 最小真实支撑
+
+不允许仅凭两个偶发噪点构造长边界。建议每个连接端所属局部簇至少具有设定数量的真实支持：
+
+```yaml
+narrow_passage.bridge_min_support_points: 2
+```
+
+### 7.7 最大虚拟比例
+
+一个窄通道段中虚拟补齐切片比例不得过高：
+
+```yaml
+narrow_passage.bridge_max_virtual_ratio: 0.40
+```
+
+超过比例时不将该段视为稳定连续边界，或将其置信度降级并保持上一帧稳定结果。
+
+## 8. 边界补齐算法
+
+建议直接补齐切片边界函数，而不是生成大量二维占用点。
+
+假设左侧存在两个真实支持：
+
+```text
+(s1, l1) = (10.0, 1.20)
+(s2, l2) = (10.8, 1.30)
+```
+
+切片间距为 0.2 m，则中间边界按线性插值：
+
+```text
+s=10.2 -> l=1.225
+s=10.4 -> l=1.250
+s=10.6 -> l=1.275
+```
+
+插值公式：
+
+```text
+ratio = (s - s1) / (s2 - s1)
+l(s)  = l1 + ratio * (l2 - l1)
+```
+
+右侧独立执行同样逻辑。
+
+伪代码：
+
+```cpp
+for each side in {LEFT, RIGHT} {
+  sort valid supports by s;
+  for each adjacent support pair {
+    delta_s = s2 - s1;
+    delta_l = abs(l2 - l1);
+
+    if (!sameSide(l1, l2)) continue;
+    if (delta_s <= 0.0 || delta_s > max_longitudinal_gap) continue;
+    if (delta_l > max_lateral_jump) continue;
+    if (!hasMinimumPhysicalSupport(pair)) continue;
+
+    for each missing slice between s1 and s2 {
+      interpolated_l = interpolate(s1, l1, s2, l2, slice.s);
+      if (crossesReferenceOrDeadband(interpolated_l, side)) {
+        reject complete bridge;
+        break;
+      }
+      boundary[slice] = interpolated_l;
+      virtual_bridge[slice] = true;
+      slice_has_obstacle[slice] = true;
+    }
+  }
+}
+```
+
+## 8.5 剩余间隙全填充
+
+短间隙补齐（第 7-8 节）仅处理间距小于 `bridge_max_longitudinal_gap` 的相邻可靠切片对。稀疏 cell 回退路径中，聚合后仍有大量切片无边界支持（如 89 个切片中仅 35-45 个有支持），这些切片在 `ComputeSliceWidth` 中退化为道路边界，导致中心线偏移在障碍物中心和道路中心之间剧烈跳变。
+
+解决方案：在短间隙补齐之后，对所有剩余间隙进行线性插值填充。只要两个可靠边界之间存在无支持切片，无论距离多远，都用线性插值补全。
+
+伪代码：
+
+```cpp
+for each side in {LEFT, RIGHT} {
+  prev = first valid slice;
+  for each subsequent valid slice i {
+    if (i > prev + 1) {
+      for j in [prev+1, i) {
+        ratio = (j - prev) / (i - prev);
+        boundary[j] = boundary[prev] + ratio * (boundary[i] - boundary[prev]);
+        continuous_boundary[j] = true;
+        slice_has_obstacle[j] = true;
+      }
+    }
+    prev = i;
+  }
+}
+```
+
+此步骤仅在 `enable_sparse_gap_bridge && !has_valid_regions` 时执行。填充后的切片参与后续中值平滑和宽度计算，确保所有切片使用一致的障碍物边界而非道路边界。
+
+## 9. 数据状态区分
+
+建议在检测器内部保留三种支持状态：
+
+```text
+NO_SUPPORT       无障碍边界支持
+PHYSICAL_SUPPORT 当前帧真实障碍物支持
+VIRTUAL_BRIDGED  符合条件的短间隙插值支持
+```
+
+至少维护：
+
+```cpp
+std::vector<bool> physical_slice_has_obstacle;
+std::vector<bool> virtual_bridged_slice;
+std::vector<bool> slice_has_obstacle;
+```
+
+最终用于窄通道分类的支持关系为：
+
+```cpp
+classification_support =
+    physical_slice_has_obstacle || virtual_bridged_slice;
+```
+
+但真实碰撞语义仍只能来自：
+
+```cpp
+physical_slice_has_obstacle
+```
+
+## 10. 与现有代码的集成位置
+
+建议修改范围限定在：
+
+```text
+local_decision/include/local_decision/narrow_passage_detector.hpp
+local_decision/src/narrow_passage_detector.cpp
+local_decision/src/local_decision_node.cpp
+local_decision/config/local_decision.yaml
+local_decision/test/
+```
+
+推荐处理顺序：
+
+1. 解析真实 region/cell/grid 障碍物。
+2. 保存 `physical_slice_has_obstacle` 和左右真实支持。
+3. 在现有 `close_short_gaps()` 阶段增加稀疏点同侧连接条件。
+4. 对虚拟补齐切片设置 `virtual_bridged_slice=true`。
+5. 进行五切片中值平滑。
+6. 计算 `width_infos`。
+7. 段提取时允许严格验收后的虚拟支持参与分类。
+8. 安全中心线仍使用连续边界计算。
+9. 几何碰撞校验仍使用原始障碍物，不使用虚拟补齐数据。
+
+现有 `3.5 m` 零散障碍物逻辑合并保持不变，但必须与物理边界补齐距离分开：
+
+```text
+3.5 m：允许判定为同一个逻辑窄通道
+0.8～1.0 m：允许真正补齐边界短间隙
+```
+
+禁止使用 3.5 m 补齐实际边界。
+
+## 11. 时间稳定策略
+
+空间补齐解决单帧短间隙；如果整片边界在连续帧中周期性消失，还需要短时间保持。
+
+建议新增：
+
+```yaml
+narrow_passage.boundary_hold_frames: 3
+```
+
+决策频率为 10 Hz 时，3 帧约为 0.3 秒。
+
+处理原则：
+
+1. 当前帧真实障碍优先级最高。
+2. 当前帧缺失但上一稳定边界存在时，可保持不超过 `boundary_hold_frames`。
+3. 连续多帧确认自由后再释放历史边界。
+4. 历史边界必须随车辆位姿重新投影，不能直接复用旧地图索引。
+5. 历史保持只参与窄道边界估计，不进入AEB。
+
+优先级：
+
+```text
+当前帧真实障碍
+    > 短时历史边界
+    > 当前帧虚拟短间隙补齐
+    > 道路外边界
+```
+
+## 12. 运动学结果防抖
+
+边界稀疏会造成安全中心线曲率峰值跳变，问题11中已经表现为：
+
+```text
+kinematic_passable=true/false
+```
+
+建议增加独立确认参数：
+
+```yaml
+narrow_passage.kinematic_fail_confirm_frames: 3
+narrow_passage.kinematic_recover_confirm_frames: 5
+narrow_passage.kinematic_immediate_fail_ratio: 1.5
+```
+
+规则：
+
+1. 几何宽度明确不足：立即失败并停车。
+2. 曲率轻微超过阈值：连续 3 帧超限才判定运动学失败。
+3. 已失败后：连续 5 帧通过才恢复。
+4. 曲率超过允许值的 1.5 倍：立即失败，不等待确认。
+
+该机制不能掩盖明确危险，只用于过滤阈值附近的单帧抖动。
+
+## 13. 参数设计
+
+建议新增配置：
+
+```yaml
+# 稀疏障碍物边界连续化
+narrow_passage.enable_sparse_gap_bridge: true
+narrow_passage.bridge_max_longitudinal_gap: 0.8
+narrow_passage.bridge_max_lateral_jump: 0.4
+narrow_passage.bridge_side_deadband: 0.3
+narrow_passage.bridge_max_heading_error: 0.52
+narrow_passage.bridge_sample_resolution: 0.2
+narrow_passage.bridge_min_support_points: 2
+narrow_passage.bridge_max_virtual_ratio: 0.4
+
+# 切片级横向聚合
+narrow_passage.slice_aggregation_enabled: true
+narrow_passage.slice_min_support_points: 2
+
+# 时间稳定
+narrow_passage.boundary_hold_frames: 3
+narrow_passage.kinematic_fail_confirm_frames: 3
+narrow_passage.kinematic_recover_confirm_frames: 5
+narrow_passage.kinematic_immediate_fail_ratio: 1.5
+```
+
+参数约束：
+
+```text
+bridge_max_longitudinal_gap >= slice_resolution
+bridge_sample_resolution <= slice_resolution
+bridge_max_lateral_jump > 0
+bridge_side_deadband >= 0
+bridge_max_virtual_ratio in [0, 1]
+slice_min_support_points >= 1
+confirm_frames >= 1
+```
+
+参数异常时应回退到安全默认值并输出告警。
+
+## 14. 推荐默认值与调参顺序
+
+第一阶段建议：
+
+```yaml
+narrow_passage.enable_sparse_gap_bridge: true
+narrow_passage.bridge_max_longitudinal_gap: 0.8
+narrow_passage.bridge_max_lateral_jump: 0.4
+narrow_passage.bridge_side_deadband: 0.3
+narrow_passage.bridge_max_virtual_ratio: 0.4
+narrow_passage.boundary_hold_frames: 3
+```
+
+调参顺序：
+
+1. 固定其他参数，先观察真实间隙统计。
+2. 从 `0.6 m` 开始增加 `bridge_max_longitudinal_gap`。
+3. 推荐实车初值 `0.8 m`。
+4. 仍有明显断裂时再增加到 `1.0 m`。
+5. 不建议直接大于 `1.5 m`。
+6. 如果出现不相关障碍误连接，优先减小 `bridge_max_lateral_jump` 和 `bridge_max_virtual_ratio`，而不是只减小纵向距离。
+
+## 15. 日志设计
+
+### 15.1 启动配置日志
+
+```text
+[NARROW_BRIDGE_CONFIG]
+enabled=1
+max_s_gap=0.800
+max_l_jump=0.400
+side_deadband=0.300
+max_virtual_ratio=0.400
+hold_frames=3
+```
+
+### 15.2 成功补齐日志
+
+```text
+[NARROW_BRIDGE]
+side=LEFT
+start_s=10.200
+end_s=10.900
+gap=0.700
+l_start=1.250
+l_end=1.310
+filled_slices=3
+```
+
+### 15.3 拒绝日志
+
+```text
+[NARROW_BRIDGE_REJECT]
+side=RIGHT
+reason=lateral_jump
+gap=0.800
+lateral_jump=0.650
+limit=0.400
+```
+
+拒绝原因至少包含：
+
+```text
+different_side
+inside_deadband
+gap_too_large
+lateral_jump
+heading_error
+insufficient_support
+virtual_ratio_exceeded
+cross_reference_line
+```
+
+### 15.4 每帧节流汇总
+
+```text
+[NARROW_BRIDGE_SUMMARY]
+physical_slices=36
+virtual_slices=5
+virtual_ratio=0.122
+left_bridges=1
+right_bridges=2
+held_slices=3
+```
+
+### 15.5 运动学防抖日志
+
+```text
+[NARROW_KINEMATIC_FILTER]
+raw_passable=0
+stable_passable=1
+fail_count=2/3
+max_curvature=0.221
+curvature_limit=0.210
+```
+
+### 15.6 切片聚合统计日志
+
+每帧输出聚合结果摘要（节流，建议每 5 帧输出一次）：
+
+```text
+[NARROW_SLICE_AGG]
+frame=125
+total_slices=89
+left_reliable_slices=42
+right_reliable_slices=38
+no_support_slices=5
+avg_left_support=3.2
+avg_right_support=2.8
+max_left_boundary_jump=0.08
+max_right_boundary_jump=0.12
+```
+
+字段说明：
+
+```text
+left_reliable_slices：左侧支持点数 >= slice_min_support_points 的切片数量
+right_reliable_slices：右侧同上
+no_support_slices：左右均无支持的切片数量
+avg_left_support：所有有左侧支持的切片的平均支持点数
+avg_right_support：所有有右侧支持的切片的平均支持点数
+max_left_boundary_jump：相邻可靠切片之间左边界最大变化量
+max_right_boundary_jump：相邻可靠切片之间右边界最大变化量
+```
+
+## 16. 可视化设计
+
+建议增加以下调试话题：
+
+```text
+/local_decision/debug/narrow_physical_boundary
+/local_decision/debug/narrow_bridged_boundary
+/local_decision/debug/narrow_final_boundary
+/local_decision/debug/narrow_generated_centerline
+/local_decision/debug/narrow_bridge_markers
+```
+
+建议颜色：
+
+| 数据 | 颜色 |
+|---|---|
+| 真实障碍边界 | 红色 |
+| 虚拟补齐边界 | 黄色 |
+| 时间保持边界 | 紫色 |
+| 最终连续边界 | 橙色 |
+| 安全中心线 | 绿色 |
+| 被拒绝的连接 | 灰色或红色叉号 |
+
+Marker 文本建议显示：
+
+```text
+side / gap / delta_l / physical_count / virtual_ratio
+```
+
+## 17. Bag录制要求
+
+现有规划录包脚本应补充以下话题：
+
+```text
+/perception/obstacle_map
+/local_decision/local_decision_frame
+/local_decision/debug/narrow_physical_boundary
+/local_decision/debug/narrow_bridged_boundary
+/local_decision/debug/narrow_final_boundary
+/local_decision/debug/narrow_generated_centerline
+/local_decision/debug/narrow_bridge_markers
+/local_planner/narrow_safe_centerline
+/local_planner/narrow_route_plan
+/local_planner/narrow_fused_static_plan
+/dwa/global_plan
+/trajectory_infos
+```
+
+如果实际部署通过 remap 使用 `/local_path_planner/...`，录包脚本应以运行时实际话题名称为准。
+
+## 18. 测试方案
+
+### 18.1 单元测试
+
+至少覆盖：
+
+1. 同侧两点间隔 0.6 m，允许补齐。
+2. 同侧两点间隔 1.2 m，拒绝补齐。
+3. 左右两侧点距离很近，禁止跨侧连接。
+4. 同侧点横向跳变超过 0.4 m，拒绝补齐。
+5. 连接线进入中央保护区，拒绝补齐。
+6. 两个孤立噪点不满足最小支撑数，拒绝补齐。
+7. 虚拟切片比例超过 0.4，拒绝或降级。
+8. 弯道中欧氏距离近但 `s` 距离远，不连接。
+9. 真实 `BLOCKED` 切片立即生效，不被时间滤波掩盖。
+10. 单帧轻微曲率超限不立即停车。
+11. 连续 3 帧曲率超限后停车。
+12. 连续 5 帧恢复后才重新允许通行。
+13. 单个 cell 横向偏移 0.1 m 时，聚合后切片边界变化量不超过 0.02 m。
+14. 切片上仅有 1 个支持点且 `slice_min_support_points=2` 时，该侧标记为 `NO_SUPPORT`。
+15. 切片上 3 个 cell 聚合后，边界取极值而非均值。
+
+### 18.2 Bag离线回放
+
+使用问题11的bag对比修改前后：
+
+```text
+is_narrow_passage变化次数
+passable变化次数
+kinematic_passable变化次数
+need_stop变化次数
+ACTIVE/HOLD_STOP切换次数
+中心线最大单周期横向跳变
+安全中心线最大曲率及其位置
+虚拟补齐比例
+聚合后边界帧间最大跳变
+可靠切片比例（reliable_slices / total_slices）
+```
+
+### 18.3 实车测试
+
+依次执行：
+
+1. 空旷直路：验证无假窄道。
+2. 单侧稀疏障碍：验证只补同侧边界。
+3. 双侧稀疏障碍：验证中心线稳定。
+4. 中央孤立障碍：验证不被连接为边界。
+5. 路口和真实开口：验证不错误封闭。
+6. 直窄道：验证稳定通过。
+7. 弯曲窄道：验证不会跨弯连接。
+8. 窄道出口：验证边界能够及时释放。
+9. 障碍物突然消失：验证短时保持后正确退出。
+
+## 19. 验收标准
+
+修改后的系统至少满足：
+
+1. 问题11回放中 `ACTIVE/HOLD_STOP` 高频切换消失。
+2. 同一窄道内 `is_narrow_passage` 保持稳定。
+3. `passable` 和 `kinematic_passable` 不再因单个缺失点逐帧切换。
+4. 安全中心线相邻周期最大横向跳变不超过 0.10 m。
+5. 窄通道起终点波动不超过一个切片，即约 0.20 m。
+6. 虚拟补齐切片比例不超过配置上限。
+7. 不发生左右边界跨侧连接。
+8. 不将路口、门口或真实绕行空间错误封闭。
+9. 原始碰撞检测和AEB结果不因虚拟补齐直接改变。
+10. 关闭开关后完全恢复现有行为。
+
+## 20. 分阶段实施计划
+
+### 阶段一：观测与统计
+
+只增加间隙统计日志和可视化，不启用补齐：
+
+```yaml
+narrow_passage.enable_sparse_gap_bridge: false
+```
+
+统计实际 `delta_s`、`delta_l` 和左右侧分布，用于确认 0.8 m 初值是否合适。
+
+同时增加切片级横向聚合统计日志（`[NARROW_SLICE_AGG]`），观察：
+
+```text
+每帧可靠切片数量及比例
+相邻切片边界帧间跳变量
+支持点数量分布
+```
+
+用于确认 `slice_min_support_points=2` 是否合适，以及聚合是否有效抑制了单 cell 微动。
+
+### 阶段二：切片聚合 + 空间补齐
+
+启用切片级横向聚合（`slice_aggregation_enabled=true`），同时启用同侧短间隙补齐，暂不启用时间保持和运动学防抖。
+
+验证目标：
+
+1. 聚合后 `left_width` / `right_width` 帧间跳变量显著降低。
+2. 间隙补齐的端点更稳定，被拒绝的连接次数减少。
+3. 不会因聚合引入误连接。
+
+### 阶段三：短时保持
+
+确认空间补齐安全后，启用 `boundary_hold_frames=3`，解决整片障碍短时消失的问题。
+
+### 阶段四：运动学防抖
+
+最后加入运动学失败/恢复确认，解决曲率处于阈值附近的状态跳变。
+
+分阶段实施便于明确每项修改的收益和风险，避免同时引入多种机制后无法定位问题。
+
+## 21. 回滚策略
+
+提供总开关：
+
+```yaml
+narrow_passage.enable_sparse_gap_bridge: false
+```
+
+关闭后：
+
+1. 不生成虚拟补齐边界。
+2. 段提取恢复只使用现有真实支持逻辑。
+3. 不改变消息结构和现有上下游接口。
+4. `local_path_planner` 无需同步修改。
+
+时间保持和运动学防抖也应提供独立开关或通过帧数设为 1 恢复原行为。
+
+## 22. 最终结论
+
+推荐采用"参考路径 `s-l` 坐标系下的同侧短间隙边界连续化"，而不是对二维障碍物点进行无方向的距离连接。同时，在间隙补齐之前增加切片级横向聚合，解决 sparse cell fallback 路径下单 cell 微动导致的边界跳变问题。
+
+核心原则为：
+
+```text
+切片聚合稳边界、左右分离、纵向限距、横向限跳、不跨参考线、限制虚拟比例、保留真实/虚拟语义。
+```
+
+推荐初始补齐距离为 `0.8 m`，验证后最大调整至 `1.0 m`。虚拟补齐只服务于窄通道识别、安全中心线生成和运动学稳定，不进入局部规划碰撞检测或AEB链路。该方案与当前切片式窄通道检测架构一致，改动范围可控，并能针对问题11中障碍物稀疏造成的窄道识别和运动学结果抖动进行处理。

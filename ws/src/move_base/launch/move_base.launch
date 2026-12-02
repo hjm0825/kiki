@@ -1,0 +1,33 @@
+<launch>
+  <!-- 通用参数 -->
+  <arg name="glog_dir"                default="/home/lzw/tmp/log/"/>
+  <arg name="move_base_glog_dir"      default="/home/lzw/tmp/log/move_base"/>
+
+  <!-- ===================== move_base 节点 ===================== -->
+  <node pkg="move_base" exec="move_base" name="move_base" output="screen">
+    <!-- glog 日志路径 -->
+    <param name="move_base.glog_dir"          value="$(var move_base_glog_dir)"/>
+
+    <!-- 坐标系配置 -->
+    <param name="global_frame"                value="map"/>
+    <param name="robot_base_frame"            value="base_link"/>
+    <param name="odom_frame"                  value="odom"/>
+
+    <!-- 控制参数 -->
+    <param name="move_base.back_speed_limite"      value="false"/>
+    <param name="move_base.vehicle.chassis_type"    value="0"/>
+    <param name="move_base.control.cte_stop"        value="0.0"/>
+
+    <!-- 规划相关参数 -->
+    <param name="move_base.planner_frequency"      value="20.0"/>
+    <param name="move_base.controller_frequency"   value="20.0"/>
+
+    <!-- 工况路径/文件参数（可空） -->
+    <param name="move_base.file_path"             value=""/>
+  </node>
+
+  <!-- TF: map -> base_link -->
+  <node pkg="tf2_ros" exec="static_transform_publisher" name="map_to_base_link" output="screen"
+        args="0 0 0 0 0 0 map base_link"/>
+
+</launch>

@@ -1,0 +1,5 @@
+string conflict_zone_id
+string junction_id
+PolygonMsg boundary
+float64 start_s_on_global_path
+float64 end_s_on_global_path

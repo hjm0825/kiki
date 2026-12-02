@@ -1,0 +1,59 @@
+# ============================================================================
+# Freespace planner 参数配置
+# 该文件被 freespace_planner.launch 以 rosparam 加载到节点私有命名空间(~)。
+# 参数均为默认值，可按需修改。
+# ============================================================================
+
+# --- 车辆几何参数 (三种任务共用) ---
+# 碰撞框尺寸及后向距离读取 /move_base/vehicle/*（含 base_link2back 和四个 margin）
+# 行驶单侧AEB：/aeb_node/vehicle/max_stop_lateral_offset，缺省0.35m（搜索及直线接近）
+# 旋转单侧AEB：/aeb_node/vehicle/rotate_lateral_offset，缺省0.15m（仅原地旋转）
+# 两项均从全局参数路径读取，不在本私有命名空间配置；请在节点启动前加载。
+wheel_base:     1.5                 # 轴距，前后轴中心距 (m)
+
+# --- Hybrid A* 搜索参数 (三种任务共用) ---
+steering_angle:               60.0  # 最大转向角 (deg)
+steering_angle_discrete_num:  5    # 转向角离散数量 (单侧采样个数)
+segment_length:               0.08   # 每次节点扩展的步长 (m)
+segment_length_discrete_num:  5    # 扩展段内积分/碰撞采样分段数，步距=segment_length/此值，不随地图分辨率自动调整
+state_grid_resolution:        0.04   # Hybrid A* 状态栅格 x/y 分辨率 (m)，<=0 表示沿用地图分辨率
+state_grid_yaw_resolution_deg: 1.0   # Hybrid A* 状态栅格航向分辨率 (deg)
+steering_penalty:             1.0   # 转向(非零转角)代价惩罚系数
+reversing_penalty:            2.0   # 倒车代价惩罚系数
+steering_change_penalty:      20.0   # 档位变化代价惩罚系数
+yaw_change_penalty:           20.0   # 相邻扩展节点yaw变化惩罚；0关闭，越大越偏好小曲率/大转弯半径
+max_iterations:               50000000 # Hybrid A* 最大搜索迭代次数
+max_search_time_sec:          10.0  # Hybrid A* 最大搜索时间 (s)，三种任务共用
+shot_distance:                0.0   # Reeds-Shepp 解析延拓(直接到终点)的触发距离 (m)
+use_back:                     false  # 是否允许倒车扩展
+
+# --- Clamp(叉取)任务专用参数 ---
+clamp_collision_check_timeout_sec: 1.0    # 两个拼接段共用的碰撞检查预算(s)，超时拒绝
+clamp_approach_distance:        0.1       # 终点后方设置中间目标(暂存位姿)的距离 (m)
+clamp_approach_step:            0.1        # 直线接近段的采样步长 (m)
+clamp_include_approach_segment: true       # 是否在输出中包含 中间目标->终点 的直线接近段；false 则路径止于中间目标
+clamp_goal_position_tolerance:  0.06        # 终点位置容差 (m)
+clamp_goal_yaw_tolerance:       3.14159265358979323846  # 终点航向容差 (rad)，默认 pi 表示不限制航向
+clamp_yaw_rotation_threshold:   0.05       # 触发原地旋转的航向偏差阈值 (rad)
+clamp_rotation_step:            0.1        # 原地旋转的采样步长 (rad)
+clamp_final_end_vel:            0.1        # 整条轨迹最后一段最后一个点的目标速度 (m/s)，默认 0 表示终点停车
+
+# --- Clamp 速度规划参数 ---
+# 行驶段 (直行/曲线段)
+clamp_start_vel:                0.1        # 每个行驶段第一个点的起步速度 (m/s)，0 表示从静止起步
+clamp_max_forward_vel:          0.15        # 行驶段前进最大速度 (m/s)
+clamp_max_reverse_vel:          0.5        # 行驶段倒车最大速度 (m/s)
+clamp_longitudinal_acc:         0.2        # 行驶段最大纵向加速度 (m/s^2)
+clamp_longitudinal_dec:         0.3        # 行驶段最大纵向减速度 (m/s^2)
+clamp_max_lateral_acc:          0.5        # 行驶段最大侧向加速度 (m/s^2)，按曲率限制弯道速度 v<=sqrt(a_lat/|kappa|)
+# 原地旋转段
+clamp_rotation_vel:             0.04        # 旋转段巡航角速度 (rad/s)
+clamp_rotation_start_vel:       0.08        # 每个旋转段第一个点的起步角速度 (rad/s)，0 表示从静止起步（限幅到巡航上限）
+clamp_max_angular_vel:          0.1        # 旋转段角速度硬上限 (rad/s)，实际巡航取 min(rotation_vel, max_angular_vel)
+clamp_angular_acc:              0.1        # 旋转段最大角加速度 (rad/s^2)
+clamp_angular_dec:              0.2        # 旋转段最大角减速度 (rad/s^2)
+
+# --- 调试输出参数 ---
+debug_enable:   true    # 是否启用调试输出 (RViz 话题 + 可选 CSV)
+output_root: "/opt/leador/logs"       # 已存在的输出根;动创建启动日YYYYMMDD目录
+debug_csv_enable: true              # 成功规划输出CSV；达到50份删除最早10份托管CSV

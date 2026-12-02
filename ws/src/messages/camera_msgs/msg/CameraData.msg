@@ -1,0 +1,12 @@
+# CameraData.msg
+std_msgs/Header header
+uint32 sequence
+uint8 message_type
+int32 avoid_start_result
+int32 avoid_result
+int32 current_area
+int32 total_area
+float32 x
+float32 y
+float32 z
+int32 number

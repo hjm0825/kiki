@@ -1,0 +1,653 @@
+> 2026-10-20更新：当前调试配置启用 `dynamic_decision.force_all_scenes=true`，关闭Detect和窄通道门控；本文原门控流程仅适用于force=false。最新调用顺序与录包/回放方法见[动态绕障强制入口调试](动态绕障强制入口调试.md)。
+
+# 动态绕障决策输入输出接口说明（局部决策集成）
+
+初始化、输入、计算及输出函数关系见[函数流程图](动态绕障决策函数流程图.md)。
+
+> 日期：2026-10-19。适用工程：decision_planning_66e3198，集成基线66e3198。
+> 本文以当前三组 .hpp/.cpp 的实际实现为准，供局部决策算法接入和排查使用。
+> 当前节点启用参数后自动接入主周期；`Detect()` 后通过检测结果和地图标记联合门控。
+> 本文手动接口示例用于独立调用方，生产节点无需再额外调用Run，避免同周期重复执行。
+> 最新接入规则和验证方式见[窄通道门控接入说明](动态决策窄通道门控接入.md)。
+
+## 1. 集成先看这里：统一使用哪个接口
+
+**推荐使用 `DynamicDecisionRosAdapter`，真正执行动态绕障决策的是它的 `Run()`。**
+先阅读本节接口表，再按第4节的步骤接入。第7节只供需要自定义输入/仲裁的高级调用者使用。
+
+当前节点已经读取参数并构造适配器，获取对象即可，不要每次决策重建对象：
+
+```cpp
+auto& adapter = GetDynamicDecisionAdapter();  // 在LocalDecisionNode成员函数内
+// 若在持有该节点对象的代码中访问，则使用node->GetDynamicDecisionAdapter()。
+```
+
+| 可用接口 | 接口作用 | 谁调用、何时调用 |
+|---|---|---|
+| `GetDynamicDecisionAdapter()` | 取得节点已经构造好的ROS适配器引用 | 集成在自己选定的接入位置获取；获取本身不运行算法 |
+| `adapter.InitializeInputs()` | 创建感知/规划订阅及可选显示资源 | 接入初始化时执行一次；重复调用幂等 |
+| `adapter.UpdateVehicleState(state, received_at)` | 将已有自车状态和原接收时间送入适配器缓存 | 有自车数据时主动馈入；可在调用Run前复制最新缓存后馈入 |
+| `adapter.Run(sequence, baseline, &candidate, &dynamic_output, &error)` | 冻结输入、校验时效、执行算法、映射候选行为并保护基础停车 | **局部决策决定调用位置和频率**；这是统一决策调用入口 |
+| `adapter.PublishVisualization(final_behavior)` | 发布最近一次Run采集的图形，显示调用方的最终行为 | 可选；最终仲裁/正式消息发布后主动调用，必须对应同一次Run |
+| `adapter.OnDynamicTrajectory(msg)` | 转换并缓存规划轨迹 | InitializeInputs后由ROS订阅自动触发；已有订阅时也可直接馈入 |
+| `adapter.OnDynamicPerception(msg)` | 转换并缓存感知目标/预测序列 | InitializeInputs后由ROS订阅自动触发；已有订阅时也可直接馈入 |
+| `adapter.BuildSnapshot()` | 复制当前缓存并重算fresh | 排查输入或自定义分步仲裁时使用；不运行算法 |
+| `adapter.interface()` | 访问纯C++输入输出接口 | 高级分步调用使用，见第7节 |
+| `adapter.interface().config()` | 查看归一化后的enabled、话题、超时及算法配置 | 初始化检查或排查配置时使用 |
+
+`InitDynamicDecisionAdapter()` 是节点内部的对象构造函数，节点启动时已经调用；
+启用动态决策时它初始化订阅并注册引擎回调；启动时不执行算法。
+
+当前节点由OnTimer驱动，BuildDecisionInput馈入自车状态，ProcessToContext在Detect后进行门控并调用Run。
+InitializeInputs不创建独立动态定时器；功能默认关闭，启用后还需地图、轨迹、感知及自车输入有效。
+
+| 文件组 | 作用 |
+|---|---|
+| dynamic_decision.hpp/.cpp | 算法输入、配置、输出、预测处理和冲突判定 |
+| dynamic_decision_interface.hpp/.cpp | 纯C++输入校验、核心计算及行为映射 |
+| dynamic_decision_ros_adapter.hpp/.cpp | ROS回调、缓存、显式运行入口及可选显示 |
+
+新集成不使用旧Snapshot/Target恒速入口和旧DecisionState锁存重载。
+正式Run是单帧计算；跨周期稳定化、场景优先级和执行时机由局部决策负责。
+
+## 2. 输入消息与字段来源
+
+### 2.1 数据源
+
+| 数据 | 话题 | ROS 2类型 | 接收来源/QoS |
+|---|---|---|---|
+| 自车状态 | /vehicle/state（复用已有订阅，可配置） | ld_local_decision_output_msgs/msg/VehicleStateMsg | 节点已有订阅，QoS(10)，可靠；需主动馈入适配器 |
+| 决策用规划轨迹 | /local_planner/dynamic_decision_trajectory | ld_planning_msgs/msg/TrajectoryInfos | reliable，KeepLast(10) |
+| 感知预测目标 | /perception/prediction/objects | perception_fuse_msgs/msg/DetectedObjectArray | SensorDataQoS，best effort |
+
+感知的 /prediction/trajectories、/prediction/objects_info、/prediction/bounding_boxes
+为可视化消息，不作为算法输入。
+
+### 2.2 自车输入
+
+`DynamicDecisionRawInput::vehicle_state` 复用局部决策的 `VehicleState`：
+
+| 字段 | 单位与要求 | 核心用法 |
+|---|---|---|
+| x、y | map下车体中心位置，m，有限值 | 投影到规划折线，构建对称纵向车体包络 |
+| velocity | m/s，有限值，可带符号 | 适配层取abs作为实际速度 |
+| vehicle_length | m，有限且>0 | 自车纵向包络长度 |
+| vehicle_width | m，有限且>0 | half_left=half_right=vehicle_width/2 |
+| gear | GearType | DRIVE与REVERSE方向冲突时拒绝；UNKNOWN/PARK/NEUTRAL不作为方向推断来源 |
+| yaw | rad | 正式核心不使用；开启自车可视化时需提供有效车身朝向 |
+
+当前接口没有自车frame_id可供校验，调用方必须保证位置已是map。
+核心按车体中心及半车长计算；若已有定位数据表示后轴或其他参考点，
+应由调用方按车型几何统一参考点，不能直接当车体中心使用。
+左右半宽当前表示车体碰撞走廊，不是道路可通行宽度，也不是绕行侧向可行性判断。
+
+### 2.3 规划轨迹输入
+
+将消息转换为 `DynamicDecisionTrajectoryInput`：
+
+| C++字段 | ROS来源/填写方式 | 要求 |
+|---|---|---|
+| stamp_ns | header.stamp转换为纳秒 | 保留原请求时间戳，非零；不要替换为决策调用时刻 |
+| frame_id | header.frame_id | map；比较时允许前导/，不接受base_link |
+| run_direction | 按run_direction_type.type的枚举常量显式转换 | FORWARD或REVERSE |
+| points[i].x/y | trajectory.points[i].pose.position.x/y | 有限值，按实际行驶方向排列 |
+| points[i].longitudinal_velocity_mps | 同名轨迹点字段 | 所有点速度必须有限，可为负 |
+| fresh | 调用层根据接收年龄填写 | 每周期重算 |
+
+内部 `RunDirection` 为 UNKNOWN=0、FORWARD=1、REVERSE=2；
+规划消息枚举为 FORWARD=0、REVERSE=1、RATATIONINPLACE=2。
+两者数值不相同，禁止直接static_cast：
+
+```cpp
+if (msg.run_direction_type.type == ld_planning_msgs::msg::RunDirectionType::FORWARD)
+  trajectory.run_direction = dynamic_decision::RunDirection::FORWARD;
+else if (msg.run_direction_type.type == ld_planning_msgs::msg::RunDirectionType::REVERSE)
+  trajectory.run_direction = dynamic_decision::RunDirection::REVERSE;
+else
+  trajectory.run_direction = dynamic_decision::RunDirection::UNKNOWN;
+```
+
+原地旋转在当前接口中为UNKNOWN，拒绝进入动态核心；调用层应走原地旋转业务流程。
+倒车同样按实际运动方向排列点，适配层不会倒序，也不会根据速度正负自动猜方向。
+
+至少两个点且至少存在一对不重合的相邻点。核心用整条输入折线，
+goal=path.back()；不按front_length/back_length自动裁剪。
+名义规划速度取首点速度绝对值，其他点速度当前只做有限值检查：
+
+```text
+ego_actual_speed = abs(vehicle_state.velocity)
+ego_plan_speed   = abs(trajectory.points.front().longitudinal_velocity_mps)
+自车预测速度    = max(ego_actual_speed, ego_plan_speed)
+```
+
+规划端应提供未被动态STOP反向覆盖的名义速度。若反复把制动后的零速作为名义速度，
+预测范围可能缩短，增加STOP/KEEP切换。适配层不缓存历史名义速度。
+扫描还受轨迹终点和最多4000个步进区间限制，配置10s并不代表每条短轨迹都覆盖10s。
+
+### 2.4 感知目标输入
+
+将数组转换为 `DynamicDecisionPerceptionInput`，将每个目标转换为
+`DynamicDecisionObjectInput`：
+
+| C++字段 | ROS来源 | 要求/说明 |
+|---|---|---|
+| perception.stamp_ns | DetectedObjectArray.header.stamp | 保留源时间；非零且不超过int64最大纳秒值 |
+| perception.frame_id | 数组header.frame_id | map；当前位置和所有预测点已经在同一坐标系 |
+| objects[i].id | std::to_string(object.id) | uint32跟踪ID转字符串，不截成int32 |
+| x、y | object.pose.position.x/y | map下当前位置；非有限位置由核心跳过该目标 |
+| length、width | object.dimensions.x/y | 3D包围盒物理长宽，m；不取2D像素width/height |
+| predicted_trajectory[k].x/y | object.predicted_trajectory[k].point.x/y | 原始顺序复制，不在订阅层删点或重采样 |
+| perception.fresh | 调用层根据接收年龄填写 | 空objects的有效新帧也应为true |
+
+适配层不依据object.valid、分类、velocity_reliable等字段过滤目标。
+不读取感知velocity.linear、heading或pose.orientation来推算目标运动方向。
+预测方向及速度由核心多点拟合得到。
+
+动静态只由原始predicted_trajectory是否为空判定：
+
+- 空列表：静态目标，保留当前位置和尺寸参与静态绕障判断。
+- 非空列表：动态目标；即使异常点全部被清洗掉，也不重新分类为静态。
+- arrays.objects为空：表示本帧没有目标，正常返回有效KEEP；不等同于未收到感知。
+
+长宽无效时核心分别用自车长度、自车总宽替代，目标长度还限制到输入路径长度；
+这属于降级评估，不能把尺寸默认化理解为感知已经提供可靠尺寸。
+预测点全部无效时，动态目标回退到当前位置，无有效拟合则不获得可靠同向判定。
+
+## 3. 时间、坐标与缓存约定
+
+正式算法所有数据均使用map，不执行map/base_link转换。
+可视化输出使用base_link，只在可视化模块中做TF，缺少显示TF不影响map算法计算。
+
+感知预测点按数组下标解释：
+
+```text
+predicted_trajectory[0] : t=0
+predicted_trajectory[k] : t=k×prediction_dt
+当前prediction_dt=0.1s，最多36点时覆盖3.5s
+```
+
+逐点PointStamped.header.stamp当前忽略。感知覆盖区间按时间线性插值；
+超出感知末点后，沿通过残差/方向一致性检查的多点尾部趋势外推；
+拟合失败保持末点，不用最后两点方向或感知速度替代拟合。
+
+三源时间戳不要求相等，采用各源最新接收快照和独立时效门：
+
+| raw字段 | 默认超时 | 用途 |
+|---|---:|---|
+| vehicle_state_fresh | 0.2s | 是否允许本帧自车输入 |
+| trajectory.fresh | 0.5s | 是否允许本帧轨迹输入 |
+| perception.fresh | 0.5s | 是否允许本帧感知输入 |
+| 各received、age_s字段 | 未收到=false、age=-1 | 失败日志区分未收到、超时和时间异常 |
+
+使用ROS适配器Run时，BuildSnapshot自动按缓存接收时间重算fresh，调用者不用手工设置。
+只有自己组装raw调用纯C++接口时，才由调用方填写fresh；
+纯C++接口不会按age_s或超时参数自动重算。推荐规则：
+已收到且接收年龄>=0，且timeout<=0或接收年龄<=timeout。
+关闭超时检查仍要求已收到且时间未回跳。使用同一时钟计算接收年龄。
+received/age_s目前用于诊断，不替代fresh门。
+
+当前实现不按感知源时间与调用时刻的差值平移预测时间轴，也不补偿传输延迟，
+不代表采用严格时间同步或已经消除跨源时间误差。
+如需延迟补偿，应统一扩展时间契约，不能由不同调用点分别改下标。
+
+ROS适配器的两个订阅callback只转换、更新缓存及接收时间，不调用算法。
+BuildSnapshot短时间加锁复制三源快照，Run释放输入锁后计算，并在适配器内串行执行。
+调用层管理跨模块调度、序号、对象/节点生命周期和业务仲裁。
+自车UpdateVehicleState必须传真实的原接收时刻，不能每周期用now刷新一份旧缓存。
+
+## 4. 如何把动态绕障决策模块调起来
+
+### 4.1 准备参数与对象
+
+节点LoadParams已经读取 `config/local_decision.yaml` 中的dynamic_decision参数，
+InitDynamicDecisionAdapter已经构造好对象。确认：
+
+```yaml
+dynamic_decision.enabled: true
+# 需要二维图形时才开启：
+dynamic_decision.visualization.enabled: true
+```
+
+算法开关true表示允许显式使用，不会自动接入任何业务流程。
+工程YAML默认算法true、显示false；不加载YAML时节点算法参数默认false。
+launch里的显示开关默认为false，需要图形时传 `visualization_enabled:=true`；
+读取显示参数后仍需以下初始化、Run及显式图形发布。
+
+调用头文件：
+
+```cpp
+#include "local_decision/dynamic_decision_ros_adapter.hpp"
+```
+
+节点外的其他代码若自行构造适配器，使用相同构造接口：
+
+```cpp
+// node、config、visual_config、decision_rate由调用方提供。
+// 对象必须长期持有，其寿命不能超过node；不要按每帧临时创建。
+local_decision::DynamicDecisionRosAdapter adapter(
+    node, config, visual_config, decision_rate);
+```
+
+构造不创建ROS资源。配置按值保存，部分预测参数会归一化；
+adapter.interface().config()可查看实际算法配置。当前无运行时配置更新接口，
+配置改变时需重建适配器或重启节点，并按项目规范先停止相关调用/回调。
+
+### 4.2 初始化一次，启动输入接收
+
+集成在自己确定的初始化位置执行：
+
+```cpp
+auto& adapter = GetDynamicDecisionAdapter();
+if (!adapter.InitializeInputs()) {
+  // enabled=false或输入初始化失败；不进入后续动态调用流程。
+  return;
+}
+```
+
+InitializeInputs返回true只表示订阅资源已创建，不表示三源数据已经收到或新鲜。
+ROS executor需要正常spin才能执行输入callback。
+
+适配器随后自动接收：
+
+- /local_planner/dynamic_decision_trajectory → OnDynamicTrajectory。
+- /perception/prediction/objects → OnDynamicPerception。
+
+以上callback只转换、缓存并记录接收时刻，不运行算法。
+正常ROS接入时无需手动调用这两个callback，也不需要再重复创建相同订阅。
+已有自己的订阅时，可选择直接馈入两个callback并自行管理QoS/接收调度；
+这种模式可不使用InitializeInputs创建订阅，但显示资源也不会自动初始化。
+
+### 4.3 主动提供自车输入
+
+适配器不新增自车订阅，原节点OnVehicleState也没有自动转发给它。
+调用者必须复用已有自车来源，主动调用：
+
+```cpp
+adapter.UpdateVehicleState(vehicle_snapshot, original_received_at);
+```
+
+第一个参数是当前自车状态副本，第二个参数是这份状态的**原接收时间**。
+received_at应与适配器所属node使用同一种时钟。
+若运行前读取的是旧缓存，必须保留旧接收时间，不能用now把旧数据变“新”。
+
+在当前LocalDecisionNode中，可按以下方式复制已有输入；以下是接入参考片段，
+放置位置由集成决定，本文没有给现有节点添加调用：
+
+```cpp
+local_decision::VehicleState vehicle_snapshot;
+rclcpp::Time original_received_at(0, 0, this->get_clock()->get_clock_type());
+bool received = false;
+{
+  std::lock_guard<std::mutex> lock(mutex_);
+  received = has_vehicle_state_;
+  if (received) {
+    vehicle_snapshot = latest_vehicle_state_;
+    original_received_at = vehicle_state_received_at_;
+  }
+}
+if (received) {
+  GetDynamicDecisionAdapter().UpdateVehicleState(
+      vehicle_snapshot, original_received_at);
+}
+```
+
+输入锁释放后再运行算法。未收到自车时不要伪造一份默认状态馈入；
+首次Run会返回vehicle_state_stale。首次尚未收到轨迹/感知时也会返回对应stale原因。
+
+### 4.4 统一调用Run，取得候选，交给业务仲裁
+
+ROS适配器的正式调用签名为：
+
+```cpp
+bool Run(
+    std::uint64_t sequence,
+    const local_decision::BehaviorDecision& baseline,
+    local_decision::BehaviorDecision* candidate,
+    dynamic_decision::DynamicDecisionOutput* output,
+    std::string* error);
+```
+
+| 参数 | 应传什么 |
+|---|---|
+| sequence | 调用方持有的递增序号；每次调用提供一个序号，适配器不自行递增 |
+| baseline | 本周期原局部决策行为的独立快照；不能用上一周期已叠加动态结果的缓存 |
+| candidate | 非空，接收映射后的候选行为及动态诊断字段 |
+| output | 非空，接收动态核心原始结论，用于原因、目标及距离/时刻诊断 |
+| error | 建议非空，接收稳定失败码 |
+
+在集成确定的业务调用位置，完成第4.3节输入馈入后，调用如下。
+其中original_behavior和sequence由该业务流程提供：
+
+```cpp
+auto& adapter = GetDynamicDecisionAdapter();
+const local_decision::BehaviorDecision baseline = original_behavior;
+local_decision::BehaviorDecision candidate;
+dynamic_decision::DynamicDecisionOutput dynamic_output;
+std::string error;
+
+const bool ok = adapter.Run(
+    sequence, baseline, &candidate, &dynamic_output, &error);
+
+if (!ok || !dynamic_output.valid) {
+  // 本次动态结果不可执行。
+  // 按局部决策既定失效策略处理，记录error/动态原因；
+  // 不把默认action=KEEP当作结论，不沿用上次动态动作。
+  return;
+}
+
+// 此处取得了动态候选candidate，尚未改变整体DecisionOutput。
+// 把candidate送入局部决策自己的场景/安全仲裁流程。
+// 实际最终行为由该流程决定，不直接用dynamic_output.action覆盖最终行为。
+```
+
+Run内部统一执行：
+`BuildSnapshot → BuildInput → Evaluate/decide → ApplyOutput`。
+采用该入口时无需再手动调用BuildInput、Evaluate或ApplyOutput，也无需在callback里做算法。
+
+candidate和dynamic_output不是同一个层次：
+candidate已经考虑本周期基础停车联锁，dynamic_output保留核心原始动作。
+基础停车存在时，dynamic_output可能为OVERTAKE，而candidate仍为STOP；
+最终仲裁应以候选及本项目安全约束为依据。
+
+candidate只是一份输出对象。Run不会修改节点的DecisionOutput、Scene、Debug，
+不会同步所有PlannerConstraint，也不会发布正式决策消息。
+是否采用候选、其他场景优先级如何处理、哪些状态需同步及消息何时发布，
+由局部决策在现有业务流程中完成。
+
+### 4.5 可选：最终仲裁后发布同次图形
+
+需要显示时，在同次Run的最终行为确定并按项目流程发布正式消息后，主动调用：
+
+```cpp
+adapter.PublishVisualization(actual_final_behavior);
+```
+
+传入真正采用的最终行为，不能未经仲裁就用dynamic_output.action伪造最终行为。
+该函数只发布MarkerArray，不发布LocalDecisionFrame。
+Run仅在显示已启用、存在订阅者且达到采集周期时采集图形快照；
+PublishVisualization若没有显示资源或待发布快照，则直接返回。
+
+它消费最近一次Run保存的快照；下一次Run会覆盖旧的未发布快照。
+因此Run及PublishVisualization应属于同一次业务调用，完成图形发布后再开始下一次Run；
+并发调用者需在业务层确保最终行为与计算批次匹配。
+输入/TF失效图形会清理旧标记；不再调用时已有标记按lifetime过期。
+
+### 4.6 完整顺序与调用责任
+
+```text
+节点启动：LoadParams → InitDynamicDecisionAdapter
+  enabled=true：InitializeInputs、订阅地图标记、注册动态计算回调
+主周期：复制基础输入和地图标记 → UpdateVehicleState（保留原接收时间）
+  Detect → 检测/地图双门控 → 非窄通道Run一次并存储原始结果
+  原场景识别/行为选择/融合/几何判断 → ApplyOutput融合有效结果
+  统一生成约束、状态、正式输出、调试输出及可选可视化
+```
+
+地图未知或过期、窄通道、功能关闭均跳过动态计算；动态输入失败保留基础决策。
+KEEP不覆盖原行为；已有停车优先于所有动态动作；超车服从基础绕障许可。
+动态融合不直接改写速度、加速度、前瞻距离或停车距离。
+
+## 5. 输出与字段归属
+
+### 5.1 动态核心原始输出
+
+| DynamicDecisionOutput字段 | 语义 |
+|---|---|
+| valid | 输入/配置契约是否允许计算；false时action不得执行 |
+| action | KEEP/FOLLOW/STOP/OVERTAKE；使用枚举名，不直接作为ROS行为数值发布 |
+| source_trajectory_stamp_ns | 原轨迹请求时间戳，原样返回 |
+| target_id | 最高优先级行为关联的目标字符串ID；KEEP通常为空 |
+| reason | 稳定原因码，日志、回放及诊断使用 |
+| gap | 纵向包络净距，m；STOP通常取冲突时刻，FOLLOW/OVERTAKE取当前时刻 |
+| tau | 首次预测冲突相对时刻，s；静态STOP为0，无冲突时可为正无穷 |
+| degenerate_targets | 被修正或丢弃的异常目标计数，按目标统计，不是坏点数量 |
+| prediction_tail_fit_valid/vx/vy | 最终选中目标尾部拟合是否有效及map速度，m/s；仅调试用 |
+
+KEEP的gap不作为有效目标距离解释。tau应先std::isfinite后用于展示/计算；
+正无穷不是失败码，也不等于零秒冲突。
+
+valid=true不保证每个目标都可评估。核心允许部分目标尺寸替代、预测点清洗或
+投影失败跳过；即使只剩异常目标，也可能输出KEEP/nominal。
+degenerate_targets不能覆盖所有投影跳过情况；需要逐目标原因时采集Trace并查阅日志，
+不要把有效KEEP理解为“全部障碍物已证明安全”。
+
+### 5.2 ApplyOutput行为映射
+
+| 核心Action | BehaviorType | ROS behavior_type | PlannerMode（数值） | need_stop | allow_obstacle_avoidance |
+|---|---|---:|---|---|---|
+| KEEP | BEHAVIOR_KEEP_LANE | 1（BEHAVIOR_KEEP） | CRUISE（1） | false | true |
+| FOLLOW | BEHAVIOR_FOLLOW | 2（BEHAVIOR_FOLLOW） | FOLLOW（2） | false | false |
+| STOP | BEHAVIOR_STOP_WAIT | 3（BEHAVIOR_STOP） | STOP（7） | true | false |
+| OVERTAKE | BEHAVIOR_OBSTACLE_AVOIDANCE | 4（BEHAVIOR_OVERTAKE） | AVOIDANCE（3） | false | true |
+
+核心 `Action` 自身的枚举数字不是这张ROS映射表，必须使用ApplyOutput或明确映射。
+OVERTAKE只请求绕障，不提供左右绕行方向、绕行路径或可通行性证明。
+KEEP的allow_obstacle_avoidance=true表示允许该能力，不表示本帧请求执行绕行。
+
+ApplyOutput写入decision_valid、decision_sequence、source_trajectory_stamp_ns、
+target_obstacle_id、decision_reason及内部decision_gap/decision_tau。
+有效动态结果还映射上述行为及布尔字段。
+target_speed、target_acceleration、target_lookahead_distance、stop_distance、
+allow_reverse、target_reference_line_id通常保持基础行为值；
+priority仅在保留基础停车时按baseline恢复。
+allow_lane_change普通映射保持原值，仅保留基础停车分支强制false。
+
+FOLLOW的目标速度由速度规划设计，不能把尾部拟合速度直接当本模块的target_speed。
+STOP也不会自动把target_speed置零；执行端/速度规划必须遵守need_stop及STOP模式。
+在最终输出组装前，应按融合后的行为同步PlannerConstraint、场景/调试状态等关联项，
+不能认为Run会更新完整DecisionContext或重新构建所有规划约束。
+
+### 5.3 本周期停车联锁
+
+local_baseline满足任意一项：need_stop=true、行为STOP_WAIT或规划模式STOP，
+且动态原始动作不是STOP时，最终行为保持STOP：
+
+- need_stop=true、规划模式STOP，绕障/变道许可false。
+- priority、target_obstacle_id采用基础停车的值。
+- decision_reason为local_stop_preserved:加动态原因码。
+- Run仍返回true，dynamic_output仍保留原始动态动作和目标。
+
+因此最终发布应读取merged，而不是直接按dynamic_output.action重新覆盖。
+此分支的内部gap/tau仍是动态原始诊断，不是基础停车目标的距离/时刻。
+
+当前联锁仅保护上述停车语义。有效KEEP/FOLLOW/OVERTAKE会覆盖基础窄通道、
+变道或其他非停车场景的behavior_type/planner_mode。
+若局部决策要保留这些场景优先级，应使用第7节分步调用，将动态结果送入统一行为仲裁。
+
+### 5.4 ROS输出
+
+```text
+Topic: /local_decision/local_decision_frame
+Type:  ld_local_decision_output_msgs/msg/LocalDecisionFrameMsg
+访问:  msg.behavior_decision
+```
+
+本模块不另建正式行为输出话题。最终BehaviorDecision由现有ConvertToRos转换，
+写入LocalDecisionFrame的behavior_decision字段后统一发布。
+已同步消息包含decision_valid、decision_sequence、source_trajectory_stamp_ns、
+target_obstacle_id、decision_reason；不包含decision_gap/decision_tau，
+后两者仅在C++、日志/Trace中使用。本文不要求扩展现有消息。
+LocalDecisionFrame.header是项目HeaderMsg，不是输入std_msgs/Header；
+决策请求关联使用behavior_decision.source_trajectory_stamp_ns，不用输出frame时间替代。
+
+## 6. 算法结论与失败处理
+
+逐目标候选全量扫描后，按STOP > FOLLOW > OVERTAKE > KEEP选择；
+同动作按gap较小的目标选择，gap完全相等时保留先遇到的候选。
+
+静态目标：走廊外或完整包络在车后时KEEP；走廊内且未完全在车后，
+当前净距小于static_overtake_min_gap时STOP，否则OVERTAKE。
+动态目标：依据预测点同步检查目标包络与自车纵向包络/路径走廊的时空重叠；
+非同向冲突STOP，同向近距FOLLOW，满足净距与速差的预测冲突OVERTAKE，
+走廊外同向并入冲突且未优先触发超车条件时STOP，其余同向冲突FOLLOW。
+
+| 返回/有效性 | 调用层处理 |
+|---|---|
+| Run=true且output.valid=true | 已成功映射；以merged为最终候选，继续业务仲裁/发布 |
+| Run=false且output.valid=false | 禁用、输入/配置不满足；不执行action，按本周期基础行为及既定失效策略处理 |
+| Run=false且output.valid=true | 核心算出结论但行为映射失败，例如behavior为空；不得宣称已集成成功 |
+
+常见失败码：
+
+| 失败码 | 排查内容 |
+|---|---|
+| dynamic_decision_disabled | enabled是否显式开启、参数是否实际加载 |
+| vehicle_state_stale / trajectory_stale / perception_stale | 是否收到、接收年龄、fresh判定及超时参数 |
+| trajectory_frame_not_map / perception_frame_not_map | 输入是否map；是否误接可视化数据 |
+| trajectory_stamp_invalid / perception_stamp_invalid | 源时间是否有效、非零，感知sec/nanosec转换是否正确 |
+| run_direction_unknown / run_direction_conflict | 显式枚举转换、原地旋转、轨迹方向与档位 |
+| vehicle_state_non_finite / vehicle_geometry_invalid | 自车有限值及正车长/车宽 |
+| trajectory_non_finite / trajectory_degenerate | 坐标/速度NaN或Inf、点数及重合点 |
+| plan_degenerate / ego_projection_invalid | 核心路径构建、自车位置是否可可靠投影 |
+| snapshot_degenerate / targets_stale | 核心输入或配置是否合法、直接调用时的targets_fresh |
+| null_output / null_decision_output / null_behavior_output | 调用方输出指针 |
+
+核心无效结果经ApplyOutput后error可能为dynamic_decision_invalid:加原因码；
+Run的BuildInput失败直接保留输入失败码。日志与output.reason可帮助定位来源。
+有效原因包括no_target、nominal、static_obstacle_stop、static_obstacle_overtake、
+intrusion_stop、intrusion_stop_ego_stopped、same_dir_close_follow、
+same_dir_speed_diff_overtake、same_dir_merge_yield_stop、same_dir_closing_follow。
+原因码用于诊断；控制流程优先读valid/action，避免按字符串代替行为枚举。
+
+Run失败会回写无效诊断字段，但不会自动把已有行为改成STOP。
+原局部决策整体输入失败时，节点PublishInputFailure保持原基础安全STOP流程，
+不添加动态序号/原因、不调用动态算法或图形清理；动态模块失效处置由主动调用者决定。
+
+## 7. 高级可用接口：仅在需要分步仲裁或自建输入时使用
+
+本节方法属于 `DynamicDecisionInterface`，不是第4节ROS适配器Run的重复调用步骤。
+通过 `const auto& core_interface = adapter.interface();` 取得对象。
+
+| 方法 | 使用场景 | 需要自行负责的事项 |
+|---|---|---|
+| BuildInput(raw,&input,&error) | 复用输入校验/组装 | 接收时效与map保证；检查bool |
+| Evaluate(input,counter,log,trace) | 获得核心原始结论，交统一场景仲裁 | 先验证输入，检查output.valid；自行管理enabled门 |
+| ApplyOutput(output,seq,&behavior,&error,&baseline) | 采用当前行为映射及停车联锁 | 本周期独立baseline、最终状态/约束同步 |
+| core_interface.Run(raw,...) | 自己已经持有完整raw，采用纯C++默认映射路径 | 配置启用、raw/fresh、序号和发布；它的签名不同于ROS适配器Run |
+| dynamic_decision::decide(input,config,counter,log,trace) | 纯算法/离线回放或外部系统直连 | 核心输入全部契约、配置、时效、行为映射及融合 |
+
+BuildInput、Evaluate和ApplyOutput不自行检查enabled；
+只有Run执行enabled门，使用分步调用时必须在调度层加开关判断。
+直接核心输入没有frame_id及感知源时间字段，无法自行验证坐标来源或消息时间有效性。
+直接调用者自行设置非负实际/名义速度、明确方向、半宽、goal、targets_fresh，
+并保持is_static由原始列表决定。
+
+分步仲裁推荐过程为：
+`enabled门 → BuildInput成功 → Evaluate有效 → 局部决策统一仲裁 → 最终输出组装`。
+统一仲裁如采用ApplyOutput，仍需遵守第5节的字段覆盖规则。
+分步日志没有Run融合后的最终日志修正，上层应补充实际发布行为记录。
+
+
+纯C++组合入口的完整签名仅供该高级路径使用：
+
+```cpp
+bool DynamicDecisionInterface::Run(
+    const DynamicDecisionRawInput& raw,
+    std::uint64_t decision_sequence,
+    BehaviorDecision* behavior,
+    dynamic_decision::DynamicDecisionOutput* output,
+    std::string* error,
+    dynamic_decision::Polyline::Counter* counter = nullptr,
+    const dynamic_decision::DecisionLogSink& log = {},
+    const BehaviorDecision* local_baseline = nullptr,
+    dynamic_decision::DynamicDecisionTrace* trace = nullptr) const;
+```
+
+如果只需要“候选”，不希望采用默认行为映射：
+`adapter.BuildSnapshot() → core_interface.BuildInput()成功 → core_interface.Evaluate()有效 → 自己的局部决策仲裁`。
+这里的Evaluate不会替ROS适配器生成待发布显示快照；图形需调用者另外管理。
+BuildInput失败后不得再Evaluate默认输入；Evaluate无效时不得ApplyOutput后当作成功结果。
+
+## 8. 参数映射与可选诊断
+
+下表只列当前正式主接口需要的有效参数；详细中文说明见
+[local_decision.yaml](../config/local_decision.yaml)。
+YAML前缀为dynamic_decision，C++算法字段位于config.algorithm。
+
+| YAML后缀 | C++字段（algorithm下） | 默认值 |
+|---|---|---:|
+| algorithm.still_speed | decision.stillSpeed | 0.1 |
+| algorithm.same_direction_angle_deg | decision.sameDirAngleDeg | 26.6 |
+| algorithm.overtake_speed_diff | decision.overtakeSpeedDiff | 1.0 |
+| algorithm.overtake_min_gap | decision.overtakeMinGap | 3.0 |
+| algorithm.follow_ratio / follow_min / follow_max | decision.followRatio / followMin / followMax | 2.0 / 0.6 / 2.5 |
+| algorithm.horizon / time_step | decision.horizon / timeStep | 10.0 / 0.2 |
+| algorithm.max_target_speed | decision.maxTargetSpeed | 8.0 |
+| algorithm.projection_window_segments | decision.projectionWindowSegments | 40 |
+| prediction.dt | prediction_dt | 0.1 |
+| prediction.tail_fit_min_points / tail_fit_window | tail_fit_min_points / tail_fit_window | 3 / 1.0 |
+| prediction.tail_fit_max_rmse / tail_fit_min_direction_cos | tail_fit_max_rmse / tail_fit_min_direction_cos | 0.5 / 0.0 |
+| prediction.max_jump / jump_speed_scale | prediction_max_jump / prediction_jump_speed_scale | 2.0 / 1.5 |
+| static_overtake_min_gap | static_overtake_min_gap | 3.0 |
+
+enabled、topics.perception/trajectory及input_timeout.vehicle_state/trajectory/perception
+对应接口Config同名用途字段，由节点调度/订阅层使用。
+构造函数会安全默认化部分预测参数；核心决策门限无效会输出无效结论，
+例如time_step必须>0、follow_max>=follow_min、角度需在0~180度。
+可通过config()查询实际归一化后的参数，不应只记录原始YAML值。
+
+same_direction_span仅用于废弃的旧锁存兼容路径；slow_speed、rear_margin、
+rear_closing_speed、ignore_historical_conflict当前统一主核心不读取。
+front_length/back_length用于发布端范围约定，核心不据此裁剪路径。
+旧Config中的stopMinHold/stopClearCycles等不作用于正式Run。
+
+ROS适配器Run已管理自己的日志及可选显示Trace，调用者不用传这些参数。
+以下counter/log/trace仅供纯C++高级接口使用；常规可传nullptr/空日志。需要逐目标依据时：
+
+```cpp
+dynamic_decision::DynamicDecisionTrace trace;
+trace.options.max_objects = 200;
+trace.options.max_points_per_object = 128;
+// 作为Run的最后一个参数传&trace；每次调用会重置结果并保留options。
+```
+
+Trace提供逐目标动作、异常状态、原始/计算尺寸、当前s/l/gap、真实判定依据、
+首次冲突时刻与双方位置、拟合及展示采样。options限制详情，不截断算法输入；
+详情不足时读取details_truncated/detail_available。
+trace.has_selected=false时，不解释selected_source_index。
+日志统一带[动态绕障]，关键结果包含最终目标、判定时刻、双方map位置和门限，
+生产ROS适配器将核心、接口的日志回调统一接入glog：正常结果使用LOG(INFO)，
+输入校验失败、目标输入异常和输出失败使用LOG(WARNING)，并追加动态调用序号。
+初始化与可视化日志同样使用glog；不要在回调里再重复拼接该标签。
+动态日志复用local_decision_node的glog初始化、文件大小和实时刷新配置，
+默认INFO文件前缀为/opt/leador/logs/YYYYMMDD/local_decision/local_decision_，
+WARNING也会写入INFO文件。可用launch参数glog_dir覆盖文件前缀，
+例如glog_dir:=/tmp/local_decision_（父目录需已存在）；glog_dir实际是文件前缀。
+这些动态日志不再经RCLCPP写入/rosout，核验时需同时保存glog文件。
+可视化异常在各次实际发布/失败提示时记录，不再额外使用ROS的一秒节流。
+纯C++接口仍接受可选DecisionLogSink，由调用方选择日志接收方式。
+
+可视化为独立可选功能：/local_decision/dynamic_decision_markers，
+MarkerArray，base_link，默认关闭。参数开启后仍需显式初始化并发布图形。接入方式见
+[二维可视化集成报告](动态绕障二维可视化集成报告.md)。
+
+## 9. 工程接入与联调检查
+
+同一local_decision包内，算法和适配源已编入local_decision_core，
+调用目标链接该库即可。算法/适配不依赖ROS；
+外部离线工程可直接编译dynamic_decision.cpp、dynamic_decision_interface.cpp，
+并提供include目录及local_decision_types.hpp/common_types.hpp。
+可视化库local_decision_dynamic_ros_adapter按需链接。
+消息接收层需要ld_planning_msgs、perception_fuse_msgs，
+正式输出使用已有ld_local_decision_output_msgs。
+工程使用C++17，源码和中文日志为UTF-8。
+
+当前CMake没有单独导出的dynamic_decision算法包或稳定二进制接口承诺；
+跨包使用时需按目标项目的库导出方式对接，不能假设已经存在可find_package的独立包。
+
+联调至少检查：有效空目标KEEP、静态近距STOP与安全净距OVERTAKE、
+同向FOLLOW、横穿STOP、倒车负速度、三源超时/错帧拒绝、基础停车不被解除、
+STOP解除时使用新的本周期baseline、轨迹时间戳关联、调试输出与最终行为一致。
+测试覆盖及复现：
+
+```bash
+# decision_planning_66e3198根目录
+bash local_decision/test/run_dynamic_decision_offline.sh
+bash local_decision/test/run_dynamic_decision_ros_visualization.sh
+```
+
+现有节点可参考
+[节点参数与访问入口](../src/local_decision_node.cpp)及
+[ROS适配层回调/显式执行实现](../src/dynamic_decision_ros_adapter.cpp)，
+算法接口以[dynamic_decision_interface.hpp](../include/local_decision/dynamic_decision_interface.hpp)
+及[dynamic_decision.hpp](../include/local_decision/dynamic_decision.hpp)为准。
