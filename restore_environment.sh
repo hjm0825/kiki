@@ -166,7 +166,7 @@ set +u
 source "$ROS_SETUP"
 set -u
 require_command ros2
-"$VENV_ROOT/bin/python" -c 'import carla, rclpy; print("carla+rclpy import: PASS")'
+"$VENV_ROOT/bin/python" -c 'import carla, rclpy, numpy, yaml; from PIL import Image; print("CARLA, ROS and workbench imports: PASS")'
 
 [[ "$PARALLEL_WORKERS" =~ ^[1-9][0-9]*$ ]] || \
   fail "PLANNING_SIM_BUILD_WORKERS 必须为正整数"

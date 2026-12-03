@@ -6,6 +6,7 @@ set -Eeuo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CARLA_ROOT="$PROJECT_ROOT/vendor/carla-0.9.16"
 CARLA_LAUNCHER="$CARLA_ROOT/CarlaUE4.sh"
+export CARLA_PORT="${CARLA_PORT:-2000}"
 PYTHON_BIN="$PROJECT_ROOT/venv/bin/python"
 ROS_SETUP="/opt/ros/humble/setup.bash"
 WORKSPACE_SETUP="$PROJECT_ROOT/ws/install/setup.bash"
@@ -147,15 +148,15 @@ if env -u LD_LIBRARY_PATH -u AMENT_PREFIX_PATH -u COLCON_PREFIX_PATH \
     -u CMAKE_PREFIX_PATH -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH \
     PYTHONPATH="$PROJECT_ROOT/ws/src/carla_sim_adapter" \
     "$PYTHON_BIN" -m carla_sim_adapter.world_loader \
-    --probe-only --wait-seconds 2 >/dev/null 2>&1; then
+    --probe-only --port "$CARLA_PORT" --wait-seconds 2 >/dev/null 2>&1; then
   printf '[1/4] 检测到 CARLA，复用现有服务端。\n'
 else
-  printf '[1/4] 正在启动 CARLA（低画质，1280×720）……\n'
+  printf '[1/4] 正在后台启动 CARLA（GPU 离屏渲染）……\n'
   setsid env \
     -u LD_LIBRARY_PATH -u AMENT_PREFIX_PATH -u COLCON_PREFIX_PATH \
     -u CMAKE_PREFIX_PATH -u PYTHONPATH -u QT_PLUGIN_PATH \
     -u QML2_IMPORT_PATH \
-    PLANNING_SIM_ROLE=carla "$CARLA_LAUNCHER" -quality-level=Low -windowed -ResX=1280 -ResY=720 \
+    PLANNING_SIM_ROLE=carla "$CARLA_LAUNCHER" -carla-rpc-port="$CARLA_PORT" -quality-level=Low -RenderOffScreen -ResX=1280 -ResY=720 \
     -nosound >"$RUN_DIR/carla-server.log" 2>&1 &
   CARLA_PID=$!
   CARLA_OWNED=1
@@ -169,7 +170,7 @@ env -u LD_LIBRARY_PATH -u AMENT_PREFIX_PATH -u COLCON_PREFIX_PATH \
   -u CMAKE_PREFIX_PATH -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH \
   PYTHONPATH="$PROJECT_ROOT/ws/src/carla_sim_adapter" \
   "$PYTHON_BIN" -m carla_sim_adapter.world_loader "$XODR_FILE" \
-  --wait-seconds 120 --report "$WORLD_REPORT"
+  --port "$CARLA_PORT" --wait-seconds 120 --report "$WORLD_REPORT"
 
 # Load all runtime environments here; the user exports no parameters.
 unset LD_LIBRARY_PATH QT_PLUGIN_PATH QML2_IMPORT_PATH GTK_PATH || true
@@ -178,13 +179,18 @@ source "$ROS_SETUP"
 source "$WORKSPACE_SETUP"
 set -u
 export PLANNING_SIM_ROOT="$PROJECT_ROOT"
+export PLANNING_SIM_VEHICLE="${PLANNING_SIM_VEHICLE:-t100}"
+# The web trial can run without a recorder. Standalone ROS launches retain their
+# established recording default, and the operator can enable it here explicitly.
+export PLANNING_SIM_RECORDING="${PLANNING_SIM_RECORDING:-false}"
 export ROS_DOMAIN_ID=173
 export ROS_LOCALHOST_ONLY=1
 export ROS_LOG_DIR="$RUN_DIR/ros-log"
 mkdir -p -- "$ROS_LOG_DIR" "$RUN_DIR/glog"
 
-printf '[3/4] 正在启动算法、控制器、场景管理和 RViz2……\n'
+printf '[3/4] 正在启动算法、控制器、场景管理和网页工作台……\n'
 setsid env PLANNING_SIM_ROLE=ros python3 "$LIFECYCLE" exec-child ros2 launch carla_sim_adapter simulation.launch.py \
+  web:=true rviz:="${PLANNING_SIM_RVIZ:-false}" \
   map_file:="$MAP_FILE" \
   audit_file:="$AUDIT_FILE" \
   xodr_file:="$XODR_FILE" \
@@ -197,6 +203,18 @@ setsid env PLANNING_SIM_ROLE=ros python3 "$LIFECYCLE" exec-child ros2 launch car
 ROS_PID=$!
 python3 "$LIFECYCLE" remember "$STATE_DIR/ros.identity.json" --pid "$ROS_PID" --group --role ros
 printf '%s\n' "$ROS_PID" >"$STATE_DIR/ros.pid"
+
+for ((i=0; i<600; i++)); do
+  [[ -s "$RUN_DIR/web-url" ]] && break
+  pid_is_alive "$ROS_PID" || break
+  sleep .2
+done
+[[ -s "$RUN_DIR/web-url" ]] || fail "网页服务未就绪，请查看 $LAUNCH_LOG"
+WEB_URL="$(<"$RUN_DIR/web-url")"
+printf '网页工作台：%s\n' "$WEB_URL"
+if [[ "${PLANNING_SIM_OPEN_BROWSER:-1}" == 1 ]]; then
+  xdg-open "$WEB_URL" >"$RUN_DIR/browser.log" 2>&1 &
+fi
 
 ready=0
 last_status=""
@@ -218,7 +236,7 @@ while ((SECONDS < ready_deadline)); do
   sleep 1
 done
 if [[ "$ready" -eq 1 ]]; then
-  printf '[4/4] 五项状态均已就绪。请直接在 RViz2 的 Planning Simulation 面板操作。\n'
+  printf '[4/4] 五项状态均已就绪。请在网页工作台运行导航：%s\n' "$WEB_URL"
 else
   printf '[4/4] 警告：45 秒内未达到完整就绪状态；最后状态如下：\n%s\n' \
     "$last_status" >&2

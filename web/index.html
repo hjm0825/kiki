@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16282d"><title>导航仿真</title><link rel="stylesheet" href="workbench.css"><script type="module" src="workbench.js"></script></head>
+<body>
+<main id="work">
+<header class="bar">
+<button data-act="library" aria-label="地图库" data-icon="library"></button><span id="status" role="status">连接仿真中</span>
+<div id="task-tools" class="actions">
+<button data-act="car" aria-label="摆放自车" data-icon="car"></button><button data-act="flag" aria-label="设置终点" data-icon="flag"></button>
+<button data-act="start" class="green" aria-label="开始任务" data-icon="play"></button><button data-act="cancel" aria-label="取消任务" data-icon="close"></button>
+<button data-act="obstacles" aria-label="选择要放置的障碍物" data-icon="objects">障碍物</button>
+<div id="picker" class="popover actions" hidden><button data-act="pedestrian" aria-label="放置行人" data-icon="person"></button><button data-act="vehicle" aria-label="放置乘用车" data-icon="car"></button><button data-act="barrier" aria-label="放置静态障碍物" data-icon="barrier"></button></div>
+</div><span class="spacer"></span><button data-act="terminal" aria-label="工程终端" data-icon="term"></button><button data-act="save" aria-label="保存当前布置" data-icon="save"></button>
+</header>
+<section id="scene" aria-label="实时工作台">
+<div id="nav-view" class="view"><svg id="map" role="img" aria-label="导航示意图"><g id="map-space"><g id="road-layer"></g><g id="site-layer"></g><foreignObject id="grid-layer" pointer-events="none" opacity=".8" style="display:none"><canvas id="grid-cells" style="display:block;image-rendering:pixelated"></canvas></foreignObject><g id="path-layer"></g><g id="actor-layer"></g><g id="preview-layer" pointer-events="none"></g></g></svg></div>
+<div id="camera-view" class="view inset"><img id="camera" alt="CARLA 实时相机" draggable="false" hidden><span id="camera-state">等待真实相机</span><div id="camera-events" aria-live="polite"></div></div>
+<button id="swap" data-act="swap" aria-label="点击交换主副视图"></button>
+<div class="camera-tools"><button data-act="follow" role="switch" aria-checked="true">视角控制 <i class="switch"></i></button><button data-act="home" aria-label="回到自车" data-icon="focus"></button><button data-act="fit" aria-label="查看整个路网" data-icon="fit"></button><button data-act="top-view" aria-pressed="false" hidden>俯视</button></div>
+<aside id="drawer"><button data-act="drawer" aria-label="收起障碍物管理系统">▸</button><section><h2>障碍物管理系统</h2><div id="actor-list"></div><div id="actor-settings"></div></section></aside>
+<div id="object-panel" hidden></div><div id="legend"><span class="boundary">─ 道路边界</span><span class="cells">■ 障碍栅格</span><span>● 路网节点</span><span class="global">━ 全局路线</span><span class="local">┄ 局部规划</span><span class="actual">━ 实走轨迹</span><span id="grid-status">等待栅格输入</span><span id="ruler"></span></div>
+<p id="notice" role="status" hidden></p>
+</section></main>
+<dialog id="sheet"><header><h1 id="sheet-title"></h1><button data-act="dismiss" aria-label="返回工作台" data-icon="close"></button></header><div id="sheet-body"></div><p id="sheet-notice" aria-live="polite"></p></dialog>
+<div id="tip" role="tooltip" hidden></div></body></html>

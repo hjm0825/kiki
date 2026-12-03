@@ -22,3 +22,4 @@ string run_id
 string fault_reason
 uint64 carla_frame
 float32 actual_speed_mps
+bool ego_placed

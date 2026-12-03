@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仿真界面试用 · 示例数据</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101b20;color:#f0f1e9;font:16px/1.45 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #edb75c;outline-offset:2px}button{border:1px solid #374a4d;border-radius:9px;background:linear-gradient(#25363b,#1c2b30);box-shadow:0 2px #101a1b;padding:9px 16px;transition:background .14s,transform .14s,box-shadow .14s}button:hover{border-color:#80938b}button:active{transform:translateY(2px);box-shadow:none}button[aria-disabled=true]{opacity:.53;cursor:default}.on,.gold{color:#263330;background:linear-gradient(#ffe0a5,#f0bd68);border-color:#e5bf7e}.navsel{color:#ffd080;background:#293b3b;border-color:#4a5a4e}#tip{position:fixed;z-index:99;background:#fff4d9;color:#22302a;border-radius:7px;padding:7px 12px;box-shadow:0 5px 20px #0005;pointer-events:none;font-size:14px;max-width:min(320px,94vw)}[hidden]{display:none!important}header{min-height:68px;background:#17262b;padding:12px 3.3vw;display:flex;gap:12px;align-items:center;border-bottom:1px solid #314245}header .brand{font-size:27px;line-height:1;color:#ffd080;padding:0 16px 0 0}.end{margin-left:auto}main{max-width:1600px;margin:auto;padding:24px 3.3vw 40px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3vw,44px);font-weight:650;letter-spacing:-.035em}h2{font-size:clamp(22px,2.1vw,31px)}h3{font-size:20px}.heading,.row,.bar,.tools{display:flex;align-items:center;gap:12px}.heading{justify-content:space-between;margin-bottom:20px}.muted,small{color:#aebfba}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(285px,.9fr);gap:22px}.panel,.card{background:#1a292f;border:1px solid #34464a;border-radius:14px;overflow:hidden}.card>img,.plot>img{width:100%;display:block;object-fit:cover}.card>img{aspect-ratio:1.9}.card .body,.pad{padding:22px}.card h2+p{margin:10px 0 22px}.card.b{display:flex;flex-direction:column}.card.b img{aspect-ratio:1.65}.card.b .body{flex:1}.card.b h2{font-size:25px}.plot{position:relative;background:#17282c;border-radius:13px;overflow:hidden}.plot>img{min-height:320px;aspect-ratio:1.58}.tools{flex-wrap:wrap;padding:8px;background:#1b292f;border-radius:9px;margin-bottom:12px}.tools strong{padding:0 14px;color:#ffd080}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #34464a;padding:10px 0;font-size:15px;color:#b1c0ba}.field output,.field b{color:#e8ede5}.field input,.field select,dialog input{border:1px solid #48605e;border-radius:6px;background:#17282d;color:#edf1e8;padding:6px 8px;max-width:150px}.field input{width:76px}.field label{color:#b1c0ba}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.wide{width:100%;margin-top:24px}.module{display:grid;grid-template-columns:12px 1fr auto;align-items:center;text-align:left;gap:14px;padding:7px 11px;width:100%;background:transparent;border-color:transparent;box-shadow:none}.module.chosen{background:#34433e;border-color:#53655b}.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9eada9}.lamp.ok{background:#a1d9b7}.lamp.bad{background:#ff9984}.module em{font-style:normal;color:#b9c5bf}.detail h3{margin-bottom:20px}.detail code{font:clamp(18px,2vw,29px)/1.3 monospace;overflow-wrap:anywhere}.detail .part{margin:26px 0 12px}.diag{grid-template-columns:minmax(320px,1.15fr) minmax(290px,1fr)}
+#work{position:relative;height:100dvh;min-height:460px;overflow:hidden;color:#294838;background:#19272e}#work header{min-height:58px;height:64px;background:#f5f7f0;padding:6px 14px;gap:9px}#work header button,.paper button{color:#284738;background:linear-gradient(#fdfef9,#e7eee4);border-color:#cedbcf;box-shadow:0 2px #b3c3b6;min-width:42px}#work header button.primary{background:#447c61;color:white;border-color:#345e49}#work header button.danger{color:#955038}button>svg[aria-hidden="true"]{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.status{min-width:93px;white-space:nowrap;font-size:14px}.status:before{content:'';display:inline-block;width:8px;height:8px;background:#78a48b;border-radius:50%;margin-right:7px}.view{position:absolute;inset:64px 0 0;background:#19272e}.navview,.photo{width:100%;height:100%;display:block;object-fit:cover}.blank{display:grid;place-items:center;background:#25353a;color:#bbc7be;height:100%;font-size:14px}.smallview{position:absolute;bottom:20px;left:20px;width:clamp(160px,27vw,390px);aspect-ratio:1.88;padding:0;overflow:hidden;border:1px solid #acbab0;border-radius:12px;box-shadow:0 5px 22px #0004}.view.pick{cursor:crosshair}.paper{background:#f6f9f3;color:#304b3e}.glass{position:absolute;left:20px;top:78px;display:flex;gap:9px}.switcher,.home{border:1px solid #d3dfd5;color:#284738;background:#f8fbf5;box-shadow:0 3px 9px #0003;border-radius:22px;height:40px;display:flex;align-items:center;gap:10px}.rail{display:inline-flex;align-items:center;width:44px;height:24px;border-radius:20px;background:#909c94;padding:3px}.rail:before{content:'';width:18px;height:18px;border-radius:50%;background:white;transition:transform .14s}.rail.follow{background:#34775a}.rail.follow:before{transform:translateX(20px)}.drawer{position:absolute;top:24%;right:0;width:min(360px,55vw);border-radius:12px 0 0 12px;box-shadow:0 8px 26px #0003;padding:16px}.drawer.closed{width:0;padding:0}.handle{position:absolute;right:100%;top:120px;padding:8px 3px!important;min-width:22px!important;border-radius:8px 0 0 8px}.closed .handle{top:120px}.actors{display:flex;overflow:auto;gap:6px;margin:12px 0 15px;padding-bottom:4px}.actors button{min-width:78px;font-size:13px;padding:7px}.actors button.chosen{border-color:#58816c;background:#dceade}.objects{display:flex;gap:12px}.settings button{font-size:13px;padding:7px 8px}.settings{flex:1;min-width:0}.settings .field{color:#345342;border-color:#d5dfd7;font-size:13px;padding:4px 0}.settings input{background:white;color:#284a39;border-color:#ccd8ca;width:57px}.settings .actions{gap:6px;margin-top:10px}.settings .actions button{flex:1}.choice{color:#a5d1b4;margin-top:15px}.wall{position:absolute;left:24%;top:24%;width:28%;height:5px;border:1px solid #fce0a5;background:#c99b51;transform-origin:center}.smalltext{font-size:14px}.sectiongap{margin-top:16px}.keyselected{outline:2px solid #71a482}.grow{flex:1}dialog{overflow:visible;background:#203137;color:#edf1e9;border:1px solid #70847a;border-radius:15px;box-shadow:0 20px 80px #0005;min-width:min(340px,90vw)}dialog::backdrop{background:#08131199}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;border-radius:8px;background:#ffedc8;color:#27352a;padding:7px 15px;pointer-events:none}.island{flex-shrink:0}.module-list{margin-top:12px}.layerlist{list-style:none;padding-left:0}.layerlist li{margin:8px 0}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:16px}header{gap:5px;padding:8px;flex-wrap:wrap}header button{padding:7px 9px}header .brand{display:none}#work header{gap:3px;flex-wrap:nowrap;padding:5px}#work header button{padding:6px;min-width:32px}.status{min-width:0;font-size:11px}.drawer{width:min(348px,74vw)}.glass{left:10px}.smallview{left:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#work header{position:relative;z-index:5}
+#work button[data-act="swap"]>svg,.view>svg{width:100%;height:100%;display:block;fill:none;stroke:none}
+#view{touch-action:none}
+#view [data-marker="ego"]{cursor:grab}
+#view.pick [data-marker="ego"]{cursor:crosshair}
+#view:active [data-marker="ego"]{cursor:grabbing}
+.obstacle-picker{position:relative}
+#work .obstacle-toggle{display:flex;align-items:center;gap:7px;padding:9px 12px;font-size:14px}
+.chevron{display:inline-block;width:6px;height:6px;border:solid #607a6b;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+[aria-expanded=true]>.chevron{transform:translateY(2px) rotate(225deg)}
+.obstacle-choices{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:6px;background:#f5f8ee;border:1px solid #cedbcc;border-radius:12px;box-shadow:0 8px 25px #0d1e2340}
+#work .obstacle-choices button{width:42px;height:40px;padding:6px}
+.obstacle-choices svg{width:25px;height:25px}
+.drawer h3{font-size:18px}.empty-actors{margin:16px 0 2px;color:#62786a;font-size:14px}
+.map-legend{position:absolute;bottom:20px;right:18px;display:grid;grid-template-columns:repeat(3,auto);gap:6px 13px;align-items:center;padding:10px 13px;border:1px solid #9cae9f50;border-radius:11px;background:#19282ff2;color:#e1e8df;box-shadow:0 3px 14px #10202835;pointer-events:none;font-size:12px;line-height:1.2}
+.map-legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.swatch{display:inline-block;width:19px;height:0;border-top:2px solid #90a2a4}
+.swatch.occupied{height:8px;border:0;background:repeating-linear-gradient(90deg,#edba6f 0 3px,transparent 3px 5px);width:14px;margin:0 3px 0 2px}
+.swatch.global{border-top:2px dashed #8eaeff}.swatch.local{border-color:#72dba8;border-top-width:3px}.swatch.actual{border-color:#e1e9ed}
+@media(max-width:720px){.map-legend{bottom:10px;right:8px;grid-template-columns:repeat(2,auto);gap:4px 8px;padding:7px 9px;font-size:11px}.map-legend span{gap:5px}#work .obstacle-toggle{padding:6px;gap:4px}.obstacle-toggle span{display:none}.obstacle-choices{left:50%}}
+@media(max-height:560px){.drawer{top:102px}.drawer .handle{top:76px}.actors{margin:5px 0}.drawer{padding:10px}.drawer.closed{padding:0}.map-legend{bottom:5px}}
+@media(max-height:560px){#work{min-height:0}.drawer:not(.closed){max-height:calc(100dvh - 180px)}.drawer .settings{max-height:calc(100dvh - 286px);overflow:auto}}
+@media(max-width:350px){.smallview{width:36vw}#work .status{max-width:36px;overflow:hidden;text-overflow:ellipsis}#work header{gap:2px}}
+.flag-pin{pointer-events:none}
+
+.road-sketch{display:block;width:100%;height:auto;background:#16282c;aspect-ratio:720/448}
+.card>.road-sketch{aspect-ratio:1.9}.card.b>.road-sketch{aspect-ratio:1.65}
+#draft [data-segment]{cursor:pointer}#draft [data-segment]:focus-visible{outline:2px solid #ffcd79}
+.map-catalog .card{display:flex;flex-direction:column}.map-catalog .card h2{font-size:25px}.map-catalog .card .body{display:flex;flex:1;flex-direction:column}.map-catalog .card .actions{margin-top:auto}.panel .choice{color:#d3c8ab}
+.map-preview{position:relative;overflow:hidden;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#16282c}.map-preview>.road-sketch{aspect-ratio:1.85}.placement-inset{position:absolute;bottom:4%;right:3%;width:33%;height:42%;padding:3px;border-radius:12px;border:1px solid #859283;background:#14282b;box-shadow:0 3px 12px #0b171ab8}.placement-inset [data-tip]{cursor:help}.placement-inset [data-tip]:is(:hover,:focus-visible) .pin-core{stroke:#fff9da;stroke-width:3px}.map-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:20px;align-items:stretch}
+.drawer.paper{background:linear-gradient(135deg,#253a40f7,#182a30fa);color:#eef3ed;border:1px solid #647879;box-shadow:0 12px 34px #0b161b45}
+.drawer.paper.closed{border:0}.drawer.paper button{background:#30464a;color:#e1ece3;border-color:#52696b;box-shadow:0 2px #12282c}.drawer.paper .actors button.chosen{background:#425751;border-color:#c6b58a;color:#fff1d8}.drawer.paper .settings .field,.drawer.paper .settings label,.drawer.paper .empty-actors{color:#c6d5cf;border-color:#43585a}.drawer.paper .settings input{background:#182a30;color:#edf2e9;border-color:#5b7170}.drawer.paper .handle{color:#ffe1a5}.drawer .actions button{min-height:34px}
+.smallview .edit-hit{pointer-events:none}.navview [data-edit-object]{cursor:pointer}.map-legend .grid-state{grid-column:1/-1;color:#d3bb82;font-size:11px}.map-legend .map-source{grid-column:1/-1;color:#acbfb6;display:block;max-width:29em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.swatch.node{width:7px;height:7px;margin:0 6px;border:1px solid #514730;border-radius:50%;background:#e9cb87}.swatch.edit{width:13px;height:8px;margin:0 3px;border:1px solid #81b7bb;background:#82b6bc66}.photo-note{position:absolute;bottom:16px;right:16px;padding:4px 9px;color:#eef0e4;background:#23342bbf;border-radius:7px;pointer-events:none;font-size:12px}.object-editor{position:fixed;z-index:5;width:184px;border-radius:11px;background:#f4f4e9;color:#253d35;border:1px solid #c9d1bc;box-shadow:0 4px 20px #13232a55;padding:8px 11px;font-size:13px}.object-editor>div:first-child{display:flex;align-items:center;justify-content:space-between}.object-editor .field{color:#3d554c;padding:4px 0;border-color:#cbd4c1}.object-editor input{width:58px;min-width:0;font:inherit}.object-editor button{background:#e1e9db;color:#2c493c;padding:2px 8px}.object-editor .remove-object{font-size:18px}.object-editor .field+button{margin-top:6px}.smallview .navview{background:#19282e}.edit-hit{cursor:pointer}.navview{background:#19282e}
+</style>
+<body><div id="app"></div><div id="tip" role="tooltip" hidden></div><div id="notice" class="notice" role="status" hidden></div><dialog id="dialog"></dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),app=el('app'),tip=el('tip'),dlg=el('dialog');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={library:'<path d="M3 5h4v14H3zm7 0h3v14h-3zm5 1 3-1 4 13-3 1z"/>',car:'<path d="m5 11 2-5h10l2 5m-15 0h16v7H4zm2 7v2m12-2v2m-11-6h1m8 0h1"/>',flag:'<path d="M5 21V3m1 2c5-4 8 4 14 0v9c-6 4-9-4-14 0"/>',play:'<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>',pause:'<path d="M7 5v14m10-14v14" stroke-width="4"/>',x:'<path d="m5 5 14 14m0-14L5 19"/>',terminal:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 8 4 4-4 4m7 0h4"/>',save:'<path d="M4 3h13l3 3v15H4zm4 0v7h8V3m-8 18v-7h8v7"/>',center:'<circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+icons[k]+'</svg>';
+const asset=n=>'界面试用素材/'+n+'.webp';
+function b(id,tipText,html,klass='',blocked=false,extra=''){return '<button type="button" data-act="'+esc(id)+'" data-tip="'+esc(tipText)+'" aria-label="'+esc(tipText)+'" '+(blocked?'aria-disabled="true" ':'')+'class="'+klass+'" '+extra+'>'+html+'</button>';}
+let page='work',step='road',moduleIndex=2,task='idle',car=null,goal=null,tool='',swap=false,drawer=true,menuOpen=false,actorId=1,seq=3,browserMap='园区环道 · 横穿测试',editedWall=true,wallX=0,wallRot=0,wallMoving=false;
+const defaultRoad={dir:'单向 →',left:1,right:1,width:2,max:3,policy:'停车等待'};
+let network=exampleNetwork(),selectedRoad=0,road=network.segments[0].props;
+const presets=()=>['行人','乘用车','隔离墩'].map((type,i)=>({id:i+1,type,name:type+' 01',v:[1.2,3,0][i],a:[.5,1,0][i],heading:i<2?-90:0,position:{x:[838,801,760][i],y:[170,245,335][i]},moving:false,startedAt:0}));
+let actors=presets(),maps=[{name:browserMap,actors:presets()},{name:'园区环道',actors:[]}];
+for(const m of maps){m.actorFrame='map-preview-v2';m.network=structuredClone(network);m.wall={visible:true,x:0,rotation:0};}
+const mapStoragePrefix='planning-sim:preview-map:v1:';
+function readSavedMaps(){
+  const result=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.startsWith(mapStoragePrefix))continue;
+    try{
+      const m=JSON.parse(localStorage.getItem(key));
+      if(!m||typeof m.name!=='string'||key!==mapStoragePrefix+m.name||!m.network?.segments?.length||!Array.isArray(m.network.nodes)||!Array.isArray(m.network.boundaries)||!m.wall||!Array.isArray(m.actors))continue;
+      const finite=Number.isFinite;
+      if(!m.network.segments.every(s=>typeof s.d==='string'&&s.props&&[s.props.left,s.props.right,s.props.width,s.props.max].every(finite)))continue;
+      if(!m.actors.every(o=>o&&Number.isSafeInteger(o.id)&&typeof o.name==='string'&&['行人','乘用车','隔离墩'].includes(o.type)&&finite(o.position?.x)&&finite(o.position?.y)&&finite(o.v)&&finite(o.a)&&(o.heading==null||finite(o.heading))))continue;
+      if(!m.network.nodes.every(p=>Array.isArray(p)&&p.length===2&&p.every(finite)))continue;
+      const g=m.network;
+      if(g.mapOrigin&&!['x','y','drawX','drawY'].every(k=>finite(g.mapOrigin[k])))continue;
+      if(g.nodeIds&&(!Array.isArray(g.nodeIds)||g.nodeIds.length!==g.nodes.length||!g.nodeIds.every(id=>typeof id==='string')||new Set(g.nodeIds).size!==g.nodeIds.length))continue;
+      if(!g.segments.every(seg=>!seg.controls||(Array.isArray(seg.controls)&&seg.controls.every(p=>Array.isArray(p)&&p.length===2&&p.every(finite)))))continue;
+      if(![m.wall.x,m.wall.rotation].every(finite))continue;
+      if(!m.network.example&&!(m.network.unitsPerMetre>0))continue;
+      completeTopology(m.network);result.push(m);
+    }catch{/* A damaged entry does not prevent opening other maps. */}
+  }
+  return result.sort((a,b)=>(a.savedAt||0)-(b.savedAt||0)||a.name.localeCompare(b.name));
+}
+function refreshLibrary(){
+  const builtin=maps.slice(0,2);
+  maps=builtin.concat(readSavedMaps().filter(m=>!builtin.some(b=>b.name===m.name)));
+}
+try{refreshLibrary();}catch{/* Storage may be unavailable in a private preview. */}
+window.addEventListener('storage',e=>{
+  if(e.key!==null&&!e.key.startsWith(mapStoragePrefix))return;
+  refreshLibrary();
+  if(page==='library')render();
+});
+const modules=['运行时 / 时钟','真值','地图 / 换图','全局规划','任务网关','行为决策','局部规划','局部决策','轨迹跟踪 / 控制门','场景 / 障碍','记录器','网页诊断连接'];
+const sources=['runtime','truth','map_server','gp','move_base','decider','local_planner','local_decision','tracker','scene / motions','recorder','网页诊断连接'];
+const flags=['正常','正常','故障','未评估','正常','正常','正常','正常','过期','正常','未评估','已连接'];
+const taskName=()=>task==='running'?'运行中':task==='paused'?'已暂停':tool==='car'?'选择自车起点':tool==='flag'?'选择终点':!car?'待放置自车':!goal?'待设终点':'待发车';
+const active=()=>task!=='idle', actor=()=>actors.find(o=>o.id===actorId),valid=v=>Number.isFinite(Number(v))&&Number(v)>=0;
+let noticeTimer,tipOwner=null,keyboard=false,hoverOwner=null;
+function notice(s){el('notice').textContent=s;el('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el('notice').hidden=true,2000);}
+function hideTip(){if(tipOwner)tipOwner.removeAttribute('aria-describedby');tipOwner=null;tip.hidden=true;}
+function reveal(n){hideTip();if(!n)return;tipOwner=n;n.setAttribute('aria-describedby','tip');tip.textContent=n.dataset.tip;tip.hidden=false;const r=n.getBoundingClientRect(),q=tip.getBoundingClientRect();tip.style.left=Math.max(7,Math.min(innerWidth-q.width-7,r.left+(r.width-q.width)/2))+'px';tip.style.top=(r.bottom+q.height+9<innerHeight?r.bottom+6:Math.max(4,r.top-q.height-6))+'px';}
+document.addEventListener('pointerover',e=>{const n=e.target.closest('[data-tip]');if(n&&n!==hoverOwner){hoverOwner=n;reveal(n);}});
+document.addEventListener('pointerout',e=>{if(hoverOwner&&(!e.relatedTarget||!hoverOwner.contains(e.relatedTarget))){hoverOwner=null;hideTip();}});
+document.addEventListener('pointerdown',()=>keyboard=false);document.addEventListener('keydown',e=>{keyboard=true;if(e.key==='Escape')hideTip();});
+document.addEventListener('focusin',e=>{if(keyboard&&e.target.dataset.tip)reveal(e.target);});document.addEventListener('focusout',hideTip);window.addEventListener('blur',hideTip);
+function header(current){return '<header><span class="brand" aria-hidden="true">⬡</span>'+[['library','地图库'],['workshop','创意工坊'],['terminal','工程终端']].map(([id,s])=>b(id,'查看'+s,s,current===id?'navsel':'')).join('')+b('work','返回当前仿真工作台','返回工作台','end')+'</header>';}
+function mappedActors(m){
+  return m.actors.map(o=>({...structuredClone(o),unregistered:!!o.unregistered||m.actorFrame!=='map-preview-v2'}));
+}
+function placementInset(placed,graph){
+  placed=placed.filter(o=>!o.unregistered);
+  if(!placed.length)return '';
+  const xs=placed.map(o=>o.position.x),ys=placed.map(o=>o.position.y);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const span=Math.max(210,maxX-minX+90,(maxY-minY+90)*1.6),height=span/1.6;
+  const frame=[(minX+maxX-span)/2,(minY+maxY-height)/2,span,height].join(' ');
+  const pins=placed.map(o=>{
+    const color=o.type==='行人'?'#f4c477':o.type==='乘用车'?'#86d0d9':'#df9c86';
+    const r=span*.028;
+    return '<g tabindex="0" role="img" aria-label="'+esc(o.name)+'" data-tip="'+esc(o.name)+'" data-placed-id="'+o.id+'" transform="translate('+o.position.x+' '+o.position.y+')"><circle r="'+r*2+'" fill="transparent"/><circle class="pin-core" r="'+r+'" fill="'+color+'" stroke="#233330" stroke-width="'+r*.25+'"/></g>';
+  }).join('');
+  const frameMatrix=mapLayout(graph).matrix;
+  return '<svg class="placement-inset" aria-label="障碍物局部布置" viewBox="'+frame+'"><title>障碍物局部布置</title><g transform="'+frameMatrix+'">'+graph.segments.map(s=>'<path d="'+esc(s.d)+'" fill="none" stroke="#435b56" stroke-width="'+(s.props.left+s.props.right+1)*s.props.width*graph.unitsPerMetre+'"/>').join('')+'</g>'+pins+'</svg>';
+}
+function library(){return header(page)+'<main><div class="heading"><h1>地图库</h1>'+b('workshop','进入创意工坊绘制路网','＋　创作地图','gold')+'</div><div class="map-catalog">'+maps.map((m,i)=>'<article class="card '+(i?'b':'')+'"><div class="map-preview">'+roadSketch(m.network,'card')+placementInset(mappedActors(m),m.network)+'</div><div class="body"><h2>'+esc(m.name)+'</h2><p class="muted">封闭园区工厂　/　'+(m.actors.length?'初始布置 · '+m.actors.length+' 个对象':'基础地图')+'</p><div class="actions">'+b('open-'+i,'打开'+m.name,'打开地图　→',i?'':'gold')+b('edit-map-'+i,'查看'+m.name+'的路网','查看路网')+'</div></div></article>').join('')+'</div></main>';}
+const field=(a,c)=>'<div class="field"><span>'+a+'</span>'+c+'</div>';
+const names={left:'左车道数',right:'右车道数',width:'共用车道宽度',max:'最大速度',v:'目标速度',a:'加速度',dir:'通行方向',policy:'遇障策略'};
+const num=(key,val,min,step=1)=>'<input aria-label="'+esc(names[key]||key)+'" data-field="'+key+'" type="number" min="'+min+'" step="'+step+'" value="'+val+'">';
+const select=(key,arr,v)=>'<select aria-label="'+esc(names[key]||key)+'" data-field="'+key+'">'+arr.map(s=>'<option '+(s===v?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>';
+let drawMode='', firstEndpoint=null,draftActors=[];
+function roadTools(){
+ return '<div class="actions" style="margin:0 0 0 auto"><input id="road-file" type="file" accept=".json,.geojson" hidden>'+[
+  ['import-road','导入路网','从本机选择工作路网 JSON'],
+  ['node','节点','在图上放置节点'],
+  ['edge','路段','依次选择两个新增节点，连接路段'],
+  ['check-road','校验路网','查看当前路网预览的校验结果']
+ ].map(([id,name,hint])=>b(id,hint,name,drawMode===id?'navsel':'')).join('')+'</div>';
+}
+const directions=['单向 →','单向 ←','双向'];
+function exampleNetwork(){
+  const specs=[
+    ['北侧直道','M173 142H425'],
+    ['东侧弯道','M425 142Q461 142 485 164L562 241Q587 267 575 298Q562 330 525 330'],
+    ['南侧直道','M525 330H242'],
+    ['西侧弯道','M242 330Q208 330 188 307L127 237Q105 211 116 183Q130 142 173 142']
+  ];
+  // Drawing convention for this editable example, independent of the CARLA map package.
+  const nodes=[[173,142],[425,142],[525,330],[242,330]],nodeIds=['n1','n2','n3','n4'];
+  return {example:true,unitsPerMetre:3,nodes,nodeIds,source:'工坊内置示意环道',boundaries:[],
+    segments:specs.map(([name,d],i)=>({id:'e'+(i+1),name,d,startId:nodeIds[i],endId:nodeIds[(i+1)%nodes.length],props:{...defaultRoad}}))};
+}
+function selectSegment(index){
+  selectedRoad=index;
+  road=network.segments[index].props;
+}
+function loadNetwork(graph){
+  network=structuredClone(graph);completeTopology(network);
+  selectSegment(0);
+  drawMode='';
+  firstEndpoint=null;
+}
+function readDirection(raw){
+  if(raw===1||raw===2)return '双向';
+  if(raw===3)return '单向 →';
+  if(raw===4)return '单向 ←';
+  if(!Number.isInteger(raw)||raw<100||raw>115)return '未配置';
+  // The two bit pairs encode forward/reverse driving on each node order.
+  const mode=raw-100;
+  const ab=(mode&8)||(mode&1),ba=(mode&4)||(mode&2);
+  if(ab&&ba)return '双向';
+  if(ab)return '单向 →';
+  if(ba)return '单向 ←';
+  return '禁止通行';
+}
+function mapGround(factory,example) {
+  let background='<rect width="720" height="448" fill="#16282c"/>';
+  for(let i=-160;i<960;i+=24)background+='<path d="M'+i+' 0l-184 448" stroke="#273b3c" stroke-width=".8"/>';
+  for(let y=0;y<449;y+=24)background+='<path d="M0 '+y+'h720" stroke="#293c3d" stroke-width=".7"/>';
+  if(!example)return background;
+  for(let i=0;i<9;i++){
+    background+='<path d="M-22 '+(33-i*5)+'Q150 '+(121-i*6)+' 282 '+(59-i*7)+'T510 '+(-30-i*3)+'M404 '+(474+i*5)+'Q484 '+(368+i*7)+' 574 '+(356+i*7)+'T744 '+(281+i*6)+'" fill="none" stroke="#435650" stroke-width="1.2"/>';
+  }
+  if(factory){
+    background+='<path d="M54 165L188 90 469 89 642 248 624 356 508 380 178 373 64 256Z" fill="none" stroke="#77826e" stroke-dasharray="5 4"/>';
+    for(const [x,y,w,h] of [[174,184,83,28],[292,184,87,31],[239,242,83,32],[351,237,104,33],[465,272,35,12],[528,104,71,26],[98,338,53,22]]){
+      const ridges=Array.from({length:Math.floor(w/12)},(_,i)=>'<path d="M'+(6+i*12)+' '+(-14*(6+i*12)/w)+'l'+h+' '+h+'" stroke="#849186" stroke-opacity=".42"/>').join('');
+      background+='<g transform="translate('+x+' '+y+')"><path d="M0 0l'+w+' -14 '+h+' '+h+' -'+w+' 14z" fill="#415450" stroke="#5c6e65"/>'+ridges+'<path d="M0 0v9l'+h+' '+h+'v-9z" fill="#273b39"/><path d="M'+h+' '+h+'l'+w+' -14v9l-'+w+' 14z" fill="#304643"/></g>';
+    }
+  }
+  return background;
+}
+function roadScale(unitsPerMetre){
+  const nominal=58/unitsPerMetre,power=10**Math.floor(Math.log10(nominal));
+  const metres=[1,2,5,10].map(n=>n*power).reduce((a,b)=>Math.abs(a-nominal)<Math.abs(b-nominal)?a:b);
+  const width=metres*unitsPerMetre;
+  return '<g data-scale-metres="'+metres+'" transform="translate(32 413)" fill="#e4dbbd"><path d="M0 -5v5h'+width+'v-5" stroke="#e4dbbd" fill="none" stroke-width="2"/><text x="'+width/2+'" y="-8" font-size="13" text-anchor="middle">'+Number(metres.toPrecision(4))+' m</text></g>';
+}
+function roadOffsets(props,scale){
+  return {left:(props.left+.5)*props.width*scale,right:(props.right+.5)*props.width*scale};
+}
+function roadSketch(graph,mode){
+  const edit=mode==='road',factory=!edit;
+  const scale=graph.unitsPerMetre||3;
+  const roads=graph.segments.map((s,i)=>{
+    const {left,right}=roadOffsets(s.props,scale);
+    return '<g data-footprint="'+i+'" data-left="'+left+'" data-right="'+right+'"><path data-geometry="'+i+'" d="'+esc(s.d)+'" fill="none"/><path data-surface fill="#344a4a"/><g fill="none" stroke="#a5b3a1" stroke-width="1.4" stroke-linejoin="round"><path data-side="left"/><path data-side="right"/></g></g>';
+  }).join('');
+  const interactive=graph.segments.map((s,i)=>{
+    const chosen=edit&&i===selectedRoad;
+    const hint=edit?' data-segment="'+i+'" tabindex="0" role="button" aria-label="'+esc('选择'+s.name)+'"':'';
+    return '<g'+hint+'><path class="direction-line" d="'+esc(s.d)+'" stroke="'+(chosen?'#ffcd79':'#a7bfac')+'" stroke-width="'+(chosen?3:1.4)+'" '+(chosen?'':'stroke-dasharray="6 5"')+' fill="none"/>'+
+      '<g data-arrows="'+esc(s.props.dir)+'" pointer-events="none" color="'+(chosen?'#ffdb91':'#e4cf97')+'"></g>'+
+      (edit?'<path d="'+esc(s.d)+'" stroke="transparent" stroke-width="'+Math.max(12,s.props.width*scale)+'" fill="none"/>':'')+'</g>';
+  }).join('');
+  const nodes=edit?graph.nodes.map(([x,y],i)=>'<circle data-node-id="'+esc(graph.nodeIds[i])+'" data-node="'+i+'" cx="'+x+'" cy="'+y+'" r="5" fill="'+(i===firstEndpoint?'#faca78':'#213a37')+'" stroke="#ffe1aa" stroke-width="2"/>').join(''):'';
+  const controls=edit?(graph.segments[selectedRoad]?.controls||[]).map(([x,y])=>'<path data-control-point d="M'+x+' '+(y-3)+'l3 3-3 3-3-3z" fill="#234047" stroke="#8db5b9"><title>曲线控制点</title></path>').join(''):'';
+  const compass='<g transform="translate(665 53)"><circle r="19" fill="#1c2d30" stroke="#526b63"/><path d="m0-14 5 16-5-3-5 3z" fill="#f2c989"/></g>';
+  return '<svg '+(edit?'id="draft" ':'')+'class="road-sketch" viewBox="0 0 720 448" aria-label="园区路网通行方向">'+mapGround(factory,graph.example)+
+    graph.boundaries.map(d=>'<path d="'+esc(d)+'" fill="none" stroke="#58726b"/>').join('')+roads+interactive+controls+nodes+compass+roadScale(scale)+'</svg>';
+}
+function paintRoadEdge(group){
+  const line=group.firstElementChild,length=line.getTotalLength();
+  if(!length)return;
+  const left=[],right=[],steps=Math.max(1,Math.ceil(length/3));
+  for(let i=0;i<=steps;i++){
+    const at=length*i/steps,p=line.getPointAtLength(at);
+    const a=line.getPointAtLength(Math.max(0,at-.15)),b=line.getPointAtLength(Math.min(length,at+.15));
+    const dx=b.x-a.x,dy=b.y-a.y,norm=Math.hypot(dx,dy)||1;
+    const point=offset=>(p.x+dy/norm*offset).toFixed(3)+' '+(p.y-dx/norm*offset).toFixed(3);
+    left.push(point(Number(group.dataset.left)));right.push(point(-Number(group.dataset.right)));
+  }
+  group.querySelector('[data-side="left"]').setAttribute('d','M'+left.join('L'));
+  group.querySelector('[data-side="right"]').setAttribute('d','M'+right.join('L'));
+  group.querySelector('[data-surface]').setAttribute('d','M'+left.concat(right.reverse()).join('L')+'Z');
+}
+function paintDirections(root){
+  for(const group of root.querySelectorAll('[data-arrows]')){
+    const direction=group.dataset.arrows;
+    const line=group.previousElementSibling;
+    const length=line.getTotalLength();
+    group.replaceChildren();
+    if(length<1||!directions.includes(direction))continue;
+    const middle=line.getPointAtLength(length/2);
+    const a=line.getPointAtLength(Math.max(0,length/2-1)),b=line.getPointAtLength(Math.min(length,length/2+1));
+    const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    const scale=Math.min(1,length/22);
+    group.setAttribute('transform','translate('+middle.x+' '+middle.y+') rotate('+angle+') scale('+scale+')');
+    const signs=direction==='双向'?[1,-1]:direction==='单向 →'?[1]:[-1];
+    const arrow=sign=>'<path data-travel="'+(sign===1?'forward':'reverse')+'" transform="translate('+(signs.length===2?sign*5:0)+' '+(signs.length===2?sign*5:0)+') rotate('+(sign===1?0:180)+')" d="M-9 0H7M2-4l6 4-6 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    group.innerHTML=signs.map(arrow).join('');
+  }
+}
+async function previewRoadFile(file){
+  if(!file)return;
+  try{
+    const entries=[],pointFeatures=[];
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(const feature of JSON.parse(await file.text()).features){
+      const {type,coordinates}=feature.geometry||{};
+      const props=feature.properties||{};
+      if(type==='Point'){
+        if(!Array.isArray(coordinates)||coordinates.length<2||!coordinates.slice(0,2).every(Number.isFinite))throw Error();
+        const [x,y]=coordinates;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+        pointFeatures.push({id:String(props.id??feature.id??'p'+(pointFeatures.length+1)),coords:coordinates});
+        continue;
+      }
+      const lines=type==='MultiLineString'?coordinates:['LineString','MultiPoint'].includes(type)?[coordinates]:[];
+      for(const coords of lines){
+        if(coords.length<2)continue;
+        for(const [x,y] of coords){
+          if(!Number.isFinite(x)||!Number.isFinite(y))throw Error();
+          minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+        }
+        entries.push({coords,props,type});
+      }
+    }
+    const graph={example:false,nodes:[],nodeIds:[],source:file.name,segments:[],boundaries:[]};
+    const scale=Math.min(630/(maxX-minX||1),370/(maxY-minY||1));
+    graph.unitsPerMetre=scale;
+    graph.mapOrigin={x:minX,y:minY,drawX:45,drawY:407};
+    const draw=([x,y])=>[45+(x-minX)*scale,407-(y-minY)*scale];
+    for(const node of pointFeatures){
+      if(graph.nodeIds.includes(node.id))throw Error();
+      graph.nodes.push(draw(node.coords));graph.nodeIds.push(node.id);
+    }
+    for(const {coords,props,type} of entries){
+      const pts=coords.map(p=>draw(p).join(' '));
+      const bezier=type==='MultiPoint'&&pts.length===3?'Q':type==='MultiPoint'&&pts.length===4?'C':null;
+      const d='M'+pts[0]+(bezier?bezier+pts.slice(1).join(' '):'L'+pts.slice(1).join('L'));
+      if((props.linetype && props.linetype!=='normal') || props.linerelate){graph.boundaries.push(d);continue;}
+      const cfg={...defaultRoad,dir:readDirection(props.direct)};
+      for(const [key,source] of [['left','leftlanenum'],['right','rightlanenum'],['width','lanewidth'],['max','maxspeed']]){
+        if(Number.isFinite(props[source]))cfg[key]=props[source];
+      }
+      cfg.policy=({0:'停车等待',1:'车道绕障',2:'路网绕障'})[props.obstype]||cfg.policy;
+      graph.segments.push({id:String(props.id??'e'+(graph.segments.length+1)),name:props.name||props.id||'路段 '+(graph.segments.length+1),d,
+        startId:props.startid==null?null:String(props.startid),endId:props.endid==null?null:String(props.endid),
+        controls:bezier?coords.slice(1,-1).map(draw):[],props:cfg});
+    }
+    if(!graph.segments.length)throw Error();
+    loadNetwork(graph);draftActors=[];
+    render();notice('已预览 '+graph.segments.length+' 条路段');
+  }catch{notice('无法读取可编辑路段，请选择工作路网 JSON');}
+}
+
+function workshop(){const g=step==='gen';return header(page)+'<main><div class="heading"><h1>创意工坊</h1></div><div class="grid"><section><div class="tools">'+(g?b('road','返回路网绘制','路网绘制'):'<strong>路网绘制</strong>')+'<span class="muted">›</span>'+(g?'<strong>园区生成</strong>':'<span class="muted">园区生成</span>')+(g?'':roadTools())+'</div><div class="plot" id="plot">'+roadSketch(network,g?'factory':'road')+(g&&editedWall?'<i class="wall" style="left:'+(24+wallX)+'%;transform:rotate('+wallRot+'deg)"></i>':'')+'</div></section><aside class="panel pad"><h2>'+(g?'固定环境':'路段属性')+'</h2>'+(g?field('地图风格','<b>封闭园区工厂</b>')+field('路网','<b>园区环道</b>')+field('选中物体','<b>'+(editedWall?'北侧围墙':'无')+'</b>')+field('朝向','<b>'+((90+wallRot)%360)+'°</b>')+'<div class="actions">'+['移动','旋转','移除'].map(s=>b(s,editedWall?s+'选中的围墙':'请先选择固定物体',s,'',!editedWall)).join('')+'</div>'+b('save-factory','保存路网与固定环境到试用地图库','保存到地图库　→','wide gold'):field('选中路段','<b>'+esc(network.segments[selectedRoad].name)+'</b>')+field('通行方向',select('dir',directions.includes(road.dir)?directions:[road.dir,...directions],road.dir))+field('左 / 右车道数','<span>'+num('left',road.left,0)+' / '+num('right',road.right,0)+'</span>')+field('共用车道宽度（m）',num('width',road.width,.1,.1))+field('道路总宽','<output id="total">'+((road.left+road.right+1)*road.width).toFixed(1)+' m</output>')+field('最大速度（m/s）',num('max',road.max,.1,.1))+field('遇障策略',select('policy',['停车等待','路网绕障','车道绕障'],road.policy))+'<div class="choice">牵引车头转弯能力 · 尚未校核</div>'+b('gen','根据当前路网预览工厂环境','确认路网，生成园区　→','wide gold'))+'</aside></div></main>';}
+function terminal(){let i=moduleIndex,stat=flags[i],bad=i===2,stale=i===8;
+return header(page)+'<main><div class="heading"><h1>工程终端</h1><span class="muted">示例数据</span></div><div class="grid diag"><section class="panel pad"><h3>模块状态</h3><div class="module-list">'+modules.map((m,j)=>b('mod-'+j,'查看'+m+'诊断详情','<i class="lamp '+(j===2?'bad':['正常','已连接'].includes(flags[j])?'ok':'')+'"></i><span>'+m+'</span><em>'+flags[j]+'</em>','module '+(j===i?'chosen':''))).join('')+'</div></section><article class="panel pad detail"><h2>'+modules[i]+'</h2><p class="part" style="color:'+(bad?'#ffac93':'#b1cabd')+'">'+(bad?'当前故障':'当前状态')+'</p><code>'+(bad?'MAP/MAP_LOAD_FAILED':stat)+'</code><p class="sectiongap">'+(bad?'地图加载失败':stale?'最近的样本已过期，等待新快照。':stat==='未评估'?'当前健康证据不足。':'本次示例快照已收到。')+'</p>'+field('来源','<b>'+sources[i]+'</b>')+field('更新时刻','<b>'+(stale?'10:41:04':'10:42:18')+'</b>')+field('工作阶段','<b>'+(bad?'换图':stale?'历史快照':'—')+'</b>')+(i===3?field('最近一次规划结果','<b>无可用结果</b>'):'')+'<h3 class="part">历史事件</h3><p class="muted">'+(bad?'10:41:52　上一次换图完成':stale?'10:41:04　TRACKER/TRAJECTORY_STALE':'暂无历史事件')+'</p></article></div></main>';}
+const obstacleTypes = ['行人', '乘用车', '隔离墩'];
+Object.assign(icons, {
+  obstacles: '<path d="m3 18 4-10h7l4 10zm9-10 2-4h4l4 11h-6"/><path d="M3 20h16"/>',
+  行人: '<circle cx="14" cy="4" r="2.4" fill="currentColor" stroke="none"/><path d="m8 12 2-4 3-1 3 5 4 1m-7-5-2 7-5 6m5-7 4 2 2 6" stroke-width="2.6"/>',
+  乘用车: '<path d="m2 14 2-4 4-1 3-4h5l4 6 2 2v4h-3a3 3 0 0 0-6 0H9a3 3 0 0 0-6 0H2z" fill="currentColor" stroke="none"/><circle cx="6" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
+  隔离墩: '<path d="m2 18 2-4 2-7h12l2 7 2 4v2H2z" fill="currentColor" stroke="none"/><path d="m6 14 3-4m2 4 3-4m2 4 2-3" stroke="#f0f3e7"/>'
+});
+// World overlay coordinates are metric (SVG Y grows down). Each workshop drawing
+// has one invertible similarity transform, used by rendering, hit testing and saved objects.
+const planUnits=160/6;
+function pathElement(d){const line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',d);return line;}
+function completeTopology(g){
+  const keys=g.nodeIds||(g.nodeIds=g.nodes.map((_,i)=>'n'+(i+1)));
+  const origins=g.nodeOrigins||(g.nodeOrigins=g.nodes.map(()=>g.mapOrigin?'源文件节点':g.example?'工坊节点':'已保存节点'));
+  const ensure=(p,id)=>{
+    if(id!=null&&keys.includes(id))return id;
+    const near=g.nodes.findIndex(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<.0001);
+    if(id==null&&near>=0)return keys[near];
+    let key=id??'n'+(keys.length+1);
+    while(keys.includes(key))key+='a';
+    keys.push(key);origins.push('路段端点推导');g.nodes.push([p.x,p.y]);return key;
+  };
+  for(const [i,s] of g.segments.entries()){
+    const line=pathElement(s.d);s.id??='e'+(i+1);
+    s.startId=ensure(line.getPointAtLength(0),s.startId);
+    s.endId=ensure(line.getPointAtLength(line.getTotalLength()),s.endId);
+  }
+}
+const layouts=new WeakMap();
+function mapLayout(g){
+  if(layouts.has(g))return layouts.get(g);
+  const ratio=planUnits/g.unitsPerMetre;
+  // The example's north straight runs toward the top of the local camera plane.
+  // Imported drawings retain the source map axes (east right, north up).
+  const first=pathElement(g.segments[0].d),len=first.getTotalLength();
+  const middle=first.getPointAtLength(len/2),next=first.getPointAtLength(Math.min(len,len/2+1));
+  const a=g.example?0:ratio,b=g.example?-ratio:0,c=-b,d=a;
+  const e=735-a*middle.x-c*middle.y,f=509-b*middle.x-d*middle.y;
+  const convert=(x,y)=>({x:a*x+c*y+e,y:b*x+d*y+f});
+  const heading=Math.atan2(a*(next.x-middle.x)+c*(next.y-middle.y),-(b*(next.x-middle.x)+d*(next.y-middle.y)))*180/Math.PI;
+  const ext=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const seg of g.segments){
+    const line=pathElement(seg.d),length=line.getTotalLength();
+    for(let t=0;t<=64;t++){
+      const q=line.getPointAtLength(length*t/64),p=convert(q.x,q.y);
+      ext[0]=Math.min(ext[0],p.x);ext[1]=Math.min(ext[1],p.y);ext[2]=Math.max(ext[2],p.x);ext[3]=Math.max(ext[3],p.y);
+    }
+  }
+  for(const [x,y] of g.nodes){const p=convert(x,y);ext[0]=Math.min(ext[0],p.x);ext[1]=Math.min(ext[1],p.y);ext[2]=Math.max(ext[2],p.x);ext[3]=Math.max(ext[3],p.y);}
+  const dx=ext[2]-ext[0],dy=ext[3]-ext[1];
+  const layout={overviewHeading:g.example?-90:0,matrix:'matrix('+[a,b,c,d,e,f].join(' ')+')',convert,heading,
+    x:(ext[0]+ext[2])/2,y:(ext[1]+ext[3])/2,fit:Math.min(1,1070/Math.max(1,g.example?dy:dx),500/Math.max(1,g.example?dx:dy))};
+  layouts.set(g,layout);return layout;
+}
+function currentGraph(){return maps.find(m=>m.name===browserMap).network;}
+let cameras={},editorId=null;
+function resetCameras(){
+  const g=currentGraph();completeTopology(g);
+  const m=mapLayout(g);
+  cameras={nav:{follow:true,x:m.x,y:m.y,heading:m.overviewHeading,zoom:m.fit},
+    camera:{follow:true,x:683,y:509,heading:m.heading,zoom:1}};
+}
+function cameraPose(kind){
+  const s=cameras[kind];
+  return s.follow&&car ? {...s,x:car.x,y:car.y,heading:car.heading} : s;
+}
+const lens={cx:750,cy:38,focal:820,height:4.65,yaw:.19,distance:11.5};
+function cameraSpace(p,z=0){
+  const ref=cameraPose('camera'),angle=ref.heading*Math.PI/180+lens.yaw;
+  const east=(p.x-ref.x)/planUnits,north=(ref.y-p.y)/planUnits;
+  return {side:east*Math.cos(angle)-north*Math.sin(angle),depth:lens.distance+east*Math.sin(angle)+north*Math.cos(angle),z};
+}
+function projectCamera(p) {
+  return {x:lens.cx+lens.focal*p.side/p.depth, y:lens.cy+lens.focal*(lens.height-p.z)/p.depth};
+}
+function cameraPoint(point) {return projectCamera(cameraSpace(point));}
+function pointInView(view,x,y){
+  const p=new DOMPoint(x,y).matrixTransform(view.querySelector('[data-space="nav"]').getScreenCTM().inverse());
+  return {x:p.x,y:p.y};
+}
+// Local STEP dimensions for the ego, CARLA 0.9.16 bounding boxes for other actors.
+// The ego ground anchor is the rear axle centre.
+const sizes = {
+  ego:[1.426981313,2.587439364,2.477000000], '乘用车':[2.163450,4.791780,1.487660],
+  '行人':[.375358,.375358,1.86], '隔离墩':[1.214908,.371678,1.069164]
+};
+const cabCentreForward=(1.767999939-.819439424)/2;
+const cabCentreRight=(.708554586-.718426727)/2;
+function posedVertex(vertex,pose,kind) {
+  const angle=(pose.heading||0)*Math.PI/180, lateral=vertex[0]+(kind==='ego'?cabCentreRight:0), forward=vertex[1]+(kind==='ego'?cabCentreForward:0);
+  return cameraSpace({x:pose.x+planUnits*(lateral*Math.cos(angle)+forward*Math.sin(angle)),
+    y:pose.y+planUnits*(lateral*Math.sin(angle)-forward*Math.cos(angle))},vertex[2]);
+}
+const atlas={"car":{"file":"乘用车实景","width":1764,"height":1176,"frames":[[2,2,230,208,0.07846,0.07491,0.84308,0.81566],[296,2,290,171,0.07511,0.08054,0.82502,0.80746],[590,2,290,128,0.0741,0.07533,0.86847,0.84291],[884,2,290,106,0.04034,0.04419,0.91559,0.92716],[1178,2,290,120,0.05368,0.10425,0.87034,0.79746],[1472,2,290,156,0.10665,0.12937,0.82728,0.73985],[2,296,222,187,0.09312,0.13373,0.81375,0.73331],[296,296,290,156,0.06607,0.12937,0.82728,0.73985],[590,296,290,121,0.07597,0.10425,0.87034,0.80159],[884,296,290,106,0.04407,0.04419,0.91559,0.92716],[1178,296,290,127,0.05743,0.07533,0.86847,0.83878],[1472,296,290,172,0.09987,0.08054,0.82502,0.81121],[2,590,215,290,0.07704,0.08813,0.84592,0.84565],[296,590,290,239,0.08283,0.11851,0.80723,0.76474],[590,590,290,164,0.07966,0.12923,0.85111,0.76843],[884,590,290,122,0.04593,0.08482,0.90443,0.8752],[1178,590,290,149,0.0637,0.18223,0.85296,0.70071],[1472,590,290,211,0.11217,0.18266,0.81392,0.68262],[2,884,218,268,0.09911,0.18088,0.80178,0.73108],[296,884,290,211,0.07391,0.18266,0.81392,0.68262],[590,884,290,149,0.08335,0.18223,0.85296,0.70071],[884,884,290,122,0.04964,0.08482,0.90443,0.8752],[1178,884,290,164,0.06923,0.12923,0.85111,0.76843],[1472,884,290,239,0.10995,0.11851,0.80723,0.76474]]},"ped":{"file":"行人实景","width":558,"height":1176,"frames":[[2,2,82,290,-0.15261,0.01805,1.26739,0.96592],[95,2,70,290,0.0387,0.01833,0.83606,0.95946],[188,2,57,290,0.13966,0.01833,0.6847,0.96146],[281,2,48,290,0.10276,0.01602,0.75665,0.97404],[374,2,66,290,0.12519,0.01633,0.78561,0.95346],[467,2,79,290,0.06758,0.01633,0.93696,0.95346],[2,296,82,290,-0.15261,0.01805,1.27685,0.96389],[95,296,71,290,0.07474,0.01833,0.84326,0.95346],[188,296,55,290,0.19011,0.01833,0.65587,0.95346],[281,296,48,290,0.1595,0.01805,0.75665,0.97201],[374,296,65,290,0.1396,0.01833,0.7784,0.96146],[467,296,79,290,0.082,0.02033,0.94417,0.95546],[2,590,89,290,0.0061,0.05311,1.20333,0.92657],[95,590,76,290,0.14478,0.05437,0.80593,0.91432],[188,590,57,290,0.19955,0.05029,0.60786,0.92249],[281,590,48,290,0.1408,0.04045,0.67351,0.94768],[374,590,66,290,0.13795,0.05437,0.68982,0.90208],[467,590,82,290,0.09027,0.05641,0.84691,0.90004],[2,884,88,290,-0.11064,0.04678,1.19435,0.92657],[95,884,79,290,0.08331,0.05437,0.82642,0.90412],[188,884,59,290,0.22004,0.05437,0.61469,0.90412],[281,884,49,290,0.19468,0.04256,0.67351,0.94557],[374,884,68,290,0.15161,0.05233,0.71714,0.92044],[467,884,83,290,0.08344,0.05029,0.87423,0.91636]]},"barrier":{"file":"隔离架实景","width":1764,"height":1176,"frames":[[2,2,100,290,0.03752,0.0017,0.92497,0.96853],[296,2,207,290,0.02338,0.00382,0.93457,0.96387],[590,2,287,290,0.02919,0.00638,0.93686,0.9708],[884,2,290,253,0.02484,0.00537,0.95031,0.98705],[1178,2,287,290,0.03395,0.00638,0.93686,0.9708],[1472,2,207,290,0.04205,0.00382,0.93457,0.96387],[2,296,100,290,0.03752,0.0017,0.92497,0.96853],[296,296,207,290,0.02338,0.00382,0.93457,0.96387],[590,296,287,290,0.02919,0.00638,0.93686,0.9708],[884,296,290,253,0.02484,0.00537,0.95031,0.98705],[1178,296,287,290,0.03395,0.00638,0.93686,0.9708],[1472,296,207,290,0.04206,0.00382,0.93457,0.96387],[2,590,84,290,0.07837,0.01833,0.84326,0.94381],[296,590,179,290,0.05234,0.02989,0.86171,0.93165],[590,590,270,290,0.06208,0.04225,0.88848,0.93049],[884,590,290,233,0.03431,0.05316,0.93139,0.9369],[1178,590,270,290,0.04944,0.04225,0.88848,0.93049],[1472,590,179,290,0.08595,0.02989,0.86171,0.93165],[2,884,84,290,0.07837,0.01833,0.84326,0.94381],[296,884,179,290,0.05234,0.02989,0.86171,0.93165],[590,884,270,290,0.06208,0.04225,0.88848,0.93049],[884,884,290,233,0.0343,0.05316,0.93139,0.9369],[1178,884,270,290,0.04944,0.04225,0.88848,0.93049],[1472,884,179,290,0.08595,0.02989,0.86171,0.93165]]},"tractor":{"file":"公司四轮牵引车","width":2424,"height":1696,"frames":[[2,2,246,409,0.05565,0.01247,0.8887,0.90413],[406,2,328,417,0.09967,0.01078,0.82349,0.89035],[810,2,380,410,0.13373,0.00795,0.82834,0.91125],[1214,2,400,395,0.07913,0.00298,0.88603,0.96902],[1618,2,390,407,0.0946,0.0035,0.85014,0.90458],[2022,2,300,416,0.19987,0.00224,0.75319,0.88821],[2,426,209,420,0.11706,0.00142,0.76587,0.94392],[406,426,315,416,0.04695,0.00224,0.79085,0.88821],[810,426,390,407,0.05526,0.0035,0.85014,0.90458],[1214,426,400,394,0.03483,0.00298,0.88603,0.96656],[1618,426,377,412,0.03793,0.00795,0.8218,0.91569],[2022,426,321,418,0.07684,0.01078,0.80591,0.89248],[2,850,215,420,0.09751,0.05658,0.80498,0.88791],[406,850,296,420,0.11477,0.0562,0.78963,0.86885],[810,850,367,420,0.1483,0.05305,0.79638,0.87],[1214,850,397,389,0.1088,0.04598,0.8395,0.9124],[1618,850,388,418,0.12772,0.06094,0.80258,0.82463],[2022,850,283,420,0.20533,0.05065,0.71806,0.82624],[2,1274,191,420,0.13221,0.03311,0.73558,0.91334],[406,1274,295,420,0.0766,0.05065,0.74669,0.82624],[810,1274,388,417,0.06969,0.06094,0.80258,0.82265],[1214,1274,397,388,0.0517,0.04598,0.8395,0.91006],[1618,1274,358,420,0.05532,0.05305,0.77983,0.87197],[2022,1274,290,420,0.0956,0.0562,0.77293,0.86885]]}};
+function cameraSprite(kind,pose,id) {
+  const assetKey={ego:'tractor','乘用车':'car','行人':'ped','隔离墩':'barrier'}[kind];
+  const sheet=atlas[assetKey], [w,l,h]=sizes[kind];
+  const anchor=cameraSpace(pose);
+  if(anchor.depth<=.6)return '';
+  const depthPoint=posedVertex([0,0,h/2],pose,kind);
+  const angle=cameraPose('camera').heading*Math.PI/180+lens.yaw,lensRight=Math.cos(angle),lensForward=Math.sin(angle);
+  const eastToLens=-depthPoint.side*lensRight-depthPoint.depth*lensForward;
+  const northToLens=depthPoint.side*lensForward-depthPoint.depth*lensRight;
+  // The barrier's long local X axis lies across the road.
+  const nativeYaw=((pose.heading||0)+(kind==='隔离墩'?90:0))*Math.PI/180;
+  const azimuth=(Math.atan2(eastToLens*Math.cos(nativeYaw)-northToLens*Math.sin(nativeYaw),
+    eastToLens*Math.sin(nativeYaw)+northToLens*Math.cos(nativeYaw))*180/Math.PI+360)%360;
+  const elevation=Math.atan2(lens.height-h/2,Math.hypot(depthPoint.depth,depthPoint.side))*180/Math.PI;
+  const index=(elevation>=20?12:0)+Math.round(azimuth/30)%12;
+  const [sx,sy,sw,sh,offsetX,offsetY,spanX,spanY]=sheet.frames[index];
+  const corners=[];
+  for(const x of [-w/2,w/2])for(const y of [-l/2,l/2])for(const z of [0,h]){
+    const p=posedVertex([x,y,z],pose,kind);
+    if(p.depth<.6)return '';
+    corners.push(projectCamera(p));
+  }
+  const base=projectCamera(anchor);
+  const x0=Math.min(...corners.map(p=>p.x)),y0=Math.min(...corners.map(p=>p.y));
+  const width=Math.max(...corners.map(p=>p.x))-x0,height=Math.max(...corners.map(p=>p.y))-y0;
+  const spriteX=x0-base.x+offsetX*width,spriteY=y0-base.y+offsetY*height;
+  const feet=[[-w*.45,-l*.47,0],[w*.45,-l*.47,0],[w*.45,l*.47,0],[-w*.45,l*.47,0]]
+    .map(v=>projectCamera(posedVertex(v,pose,kind))).map(p=>(p.x-base.x)+','+(p.y-base.y)).join(' ');
+  const ref=kind==='ego'?'data-marker="ego"':'data-object="'+id+'"';
+  return '<g '+ref+' data-model="'+kind+'" data-ground-depth="'+anchor.depth+'" transform="translate('+base.x+' '+base.y+')">'+
+    '<polygon points="'+feet+'" fill="#1e2423" fill-opacity=".25" filter="url(#contact-shadow)" pointer-events="none"/>'+
+    '<svg data-sprite="" x="'+spriteX+'" y="'+spriteY+'" width="'+(width*spanX)+'" height="'+(height*spanY)+'" viewBox="'+[sx,sy,sw,sh].join(' ')+'" preserveAspectRatio="none" overflow="hidden">'+
+    '<use href="#atlas-'+assetKey+'"/></svg></g>';
+}
+function atlasDefinitions(){
+  return '<defs><filter id="contact-shadow" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.0"/></filter>'+
+    Object.entries(atlas).map(([key,sheet])=>'<image id="atlas-'+key+'" href="'+asset(sheet.file)+'" width="'+sheet.width+'" height="'+sheet.height+'"/>').join('')+'</defs>';
+}
+function flagMarker(point) {
+  if (!point) return '';
+  return '<g data-marker="goal" class="flag-pin" transform="translate('+point.x+' '+point.y+')">'+
+    '<circle r="3.5" fill="#ffcc70" stroke="#302b23" stroke-width="1.5"/>'+
+    '<path d="M0 0v-30" stroke="#fff8e7" stroke-width="2.5"/>'+
+    '<path d="M1-30q7-3 13 0t11 0l-5 6 4 5q-7 3-13-1t-10 0z" fill="#ffca70" stroke="#60442a" stroke-width="1.1"/></g>';
+}
+function tractorMarker(space, pose) {
+  if (!pose) return '';
+  if (space==='camera') return cameraSprite('ego',pose);
+  const [w,l]=sizes.ego,u=planUnits, rear=(l/2-cabCentreForward)*u, front=rear-l*u;
+  const left=(cabCentreRight-w/2)*u;
+  return '<g data-marker="ego" transform="translate('+pose.x+' '+pose.y+')"><g transform="rotate('+pose.heading+')">'+
+    '<rect x="'+left+'" y="'+front+'" width="'+w*u+'" height="'+l*u+'" rx="4" fill="#73958e" stroke="#d9e8d9" stroke-width="1.4"/>'+
+    '<rect x="'+(left+3)+'" width="'+(w*u-6)+'" y="'+(front+4)+'" height="'+(.80*u)+'" rx="4" fill="#b7d0c3"/>'+
+    '<path d="m-5 '+(front+14)+' 5 -5 5 5" fill="none" stroke="#3e5c56" stroke-width="2"/>'+
+    '<circle r="2.8" fill="#ffdc9e"/></g></g>';
+}
+function actorPose(o){
+  let distance=o.travel||0;
+  if(o.moving){
+    const time=Math.max(0,(performance.now()-o.startedAt)/1000),initial=o.initialSpeed||0;
+    const target=o.v,accel=o.a||0,change=target-initial;
+    const ramp=accel?Math.min(time,Math.abs(change)/accel):0;
+    distance+=accel?initial*ramp+Math.sign(change)*accel*ramp*ramp/2+target*(time-ramp):initial*time;
+  }
+  const angle=(o.heading??0)*Math.PI/180;
+  return {x:o.position.x+Math.sin(angle)*distance*planUnits,y:o.position.y-Math.cos(angle)*distance*planUnits,heading:o.heading??0,distance};
+}
+function actorSpeed(o){
+  if(!o.moving)return 0;
+  const start=o.initialSpeed||0,delta=o.v-start;
+  return start+Math.sign(delta)*Math.min(Math.abs(delta),o.a*(performance.now()-o.startedAt)/1000);
+}
+function changeActorParam(o,key,value){
+  if(o.moving){
+    const p=actorPose(o),speed=actorSpeed(o);
+    o.travel=p.distance;o.startedAt=performance.now();o.initialSpeed=speed;
+  }
+  o[key]=value;
+}
+function navActor(o){
+  const p=actorPose(o),[w,l]=sizes[o.type],u=planUnits,colors={'行人':'#ebb96e','乘用车':'#82b6bc','隔离墩':'#e29979'};
+  const selected=actorId===o.id,stroke=selected?'#fff0ce':colors[o.type];
+  const shape=o.type==='行人'?'<circle r="'+(w*u/2)+'"/>':'<rect x="'+(-w*u/2)+'" y="'+(-l*u/2)+'" width="'+(w*u)+'" height="'+(l*u)+'" rx="3"/>';
+  const arrowLength=Math.max(35/cameras.nav.zoom,l*u/2+18/cameras.nav.zoom),tip=6/cameras.nav.zoom;
+  const arrow=editorId===o.id&&o.type!=='隔离墩'&&!o.moving?
+    '<g data-direction-handle="'+o.id+'" aria-label="拖动箭头指定方向" style="cursor:crosshair"><path d="M0 0V-'+arrowLength+'" stroke="#f1d18d" stroke-width="'+(2/cameras.nav.zoom)+'" '+(o.heading==null?'stroke-dasharray="'+(4/cameras.nav.zoom)+'"':'')+'/>'+
+    '<path d="M0 -'+(arrowLength+tip)+'l'+tip+' '+(tip*1.7)+'h-'+(tip*2)+'z" fill="#f1d18d"/><circle cy="-'+arrowLength+'" r="'+(11/cameras.nav.zoom)+'" fill="transparent"/></g>':'';
+  return '<g data-edit-object="'+o.id+'" data-direction="'+(o.heading==null?'unset':'set')+'" data-model="'+o.type+'" role="button" tabindex="'+(swap?-1:0)+'" aria-label="管理'+esc(o.name)+'" transform="translate('+p.x+' '+p.y+') rotate('+p.heading+')"><g fill="'+colors[o.type]+'" fill-opacity=".78" stroke="'+stroke+'" stroke-width="2">'+shape+'</g><circle class="edit-hit" r="'+Math.max(10/cameras.nav.zoom,w*u/2)+'" fill="transparent"/>'+arrow+'</g>';
+}
+function benchRoads(g){
+  const frame=mapLayout(g);
+  const roadMarkup=g.segments.map((s,i)=>{
+    const {left,right}=roadOffsets(s.props,g.unitsPerMetre);
+    return '<g data-network-edge="'+esc(s.id)+'" data-start-id="'+esc(s.startId)+'" data-end-id="'+esc(s.endId)+'" data-footprint="'+i+'" data-left="'+left+'" data-right="'+right+'"><path data-geometry="'+i+'" d="'+esc(s.d)+'" fill="none"/><path data-road data-surface fill="#34494a"/><g fill="none" stroke="#8fa49b" stroke-width=".55"><path data-side="left"/><path data-side="right"/></g><path fill="none" stroke="#9fafa0" stroke-width=".4" stroke-dasharray="3 3" d="'+esc(s.d)+'"/></g>';
+  }).join('');
+  const nodes=g.nodes.map(([x,y],i)=>{
+    const origin=g.mapOrigin,rawX=origin?origin.x+(x-origin.drawX)/g.unitsPerMetre:x/g.unitsPerMetre,rawY=origin?origin.y-(y-origin.drawY)/g.unitsPerMetre:-y/g.unitsPerMetre;
+    return '<circle data-topology-node data-node-origin="'+esc(g.nodeOrigins?.[i]||'工坊节点')+'" data-node-id="'+esc(g.nodeIds[i])+'" data-map-x="'+rawX+'" data-map-y="'+rawY+'" cx="'+x+'" cy="'+y+'" r="2.1" fill="#e9cb87" stroke="#304747" stroke-width=".8"><title>'+esc(g.nodeIds[i])+' · '+rawX.toFixed(2)+', '+rawY.toFixed(2)+' m</title></circle>';
+  }).join('');
+  return '<g data-network-frame data-source="'+esc(g.source||'旧版路段端点')+'" transform="'+frame.matrix+'">'+roadMarkup+
+    g.boundaries.map(d=>'<path d="'+esc(d)+'" stroke="#9aa8a2" stroke-width=".7" fill="none"/>').join('')+nodes+'</g>';
+}
+function viewAttrs(kind){
+  const p=cameraPose(kind);
+  return 'data-view="'+kind+'" data-follow="'+p.follow+'" data-zoom="'+p.zoom+'" data-center-x="'+p.x+'" data-center-y="'+p.y+'" data-heading="'+p.heading+'"';
+}
+function navTransform(){
+  const v=cameraPose('nav');
+  return 'translate(700 380) scale('+v.zoom+') rotate('+(-v.heading)+') translate('+(-v.x)+' '+(-v.y)+')';
+}
+function nav(){
+  const g=currentGraph();
+  return '<svg '+viewAttrs('nav')+' class="navview" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 760" aria-label="导航示意图">'+
+    '<defs><pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" stroke="#35484a" stroke-width="1" fill="none"/></pattern></defs>'+
+    '<rect x="-20000" y="-20000" width="40000" height="40000" fill="#19282e"/><g data-space="nav" transform="'+navTransform()+'">'+
+    '<rect x="-1000000" y="-1000000" width="2000000" height="2000000" fill="url(#grid)"/>'+benchRoads(g)+
+    '<g data-edit-layer>'+actors.filter(o=>!o.unregistered).map(navActor).join('')+'</g>'+flagMarker(goal)+tractorMarker('nav',car)+'</g></svg>';
+}
+function cameraObjects(pose){
+  const items=actors.filter(o=>!o.unregistered).map(o=>({p:actorPose(o),kind:o.type,id:o.id}));
+  if(pose)items.push({p:pose,kind:'ego'});
+  return items.map(o=>({...o,depth:cameraSpace(o.p).depth})).filter(o=>o.depth>.6)
+    .sort((a,b)=>b.depth-a.depth).map(o=>cameraSprite(o.kind,o.p,o.id)).join('');
+}
+function backgroundTransform(v){
+  // The reference still has no depth buffer. Panning the framing conveys camera
+  // movement; all actors are projected in world metres from the selected centre.
+  const dx=(v.x-683)/planUnits,dy=(v.y-509)/planUnits;
+  return 'translate('+(-65*Math.tanh(dx/14))+' '+(-35*Math.tanh(dy/14))+') translate(700 380) scale(1.13) translate(-700 -380)';
+}
+function cameraZoom(v){return 'translate(700 360) scale('+v.zoom+') translate(-700 -360)';}
+function photo(){
+  const v=cameraPose('camera'),backdrop=backgroundTransform(v),zoom=cameraZoom(v);
+  return '<svg '+viewAttrs('camera')+' class="camera-view" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1400 760" aria-label="CARLA 观察视图，园区背景为示意">'+
+    atlasDefinitions()+'<g data-camera-framing transform="'+zoom+'"><rect x="-2000" y="-1000" width="6000" height="4000" fill="#65726c"/><image data-background="illustration" transform="'+backdrop+'" href="'+asset('园区空场')+'" width="1400" height="760" preserveAspectRatio="xMidYMid slice"/><g data-space="camera">'+cameraObjects(car)+'</g></g></svg>';
+}
+
+function obstaclePicker(busy) {
+  const open = menuOpen && !busy;
+  const toggle = b('obstacles',busy?'发车后不能新增障碍物':open?'收起障碍物类型':'选择要放置的障碍物',
+    icon('obstacles')+'<span>障碍物</span><i class="chevron"></i>','obstacle-toggle',busy,'aria-expanded="'+open+'" aria-controls="obstacle-choices"');
+  return '<div class="obstacle-picker">'+toggle+'<div id="obstacle-choices" class="obstacle-choices" '+(open?'':'hidden')+'>'+
+    obstacleTypes.map(type=>b('add-'+type,'放置'+type,icon(type))).join('')+'</div></div>';
+}
+function legend() {
+  const items=[['edge','道路边界'],['node','拓扑节点'],['edit','障碍物布置'],['global','全局路线'],['local','局部规划'],['actual','实走轨迹']];
+  return '<aside class="map-legend" aria-label="导航图例">'+items.map(([key,label])=>'<span><i class="swatch '+key+'"></i>'+label+'</span>').join('')+
+    '<span class="grid-state" data-grid-state="waiting">等待栅格输入</span><span class="map-source">路网 · '+esc(currentGraph().source||'旧图端点推导')+'</span></aside>';
+}
+function startBlocked(o){
+  if(o.unregistered)return '请先定位对象';
+  if(!active())return '发车后可启动';
+  if(o.moving)return '对象已启动';
+  if(o.heading==null)return '请先拖动箭头指定方向';
+  if(o.v<=0)return '请先设置目标速度';
+  return '';
+}
+function startButton(o){
+  const why=startBlocked(o);
+  return b('goActor',why||'启动'+o.name,o.moving?'已启动':'启动','',!!why);
+}
+function obstacleDrawer(busy) {
+  const o=actor();
+  const rows=actors.map(a=>b('actor-'+a.id,'选择'+a.name,esc(a.name)+'<br>'+(a.unregistered?'旧布置 · 待定位':a.type==='隔离墩'?'静态':a.moving?'运动中':a.heading==null?'待指定方向':'待命'),actorId===a.id?'chosen':'')).join('');
+  let settings='';
+  if (o) {
+    const movable=o.type!=='隔离墩';
+    const params=movable ? field('速度 m/s',num('v',o.v,0,.1))+field('加速度 m/s²',num('a',o.a,0,.1)) : '';
+    const start=movable?startButton(o):'';
+    settings='<div class="settings">'+params+'<div class="actions">'+(o.unregistered&&!swap&&!busy?b('reposition','在当前地图重新定位旧布置','定位'):'')+start+b('del','移除'+o.name,'删除')+'</div></div>';
+  }
+  const body=drawer ? '<h3>障碍物管理系统</h3>'+(rows?'<div class="actors">'+rows+'</div>'+settings:'<p class="empty-actors">尚无已放置的障碍物</p>') : '';
+  return '<aside class="paper drawer '+(drawer?'':'closed')+'">'+b('drawer',drawer?'收起障碍物管理系统':'展开障碍物管理系统',drawer?'▸':'◂','handle',false,'aria-expanded="'+drawer+'"')+body+'</aside>';
+}
+function obstacleEditor(){
+  const o=actors.find(a=>a.id===editorId);
+  if(!o||swap)return '';
+  const moving=o.type!=='隔离墩';
+  return '<aside class="object-editor" data-object-editor="'+o.id+'"><div><strong>'+esc(o.name)+'</strong>'+b('del','移除'+o.name,'×','remove-object')+'</div>'+
+    (moving?field('速度 m/s',num('v',o.v,0,.1))+field('加速度 m/s²',num('a',o.a,0,.1))+
+      (!o.moving?b('aimActor','拖动箭头指定运动方向',o.heading==null?'指定方向 ↗':'调整方向 ↗'):'')+
+      (active()?startButton(o):''):'')+'</aside>';
+}
+function positionEditor(){
+  const panel=app.querySelector('.object-editor'),view=el('view');
+  if(!panel||!view)return;
+  const marker=view.querySelector('[data-edit-object="'+editorId+'"]');
+  if(!marker){panel.hidden=true;return;}
+  const at=new DOMPoint().matrixTransform(marker.getScreenCTM()),v=view.getBoundingClientRect();
+  if(at.x<v.left||at.x>v.right||at.y<v.top||at.y>v.bottom){panel.hidden=true;return;}
+  panel.hidden=false;
+  const width=panel.offsetWidth,height=panel.offsetHeight;
+  let left=Math.max(v.left+5,Math.min(v.right-width-5,at.x-width/2));
+  const top=Math.max(v.top+4,Math.min(v.bottom-height,at.y-height-14));
+  const handle=marker.querySelector('[data-direction-handle] circle')?.getBoundingClientRect();
+  if(handle&&handle.right>left&&handle.left<left+width&&handle.bottom>top&&handle.top<top+height){
+    const next=handle.right+8;
+    left=next+width<v.right?next:Math.max(v.left+5,handle.left-width-8);
+  }
+  panel.style.left=left+'px';panel.style.top=top+'px';
+}
+function bench(){
+  const busy=active(),run=task==='running',canGo=car&&goal,kind=swap?'camera':'nav',v=cameras[kind];
+  const carHint=busy?'当前任务结束后可移动自车':tool==='car'?'取消本次摆车':car?'重新放置自车，也可直接拖动车身':'放置自车';
+  const crossHint=busy?'取消当前自车任务':tool?'取消本次放置':car?'移除自车并清除终点':'当前没有可取消的操作';
+  const edits=b('car',carHint,icon('car'),tool==='car'?'keyselected':'',busy)+
+    b('flag',busy?'当前任务结束后可修改终点':!car?'请先放置自车':tool==='flag'?'取消本次选点':'设置终点',icon('flag'),tool==='flag'?'keyselected':'',busy||!car)+
+    b('start',run?'暂停自车任务':task==='paused'?'继续当前任务':canGo?'开始自车任务':'请先放置自车并设置终点',icon(run?'pause':'play'),'primary',!canGo)+
+    b('cancel',crossHint,icon('x'),'danger',!busy&&!tool&&!car)+obstaclePicker(busy);
+  const controls=b('library','打开地图库',icon('library'))+'<span class="status">'+taskName()+'</span>'+(swap?'':edits)+
+    b('terminal','查看工程终端',icon('terminal'),'end')+b('save','将初始布置另存为地图',icon('save'));
+  const cameraControls='<div class="glass">'+b('follow',v.follow?'切换至手控视角':'切换至跟车视角','视角控制 <i class="rail '+(v.follow?'follow':'')+'"></i>','switcher',false,'role="switch" aria-checked="'+v.follow+'"')+b('home','镜头回到自车',icon('center'),'home')+'</div>';
+  return '<section id="work"><header>'+controls+'</header><div id="view" data-main="'+kind+'" class="view '+(tool?'pick':'')+'">'+(swap?photo():nav())+'</div>'+
+    b('swap','点击交换主副视图',swap?nav():photo(),'smallview')+cameraControls+(swap?'<span class="photo-note">园区环境示意</span>':legend())+obstacleDrawer(busy)+obstacleEditor()+'</section>';
+}
+
+function render(){
+ hideTip();hoverOwner=null;
+ app.innerHTML=page==='work'?bench():page==='library'?library():page==='workshop'?workshop():terminal();
+ app.querySelectorAll('[data-footprint]').forEach(paintRoadEdge);
+ if(page==='library'||page==='workshop')paintDirections(app);
+ if(page==='work')positionEditor();
+}
+dlg.addEventListener('close',()=>{hideTip();document.body.append(tip);});
+function modal(title,body,footer){hideTip();document.body.append(tip);dlg.innerHTML='<h3>'+title+'</h3><div class="sectiongap">'+body+'</div><div class="actions">'+footer+'</div>';dlg.append(tip);dlg.showModal();}
+async function saveMap(aa){
+ const input=el('mapname'),name=input.value.trim();
+ const source=page==='work'?maps.find(m=>m.name===browserMap):null;
+ const snapshot={name,savedAt:Date.now(),actorFrame:'map-preview-v2',actors:structuredClone(aa).map(o=>({...o,moving:false,startedAt:0,travel:0,initialSpeed:0})),
+  network:structuredClone(source?source.network:network),
+  wall:source?{...source.wall}:{visible:editedWall,x:wallX,rotation:wallRot}};
+ const write=()=>{
+   refreshLibrary();
+   if(!name||maps.some(m=>m.name===name)||localStorage.getItem(mapStoragePrefix+name)!==null){
+     input.setCustomValidity('请输入一个尚未使用的地图名称');input.reportValidity();return false;
+   }
+   localStorage.setItem(mapStoragePrefix+name,JSON.stringify(snapshot));maps.push(snapshot);return true;
+ };
+ try{
+   const stored=navigator.locks?await navigator.locks.request(mapStoragePrefix+name,write):write();
+   if(!stored)return;
+ }catch{input.setCustomValidity('浏览器未能保存地图，请检查站点存储权限或剩余空间');input.reportValidity();return;}
+ dlg.close();page='library';render();notice('地图已保存在此浏览器');
+}
+function openMap(i){const m=maps[i];loadNetwork(m.network);draftActors=mappedActors(m);editedWall=m.wall.visible;wallX=m.wall.x;wallRot=m.wall.rotation;actors=mappedActors(m).map(o=>({...o,moving:false,startedAt:0,travel:0,initialSpeed:0}));seq=Math.max(0,...actors.map(o=>o.id));actorId=actors[0]?.id;car=goal=null;task='idle';stopPlacement();browserMap=m.name;drawer=true;swap=false;editorId=null;resetCameras();page='work';render();}
+function act(k){
+ if(page==='work'&&swap&&(['car','flag','start','cancel','obstacles','aimActor'].includes(k)||k.startsWith('add-')))return;
+ if(k!=='obstacles')menuOpen=false;
+ if(['library','workshop','work','terminal'].includes(k)){clearKeys();page=k;render();return;}
+ if(k.startsWith('edit-map-')){
+  const map=maps[Number(k.slice(9))];loadNetwork(map.network);draftActors=mappedActors(map);
+  editedWall=map.wall.visible;wallX=map.wall.x;wallRot=map.wall.rotation;
+  step='road';page='workshop';render();return;
+ }
+ if(k.startsWith('mod-')){moduleIndex=+k.slice(4);render();return;}if(k.startsWith('open-')){if(active()){modal('打开另一张地图','载入地图将结束当前试用任务。',b('close','保留当前任务','返回')+b('load-'+k.slice(5),'结束试用任务并打开地图','打开地图','gold'));}else openMap(+k.slice(5));return;}if(k.startsWith('load-')){dlg.close();openMap(+k.slice(5));return;}
+ if(k==='obstacles'){tool='';editorId=null;menuOpen=!menuOpen;}
+ else if(k==='car'||k==='flag'){
+  editorId=null;tool=tool===k?'':k;clearNotice();
+  if(tool)notice(k==='car'?'点地面摆车，短拖可指定车头朝向':'点击道路设置终点');
+ }
+ else if(k==='start'){task=task==='running'?'paused':'running';tool='';}else if(k==='cancel'){
+  if(active()) task='idle';
+  else if(!tool){car=goal=null;}
+  stopPlacement();
+ }
+ else if(k==='swap'){clearKeys();stopPlacement();swap=!swap;editorId=null;}
+ else if(k==='drawer')drawer=!drawer;
+ else if(k==='follow'){
+   clearKeys();const kind=swap?'camera':'nav',v=cameras[kind];
+   Object.assign(v,cameraPose(kind),{follow:!v.follow});
+ }else if(k==='home'){
+   clearKeys();const kind=swap?'camera':'nav',v=cameras[kind],m=mapLayout(currentGraph());
+   Object.assign(v,car?{x:car.x,y:car.y,heading:car.heading}:kind==='nav'?{x:m.x,y:m.y,heading:m.overviewHeading}:{x:683,y:509,heading:m.heading});
+   notice(car?'镜头已对准自车':'镜头已回到初始位置');
+ }
+ else if(k==='save'||k==='save-factory'){modal('保存到地图库','<label>地图名称　<input id="mapname" value="'+esc('园区环道 · 新图 '+(maps.length-1))+'"></label>',b('close','取消保存','取消')+b(k==='save'?'store':'store-empty','保存地图初始布置','保存','gold'));return;}
+ else if(k==='store'||k==='store-empty'){saveMap(k==='store'?actors:draftActors);return;}else if(k==='close'){dlg.close();return;}
+ else if(k.startsWith('actor-')){actorId=+k.slice(6);editorId=null;}
+ else if(k.startsWith('add-')){editorId=null;tool=k;notice('在示意图点选起点，拖动可指定朝向');}
+ else if(k==='aimActor'||k==='reposition'){tool=k;editorId=null;notice(k==='aimActor'?'从对象起点朝运动方向拖动':'在示意图点选对象起点');}
+ else if(k==='goActor'){
+   const o=actor();if(!o||o.type==='隔离墩'||startBlocked(o))return;
+   o.moving=true;o.initialSpeed=0;o.startedAt=performance.now();
+ }else if(k==='del'){actors=actors.filter(a=>a.id!==actorId);editorId=null;actorId=actors[0]?.id;}
+ else if(k==='node'||k==='edge'){drawMode=drawMode===k?'':k;firstEndpoint=null;notice(k==='node'?'点击绘图区放置节点':'依次点击两个新增节点连接路段');}
+ else if(k==='import-road'){el('road-file').click();return;}
+ else if(k==='check-road'){
+  let result='示例环道首尾闭合，当前路宽 '+((road.left+road.right+1)*road.width).toFixed(1)+' m。';
+  if(!network.example||network.nodes.length)result='当前路网包含 '+network.segments.length+' 条路段。';
+  modal('路网校验',result+' 尚未绑定目标牵引车头参数，转弯半径、车身扫掠和实跑结果均待校核。',b('close','关闭校验预览','关闭'));return;
+ }
+ else if(k==='road'||k==='gen'){step=k;wallMoving=false;}
+ else if(k==='移动'){wallMoving=true;notice('点击园区预览设置围墙位置');}else if(k==='旋转')wallRot=(wallRot+15)%360;else if(k==='移除')editedWall=false;
+ render();}
+let gesture=null;
+const downKeys=new Set();
+let motionFrame=0,lastMotion=0;
+function clearKeys(){downKeys.clear();cancelAnimationFrame(motionFrame);motionFrame=0;lastMotion=0;}
+function updateViews(){
+  if(page!=='work')return;
+  for(const svg of app.querySelectorAll('[data-view]')){
+    const kind=svg.dataset.view,v=cameraPose(kind);
+    const reposition=+svg.dataset.centerX!==v.x||+svg.dataset.centerY!==v.y||+svg.dataset.heading!==v.heading;
+    Object.assign(svg.dataset,{follow:String(v.follow),zoom:String(v.zoom),centerX:String(v.x),centerY:String(v.y),heading:String(v.heading)});
+    if(kind==='nav')svg.querySelector('[data-space]').setAttribute('transform',navTransform());
+    else{
+      svg.querySelector('[data-camera-framing]').setAttribute('transform',cameraZoom(v));
+      if(reposition){
+        svg.querySelector('[data-background]').setAttribute('transform',backgroundTransform(v));
+        svg.querySelector('[data-space]').innerHTML=cameraObjects(car);
+      }
+    }
+  }
+  positionEditor();
+}
+function scaleView(kind,factor){
+  const v=cameras[kind],min=kind==='nav'?Math.min(.04,mapLayout(currentGraph()).fit*.45):.55;
+  v.zoom=Math.max(min,Math.min(kind==='nav'?8:3,v.zoom*factor));
+}
+function advanceCamera(now){
+  const elapsed=Math.max(0,(now-lastMotion)/1000);lastMotion=now;
+  const kind=swap?'camera':'nav',v=cameras[kind],heading=v.heading*Math.PI/180;
+  const side=Number(downKeys.has('d'))-Number(downKeys.has('a')),forward=Number(downKeys.has('w'))-Number(downKeys.has('s'));
+  const norm=Math.max(1,Math.hypot(side,forward)),speed=elapsed*350/(v.zoom*norm);
+  if(!v.follow){v.x+=(side*Math.cos(heading)+forward*Math.sin(heading))*speed;v.y+=(side*Math.sin(heading)-forward*Math.cos(heading))*speed;}
+  updateViews();
+}
+function moveFrame(now){
+  if(!downKeys.size)return;
+  advanceCamera(Math.max(now,lastMotion));motionFrame=requestAnimationFrame(moveFrame);
+}
+function inControl(e){return !!e.target.closest?.('input,select,textarea,dialog,[contenteditable=true]');}
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(page!=='work'||!['w','a','s','d'].includes(k)||inControl(e)||dlg.open||e.altKey||e.ctrlKey||e.metaKey||gesture)return;
+  if(cameras[swap?'camera':'nav'].follow)return;
+  e.preventDefault();if(downKeys.has(k))return;
+  if(downKeys.size)advanceCamera(performance.now());else lastMotion=performance.now();
+  downKeys.add(k);if(!motionFrame)motionFrame=requestAnimationFrame(moveFrame);
+});
+document.addEventListener('keyup',e=>{
+ const k=e.key.toLowerCase();if(!downKeys.has(k))return;
+ advanceCamera(performance.now());downKeys.delete(k);if(!downKeys.size)clearKeys();
+});
+document.addEventListener('focusin',e=>{if(inControl(e))clearKeys();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys();});
+window.addEventListener('blur',clearKeys);window.addEventListener('resize',positionEditor);
+document.addEventListener('wheel',e=>{
+  if(page!=='work'||!e.target.closest('#view')||!e.deltaY||gesture)return;
+  e.preventDefault();
+  scaleView(swap?'camera':'nav',Math.exp(-Math.sign(e.deltaY)*.17));updateViews();
+},{passive:false});
+
+document.addEventListener('keydown',e=>{
+ if(page==='work'&&!swap&&!tool){
+   const target=e.target.closest?.('#view [data-edit-object]');
+   if(target&&['Enter',' '].includes(e.key)){e.preventDefault();actorId=+target.dataset.editObject;editorId=actorId;render();app.querySelector('.object-editor button')?.focus();return;}
+   if(editorId!=null&&e.key==='Escape'){editorId=null;render();return;}
+ }
+ const g=e.target.closest?.('#draft [data-segment]');
+ if(!g||drawMode||!['Enter',' '].includes(e.key))return;
+ e.preventDefault();selectSegment(Number(g.dataset.segment));render();
+ el('draft').querySelector('[data-segment="'+selectedRoad+'"]').focus();
+});
+function drawPose(pose) {
+  for (const space of app.querySelectorAll('[data-space]')) {
+    if(space.dataset.space==='camera')space.innerHTML=cameraObjects(pose);
+    else{
+      space.querySelector('[data-marker="ego"]')?.remove();
+      space.insertAdjacentHTML('beforeend',tractorMarker('nav',pose));
+    }
+  }
+}
+setInterval(()=>{
+  if(page!=='work'||gesture||!actors.some(o=>o.moving))return;
+  const camera=app.querySelector('[data-space="camera"]');
+  if(camera)camera.innerHTML=cameraObjects(car);
+  for(const o of actors.filter(a=>a.moving)){
+    const g=app.querySelector('[data-edit-object="'+o.id+'"]');
+    const p=actorPose(o);
+    g?.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+p.heading+')');
+  }
+  positionEditor();
+},150);
+function clearNotice(){clearTimeout(noticeTimer);el('notice').hidden=true;}
+function stopPlacement() {
+  clearNotice();
+  if (gesture) {
+    const {view,id}=gesture;
+    gesture=null;
+    if (view.hasPointerCapture(id)) view.releasePointerCapture(id);
+  }
+  tool='';
+  menuOpen=false;
+}
+function poseFor(g,e) {
+  const point=pointInView(g.view,e.clientX,e.clientY);
+  if (g.move) {
+    const next=pointInView(g.view,e.clientX+g.grabX,e.clientY+g.grabY);
+    return next ? {...next,heading:car.heading} : car;
+  }
+  if (!point) return {...g.start,heading:car?.heading||0};
+  const distance=Math.hypot(e.clientX-g.screenX,e.clientY-g.screenY);
+  const heading=distance<5 ? (car?.heading ?? 0) : Math.atan2(point.x-g.start.x,g.start.y-point.y)*180/Math.PI;
+  return {...g.start,heading};
+}
+function releaseGesture() {
+  const g=gesture;
+  gesture=null;
+  if (g.view.hasPointerCapture(g.id)) g.view.releasePointerCapture(g.id);
+}
+document.addEventListener('pointerdown',e=>{
+  const view=e.target.closest('#view');
+  if(!view||swap||e.button!==0||!e.isPrimary||gesture||menuOpen)return;
+  const handle=e.target.closest('[data-direction-handle]');
+  if(handle){tool='aimActor';actorId=+handle.dataset.directionHandle;}
+  if(active()&&tool!=='aimActor')return;
+  const move=!tool && !!e.target.closest('[data-marker="ego"]');
+  if (!move && !tool) return;
+  const start=pointInView(view,e.clientX,e.clientY);
+  if (!move && !start) {notice('请选择地面上的位置');return;}
+  const marker=move?view.querySelector('[data-marker="ego"]'):null;
+  const anchor=marker?new DOMPoint(0,0).matrixTransform(marker.getScreenCTM()):null;
+  gesture={view,id:e.pointerId,move,start,screenX:e.clientX,screenY:e.clientY,grabX:anchor?anchor.x-e.clientX:0,grabY:anchor?anchor.y-e.clientY:0};
+  view.setPointerCapture(e.pointerId);
+  if (tool==='car') drawPose(poseFor(gesture,e));
+});
+document.addEventListener('pointermove',e=>{
+  if(gesture?.id!==e.pointerId)return;
+  if(gesture.move||tool==='car')drawPose(poseFor(gesture,e));
+  else if(tool==='aimActor'&&actor()){
+    const p=pointInView(gesture.view,e.clientX,e.clientY),o=actor();
+    const a=Math.atan2(p.x-o.position.x,o.position.y-p.y)*180/Math.PI;
+    const g=gesture.view.querySelector('[data-edit-object="'+o.id+'"]');
+    g?.setAttribute('transform','translate('+o.position.x+' '+o.position.y+') rotate('+a+')');
+  }
+});
+document.addEventListener('pointerup',e=>{
+  if (gesture?.id!==e.pointerId) return;
+  const g=gesture;
+  releaseGesture();
+  const hit=document.elementFromPoint(e.clientX,e.clientY);
+  if (!hit || !g.view.contains(hit)) {drawPose(car); return;}
+  const p=pointInView(g.view,e.clientX,e.clientY);
+  if (!p&&!g.move) {drawPose(car);notice('请选择地面上的位置');return;}
+  if (tool==='flag') {
+    const onRoad=Array.from(g.view.querySelectorAll('[data-road]')).some(surface=>{
+      const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(surface.getScreenCTM().inverse());
+      return surface.isPointInFill(local);
+    });
+    if (!onRoad) {notice(goal?'请选择道路内的位置，原终点已保留':'请在可通行的道路内设置终点'); return;}
+    const blocked=actors.some(o=>{
+      if(o.type!=='隔离墩'||o.unregistered)return false;
+      const angle=(o.heading??-90)*Math.PI/180,dx=p.x-o.position.x,dy=p.y-o.position.y;
+      const [width,length]=sizes[o.type];
+      return Math.abs(dx*Math.cos(angle)+dy*Math.sin(angle))<=width*planUnits/2&&Math.abs(dx*Math.sin(angle)-dy*Math.cos(angle))<=length*planUnits/2;
+    });
+    if(blocked){notice('终点被隔离墩占用，请重新选择');return;}
+    goal=p;
+  } else if (g.move || tool==='car') {
+    if(!car&&cameras.nav.follow&&cameras.nav.zoom===mapLayout(currentGraph()).fit)cameras.nav.zoom=1;
+    car=poseFor(g,e);
+  } else if (tool.startsWith('add-')){
+    const type=tool.slice(4),oriented=poseFor(g,e),clicked=Math.hypot(e.clientX-g.screenX,e.clientY-g.screenY)<5;
+    actorId=++seq;
+    actors.push({id:seq,type,name:type+' '+String(seq).padStart(2,'0'),a:.5,v:type==='隔离墩'?0:1.2,
+      moving:false,startedAt:0,heading:type==='隔离墩'?0:clicked?null:oriented.heading,position:{x:g.start.x,y:g.start.y}});
+    editorId=null;
+  } else if(tool==='aimActor'){
+    const o=actor();
+    if(Math.hypot(e.clientX-g.screenX,e.clientY-g.screenY)<4){notice('拖动箭头指定运动方向');return;}
+    if(o)o.heading=Math.atan2(p.x-o.position.x,o.position.y-p.y)*180/Math.PI;
+    editorId=o?.id;
+  } else if(tool==='reposition'){
+    const o=actor();if(o){o.position={x:p.x,y:p.y};o.unregistered=false;}
+  }
+  tool='';
+  clearNotice();
+  render();
+});
+function interruptGesture(e) {
+  if (gesture?.id!==e.pointerId) return;
+  releaseGesture();
+  drawPose(car);
+}
+document.addEventListener('pointercancel',interruptGesture);
+document.addEventListener('lostpointercapture',interruptGesture);
+document.addEventListener('keydown',e=>{
+  if (page!=='work' || dlg.open || e.key!=='Escape' || !(tool||menuOpen||gesture)) return;
+  const opener=menuOpen?'obstacles':tool==='flag'?'flag':tool.startsWith('add-')?'obstacles':'car';
+  stopPlacement();
+  render();
+  app.querySelector('[data-act="'+opener+'"]')?.focus();
+});
+
+document.addEventListener('click',e=>{
+ const n=e.target.closest('[data-act]');
+ if(menuOpen&&!e.target.closest('.obstacle-picker')&&!n){menuOpen=false;render();return;}
+if(n){if(n.getAttribute('aria-disabled')==='true')return;const key=n.dataset.act;act(key);if(keyboard&&!dlg.open){const next=[...app.querySelectorAll('[data-act]')].find(v=>v.dataset.act===key);if(next)next.focus();}return;}
+ if(page==='work'&&!swap&&!tool&&e.target.closest('#view')){
+   const marker=e.target.closest('[data-edit-object]');
+   if(marker){actorId=+marker.dataset.editObject;editorId=actorId;render();return;}
+   if(editorId!=null){editorId=null;render();return;}
+ }
+ const draft=e.target.closest('#draft');
+ if(draft){
+  if(drawMode==='node'){
+   const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(draft.getScreenCTM().inverse());
+   const pos=[Math.round(q.x),Math.round(q.y)];
+   network.nodes.push(pos);let id='n'+network.nodes.length;while(network.nodeIds.includes(id))id+='a';network.nodeIds.push(id);(network.nodeOrigins||=[]).push('工坊节点');
+  }else if(drawMode==='edge'){
+   const n=e.target.closest('[data-node]');if(!n){notice('请点击新增节点');return;}
+   const idx=Number(n.dataset.node);
+   if(firstEndpoint===null)firstEndpoint=idx;
+   else if(firstEndpoint!==idx){
+    const a=network.nodes[firstEndpoint],b=network.nodes[idx];
+    network.segments.push({id:'edge-'+(network.segments.length+1),startId:network.nodeIds[firstEndpoint],endId:network.nodeIds[idx],name:'路段 '+(network.segments.length+1),d:'M'+a.join(' ')+'L'+b.join(' '),props:{...defaultRoad}});
+    selectSegment(network.segments.length-1);firstEndpoint=null;drawMode='';
+   }
+  }else{
+   const g=e.target.closest('[data-segment],[data-footprint]');if(!g)return;
+   selectSegment(Number(g.dataset.segment??g.dataset.footprint));
+  }
+  render();return;
+ }
+ if(e.target.closest('#plot')&&wallMoving){const r=el('plot').getBoundingClientRect();wallX=Math.max(-22,Math.min(45,(e.clientX-r.left)/r.width*100-24));wallMoving=false;render();return;}
+});
+function updateRoadWidth(input){
+ const k=input.dataset.field;
+ if(!['left','right','width'].includes(k)||!input.validity.valid||!input.value)return;
+ road[k]=Number(input.value);
+ const group=el('draft').querySelector('[data-footprint="'+selectedRoad+'"]');
+ Object.assign(group.dataset,roadOffsets(road,network.unitsPerMetre||3));
+ paintRoadEdge(group);
+ el('total').textContent=((road.left+road.right+1)*road.width).toFixed(1)+' m';
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='mapname')e.target.setCustomValidity('');
+ else if(page==='workshop')updateRoadWidth(e.target);
+});
+document.addEventListener('change',e=>{if(e.target.id==='road-file'){previewRoadFile(e.target.files[0]);e.target.value='';return;}let k=e.target.dataset.field;if(!k)return;let s=e.target.value;
+ if(k==='dir'){
+  road.dir=s;
+  const group=el('draft').querySelector('[data-segment="'+selectedRoad+'"]');
+  group.querySelector('[data-arrows]').dataset.arrows=s;
+  paintDirections(group);
+ }else if(k==='policy')road[k]=s;else if(!e.target.validity.valid||s===''||!valid(s)){e.target.reportValidity();render();return;}else if(k==='v'||k==='a'){changeActorParam(actor(),k,+s);for(const input of app.querySelectorAll('[data-field="'+k+'"]'))input.value=s;}else road[k]=+s;
+ if(page==='workshop')updateRoadWidth(e.target);
+});
+resetCameras();
+if(location.hash==='#workshop')page='workshop';
+render();
+</script></body></html>

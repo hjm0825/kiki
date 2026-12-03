@@ -11,6 +11,8 @@ uint8 STOPPING=7
 uint8 SUCCEEDED=8
 uint8 FAILED=9
 uint8 CANCELED=10
+uint8 PAUSING=11
+uint8 PAUSED=12
 
 uint64 scene_epoch
 string task_id
