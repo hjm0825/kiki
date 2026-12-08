@@ -1,29 +1,32 @@
 # HuTools 云效问题分析
 
-选择 HuTools，输入「运行」，工具会打开固定云效项目。首次运行确认使用者姓名和存储根目录，以后直接沿用。需要登录时在云效页面完成操作。
+在 Codex 中输入 `$hutools 运行`，按单号或当前负责人分析固定项目的云效缺陷。提供单号和故障时段可以直接开始，例如 `$hutools 分析 <单号>，检查 14:00–14:15`。登录后，HuTools 会复查目标项目并接续原单据。
 
-- **指定单号**：读取缺陷正文、字段、全部评论和附件，自行检索固定分支中的 ROS1、ROS2、叉车、无人机、MPC 和共用源码，给出「问题根因」和「解决方案」。
-- **分析分给我的所有问题**：按当前负责人收齐本轮单据，从创建时间最新的一张开始。每完成一单，展示评论全文和适合说明问题的配图，由你选择发布、修改或跳过。
-- **本地记录**：每张单的材料、SQLite 草稿和发布记录位于 `存储根目录/问题单号/`。已发布且材料相同的单在下次批量分析时跳过。根目录失效时重新确认路径。
+- **指定单号**　核对字段、评论、附件和故障时段，对照实际业务源码，起草「问题根因」和「解决方案」。关键材料缺失时列出最小缺项。只有已有材料能定位具体观测缺口且现场具备复现条件时，才提供针对性的采集工具。
+- **分析分给我的所有问题**　收齐当前负责人名下各页缺陷，按创建时间从新到旧逐张处理。草稿逐单确认，支持修改、跳过和中断后继续。
+- **发布与归档**　材料和发布记录按单号存放。先展示评论全文与实际配图；确认后发布一次，重新打开云效核对文字和图片。批量复查时跳过已发布且材料未变的单。
 
-两种模式都按现场证据决定是否配图。发布前可以一起审阅正文和实际图片；换图或改字后重新确认。图文评论须在同一条云效评论中核实正文和配图后才记为成功。
+## 安装独立 Skill
 
-## 安装
+运行环境需要支持浏览器交互的 Codex、Linux、Python 3（含 SQLite）、Git，以及固定云效项目与 GitHub 业务源码的访问权限。
 
-需要支持插件和浏览器操作的 Codex 宿主、Python 3（含 sqlite3）、Git，以及对固定云效项目和 GitHub 业务源码的访问权限。当前实现使用 Linux 文件锁。
+首次安装时，检出本仓库的 `hutools` 分支并复制完整技能目录。以下命令在目标位置尚无同名 Skill 时执行：
 
 ```sh
-codex plugin marketplace add https://github.com/hjm0825/kiki.git --ref hutools
-codex plugin add hutools@hutools
+git clone --single-branch --branch hutools https://github.com/hjm0825/kiki.git hutools-src
+mkdir -p "$HOME/.agents/skills"
+test ! -e "$HOME/.agents/skills/hutools" && cp -R hutools-src/skills/hutools "$HOME/.agents/skills/hutools"
 ```
 
-在新对话中选择 HuTools。使用本地检出做隔离验收时，可将第一条命令中的远端来源换为检出目录。Python 工具可从任意目录调用；用户数据独立于插件安装位置。
+从旧版插件迁移时，用 `codex plugin remove hutools@hutools` 卸载旧版。配置保存在 `${XDG_CONFIG_HOME:-$HOME/.config}/hutools/issue-profile.json`，材料、草稿和回执仍位于原单号目录。在新对话里选 `$hutools`，即可从原有资料继续。首次使用会询问姓名和本地存储根目录。
 
 ## 检查
+
+在仓库根目录运行：
 
 ```sh
 python3 -m unittest discover -s tests
 python3 scripts/check_bundle.py
 ```
 
-产品约定、发布核实规则与验收示例见[需求方案](docs/yunxiao-issue-analysis.md)。安装包内的执行说明见[云效单据流程](plugins/hutools/skills/hutools/references/yunxiao.md)。
+[脱敏验收用例](validation/standalone/README.md) · [云效操作说明](skills/hutools/references/yunxiao.md)
