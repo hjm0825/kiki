@@ -1,0 +1,41 @@
+{
+  "purpose": "stock CARLA native uniform-scale capability; not production ET4 acceptance",
+  "owned_server": "one disposable shipping process on 2100/2101/2102; production 2000 untouched",
+  "tick_owner": "StockMeshProbeRuntime only after owned-world and empty actor checks",
+  "assets": [
+    "cone",
+    "cuboid",
+    "cube",
+    "sphere"
+  ],
+  "scales": [
+    1.0,
+    0.5,
+    2.0
+  ],
+  "move": {
+    "delta_x_m": 5.0,
+    "yaw_degrees": 35.0
+  },
+  "checks": [
+    "finite positive bounding dimensions",
+    "all XYZ ratios follow scalar within 0.2% probe tolerance",
+    "dimensions preserved after move",
+    "pose within 0.01m and yaw within 0.01degree",
+    "destroy true and actor absent after tick"
+  ],
+  "rays": "observations only, no collision pass claim",
+  "not_verified": [
+    "vehicle contact",
+    "continuous static hold",
+    "ground anchoring",
+    "production resizing/replacement",
+    "planning consumer agreement",
+    "UI performance"
+  ],
+  "failure_policy": "record raw; no output overwrite; cleanup owned actors; terminate owned engine only; incomplete cleanup/failure never passes",
+  "files": {
+    "native_mesh_probe.py": "053f21b62b8552c4140283eb060374b3873ef369d4eeb7237dc4ce32cc583cc2",
+    "run_native_probe.py": "778e5ae3b953853cf76e5efc3772fb48eefea4d7094b0285e55a8a3c3ba22357"
+  }
+}

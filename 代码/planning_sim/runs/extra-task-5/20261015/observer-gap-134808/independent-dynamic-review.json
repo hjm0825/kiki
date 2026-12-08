@@ -1,0 +1,145 @@
+{
+  "status": "INDEPENDENT_REVIEW_CONFIRMS_FAILED_RPC_SPAN",
+  "error": "AssertionError('physical RPC frame span')",
+  "active_bad_indices": [
+    281
+  ],
+  "bad_sample": {
+    "wall": 15747.226816553,
+    "frame": 27341,
+    "end_frame": 27343,
+    "read_total_ms": 6.420104000426363,
+    "read_timing_ms": {
+      "physics": 5.2532220015564235,
+      "wheel_rays": 0.5540639995160745,
+      "body_rays_and_bbox": 0.5485879992193077
+    },
+    "speed": 0.2337834138501114
+  },
+  "bad_sample_timing": {
+    "sample_index": 281,
+    "entered_wall": 15747.121893054,
+    "world_read_finished_wall": 15747.121910438,
+    "tick_wait_finished_wall": 15747.226797064,
+    "physical_read_finished_wall": 15747.233220991
+  },
+  "overlapping_gc": [
+    {
+      "thread_id": 123897659782720,
+      "generation": 0,
+      "start": 15747.122512533,
+      "end": 15747.122539317,
+      "elapsed_ms": 0.02678400051081553,
+      "collected": 0
+    },
+    {
+      "thread_id": 123897659782720,
+      "generation": 1,
+      "start": 15747.125943976,
+      "end": 15747.126464215,
+      "elapsed_ms": 0.5202390002523316,
+      "collected": 0
+    },
+    {
+      "thread_id": 123897659782720,
+      "generation": 2,
+      "start": 15747.130242438,
+      "end": 15747.226957947,
+      "elapsed_ms": 96.7155090002052,
+      "collected": 0
+    },
+    {
+      "thread_id": 123897659782720,
+      "generation": 0,
+      "start": 15747.230813475,
+      "end": 15747.230850775,
+      "elapsed_ms": 0.03730000025825575,
+      "collected": 0
+    }
+  ],
+  "overlapping_takes": [
+    {
+      "start_wall": 15747.11622071,
+      "end_wall": 15747.125169637,
+      "elapsed_ms": 8.94892699943739,
+      "thread_id": 123897659782720,
+      "topic": "/local_planner/planning_result"
+    },
+    {
+      "start_wall": 15747.12529109,
+      "end_wall": 15747.231635144,
+      "elapsed_ms": 106.34405400014657,
+      "thread_id": 123897659782720,
+      "topic": "/trajectory_infos"
+    }
+  ],
+  "gen2_pauses_ms": [
+    9.40923799862503,
+    10.048471000118298,
+    12.251795000338461,
+    24.17632499964384,
+    20.008789000712568,
+    31.903226999929757,
+    45.01193899886857,
+    61.9372929995734,
+    78.30526900033874,
+    96.7155090002052
+  ],
+  "gen2_collected": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "total_physical_samples": 335,
+  "active_samples": 211,
+  "active_displacement_m": 1.6855837068147153,
+  "active_max_sample_gap_s": 0.14866466199964634,
+  "active_missing_support_samples": 0,
+  "active_max_abs_wheel_bottom_m": 0.00044597625732421874,
+  "raw_collision_count": 0,
+  "peak_speed_mps": 0.35537473328456937,
+  "peak_nearest_odom_horizontal_mps": 0.35537473327565083,
+  "native_stages": [
+    {
+      "point_count": 32,
+      "exact_gp_slice_starts": [
+        0
+      ]
+    },
+    {
+      "point_count": 99,
+      "exact_gp_slice_starts": [
+        33
+      ]
+    }
+  ],
+  "stage_arrived_sample_count": 4,
+  "cancel_accepted": true,
+  "cleanup_step_count": 209,
+  "cleanup_final": true,
+  "cleanup_all_steps_match": true,
+  "task_final_phase": "CANCELED",
+  "postprocess_errors": [],
+  "limitations": [
+    "Concurrent gen2 GC and trajectory take overlap this failed sample wait/read window; temporal association is strong but not unique causal attribution.",
+    "GC collected=0 means no unreachable objects collected, not no traversal or no pause.",
+    "Reported wait_for_tick interval includes scheduling/GIL delays; returned frame precedes end_frame by2, not atomic snapshot.",
+    "No guarantee all historical span/gap failures share this cause.",
+    "Captured no-collision/support results do not override protocol failure.",
+    "Cancellation is observer-triggered public cancellation, not production fault gate validation."
+  ],
+  "input_hashes": {
+    "result.json": "d352c34c95b1773332e87a08517a8508b23b9b5399f8080937c77847ee4bfb2b",
+    "telemetry.jsonl": "787fcdfe309e56b0426b6f957421639d88cb3ef8727663ef3100bdb918ad0813",
+    "raw-captured_planning.jsonl": "0d82235b20cf13ee9f83364d7b54ae5bd283f2cf49278fe8c35e40c8c1b8a1d1",
+    "raw-captured_trajectories.jsonl": "ce540c2f1038fb93235ceb0eb18c8788a5e20dd3fdc5dd790aabaf1d0b2a7cbf",
+    "raw-captured_planning_results.jsonl": "dfc56a501469c485855918ba35eae5a27d7b2466b4346645e24dce639d144d14"
+  }
+}

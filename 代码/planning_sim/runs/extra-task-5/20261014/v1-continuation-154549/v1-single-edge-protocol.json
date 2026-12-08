@@ -1,0 +1,34 @@
+{
+  "status": "FROZEN_NEW_VERSION_BEFORE_RUN",
+  "source": "current production version; no native instrumentation or behavior changes",
+  "stage": "V1 retain tracker speed_limit_mps0.25",
+  "entry": "v1_single_edge.py",
+  "edge": "l_104",
+  "start": 0.3,
+  "end": 0.7,
+  "reverse": true,
+  "mode": 0,
+  "limits": [
+    0.2,
+    0.4,
+    0.6
+  ],
+  "trials_per_limit": 3,
+  "task_timeout_seconds": 60,
+  "acceptance": "All captured, task-associated final FORWARD trajectory points finite and abs(v)<=edge maxspeed+1e-6; GP/all NavLimit match; phase8; raw collision0; wheel contact/support and falling gates retained; body road-corner excursions recorded only per user approval.",
+  "preconditions": [
+    "actual ready identity",
+    "Get full configuration",
+    "GP successful",
+    "real runtime tracker0.25 parameter",
+    "empty test scene via normal road transaction"
+  ],
+  "failure": "stop this series, cancel active task if needed, preserve failure and restore approved21objects via public LoadScene",
+  "scope_limit": "first V1 single-edge native-output subset; does not substitute cross-edge, bypass/obstacle, UI or V2/V3",
+  "following_cases": "full approved V1 matrix remains required; this recipe does not claim completion",
+  "version": 2,
+  "body_boundary": "User explicitly permits current-stage body excursions; record body-corner road support, no hard rejection for that field alone; physical wheel support/falling/collision gates retained",
+  "observer": "continuous subscription receiver plus separate foreground service node; no retries or default parameter fallback; log every request/response/deadline",
+  "recovery": "normal stop; verify baseline manifest; atomic activation restoration using existing helper; normal start; public LoadScene/SaveScene and actual-world readback",
+  "prior_failures": "all preserved; v2 does not reclassify prior results"
+}

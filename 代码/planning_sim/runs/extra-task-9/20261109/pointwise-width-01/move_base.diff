@@ -1,0 +1,270 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5c9046a..3f55587 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -159,6 +159,10 @@ install(DIRECTORY
+ 
+ # 测试
+ if(BUILD_TESTING)
++  add_executable(road_width_conversion_test test/road_width_conversion_test.cpp)
++  target_link_libraries(road_width_conversion_test ${PROJECT_NAME}_core glog::glog)
++  add_test(NAME road_width_conversion_test COMMAND road_width_conversion_test)
++  set_tests_properties(road_width_conversion_test PROPERTIES TIMEOUT 30)
+   add_executable(replan_state_test test/replan_state_test.cpp)
+   target_link_libraries(replan_state_test ${PROJECT_NAME}_core glog::glog)
+   add_test(NAME replan_state_test COMMAND replan_state_test)
+diff --git a/include/move_base/move_base.h b/include/move_base/move_base.h
+index 00ca201..59e446b 100755
+--- a/include/move_base/move_base.h
++++ b/include/move_base/move_base.h
+@@ -330,7 +330,8 @@ private:
+     const sta_nav_msgs::msg::RoutePath & route);
+   ld_local_decision_output_msgs::msg::LocalPlannerStatusMsg convert_to_planner_status_msg();
+   ld_local_decision_output_msgs::msg::RoadWidthContextMsg convert_to_road_width_msg(
+-    const sta_nav_msgs::msg::RoutePath & route, int current_curve_idx);
++    const sta_nav_msgs::msg::RoutePath & route, int current_curve_idx,
++    const geometry_msgs::msg::Pose & vehicle_pose);
+   ld_local_decision_output_msgs::msg::MapElementContextMsg convert_to_map_element_msg(
+     const sta_nav_msgs::msg::RoutePath & route, int current_curve_idx);
+ 
+diff --git a/src/move_base.cpp b/src/move_base.cpp
+index 3691e21..da99cb4 100755
+--- a/src/move_base.cpp
++++ b/src/move_base.cpp
+@@ -4023,62 +4023,110 @@ ld_local_decision_output_msgs::msg::LocalPlannerStatusMsg MoveBase::convert_to_p
+ }
+ 
+ // 转换道路宽度: RoutePath -> RoadWidthContextMsg
++namespace
++{
++struct PointRoadWidth
++{
++  double lane;
++  double left;
++  double right;
++};
++
++// Merged curves retain the first segment's limit, but their arrays retain each
++// point's actual width. Only an absent array may fall back to the legacy limit.
++bool point_road_width(const sta_nav_msgs::msg::Curve & curve, size_t index,
++  PointRoadWidth & width)
++{
++  const auto count = curve.points.size();
++  if (index >= count ||
++    (!curve.lanewidth.empty() && curve.lanewidth.size() != count) ||
++    (!curve.llanenum.empty() && curve.llanenum.size() != count) ||
++    (!curve.rlanenum.empty() && curve.rlanenum.size() != count)) return false;
++
++  width.lane = curve.lanewidth.empty() ?
++    (curve.limit.lanewidth > 0.0 ? curve.limit.lanewidth : 3.5) : curve.lanewidth[index];
++  const int left = curve.llanenum.empty() ?
++    (curve.limit.left_lanenum > 0 ? curve.limit.left_lanenum : 1) : curve.llanenum[index];
++  const int right = curve.rlanenum.empty() ?
++    (curve.limit.right_lanenum > 0 ? curve.limit.right_lanenum : 1) : curve.rlanenum[index];
++  width.left = width.lane * left;
++  width.right = width.lane * right;
++  return std::isfinite(width.lane) && width.lane > 0.0 &&
++    std::isfinite(width.left + width.right) && left + right > 0;
++}
++}  // namespace
++
+ ld_local_decision_output_msgs::msg::RoadWidthContextMsg MoveBase::convert_to_road_width_msg(
+-  const sta_nav_msgs::msg::RoutePath & route, int current_curve_idx)
++  const sta_nav_msgs::msg::RoutePath & route, int current_curve_idx,
++  const geometry_msgs::msg::Pose & vehicle_pose)
+ {
+   ld_local_decision_output_msgs::msg::RoadWidthContextMsg msg;
+ 
+   msg.query_id = "road_width_query";
+   msg.global_path_id = "default_path";
+ 
+-  if (route.curves.empty()) {
++  if (route.curves.empty() || !std::isfinite(vehicle_pose.position.x) ||
++    !std::isfinite(vehicle_pose.position.y)) {
+     msg.road_width_valid = false;
+-    msg.failure_reason = "empty global path";
++    msg.failure_reason = "empty global path or invalid vehicle position";
+     return msg;
+   }
+ 
+   // 安全约束索引
+   int idx = std::max(0, std::min(current_curve_idx, static_cast<int>(route.curves.size()) - 1));
+   const auto & curve = route.curves[idx];
+-  const auto & limit = curve.limit;
+-
+-  double lane_width = limit.lanewidth;
+-  int left_lanes = limit.left_lanenum;
+-  int right_lanes = limit.right_lanenum;
+-
+-  // 若曲线级别车道信息为0，尝试使用路径点级别信息
+-  if (lane_width <= 0.0 && !curve.lanewidth.empty()) {
+-    lane_width = curve.lanewidth[0];
+-  }
+-  if (left_lanes == 0 && !curve.llanenum.empty()) {
+-    left_lanes = curve.llanenum[0];
++  PointRoadWidth matched_width{};
++  size_t matched_index = 0;
++  double nearest_distance = std::numeric_limits<double>::infinity();
++  for (size_t j = 0; j < curve.points.size(); ++j) {
++    PointRoadWidth width{};
++    const auto & point = curve.points[j];
++    if (!point_road_width(curve, j, width) ||
++      !std::isfinite(point.x) || !std::isfinite(point.y)) {
++      msg.failure_reason = "invalid pointwise road width or geometry";
++      return msg;
++    }
++    const double distance = std::hypot(point.x - vehicle_pose.position.x,
++      point.y - vehicle_pose.position.y);
++    // Merged segment endpoints can coincide. At that boundary prefer the
++    // narrower observation rather than extending the wide segment into it.
++    if (distance < nearest_distance - 1e-10 ||
++      (std::abs(distance - nearest_distance) <= 1e-10 &&
++      width.left + width.right < matched_width.left + matched_width.right)) {
++      nearest_distance = distance;
++      matched_index = j;
++      matched_width = width;
++    }
+   }
+-  if (right_lanes == 0 && !curve.rlanenum.empty()) {
+-    right_lanes = curve.rlanenum[0];
++  if (curve.points.empty()) {
++    msg.failure_reason = "empty current curve";
++    return msg;
+   }
+ 
+-  // 默认值保护
+-  if (lane_width <= 0.0) lane_width = 3.5;  // 默认车道宽度 3.5m
+-  if (left_lanes == 0) left_lanes = 1;
+-  if (right_lanes == 0) right_lanes = 1;
+-
+-  // 计算 matched_s: 当前曲线起点到路径起点的累积距离
++  // Match the flattened global path's s convention, including curve joins.
+   double matched_s = 0.0;
+-  for (int i = 0; i < idx; ++i) {
+-    for (size_t j = 1; j < route.curves[i].points.size(); ++j) {
+-      double dx = route.curves[i].points[j].x - route.curves[i].points[j-1].x;
+-      double dy = route.curves[i].points[j].y - route.curves[i].points[j-1].y;
+-      matched_s += std::hypot(dx, dy);
++  const geometry_msgs::msg::Point * previous = nullptr;
++  for (int i = 0; i <= idx; ++i) {
++    const auto & points = route.curves[i].points;
++    const size_t end = i == idx ? matched_index + 1 : points.size();
++    for (size_t j = 0; j < end; ++j) {
++      if (!std::isfinite(points[j].x) || !std::isfinite(points[j].y)) {
++        msg.failure_reason = "invalid global path geometry";
++        return msg;
++      }
++      if (previous) matched_s += std::hypot(points[j].x - previous->x,
++        points[j].y - previous->y);
++      previous = &points[j];
+     }
+   }
+ 
+   msg.matched_s = matched_s;
+-  msg.matched_road_width = lane_width * (left_lanes + right_lanes);
++  msg.matched_road_width = matched_width.left + matched_width.right;
+   msg.available_drivable_width = msg.matched_road_width;
+-  msg.left_available_width = lane_width * left_lanes;
+-  msg.right_available_width = lane_width * right_lanes;
+-  msg.left_boundary_offset = lane_width * left_lanes;
+-  msg.right_boundary_offset = lane_width * right_lanes;
++  msg.left_available_width = matched_width.left;
++  msg.right_available_width = matched_width.right;
++  msg.left_boundary_offset = matched_width.left;
++  msg.right_boundary_offset = matched_width.right;
+   msg.road_width_valid = true;
+   msg.failure_reason = "";
+ 
+@@ -4099,32 +4147,43 @@ ld_local_decision_output_msgs::msg::MapElementContextMsg MoveBase::convert_to_ma
+ 
+   double cumulative_s = 0.0;
+ 
++  // Reject malformed nonempty arrays before publishing any partial geometry.
++  for (const auto & curve : route.curves) {
++    if (curve.points.empty()) {
++      msg.map_element_failure_reason = "empty curve";
++      return msg;
++    }
++    for (size_t j = 0; j < curve.points.size(); ++j) {
++      PointRoadWidth width{};
++      if (!point_road_width(curve, j, width) ||
++        !std::isfinite(curve.points[j].x) || !std::isfinite(curve.points[j].y)) {
++        msg.map_element_failure_reason = "invalid pointwise road width or geometry";
++        return msg;
++      }
++    }
++  }
++
+   for (size_t ci = 0; ci < route.curves.size(); ++ci) {
+     const auto & curve = route.curves[ci];
+     const auto & limit = curve.limit;
+ 
+-    double lane_width = limit.lanewidth;
+-    int left_lanes = limit.left_lanenum;
+-    int right_lanes = limit.right_lanenum;
+-    if (lane_width <= 0.0 && !curve.lanewidth.empty()) lane_width = curve.lanewidth[0];
+-    if (left_lanes == 0 && !curve.llanenum.empty()) left_lanes = curve.llanenum[0];
+-    if (right_lanes == 0 && !curve.rlanenum.empty()) right_lanes = curve.rlanenum[0];
+-    if (lane_width <= 0.0) lane_width = 3.5;
+-    if (left_lanes == 0) left_lanes = 1;
+-    if (right_lanes == 0) right_lanes = 1;
++    PointRoadWidth first_width{};
++    point_road_width(curve, 0, first_width);
+ 
+     double curve_start_s = cumulative_s;
+ 
+     // ---- 构建道路边界和车道边界 ----
+     ld_local_decision_output_msgs::msg::RoadBoundaryElementMsg road_boundary;
+     road_boundary.road_id = curve.id.empty() ? ("road_" + std::to_string(ci)) : curve.id;
+-    road_boundary.road_width = lane_width * (left_lanes + right_lanes);
+-    road_boundary.left_boundary_offset = lane_width * left_lanes;
+-    road_boundary.right_boundary_offset = lane_width * right_lanes;
++    // Scalar metadata describes the first point; the polylines below carry
++    // the complete varying profile, without flattening it to this summary.
++    road_boundary.road_width = first_width.left + first_width.right;
++    road_boundary.left_boundary_offset = first_width.left;
++    road_boundary.right_boundary_offset = first_width.right;
+ 
+     ld_local_decision_output_msgs::msg::LaneBoundaryElementMsg lane_boundary;
+     lane_boundary.lane_id = curve.id.empty() ? ("lane_" + std::to_string(ci)) : curve.id;
+-    lane_boundary.lane_width = lane_width;
++    lane_boundary.lane_width = first_width.lane;
+     lane_boundary.lane_change_left_allowed = true;
+     lane_boundary.lane_change_right_allowed = true;
+ 
+@@ -4132,6 +4191,8 @@ ld_local_decision_output_msgs::msg::MapElementContextMsg MoveBase::convert_to_ma
+     double prev_x = 0.0, prev_y = 0.0;
+ 
+     for (size_t j = 0; j < curve.points.size(); ++j) {
++      PointRoadWidth width{};
++      point_road_width(curve, j, width);
+       double px = curve.points[j].x;
+       double py = curve.points[j].y;
+       double yaw = 0.0;
+@@ -4159,7 +4220,7 @@ ld_local_decision_output_msgs::msg::MapElementContextMsg MoveBase::convert_to_ma
+       lane_boundary.centerline.points.push_back(center_pt);
+ 
+       // 左边界点（中心线左侧偏移）
+-      double left_offset = lane_width * left_lanes;
++      double left_offset = width.left;
+       ld_local_decision_output_msgs::msg::PoseMsg left_pt;
+       left_pt.x = px - left_offset * std::sin(yaw);
+       left_pt.y = py + left_offset * std::cos(yaw);
+@@ -4168,7 +4229,7 @@ ld_local_decision_output_msgs::msg::MapElementContextMsg MoveBase::convert_to_ma
+       road_boundary.left_road_boundary.points.push_back(left_pt);
+ 
+       // 右边界点（中心线右侧偏移）
+-      double right_offset = lane_width * right_lanes;
++      double right_offset = width.right;
+       ld_local_decision_output_msgs::msg::PoseMsg right_pt;
+       right_pt.x = px + right_offset * std::sin(yaw);
+       right_pt.y = py - right_offset * std::cos(yaw);
+@@ -4282,7 +4343,7 @@ void MoveBase::publish_local_decision_input(const ExecuteContext & ctx)
+     ld_global_path_pub_->publish(gp_msg);
+ 
+     // 4. road_width_context: 从全局路径车道信息转换
+-    auto rw_msg = convert_to_road_width_msg(global_route_, currentcurve_);
++    auto rw_msg = convert_to_road_width_msg(global_route_, currentcurve_, ctx.robot_pose.pose);
+     ld_road_width_pub_->publish(rw_msg);
+ 
+     // 5. map_element_context: 从全局路径车道信息转换

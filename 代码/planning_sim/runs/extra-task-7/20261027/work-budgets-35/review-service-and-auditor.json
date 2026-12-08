@@ -1,0 +1,78 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:09:16.265428+08:00",
+  "status": "SERVICE_FIXTURE_ACCEPTED_AUDITOR_REQUIRES_SCOPE_FIX_BEFORE_UI_ACCEPTANCE",
+  "source_mutation": false,
+  "service_fixture": {
+    "sha256": "40702a969260cac0028d4a916d75f3b2e8444a5e3d1a773bdb25b56cb5611b09",
+    "classification": "actual production methods linked in move_base_core + isolated real DDS service fixtures; not full action or CARLA",
+    "cases": [
+      "request_path route",
+      "request_path free",
+      "create_curve_path free",
+      "request_unstop_path"
+    ],
+    "inputs": [
+      "no service: original discovery 2 s",
+      "deferred service without response: original response 10 s",
+      "actual empty response: original rejection"
+    ],
+    "evidence": "service-fixture-raw.log",
+    "observed_ms": {
+      "absent": [
+        2005,
+        2001,
+        2002,
+        2003
+      ],
+      "timeout": [
+        10003,
+        10002,
+        10004,
+        10002
+      ],
+      "empty": [
+        15,
+        15,
+        10,
+        15
+      ]
+    },
+    "requests": 8,
+    "assessment": [
+      "Fixture sets isreset=false to match accepted-task precondition; supplies no fake successful plan and changes no production capability.",
+      "Real method executes in async worker. Test executor spins node/peer to deliver DDS; observer does not renew phases during blocking call. Original false result and 2.5/10.5 s live diagnostic stage budgets are asserted for corresponding absent/timeout modes.",
+      "No extra requests/retries for these inputs, consistent with default plan_retry_time=0. This does not prove all configured retry branches.",
+      "Fast empty-response calls may complete between samples; fixture intentionally does not assert that their transient wait stage was sampled.",
+      "Generic/helper loop tests remain separate; this fixture does not execute original 20/50 retry loops or complete action lifecycle."
+    ]
+  },
+  "auditor": {
+    "sha256": "4cdf84dfa0e77f4e73189bccb7fa983b5a6c662e3a3d25c5d0521d237bc7c454",
+    "good": [
+      "Selects unique observer with exact actual run session; binds source nine identity fields plus GID.",
+      "Requires strictly consecutive snapshot sequences, received freshness, approved threshold_version and zero history/cache losses.",
+      "Checks immutable start/whole budget for sampled live token and no stage-zero/whole-zero unknown call; requires active/idle and task/cycle completion evidence.",
+      "Rejects sampled work faults and recorded cycle duration beyond 1.5 s; explicitly labels retained sampled subset rather than all cycles."
+    ],
+    "necessary_fixes": [
+      {
+        "id": "UI_BINDING",
+        "issue": "UI currently only accumulates substring counters. Empty file, wrong session/epoch/instance, stale text or zero matched budget display do not fail.",
+        "required": "Bind exact module title and declared identity plus snapshot/capture freshness, correlate captured UI with raw source snapshot where available, and require positive current whole-budget/stage counts; alternatively exclude UI from acceptance claim and state it is unaudited statistics."
+      },
+      {
+        "id": "BUDGET_MAPPING",
+        "issue": "Checking numeric whitelist alone cannot detect a correct number assigned to wrong stage, e.g. LOCAL_PROCESSING=10.5 s.",
+        "required": "Validate known parent phase->approved budget mapping and cycle phase->whole1.5/stage0 pair. Unknown sampled phases fail or explicitly remain unassessed."
+      },
+      {
+        "id": "TOKEN_RECORD_CONSISTENCY",
+        "issue": "Repeated completed cycle token compares only duration; TASK_EXECUTION record is overwritten without comparing repeated same-token content.",
+        "required": "Compare repeated completed records as immutable full dictionaries, or scope this auditor expressly to duration and rely on separately linked strict cycle-stage audit for other evidence."
+      }
+    ],
+    "live_status": "Run was active when reviewed; no live PASS claimed."
+  },
+  "original_review": "review.json"
+}

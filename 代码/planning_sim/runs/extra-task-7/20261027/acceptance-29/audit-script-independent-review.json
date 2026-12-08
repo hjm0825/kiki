@@ -1,0 +1,174 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T10:19:42.291313+08:00",
+  "mode": "READ_ONLY_REVIEW_PLUS_NEW_REPORT_FILES",
+  "production_modified": false,
+  "status": "DIFF_REVIEW_ACCEPTABLE_FINITE_SCOPE_WITH_ROBUSTNESS_FINDINGS",
+  "production_capability_added": false,
+  "physical_criteria_relaxed": false,
+  "reviewed_hashes": {
+    "verify-restart.py": "ea8d5f46bb89aa3b15b013949a66334d513ce6db1fb4b30e0bc79e96cb170f22",
+    "audit-observation.py": "ccfadcc1e6666f8197d82cf6f93e1491a6495a185e615998907d2580b09d8f9b",
+    "audit-obstacle.py": "c8c5bae4330bbefc484df07f5df8d3660ae9c50e0d10b7dc217ec936990c5acb",
+    "audit-correction.json": "0eeb8200013458088b2a1d260545acc1b9d9ae69b7a49edbea9f454eb1f18b2a",
+    "audit-observation.before-explicit-path.py": "effbd9923df31bd625ce79977a6127f0c0723fc087d22a2e688628084f9e1446"
+  },
+  "diff_summary": {
+    "verify-restart.py": "Changes output location/name, orchestrator fingerprint, explicit scope and pre-stop CARLA log capture; original public scenario, 90s installed UI, root cleanup and physical criteria unchanged.",
+    "audit-observation.py": "Scope-label updates plus required explicit observer path and equality check against run session; removes implicit latest-observer fallback.",
+    "audit-obstacle.py": "Makes generic input filename and output filename explicit; physical/trajectory/UI checks unchanged."
+  },
+  "old_invalid_reports_retained": {
+    "restart-a/active-generic-audit.json": {
+      "exists": true,
+      "sha256": "acc33b42c23b8f9a2878425f3a00b2ad72078560ec6471cffcf52a0616d090db"
+    },
+    "restart-a/active/physical-trajectory-audit.json": {
+      "exists": true,
+      "sha256": "999e697aeebf993079dc39fcda16793b05ec6b45cab5c10a08d7f203508cf7cd"
+    }
+  },
+  "restart_a_binding": {
+    "run_session": "/home/leador/planning_sim/log/startup-20261027-101412",
+    "generic_session": "/home/leador/planning_sim/log/startup-20261027-101412",
+    "observer_session": "/home/leador/planning_sim/log/startup-20261027-101412",
+    "sessions_match": true,
+    "case_task_id": "s8-1-1793067289653-4",
+    "generic_task_paths": [
+      {
+        "task_id": "s8-1-1793067289653-4",
+        "manifest_complete": true,
+        "outcome": "CANCELED",
+        "writer_error": "",
+        "dropped_records": 0,
+        "collision_count": 0,
+        "ignored_collision_count": 0,
+        "frame_count": 1180,
+        "frame_timing": {
+          "nonpositive_wall_intervals": 0,
+          "realtime_factor": 0.9999982033789956,
+          "samples": 1180,
+          "sim_time_regressions": 0,
+          "simulation_span_seconds": 58.950000878000004,
+          "truth_rate_hz": 19.99996376970089,
+          "wall_period_seconds": {
+            "max": 0.11233063800000309,
+            "mean": 0.05000009057591185,
+            "over_75ms_intervals": 1,
+            "p95": 0.05150195599981089
+          },
+          "wall_span_seconds": 58.950106789000074
+        },
+        "rejected_control_count": 9,
+        "rosbag": {
+          "duration_wall_seconds": 58.97268462400007,
+          "enabled": true,
+          "return_code": 0,
+          "started": true
+        },
+        "native_acceptance": {
+          "checks": [
+            {
+              "detail": "writer_error='', dropped=0",
+              "name": "structured_evidence_complete",
+              "passed": true
+            },
+            {
+              "detail": "{\"duration_wall_seconds\": 58.97268462400007, \"enabled\": true, \"return_code\": 0, \"started\": true}",
+              "name": "rosbag_complete",
+              "passed": true
+            },
+            {
+              "detail": "non_ignored=0",
+              "name": "no_collision",
+              "passed": true
+            },
+            {
+              "detail": "max=0.00676590430209006, limit=0.5",
+              "name": "cross_track_error",
+              "passed": true
+            },
+            {
+              "detail": "speed=1.2998965602960786e-08, limit=0.05",
+              "name": "final_stop",
+              "passed": true
+            },
+            {
+              "detail": "sim_regressions=0, nonpositive_wall=0",
+              "name": "sim_time_monotonic",
+              "passed": true
+            },
+            {
+              "detail": "outcome=CANCELED; obstacle wait is archived by cancel",
+              "name": "terminal_semantics",
+              "passed": true
+            },
+            {
+              "detail": "max_speed=1.5652448984372027",
+              "name": "vehicle_moved",
+              "passed": true
+            },
+            {
+              "detail": "observed=True",
+              "name": "algorithm_obstacle_stop",
+              "passed": true
+            },
+            {
+              "detail": "samples=1180, invalid=0, missing_obstacle_frames=0, error=''",
+              "name": "obstacle_clearance_valid",
+              "passed": true
+            },
+            {
+              "detail": "stopped_min=7.759290814567827, limit=0.5",
+              "name": "obstacle_clearance_threshold",
+              "passed": true
+            },
+            {
+              "detail": "sim_duration=2.9500000440000065, limit=1.0",
+              "name": "obstacle_stop_hold",
+              "passed": true
+            }
+          ],
+          "first_failure": "",
+          "passed": true,
+          "scenario": "obstacle_stop",
+          "schema_version": 1,
+          "thresholds": {
+            "cross_track_error_max_m": 0.5,
+            "final_heading_rad": 0.17453292519943295,
+            "final_position_m": 0.3,
+            "obstacle_clearance_m": 0.5,
+            "stopped_hold_seconds": 1.0,
+            "stopped_speed_mps": 0.05
+          }
+        },
+        "native_note": "CANCELED tasks are not successful goal-reaching or obstacle-planning evidence"
+      }
+    ],
+    "source_event_counts_old_new": [
+      0,
+      38
+    ]
+  },
+  "restart_b_verdict": "NOT_REVIEWED_NO_PASS; running at parent assignment, no completion claim made by this review",
+  "findings": [
+    {
+      "severity": "MEDIUM_ROBUSTNESS",
+      "file": "verify-restart.py",
+      "finding": "New pre-stop carla_log.read_bytes in finally can raise and skip later normal root stop if log absent/unreadable.",
+      "current_run_impact": "restart-a pre-stop log exists; no evidence this failure occurred. Do not edit running frozen restart-b script.",
+      "recommendation": "After current run finishes, protect evidence read with error recording while guaranteeing normal root cleanup remains in finally."
+    },
+    {
+      "severity": "LOW_INPUT_BINDING",
+      "file": "audit-obstacle.py",
+      "finding": "Explicit --generic-audit is not itself checked for matching session/task. Upstream audit-observation validates its observer, but wrong generic file may still be supplied here.",
+      "recommendation": "Validate generic.session == run.session and selected task before reading evidence; independently verify actual current invocation meanwhile."
+    }
+  ],
+  "limits": [
+    "Audit scripts do not independently decode PlanningResult causal chain; still requires separate native causal review.",
+    "Offscreen UI text does not replace on-site visual acceptance.",
+    "No final ET7 or resource soak claim."
+  ]
+}

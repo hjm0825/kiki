@@ -1,0 +1,50 @@
+[0.469s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:
+	'carla_sim_rviz_panel' is in: /home/leador/planning_sim/ws/install/carla_sim_rviz_panel
+If a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.
+If the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.
+
+If you understand the risks and want to override a package anyways, add the following to the command line:
+	--allow-overriding carla_sim_rviz_panel
+
+This may be promoted to an error in a future release of colcon-override-check.
+Starting >>> carla_sim_rviz_panel
+--- stderr: carla_sim_rviz_panel
+In file included from /opt/ros/humble/include/rclcpp/rclcpp/client.hpp:39,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/callback_group.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/any_executable.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategy.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategies.hpp:18,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor.hpp:37,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:21,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155,
+                 from /opt/ros/humble/include/interactive_markers/interactive_markers/interactive_marker_server.hpp:42,
+                 from /home/leador/planning_sim/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp:29,
+                 from /home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp:2:
+/opt/ros/humble/include/rclcpp/rclcpp/function_traits.hpp: In instantiation of ‘struct rclcpp::function_traits::function_traits<main(int, char**)::<lambda(auto:42)> >’:
+/opt/ros/humble/include/rclcpp/rclcpp/any_subscription_callback.hpp:380:10:   recursively required by substitution of ‘template<class MessageT, class CallbackT> struct rclcpp::detail::SubscriptionCallbackTypeHelper<MessageT, CallbackT, typename std::enable_if<rclcpp::function_traits::same_arguments<CallbackT, std::function<void(std::shared_ptr<_Tp>, const rclcpp::MessageInfo&)> >::value, void>::type> [with MessageT = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; CallbackT = main(int, char**)::<lambda(auto:42)>]’
+/opt/ros/humble/include/rclcpp/rclcpp/any_subscription_callback.hpp:380:10:   required from ‘rclcpp::AnySubscriptionCallback<MessageT, AllocatorT> rclcpp::AnySubscriptionCallback<MessageT, AllocatorT>::set(CallbackT) [with CallbackT = main(int, char**)::<lambda(auto:42)>; MessageT = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; AllocatorT = std::allocator<void>]’
+/opt/ros/humble/include/rclcpp/rclcpp/subscription_factory.hpp:94:32:   required from ‘rclcpp::SubscriptionFactory rclcpp::create_subscription_factory(CallbackT&&, const rclcpp::SubscriptionOptionsWithAllocator<AllocatorT>&, typename MessageMemoryStrategyT::SharedPtr, std::shared_ptr<rclcpp::topic_statistics::SubscriptionTopicStatistics<ROSMessageType> >) [with MessageT = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; CallbackT = main(int, char**)::<lambda(auto:42)>; AllocatorT = std::allocator<void>; SubscriptionT = rclcpp::Subscription<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> > >; MessageMemoryStrategyT = rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> >; ROSMessageType = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; typename MessageMemoryStrategyT::SharedPtr = std::shared_ptr<rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> > >]’
+/opt/ros/humble/include/rclcpp/rclcpp/create_subscription.hpp:122:63:   required from ‘std::shared_ptr<ROSMessageT> rclcpp::detail::create_subscription(NodeParametersT&, NodeTopicsT&, const string&, const rclcpp::QoS&, CallbackT&&, const rclcpp::SubscriptionOptionsWithAllocator<AllocatorT>&, typename MessageMemoryStrategyT::SharedPtr) [with MessageT = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; CallbackT = main(int, char**)::<lambda(auto:42)>; AllocatorT = std::allocator<void>; SubscriptionT = rclcpp::Subscription<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> > >; MessageMemoryStrategyT = rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> >; NodeParametersT = rclcpp::Node; NodeTopicsT = rclcpp::Node; ROSMessageType = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; std::string = std::__cxx11::basic_string<char>; typename MessageMemoryStrategyT::SharedPtr = std::shared_ptr<rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> > >]’
+/opt/ros/humble/include/rclcpp/rclcpp/create_subscription.hpp:191:76:   required from ‘std::shared_ptr<ROSMessageT> rclcpp::create_subscription(NodeT&, const string&, const rclcpp::QoS&, CallbackT&&, const rclcpp::SubscriptionOptionsWithAllocator<AllocatorT>&, typename MessageMemoryStrategyT::SharedPtr) [with MessageT = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; CallbackT = main(int, char**)::<lambda(auto:42)>; AllocatorT = std::allocator<void>; SubscriptionT = rclcpp::Subscription<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> > >; MessageMemoryStrategyT = rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> >; NodeT = rclcpp::Node; std::string = std::__cxx11::basic_string<char>; typename MessageMemoryStrategyT::SharedPtr = std::shared_ptr<rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> > >]’
+/opt/ros/humble/include/rclcpp/rclcpp/node_impl.hpp:99:47:   required from ‘std::shared_ptr<ROSMessageT> rclcpp::Node::create_subscription(const string&, const rclcpp::QoS&, CallbackT&&, const rclcpp::SubscriptionOptionsWithAllocator<AllocatorT>&, typename MessageMemoryStrategyT::SharedPtr) [with MessageT = visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >; CallbackT = main(int, char**)::<lambda(auto:42)>; AllocatorT = std::allocator<void>; SubscriptionT = rclcpp::Subscription<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> > >; MessageMemoryStrategyT = rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> >; std::string = std::__cxx11::basic_string<char>; typename MessageMemoryStrategyT::SharedPtr = std::shared_ptr<rclcpp::message_memory_strategy::MessageMemoryStrategy<visualization_msgs::msg::InteractiveMarkerFeedback_<std::allocator<void> >, std::allocator<void> > >]’
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp:96:119:   required from here
+/opt/ros/humble/include/rclcpp/rclcpp/function_traits.hpp:51:9: error: ‘decltype’ cannot resolve address of overloaded function
+   51 |   using arguments = typename tuple_tail<
+      |         ^~~~~~~~~
+/opt/ros/humble/include/rclcpp/rclcpp/function_traits.hpp:57:9: error: ‘decltype’ cannot resolve address of overloaded function
+   57 |   using argument_type = typename std::tuple_element<N, arguments>::type;
+      |         ^~~~~~~~~~~~~
+/opt/ros/humble/include/rclcpp/rclcpp/function_traits.hpp:59:9: error: ‘decltype’ cannot resolve address of overloaded function
+   59 |   using return_type = typename function_traits<decltype( &FunctionT::operator())>::return_type;
+      |         ^~~~~~~~~~~
+gmake[2]: *** [CMakeFiles/road_interaction_probe.dir/build.make:90：CMakeFiles/road_interaction_probe.dir/test/road_interaction_probe.cpp.o] 错误 1
+gmake[1]: *** [CMakeFiles/Makefile2:203：CMakeFiles/road_interaction_probe.dir/all] 错误 2
+gmake: *** [Makefile:146：all] 错误 2
+---
+Failed   <<< carla_sim_rviz_panel [8.30s, exited with code 2]
+
+Summary: 0 packages finished [8.66s]
+  1 package failed: carla_sim_rviz_panel
+  1 package had stderr output: carla_sim_rviz_panel

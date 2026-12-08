@@ -1,0 +1,22 @@
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -8,7 +8,7 @@
+ import rclpy
+ from rclpy.clock import Clock, ClockType
+ from rclpy.node import Node
+-from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
++from rclpy.qos import QoSProfile, DurabilityPolicy
+ from carla_sim_msgs.msg import (
+     ControlCommand, ControlLease, TaskContext, VehicleGeometry,
+ )
+@@ -79,9 +79,7 @@
+         self.command_pub = self.create_publisher(ControlCommand, '/sim/control_cmd', 1)
+         self.feedback_pub = self.create_publisher(ControlFeedback, '/control_feedback', 10)
+         self.status_pub = self.create_publisher(String, '/sim/tracker_status', 10)
+-        self.create_subscription(
+-            Odometry, '/chassis/odom', self.on_odom,
+-            QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
++        self.create_subscription(Odometry, '/chassis/odom', self.on_odom, 1)
+         self.create_subscription(TrajectoryInfos, '/trajectory_infos', self.on_traj, 1)
+         self.create_subscription(PlanningInput, '/local_planner/planning_input', self.on_stage, 10)
+         self.create_subscription(ControlLease, '/sim/control_lease', self.on_lease, 1)

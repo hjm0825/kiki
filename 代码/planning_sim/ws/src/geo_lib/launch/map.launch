@@ -1,0 +1,22 @@
+
+<launch>
+<!-- <node pkg="map_server_3d" type="dxf_loader"  name="dxf_loader" output="screen">
+    <param name = "map_file" value= "$(find navigation)/diff_robot/maps/test_4000.dxf"/>
+    <param name = "map_resolution" value= "0.05"/>
+</node>
+<node name="route_map_server" pkg="route_map_server" type="route_map_server"  output="screen">
+    <param name = "map_file" value= "$(find route_map_server)/data/route.txt"/>
+    <param name = "edge_limit_file" value= "$(find route_map_server)/data/edgelimit.yaml"/>
+    <param name = "point_limit_file" value= "$(find route_map_server)/data/pointlimit.yaml"/>
+    <rosparam file="$(find route_map_server)/data/default_limit.yaml" command="load" />
+</node> -->
+<node pkg="geo_lib" type="geotest"  name="geotest" output="screen">
+    <!-- <param name = "map_file" value= "$(find navigation)/diff_robot/maps/test.dxf"/>
+    <param name = "map_resolution" value= "0.05"/> -->
+</node>
+<!-- <node pkg="plan_test" type="scripts/drawtest/drawpathros.py"  name="drawpath" output="screen">
+    
+</node> -->
+<node name="rviz" pkg="rviz" type="rviz" args="-d $(find geo_lib)/launch/nav3d.rviz" required="true" />
+
+</launch>

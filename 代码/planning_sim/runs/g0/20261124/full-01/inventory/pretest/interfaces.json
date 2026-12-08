@@ -1,0 +1,70 @@
+{
+  "GetRoutePath.srv": {
+    "path": "ws/src/messages/sta_nav_srvs/srv/GetRoutePath.srv",
+    "sha256": "803af536abee0505115906eccb58d896db0850e8fb49822a47143e7fbf11d400",
+    "sections": [
+      [
+        "uint8 plantype",
+        "geometry_msgs/Pose start",
+        "geometry_msgs/Pose goal",
+        "geometry_msgs/Pose[] points",
+        "string[] id"
+      ],
+      [
+        "sta_nav_msgs/RoutePath routepath",
+        "string[] id",
+        "geometry_msgs/Pose[] tsppath",
+        "geometry_msgs/Pose[] allpath"
+      ]
+    ]
+  },
+  "GetTspPath.srv": {
+    "path": "ws/src/messages/sta_nav_srvs/srv/GetTspPath.srv",
+    "sha256": "96ceac966acae5940bc429309b8241f5ce149d9355cc3bf103e5e39a84016ca2",
+    "sections": [
+      [
+        "uint8 plantype",
+        "geometry_msgs/Pose[] points",
+        "string[] id"
+      ],
+      [
+        "string[] id",
+        "geometry_msgs/Pose[] tsppath",
+        "geometry_msgs/Pose[] allpath"
+      ]
+    ]
+  },
+  "GetRouteMap.srv": {
+    "path": "ws/src/messages/route_map_srvs/srv/GetRouteMap.srv",
+    "sha256": "50df655bdedf9ade934fa684ff7e067e3a19ad5d269156149535e27ffc9b52a1",
+    "sections": [
+      [
+        "int64 responsetype",
+        "string shpfiledir"
+      ],
+      [
+        "sta_nav_msgs/GeometryGraph routemap"
+      ]
+    ]
+  },
+  "MoveBase.action": {
+    "path": "ws/src/messages/move_base_msgs/action/MoveBase.action",
+    "sha256": "11bc33fdc161385f03c4612997d223ec20c0cf958cd8cad2dbfebe2df4138b6f",
+    "sections": [
+      [
+        "uint8 actiontype",
+        "geometry_msgs/Pose start",
+        "geometry_msgs/Pose goal",
+        "sta_nav_msgs/ControlPath followpath",
+        "sta_nav_msgs/RoutePath route_path"
+      ],
+      [
+        "bool finsh"
+      ],
+      [
+        "int16 statecode",
+        "geometry_msgs/Pose base_position"
+      ]
+    ]
+  }
+}

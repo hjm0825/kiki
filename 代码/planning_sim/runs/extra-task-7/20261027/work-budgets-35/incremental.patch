@@ -1,0 +1,695 @@
+--- runs/extra-task-7/20261027/work-budgets-35/before/ws/src/move_base/include/move_base/move_base.h
++++ ws/src/move_base/include/move_base/move_base.h
+@@ -240,12 +240,12 @@
+ 
+   // execute_cb 拆分出的子函数
+   ExecAction check_interrupts(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic);
+-  bool plan_global_path(ExecuteContext & ctx);
+-  bool update_local_plan(ExecuteContext & ctx);
++  bool plan_global_path(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic);
++  bool update_local_plan(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic);
+   ExecAction setup_control_plan(ExecuteContext & ctx);
+   void run_control_cycle(ExecuteContext & ctx);
+   void handle_control_error(ExecuteContext & ctx);
+-  void finish_canceled_goal(ExecuteContext & ctx, const char * reason);
++  void finish_canceled_goal(ExecuteContext & ctx, const char * reason, et7_diagnostics::Work * diagnostic = nullptr);
+ 
+   // 回调函数
+   void odom_callback(const nav_msgs::msg::Odometry::SharedPtr msg);
+@@ -267,23 +267,23 @@
+   void update_static_obs_distance_cb(const std_msgs::msg::Float64::SharedPtr distance);
+ 
+   // 工具函数
+-  bool get_robot_pose(geometry_msgs::msg::PoseStamped & robot_pose);
++  bool get_robot_pose(geometry_msgs::msg::PoseStamped & robot_pose, et7_diagnostics::Work * diagnostic = nullptr);
+   void publish_zero_velocity(const std::string & msg_name);
+   void reset_state();
+   bool request_path(
+     const geometry_msgs::msg::Pose & start,
+     const MoveBaseAction::Goal & move_base_goal,
+     sta_nav_msgs::msg::RoutePath & routepath,
+-    const std::shared_ptr<GoalHandleMoveBase> & goal_handle);
++    const std::shared_ptr<GoalHandleMoveBase> & goal_handle, et7_diagnostics::Work * diagnostic = nullptr);
+   bool request_unstop_path(
+     const geometry_msgs::msg::Pose & start,
+     const std::vector<geometry_msgs::msg::Pose> & stop_points,
+-    sta_nav_msgs::msg::RoutePath & routepath);
++    sta_nav_msgs::msg::RoutePath & routepath, et7_diagnostics::Work * diagnostic = nullptr);
+   bool controlpath2routepath(
+     const sta_nav_msgs::msg::ControlPath & controlpath,
+     sta_nav_msgs::msg::RoutePath & routepath);
+-  bool reconfigure_path(sta_nav_msgs::msg::RoutePath & plan);
+-  bool create_curve_path(sta_nav_msgs::msg::Curve & curve);
++  bool reconfigure_path(sta_nav_msgs::msg::RoutePath & plan, et7_diagnostics::Work * diagnostic = nullptr);
++  bool create_curve_path(sta_nav_msgs::msg::Curve & curve, et7_diagnostics::Work * diagnostic = nullptr);
+   bool reconfigure_traffic(sta_nav_msgs::msg::RoutePath & plan);
+   bool reconfigure_wait(sta_nav_msgs::msg::RoutePath & plan);
+   bool reconfigure_change_locate(sta_nav_msgs::msg::RoutePath & plan);
+--- runs/extra-task-7/20261027/work-budgets-35/before/ws/src/move_base/src/move_base.cpp
++++ ws/src/move_base/src/move_base.cpp
+@@ -36,6 +36,8 @@
+ *         Mike Phillips (put the planner in its own thread)
+ *********************************************************************/
+ 
++#include "move_base/diagnostic_work_budget.hpp"
++namespace mb_diag = move_base_diagnostics;
+ #include "move_base/move_base.h"
+ 
+ #include <cmath>
+@@ -1053,7 +1055,7 @@
+   LOG(INFO) << "got " << (junction_check_area_.size()) << " junction areas";
+ }
+ 
+-bool MoveBase::get_robot_pose(geometry_msgs::msg::PoseStamped & robot_pose)
++bool MoveBase::get_robot_pose(geometry_msgs::msg::PoseStamped & robot_pose, et7_diagnostics::Work * diagnostic)
+ {
+   geometry_msgs::msg::PoseStamped in_pose;
+   in_pose.header.frame_id = robot_base_frame_;
+@@ -1061,7 +1063,9 @@
+   in_pose.pose.orientation.w = 1.0;
+ 
+   try {
+-    tf_buffer_->transform(in_pose, robot_pose, global_frame_, tf2::durationFromSec(2.0));
++    mb_diag::wait(diagnostic, "WAIT_TF", mb_diag::discovery_seconds, [&] {
++      tf_buffer_->transform(in_pose, robot_pose, global_frame_, tf2::durationFromSec(2.0));
++    });
+     // RCLCPP_INFO(this->get_logger(), "getRobotPose true");
+     return true;
+   } catch (const tf2::TransformException & ex) {
+@@ -1071,8 +1075,9 @@
+   }
+ }
+ 
+-bool MoveBase::create_curve_path(sta_nav_msgs::msg::Curve & curve)
+-{
++bool MoveBase::create_curve_path(sta_nav_msgs::msg::Curve & curve, et7_diagnostics::Work * diagnostic)
++{
++  mb_diag::phase(diagnostic, "CURVE_LOCAL_PROCESSING", mb_diag::local_seconds);
+   if (curve.limit.plan_type == PLAN_TYPE_ROUTE || curve.limit.plan_type == PLAN_TYPE_ROUTE_ALT) {  // route_planner
+     if (curve.type == CURVE_TYPE_PRESET) {  // point, 预录点
+       RCLCPP_INFO(this->get_logger(), "point size: %zu", curve.points.size());
+@@ -1150,14 +1155,14 @@
+     request->goal.position = curve.endnode.point;
+     request->goal.orientation = curve.endnode.orientation;
+     
+-    if (!free_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S))) {
++    if (!mb_diag::wait(diagnostic, "CURVE_FREE_SERVICE", mb_diag::discovery_seconds, [&] { return free_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S)); })) {
+       RCLCPP_INFO(this->get_logger(), "free path server is down");
+       LOG(INFO) << "free path server is down";
+       return false;
+     }
+     
+     auto result_future = free_path_client_->async_send_request(request);
+-    if (result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)) == std::future_status::ready) {
++    if (mb_diag::wait(diagnostic, "CURVE_RESPONSE", mb_diag::response_seconds, [&] { return result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)); }) == std::future_status::ready) {
+       auto result = result_future.get();
+       if (!result || result->routepath.curves.empty()) {
+         RCLCPP_ERROR(this->get_logger(), "free path service returned empty result");
+@@ -1280,8 +1285,9 @@
+   return false;
+ }
+ 
+-bool MoveBase::reconfigure_path(sta_nav_msgs::msg::RoutePath & plan)
+-{
++bool MoveBase::reconfigure_path(sta_nav_msgs::msg::RoutePath & plan, et7_diagnostics::Work * diagnostic)
++{
++  mb_diag::phase(diagnostic, "RECONFIGURE_PATH", mb_diag::local_seconds);
+   if (plan.curves.empty()) {
+     return false;
+   }
+@@ -1298,7 +1304,7 @@
+     RCLCPP_INFO(this->get_logger(), "reconfigure curve # %zu / %zu", i, plan.curves.size());
+     LOG(INFO) << "reconfigure curve # " << (i) << " / " << (plan.curves.size());
+     
+-    if (!create_curve_path(plan.curves[i])) {
++    if (!create_curve_path(plan.curves[i], diagnostic)) {
+       RCLCPP_ERROR(this->get_logger(), "createCurvePath failed!");
+       LOG(ERROR) << "createCurvePath failed!";
+       return false;
+@@ -2144,7 +2150,7 @@
+   const geometry_msgs::msg::Pose & start,
+   const MoveBaseAction::Goal & move_base_goal,
+   sta_nav_msgs::msg::RoutePath & routepath,
+-  const std::shared_ptr<GoalHandleMoveBase> & goal_handle)
++  const std::shared_ptr<GoalHandleMoveBase> & goal_handle, et7_diagnostics::Work * diagnostic)
+ {
+   if (just_rotate_) {
+     RCLCPP_INFO(this->get_logger(), "just_rotate_");
+@@ -2174,7 +2180,7 @@
+     }
+     
+     routepath.curves.push_back(curve_tmp);
+-    return reconfigure_path(routepath);
++    return reconfigure_path(routepath, diagnostic);
+   }
+   
+   auto request = std::make_shared<sta_nav_srvs::srv::GetRoutePath::Request>();
+@@ -2194,18 +2200,19 @@
+   };
+   
+   while (rclcpp::ok() && !cancel_requested()) {
++    mb_diag::phase(diagnostic, "REQUEST_PATH_ITERATION", mb_diag::local_seconds);
+     if (move_base_goal.actiontype == ACTION_TYPE_ROUTE_PLAN || move_base_goal.actiontype == ACTION_TYPE_ROUTE_REPLAN) {
+       RCLCPP_INFO(this->get_logger(), "request route path");
+       LOG(INFO) << "request route path";
+       
+-      if (!route_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S))) {
++      if (!mb_diag::wait(diagnostic, "REQUEST_ROUTE_SERVICE", mb_diag::discovery_seconds, [&] { return route_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S)); })) {
+         RCLCPP_INFO(this->get_logger(), "route path server is down");
+         LOG(INFO) << "route path server is down";
+         return false;
+       }
+       
+       auto result_future = route_path_client_->async_send_request(request);
+-      if (result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)) == std::future_status::ready) {
++      if (mb_diag::wait(diagnostic, "REQUEST_RESPONSE", mb_diag::response_seconds, [&] { return result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)); }) == std::future_status::ready) {
+         if (cancel_requested()) {
+           return false;
+         }
+@@ -2222,13 +2229,14 @@
+           global_route_.header.frame_id = "same_mode";
+           return false;
+         }
+-        return reconfigure_path(routepath);
++        return reconfigure_path(routepath, diagnostic);
+       } else {
+         if (move_base_goal.actiontype == ACTION_TYPE_ROUTE_REPLAN) {
+           RCLCPP_INFO(this->get_logger(), "replan failed, will start new plan");
+           LOG(INFO) << "replan failed, will start new plan";
+           request->plantype = ACTION_TYPE_ROUTE_PLAN;
+           for (int i = 0; i < 20; ++i) {
++            mb_diag::phase(diagnostic, "LEGAL_REPLAN_STOP_LOOP", mb_diag::loop_seconds);
+             publish_zero_velocity("stop");
+             if (cancel_requested()) {
+               RCLCPP_INFO(this->get_logger(), "action preemptrequested, replan over");
+@@ -2249,6 +2257,7 @@
+         LOG(INFO) << "requestPath: route plan failed, try " << (replantime) << "/" << (plan_retry_time_);
+         replantime++;
+         for (int i = 0; i < 50; ++i) {
++          mb_diag::phase(diagnostic, "LEGAL_PLAN_RETRY_LOOP", mb_diag::loop_seconds);
+           if (cancel_requested()) {
+             return false;
+           }
+@@ -2259,14 +2268,14 @@
+       RCLCPP_INFO(this->get_logger(), "creat free path");
+       LOG(INFO) << "creat free path";
+       
+-      if (!free_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S))) {
++      if (!mb_diag::wait(diagnostic, "REQUEST_FREE_SERVICE", mb_diag::discovery_seconds, [&] { return free_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S)); })) {
+         RCLCPP_INFO(this->get_logger(), "free path server is down");
+         LOG(INFO) << "free path server is down";
+         return false;
+       }
+       
+       auto result_future = free_path_client_->async_send_request(request);
+-      if (result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)) == std::future_status::ready) {
++      if (mb_diag::wait(diagnostic, "REQUEST_RESPONSE", mb_diag::response_seconds, [&] { return result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)); }) == std::future_status::ready) {
+         if (cancel_requested()) {
+           return false;
+         }
+@@ -2277,7 +2286,7 @@
+           return false;
+         }
+         routepath = result->routepath;
+-        return reconfigure_path(routepath);
++        return reconfigure_path(routepath, diagnostic);
+       } else {
+         if (replantime > plan_retry_time_) {
+           break;
+@@ -2287,6 +2296,7 @@
+         LOG(INFO) << "requestPath: free plan failed, try " << (replantime) << "/" << (plan_retry_time_);
+         replantime++;
+         for (int i = 0; i < 50; ++i) {
++          mb_diag::phase(diagnostic, "LEGAL_PLAN_RETRY_LOOP", mb_diag::loop_seconds);
+           if (cancel_requested()) {
+             return false;
+           }
+@@ -2313,7 +2323,7 @@
+       for (size_t i = 1; i < respawn_copy.curves.size(); ++i) {
+         routepath.curves.push_back(respawn_copy.curves[i]);
+       }
+-      return reconfigure_path(routepath);
++      return reconfigure_path(routepath, diagnostic);
+     } else {
+       return false;
+     }
+@@ -2378,8 +2388,9 @@
+ 
+ // ---- execute_cb 子函数 ----
+ 
+-void MoveBase::finish_canceled_goal(ExecuteContext & ctx, const char * reason)
+-{
++void MoveBase::finish_canceled_goal(ExecuteContext & ctx, const char * reason, et7_diagnostics::Work * diagnostic)
++{
++  mb_diag::phase(diagnostic, "CANCEL_LOCAL_PROCESSING", mb_diag::local_seconds);
+   send_action_result(false);
+   RCLCPP_INFO(this->get_logger(), "%s", reason);
+   LOG(INFO) << (reason);
+@@ -2395,7 +2406,7 @@
+ 
+   // 获取当前实际位姿，用于填充取消消息
+   geometry_msgs::msg::PoseStamped current_pose;
+-  if (get_robot_pose(current_pose)) {
++  if (get_robot_pose(current_pose, diagnostic)) {
+     ctx.robot_pose = current_pose;
+   }
+ 
+@@ -2414,11 +2425,11 @@
+ 
+ ExecAction MoveBase::check_interrupts(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic)
+ {
+-  if (!get_robot_pose(ctx.robot_pose)) {
++  if (!get_robot_pose(ctx.robot_pose, &diagnostic)) {
+     RCLCPP_INFO(this->get_logger(), "can not getRobotPose");
+     LOG(INFO) << "can not getRobotPose";
+     publish_zero_velocity("no_pose");
+-    diagnostic.phase("TF_UNAVAILABLE", 0.0);
++    mb_diag::phase(&diagnostic, "LEGAL_TF_UNAVAILABLE_LOOP", mb_diag::loop_seconds);
+     return ExecAction::SKIP_CYCLE;
+   }
+ 
+@@ -2438,25 +2449,25 @@
+   }
+ 
+   if (isreset_) {
+-    finish_canceled_goal(ctx, "reset navigation");
++    finish_canceled_goal(ctx, "reset navigation", &diagnostic);
+     return ExecAction::EXIT_FUNC;
+   }
+ 
+   if (ctx.goal_handle->is_canceling()) {
+-    finish_canceled_goal(ctx, "action break, goal canceled");
++    finish_canceled_goal(ctx, "action break, goal canceled", &diagnostic);
+     return ExecAction::EXIT_FUNC;
+   }
+ 
+   if (nav_pause_signal_) {
+     publish_zero_velocity("nav_pause");
+-    diagnostic.phase("LEGAL_NAV_PAUSE_LOOP", 0.5);
++    mb_diag::phase(&diagnostic, "LEGAL_NAV_PAUSE_LOOP", mb_diag::loop_seconds);
+     return ExecAction::SKIP_CYCLE;
+   }
+ 
+   return ExecAction::PROCEED;
+ }
+ 
+-bool MoveBase::plan_global_path(ExecuteContext & ctx)
++bool MoveBase::plan_global_path(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic)
+ {
+   {
+     std::lock_guard<std::mutex> lock(route_mutex_);
+@@ -2512,11 +2523,11 @@
+   if (ctx.new_goal.actiontype == ACTION_TYPE_ROUTE_PLAN || ctx.new_goal.actiontype == ACTION_TYPE_ROUTE_REPLAN ||
+       ctx.new_goal.actiontype == ACTION_TYPE_FREE_PLAN || ctx.new_goal.actiontype == ACTION_TYPE_FREE_REPLAN ||
+       ctx.new_goal.actiontype == ACTION_TYPE_RESPAWN) {
+-    if (request_path(ctx.robot_pose.pose, ctx.new_goal, ctx.global_path, ctx.goal_handle)) {
++    if (request_path(ctx.robot_pose.pose, ctx.new_goal, ctx.global_path, ctx.goal_handle, &diagnostic)) {
+       ctx.curvenum = static_cast<int>(ctx.global_path.curves.size());
+     } else {
+       if (ctx.goal_handle->is_canceling() || isreset_) {
+-        finish_canceled_goal(ctx, "plan interrupted");
++        finish_canceled_goal(ctx, "plan interrupted", &diagnostic);
+         return false;
+       }
+       if (global_route_.header.frame_id == "same_mode") {
+@@ -2546,7 +2557,7 @@
+   } else if (ctx.new_goal.actiontype == ACTION_TYPE_EXTERNAL_PATH) {
+     RCLCPP_INFO(this->get_logger(), "follow multy point path");
+     LOG(INFO) << "follow multy point path";
+-    if (request_unstop_path(ctx.robot_pose.pose, ctx.new_goal.followpath.path, ctx.global_path)) {
++    if (request_unstop_path(ctx.robot_pose.pose, ctx.new_goal.followpath.path, ctx.global_path, &diagnostic)) {
+       ctx.curvenum = static_cast<int>(ctx.global_path.curves.size());
+     } else {
+       RCLCPP_INFO(this->get_logger(), "plan failed");
+@@ -2572,7 +2583,7 @@
+   return true;
+ }
+ 
+-bool MoveBase::update_local_plan(ExecuteContext & ctx)
++bool MoveBase::update_local_plan(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic)
+ {
+   RCLCPP_INFO(this->get_logger(), "updatelocalplan start");
+   LOG(INFO) << "updatelocalplan start";
+@@ -2584,11 +2595,11 @@
+   tmpgoal.actiontype = ACTION_TYPE_FREE_REPLAN;
+   tmpgoal.goal = ctx.local_goal;
+ 
+-  if (request_path(ctx.robot_pose.pose, tmpgoal, tmp_path, ctx.goal_handle)) {
++  if (request_path(ctx.robot_pose.pose, tmpgoal, tmp_path, ctx.goal_handle, &diagnostic)) {
+     ctx.global_path.curves[currentcurve_] = tmp_path.curves[0];
+   } else {
+     if (ctx.goal_handle->is_canceling() || isreset_) {
+-      finish_canceled_goal(ctx, "local replan interrupted");
++      finish_canceled_goal(ctx, "local replan interrupted", &diagnostic);
+       return false;
+     }
+     RCLCPP_INFO(this->get_logger(), "updatelocalplan failed");
+@@ -2698,7 +2709,7 @@
+ {
+   // The original 500 ms deadline bounds only the PlanningResult wait below,
+   // not this whole cycle (which also runs decider and other processing).
+-  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "move_base", "CONTROL_CYCLE", 0.0);
++  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "move_base", "CONTROL_CYCLE", 0.0, true, mb_diag::cycle_seconds);
+   const auto observation_stamp = []() noexcept {
+     return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+       std::chrono::steady_clock::now().time_since_epoch()).count());
+@@ -3155,10 +3166,15 @@
+ 
+ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+ {
+-  // Only this execution thread advances task stages. Unmeasured computation
+-  // stays UNKNOWN; a long legal wait is assessed by real 10 Hz loop progress,
+-  // not by its total duration. The 0.5 s loop gate remains a candidate budget.
+-  et7_diagnostics::Work task_diagnostic(module_diagnostics_, "move_base", "TASK_EXECUTION", 0.0);
++  // Only the execution thread advances stages. Approved watchdogs observe
++  // progress; they never change original waits or limit total task duration.
++  et7_diagnostics::Work task_diagnostic(module_diagnostics_, "move_base", "TASK_EXECUTION", mb_diag::local_seconds);
++  const auto finish_task = [&](const char * health, const char * result) noexcept {
++    task_diagnostic.observe([&] {
++      task_diagnostic.phase("TASK_EXECUTION", mb_diag::local_seconds);
++      task_diagnostic.complete(health, result);
++    });
++  };
+   const auto goal = goal_handle->get_goal();
+ 
+   is_nav_ = true;
+@@ -3178,10 +3194,10 @@
+ 
+   while (rclcpp::ok() && !goal_handle->is_canceling() && running_) {
+     // 1. 中断检查（位姿获取、取消、暂停等）
+-    task_diagnostic.phase("CHECK_INTERRUPTS_AND_TF", 0.0);
++    mb_diag::phase(&task_diagnostic, "CHECK_INTERRUPTS", mb_diag::local_seconds);
+     auto action = check_interrupts(ctx, task_diagnostic);
+     if (action == ExecAction::EXIT_FUNC) {
+-      task_diagnostic.complete("OK", "TASK_RETURNED_FROM_INTERRUPT_BRANCH");
++      finish_task("OK", "TASK_RETURNED_FROM_INTERRUPT_BRANCH");
+       return;
+     }
+     if (action == ExecAction::SKIP_CYCLE) { 
+@@ -3193,7 +3209,7 @@
+     if (ctx.need_delay_time) {
+       double obstime = (this->now() - ctx.delay_start_time).seconds();
+       if (obstime < ctx.delay_time) {
+-        task_diagnostic.phase("LEGAL_DELAY_WAIT_LOOP", 0.5);
++        mb_diag::phase(&task_diagnostic, "LEGAL_DELAY_WAIT_LOOP", mb_diag::loop_seconds);
+         publish_zero_velocity("wait");
+         r.sleep();
+         continue;
+@@ -3204,21 +3220,21 @@
+ 
+     // 3. 全局路径规划
+     if (ctx.updateglobalplan) {
+-      task_diagnostic.phase("GLOBAL_PLAN_SEQUENCE_UNMEASURED", 0.0);
+-      if (!plan_global_path(ctx)) {
+-        task_diagnostic.complete("OK", "TASK_RETURNED_FROM_GLOBAL_PLAN_BRANCH");
++      mb_diag::phase(&task_diagnostic, "GLOBAL_PLAN_LOCAL", mb_diag::local_seconds);
++      if (!plan_global_path(ctx, task_diagnostic)) {
++        finish_task("OK", "TASK_RETURNED_FROM_GLOBAL_PLAN_BRANCH");
+         return;
+       }
+     }
+ 
+     // 4. 设置局部目标
+-    task_diagnostic.phase("SET_LOCAL_GOAL_UNMEASURED", 0.0);
++    mb_diag::phase(&task_diagnostic, "SET_LOCAL_GOAL", mb_diag::local_seconds);
+     if (currentcurve_ < 0 || currentcurve_ >= static_cast<int>(ctx.global_path.curves.size())) {
+       RCLCPP_ERROR(this->get_logger(), "currentcurve_ out of range: %d / %zu",
+                    currentcurve_.load(), ctx.global_path.curves.size());
+       LOG(ERROR) << "currentcurve_ out of range: " << (currentcurve_.load()) << " / " << (ctx.global_path.curves.size());
+       ctx.goal_handle->abort(std::make_shared<MoveBaseAction::Result>());
+-      task_diagnostic.complete("UNKNOWN", "TASK_ABORTED_CURVE_INDEX_OUT_OF_RANGE");
++      finish_task("UNKNOWN", "TASK_ABORTED_CURVE_INDEX_OUT_OF_RANGE");
+       return;
+     }
+     ctx.local_goal.position = ctx.global_path.curves[currentcurve_].endnode.point;
+@@ -3226,9 +3242,9 @@
+ 
+     // 5. 局部路径更新
+     if (ctx.updatelocalplan) {
+-      task_diagnostic.phase("LOCAL_PLAN_SEQUENCE_UNMEASURED", 0.0);
+-      if (!update_local_plan(ctx)) {
+-        task_diagnostic.complete("OK", "TASK_RETURNED_FROM_LOCAL_PLAN_BRANCH");
++      mb_diag::phase(&task_diagnostic, "LOCAL_PLAN_LOCAL", mb_diag::local_seconds);
++      if (!update_local_plan(ctx, task_diagnostic)) {
++        finish_task("OK", "TASK_RETURNED_FROM_LOCAL_PLAN_BRANCH");
+         return;
+       }
+     }
+@@ -3242,60 +3258,61 @@
+       auto result = std::make_shared<MoveBaseAction::Result>();
+       result->finsh = true;
+       goal_handle->succeed(result);
+-      task_diagnostic.complete("OK", "PLAN_ONLY_SUCCEEDED");
++      finish_task("OK", "PLAN_ONLY_SUCCEEDED");
+       return;
+     }
+ 
+     // 7. 设置控制轨迹
+     if (ctx.setcontrolplan) {
+-      task_diagnostic.phase("SET_CONTROL_PLAN_UNMEASURED", 0.0);
++      mb_diag::phase(&task_diagnostic, "SET_CONTROL_PLAN", mb_diag::local_seconds);
+       auto act = setup_control_plan(ctx);
+       if (act == ExecAction::EXIT_FUNC) {
+-        task_diagnostic.complete("OK", "TASK_RETURNED_FROM_SET_CONTROL_BRANCH");
++        finish_task("OK", "TASK_RETURNED_FROM_SET_CONTROL_BRANCH");
+         return;
+       }
+       if (act == ExecAction::SKIP_CYCLE) { 
+-        task_diagnostic.phase("LEGAL_CONTROL_PLAN_WAIT_LOOP", 0.5);
++        mb_diag::phase(&task_diagnostic, "LEGAL_CONTROL_PLAN_WAIT_LOOP", mb_diag::loop_seconds);
+         r.sleep(); 
+         continue; 
+       }
+     }
+ 
+     // 8. 控制循环（PlanningInput → PlanningResult → Decider）
+-    task_diagnostic.phase("CONTROL_CYCLE_UNMEASURED", 0.0);
++    mb_diag::phase(&task_diagnostic, "CONTROL_CYCLE", mb_diag::cycle_seconds);
+     run_control_cycle(ctx);
+     if (locate_reached_){
+       locate_reached_ = false;
+       continue;
+     }   // 到达局部终点
+     if (ctx.error_code == ErrorCode::ERROR_ACTION_OVER) {
+-      task_diagnostic.complete("OK", "ACTION_OVER_FROM_ORIGINAL_CONTROL_BRANCH");
++      finish_task("OK", "ACTION_OVER_FROM_ORIGINAL_CONTROL_BRANCH");
+       return;  // action over, 已在 run_control_cycle 中 succeed
+     }
+ 
+     // 9. 错误处理与速度发布
+-    task_diagnostic.phase("HANDLE_CONTROL_RESULT_UNMEASURED", 0.0);
++    mb_diag::phase(&task_diagnostic, "HANDLE_CONTROL_RESULT", mb_diag::local_seconds);
+     handle_control_error(ctx);
+ 
+-    task_diagnostic.phase("CONTROL_LOOP_SLEEP", 0.5);
++    mb_diag::phase(&task_diagnostic, "CONTROL_LOOP_SLEEP", mb_diag::loop_seconds);
+     r.sleep();
+   }
+ 
+   // 节点关闭或任务取消
+-  task_diagnostic.phase("TASK_FINALIZATION_UNMEASURED", 0.0);
++  mb_diag::phase(&task_diagnostic, "TASK_FINALIZATION", mb_diag::local_seconds);
+   if (goal_handle->is_canceling()) {
+-    finish_canceled_goal(ctx, "goal handle is canceling");
++    finish_canceled_goal(ctx, "goal handle is canceling", &task_diagnostic);
+   } else {
+     goal_handle->abort(std::make_shared<MoveBaseAction::Result>());
+   }
+-  task_diagnostic.complete("OK", "TASK_TERMINAL_BRANCH_RETURNED");
++  finish_task("OK", "TASK_TERMINAL_BRANCH_RETURNED");
+ }
+ 
+ bool MoveBase::request_unstop_path(
+   const geometry_msgs::msg::Pose & start,
+   const std::vector<geometry_msgs::msg::Pose> & stop_points,
+-  sta_nav_msgs::msg::RoutePath & routepath)
+-{
++  sta_nav_msgs::msg::RoutePath & routepath, et7_diagnostics::Work * diagnostic)
++{
++  mb_diag::phase(diagnostic, "UNSTOP_LOCAL_PROCESSING", mb_diag::local_seconds);
+   routepath.curves.clear();
+   
+   auto request = std::make_shared<sta_nav_srvs::srv::GetRoutePath::Request>();
+@@ -3330,14 +3347,14 @@
+   RCLCPP_INFO(this->get_logger(), "route path points: %zu", request->points.size());
+   LOG(INFO) << "route path points: " << (request->points.size());
+   
+-  if (!route_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S))) {
++  if (!mb_diag::wait(diagnostic, "UNSTOP_ROUTE_SERVICE", mb_diag::discovery_seconds, [&] { return route_path_client_->wait_for_service(std::chrono::seconds(SERVICE_WAIT_TIMEOUT_S)); })) {
+     RCLCPP_INFO(this->get_logger(), "route path server is down");
+     LOG(INFO) << "route path server is down";
+     return false;
+   }
+   
+   auto result_future = route_path_client_->async_send_request(request);
+-  if (result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)) == std::future_status::ready) {
++  if (mb_diag::wait(diagnostic, "UNSTOP_RESPONSE", mb_diag::response_seconds, [&] { return result_future.wait_for(std::chrono::seconds(PLANNING_RESPONSE_TIMEOUT_S)); }) == std::future_status::ready) {
+     auto result = result_future.get();
+     if (!result) {
+       RCLCPP_ERROR(this->get_logger(), "route path service returned null result in request_unstop_path");
+@@ -3355,7 +3372,7 @@
+     return false;
+   }
+   
+-  return reconfigure_path(routepath);
++  return reconfigure_path(routepath, diagnostic);
+ }
+ 
+ bool MoveBase::check_time_wait(double x, double y)
+--- runs/extra-task-7/20261027/work-budgets-35/before/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
++++ ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
+@@ -28,11 +28,13 @@
+   uint64_t started, budget;
+   bool input;
+   uint64_t progressed, progress_sequence = 1;
++  uint64_t whole_budget = 0;
+ };
+ struct CompletedObservation {
+   uint64_t token, completed, duration, stage_duration;
+   std::string result;
+   Evidence evidence;
++  uint64_t whole_budget = 0;
+ };
+ struct Module {
+   Health value;
+@@ -129,10 +131,14 @@
+     std::string phase = m.value.work_phase;
+     for (const auto & f : m.flights) {
+       phase = f.second.phase;
+-      if (!f.second.budget) {health = "UNKNOWN";}
+-      else if (now - f.second.progressed > f.second.budget) {
++      if (!f.second.budget && !f.second.whole_budget) {health = "UNKNOWN";}
++      if (f.second.budget && now - f.second.progressed > f.second.budget) {
+         set_issue(state, m, "call/" + std::to_string(f.first), "HEALTH", "WORK_PROGRESS_STALE",
+                   "真实调用超过处理预算", now);
++      }
++      if (f.second.whole_budget && now - f.second.started > f.second.whole_budget) {
++        set_issue(state, m, "whole_call/" + std::to_string(f.first), "HEALTH", "WORK_PROGRESS_STALE",
++                  "整次真实调用超过不可由分段推进重置的预算", now);
+       }
+     }
+     const bool timeout = m.cyclic_budget && m.value.work_completed_sequence &&
+@@ -172,7 +178,8 @@
+           {"completed_monotonic_ns", std::to_string(last.completed)},
+           {"work_duration_ns", std::to_string(last.duration)},
+           {"stage_duration_ns", std::to_string(last.stage_duration)},
+-          {"request_result", last.result}}) {
++          {"request_result", last.result},
++          {"whole_budget_ns", std::to_string(last.whole_budget)}}) {
+         message.evidence_keys.push_back(prefix + item.first);
+         message.evidence_values.push_back(item.second);
+       }
+@@ -187,7 +194,8 @@
+           {"task_started_ns", std::to_string(call.second.started)},
+           {"stage_progressed_ns", std::to_string(call.second.progressed)},
+           {"progress_sequence", std::to_string(call.second.progress_sequence)},
+-          {"stage_budget_ns", std::to_string(call.second.budget)}}) {
++          {"stage_budget_ns", std::to_string(call.second.budget)},
++          {"whole_budget_ns", std::to_string(call.second.whole_budget)}}) {
+         message.evidence_keys.push_back(prefix + item.first);
+         message.evidence_values.push_back(item.second);
+       }
+@@ -229,7 +237,7 @@
+       h.host_boot_id = boot; h.source_instance_id = state->instance;
+       h.process_module = process; h.module_id = spec.id;
+       h.health = "UNKNOWN"; h.work_phase = "WAITING_SOURCE_WORK";
+-      h.threshold_version = "ET7-CANDIDATE-1-NOT-ACCEPTED";
++      h.threshold_version = "ET7-20261027-APPROVED-CPP-WORK-1";
+       h.capabilities = {"actual_callback_entry_exit", "independent_heartbeat", "processing_progress"};
+       h.limitations = {"业务请求精确配对能力未扩展；启动epoch来自实际launch配置"};
+       if (!spec.cyclic_timeout_seconds) {
+@@ -264,15 +272,21 @@
+   }
+ }
+ uint64_t Source::begin(const std::string & id, const std::string & phase, double budget, bool input) noexcept {
++  return begin(id, phase, budget, input, 0.0);
++}
++uint64_t Source::begin(const std::string & id, const std::string & phase, double budget, bool input,
++                       double whole_budget) noexcept {
+   try {
+     std::lock_guard<std::mutex> lock(state_->mutex);
+     if (!std::isfinite(budget) || budget < 0 || budget > 86400) {state_->broken = true; return 0;}
++    if (!std::isfinite(whole_budget) || whole_budget < 0 || whole_budget > 86400) {state_->broken = true; return 0;}
+     auto & m = state_->modules.at(id); const auto now = now_ns();
+     if (m.flights.size() >= 256) {state_->broken = true; return 0;}
+     const auto token = ++m.value.work_started_sequence;
+     m.value.work_started_monotonic_ns = now;
+     if (input) {++m.value.input_sequence;}
+-    m.flights.emplace(token, Flight{phase, now, static_cast<uint64_t>(budget * 1e9), input, now});
++    m.flights.emplace(token, Flight{phase, now, static_cast<uint64_t>(budget * 1e9), input, now,
++                                   1, static_cast<uint64_t>(whole_budget * 1e9)});
+     return token;
+   } catch (...) {state_->broken = true; return 0;}
+ }
+@@ -336,7 +350,8 @@
+     const auto duration = now - found->second.started;
+     const auto stage_duration = now - found->second.progressed;
+     const bool overrun = found->second.budget && stage_duration > found->second.budget;
+-    if (overrun || health != "OK" || (m.cyclic_budget && m.value.work_completed_sequence &&
++    const bool whole_overrun = found->second.whole_budget && duration > found->second.whole_budget;
++    if (overrun || whole_overrun || health != "OK" || (m.cyclic_budget && m.value.work_completed_sequence &&
+         now - m.value.work_completed_monotonic_ns > m.cyclic_budget)) {
+       m.recovery_since = 0; m.good_snapshots = 0;
+     }
+@@ -359,7 +374,7 @@
+     }
+     if (fits) {
+       m.completed_phases.insert_or_assign(phase,
+-        CompletedObservation{token, now, duration, stage_duration, result, evidence});
++        CompletedObservation{token, now, duration, stage_duration, result, evidence, found->second.whole_budget});
+     } else {++m.completed_evidence_losses;}
+     if (!code.empty() && found->second.input) {
+       completed_event(*state_, m, token, phase, space, code, reason, result, now, duration,
+@@ -369,8 +384,14 @@
+       completed_event(*state_, m, token, phase, "HEALTH", "WORK_BUDGET_EXCEEDED",
+                       "结束点确认本次真实阶段超过预算", result, now, stage_duration, 2, evidence);
+     }
++    if (whole_overrun) {
++      completed_event(*state_, m, token, "WHOLE_WORK/" + phase, "HEALTH", "WORK_BUDGET_EXCEEDED",
++                      "结束点确认整次调用超过不可重置预算", result, now, duration, 2,
++                      {{"whole_budget_ns", std::to_string(found->second.whole_budget)}});
++    }
+     // Completion ends only this call's progress fault; request failure remains history.
+     set_issue(*state_, m, "call/" + std::to_string(token), "HEALTH", "", "", now);
++    set_issue(*state_, m, "whole_call/" + std::to_string(token), "HEALTH", "", "", now);
+     m.flights.erase(found); m.value.work_phase = "IDLE";
+     ++m.value.work_completed_sequence; m.value.work_completed_monotonic_ns = now;
+     if (output) {++m.value.output_sequence;}
+@@ -395,8 +416,11 @@
+   } catch (...) {state_->broken = true;}
+ }
+ Work::Work(std::shared_ptr<Source> source, const std::string & module,
+-           const std::string & phase, double budget, bool input) noexcept : source_(std::move(source)) {
+-  try {exceptions_at_start_ = std::uncaught_exceptions(); module_ = module; if (source_) {token_ = source_->begin(module, phase, budget, input);}}
++           const std::string & phase, double budget, bool input) noexcept
++  : Work(std::move(source), module, phase, budget, input, 0.0) {}
++Work::Work(std::shared_ptr<Source> source, const std::string & module,
++           const std::string & phase, double budget, bool input, double whole_budget) noexcept : source_(std::move(source)) {
++  try {exceptions_at_start_ = std::uncaught_exceptions(); module_ = module; if (source_) {token_ = source_->begin(module, phase, budget, input, whole_budget);}}
+   catch (...) {source_.reset();}
+ }
+ Work::~Work() noexcept {
+--- runs/extra-task-7/20261027/work-budgets-35/before/ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp
++++ ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp
+@@ -19,6 +19,11 @@
+   ~Source();
+   uint64_t begin(const std::string & module, const std::string & phase,
+                  double processing_budget_seconds, bool input = true) noexcept;
++  // Explicit overload preserves the old binary entry point. A nonzero whole
++  // budget is anchored at begin and is never renewed by stage progress.
++  uint64_t begin(const std::string & module, const std::string & phase,
++                 double processing_budget_seconds, bool input,
++                 double whole_budget_seconds) noexcept;
+   void phase(const std::string & module, uint64_t token, const std::string & phase,
+              double processing_budget_seconds) noexcept;
+   // Actual source recheck; does not fabricate callback/work/output progress.
+@@ -49,6 +54,9 @@
+ public:
+   Work(std::shared_ptr<Source> source, const std::string & module,
+        const std::string & phase, double budget_seconds, bool input = true) noexcept;
++  Work(std::shared_ptr<Source> source, const std::string & module,
++       const std::string & phase, double budget_seconds, bool input,
++       double whole_budget_seconds) noexcept;
+   ~Work() noexcept;
+   Work(const Work &) = delete;
+   Work & operator=(const Work &) = delete;

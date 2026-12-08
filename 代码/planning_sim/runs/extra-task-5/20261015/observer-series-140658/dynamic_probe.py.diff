@@ -1,0 +1,31 @@
+--- runs/extra-task-5/20261015/observer-cdr-135557/dynamic-b191/dynamic_probe.py	2026-10-15 13:57:00.016653691 +0800
++++ runs/extra-task-5/20261015/observer-series-140658/dynamic-b191/dynamic_probe.py	2026-10-15 14:07:17.091153651 +0800
+@@ -39,7 +39,8 @@
+ parser.add_argument('--start',type=float,default=.1)
+ parser.add_argument('--end',type=float,default=.9)
+ parser.add_argument('--reverse',action='store_true')
+-parser.add_argument('--trials',type=int,default=3)
++parser.add_argument('--trials',type=int,default=1)
++parser.add_argument('--series-identity')
+ parser.add_argument('--timeout',type=float,default=90)
+ parser.add_argument('--expected-speed',type=float,required=True)
+ parser.add_argument('--expected-mode',type=int,default=0)
+@@ -47,7 +48,7 @@
+ parser.add_argument('--cross',action='store_true')
+ parser.add_argument('--second-speed',type=float)
+ args=parser.parse_args()
+-assert not args.cross and not args.reverse and not args.seam and args.trials==3
++assert not args.cross and not args.reverse and not args.seam and args.trials==1
+ assert args.edge=='b_191' and args.start==.1 and args.end==.9 and args.timeout==180 and args.expected_speed==1 and args.expected_mode==0
+ out=Path(args.out);out.mkdir(exist_ok=False);(out/'script-used.py').write_text(Path(__file__).read_text())
+ start_timing()
+@@ -272,6 +273,9 @@
+     assert latest['obstacles'].scene_epoch==status.scene_epoch
+     saved=json.loads((Path(__file__).parent/'user-scene-before-reload-v4.json').read_text())
+     assert {o.obstacle_id for o in latest['obstacles'].obstacles}=={o['obstacle_id'] for o in saved['obstacles']}
++    report['series_identity']={'scene_epoch':status.scene_epoch,'bundle_id':status.bundle_id,'world_sha256':status.world_sha256,'carla_world_id':world_id,'ego_id':ego.id,'obstacle_actor_ids':{o.obstacle_id:o.actor_id for o in latest['obstacles'].obstacles}}
++    if args.series_identity:
++        assert report['series_identity']==json.loads(Path(args.series_identity).read_text()),'cross-trial world/epoch/actor identity changed; refuse before pose or StartTask'
+     param=call(GetParameters,'/carla_lightweight_tracker/get_parameters',GetParameters.Request(names=['speed_limit_mps']))
+     assert len(param.values)==1 and param.values[0].type==3 and param.values[0].double_value==.25
+     stationary_param=call(GetParameters,'/map_switch_supervisor/get_parameters',GetParameters.Request(names=['stationary_seconds']))

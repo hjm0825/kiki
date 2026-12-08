@@ -1,0 +1,37 @@
+--- runs/extra-task-8/20261104/implementation-01/probe-static-01.py
++++ runs/extra-task-8/20261105/resume-01/probe-blocked-recovery.py
+@@ -1,4 +1,4 @@
+-"""Bounded ET8 static bypass, blocked stop, and recovery observations through public services only.
++"""Bounded ET8 blocked stop and recovery observations through public services only.
+ 
+ Does not alter trajectories, control, safety gates, original archives or goals.
+ The normal launcher remains the only process shutdown owner.
+@@ -48,7 +48,7 @@
+ out.mkdir(parents=True, exist_ok=False)
+ data, received, operations = {}, {}, {}
+ report = {'status': 'RUNNING', 'cases': [], 'errors': [],
+-          'scope': 'ET8 static cube bypass, full-width static barrier stop, cancel/clear/recovery with disabled-LD injection; raw observations require causal review',
++          'scope': 'ET8 19.6m-span static barrier stop, cancel/clear/recovery with disabled-LD injection; raw observations require causal review',
+           'capacity_limit_bytes': 10*1024**3, 'observation_limit_bytes': 512*1024**2}
+ raw = (out/'events.jsonl').open('x')
+ raw_bytes = 0
+@@ -359,7 +359,7 @@
+     assert edge.obstype == 1 and edge.left_count == 6 and edge.right_count == 6 and edge.lane_width == 1.5
+     report['road_precondition'] = doc(road)
+     (out/'progress.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+-    for label in ('bypass', 'blocked_stop', 'clear_recovery'):
++    for label in ('blocked_stop', 'clear_recovery'):
+         require(ready, 30, 'not editable before case')
+         require(lambda: speed() < .05 and not data['context'].control_allowed and not data['status'].recording,
+                 30, 'not stopped/disabled/closed before case')
+@@ -374,8 +374,8 @@
+             add_obstacle('et8-static-cube', 20., 0., 1.)
+         elif label == 'blocked_stop':
+             delete_owned()
+-            # Nine 2m cubes cover the existing 18m-wide road without changing geometry.
+-            for index, lateral in enumerate(range(-8, 9, 2)):
++            # Nine 2m cubes span 19.6m, with 0.2m edit-clearance gaps too small for the vehicle.
++            for index, lateral in enumerate(2.2*i for i in range(-4, 5)):
+                 add_obstacle('et8-static-wall-'+str(index), 20., float(lateral), 2.)
+         else:
+             delete_owned()

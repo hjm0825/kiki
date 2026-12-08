@@ -1,0 +1,67 @@
+--- before/scene_manager_node.py
++++ after/scene_manager_node.py
+@@ -9,7 +9,7 @@
+ import time
+ from pathlib import Path
+ 
+-from .diagnostic_events import observe_service, operation_status, runtime_event
++from .diagnostic_events import observe_service, operation_status, runtime_event, spin_exception_evidence
+ 
+ import rclpy
+ from action_msgs.msg import GoalStatus
+@@ -1840,6 +1840,9 @@
+         rclpy.spin(node)
+     except KeyboardInterrupt:
+         pass
++    except Exception as exc:
++        spin_exception_evidence(node, exc)
++        raise
+     finally:
+         node._module_diagnostics.close()
+         node.destroy_node()
+--- before/diagnostic_events.py
++++ after/diagnostic_events.py
+@@ -1,6 +1,8 @@
+ """Read original callback outcomes without changing their return/await behavior."""
+ from functools import wraps
+ import inspect
++import json
++import sys
+ import time
+ 
+ 
+@@ -216,3 +218,34 @@
+     except Exception as exc:
+         _failure(node, exc)
+         return None
++
++
++def spin_exception_evidence(node, error):
++    """Bounded stderr evidence only; the caller must re-raise the original error."""
++    try:
++        evidence = dict(observed_monotonic_ns=time.monotonic_ns(),
++                        exception_type=type(error).__name__[:128],
++                        error=str(error)[:1024], context_ok=None, subscription=None)
++        try:
++            evidence['context_ok'] = bool(node.context.ok())
++        except Exception as exc:
++            evidence['context_observation_error'] = type(exc).__name__[:128]
++        cursor = error.__traceback__
++        for _ in range(16):
++            if cursor is None:
++                break
++            frame = cursor.tb_frame
++            if (frame.f_globals.get('__name__') == 'rclpy.executors'
++                    and frame.f_code.co_name == '_take_subscription'):
++                try:
++                    sub = frame.f_locals.get('sub')
++                    message_type = sub.msg_type
++                    evidence['subscription'] = dict(configured_topic=str(sub.topic)[:256],
++                        message_type=(message_type.__module__ + '.' + message_type.__name__)[:256])
++                except Exception as exc:
++                    evidence['subscription_observation_error'] = type(exc).__name__[:128]
++            cursor = cursor.tb_next
++        evidence['traceback_truncated'] = cursor is not None
++        print('SCENE_EXECUTOR_EXCEPTION ' + json.dumps(evidence), file=sys.stderr, flush=True)
++    except Exception:
++        pass  # Even stderr or traceback inspection failure cannot replace the original exception.

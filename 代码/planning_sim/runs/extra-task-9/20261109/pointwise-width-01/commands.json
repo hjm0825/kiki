@@ -1,0 +1,20 @@
+{
+  "cwd": "project root",
+  "setup": [
+    "/opt/ros/humble/setup.bash",
+    "ws/install/setup.bash"
+  ],
+  "baseline_build": "cd ws && colcon --log-base ../runs/extra-task-9/20261109/pointwise-width-01/build-before-log build --packages-select move_base --executor sequential --cmake-args -DBUILD_TESTING=ON --cmake-target road_width_conversion_test",
+  "baseline_test": "timeout 30s ws/build/move_base/road_width_conversion_test",
+  "baseline_result": "expected regression failure: merged route lost per-point left width; exit 1",
+  "first_fixed_build": "build-after-log / build-after.log: exit 2 due new test constants missing namespace qualifier; retained",
+  "final_build": "cd ws && colcon --log-base ../runs/extra-task-9/20261109/pointwise-width-01/build-after-02-log build --packages-select move_base --allow-overriding move_base --executor sequential --cmake-args -DBUILD_TESTING=ON",
+  "test_env": {
+    "ROS_DOMAIN_ID": "209",
+    "ROS_LOCALHOST_ONLY": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ROS_LOG_DIR": "<root>/<batch>/ros-tests"
+  },
+  "regression": "cd ws/build/move_base && ctest --output-on-failure -R \"^(road_width_conversion_test|replan_state_test|local_decision_bridge_test|diagnostic_(decider_input|cycle_timing|work_budget|tf_dependency|service_budget)_test)$\"",
+  "runtime": "No CARLA or vehicle tasks. ROS test nodes on isolated local domain. B04 vehicle rerun remains unverified."
+}

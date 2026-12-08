@@ -1,0 +1,38 @@
+{
+  "workitem_id": "6eca652e859a9b986d6a44ef4d",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-3861",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/6eca652e859a9b986d6a44ef4d/comments",
+  "fetched_at": "2026-11-13T16:58:37+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "23951268",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>问题根因</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>1、车辆遇障后，重规划成功，但是规划的路径和原来一样。原因是现在重规划只会认为距离障碍物0.5m以内的路网不可通行，把障碍物挪远之后虽然触发遇障了，但是全局规划仍然认为该路网可以通过。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>解决方案</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>1、目前不建议在2.0.0的版本通过只是修改一个参数的方式解决，这是算法参数边界冲突的问题，建议在2.0.1的版本梳理共用参数边界，避免各模块之间的边界冲突</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"问题根因\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"1、车辆遇障后，重规划成功，但是规划的路径和原来一样。原因是现在重规划只会认为距离障碍物0.5m以内的路网不可通行，把障碍物挪远之后虽然触发遇障了，但是全局规划仍然认为该路网可以通过。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"解决方案\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"1、目前不建议在2.0.0的版本通过只是修改一个参数的方式解决，这是算法参数边界冲突的问题，建议在2.0.1的版本梳理共用参数边界，避免各模块之间的边界冲突\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "胡津鸣",
+        "id": "69537366562f09713f9478d6"
+      },
+      "gmtCreate": 1793341790000,
+      "gmtModified": 1793341790000
+    },
+    {
+      "id": "23939455",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>原因分析：move&nbsp;base收到重规划指令后调用全局规划，全局规划成功并下发路径为原路径。原路径存在障碍物，如果不存在其他路径，全局规划应该规划失败，反之存在其他路径全局规划成功。需要全局规划分析下发原路径原因</span><span data-type=\\\"mention\\\" data-id=\\\"69537366562f09713f9478d6\\\" data-login=\\\"69537366562f09713f9478d6\\\">@胡津鸣</span><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=9806f5d1eea4abc4f2f2a487db\\\" style=\\\"width:358.2px;height:160.38050847457626px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=d14451a1ca0ea690205fcad4b2\\\" style=\\\"width:358.2px;height:234.93055555555557px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"原因分析：move base收到重规划指令后调用全局规划，全局规划成功并下发路径为原路径。原路径存在障碍物，如果不存在其他路径，全局规划应该规划失败，反之存在其他路径全局规划成功。需要全局规划分析下发原路径原因\"]],[\"span\",{\"id\":\"69537366562f09713f9478d6\",\"login\":\"69537366562f09713f9478d6\",\"name\":\"胡津鸣\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113p99548aeade7be438e40be9977f36a2b9/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"w0f5ea\",\"name\":\"image.png\",\"size\":373125,\"width\":358.2,\"height\":160.38050847457626,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=9806f5d1eea4abc4f2f2a487db\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"h0e3ko\",\"name\":\"image.png\",\"size\":869644,\"width\":358.2,\"height\":234.93055555555557,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=d14451a1ca0ea690205fcad4b2\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "邱子威",
+        "id": "69fd8681c52e4f764329e788"
+      },
+      "gmtCreate": 1793326684000,
+      "gmtModified": 1793326684000
+    }
+  ]
+}

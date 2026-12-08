@@ -1,0 +1,43 @@
+........................................................................ [ 14%]
+......................................................F................. [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_ test_vehicle_start_engages_forward_under_brake_without_starting_speed_clock __
+
+    def test_vehicle_start_engages_forward_under_brake_without_starting_speed_clock():
+        motions=runtime()
+        definition=MotionDefinition('car','vehicle','vehicle.tesla.model3',
+                                    (0.,0.,0.),((0.,0.),(10.,0.)),.5,0.,.5)
+        progress=MotionProgress(definition);progress.prepare_start('motion-1')
+        applied=[]
+        actor=NS(is_alive=True,get_control=lambda:NS(gear=0),apply_control=applied.append)
+        motions.r._carla=NS(VehicleControl=lambda **kwargs:NS(**dict(
+            dict(throttle=0.,brake=0.,manual_gear_shift=False,gear=0),**kwargs)))
+        motions.objects['car']=dict(actor=actor,definition=definition,progress=progress,
+                                   reference=0.,start_deadline=time.monotonic()+5.)
+        motions._recording_status(ack())
+        motions.before_tick()
+        assert progress.phase==MotionPhase.STARTING
+        assert len(applied)==1 and applied[0].gear==1 and applied[0].manual_gear_shift
+        assert applied[0].throttle==0. and applied[0].brake==1.
+        actor.get_control=lambda:NS(gear=1)
+        motions._pose=lambda actor,kind:(0.,0.,0.)
+        motions._speed=lambda actor:0.
+        motions.r._measured_wheelbase=2.8;motions.r._steer_max=.5;motions.r._steer_curve=[]
+        motions.r.get_parameter=lambda name:NS(value=.05)
+        motions.objects['car']['route_segments']=[[(0.,0.),(10.,0.)]]
+        motions.objects['car']['controller']=NS(step=lambda *args:(.1,0.,0.,.5,0.))
+        motions.before_tick()
+>       assert progress.phase==MotionPhase.RUNNING and applied[-1].throttle==.1
+E       AssertionError: assert (<MotionPhase.FAULT: 'FAULT'> == <MotionPhase....NG: 'RUNNING'>
+E         - RUNNING
+E         + FAULT)
+
+ws/src/carla_sim_adapter/test/test_motion_safety.py:118: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_motion_safety.py::test_vehicle_start_engages_forward_under_brake_without_starting_speed_clock
+1 failed, 502 passed in 1.96s

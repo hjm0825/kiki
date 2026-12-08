@@ -1,0 +1,283 @@
+{
+  "batch": "ET10-P2-R1",
+  "status": "GP_LOCAL_ACCEPTANCE_READY_ARM_PENDING",
+  "scope": "用户明确仅GP本批；其余模块后续",
+  "checks": [
+    {
+      "requirement": "off真实DEB节点",
+      "status": "PASS",
+      "evidence": "release-off-node/result.json"
+    },
+    {
+      "requirement": "off route_planner回归",
+      "status": "PASS",
+      "evidence": "release-off-route_planner-junit.xml"
+    },
+    {
+      "requirement": "off planning_fault回归",
+      "status": "PASS",
+      "evidence": "release-off-planning_fault-junit.xml"
+    },
+    {
+      "requirement": "off外部SDK消费者",
+      "status": "PASS",
+      "evidence": "release-consumer-off.log"
+    },
+    {
+      "requirement": "on真实DEB节点",
+      "status": "PASS",
+      "evidence": "release-on-node/result.json"
+    },
+    {
+      "requirement": "on route_planner回归",
+      "status": "PASS",
+      "evidence": "release-on-route_planner-junit.xml"
+    },
+    {
+      "requirement": "on planning_fault回归",
+      "status": "PASS",
+      "evidence": "release-on-planning_fault-junit.xml"
+    },
+    {
+      "requirement": "on外部SDK消费者",
+      "status": "PASS",
+      "evidence": "release-consumer-on.log"
+    },
+    {
+      "requirement": "ON诊断原生回归",
+      "status": "PASS",
+      "evidence": "release-on-module_diagnostics-junit.xml"
+    },
+    {
+      "requirement": "打包错误路径和负载保护",
+      "status": "PASS",
+      "evidence": "packaging-tests-03.log：10项"
+    },
+    {
+      "requirement": "开关边界",
+      "status": "PASS",
+      "evidence": "cmake-mode-checks.json"
+    },
+    {
+      "requirement": "默认仿真ON和symlink安装",
+      "status": "PASS",
+      "evidence": "default-simulation-install-check.json"
+    },
+    {
+      "requirement": "现有仿真launch映射",
+      "status": "PASS",
+      "evidence": "gp-launch-junit.xml"
+    },
+    {
+      "requirement": "APT fresh",
+      "status": "PASS",
+      "evidence": "release-apt-fresh.log"
+    },
+    {
+      "requirement": "APT fresh不新增诊断安装",
+      "status": "PASS",
+      "evidence": "release-apt-fresh.log"
+    },
+    {
+      "requirement": "APT upgrade",
+      "status": "PASS",
+      "evidence": "release-apt-upgrade.log"
+    },
+    {
+      "requirement": "APT upgrade不新增诊断安装",
+      "status": "PASS",
+      "evidence": "release-apt-upgrade.log"
+    },
+    {
+      "requirement": "旧独立故障包替换",
+      "status": "PASS",
+      "evidence": "release-apt-upgrade.log"
+    },
+    {
+      "requirement": "源码包换目录恢复默认单GP DEB",
+      "status": "PASS",
+      "evidence": [
+        "release-restored-build.log",
+        "release-restored-node/result.json"
+      ]
+    },
+    {
+      "requirement": "恢复工具身份",
+      "status": "PASS",
+      "evidence": "release-restored/ws/build_out/debs/ros-humble-leador-route-planner-3.0.21-et10.2.off_jammy_amd64.json"
+    },
+    {
+      "requirement": "修改前恢复原件完好",
+      "status": "PASS",
+      "evidence": "inputs.json + before/"
+    },
+    {
+      "requirement": "pending参考未改",
+      "status": "PASS",
+      "evidence": "pending-final-check.json"
+    },
+    {
+      "requirement": "ON业务源码逐字保持",
+      "status": "PASS",
+      "evidence": "cpp-on-preservation.txt；仅剥除新增诊断条件指令与原文件一致"
+    }
+  ],
+  "release": {
+    "OFF": {
+      "status": "PAYLOAD_INSPECTION_PASS_RUNTIME_SEPARATE",
+      "source_snapshot_matches_active": true,
+      "artifacts": [
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-communication-msgs-2.0.1-et10.2.off_jammy_amd64.deb",
+          "bytes": 86548,
+          "sha256": "e0ed6983764a39b116d6249131025ddd7bd88f1c003dff5cce7cd8ce67b0eafb",
+          "packages": [
+            "communication_msgs"
+          ]
+        },
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-geo-lib-2.1.0-et10.2.off_jammy_amd64.deb",
+          "bytes": 52706,
+          "sha256": "dd10b92acd1d3863325e3f0d97b892f467540135c9041b3b0fe59c0bd185f1d4",
+          "packages": [
+            "geo_lib"
+          ]
+        },
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-route-map-srvs-2.0.0-et10.2.off_jammy_amd64.deb",
+          "bytes": 65404,
+          "sha256": "1de2037eacbb190efabcf3a2f5d993b5740e662259f75242ba5c1d19a159f473",
+          "packages": [
+            "route_map_srvs"
+          ]
+        },
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-route-planner-3.0.21-et10.2.off_jammy_amd64.deb",
+          "bytes": 614760,
+          "sha256": "4a143d9e94f4c2894dbb6fe45f21babf46be421becde5e26254bd87ecac91bb9",
+          "packages": [
+            "route_planner",
+            "planning_fault"
+          ]
+        },
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-sta-common-msgs-2.0.0-et10.2.off_jammy_amd64.deb",
+          "bytes": 115192,
+          "sha256": "a6318769ab3a72bb2742c9e085773659cf4e75ef1111686c3c2bed6fab3eed5f",
+          "packages": [
+            "sta_common_msgs"
+          ]
+        },
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-sta-nav-msgs-2.0.0-et10.2.off_jammy_amd64.deb",
+          "bytes": 207966,
+          "sha256": "232f91781b5a99b40266a31a3027a7db963bea43fa8c6ae1b9e145f2178e7ce0",
+          "packages": [
+            "sta_nav_msgs"
+          ]
+        },
+        {
+          "file": "off-05/ws/build_out/debs/ros-humble-leador-sta-nav-srvs-2.0.0-et10.2.off_jammy_amd64.deb",
+          "bytes": 103832,
+          "sha256": "682d26e3bfcbf72012598924a1307a13cf4261d1b7616b30d16688eaf88b2dbb",
+          "packages": [
+            "sta_nav_srvs"
+          ]
+        }
+      ],
+      "elf_files_checked": 68,
+      "prefix": "release-off/opt/ros/humble"
+    },
+    "ON": {
+      "status": "PAYLOAD_INSPECTION_PASS_RUNTIME_SEPARATE",
+      "source_snapshot_matches_active": true,
+      "artifacts": [
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-communication-msgs-2.0.1-et10.2.on_jammy_amd64.deb",
+          "bytes": 86514,
+          "sha256": "437392c2fc631bda04f7d1803ae2ee3fd91a205ab2043aa2d0b2b2e712898b32",
+          "packages": [
+            "communication_msgs"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-geo-lib-2.1.0-et10.2.on_jammy_amd64.deb",
+          "bytes": 52702,
+          "sha256": "7681a11f7b23435a42af0e350175347fcd297de7f2febd824d7d83426a6e5527",
+          "packages": [
+            "geo_lib"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-module-diagnostics-1.0.0-et10.2.on_jammy_amd64.deb",
+          "bytes": 183428,
+          "sha256": "e0ccad7e19977f8d2b78cbd6d82cddabd21c32da0b02891ae69e609f6a52c7bf",
+          "packages": [
+            "module_diagnostics"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-route-map-srvs-2.0.0-et10.2.on_jammy_amd64.deb",
+          "bytes": 65394,
+          "sha256": "018e420c2b055b57de563ff55026b282e4aad77d345a20d73ea22896d46053ea",
+          "packages": [
+            "route_map_srvs"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-route-planner-3.0.21-et10.2.on_jammy_amd64.deb",
+          "bytes": 618698,
+          "sha256": "91e67ecc76908880c9d4e8c2d14e1271efd5e734c6a466cfc25d0b16cfdb1b76",
+          "packages": [
+            "route_planner",
+            "planning_fault"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-sta-common-msgs-2.0.0-et10.2.on_jammy_amd64.deb",
+          "bytes": 115208,
+          "sha256": "6d0ce37e388a4451ab984ccb3ec626785b2ca91a0617c44fb6bf4681312c13ab",
+          "packages": [
+            "sta_common_msgs"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-sta-nav-msgs-2.0.0-et10.2.on_jammy_amd64.deb",
+          "bytes": 207992,
+          "sha256": "4bbc9540d0bcf3016e8f115ba71202c182d81b569fc9c59a2ff2be570724d2c4",
+          "packages": [
+            "sta_nav_msgs"
+          ]
+        },
+        {
+          "file": "on-03/ws/build_out/debs/ros-humble-leador-sta-nav-srvs-2.0.0-et10.2.on_jammy_amd64.deb",
+          "bytes": 103828,
+          "sha256": "603cee95de7d1f3faceee5de3092af5c9637b7c9cc595e81da711b580004a32c",
+          "packages": [
+            "sta_nav_srvs"
+          ]
+        }
+      ],
+      "elf_files_checked": 81,
+      "prefix": "release-on/opt/ros/humble"
+    }
+  },
+  "limits": [
+    "本机Ubuntu22.04/Humble/amd64；ARM原生打包/系统安装/车端联调待现场",
+    "未运行CARLA整车或人工RViz；本批为GP节点/SDK/制品验证",
+    "活动ws/install未更新；未提交推送",
+    "APT采用隔离状态只读求解；不证明真实系统安装已执行",
+    "换目录恢复已执行；未移动或屏蔽原工程，未声称原工程物理不可见环境验证"
+  ],
+  "review": "逐文件自审，未另行独立reviewer",
+  "failed_trials": "trials.json",
+  "restored_runtime": {
+    "status": "PASS",
+    "evidence": "release-restored-node/result.json",
+    "checks": 18,
+    "elapsed_seconds": 4.243610703999366
+  },
+  "closure_links": "closure-links.json",
+  "source_origin_map": "source-origin-map.json",
+  "runtime_probe_total_seconds": 27.800772544999745
+}

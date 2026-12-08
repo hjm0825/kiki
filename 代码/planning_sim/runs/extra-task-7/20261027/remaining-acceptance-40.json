@@ -1,0 +1,761 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:40:09.383900+08:00",
+  "status": "ET7_OPEN_MINIMUM_COMPLETE_CLOSURE_PLAN",
+  "production_modified": false,
+  "simulation_started": false,
+  "basis": {
+    "original_requirements": 30,
+    "unnumbered_delivery_gates": 12,
+    "scenario_ids": "T7-01 through T7-13 are13 scenarios; do not confuse12 unnumbered deliverygates with12original obstaclechecks.",
+    "approved_scope": "20261019design approval supersedes baseline proposal-not-approved sentence: complete diagnostics+platformintegration; actualnativealgorithmfailures separately measured/retained/handoff, notautomaticallalgorithmPASS. LatestCARLAexit-onlyexception applies; activecrash/archive/residual/restartfault notexempt.",
+    "latest_source_scope": "Checkpoint39 source frozen/live-reviewed; no newimplementation orrun in this review."
+  },
+  "evidence_index": {
+    "approval": "runs/extra-task-7/20261019/implementation/user-design-approval.json",
+    "budget": "runs/extra-task-7/20261027/budget-approval-33/approval.json",
+    "coverage31": "runs/extra-task-7/20261027/coverage-review-31.json",
+    "identity32": "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+    "lease33": "runs/extra-task-7/20261027/lease-current-33/final-review-33.json",
+    "resource34": "runs/extra-task-7/20261027/resource-budget-34/final-review-34.json",
+    "work35": "runs/extra-task-7/20261027/work-budgets-35/review.json",
+    "services35": "runs/extra-task-7/20261027/work-budgets-35/review-service-and-auditor.json",
+    "failure35": "runs/extra-task-7/20261027/work-budgets-35/final-review-35.json",
+    "failure36": "runs/extra-task-7/20261027/tick-stall-36/final-review-36.json",
+    "baseline37": "runs/extra-task-7/20261027/rpc-waits-37/review-final.json",
+    "LP38": "runs/extra-task-7/20261027/input-contract-38/review-final-v2.json",
+    "decider39": "runs/extra-task-7/20261027/decider-input-39/review-source-final.json",
+    "live39": "runs/extra-task-7/20261027/decider-input-39/review-live-final.json",
+    "mapstall": "runs/extra-task-7/20261026/continuation-01/map-work-stall-01/result.json",
+    "gpinit": "runs/extra-task-7/20261026/continuation-01/gp-initialization-11/result.json",
+    "rollback10": "runs/extra-task-7/20261026/continuation-01/map-identities-10/matrix/summary.json",
+    "identity19": "runs/extra-task-7/20261019/implementation/identity-live-1792397704208869375/result.json",
+    "ui15": "runs/extra-task-7/20261026/continuation-01/authority-ui-15/result.json",
+    "sceneloss19": "runs/extra-task-7/20261026/continuation-01/scene-loss-live-19/audit.json",
+    "leaseDDS22": "runs/extra-task-7/20261026/continuation-01/lease-dds-22/result.json",
+    "goal25": "runs/extra-task-7/20261026/continuation-01/native-goal-25/native-goal-audit.json",
+    "goalfail27": "runs/extra-task-7/20261026/continuation-01/native-repeat-27/independent-failure-review.json",
+    "obstacle28": "runs/extra-task-7/20261026/continuation-01/native-obstacle-repeat-28/independent-repeat-review.json",
+    "p01": "runs/extra-task-7/20261027/acceptance-29/lifecycle-ui-summary.json",
+    "mixed07": "runs/extra-task-7/20261026/continuation-01/mixed-ego-07/mixed/summary.json",
+    "recorder40_before": "runs/extra-task-7/20261027/recorder-negative-40/before-fix/result.json"
+  },
+  "missing_referenced_evidence": {},
+  "requirements": [
+    {
+      "id": "ET7-D01",
+      "original_requirement": "沿ET2契约审计runtime、真值、地图/协调器、move_base、decider、局部规划、tracker/控制门、场景/静态/动态障碍、记录器和RViz连接。各模块明确职责、输入输出、阶段适用性与观测来源。",
+      "status": "IMPLEMENTED_AUDIT_CONSOLIDATION_REQUIRED",
+      "evidence_refs": [
+        "identity32",
+        "work35",
+        "LP38",
+        "decider39",
+        "live39"
+      ],
+      "remaining_minimum": "11 logical sources/8 hosts and real call boundaries exist; consolidate final stage/input/output/dependency/recovery applicability, correct stale budget0/lease/resource/decider missing statements.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-D02",
+      "original_requirement": "现有GP编码不重编；其他模块复用已有稳定码或建立命名空间，保存来源映射。每码有原因、触发/阈值、严重度与作用范围、安全动作、锁存/清除、恢复方法、关联测试与证据。",
+      "status": "CODE_TO_TEST_MAPPING_REQUIRED",
+      "evidence_refs": [
+        "coverage31",
+        "lease33",
+        "resource34",
+        "work35",
+        "LP38",
+        "decider39"
+      ],
+      "remaining_minimum": "Consolidate 143 namespace/code mappings including35/38/39, each trigger/severity/scope/action/clear/recovery/test layer and result. Stable GP52 codes stay unchanged. Shared parameterized tests may cover multiple codes, but mere source/string matches cannot. No143physical injections.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-D03",
+      "original_requirement": "聚合展示只消费源证据，不建立第二个控制状态所有者。集体ready布尔、进程存在和日志关键字不能代替模块完整诊断。",
+      "status": "ARCHITECTURE_FINITE_PROOF_REUSABLE",
+      "evidence_refs": [
+        "identity32",
+        "live39"
+      ],
+      "remaining_minimum": "Source-only aggregation and no second control owner established; final diff review and remaining safety/negative combinations, not redesign, are needed.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-D04",
+      "original_requirement": "完整覆盖输入过期/乱序/非法、规划失败、控制拒绝/过期、实体应用/清理失败、事务/回滚、记录丢弃/写盘/rosbag、资源超限等实际类别；未知码与未验证探测能力明确显示。",
+      "status": "PARTIAL_IMPLEMENTATION_AND_NEGATIVE_CLOSURE_REQUIRED",
+      "evidence_refs": [
+        "lease33",
+        "resource34",
+        "LP38",
+        "decider39",
+        "sceneloss19"
+      ],
+      "remaining_minimum": "Current lease/resource/finite/frame categories now implemented; actual ControlGate receipt variants, entity apply/cleanup errors, recorder writer/queue/bag chain and applicable message-age policy still need mapping or missing source test/implementation. Unknown-code remains gray.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-D05",
+      "original_requirement": "首因、连带错误、活动项与历史正确关联；旧实例/epoch/task/motion事件不污染当前。自车与独立动态运动在同会话内可分别定位。",
+      "status": "PARTIAL_ISOLATION_EVIDENCE",
+      "evidence_refs": [
+        "identity32",
+        "sceneloss19",
+        "live39"
+      ],
+      "remaining_minimum": "Close concurrent actor/event independent recovery, cross-task/motion historical isolation and retained-original-publisher replay. Only source-known cause references; unknown cause may remain explicit, no timestamp inference.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-D06",
+      "original_requirement": "工作阶段不当风险，证据不足不当正常；普通请求失败、受控停车和取消与模块损坏分开。故障恢复须有实际条件，UI已读不清后端锁存。",
+      "status": "FINITE_RESULT_AND_LOCK_SEPARATION_REUSABLE",
+      "evidence_refs": [
+        "sceneloss19",
+        "lease33",
+        "work35",
+        "live39"
+      ],
+      "remaining_minimum": "Request failure/LP4/cancel and module health separate; finish explicit backend reset/new context recovery while UI read/identity/GP success cannot unlock. Do not rerun LP4 positives solely for this row.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-H01",
+      "original_requirement": "逐模块建立“工作阶段—必要输入—处理进度/响应—输出—依赖—恢复条件”表。区分空闲、等待输入、处理中、正常结束、请求失败、模块异常和无法评估。空闲无输出不直接判卡死；一次规划失败不直接判模块损坏。",
+      "status": "IMPLEMENTATION_MOSTLY_PRESENT_TABLE_RECONCILIATION",
+      "evidence_refs": [
+        "work35",
+        "LP38",
+        "decider39",
+        "resource34"
+      ],
+      "remaining_minimum": "Finalize per-source table and legitimate idle/wait vs work phases. Metadata-observation exception aborts diagnostic Work early, not original algorithm completion; document exact boundary.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-H02",
+      "original_requirement": "检查进程/端点存活、心跳与实际工作进度、输入有效性/单位/坐标系/新鲜度、处理超时、输出有效性及必要依赖。分别声明哪些状态可被直接观测，哪些只有间接证据；心跳仍在但处理线程不响应须有单独用例，不能以消息持续发布代替健康。",
+      "status": "APPLICABLE_INPUT_AGE_AND_NEGATIVE_LAYERS_OPEN",
+      "evidence_refs": [
+        "mapstall",
+        "work35",
+        "LP38",
+        "decider39",
+        "failure36"
+      ],
+      "remaining_minimum": "Map actual heartbeat-alive worker stall is valid required counterexample. Source watchdog boundaries and actual call wiring combine for other modules; no requirement to destructively hang11algorithms. Applicable LP/decider message-age assessment still unimplemented; do not claim full freshness from recorded age. Units/frame only original contracts, no physical feasibility solver.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-H03",
+      "original_requirement": "各模块固定检查周期、软/硬超时、启动宽限、恢复稳定窗口、适用工作阶段和证据来源；参数来自源码与实测，在ET7设计门确认，不能直接将GP显示新鲜度预算套到所有模块。未确认前不编造数值或宣称可评估。",
+      "status": "APPROVED_BUDGETS_IMPLEMENTED_FINAL_BOUNDARIES_PENDING",
+      "evidence_refs": [
+        "budget",
+        "lease33",
+        "resource34",
+        "work35"
+      ],
+      "remaining_minimum": "33 approval remains final for listed time/resource/UI/soak gates. No repeat approval. Only missing message-age policy and unresolved candidate numeric comparison tolerances need a single remaining decision; complete exact positive/negative edge evidence and final config provenance.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-H04",
+      "original_requirement": "规划调用结果、模块运行健康、控制授权/安全锁存分别记录。现有全局规划灯的结果含义保持；决策规划模块只有已审计且有对应故障码的异常才能红灯，未知码/无对应码或证据不足为灰色并保留原因。新增故障目录须有真实触发来源与测试，不为凑红灯制造码。",
+      "status": "FINITE_CONSUMER_PROOF_REUSABLE",
+      "evidence_refs": [
+        "resource34",
+        "decider39",
+        "LP38",
+        "live39"
+      ],
+      "remaining_minimum": "Real Panel fixtures now25 internal cases prove new-code/history/concurrentFAULT; actual LP4 UI history exists. Add only untested representative source-negative to installed consumer chain; original GP result lamp semantics preserved.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-H05",
+      "original_requirement": "每项健康结论给出检测时间、证据来源、阈值、当前/历史属性和恢复条件。超时/断连后的健康恢复须由新鲜有效证据满足恢复窗口证明，UI刷新、已读或GP成功均不能解除后端安全锁存。",
+      "status": "FINITE_RECOVERY_PROOF_REUSABLE_REMAINING_BRANCHES",
+      "evidence_refs": [
+        "lease33",
+        "resource34",
+        "LP38",
+        "decider39",
+        "sceneloss19"
+      ],
+      "remaining_minimum": "2s/4snap recovery implemented/tested; receipt reject history is not activefault, completed callinactive not recovery. Missing real recorder/host recovery and backend explicit reset need evidence; UI latency gate remains final.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-I01",
+      "original_requirement": "复用现有协调器作为受管理模块启动归属的唯一权威来源。绑定至少能区分仿真会话、操作尝试及启动/回滚阶段、场景轮次、模块和实际启动编号；具体字段、注册/核对机制、消息兼容性在实施前共创确认，不默认新增进程或第二个状态所有者。",
+      "status": "APPROVED_ARCHITECTURE_IMPLEMENTED",
+      "evidence_refs": [
+        "approval",
+        "identity19",
+        "identity32"
+      ],
+      "remaining_minimum": "Can close interface/owner architecture after final diff/provenance review; remaining behavior is I02-I05, not another design approval.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-I02",
+      "original_requirement": "启动声明必须与实际被启动的模块核对，不能只接受发布者自报epoch或任意注册；明确未注册、身份冲突、多个活跃来源、启动失败和过期声明的处理。页面只展示经过核验的结论，证据不足时说明原因并灰灯。",
+      "status": "FINITE_IDENTITY_PROOF_REUSE_PLUS_ADVERSE_MATRIX",
+      "evidence_refs": [
+        "identity19",
+        "identity32"
+      ],
+      "remaining_minimum": "Real launch/PID/startticks/GID and live duplicate conflict exist. Parameterized actual authority/consumer matrix must cover all8hosts/11rows for exit/unregistered/mismatch and fresh rebind, plus missing/expired declaration; reuse old actual tracker case with hash review.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-I03",
+      "original_requirement": "内容不同的换图、场景加载/重置、人工重新发起的失败操作，以及失败回滚后重启旧模块，都需识别新的启动身份。重复导入相同地图而不重启模块，不伪造新启动身份；校验阶段失败且原模块未停，不使原合法身份失效。普通选点、障碍编辑、规划与取消不创建新的模块启动身份。具体操作编号与启动身份如何编码在设计门确定。",
+      "status": "MOST_TRANSACTION_SUBCASES_FINITE_PROVED",
+      "evidence_refs": [
+        "identity32",
+        "rollback10"
+      ],
+      "remaining_minimum": "32 proves3different-geometryA-B-A cycles, noop/load/reset/prevalidation failures and11row UI. Remaining actual failed-start then manual same-request resubmission/recovery; prevalidation invalid reissue does not satisfy it.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-I04",
+      "original_requirement": "回滚可能回到相同场景轮次，但必须接受回滚后新启动的程序并拒绝回滚前的旧诊断。整套仿真重启后即便epoch重新从1开始，也不能接受上个会话遗留的数据。",
+      "status": "ROLLBACK_OLD_PAYLOAD_FINITE_NOT_OLD_PUBLISHER_COMPLETE",
+      "evidence_refs": [
+        "rollback10",
+        "identity19",
+        "p01"
+      ],
+      "remaining_minimum": "Actual same-epochrollback and oldpayload/newGID rejection established. Retain original live publisher GID transport across declared retirement/rebind and test cross-sessionepoch1 oldsource refusal; no new production protocol needed unless failed.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-I05",
+      "original_requirement": "页面晚打开/重开，必须能取得当前有效声明并与新鲜诊断核对；不能仅凭最后一条保留消息判已核验。等待声明、切换中、已核验、声明过期/冲突等状态可解释，旧结果只作历史保留。",
+      "status": "LATE_REOPEN_FINITE_PROVED_ADVERSE_VISUAL_OPEN",
+      "evidence_refs": [
+        "ui15",
+        "identity32"
+      ],
+      "remaining_minimum": "Late/reopen source binding already tested; reuse. Add missing/conflict/stale declarations in installedconsumer and final on-site look. Do not demand another nine normal lateopens.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "ET7-I06",
+      "original_requirement": "身份核验不得因本次补充而自动增加重试、自动恢复、任务/请求关联或改变安全控制职责。当前“重试”指用户再次发起失败操作，是否需要自动重试须另行决定。",
+      "status": "STATIC_AND_FINITE_SAFETY_REUSABLE",
+      "evidence_refs": [
+        "approval",
+        "work35",
+        "lease33",
+        "live39"
+      ],
+      "remaining_minimum": "Final diff/call chain verifies no added business retry/control/tick/request interface; run consolidated lock-preservation negative. No exact GP or LP request pairing automatically authorized.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-01",
+      "original_requirement": "原基线回归：空障碍到点、实际运动后障碍停车、取消、三类路径、记录完整性继续成立",
+      "status": "PARTIAL_NATIVE_RESULTS_PLATFORM_CONTRIBUTION_OPEN",
+      "evidence_refs": [
+        "goal25",
+        "goalfail27",
+        "obstacle28",
+        "live39"
+      ],
+      "remaining_minimum": "Three fixed-obstacle causal positives reusable; actualgoal2success1failure remains. Bounded final-version arrival/phase-chain comparison plus cancel/threepaths/record completeness; classify actual native failures separately only with platform contribution considered. Do not change tolerance or cancel to claim arrival.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-02",
+      "original_requirement": "ET1换图：两图往返、失败回滚、晚订阅Marker、单clock/tick、版本与epoch一致",
+      "status": "GEOMETRY_MATRIX_CLOSED_FINITE_UNIQUENESS_OPEN",
+      "evidence_refs": [
+        "identity32",
+        "rollback10"
+      ],
+      "remaining_minimum": "Reuse32 geometry/Marker/epochs. Remaining continuous clock/applied-control/tick source uniqueness across switch/restart (steady graph snapshots insufficient), retain failed rollback and old request isolation.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-03",
+      "original_requirement": "新道路与静态绕障：非对称、弯道/路口/断口、方块编辑、可绕/封堵停车、恢复与持久化组合",
+      "status": "PLATFORM_COMBINATIONS_AND_ALGORITHM_LEDGER_OPEN",
+      "evidence_refs": [
+        "identity32",
+        "obstacle28",
+        "approval"
+      ],
+      "remaining_minimum": "Reuse unchanged ET3-ET5 geometry/physical/input proofs by fingerprint and final consumer regression. One consolidated remaining asymmetry/bend/intersection/gap/edit/block/recovery/persistence matrix; actual bypass failures explicitly handoff native ledger under approved scope, platform collision/fall/input/recovery defects cannot be excused.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-04",
+      "original_requirement": "独立动态生命周期：任务前运动、自车取消/到点后继续、独立停止、操作门、全场安全故障停止",
+      "status": "MIXED_NORMAL_REUSABLE_REMAINING_SAFETY_COMBINATION",
+      "evidence_refs": [
+        "mixed07",
+        "sceneloss19"
+      ],
+      "remaining_minimum": "2cars2pedestrians normal lifecycle and ego-cancel independence established. Complete ego-arrival continuation, all-field fault stop, explicit reset/newmotion recovery with peractor archives; reuse old single-pedestrian source-loss boundary without pretending covers all mixedactors.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-05",
+      "original_requirement": "模块负向恢复：每个纳入模块至少一个真实边界/故障及恢复路径；无法现场破坏性注入时注明证据层级",
+      "status": "MOST_MODULE_FINITE_BOUNDARIES_EXIST_MISSING_RECORDER_CHAIN",
+      "evidence_refs": [
+        "mapstall",
+        "gpinit",
+        "lease33",
+        "work35",
+        "LP38",
+        "decider39",
+        "resource34",
+        "sceneloss19"
+      ],
+      "remaining_minimum": "Per-module real boundary minimum largely supplied; truth producer/validator wiring and actual recorder I/O failure-to-source recovery must be explicitly layered. Generic mechanisms alone not sourcebranch proof. Safe fixtures allowed; no destructive physical injection.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-06",
+      "original_requirement": "晚订阅与重复运行：无旧状态/actor/Marker/路径/控制复活，历史保留，任务/motion记录完整",
+      "status": "PARTIAL_REUSE_CONSOLIDATE_WITH_ADVERSE_MATRIX",
+      "evidence_refs": [
+        "identity32",
+        "ui15",
+        "mixed07"
+      ],
+      "remaining_minimum": "Shared transition session checks no staleactor/Marker/path/control resurrection and task/motion archive isolation. Preserve31/32 original publisher replay gap; repeatednormalstarts not substitute.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-07",
+      "original_requirement": "资源长稳：正式配置下CPU/RAM/GPU/显存、温度/降频、帧时间与日志增长持续记录，无未解释恶化",
+      "status": "FINAL_FREEZE_30MIN_PENDING",
+      "evidence_refs": [
+        "budget",
+        "resource34",
+        "failure35",
+        "failure36",
+        "baseline37",
+        "live39"
+      ],
+      "remaining_minimum": "Approved30min/600sactive and resource/performance gates remain mandatory on finalversion. Old18/20calibration not final. Run once after needed code/test closure, retain everyfailure, no favorable-window stitching.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-08",
+      "original_requirement": "健康与请求结果分离：合法空闲不误报故障；不可达请求不等于模块损坏；心跳存在但工作不响应可识别；缺少诊断或未映射异常灰灯，有码异常按目录展示",
+      "status": "MOST_FINITE_PROOFS_REUSABLE",
+      "evidence_refs": [
+        "mapstall",
+        "work35",
+        "LP38",
+        "decider39",
+        "live39"
+      ],
+      "remaining_minimum": "Map real workstall heartbeat counterexample, MB safe waits, actual LP4 separation and Panel unknown/known rules support closure after matrix linkage. Missing GP actualrefusal→goodrequest and recordernegative can complete samebatch; no repeatedstaticobstacle positives needed.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-09",
+      "original_requirement": "健康失效与恢复：每模块覆盖适用的进程退出、输入过期/非法、处理超时、依赖失效及恢复窗口；正向与负向阈值边界留证，未接入能力不得算通过",
+      "status": "ADVERSE_HOST_AND_APPLICABILITY_MATRIX_REQUIRED",
+      "evidence_refs": [
+        "leaseDDS22",
+        "lease33",
+        "work35",
+        "LP38",
+        "decider39"
+      ],
+      "remaining_minimum": "8host exit/rebind tests check11logicalrows. For each applicableinput/dependency/workbudget cite realentry+mechanismboundary or add safefixture. No imaginarydeciderprocess; no universal per-module agegate where inputs are static/event-driven. LP/decider stampedmessage age still unresolved.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-10",
+      "original_requirement": "同轮次回滚身份：换图失败回滚后即使epoch相同，只接纳新启动编号；旧进程延迟/保留诊断不会覆盖当前；验证和旧请求隔离一起成立",
+      "status": "SAME_EPOCH_ROLLBACK_PROVED_DELAYED_TRANSPORT_OPEN",
+      "evidence_refs": [
+        "rollback10",
+        "identity19"
+      ],
+      "remaining_minimum": "Keep real rollback evidence; add retainedoriginalpublisher transport/lateconsumer test and oldrequest exclusion. NewGID replay alone is insufficient for named transportsubcase.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-11",
+      "original_requirement": "重启/重试/晚订阅：仿真重启epoch重置、人工重新发起操作、加载/重置、页面重开均能正确核对启动归属；同图无重启和校验前失败不误换身份",
+      "status": "NORMAL_RESTART_LOAD_RESET_REOPEN_PROVED_MANUAL_RETRY_OPEN",
+      "evidence_refs": [
+        "identity32",
+        "p01",
+        "ui15"
+      ],
+      "remaining_minimum": "Actual startupfailure→rollback→manual retry with newoperation/newlaunch and successfulcurrent binding remains; sameinvalidprecheck retry not equivalent. Crosssession oldsource can share thisbatch.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-12",
+      "original_requirement": "身份证据缺失/冲突：声明缺失、错误启动编号、多个源、过期声明、乱序声明均不能冒报已核验；只有获得权威匹配及新鲜诊断后恢复",
+      "status": "PROTOCOL_TESTS_PRESENT_INSTALLED_MATRIX_OPEN",
+      "evidence_refs": [
+        "identity19",
+        "ui15"
+      ],
+      "remaining_minimum": "Complete realconsumer declarationmissing/wronglaunch/multiplesources/stale/reordered declaration and recovery. Unit tests cover combinatorics; actual installedconsumer representative modes and11row ownership must be asserted.",
+      "full_requirement_claimed_pass": false
+    },
+    {
+      "id": "T7-13",
+      "original_requirement": "安全职责保持：健康恢复、诊断来源核验成功和GP成功均不越权解除控制禁止或后端锁存；新方案不新增tick或控制所有者",
+      "status": "FINITE_LOCK_NO_OWNER_PROOF_REUSABLE_FINAL_INTEGRATION_OPEN",
+      "evidence_refs": [
+        "sceneloss19",
+        "lease33",
+        "identity32"
+      ],
+      "remaining_minimum": "Combine existing actual no-unlock and fixture originalgate tests with transitioncase: UI/identity/GPhealthy notunlock; onlyoriginalreset. Verify continuoussingleclock/tick/control ownership. No new safety policy.",
+      "full_requirement_claimed_pass": false
+    }
+  ],
+  "delivery_gates": [
+    {
+      "index": 1,
+      "deliverable": "模块状态/逐码故障目录",
+      "status": "CATALOG_CONSOLIDATE",
+      "remaining_minimum": "Rebuild current143 code/source/test/recovery map; retain old124/133/137 snapshots ashistory, replace stalecurrentclaims only in finalcontrol docs."
+    },
+    {
+      "index": 2,
+      "deliverable": "健康检查与证据覆盖矩阵",
+      "status": "THIS_MATRIX_PLUS_FINAL_RESULTS",
+      "remaining_minimum": "This30row/11source matrix is plan evidence, notpassingresult; fill actualremaining negatives/results once, no blanketgreen."
+    },
+    {
+      "index": 3,
+      "deliverable": "权威启动归属协议及兼容说明",
+      "status": "IMPLEMENTED_FINAL_COMPAT_REVIEW",
+      "remaining_minimum": "Reuse approvedlaunch/GID protocol and actualbinding tests; documentHumbleCbridge/unknownoldclient/hostlogicalowner semantics and finaldiff."
+    },
+    {
+      "index": 4,
+      "deliverable": "参数与适用阶段表",
+      "status": "APPROVED_LIST_REUSE_REMAINING_POLICY_DECISION",
+      "remaining_minimum": "33time/resourcebudget final; enumerate applicableinputs/legitimatewaits/UNKNOWNexception semantics. Remainingmessageage/numericcandidateclarification only."
+    },
+    {
+      "index": 5,
+      "deliverable": "恢复手册/道路障碍动态操作说明",
+      "status": "UPDATE_EXISTING_MANUALS",
+      "remaining_minimum": "Document realreset/restart/recordingincomplete/sourceunknown/noautomaticunlock; reuse ET3-6 operations, include verifiedCARLAshutdownexception."
+    },
+    {
+      "index": 6,
+      "deliverable": "实现与验收记录/需求映射",
+      "status": "FINAL_EVIDENCE_JOIN",
+      "remaining_minimum": "Join30requirements tosource+testlayer+failures+finalresults; preserve priorreviewcorrections/v1payloadunknown/35-36."
+    },
+    {
+      "index": 7,
+      "deliverable": "一键说明及旧平台扩展索引",
+      "status": "UPDATE_EXISTING_INDEX",
+      "remaining_minimum": "Update existing oneclickstartup/diagnosticpages/documentindex; no directorymigration or newcontrolsurface."
+    },
+    {
+      "index": 8,
+      "deliverable": "全工作区正式构建与相关/全量回归",
+      "status": "FINAL_FULL_BUILD_REGRESSION_PENDING",
+      "remaining_minimum": "Finalwholeworkspacebuild+registered tests afterlastproductionchange.778adapter belongs36(currentPythonunchanged39); affectedLP/MB/UItests supplement, notsubstitute finalrequiredfullsuite. Record preexistingcopyright/cpplint/uncrustify failures withbaseline/delta; do not claimallgreen or demand unrelatedreformat withoutscope."
+    },
+    {
+      "index": 9,
+      "deliverable": "安装态/CARLA_ROS真实消费者/综合长稳/负向恢复",
+      "status": "FINAL_REAL_COMBINATIONS_SOAK_PENDING",
+      "remaining_minimum": "Safeisolatedactualnegativebatch + installedconsumeridentitymatrix + remainingCARLAcombination +30minfinalwindow; no143physicalfaults."
+    },
+    {
+      "index": 10,
+      "deliverable": "当前源码与安装态指纹/能力归因表",
+      "status": "FINAL_FINGERPRINT_AND_ATTRIBUTION",
+      "remaining_minimum": "Freeze source/install/config/probes; distinguishoriginalalgorithmfailure, platformfault, evidenceinsufficient, source-onlyobservation. Oldimmutableartifacts remain."
+    },
+    {
+      "index": 11,
+      "deliverable": "反向车道只交换一次/动态停车完整因果链",
+      "status": "BOUND_REUSE_PLUS_CURRENT_CONSUMER_CHECK",
+      "remaining_minimum": "Reuse ET3-6 reverse-lanesingle-swap proofs if codehashunchanged andcurrentgeometryconsumerchecked32; dynamicstop requires existingoriginalmotion/control/physicalcausalchain withcurrenteventwiring, not mereSTOPPED label."
+    },
+    {
+      "index": 12,
+      "deliverable": "独立最终review及现场确认",
+      "status": "FINAL_INDEPENDENT_REVIEW_AND_USER_VISUAL",
+      "remaining_minimum": "Independent finalreview checksall42rows; actualUIlight/detail/trajectory andeventlatencyP95<=1s single>2sfailure. Offscreentextdoesnotreplaceonsiteacceptance; prepareconcretereviewabledeliverybeforeaskinguser."
+    }
+  ],
+  "modules": [
+    {
+      "module": "runtime",
+      "host": "carla_runtime",
+      "finite_proofs": "Current lease originalsinglevalid call/expiry/newcontext fixtures; resource realpath; sourcewrongEpoch and scene-loss live; ControlGate receivehistory vsactualoutput unit proof.",
+      "remaining_minimum": "Safe real _on_control callback/DDS rejection variants and original lastvalid-output→expiry→explicitreset with source/UI evidence if not already archived; do not invent newcontrolbehavior. Sharedhostloss/rebind maps runtime/truth/motions separately.",
+      "evidence_refs": [
+        "lease33",
+        "resource34",
+        "failure36",
+        "live39"
+      ]
+    },
+    {
+      "module": "truth",
+      "host": "carla_runtime",
+      "finite_proofs": "Actual _publish_truth method preservesoutputs/wheelfallback/exception semantics in36; actual DiagnosticSource.truth_sample realmessage packet validator negative/recovery tests; liveactualpackets.",
+      "remaining_minimum": "Finalize producer→validator wiring proof: current36fixture disables _module_diagnostics, so it alone is not malformedproducer→truthhealth proof. Combine staticcallsite+actualvalidator tests or add one safe actualmethod fixture with realDiagnosticSource and controlledbadpacket; noCARLA corruptsensorrequired. Confirmcomparison tolerances and sharedhostloss.",
+      "evidence_refs": [
+        "failure36",
+        "live39"
+      ]
+    },
+    {
+      "module": "map_server",
+      "host": "route_map_server",
+      "finite_proofs": "ActualinstalledFIFOworkblock+heartbeatalive+samesource recovery;3geometryroundtrips andlateMarker.",
+      "remaining_minimum": "Reuse finiteproof; link parsernegativefamilies and mapsourcehash. Sharedmatrix service/exitloss plus continuousownership; no secondmapparser.",
+      "evidence_refs": [
+        "mapstall",
+        "identity32"
+      ]
+    },
+    {
+      "module": "gp",
+      "host": "route_planner_node",
+      "finite_proofs": "Five actualinstalledinitializationcases; actualET2 originalerror/result-clearing evidence canbereused with unchangedbusinesssource.",
+      "remaining_minimum": "Map GP52 branches to actualexistingvalidator/ET2tests; one actualinstalled validrequest after refusal/dependencyunavailability with currentModuleHealth, distinctfromplanningfaultlamp. Common10swatchdog proof plus realentrywiring; no taskassociation interface.",
+      "evidence_refs": [
+        "gpinit",
+        "identity19"
+      ]
+    },
+    {
+      "module": "move_base",
+      "host": "move_base",
+      "finite_proofs": "Whole1.5scycle, exactparentstages, realTF repeated2sfailure→TFsuccess/recovery and4servicebranchesx3cases, actualMB9history; cycle/watchdog tests.",
+      "remaining_minimum": "No missingblanketbudgetimplementation now. Ensure actual500msPlanningResultfailure/recovery in finalmatrix linked (35actualfailure notrecoverybyitself); sharedhostloss coversdecider too; explicitaborted-observationUNKNOWN semantics. Unsafe arbitraryworkhang unnecessarywhenrealmapstall and commonSourcebudgetboundary plus genuineentrywiring covermechanism.",
+      "evidence_refs": [
+        "work35",
+        "services35",
+        "failure35",
+        "live39"
+      ]
+    },
+    {
+      "module": "decider",
+      "host": "move_base",
+      "finite_proofs": "24 realSceneDeciderProcess baselinecomparison including missingroute/finite/frame/.35/UNKNOWN andsamebypassstable recovery;106general+10bypass actualnonemptycalls/UI.",
+      "remaining_minimum": "Agepolicy for consumedPlanningResult; mapcurrent .5sworkwatchdog boundary to sharedSource test andactualcallentry; sharedhostexit and11rowUI; no standaloneprocess oralgorithm repair.",
+      "evidence_refs": [
+        "decider39",
+        "live39"
+      ]
+    },
+    {
+      "module": "local_planner",
+      "host": "local_path_planner",
+      "finite_proofs": "Actualinstalled13steps dualstream finite/frame/stamp/independentrecovery; v2semanticpayload proof; realnonempty planning/control+LP4history.",
+      "remaining_minimum": "Agepolicy for two stampedcallbacks; outputfinite/frame/unit scope mapping to diagnostic_trajectory tests; currenthostexit andapplicabledependencycountercase. Oldv1bytefailures andwithdrawnreviewstaypreserved. No newgeometryfeasibility/requestpairing gate.",
+      "evidence_refs": [
+        "LP38",
+        "live39",
+        "obstacle28"
+      ]
+    },
+    {
+      "module": "tracker",
+      "host": "carla-lightweight-tracker",
+      "finite_proofs": "ActualinstalledleaseDDS4ROS-expressiblerejections; actualcallback currentgate expiry/latch/resetfixtures; physical SOURCE_FAULT retained.",
+      "remaining_minimum": "Bind originalSOURCE_FAULT strings to realbranchtests; finalactualconsumer/UI rejection/expire→existingreset path, sharehostmatrix; dispositionofarrivalfailure/platformcontribution remains. No safetythresholdrelaxation.",
+      "evidence_refs": [
+        "leaseDDS22",
+        "lease33",
+        "goalfail27"
+      ]
+    },
+    {
+      "module": "scene",
+      "host": "carla-scene-manager",
+      "finite_proofs": "Realrejecthistory, actualprocesspause/resume no-unlock andtransactionUI; load/resetbinding.",
+      "remaining_minimum": "AsyncFAILED/apply/cleanup originalbranch/error recoverability mapping; one realfailedtransaction→manualretry; explicitbackendreset recovery canbecombined withmixedcase.",
+      "evidence_refs": [
+        "sceneloss19",
+        "identity32",
+        "ui15"
+      ]
+    },
+    {
+      "module": "motions",
+      "host": "carla_runtime",
+      "finite_proofs": "Actualsinglepedauthoritylossstop/lock and2car2pednormalindependentlifecycle; realarchivecallbackfixtures include gaps/lateevents.",
+      "remaining_minimum": "Mixedallactorfailurestop andreset/newmotion identity; recording-loss→motion safety+sourceevent chain if unchangedET6proof lacks currentunifiedevents. Simulatedbackendfixtureacceptableforunsafe actuator/cleanupbranches; noforcedfall/collision.",
+      "evidence_refs": [
+        "sceneloss19",
+        "mixed07"
+      ]
+    },
+    {
+      "module": "recorder",
+      "host": "carla-task-recorder",
+      "finite_proofs": "Actualnormal/faulttask/motionarchives; realMotionArchive latefailure/sourcegap tests andproductionrecordercallbacks; genericSourcewriter/drop/bagstate tests.",
+      "remaining_minimum": "Main remaining true-chain gap: realTaskArchive writer failure/limitedqueue orflushstall andownedshortrosbagearlyexit→actualrecorderSource→history→newtaskrecovery. Use private tmpfiles/controlledstreamfailure/shortchild, notdiskfill orfabricatedwriter_error. Oldincompletearchive remains incomplete. NEW CONFIRMED40: unbounded finalizequeue.put afterdeadwriter isplatformrecoveryblocker; approved1ssoftprogresshintmissing. Fix+realnegative/recoveryretetest, notjustevidencejoin.",
+      "evidence_refs": [
+        "live39",
+        "sceneloss19",
+        "recorder40_before"
+      ]
+    }
+  ],
+  "closed_31_gaps_do_not_reimplement": [
+    "33 currentlease absence/expiry/inactive applicability andunknownretention, originalvalidsingle-call; notmerelyreceipt history.",
+    "34 approvedCPU30sweighted/RAM-GPU5s85/95 withmissing/stale/identitywindow handling, Source+UI productionpath andisolatednegative; nohardwareloadinjectionneeded.",
+    "35 MBwhole1.5cycle andparent2/2.5/10.5/.5stages, TFcallcondition, actualTF/servicefailurefixtures. Oldbudget0 claimstale.",
+    "36 tick phases wall/threadCPU observation andoriginalbusinessAST/fallbackexceptionproof; itlocates417.9msleftwheelRPCwait butdoesnotfixstall.",
+    "38 LPtwo-streamfinite/frame/nanosec/clockageobservation plusactualinstallednegative/recovery, validdefaultquaternionw1.",
+    "39 decidertruebranchrequiredinput checks including.35hole, metadataUNKNOWN, realmethod24safe cases andnonemptyinstalledUI39.",
+    "32 changedgeometrythree-round9transaction11rowlateUI/Marker and29restartexitboundary; do notrerunthese unchangedpositive-onlytofilloldstaletable."
+  ],
+  "implementation_vs_evidence": {
+    "definite_remaining_implementation": "LP/decider age classification is deliberately UNASSESSED; if completeH02freshness is retained, implement only after specificpolicyapproval. Sourcecatalog/manual consolidation is definite remainingdocumentation. No provenmissingresource/cycle/leasecode remainsafter33-39. New40 evidenceconfirms recorderfinalizequeue deadlock andmissingapproved1ssoftprogresshint; these now require actualsourcefix+tests.",
+    "test_first_not_speculative_code": "Recorder/ControlGate/entitycleanup/hostidentity categories have existingproductionbranches; exerciserealentry andlinksource/UI. Only a failingtest that revealsabsentobservation justifies newproductiondiagnostics. Do not preemptively rewritealgorithms/processlifecycle/ROSinterfaces.",
+    "unknown_exception": "Metadata-copyexception ends bothMB CONTROL_CYCLE anddeciderobservations earlyUNKNOWN; actualbusinesscontinues, parentTASK_EXECUTIONindependent. Not afalsegreen, not fullcyclecompletionproof; no speculative businesscatch needed."
+  },
+  "identity_and_host_matrix": {
+    "host_to_rows": {
+      "carla_runtime": [
+        "runtime",
+        "truth",
+        "motions"
+      ],
+      "route_map_server": [
+        "map_server"
+      ],
+      "route_planner_node": [
+        "gp"
+      ],
+      "move_base": [
+        "move_base",
+        "decider"
+      ],
+      "local_path_planner": [
+        "local_planner"
+      ],
+      "carla-lightweight-tracker": [
+        "tracker"
+      ],
+      "carla-scene-manager": [
+        "scene"
+      ],
+      "carla-task-recorder": [
+        "recorder"
+      ]
+    },
+    "shared_test_rule": "One ownedhoststop/disconnect/restart cancover allitslogicalrows onlyif eachrow assertsretirement/UNKNOWN/rejection ofoldidentity/newfreshidentity/stablerecovery/history.8hostcases,11rowassertions; do notinvent11processes. Coordinator/RViz areauthority/consumeradditionalroles, notextra fake logicalsource.",
+    "minimum_transport_cases": [
+      "RetainedoriginalpublisherGID witholdsession/launch afterretirement andnewcurrent binding; lateoldpayloadcannotrestoregreen. NewGIDreplay case10 staysitsownfiniteproof.",
+      "Missing/expired/wrong/duplicated/reordereddeclaration withactualinstalledconsumer; existingunit protocoltests covercombinatorics, actualcurrentstatesneedrepresentativeproof.",
+      "One realfailedstart/rollback followedbymanualresubmission ofsameoperation, newattempt/newlaunch;32invalidprecheckreissue doesnotreplace.",
+      "Crosssessionepoch1 oldsource refusal cancombinewithnormalownedrestart andlateUI; continuouslychecksoleclock/appliedcontrolpublisher andframechain throughtransitions."
+    ]
+  },
+  "message_age_decision": {
+    "still_required_for_full_scope": true,
+    "basis": [
+      "ET7-H02 explicitly requires input freshness, ET7-D04 includes expired input categories, T7-09 says eachmodule applicableinputexpiry; ET7-H03 prohibits inventingunconfirmed numericalbudgets.",
+      "Approved33table setswork/dependency/sourcestaleness and statesinputcontracts, but doesnotapprove PlanningInput/DeciderOutput/PlanningResult message-agebound.38/39explicitUNASSESSED is honestpartialcompletion, notfullfreshness."
+    ],
+    "minimum_applicability": "Onlyactualstamped consumption: LP PlanningInput andDeciderOutput callbackentry; decider usesconsumedPlanningResult header capturedwithpayload. Event-driven globalroute/path persistentstate doesnotbecomestalejustbecauseold; staticdistancehasnoheader, reportthatmeasurement-agecannotbeproved withoutbusinessinterface, notinventstamp. No exactrequestpairing/sequencefield added.",
+    "concrete_candidate_for_one_reviewable_decision": {
+      "status": "PROPOSAL_ONLY_NOT_APPROVED_NOT_AN_ACCEPTANCE_GATE",
+      "message_age_seconds": 0.25,
+      "future_tolerance_seconds": 0.1,
+      "units_and_clock": "ROSsimulatedseconds ofreceiver minusproducedheaderstamp, onlyactivecomparableROSclock andvalidnanosec. Current39sampledages0..0.05s;0.25=5nominal20Hzframes isconservativeengineeringchoice beyondsamplednormal, notderivedmaximumorcontrolsafeage. Future0.10 allows2frameclockdeliveryskew, alsoengineeringchoice needingconfirmation.",
+      "behavior": "Onlydiagnosticseverity1DEGRADED andoriginalmessageunchanged. Age>0.25or future>0.10 onactualrequiredinputrecordscondition; no reject/retry/brake. Validcurrentnewinput thenexisting2s/4snaprecovery; noadditionalsoftthreshold. Missing/invalidclock/context makesassessmentUNKNOWN anddoesnotclearoldknowninputfault. Equalitystampallowed.",
+      "minimal_validation": "Beforeasking, tablemustinclude39rawages+producerstampmeaning+simclockpause/epochreset/future-skew rationale; prepareexactcode locations andedges. Afterapproval testexactbound/oneunitoutside/future/invalidclock/equalstamp/contextchange/independentstreams andrealcallbackrecovery, thenone finalnormalintegration foldedintosoak. If theseproposalvaluesarenotdefensiblefromremaining producer-clock facts, reviseconcreteproposal beforeapproval;neveruseunapprovedvalues."
+    },
+    "not_reusable_as_age": [
+      "MB500msPlanningResultwait isdependencycompletiontime",
+      "LP/decider0.5s isexecutionbudget",
+      "runtime/tracker0.5s isoriginalcontrollease/truthsafety",
+      "source1.5/3s isdiagnostictransportage"
+    ],
+    "ordering_boundary": "D04 disordercategories alreadyhave actuallease/control/framechecks. For LPno explicitrequestsequence, recordstamp/context andequal-stamp validity; do notclaimpreciserequestordering orcreate interface. Any additionalstamp-regression observation must becontext/epoch-aware andnot confusevalidsame-time callbacks.",
+    "other_candidate_to_resolve_once": "diagnostic_source.py truthquaternionnormabs_tol1e-6 stillsays候选; chassisvelocityunitcomparisonrel/abs_tol1e-6 notexplicitin33table. Findexistingexplicitapproval orinclude thesetwoexistingcomparisonrules in samefinalpolicysubmission, not separatefutureapprovalround. They areinput/outputcomparison tolerances, nothardware orcontrolsafety thresholds."
+  },
+  "historical_failure_ruling": {
+    "not_required": "No requirementto uniquelyroot-cause/repair everyoldLP0.979s orGPUActive observation orrepairCARLAshutdownsource. Keepthosefactswithversionandmeasurementlimits; finalfrozenwindowevaluatedunderapprovedgates.",
+    "must_not_hide": "Actual35/36RPCstall→originalleaseclosure failedtasks and27arrivalovershoot cannotbe rewritten aspassed by37/39success.35/36areobservedruntime/platformtimingimpact, not automaticallynativealgorithmhandoff.27needsbounded platform-contributioncomparison/disposition, notrelax0.15m orlabelpureplannerwithoutproof.",
+    "minimal_disposition": "Predeclarefinalversion andallapplicableruns, retainunresolvedrootcauseandrecurrence risk, compareoriginalchain/diagnosticimpact usingexistingtimings andatleastrepresentativearrival/combinedcase. If finalwindoworcurrenttargetedcase repeatsunsafe/archiveloss/sustainedexpiry, failandaddressorrequestexplicitchangedacceptancescope; do notskipcase/cherry-pickrestart. If fixedfinitewindowpassesallapplicablegates andno continuingplatformdefectisestablished, historicalunresolvedobservationsneednotforceunboundedprofiling orCARLAsourcework. Finalclaimstrictlyfinite, neverrare-failureelimination."
+  },
+  "execution_batches": [
+    {
+      "batch": 1,
+      "name": "Consolidate contracts and close safe production-source negatives",
+      "actions": [
+        "Join143sourcecodes tosemantictrigger/recovery andexistingtestartifacts; marknotapplicable/internalunobservabletruthfully; resolve staleheaders and35-39updates.",
+        "Prepareone reviewable input-age/toleranceproposal; meanwhile run independentrecorderwriter/queue/bag, ControlGate actualcallback andexistingGP/TF/LP/decider/sourceconsumer fixtures notdependingonnewagepolicy. Reusealreadyprovenpuremechanisms; addonlyrealmissingbranchcases.",
+        "Prioritize confirmed40recorderfinalization deadlock andmissingapproved1ssoftflushhint: rootcausefix, realownedI/Ofailure/saturatedqueue/normaldrain/jointimeout andnewarchiverecovery; originalFAILED evidencepreserved.",
+        "Parameterize8host→11logicalrow authority/consumer exits/identity/recovery usingisolatedownedprocesses; missing/expired/conflict/oldretainedGID andunknowncode; nohardware orbusinesscapability added.",
+        "If neededapprovedageclassification or missingobserverbranchcode isimplemented,reviewandtestbeforefreeze."
+      ],
+      "exit_criteria": "Per-module applicableinput/work/dependency/exit/recovery evidencecells eitherpassedatdeclaredlayer, explicitN/Awithsourcebasis, orretainedfailure; nounimplementedrequired detector mislabeleddone. One remainingpolicydecisionhandledonce."
+    },
+    {
+      "batch": 2,
+      "name": "One consolidated remaining real transaction and mixed-safety matrix",
+      "actions": [
+        "Useprotectedassetbackup andnormalownedentry. Exercise realfailedstart→rollback→manualretry/crosssessionretained-sourcecase andcontinuoussingleclock/tick/controlsource; reuse32threegeometryroundtrip ratherthanrepeat.",
+        "Combine remainingroad/staticedit/load/reset/persistence,2car2pedlifecycle, egoarrival/cancelcontinuity, allfieldsafetyfaultstop andexplicitreset/newmotion recovery. Recordoriginalalgorithmversusplatformsafetycausalchain andalltask/motionarchives.",
+        "Covercurrentknownarrival/35-36timingconcerns withboundedpredeclaredrepresentativecases andexistingtiming; safe sourcefaultinduction onlyownedprocesses, nofakewheelangle orCARLAsourcepatch. Existing3obstaclecausalpassesand3geometryroundtrips countwhereunchanged; repeatonlynewcombinationorfailed/uncoveredcase, notallpositivecases."
+      ],
+      "exit_criteria": "RemainingI03/I04/T7-02/03/04/06/10/11/13casesandknownfailuredispositions recorded. Algorithmfailureledger separateunderapprovedscope; platformrecovery/safetyfailuresremainblockinguntiladdressedoruserexplicitdecision."
+    },
+    {
+      "batch": 3,
+      "name": "Final freeze, required regression, fixed soak and reviewable acceptance",
+      "actions": [
+        "Freeze finalsource/install/config/probes, runrequiredwholeworkspacebuild/fullregisteredregression; retainpreexistinglintfailuresanddeltaassessment, noall-greenfiction.",
+        "One approved60spreheat thencontinuous30minwindow, first/last60ssameobject/map/process-idlestate,>=600srealactivity,8GiBRSSpeak/512MiBgrowth,10MiB/slogs,>=30GiBdisk,fullapprovedCPU/RAM/GPU/thermal/frametimingcoverage. Nohost10msprofilernecessary; useapprovednormalobservercostandretainfailures.",
+        "Independentreviewall30requirements+12deliverygates, finalmanuals/codecatalog/versioncapabilitytable. PresentactualUI/trajectoryandlatencyevidenceforuseronsiteacceptance; userapprovallastafterreviewableresult, notbeforeauthorizedwork."
+      ],
+      "exit_criteria": "No unmetplatformdiagnostic/safety/identity/recordinggate; frozenwindowgatespassorfailurehonestlyopen; nativealgorithmoutcomesbounded/handoff; onsiteuseracceptance stillrequired beforeclosinggoal."
+    }
+  ],
+  "evidence_reuse_rule": [
+    "Reuse exactunchangedproducer/consumer/interface businesscode proof after source/installhash andrelevantdiffreview; changeddiagnosticSource/UIcommonlibrary requires currentmechanism/regressioncompatibility evidence, not automaticoldbinarytransfer.",
+    "ET2GP/ET3-6map/motionphysicalfacts remain legacyfinitecapabilityevidence; currentET7source/identityconsumerwiring mustbe linked, not retroactivelyclaimedpresentthen.",
+    "34resourcecode unchangedthrough39: isolatednumericnegative +actualnormal34/39 remainsvalid; nodangeroushardwarepressure.35TF/servicebusinessmethodsunchangedin39 exceptotherdiagnosticintegration: preservefixturesandaffectedregression, donotrepeat10s timeoutcaseswithoutchange/newconcern.",
+    "38v2semanticpayloadaccepted; v1falsebytecomparisonsandwithdrawncontradictoryreviewremainhistory; noretrospectivepaddingclaim.",
+    "37/39normalruns supportcurrentwiring/timingbaseline, notfinal30minsoak orproof35/36fixed."
+  ],
+  "prohibited_scope_expansion": [
+    "No143separateCARLAfaultinjections, fullhostRAM/diskfill/overheat, forcedcollision/fall, unsafealgorithmindexUB.",
+    "No exactGP/LPrequestpairing ornewbusinessmessageinterface; no newdecidernode/controlowner/automaticretry.",
+    "No physicalfeasibilitysolver orarbitrarysensorsemanticvalidator toclaimdiagnosticscomplete.",
+    "No unboundedprofiling/repeatednormal100sruns inplaceofunfillednegative/identitymatrix."
+  ],
+  "not_a_completion_claim": true,
+  "new_evidence_addendum_before_delivery": {
+    "recorded_at": "2026-10-27T13:40:46.290648+08:00",
+    "evidence": [
+      "runs/extra-task-7/20261027/recorder-negative-40/before-fix/result.json",
+      "runs/extra-task-7/20261027/recorder-negative-40/before-fix/thread-stacks.txt"
+    ],
+    "status": "NEW_CONFIRMED_PLATFORM_BLOCKER_REQUIRES_FIX_AND_RETEST",
+    "facts": "Actual writer exited with IsADirectoryError; ownedqueuecapacity2 filled; realTaskRecorderNode._finish_task stuck in TaskArchive.finalize unbounded_queue.put(None) before existingjoin10s. Bounded2s observation alone is not a new deadline; source+stack establish unbounded wait with no consumer. Archive reference unreleased/no metrics. Original source error was detected but platform finalization/recovery incomplete.",
+    "additional_approved_gate_gap": "recorder_poll only has>3s WRITE_PROGRESS_STALE, lacks approved33 pending-only>1s soft flush-progress hint and still labels3s candidate. Implement approvedsoftseverity1, hard existingseverity2 withexactwindow/nonempty applicability andstable recovery; no new numericalapproval needed.",
+    "required_next": "Fixarchiveclose rootcause without falsecomplete orlosingoldfailure, addactualwriter/deadqueue/normaldrain/lateproducer/jointimeout/newarchive recovery tests andrealSource/UI mapping. Failure remains originalbefore-fix artifact. Thissupersedes earlier test-first uncertainty forrecorder only; code wasmodified byparentafterthisproof, notreviewedbythismatrix."
+  }
+}

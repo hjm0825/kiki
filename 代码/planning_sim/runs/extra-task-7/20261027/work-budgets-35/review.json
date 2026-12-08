@@ -1,0 +1,67 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "checkpoint": 35,
+  "created_at": "2026-10-27T12:05:50.270896+08:00",
+  "status": "PASS_IMPLEMENTATION_AND_SCOPED_FIXTURES_WITH_DISCLOSED_LINT_FAILURES_LIVE_PENDING",
+  "scope": "Read-only source/diff/test-artifact review. Only this new review file is written; no production source or prior evidence changed.",
+  "approval": "runs/extra-task-7/20261027/budget-approval-33/approval.json",
+  "findings": [
+    {
+      "id": "R35-WHOLE",
+      "result": "PASS",
+      "detail": "CONTROL_CYCLE whole deadline is 1.5 s anchored at begin. Thirteen stage observations keep stage budget 0 and cannot reset whole_call timeout. Legacy Source/Work signatures remain, default whole budget 0 preserves previous behavior. A zero-stage call is UNKNOWN only when no whole budget exists; invalid budgets fail observation closed. Finish independently catches between-snapshot whole overrun; fixed completed phase key remains CONTROL_CYCLE."
+    },
+    {
+      "id": "R35-WAITS",
+      "result": "PASS_STATIC_AND_WRAPPER_FIXTURE",
+      "detail": "Parent local work 2 s, TF/service discovery 2.5 s, service response 10.5 s, legal per-loop iteration .5 s. Wait helper evaluates original operation once and RAII restores LOCAL_PROCESSING 2 s including exception paths. Original TF 2 s, discovery 2 s, response 10 s and PlanningResult .5 s business limits remain unchanged. Parent TASK_EXECUTION has no whole-task duration deadline. Normal completion returns to fixed TASK_EXECUTION cache key."
+    },
+    {
+      "id": "R35-BUSINESS",
+      "result": "PASS_STATIC",
+      "detail": "Manual diff plus reviewer-business-invariants.json found no changed business returns, sleeps, loop counts, original waits or original mutex statement order. Work pointers are explicit through nested curve/free/route/unstop/reconfigure/cancel-TF paths. This is not dynamic proof of execution of every branch. Textual discovery count 5 includes one constructor example in an existing comment block; four actual task discovery paths are instrumented."
+    },
+    {
+      "id": "R35-TF",
+      "result": "PASS",
+      "detail": "Actual original TF success/TransformException records only the supplied call token dependency. Background nullptr pose calls do not recover task conditions. Failed dependency remains DEGRADED while task stages advance. Actual success clears with normal stabilization. Ending the owning work archives work_ended_monotonic_ns and explicitly does not claim TF recovery. Legacy recheck/ and new call_recheck/<token>/ keys are separate; one work cannot clear another or a legacy similarly spelled key."
+    },
+    {
+      "id": "R35-OBSERVATION",
+      "result": "PASS",
+      "detail": "New API catches diagnostic failures and records UNKNOWN; no extra TF lookup, no extra business retry, no fabricated business result, no new safety gate. Diagnostic calls use diagnostic mutex/storage only. Exact MB/TF_UNAVAILABLE UI catalog addition avoids unknown-code display while retaining other unknown behavior."
+    },
+    {
+      "id": "R35-REAL-TF-FIXTURE",
+      "result": "PASS_WITH_BOUNDARIES",
+      "detail": "Fixture links actual move_base_core and constructs actual MoveBase with default frames. Private member-pointer access adds no production seam or behavior. It calls actual get_robot_pose three times without TF, each original wait >=1.9 s and false result; checks active TF_UNAVAILABLE with DEGRADED and no work-overrun code. Real static transform map->base_link produces returned x=12, clears dependency and requires >=1.9 s observed stabilization. Constructor has no active route-service wait (the apparent wait is commented); TF listener provides its own spinning thread. Parent reports ROS_DOMAIN_ID=181 isolation. This proves actual production method plus real isolated ROS TF/DDS, not full action state-machine, all nested service branches, hardware or CARLA."
+    }
+  ],
+  "test_artifacts": {
+    "build-final.log": "3 packages built; pre-existing move_base warnings disclosed",
+    "source-ctest-final.log": "Source suite 1/1 passed 48.03 s; includes whole deadline, legacy UNKNOWN/default behavior, parent/child isolation, stage budgets, call dependency token isolation, completion vs recovery and exception paths",
+    "mb-ctest-final.log": "cycle timing test passed .02 s; real wait-wrapper test passed 17.83 s. Full 10-test invocation has copyright/cpplint/uncrustify failures (old and new files), so not all-green. This invocation predates new TF fixture registration.",
+    "tf-fixture-build-2.log": "Final TF fixture target rebuild passed",
+    "tf-fixture-test.log": "Actual MoveBase/TF fixture 1/1 passed 9.24 s",
+    "ui-ctest-final.log": "5/5 passed, includes real Panel render fixture exact TF code"
+  },
+  "limits_and_followups": [
+    "Regenerate final complete diff/fingerprints: currently incremental.patch predates call_condition/TF/UI/final fixture additions; this review hashes actual final files below.",
+    "Do not label full move_base CTest green; retain style/copyright/uncrustify failure logs. No arbitrary broad reformat required for this diagnostic behavior review.",
+    "TF fixture uses test-driven phase progress while awaiting DDS to avoid a synthetic observer wait becoming a work stall. It does not prove original check_interrupts/action retry loop itself executes. Generic Source and helper tests do not prove all real route/free/unstop callbacks.",
+    "Installed normal-entry CARLA/UI observation and final approved soak remain pending for checkpoint35 at this review; cannot infer those from these fixtures or declare ET7 accepted."
+  ],
+  "source_sha256": {
+    "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp": "38c2966404ccafe4d2b2d7a607b7d52e58dae9b356e4ac76b457b6b3ce408356",
+    "ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp": "fb4928e1fba7296c2ea6dd8e749d065c9635ed3fb266bc13528faad1a17c2aeb",
+    "ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp": "aed50298a9292726f48e5f06b883893f0b075c29acc289e2f4536e0f29335891",
+    "ws/src/move_base/src/move_base.cpp": "d97eaa6dfe05e0e4bca3b2cbfb043168e09752fee7d8c70f6d37515d3ce6d6a6",
+    "ws/src/move_base/include/move_base/move_base.h": "93241bbc6a1ab0d0be08e8e350d7c09f834ab42f84b1a92bcde7e12d828e2b67",
+    "ws/src/move_base/include/move_base/diagnostic_work_budget.hpp": "77ce5be0f27c8974d642fdabf9dd7af57a633a049f38a02b484bc686fcbf7e23",
+    "ws/src/move_base/CMakeLists.txt": "7d0a7f53942caef42d54907f3698565f52080a4a9232baf51b692902dfafbd6b",
+    "ws/src/move_base/test/diagnostic_work_budget_test.cpp": "6c3c9aedab1be61c2b5599da81013d75babdd2135d29e6db85ec9dfe87930e76",
+    "ws/src/move_base/test/diagnostic_tf_dependency_test.cpp": "73488362bab81baf939136cbb8a956d682fd89dff754cd59ce72911f70da5eb1",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "9c429e9a1caccffdccc91eeb82ac066e8be42699b3e847b16b168339d45cc340",
+    "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": "cbd3073fc929a1179359d99cfe555c2a8e76b32265c1be4ae4b0f93e1605c799"
+  }
+}

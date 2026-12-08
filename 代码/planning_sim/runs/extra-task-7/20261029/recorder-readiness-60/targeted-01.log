@@ -1,0 +1,251 @@
+F........................F......F.........F.FFF......................... [ 55%]
+.........................................................                [100%]
+=================================== FAILURES ===================================
+________________ test_ready_dispatches_original_goal_only_once _________________
+
+scene = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b568fca0>
+
+    def test_ready_dispatches_original_goal_only_once(scene):
+        request = start(scene)
+        scene.recording_ready.set_result(reply(request))
+>       assert len(scene.sent) == 1 and scene.sent[0].goal.position.x == 10.
+E       assert (0 == 1)
+E        +  where 0 = len([])
+E        +    where [] = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b568fca0>.sent
+
+ws/src/carla_sim_adapter/test/test_recording_preparation.py:57: AssertionError
+_____ test_declared_subscription_graph_checks_type_qos_and_missing_topics ______
+
+    def test_declared_subscription_graph_checks_type_qos_and_missing_topics():
+        from rclpy.qos import QoSProfile, ReliabilityPolicy
+        pub = NS(topic_type='std_msgs/msg/String', qos_profile=QoSProfile(depth=10))
+        sub = NS(node_name='bag', node_namespace='/', topic_type=pub.topic_type,
+                 qos_profile=QoSProfile(depth=10))
+        n = NS(get_subscriber_names_and_types_by_node=lambda *a: [('/one',[pub.topic_type])],
+               get_publishers_info_by_topic=lambda topic: [pub],
+               get_subscriptions_info_by_topic=lambda topic: [sub])
+>       assert subscriptions_ready(n, 'bag', ['/one'])
+
+ws/src/carla_sim_adapter/test/test_recording_preparation.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/build/carla_sim_adapter/carla_sim_adapter/recording_preparation.py:42: in subscriptions_ready
+    if any(qos_check_compatible(x.qos_profile, sub.qos_profile).compatibility
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7643b58c0340>
+
+>   if any(qos_check_compatible(x.qos_profile, sub.qos_profile).compatibility
+           != QoSCompatibility.OK for x in publishers for sub in receivers):
+E          AttributeError: 'tuple' object has no attribute 'compatibility'
+
+ws/build/carla_sim_adapter/carla_sim_adapter/recording_preparation.py:42: AttributeError
+__________ test_off_road_goal_and_native_action_submission_keep_pose ___________
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b568ece0>
+
+    def test_off_road_goal_and_native_action_submission_keep_pose(node):
+        initial, goal = Pose2D(100, 200, 1.5), Pose2D(-70, 400, -2.0)
+        node._state.confirm_initial_pose(1, initial, initial)
+        response = node._set_goal(SetGoal.Request(scene_epoch=1, pose=_pose_stamped(node, goal)), SetGoal.Response())
+        assert response.accepted and response.route_element_id == ''
+        assert _pose2d(response.effective_pose) == goal
+        node._start_pending = False
+        node._operation_sequence = 1
+        node._odom_wall = node._applied_wall = node._map_wall = node._tracker_wall = time.monotonic()
+        node._odom = Odometry()
+        node._odom.header.frame_id = 'odom'
+        node._odom.pose.pose.position.x = 100.2
+        node._odom.pose.pose.orientation.w = 1.0
+        node._phase_clock = SimpleNamespace(code=-1, transition=lambda *args: None)
+        sent = []
+        node._action = SimpleNamespace(server_is_ready=lambda: True,
+            send_goal_async=lambda request, **kwargs: sent.append(request) or Future())
+        response = node._start_task(StartTask.Request(scene_epoch=1), StartTask.Response())
+        assert response.accepted and not sent
+        recording = node.recording_requests[0]
+        node.recording_ready.set_result(PrepareTaskRecording.Response(ready=True,
+            generation=recording.generation, sequence=recording.sequence,
+            scene_epoch=recording.context.scene_epoch, task_id=recording.context.task_id))
+>       assert len(sent) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:113: AssertionError
+___________ test_task_start_interlock_blocks_switch_for_entire_task ____________
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b587f5b0>
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-2/test_task_start_interlock_bloc0')
+
+    def test_task_start_interlock_blocks_switch_for_entire_task(node,tmp_path):
+        from carla_sim_adapter.scene_interlock import SceneInterlock
+>       test_off_road_goal_and_native_action_submission_keep_pose(node)
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b587f5b0>
+
+    def test_off_road_goal_and_native_action_submission_keep_pose(node):
+        initial, goal = Pose2D(100, 200, 1.5), Pose2D(-70, 400, -2.0)
+        node._state.confirm_initial_pose(1, initial, initial)
+        response = node._set_goal(SetGoal.Request(scene_epoch=1, pose=_pose_stamped(node, goal)), SetGoal.Response())
+        assert response.accepted and response.route_element_id == ''
+        assert _pose2d(response.effective_pose) == goal
+        node._start_pending = False
+        node._operation_sequence = 1
+        node._odom_wall = node._applied_wall = node._map_wall = node._tracker_wall = time.monotonic()
+        node._odom = Odometry()
+        node._odom.header.frame_id = 'odom'
+        node._odom.pose.pose.position.x = 100.2
+        node._odom.pose.pose.orientation.w = 1.0
+        node._phase_clock = SimpleNamespace(code=-1, transition=lambda *args: None)
+        sent = []
+        node._action = SimpleNamespace(server_is_ready=lambda: True,
+            send_goal_async=lambda request, **kwargs: sent.append(request) or Future())
+        response = node._start_task(StartTask.Request(scene_epoch=1), StartTask.Response())
+        assert response.accepted and not sent
+        recording = node.recording_requests[0]
+        node.recording_ready.set_result(PrepareTaskRecording.Response(ready=True,
+            generation=recording.generation, sequence=recording.sequence,
+            scene_epoch=recording.context.scene_epoch, task_id=recording.context.task_id))
+>       assert len(sent) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:113: AssertionError
+_______________ test_task_result_transport_error_keeps_interlock _______________
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b58c1ba0>
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-2/test_task_result_transport_err0')
+
+    def test_task_result_transport_error_keeps_interlock(node,tmp_path):
+        from carla_sim_adapter.scene_interlock import SceneInterlock
+>       test_off_road_goal_and_native_action_submission_keep_pose(node)
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:282: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b58c1ba0>
+
+    def test_off_road_goal_and_native_action_submission_keep_pose(node):
+        initial, goal = Pose2D(100, 200, 1.5), Pose2D(-70, 400, -2.0)
+        node._state.confirm_initial_pose(1, initial, initial)
+        response = node._set_goal(SetGoal.Request(scene_epoch=1, pose=_pose_stamped(node, goal)), SetGoal.Response())
+        assert response.accepted and response.route_element_id == ''
+        assert _pose2d(response.effective_pose) == goal
+        node._start_pending = False
+        node._operation_sequence = 1
+        node._odom_wall = node._applied_wall = node._map_wall = node._tracker_wall = time.monotonic()
+        node._odom = Odometry()
+        node._odom.header.frame_id = 'odom'
+        node._odom.pose.pose.position.x = 100.2
+        node._odom.pose.pose.orientation.w = 1.0
+        node._phase_clock = SimpleNamespace(code=-1, transition=lambda *args: None)
+        sent = []
+        node._action = SimpleNamespace(server_is_ready=lambda: True,
+            send_goal_async=lambda request, **kwargs: sent.append(request) or Future())
+        response = node._start_task(StartTask.Request(scene_epoch=1), StartTask.Response())
+        assert response.accepted and not sent
+        recording = node.recording_requests[0]
+        node.recording_ready.set_result(PrepareTaskRecording.Response(ready=True,
+            generation=recording.generation, sequence=recording.sequence,
+            scene_epoch=recording.context.scene_epoch, task_id=recording.context.task_id))
+>       assert len(sent) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:113: AssertionError
+________________ test_stale_zero_speed_cannot_release_task_lock ________________
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b58c37c0>
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-2/test_stale_zero_speed_cannot_r0')
+
+    def test_stale_zero_speed_cannot_release_task_lock(node,tmp_path):
+        from carla_sim_adapter.scene_interlock import SceneInterlock
+>       test_off_road_goal_and_native_action_submission_keep_pose(node)
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:292: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b58c37c0>
+
+    def test_off_road_goal_and_native_action_submission_keep_pose(node):
+        initial, goal = Pose2D(100, 200, 1.5), Pose2D(-70, 400, -2.0)
+        node._state.confirm_initial_pose(1, initial, initial)
+        response = node._set_goal(SetGoal.Request(scene_epoch=1, pose=_pose_stamped(node, goal)), SetGoal.Response())
+        assert response.accepted and response.route_element_id == ''
+        assert _pose2d(response.effective_pose) == goal
+        node._start_pending = False
+        node._operation_sequence = 1
+        node._odom_wall = node._applied_wall = node._map_wall = node._tracker_wall = time.monotonic()
+        node._odom = Odometry()
+        node._odom.header.frame_id = 'odom'
+        node._odom.pose.pose.position.x = 100.2
+        node._odom.pose.pose.orientation.w = 1.0
+        node._phase_clock = SimpleNamespace(code=-1, transition=lambda *args: None)
+        sent = []
+        node._action = SimpleNamespace(server_is_ready=lambda: True,
+            send_goal_async=lambda request, **kwargs: sent.append(request) or Future())
+        response = node._start_task(StartTask.Request(scene_epoch=1), StartTask.Response())
+        assert response.accepted and not sent
+        recording = node.recording_requests[0]
+        node.recording_ready.set_result(PrepareTaskRecording.Response(ready=True,
+            generation=recording.generation, sequence=recording.sequence,
+            scene_epoch=recording.context.scene_epoch, task_id=recording.context.task_id))
+>       assert len(sent) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:113: AssertionError
+___________ test_cancel_paths_clear_only_after_fresh_continuous_stop ___________
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b5a221a0>
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-2/test_cancel_paths_clear_only_a0')
+
+    def test_cancel_paths_clear_only_after_fresh_continuous_stop(node,tmp_path):
+        from carla_sim_adapter.task_phase import PhaseCode
+>       test_off_road_goal_and_native_action_submission_keep_pose(node)
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7643b5a221a0>
+
+    def test_off_road_goal_and_native_action_submission_keep_pose(node):
+        initial, goal = Pose2D(100, 200, 1.5), Pose2D(-70, 400, -2.0)
+        node._state.confirm_initial_pose(1, initial, initial)
+        response = node._set_goal(SetGoal.Request(scene_epoch=1, pose=_pose_stamped(node, goal)), SetGoal.Response())
+        assert response.accepted and response.route_element_id == ''
+        assert _pose2d(response.effective_pose) == goal
+        node._start_pending = False
+        node._operation_sequence = 1
+        node._odom_wall = node._applied_wall = node._map_wall = node._tracker_wall = time.monotonic()
+        node._odom = Odometry()
+        node._odom.header.frame_id = 'odom'
+        node._odom.pose.pose.position.x = 100.2
+        node._odom.pose.pose.orientation.w = 1.0
+        node._phase_clock = SimpleNamespace(code=-1, transition=lambda *args: None)
+        sent = []
+        node._action = SimpleNamespace(server_is_ready=lambda: True,
+            send_goal_async=lambda request, **kwargs: sent.append(request) or Future())
+        response = node._start_task(StartTask.Request(scene_epoch=1), StartTask.Response())
+        assert response.accepted and not sent
+        recording = node.recording_requests[0]
+        node.recording_ready.set_result(PrepareTaskRecording.Response(ready=True,
+            generation=recording.generation, sequence=recording.sequence,
+            scene_epoch=recording.context.scene_epoch, task_id=recording.context.task_id))
+>       assert len(sent) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:113: AssertionError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-7/20261029/recorder-readiness-60/targeted-01.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_recording_preparation.py::test_ready_dispatches_original_goal_only_once
+FAILED ws/src/carla_sim_adapter/test/test_recording_preparation.py::test_declared_subscription_graph_checks_type_qos_and_missing_topics
+FAILED ws/src/carla_sim_adapter/test/test_scene_pose_flow.py::test_off_road_goal_and_native_action_submission_keep_pose
+FAILED ws/src/carla_sim_adapter/test/test_scene_pose_flow.py::test_task_start_interlock_blocks_switch_for_entire_task
+FAILED ws/src/carla_sim_adapter/test/test_scene_pose_flow.py::test_task_result_transport_error_keeps_interlock
+FAILED ws/src/carla_sim_adapter/test/test_scene_pose_flow.py::test_stale_zero_speed_cannot_release_task_lock
+FAILED ws/src/carla_sim_adapter/test/test_scene_pose_flow.py::test_cancel_paths_clear_only_after_fresh_continuous_stop
+7 failed, 122 passed in 20.21s

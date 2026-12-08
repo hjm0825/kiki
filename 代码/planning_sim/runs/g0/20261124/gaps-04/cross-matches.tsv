@@ -1,0 +1,4 @@
+id	status	evidence	note
+CORE-N03	实测	runs/g0/20261124/gaps-04/signals/off-02/result.json|runs/g0/20261124/gaps-04/signals/on-02/result.json	两种固定原包均由自有父进程正常发送 SIGTERM，退出 −15，SignalHandle 把信号及栈行写入磁盘；此前已实测 10 MiB 滚动、不缓冲和写入回调。
+L-R1969	实测	runs/g0/20261124/gaps-04/node/init-guard/off-02/null/observation.txt|runs/g0/20261124/gaps-04/node/init-guard/on-02/null/observation.txt	原依赖正常返回静态对象；受控依赖返回空时，真实 GP 初始化写出两类日志后返回。OFF、ON 分别直接观测。
+L-R1989	实测	runs/g0/20261124/gaps-04/node/init-guard/off-02/unusual/observation.txt|runs/g0/20261124/gaps-04/node/init-guard/on-02/unusual/observation.txt	原依赖加栈对象时实际重抛 bad_weak_ptr。仅替换心跳 init 的返回行为后，原 GP 抓到非标准异常、写日志并将原类型和标记 1989 重抛；两模式均在调用者安全接回。

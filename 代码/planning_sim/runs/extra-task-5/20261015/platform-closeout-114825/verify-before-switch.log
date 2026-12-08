@@ -1,0 +1,9 @@
+{"mode": "verify", "status": "FAILED", "error": "scene operation deadline"}
+Traceback (most recent call last):
+  File "/home/leador/planning_sim/runs/extra-task-5/20261015/platform-closeout-114825/preserve_scene.py", line 70, in <module>
+    report['reply']=call(SaveScene,'/sim/save_scene',SaveScene.Request(scene_epoch=latest['status'].scene_epoch,output_path=str(dest)))
+  File "/home/leador/planning_sim/runs/extra-task-5/20261015/platform-closeout-114825/preserve_scene.py", line 27, in call
+    f=c.call_async(request);wait(f.done);reply=f.result();assert reply.accepted,md(reply)
+  File "/home/leador/planning_sim/runs/extra-task-5/20261015/platform-closeout-114825/preserve_scene.py", line 21, in wait
+    raise RuntimeError('scene operation deadline')
+RuntimeError: scene operation deadline

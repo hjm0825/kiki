@@ -1,0 +1,48 @@
+{
+  "syntax": "passed",
+  "actual_AST_request_pairs": [
+    {
+      "service": "PreviewRoadConfiguration",
+      "keywords": {
+        "expected_epoch": "road.scene_epoch",
+        "expected_bundle_id": "road.bundle_id",
+        "initialize_defaults": "True",
+        "edits": "edits"
+      }
+    },
+    {
+      "service": "ApplyRoadConfiguration",
+      "keywords": {
+        "expected_epoch": "road.scene_epoch",
+        "expected_bundle_id": "road.bundle_id",
+        "candidate_id": "preview.candidate_id"
+      }
+    }
+  ],
+  "one_StartTask_call_site": true,
+  "source_count": 388,
+  "native_mutations": "same approved services; no direct control/world tick",
+  "source_basis": "runtime-source.json",
+  "cumulative_budget": {
+    "batch": "../b04-runtime-02",
+    "seconds": 117.98601325901109,
+    "session_bytes": 14213786,
+    "observer_bytes": 9970936
+  },
+  "preflight_read_identity_check": "captured schema1 GetRoadConfiguration supplies nonempty identity; both actual script request constructors read this pair",
+  "scope": "collector-only; no production/map-source/algorithm changes; main500,recovery250,task180,prior117.986 included",
+  "scripts": [
+    {
+      "base": "runs/extra-task-9/20261109/b04-runtime-02/probe-b04.py",
+      "base_sha256": "ff7212491750e0667c01b2114a3a2a765266ce7b0864eb77a879ab1f2d7149a9",
+      "new": "probe-b04.py",
+      "sha256": "a3bd560252e05f52984a041c3d42c199ca65894ba18a68601fcccecd65b5f644"
+    },
+    {
+      "base": "runs/extra-task-9/20261109/b04-runtime-02/restore-b01.py",
+      "base_sha256": "fe06d1c88c5eeb0b582fe680c4dd79872d970a933d523c9de522b10731570239",
+      "new": "restore-b01.py",
+      "sha256": "5ee5c19178cf9f39e9bbe129a4a011007f61a1824cedd1f6dc015088fea5a8ba"
+    }
+  ]
+}

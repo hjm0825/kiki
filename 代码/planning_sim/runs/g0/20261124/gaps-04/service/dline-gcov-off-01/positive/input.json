@@ -1,0 +1,197 @@
+{
+  "label": "positive",
+  "tf": true,
+  "params": {
+    "move_base.vehicle.chassis_type": 10,
+    "route_planner.d_line": 7.25
+  },
+  "rule": null,
+  "calls": [
+    {
+      "label": "enter",
+      "kind": 10,
+      "start": [
+        20,
+        0
+      ],
+      "goal": [
+        3,
+        2,
+        0.31
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ],
+            "name": "d_out"
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              0,
+              10
+            ],
+            "name": "d_back"
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ],
+            "name": ""
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 110,
+            "width": 1.2
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 22.36,
+            "direct": 110,
+            "width": 1.2
+          }
+        ],
+        "areas": [
+          {
+            "name": "d_plan",
+            "type": 1,
+            "points": [
+              [
+                -3,
+                -3
+              ],
+              [
+                8,
+                -3
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                -3,
+                12
+              ],
+              [
+                -3,
+                -3
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": "AB,SA,SA"
+    },
+    {
+      "label": "leave",
+      "kind": 10,
+      "start": [
+        3,
+        2,
+        0.31
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ],
+            "name": "d_out"
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              0,
+              10
+            ],
+            "name": "d_back"
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ],
+            "name": ""
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 110,
+            "width": 1.2
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 22.36,
+            "direct": 110,
+            "width": 1.2
+          }
+        ],
+        "areas": [
+          {
+            "name": "d_plan",
+            "type": 1,
+            "points": [
+              [
+                -3,
+                -3
+              ],
+              [
+                8,
+                -3
+              ],
+              [
+                8,
+                12
+              ],
+              [
+                -3,
+                12
+              ],
+              [
+                -3,
+                -3
+              ]
+            ]
+          }
+        ]
+      },
+      "expected": "SA,AB"
+    }
+  ]
+}

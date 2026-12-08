@@ -1,0 +1,99 @@
+--- before/runtime_node.py
++++ runtime_node.py
+@@ -854,7 +854,9 @@
+     def _tick(self) -> None:
+         started = time.monotonic()
+         diagnostic_timing = TickTiming.start()
++        before_truth_timing = TickTiming.start('MOTION_BEFORE_TICK')
+         self._motions.before_tick()
++        TickTiming.mark(before_truth_timing, 'CONTROL_GATE_LOCK_AND_LEASE')
+         with self._lock:
+             control_allowed = (self._control_allowed
+                 and self._context_control_allowed and (
+@@ -874,6 +876,7 @@
+                 expected=self._control_allowed and self._context_control_allowed,
+                 required=self._require_lease,
+                 evaluated=self._control_allowed and self._context_control_allowed and self._require_lease)
++        TickTiming.mark(before_truth_timing, 'EGO_CONTROL_BUILD_APPLY')
+         requested_control = self._carla.VehicleControl(
+             throttle=command.throttle,
+             brake=command.brake,
+@@ -883,7 +886,9 @@
+             manual_gear_shift=False,
+         )
+         self._ego.apply_control(requested_control)
++        TickTiming.mark(before_truth_timing, 'EGO_CONTROL_READBACK')
+         actual_control = self._ego.get_control()
++        TickTiming.mark(before_truth_timing, 'CONTROL_SIGNATURE_LOG')
+         signature = (
+             round(actual_control.throttle, 3),
+             round(actual_control.brake, 3),
+@@ -904,20 +909,26 @@
+                 )
+             )
+             self._last_control_signature = signature
++        TickTiming.mark(before_truth_timing, 'WORLD_TICK')
+         frame = self._world.tick()
++        TickTiming.mark(before_truth_timing, 'WORLD_SNAPSHOT_VALIDATE')
+         snapshot = self._world.get_snapshot()
+         if snapshot.frame != frame:
+             raise RuntimeError(
+                 f"tick/snapshot mismatch: tick={frame}, snapshot={snapshot.frame}"
+             )
++        TickTiming.mark(before_truth_timing, 'OBSTACLE_EDITS_CLOCK_PREPARE')
+         self._obstacle_edits.advance(snapshot)
+         sim_seconds = (
+             self._clock_offset_seconds + snapshot.timestamp.elapsed_seconds
+         )
+         stamp = _stamp(sim_seconds)
+         self._last_sim_seconds = sim_seconds
++        TickTiming.mark(before_truth_timing, 'MOTION_AFTER_TICK')
+         self._motions.after_tick(snapshot, stamp)
++        TickTiming.mark(before_truth_timing, 'CLOCK_PUBLISH')
+         self._publish_clock(stamp)
++        before_truth_result = TickTiming.finish(before_truth_timing)
+         TickTiming.mark(diagnostic_timing, "TRUTH_ACTOR_READS")
+         base_pose = self._publish_truth(stamp, diagnostic_timing)
+         TickTiming.mark(diagnostic_timing, "AFTER_TRUTH")
+@@ -937,6 +948,7 @@
+                     self._auxiliary_display_warned = True
+             self._road_display_next = sim_seconds+1.0
+         timing_result = TickTiming.finish(diagnostic_timing)
++        TickTiming.attach_before_truth(timing_result, before_truth_result)
+         elapsed = time.monotonic() - started
+         if getattr(self, '_module_diagnostics', None) is not None:
+             self._module_diagnostics.runtime_tick(frame=frame, sim_seconds=sim_seconds,
+--- before/diagnostic_timing.py
++++ diagnostic_timing.py
+@@ -6,17 +6,29 @@
+     """Per-call data only. A failed observer cannot change the original call."""
+ 
+     @classmethod
+-    def start(cls):
++    def start(cls, initial_phase='BEFORE_TRUTH'):
+         try:
++            if not isinstance(initial_phase, str) or not initial_phase:
++                return None
+             result = cls()
+             result.started = result.last_wall = time.monotonic_ns()
+             result.first_cpu = result.last_cpu = time.thread_time_ns()
+-            result.phase = 'BEFORE_TRUTH'
++            result.phase = initial_phase
+             result.rows = []
+             result.valid = True
+             return result
+         except Exception:
+             return None
++
++    @staticmethod
++    def attach_before_truth(timing, detail):
++        """Attach one finished child partition; never add its costs to the parent."""
++        try:
++            if timing is not None:
++                timing['before_truth_detail'] = detail if detail is not None else {
++                    'valid': False, 'scope': 'before-truth detail observation unavailable'}
++        except Exception:
++            pass  # Optional observation must not change the original tick result.
+ 
+     @staticmethod
+     def mark(observer, next_phase):

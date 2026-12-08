@@ -1,0 +1,163 @@
+{
+  "status": "PARTIAL_ET2_REMAINS_OPEN",
+  "phase": "ET2",
+  "evidence_root": "runs/extra-task-2/20261010/acceptance-151517",
+  "runtime_original_codes_this_acceptance": [
+    1001,
+    1002,
+    2001,
+    2002,
+    2004,
+    2008,
+    4001,
+    5006,
+    6002
+  ],
+  "real_failure_clear_repetitions_per_category": 3,
+  "requirements": [
+    {
+      "id": "T2-01",
+      "status": "PARTIAL",
+      "evidence": "final-readback-2/result.json",
+      "scope": "初始化/空闲实际回读；独立模块健康仍灰色未知"
+    },
+    {
+      "id": "T2-02",
+      "status": "PASS_SCOPE_LIMITED",
+      "evidence": "native-cases-2/result.json",
+      "scope": "真实失败→非空成功清除及实际 RViz；43 个清除 payload 逐字段审核，晚订阅另见 ros-probe-8"
+    },
+    {
+      "id": "T2-03",
+      "status": "PASS_REPRESENTATIVE_ORIGINAL_CASES",
+      "evidence": "native-cases-2/result.json;topology-cases/result.json;obstacle-cases/result.json",
+      "scope": "非法数值/离图/原图不可达/真实锥筒点云封路均各三次；不是所有原码都真实触发"
+    },
+    {
+      "id": "T2-04",
+      "status": "PASS_SCOPE_LIMITED",
+      "evidence": "module-cases/result.json;../implementation-141754/ros-probe-8/result.json",
+      "scope": "真实 GP 地图服务失联和 TF 缺失各三次；安装态面板 offscreen；初始化配置故障沿用前轮真实 GP"
+    },
+    {
+      "id": "T2-05",
+      "status": "PASS_SCOPE_LIMITED",
+      "evidence": "protocol-cases/result.json;../implementation-141754/ros-probe-8/result.json",
+      "scope": "合成协议源停更/恢复三次；前轮真实 GP 进程暂停；不称合成源为原生故障"
+    },
+    {
+      "id": "T2-06",
+      "status": "PASS_SCOPE_LIMITED",
+      "evidence": "rollback-cases/result.json;map-cases/result.json;protocol-cases/result.json",
+      "scope": "真实换图提交/恢复及三次真实失败回滚；同 epoch 新 GP 实例；旧序号 DDS 注入及前轮晚订阅"
+    },
+    {
+      "id": "T2-07",
+      "status": "PASS_SCOPE_LIMITED",
+      "evidence": "protocol-cases/result.json",
+      "scope": "未知码/多源/矛盾/旧状态/候选溢出真实 DDS；首因沿用原库及真实 GP1002 首因"
+    },
+    {
+      "id": "T2-08",
+      "status": "PASS_SCOPE_LIMITED",
+      "evidence": "cancel-cases-2/result.json;rollback-cases/result.json;latch-cases-3/result.json",
+      "scope": "Actual normal cancellation and planned stop; explicit synthetic callback-input establishes original backend lock. Real GP success clears display while three strictly post-clear control frames remain fault braking. Not physical collision detection."
+    },
+    {
+      "id": "T2-09",
+      "status": "USER_CONFIRMED",
+      "evidence": "ui-user-confirmation.json;gp2001-user-confirmation.json;native-ui-observations.json",
+      "scope": "四页/折叠/窄窗可读和 GP2001 完整详情由用户确认；其余原码截图证明摘要"
+    }
+  ],
+  "pixel_latency": {
+    "status": "PASS_SCOPE_LIMITED",
+    "samples": 30,
+    "p95_ms": 80.312009,
+    "max_ms": 82.239333,
+    "min_ms": 36.12996,
+    "scope": "Same-host GP snapshot publication to first captured actual RViz compositor frame matching visually verified stable summary pixels; includes capture completion overhead; not earliest internal fault or physical display scanout",
+    "seed_clear_excluded": true,
+    "subsets": {
+      "failure": [
+        39.029171,
+        44.152486,
+        50.701569,
+        36.12996,
+        59.90613,
+        69.990561,
+        56.173713,
+        82.239333,
+        62.313591,
+        80.312009,
+        53.446989,
+        37.256161,
+        47.104972,
+        54.282628,
+        36.711854
+      ],
+      "clear": [
+        60.007584,
+        41.334723,
+        67.541873,
+        59.881357,
+        48.890982,
+        63.048771,
+        49.62077,
+        60.910146,
+        50.939925,
+        60.413317,
+        65.412604,
+        57.327923,
+        50.161121,
+        52.832443,
+        58.887451
+      ]
+    },
+    "criteria_at_measurement": "Provisional 1s applied to each matching frame upper bound; formal parameter approval remains pending",
+    "criteria": "USER_CONFIRMED: captured visible latency P95 <= 1000 ms; source age > 2.5 s delay, > 5 s stale. Current idle load only."
+  },
+  "parameters": {
+    "status": "USER_CONFIRMED",
+    "answer": "采用上述显示通路阈值（推荐）",
+    "visible_latency_p95_limit_ms": 1000,
+    "soft_source_age_seconds": 2.5,
+    "hard_source_age_seconds": 5.0,
+    "scope": "GP diagnostic display channel only; not safety gates or full-load acceptance",
+    "evidence": "live-pixel-latency.json"
+  },
+  "retained_failed_runs": {
+    "native-cases": "GUI evidence gate timeout",
+    "pixel-cases": "RGB32 unused alpha byte mismatch; visible RGB identical, corrected to strict RGB888 comparison",
+    "cancel-cases": "Script used nonexistent SimStatus.speed_mps; real cancel stopped; new run uses actual_speed_mps",
+    "final-readback": "Script backup path wrong; new run uses before/maps/active_map.json"
+  },
+  "invalid_images": [
+    "rviz-initial.png: desktop occlusion, not RViz evidence"
+  ],
+  "remaining": [
+    "Full load/long stability not verified; pixel latency limited to current idle CARLA/RViz load",
+    "Catalog records original code mapping and diagnostic-only policy; independent health severity not defined by original code and remains unknown"
+  ],
+  "final_state": "PASS_FINAL_IDLE_RESTORED",
+  "source_audit": "source-and-clear-audit.json",
+  "full_simulation": "Own normal session /home/leador/planning_sim/log/startup-20261010-163557 left running idle, epoch 1; saved user RViz config loaded; see restore-after-latch.json",
+  "ET3_ET7": "NOT_STARTED",
+  "S8": "Native obstacle braking remains pending",
+  "backend_latch": {
+    "status": "PASS_BACKEND_LATCH_CALLBACK_INPUT_SCOPE_LIMITED",
+    "evidence": "latch-cases-3/result.json",
+    "instances": 3,
+    "scope": "Original installed runtime/GP/CARLA and real installed offscreen plugin; synthetic collision callback input only, not physical collision or S8",
+    "prior_runs_not_adopted": [
+      "latch-cases: observation only; post-clear publication not proven",
+      "latch-cases-2: INVALID_FRAME_BARRIER initial new client snapshot=0"
+    ]
+  },
+  "retained_non_adopted_latch_runs": {
+    "latch-cases": "OBSERVATION_ONLY; see review-limit.json and latest review",
+    "latch-cases-2": "INVALID_FRAME_BARRIER; see review-limit.json"
+  },
+  "source_audit_after_latch": "source-and-latch-audit.json",
+  "review": "review.json"
+}

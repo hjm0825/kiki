@@ -1,0 +1,336 @@
+{
+  "status": "PASS_ORIGINAL_VS_CANDIDATE_PURE_GATE_EQUIVALENCE",
+  "production_modified": false,
+  "explicit_cases": [
+    {
+      "case": "epoch_mismatch",
+      "args": [
+        2,
+        "task",
+        1,
+        true,
+        1.0,
+        1.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "context_mismatch",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "task_mismatch",
+      "args": [
+        1,
+        "other",
+        1,
+        true,
+        1.0,
+        1.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "context_mismatch",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "sequence_duplicate",
+      "args": [
+        1,
+        "task",
+        0,
+        true,
+        1.0,
+        1.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "sequence_not_increasing",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "nan_stamp",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        "nan",
+        1.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "non_finite",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "inf_sim",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        1.0,
+        "inf",
+        10.0
+      ],
+      "accepted": false,
+      "reason": "non_finite",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "nan_wall",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        1.0,
+        1.0,
+        "nan"
+      ],
+      "accepted": false,
+      "reason": "non_finite",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "future_exact",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        1e-06,
+        0.0,
+        10.0
+      ],
+      "accepted": true,
+      "reason": "accepted",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 1,
+        "stamp": 1e-06,
+        "wall": 10.0,
+        "enabled": true,
+        "started": true,
+        "closed": false
+      }
+    },
+    {
+      "case": "future_beyond",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        1.0000000000000002e-06,
+        0.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "future_stamp",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "stale_exact",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        0.5,
+        1.0,
+        10.0
+      ],
+      "accepted": true,
+      "reason": "accepted",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 1,
+        "stamp": 0.5,
+        "wall": 10.0,
+        "enabled": true,
+        "started": true,
+        "closed": false
+      }
+    },
+    {
+      "case": "stale_beyond",
+      "args": [
+        1,
+        "task",
+        1,
+        true,
+        0.5,
+        1.0000000000000002,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "stale_on_arrival",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "context_precedes_nan",
+      "args": [
+        2,
+        "task",
+        0,
+        true,
+        "nan",
+        1.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "context_mismatch",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "sequence_precedes_nan",
+      "args": [
+        1,
+        "task",
+        0,
+        true,
+        "nan",
+        1.0,
+        10.0
+      ],
+      "accepted": false,
+      "reason": "sequence_not_increasing",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 0,
+        "stamp": 0.0,
+        "wall": 9.0,
+        "enabled": false,
+        "started": false,
+        "closed": false
+      }
+    },
+    {
+      "case": "revocation_then_accepted_stays_closed",
+      "accepted": true,
+      "reason": "accepted",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 2,
+        "stamp": 1.2,
+        "wall": 10.2,
+        "enabled": false,
+        "started": true,
+        "closed": true
+      }
+    },
+    {
+      "case": "late_refresh_accepted_stays_closed",
+      "accepted": true,
+      "reason": "accepted",
+      "after": {
+        "epoch": 1,
+        "task": "task",
+        "sequence": 1,
+        "stamp": 2.0,
+        "wall": 11.0,
+        "enabled": false,
+        "started": true,
+        "closed": true
+      }
+    }
+  ],
+  "random_seed": 721,
+  "random_sequences": 2000,
+  "compared_original_calls": 100000,
+  "source_sha256": "744f1e1bf0ffd3f6163c033e05078778a24dd44da1f68d2d8f868d06b4addb0f",
+  "candidate_sha256": "e1ff9f3d624bdfb402a202a56a618be8935e1b26bf259e68ccaa89eb688a38c2",
+  "limits": [
+    "Candidate not installed; no runtime/tracker callbacks, diagnostic source, UI or actual leases verified",
+    "Only built-in numeric/string/boolean input types; not arbitrary overloaded Python operators",
+    "Acceptance bool and original lease/control state compared at each step; observation field excluded",
+    "Exact existing floating arithmetic preserved; future boundary measured around zero avoids decimal subtraction ambiguity",
+    "No change to valid/reset freshness, latch or control behavior"
+  ]
+}

@@ -1,0 +1,206 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -2,6 +2,7 @@
+ from __future__ import annotations
+ 
+ import json
++from collections import deque
+ import math
+ from functools import wraps
+ import os
+@@ -79,6 +80,8 @@
+         self.control_revision = 0
+         self.last_control_receipt = {}
+         self.previous_runtime = None
++        self.runtime_frames = deque(maxlen=128)
++        self.runtime_frame_sequence = 0
+         self.tracker_receipt = None
+         self.tracker_worst_receive_gap = None
+         self.tracker_worst_tick_gap = None
+@@ -172,26 +175,33 @@
+                 problems.append(Problem('RUNTIME', 'SIM_TIME_NOT_INCREASING',
+                     '实际发布仿真时间未递增', scope='runtime', task_id=task_id))
+         self.previous_runtime = (epoch, frame, sim_seconds)
+-        if faulted:
+-            problems.append(Problem('RUNTIME', 'SAFETY_LOCK_ACTIVE',
+-                '原runtime._faulted锁有效；根因需关联原始碰撞/动态对象/上下文事件',
+-                severity=1, scope='runtime', task_id=task_id,
+-                safety_action='原runtime安全门制动；诊断恢复不能解除',
+-                recovery='仅按原安全状态机的显式恢复流程解除'))
+-        health = 'FAULT' if any(p.severity >= 2 for p in problems) else ('DEGRADED' if problems else 'OK')
+-        self.report('runtime', phase='TICK_COMPLETE', health=health, result=control.reason,
+-            problems=problems, task_id=task_id, actual_epoch=epoch,
+-            evidence=dict(frame=frame, sim_seconds=sim_seconds, tick_duration_seconds=duration,
+-                backend_safety_lock=faulted, gate_accepted=control.accepted,
+-                gate_source_sequence=control.source_sequence, gate_reason=control.reason,
+-                gate_output=dict(throttle=control.throttle, brake=control.brake, steer=control.steer),
+-                actual_control_readback_before_tick=(dict(throttle=actual_control.throttle,
+-                    brake=actual_control.brake, steer=actual_control.steer) if actual_control is not None else None),
+-                control_receipts=self.control_receipts, control_rejects=self.control_rejects,
+-                last_control_receipt=self.last_control_receipt),
+-            capabilities=('actual_tick_completion', 'simulation_time_order', 'control_receive_result',
+-                          'control_gate_result', 'backend_lock_observation') + (('carla_control_readback',) if actual_control is not None else ()),
+-            limitations=('安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏',))
++        with self.lock:
++            self.runtime_frame_sequence += 1
++            self.runtime_frames.append(dict(sequence=self.runtime_frame_sequence,
++                observed_monotonic_ns=time.monotonic_ns(), frame=frame,
++                sim_seconds=sim_seconds, tick_duration_seconds=duration,
++                scene_epoch=epoch, task_id=task_id, backend_safety_lock=faulted,
++                gate_accepted=control.accepted, gate_reason=control.reason))
++            if faulted:
++                problems.append(Problem('RUNTIME', 'SAFETY_LOCK_ACTIVE',
++                    '原runtime._faulted锁有效；根因需关联原始碰撞/动态对象/上下文事件',
++                    severity=1, scope='runtime', task_id=task_id,
++                    safety_action='原runtime安全门制动；诊断恢复不能解除',
++                    recovery='仅按原安全状态机的显式恢复流程解除'))
++            health = 'FAULT' if any(p.severity >= 2 for p in problems) else ('DEGRADED' if problems else 'OK')
++            self.report('runtime', phase='TICK_COMPLETE', health=health, result=control.reason,
++                problems=problems, task_id=task_id, actual_epoch=epoch,
++                evidence=dict(frame=frame, sim_seconds=sim_seconds, tick_duration_seconds=duration,
++                    backend_safety_lock=faulted, gate_accepted=control.accepted,
++                    gate_source_sequence=control.source_sequence, gate_reason=control.reason,
++                    gate_output=dict(throttle=control.throttle, brake=control.brake, steer=control.steer),
++                    actual_control_readback_before_tick=(dict(throttle=actual_control.throttle,
++                        brake=actual_control.brake, steer=actual_control.steer) if actual_control is not None else None),
++                    control_receipts=self.control_receipts, control_rejects=self.control_rejects,
++                    last_control_receipt=self.last_control_receipt),
++                capabilities=('actual_tick_completion', 'simulation_time_order', 'control_receive_result',
++                              'control_gate_result', 'backend_lock_observation') + (('carla_control_readback',) if actual_control is not None else ()),
++                limitations=('安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏',))
+ 
+     @isolated
+     def truth_sample(self, *, epoch, task_id, sim_seconds, pose, velocity, yaw_rate,
+@@ -458,6 +468,9 @@
+                 for key, ledger in self.ledgers.items() if key.endswith(':completed_events')
+                 for module in [key.split(':', 1)[0]]}
+             costs = dict(self.observer_costs)
++            runtime_frames = dict(capacity=self.runtime_frames.maxlen,
++                                  total_observed=self.runtime_frame_sequence,
++                                  samples=list(self.runtime_frames))
+             tracker_input = dict(latest_receive=self.tracker_receipt,
+                                  max_receive_gap=self.tracker_worst_receive_gap)
+         result = []
+@@ -507,6 +520,14 @@
+                 elif now_ns - obs['observed'] > int(stale * 1e9):
+                     msg.health = 'FAULT'
+                     msg.limitations = [*msg.limitations, '工作观测停更；新快照不代表工作线程前进']
++            if module == 'runtime':
++                # Bounded repeated window, not an acknowledgement or durable
++                # archive. Consumers detect gaps by source identity + sequence.
++                msg.evidence_keys = [*msg.evidence_keys, 'runtime_frame_window']
++                msg.evidence_values = [*msg.evidence_values, json.dumps(
++                    evidence_value(runtime_frames), ensure_ascii=False, allow_nan=False)]
++                msg.limitations = [*msg.limitations,
++                    '帧耗时为原tick计时至诊断入口；最近128次完成窗口，消费者须按源与序号核验覆盖']
+             if module == 'tracker':
+                 # Independent input receipt must remain visible even if the
+                 # work callback stalls. It never advances work completion.
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
+@@ -605,3 +605,86 @@
+     assert stalled.work_completed_monotonic_ns == completed
+     assert stalled.health == 'FAULT'
+     assert any(i.code == 'WORK_PROGRESS_STALE' and i.active for i in stalled.issues)
++
++
++def test_runtime_frame_window_is_bounded_and_heartbeat_never_invents_frames(monkeypatch):
++    now = [10_000_000_000]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.time.monotonic_ns', lambda: now[0])
++    source = DiagnosticSource(Node(), 'runtime', stale_after={'runtime': .5, 'truth': .5, 'motions': .5})
++    control = SimpleNamespace(reason='control_not_allowed', accepted=False, source_sequence=0,
++                              throttle=0., brake=1., steer=0.)
++    def frame(number):
++        now[0] += 50_000_000
++        source.runtime_tick(frame=number, sim_seconds=number*.05, duration=.012,
++                            epoch=1, task_id='', faulted=False, control=control)
++    def snapshot():
++        msg = next(m for m in source.snapshots(now[0]) if m.module_id == 'runtime')
++        return msg, dict(zip(msg.evidence_keys, map(json.loads, msg.evidence_values)))['runtime_frame_window']
++    for number in range(1, 6):
++        frame(number)
++    first_msg, first = snapshot()
++    assert [s['frame'] for s in first['samples']] == list(range(1, 6))
++    assert first['total_observed'] == first_msg.work_completed_sequence == 5
++    for number in range(6, 141):
++        frame(number)
++    msg, window = snapshot()
++    assert window['capacity'] == len(window['samples']) == 128
++    assert [s['sequence'] for s in window['samples']] == list(range(13, 141))
++    assert window['total_observed'] == msg.work_completed_sequence == 140
++    assert first['samples'][-1]['sequence'] == 5  # captured evidence not mutated
++    assert all(s['observed_monotonic_ns'] <= msg.published_monotonic_ns for s in window['samples'])
++    completed = msg.work_completed_monotonic_ns
++    now[0] += 1_000_000_000
++    stale, repeated = snapshot()
++    assert repeated == window
++    assert stale.health == 'FAULT' and stale.work_completed_monotonic_ns == completed
++    assert any(i.active and i.code == 'WORK_PROGRESS_STALE' for i in stale.issues)
++    assert not source.errors
++
++
++def test_runtime_frame_serialization_does_not_block_work_or_mutate_captured_epoch(monkeypatch):
++    import threading
++    source = DiagnosticSource(Node(), 'runtime', stale_after={'runtime': .5, 'truth': .5, 'motions': .5})
++    control = SimpleNamespace(reason='control_not_allowed', accepted=False, source_sequence=0,
++                              throttle=0., brake=1., steer=0.)
++    source.runtime_tick(frame=100, sim_seconds=5., duration=.01, epoch=1,
++                        task_id='old', faulted=False, control=control)
++    entered, release, progressed = threading.Event(), threading.Event(), threading.Event()
++    original = json.dumps
++    captured = []
++    def blocked(value, *args, **kwargs):
++        if isinstance(value, dict) and value.get('capacity') == 128 and 'samples' in value:
++            entered.set()
++            assert release.wait(3)
++        return original(value, *args, **kwargs)
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.json.dumps', blocked)
++    worker = threading.Thread(target=lambda: captured.extend(source.snapshots(__import__('time').monotonic_ns())))
++    worker.start()
++    business = None
++    try:
++        assert entered.wait(1)
++        def complete():
++            for frame in range(1, 131):
++                source.runtime_tick(frame=frame, sim_seconds=frame*.05, duration=.02,
++                                    epoch=2, task_id='new', faulted=False, control=control)
++            progressed.set()
++        business = threading.Thread(target=complete)
++        business.start()
++        assert progressed.wait(.5)
++    finally:
++        release.set()
++        worker.join(1)
++        if business is not None:
++            business.join(1)
++    assert not worker.is_alive()
++    msg = next(m for m in captured if m.module_id == 'runtime')
++    old = dict(zip(msg.evidence_keys, map(json.loads, msg.evidence_values)))['runtime_frame_window']
++    assert old['total_observed'] == 1 and len(old['samples']) == 1
++    assert old['samples'][0]['frame'] == 100 and old['samples'][0]['scene_epoch'] == 1
++    assert old['samples'][0]['task_id'] == 'old'
++    assert source.runtime_frame_sequence == 131 and len(source.runtime_frames) == 128
++    assert all(s['scene_epoch'] == 2 and s['task_id'] == 'new' for s in source.runtime_frames)
++    assert source.runtime_frames[-1]['frame'] == 130
++    assert source.runtime_frames[-1]['sequence'] == 131
++    assert not source.ledgers['runtime'].active  # frame reset in a new epoch is valid
++    assert not source.errors
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -155,8 +155,14 @@
+         for (size_t index = 0; index < it->evidence_keys.size(); ++index)
+           details += QString::fromStdString(it->evidence_keys[index] + " = " + it->evidence_values[index]) + "\n";
+       }
+-      for (size_t index = 0; index < msg.evidence_keys.size(); ++index)
+-        details += QString::fromStdString(msg.evidence_keys[index] + " = " + msg.evidence_values[index]) + "\n";
++      for (size_t index = 0; index < msg.evidence_keys.size(); ++index) {
++        if (msg.evidence_keys[index] == "runtime_frame_window") {
++          details += QString("逐帧完成窗口：%1 字节；完整原始帧数据见本会话诊断日志（此处不展开）。\n")
++            .arg(msg.evidence_values[index].size());
++        } else {
++          details += QString::fromStdString(msg.evidence_keys[index] + " = " + msg.evidence_values[index]) + "\n";
++        }
++      }
+       for (const auto & limit : msg.limitations) details += "观测边界：" + QString::fromStdString(limit) + "\n";
+     }
+     if (row.first == "地图/换图") details += authority_history_.text();

@@ -1,0 +1,114 @@
+{
+  "scope": "AUDITOR_ONLY_MUTATED_COPY_FIXTURES",
+  "production_evidence_modified": false,
+  "tests": [
+    {
+      "case": "unaltered",
+      "expected": "PASS_SAMPLED_STAGE_PARTITIONS",
+      "actual": "PASS_SAMPLED_STAGE_PARTITIONS",
+      "matched": true,
+      "errors": []
+    },
+    {
+      "case": "length_mismatch",
+      "expected": "FAILED_OR_PARTIAL",
+      "actual": "FAILED_OR_PARTIAL",
+      "matched": true,
+      "errors": [
+        "evidence key/value length mismatch"
+      ]
+    },
+    {
+      "case": "missing_cache_after_valid",
+      "expected": "FAILED_OR_PARTIAL",
+      "actual": "FAILED_OR_PARTIAL",
+      "matched": true,
+      "errors": [
+        {
+          "source": [
+            "79db22f6f71a41bc8d5b3164181bee2b",
+            "4af5ee8b-f415-4647-8306-12c3ec07f176",
+            "a0f930c0376e4d7d92385e1b6b4b2e3e"
+          ],
+          "error": "previously observed completed cycle cache disappeared"
+        }
+      ]
+    },
+    {
+      "case": "loss_without_cache",
+      "expected": "FAILED_OR_PARTIAL",
+      "actual": "FAILED_OR_PARTIAL",
+      "matched": true,
+      "errors": [
+        {
+          "source": [
+            "79db22f6f71a41bc8d5b3164181bee2b",
+            "4af5ee8b-f415-4647-8306-12c3ec07f176",
+            "a0f930c0376e4d7d92385e1b6b4b2e3e"
+          ],
+          "error": "completed_phase_evidence_dropped"
+        },
+        {
+          "source": [
+            "79db22f6f71a41bc8d5b3164181bee2b",
+            "4af5ee8b-f415-4647-8306-12c3ec07f176",
+            "a0f930c0376e4d7d92385e1b6b4b2e3e"
+          ],
+          "error": "previously observed completed cycle cache disappeared"
+        }
+      ]
+    },
+    {
+      "case": "wrong_partition",
+      "expected": "FAILED_OR_PARTIAL",
+      "actual": "FAILED_OR_PARTIAL",
+      "matched": true,
+      "errors": [
+        {
+          "token": [
+            "79db22f6f71a41bc8d5b3164181bee2b",
+            "4af5ee8b-f415-4647-8306-12c3ec07f176",
+            "a0f930c0376e4d7d92385e1b6b4b2e3e",
+            "3"
+          ],
+          "error": "invalid partition"
+        },
+        {
+          "token": [
+            "79db22f6f71a41bc8d5b3164181bee2b",
+            "4af5ee8b-f415-4647-8306-12c3ec07f176",
+            "a0f930c0376e4d7d92385e1b6b4b2e3e",
+            "3"
+          ],
+          "error": "same call changed"
+        }
+      ]
+    },
+    {
+      "case": "wrong_session",
+      "expected": "FAILED_OR_PARTIAL",
+      "actual": "FAILED_OR_PARTIAL",
+      "matched": true,
+      "errors": [
+        "source session does not match authoritative session"
+      ]
+    },
+    {
+      "case": "missing_stage",
+      "expected": "FAILED_OR_PARTIAL",
+      "actual": "FAILED_OR_PARTIAL",
+      "matched": true,
+      "errors": [
+        {
+          "token": [
+            "79db22f6f71a41bc8d5b3164181bee2b",
+            "4af5ee8b-f415-4647-8306-12c3ec07f176",
+            "a0f930c0376e4d7d92385e1b6b4b2e3e",
+            "3"
+          ],
+          "error": "KeyError('completed_phase/CONTROL_CYCLE/source/cycle_stage_ns/WAIT_PLANNING_RESULT')"
+        }
+      ]
+    }
+  ]
+}

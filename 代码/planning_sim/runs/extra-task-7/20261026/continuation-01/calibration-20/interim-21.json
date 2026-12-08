@@ -1,0 +1,224 @@
+{
+  "status": "INTERIM_RUNNING_NOT_ACCEPTANCE",
+  "session": "/home/leador/planning_sim/log/startup-20261026-160801",
+  "observer_file": "runs/extra-task-7/20261026/continuation-01/live-observation-1793002116576837443/observations.jsonl",
+  "elapsed_since_ready_seconds": 396.397706144,
+  "lp_snapshots": 789,
+  "lp_distinct_completions": 777,
+  "lp_max_observed_work_ns": 4811357,
+  "events": [
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "60af2deeba044d67966a9266aae7db02",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s7_idle",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513161235715241,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "513162035455105"
+        ]
+      }
+    },
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "a8c7028125464021a80ea6ba86c6603b",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513162035455105,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "513168785999834"
+        ]
+      }
+    },
+    {
+      "module": "runtime",
+      "issue": {
+        "event_id": "64b46ea2b7cd4d989aa97cfb48fd90a5",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "stale_on_arrival",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513168772197962,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 135, \"stamp_seconds\": 0.0, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"stale_on_arrival\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 513168772146672}",
+          "513168788594235"
+        ]
+      }
+    },
+    {
+      "module": "scene",
+      "issue": {
+        "event_id": "3fc42ea9c1c54de09c7052f226bffcef",
+        "code_namespace": "SCENE",
+        "code": "TRACKER_DEPENDENCY_UNREADY",
+        "reason": "原SceneManager必要输入门未满足",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "s8-1-1793002117678-3",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513175022834632,
+        "safety_action": "仅观测；不改变控制许可或后端安全锁",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "first_dependency_observation",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793002117678-3\", \"reported_task_id\": \"s8-1-1793002117678-3\", \"dependency\": \"TRACKER\", \"tracker_status\": {\"reason\": \"no_task_lease\", \"fault\": \"\", \"sequence\": 256, \"target_speed\": 0.0, \"cross_track_error\": null, \"stage_arrived\": false, \"cancel_feedback\": false, \"sim_time\": 20.442140755, \"geometry_ready\": true, \"task_id\": \"\", \"scene_epoch\": 1, \"destination_distance_m\": null, \"destination_yaw_error_rad\": null, \"along_destination_m\": null, \"stop_reason\": \"\", \"odom_stamp\": 20.442140755, \"stage_stamp\": null, \"trajectory_stamp\": null, \"received_odom_stamp\": 20.442140755, \"received_trajectory_stamp\": null}, \"tracker_received_wall\": 513174.786515462}",
+          "513175336470112"
+        ]
+      }
+    },
+    {
+      "module": "scene",
+      "issue": {
+        "event_id": "0ff75a45353640568ccff49f58d8cfb1",
+        "code_namespace": "SCENE",
+        "code": "TRACKER_DEPENDENCY_UNREADY",
+        "reason": "原SceneManager必要输入门未满足",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "s8-1-1793002248177-11",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513305527607252,
+        "safety_action": "仅观测；不改变控制许可或后端安全锁",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "first_dependency_observation",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793002248177-11\", \"reported_task_id\": \"s8-1-1793002248177-11\", \"dependency\": \"TRACKER\", \"tracker_status\": {\"reason\": \"canceled\", \"fault\": \"\", \"sequence\": 1276, \"target_speed\": 0.0, \"cross_track_error\": null, \"stage_arrived\": false, \"cancel_feedback\": true, \"sim_time\": 150.94214269900002, \"geometry_ready\": true, \"task_id\": \"s8-1-1793002184379-7\", \"scene_epoch\": 1, \"destination_distance_m\": null, \"destination_yaw_error_rad\": null, \"along_destination_m\": null, \"stop_reason\": \"\", \"odom_stamp\": 150.942142699, \"stage_stamp\": 87.192141749, \"trajectory_stamp\": 149.492142678, \"received_odom_stamp\": 150.942142699, \"received_trajectory_stamp\": 149.492142678}, \"tracker_received_wall\": 513305.28414918}",
+          "513305834230415"
+        ]
+      }
+    },
+    {
+      "module": "scene",
+      "issue": {
+        "event_id": "bb6f61dda1344104b15c9535dba91a76",
+        "code_namespace": "SCENE",
+        "code": "TRACKER_DEPENDENCY_UNREADY",
+        "reason": "原SceneManager必要输入门未满足",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "s8-1-1793002312135-15",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513369474702029,
+        "safety_action": "仅观测；不改变控制许可或后端安全锁",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "first_dependency_observation",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793002312135-15\", \"reported_task_id\": \"s8-1-1793002312135-15\", \"dependency\": \"TRACKER\", \"tracker_status\": {\"reason\": \"canceled\", \"fault\": \"\", \"sequence\": 1279, \"target_speed\": 0.0, \"cross_track_error\": null, \"stage_arrived\": false, \"cancel_feedback\": true, \"sim_time\": 214.89214365200002, \"geometry_ready\": true, \"task_id\": \"s8-1-1793002248177-11\", \"scene_epoch\": 1, \"destination_distance_m\": null, \"destination_yaw_error_rad\": null, \"along_destination_m\": null, \"stop_reason\": \"\", \"odom_stamp\": 214.892143652, \"stage_stamp\": 150.9921427, \"trajectory_stamp\": 213.39214363, \"received_odom_stamp\": 214.892143652, \"received_trajectory_stamp\": 213.39214363}, \"tracker_received_wall\": 513369.247651299}",
+          "513369833176104"
+        ]
+      }
+    },
+    {
+      "module": "scene",
+      "issue": {
+        "event_id": "db648e6f786040d19f0f25f166baad21",
+        "code_namespace": "SCENE",
+        "code": "TRACKER_DEPENDENCY_UNREADY",
+        "reason": "原SceneManager必要输入门未满足",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "s8-1-1793002439578-23",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513496930044003,
+        "safety_action": "仅观测；不改变控制许可或后端安全锁",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "first_dependency_observation",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793002439578-23\", \"reported_task_id\": \"s8-1-1793002439578-23\", \"dependency\": \"TRACKER\", \"tracker_status\": {\"reason\": \"canceled\", \"fault\": \"\", \"sequence\": 1274, \"target_speed\": 0.0, \"cross_track_error\": null, \"stage_arrived\": false, \"cancel_feedback\": true, \"sim_time\": 342.34214555100004, \"geometry_ready\": true, \"task_id\": \"s8-1-1793002375878-19\", \"scene_epoch\": 1, \"destination_distance_m\": null, \"destination_yaw_error_rad\": null, \"along_destination_m\": null, \"stop_reason\": \"\", \"odom_stamp\": 342.342145551, \"stage_stamp\": 278.692144603, \"trajectory_stamp\": 340.992145531, \"received_odom_stamp\": 342.342145551, \"received_trajectory_stamp\": 340.992145531}, \"tracker_received_wall\": 513496.680435083}",
+          "513497334840859"
+        ]
+      }
+    },
+    {
+      "module": "scene",
+      "issue": {
+        "event_id": "74520217ab7740f09158a13b0ba02672",
+        "code_namespace": "SCENE",
+        "code": "TRACKER_DEPENDENCY_UNREADY",
+        "reason": "原SceneManager必要输入门未满足",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "s8-1-1793002503178-27",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 513560558076788,
+        "safety_action": "仅观测；不改变控制许可或后端安全锁",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "first_dependency_observation",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793002503178-27\", \"reported_task_id\": \"s8-1-1793002503178-27\", \"dependency\": \"TRACKER\", \"tracker_status\": {\"reason\": \"canceled\", \"fault\": \"\", \"sequence\": 1272, \"target_speed\": 0.0, \"cross_track_error\": null, \"stage_arrived\": false, \"cancel_feedback\": true, \"sim_time\": 405.94214649900005, \"geometry_ready\": true, \"task_id\": \"s8-1-1793002439578-23\", \"scene_epoch\": 1, \"destination_distance_m\": null, \"destination_yaw_error_rad\": null, \"along_destination_m\": null, \"stop_reason\": \"\", \"odom_stamp\": 405.942146499, \"stage_stamp\": 342.392145552, \"trajectory_stamp\": 404.592146479, \"received_odom_stamp\": 405.942146499, \"received_trajectory_stamp\": 404.592146479}, \"tracker_received_wall\": 513560.278743809}",
+          "513560845039129"
+        ]
+      }
+    }
+  ],
+  "limit": "Latest live observer file chosen for interim only; session/source binding must be authoritative in final audit. No terminal completeness claim."
+}

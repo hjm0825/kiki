@@ -1,0 +1,33 @@
+{
+  "status": "REVIEWED_PARTIAL_ET2_REMAINS_OPEN",
+  "reviewer": "/root/et2_design_review",
+  "scope": "Read-only independent review of implementation acceptance docs/reports, 30 saved RGB888 regions, 43 clear payloads",
+  "findings": [
+    {
+      "issue": "Historical pending parameter criteria conflicts with confirmed status",
+      "resolution": "Preserved before-review-corrections; label historical criteria and add current USER_CONFIRMED criteria"
+    },
+    {
+      "issue": "Fault catalog conflates counts, production/default/test references",
+      "resolution": "Removed ambiguous historical count; split current production references, header defaults and tests. GP4002 has indirect actual trySet(off_graph_code) path, verified by main agent."
+    },
+    {
+      "issue": "review.json link did not exist",
+      "resolution": "This report persisted before delivery"
+    }
+  ],
+  "independent_results": {
+    "saved_pixel_regions": 30,
+    "all_exact_RGB888_matches": true,
+    "p95_ms": 80.312009,
+    "max_ms": 82.239333,
+    "clear_snapshots": 43,
+    "all_fault_payloads_empty": true
+  },
+  "boundaries": [
+    "Exclusive backend latch scenario not executed at review time",
+    "Full load and long stability not verified",
+    "Synthetic protocol fixtures not original GP faults",
+    "No S8 obstacle braking conclusion"
+  ]
+}

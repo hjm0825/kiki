@@ -1,0 +1,24 @@
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 88%]
+..................F.........                                             [100%]
+=================================== FAILURES ===================================
+__________________ test_old_trajectory_cannot_drive_new_stage __________________
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x7a7cbbf8cac0>
+
+    def test_old_trajectory_cannot_drive_new_stage(node):
+        node.stage_stamp = 11
+        node.tick()
+>       assert reason(node) == 'waiting_stage_trajectory'
+E       AssertionError: assert 'waiting_stage_state' == 'waiting_stage_trajectory'
+E         - waiting_stage_trajectory
+E         ?                - ^ -----
+E         + waiting_stage_state
+E         ?               +  ^
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:216: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261013/closure-20261013-094333/adapter-regression-4.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py::test_old_trajectory_cannot_drive_new_stage
+1 failed, 243 passed in 2.44s

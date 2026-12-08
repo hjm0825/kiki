@@ -1,0 +1,49 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/obstacle_runtime.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/obstacle_runtime.py
+@@ -76,11 +76,18 @@
+                 bp.set_attribute('scale', str(request.uniform_scale))
+                 bp.set_attribute('mass', '1')  # Movable component + native PhysicsActor collision.
+             p['stage'] = 'spawn_rpc'
+-            candidate = r._world.spawn_actor(bp, target)
++            # Stock 0.9.16 caches mesh bounds at spawn. Nonzero spawn yaw
++            # distorts its combined extents and is also stored as local box yaw.
++            # Initialize a neutral local box, then apply the requested rotation
++            # before the owner's next tick; never synthesize replacement bounds.
++            spawn_target = (r._carla.Transform(target.location, r._carla.Rotation(yaw=0.))
++                            if shape else target)
++            candidate = r._world.spawn_actor(bp, spawn_target)
+             p['actor'] = candidate
+             r._owned_actors.append(candidate)
+             if shape:
+                 candidate.set_simulate_physics(False)
++                candidate.set_transform(target)
+             p['stage'] = 'spawn'
+             self.check_overlap(candidate, target, actor)
+         except ValueError as exc:
+--- before/ws/src/carla_sim_adapter/test/test_obstacle_runtime.py
++++ after/ws/src/carla_sim_adapter/test/test_obstacle_runtime.py
+@@ -14,6 +14,7 @@
+ class Actor:
+     def __init__(self, world, ident, target, scale=1.):
+         self.world,self.id,self.target=world,ident,target
++        self.spawn_yaw=target.rotation.yaw
+         self.actual=transform(vector(999.,999.,999.))
+         self.bounding_box=NS(extent=vector(scale/2,scale/2,scale/2),location=vector(),rotation=NS(yaw=0.))
+         self.is_alive=True;self.dead=False;self.physics=True
+@@ -129,3 +130,16 @@
+     r=runtime;f=start(r);r.edits.pending['deadline']=0.;r.edits.watchdog()
+     assert f.result().error_code=='OBSTACLE_OUTCOME_UNKNOWN' and r._faulted
+     assert len(r._owned_actors)==1
++
++
++def test_rotated_mesh_initializes_local_bounds_before_frame_confirmation(runtime):
++    r=runtime
++    r._pose_yaw=lambda p: .7
++    f=start(r)
++    actor=r._owned_actors[0]
++    assert actor.spawn_yaw == 0.
++    assert actor.target.rotation.yaw == pytest.approx(-40.107045659)
++    assert not f.done() and not r._obstacles_by_id
++    frame(r)
++    assert f.result().accepted and f.result().dimensions.x == 1.
++    assert r._obstacles_by_id['a'].get_transform().rotation.yaw == actor.target.rotation.yaw

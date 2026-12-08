@@ -1,0 +1,457 @@
+--- runs/extra-task-7/20261027/lease-current-33/before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py
+@@ -180,3 +180,39 @@
+                 source.lease_received(receipt)
+     except Exception as exc:
+         _failure(node, exc)
++
++
++def remember_lease_context(node, message):
++    """Only after the original context callback accepts the message."""
++    try:
++        if getattr(node, '_module_diagnostics', None) is not None:
++            node._diagnostic_lease_context = (message.scene_epoch, message.task_id,
++                                              message.control_allowed)
++    except Exception as exc:
++        _failure(node, exc)
++
++
++def capture_lease_evaluation(node, gate, result, sim, wall, *, expected=None,
++                             required=True, evaluated=True):
++    """Copy the original decision, never evaluate valid()/fresh() a second time.
++
++    Runtime calls under its existing gate lock. Tracker callbacks are serialized.
++    No diagnostic lock, JSON encoding or publication is done here.
++    """
++    try:
++        if getattr(node, '_module_diagnostics', None) is None:
++            return None
++        if expected is None:
++            context = getattr(node, '_diagnostic_lease_context', None)
++            if context is not None and context[:2] == (gate.epoch, gate.task):
++                expected = context[2]
++        return dict(actual_epoch=gate.epoch, actual_task_id=gate.task,
++            observed_monotonic_ns=time.monotonic_ns(), sim_seconds=sim, wall_seconds=wall,
++            required=required, expected=expected, evaluated=evaluated,
++            original_valid_result=result if evaluated else None,
++            gate=dict(sequence=gate.sequence, stamp=gate.stamp, wall=gate.wall,
++                      started=gate.started, enabled=gate.enabled, closed=gate.closed),
++            scope='original decision at control evaluation; not authorization; latch cause not inferred')
++    except Exception as exc:
++        _failure(node, exc)
++        return None
+--- runs/extra-task-7/20261027/lease-current-33/before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -57,6 +57,51 @@
+         recovery='一次事件已记录；不表示原请求成功或后端故障解除',
+         evidence=tuple((k, json.dumps(v, ensure_ascii=False, allow_nan=False))
+                        for k, v in encoded.items()))
++
++
++def lease_observation(module, evaluation, epoch, task_id):
++    """Classify an observed original gate decision; no independent lease policy."""
++    if evaluation is None:
++        return None, []  # Legacy/direct fixture caller did not observe this capability.
++    if (evaluation['actual_epoch'], evaluation['actual_task_id']) != (epoch, task_id):
++        return 'UNKNOWN', []
++    if not evaluation['required'] or evaluation['expected'] is False:
++        return 'OK', []
++    if evaluation['expected'] is None or not evaluation['evaluated']:
++        return 'UNKNOWN', []
++    if evaluation['original_valid_result'] is True:
++        return 'OK', []
++    if evaluation['original_valid_result'] is not False:
++        return 'UNKNOWN', []
++    return 'DEGRADED', [Problem('LEASE_CURRENT', 'UNAVAILABLE',
++        '当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因',
++        severity=1, scope=module + '/lease', task_id=task_id,
++        occurrence_key=str(epoch),
++        safety_action='保留原控制禁止/制动和租约锁闭；诊断不能续租或解除',
++        recovery='原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口',
++        evidence=(('original_gate_evaluation', json.dumps(evidence_value(evaluation),
++                    ensure_ascii=False, allow_nan=False)),))]
++
++
++def merge_lease_health(health, observed):
++    if health == 'FAULT' or observed is None:
++        return health
++    if health == 'DEGRADED' or observed == 'DEGRADED':
++        return 'DEGRADED'
++    return 'UNKNOWN' if health == 'UNKNOWN' or observed == 'UNKNOWN' else health
++
++
++def lease_evidence(evaluation):
++    if evaluation is None:
++        return None
++    result = dict(evaluation, gate=dict(evaluation['gate']))
++    # LeaseGate's reset sentinel means no receipt, not a corrupt numeric input.
++    # Other nonfinite values still follow the existing UNKNOWN serialization path.
++    if result['gate']['sequence'] == -1 and not result['gate']['started']:
++        for name in ('stamp', 'wall'):
++            if result['gate'][name] == -math.inf:
++                result['gate'][name] = {'not_received': True}
++    return result
+ 
+ 
+ class DiagnosticSource:
+@@ -103,6 +148,7 @@
+         self.lease_receipts = 0
+         self.lease_rejects = 0
+         self.last_lease_receipt = None
++        self.current_lease_problems = {}
+         self.previous_runtime = None
+         self.runtime_frames = deque(maxlen=128)
+         self.runtime_frame_sequence = 0
+@@ -256,9 +302,25 @@
+             ledger = self.ledgers.setdefault(module + ':completed_events', IssueLedger())
+             ledger.completed(problem, time.monotonic_ns())
+ 
+-    @isolated
+-    def runtime_tick(self, *, frame, sim_seconds, duration, epoch, task_id, faulted, control, actual_control=None):
++    def _lease_status(self, module, evaluation, epoch, task_id):
++        health, problems = lease_observation(module, evaluation, epoch, task_id)
++        with self.lock:
++            previous_context, previous = self.current_lease_problems.get(module, (None, []))
++            context = (epoch, task_id)
++            if health in (None, 'UNKNOWN') and previous_context == context and previous:
++                # Missing observation cannot turn a known unavailable lease into
++                # a recovered history event. New contexts do not inherit it.
++                return 'UNKNOWN', list(previous)
++            if health not in (None, 'UNKNOWN') or previous_context != context:
++                self.current_lease_problems[module] = (context, list(problems))
++        return health, problems
++
++    @isolated
++    def runtime_tick(self, *, frame, sim_seconds, duration, epoch, task_id, faulted, control,
++                     actual_control=None, lease_evaluation=None):
+         problems = []
++        lease_health, lease_problems = self._lease_status('runtime', lease_evaluation, epoch, task_id)
++        problems.extend(lease_problems)
+         previous = self.previous_runtime
+         if previous is not None and previous[0] == epoch:
+             if frame <= previous[1]:
+@@ -282,6 +344,7 @@
+                     safety_action='原runtime安全门制动；诊断恢复不能解除',
+                     recovery='仅按原安全状态机的显式恢复流程解除'))
+             health = 'FAULT' if any(p.severity >= 2 for p in problems) else ('DEGRADED' if problems else 'OK')
++            health = merge_lease_health(health, lease_health)
+             self.report('runtime', phase='TICK_COMPLETE', health=health, result=control.reason,
+                 problems=problems, task_id=task_id, actual_epoch=epoch,
+                 evidence=dict(frame=frame, sim_seconds=sim_seconds, tick_duration_seconds=duration,
+@@ -291,9 +354,11 @@
+                     actual_control_readback_before_tick=(dict(throttle=actual_control.throttle,
+                         brake=actual_control.brake, steer=actual_control.steer) if actual_control is not None else None),
+                     control_receipts=self.control_receipts, control_rejects=self.control_rejects,
+-                    last_control_receipt=self.last_control_receipt),
++                    last_control_receipt=self.last_control_receipt,
++                    current_lease_evaluation=lease_evidence(lease_evaluation)),
+                 capabilities=('actual_tick_completion', 'simulation_time_order', 'control_receive_result',
+-                              'control_gate_result', 'backend_lock_observation') + (('carla_control_readback',) if actual_control is not None else ()),
++                              'control_gate_result', 'backend_lock_observation') + (('carla_control_readback',) if actual_control is not None else ())
++                              + (('original_current_lease_decision',) if lease_evaluation is not None else ()),
+                 limitations=('安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏',))
+ 
+     @isolated
+@@ -381,9 +446,13 @@
+                 self.tracker_worst_receive_gap = receipt
+ 
+     @isolated
+-    def tracker_status(self, status, *, timing=None):
++    def tracker_status(self, status, *, timing=None, lease_evaluation=None):
+         health, problems = tracker_health(status)
+-        evidence = dict(status)
++        lease_health, lease_problems = self._lease_status('tracker', lease_evaluation,
++            status['scene_epoch'], status['task_id'])
++        health = merge_lease_health(health, lease_health)
++        problems.extend(lease_problems)
++        evidence = dict(status, current_lease_evaluation=lease_evidence(lease_evaluation))
+         if timing is not None:
+             tick = dict(timing, scene_epoch=status['scene_epoch'],
+                         task_id=status['task_id'], sequence=status['sequence'],
+@@ -400,7 +469,8 @@
+         self.report('tracker', phase=status['reason'], health=health, result=status['reason'],
+                     problems=problems, task_id=status['task_id'], actual_epoch=status['scene_epoch'],
+                     evidence=evidence, capabilities=('work_cycle_progress', 'native_tracker_status',
+-                    'original_input_gate_results', 'coded_source_faults'),
++                    'original_input_gate_results', 'coded_source_faults')
++                    + (('original_current_lease_decision',) if lease_evaluation is not None else ()),
+                     limitations=('工作与输入健康不等于控制授权；规划请求精确配对能力未改变',))
+ 
+     @isolated
+--- runs/extra-task-7/20261027/lease-current-33/before/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -12,7 +12,8 @@
+ from typing import Optional
+ 
+ from .diagnostic_events import (observe_service, operation_status, runtime_event,
+-                                capture_lease_receipt, record_lease_receipt)
++                                capture_lease_receipt, record_lease_receipt,
++                                capture_lease_evaluation)
+ 
+ import rclpy
+ from builtin_interfaces.msg import Time
+@@ -852,18 +853,24 @@
+         started = time.monotonic()
+         self._motions.before_tick()
+         with self._lock:
++            control_allowed = (self._control_allowed
++                and self._context_control_allowed and (
++                not self._require_lease
++                or self._lease.valid(self._last_sim_seconds, started)
++            ))
+             command = self._gate.output(
+                 scene_epoch=self._scene_epoch,
+                 task_id=self._task_id,
+                 now_sim=self._last_sim_seconds,
+                 now_monotonic=started,
+-                control_allowed=(self._control_allowed
+-                    and self._context_control_allowed and (
+-                    not self._require_lease
+-                    or self._lease.valid(self._last_sim_seconds, started)
+-                )),
++                control_allowed=control_allowed,
+                 faulted=self._faulted,
+             )
++            lease_evaluation = capture_lease_evaluation(
++                self, self._lease, control_allowed, self._last_sim_seconds, started,
++                expected=self._control_allowed and self._context_control_allowed,
++                required=self._require_lease,
++                evaluated=self._control_allowed and self._context_control_allowed and self._require_lease)
+         requested_control = self._carla.VehicleControl(
+             throttle=command.throttle,
+             brake=command.brake,
+@@ -928,7 +935,8 @@
+         if getattr(self, '_module_diagnostics', None) is not None:
+             self._module_diagnostics.runtime_tick(frame=frame, sim_seconds=sim_seconds,
+                 duration=elapsed, epoch=self._scene_epoch, task_id=self._task_id,
+-                faulted=self._faulted, control=command, actual_control=actual_control)
++                faulted=self._faulted, control=command, actual_control=actual_control,
++                lease_evaluation=lease_evaluation)
+         elapsed = time.monotonic() - started  # Include observation overhead in the original budget warning.
+         self._last_tick_monotonic = started
+         period = self.get_parameter("fixed_delta_seconds").value
+--- runs/extra-task-7/20261027/lease-current-33/before/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -3,7 +3,8 @@
+ import json
+ import math
+ import time
+-from .diagnostic_events import capture_lease_receipt, record_lease_receipt
++from .diagnostic_events import (capture_lease_receipt, record_lease_receipt,
++                                remember_lease_context, capture_lease_evaluation)
+ 
+ import rclpy
+ from rclpy.clock import Clock, ClockType
+@@ -119,6 +120,7 @@
+                 TaskContext.STOPPING, TaskContext.SUCCEEDED,
+                 TaskContext.FAILED, TaskContext.CANCELED):
+             self.cancel = True
++        remember_lease_context(self, msg)
+ 
+     def on_lease(self, msg):
+         stamp, sim, wall = seconds(msg.header.stamp), self.now(), time.monotonic()
+@@ -196,6 +198,7 @@
+         stop_reason = ''
+         reason = 'waiting'
+         permitted = self.lease.valid(sim, wall)
++        lease_evaluation = capture_lease_evaluation(self, self.lease, permitted, sim, wall)
+         # DDS orders messages within one topic, not across /clock and inputs.
+         # If the newest input is ahead of our clock, retain the preceding frame
+         # only while it still satisfies the unchanged freshness and stage gates.
+@@ -320,7 +323,7 @@
+                       received_trajectory_stamp=seconds(self.traj.header.stamp) if self.traj is not None else None)
+         self.status_pub.publish(String(data=json.dumps(status)))
+         if getattr(self, '_module_diagnostics', None) is not None:
+-            self._module_diagnostics.tracker_status(status, timing=dict(
++            self._module_diagnostics.tracker_status(status, lease_evaluation=lease_evaluation, timing=dict(
+                 wall=wall, tick_gap=diagnostic_tick_gap,
+                 tick_duration_before_observer=time.monotonic()-wall,
+                 received_wall_age=wall-self.odom_wall if math.isfinite(self.odom_wall) else None,
+--- /dev/null
++++ ws/src/carla_sim_adapter/test/test_current_lease_diagnostics.py
+@@ -0,0 +1,185 @@
++"""Original callbacks/gates with fake I/O; not a physical CARLA failure injection."""
++from types import SimpleNamespace as NS
++import threading
++import pytest
++
++from carla_sim_adapter.diagnostic_events import capture_lease_evaluation
++from carla_sim_adapter.diagnostic_source import lease_observation
++from carla_sim_adapter.tracker_core import LeaseGate
++from carla_sim_adapter.tracker_node import TrackerNode
++from carla_sim_adapter.runtime_node import CarlaRuntime
++from carla_sim_adapter.adapter_core import ControlGate, ControlRequest
++from carla_sim_msgs.msg import TaskContext
++from test_lease_diagnostics import source, snapshot, evidence
++from test_tracker_ros_callbacks import node  # Real TrackerNode fixture.
++
++
++class CountingLease(LeaseGate):
++    calls = 0
++    def valid(self, sim, wall):
++        self.calls += 1
++        return super().valid(sim, wall)
++
++
++@pytest.mark.parametrize('allowed,context,required', [
++    (False, True, True), (True, False, True), (True, True, False), (True, True, True)])
++@pytest.mark.parametrize('expired', [False, True])
++def test_real_runtime_tick_preserves_short_circuit_and_original_output(monkeypatch, allowed, context, required, expired):
++    monkeypatch.setattr('carla_sim_adapter.runtime_node.time.monotonic', lambda: 100.)
++    gate = CountingLease(1, 'task')
++    gate.receive(1, 'task', 1, True, 1., 1., 99.4 if expired else 100.)
++    control = ControlGate()
++    control.receive(ControlRequest(1, 'task', 1, 1., .4, 0., .1),
++                    scene_epoch=1, task_id='task', now_sim=1., now_monotonic=100.)
++    captured, applied = [], []
++    noop = lambda *args: None
++    obj = NS(_lock=threading.Lock(), _motions=NS(before_tick=noop, after_tick=noop),
++        _control_allowed=allowed, _context_control_allowed=context, _require_lease=required,
++        _lease=gate, _gate=control, _last_sim_seconds=1., _scene_epoch=1, _task_id='task',
++        _faulted=False, _carla=NS(VehicleControl=NS),
++        _ego=NS(apply_control=applied.append, get_control=lambda: applied[-1]),
++        _last_control_signature=None, get_logger=lambda: NS(info=noop, warning=noop),
++        _world=NS(tick=lambda: 1, get_snapshot=lambda: NS(frame=1, timestamp=NS(elapsed_seconds=1.05))),
++        _obstacle_edits=NS(advance=noop), _clock_offset_seconds=0., _publish_clock=noop,
++        _publish_truth=noop, _publish_applied=noop, _road_display_segments=[],
++        get_parameter=lambda name: NS(value=.05),
++        _module_diagnostics=NS(runtime_tick=lambda **kw: captured.append(kw)))
++    CarlaRuntime._tick(obj)
++    evaluated = allowed and context and required
++    assert gate.calls == int(evaluated)
++    assert gate.closed == (evaluated and expired)
++    usable = allowed and context and (not required or not expired)
++    assert applied[0].throttle == (.4 if usable else 0.)
++    assert applied[0].brake == (0. if usable else 1.)
++    observation = captured[0]['lease_evaluation']
++    assert observation['evaluated'] == evaluated
++    assert observation['original_valid_result'] == ((not expired) if evaluated else None)
++    before = vars(gate).copy()
++    lease_observation('runtime', observation, 1, 'task')
++    assert vars(gate) == before
++
++
++def test_tracker_context_and_original_valid_called_once(node, monkeypatch):
++    collected = []
++    node._module_diagnostics = NS(tracker_status=lambda *args, **kw: collected.append(kw))
++    gate = CountingLease(1, 'test')
++    gate.receive(1, 'test', 1, True, 10., 10., node.last_wall)
++    node.lease = gate
++    node.on_task_context(TaskContext(scene_epoch=1, task_id='test', control_allowed=True))
++    node.on_task_context(TaskContext(scene_epoch=0, task_id='old', control_allowed=False))
++    assert node._diagnostic_lease_context == (1, 'test', True)
++    node.tick()
++    assert gate.calls == 1 and node.command_pub.messages[-1].throttle > 0
++    e = collected[-1]['lease_evaluation']
++    assert e['expected'] and e['original_valid_result']
++    node.on_task_context(TaskContext(scene_epoch=1, task_id='test', control_allowed=False,
++                                    phase_code=TaskContext.STOPPING))
++    node.tick()
++    e = collected[-1]['lease_evaluation']
++    assert gate.calls == 2 and e['expected'] is False
++    assert node.command_pub.messages[-1].brake == 1.
++    assert lease_observation('tracker', e, 1, 'test') == ('OK', [])
++
++
++@pytest.mark.parametrize('module', ['runtime', 'tracker'])
++def test_expiry_closed_renewal_reset_and_recovery(module, monkeypatch):
++    from carla_sim_adapter import diagnostic_source as sm
++    clock = [100_000_000_000]
++    monkeypatch.setattr(sm.time, 'monotonic_ns', lambda: clock[0])
++    s = source(module)
++    n = NS(_module_diagnostics=s)
++    gate = CountingLease(1, 'task')
++    gate.receive(1, 'task', 1, True, 1., 1., 100.)
++    def observe(sim, wall, expected=True):
++        result = gate.valid(sim, wall)
++        ev = capture_lease_evaluation(n, gate, result, sim, wall, expected=expected)
++        if module == 'runtime':
++            s.runtime_tick(frame=gate.calls, sim_seconds=float(gate.calls), duration=.01,
++                epoch=gate.epoch, task_id=gate.task, faulted=False,
++                control=NS(reason='control_not_allowed', accepted=False, source_sequence=0,
++                           throttle=0., brake=1., steer=0.), lease_evaluation=ev)
++        else:
++            s.tracker_status(dict(reason='no_task_lease', fault='', task_id=gate.task,
++                                  scene_epoch=gate.epoch), lease_evaluation=ev)
++        return snapshot(s)
++    assert observe(1., 100.6).health == 'DEGRADED'
++    assert gate.closed
++    assert gate.receive(1, 'task', 2, True, 1.1, 1.1, 100.6)
++    m = observe(1.1, 100.6)
++    assert m.health == 'DEGRADED' and any(i.active and i.code=='UNAVAILABLE' for i in m.issues)
++    gate.reset(2, 'new')
++    for i in range(6):
++        clock[0] = 101_000_000_000 + i*500_000_000
++        sim, wall = 2.+i*.1, 101.+i*.1
++        gate.receive(2, 'new', i+1, True, sim, sim, wall)
++        m = observe(sim, wall)
++        if i == 0: assert m.health != 'OK'
++    assert m.health == 'OK' and not any(i.active and i.code=='UNAVAILABLE' for i in m.issues)
++    assert not s.error
++    assert evidence(m)['current_lease_evaluation']['actual_task_id'] == 'new'
++
++
++def test_unknown_same_context_does_not_recover_known_unavailable_lease():
++    s = source('tracker')
++    gate = LeaseGate(1, 'task')
++    ev = capture_lease_evaluation(NS(_module_diagnostics=s), gate, False, 1., 100., expected=True)
++    status = dict(reason='no_task_lease', fault='', task_id='task', scene_epoch=1)
++    s.tracker_status(status, lease_evaluation=ev)
++    first = next(i for i in snapshot(s).issues if i.active and i.code == 'UNAVAILABLE')
++    ev['expected'] = None
++    s.tracker_status(status, lease_evaluation=ev)
++    m = snapshot(s)
++    assert m.health != 'OK'
++    assert any(i.active and i.event_id == first.event_id for i in m.issues)
++    ev['expected'] = False
++    s.tracker_status(status, lease_evaluation=ev)
++    assert not any(i.active and i.code == 'UNAVAILABLE' for i in snapshot(s).issues)
++
++
++@pytest.mark.parametrize('context', [None, (2, 'other', True)])
++def test_missing_or_mismatched_context_is_unknown(context):
++    n = NS(_module_diagnostics=NS(), _diagnostic_lease_context=context)
++    gate = LeaseGate(1, 'task')
++    ev = capture_lease_evaluation(n, gate, False, 1., 100.)
++    assert lease_observation('tracker', ev, 1, 'task') == ('UNKNOWN', [])
++    assert lease_observation('tracker', ev, 2, 'task') == ('UNKNOWN', [])
++
++
++def test_capture_failure_is_isolated_and_fault_is_not_hidden():
++    s = source('tracker')
++    ev = capture_lease_evaluation(NS(_module_diagnostics=s), NS(), False, 1., 1.)
++    assert ev is None and s.error
++    assert snapshot(s).health == 'UNKNOWN'
++    s = source('tracker')
++    ev = capture_lease_evaluation(NS(_module_diagnostics=s), LeaseGate(1, 'task'), False,
++                                  1., 1., expected=True)
++    s.tracker_status(dict(reason='fault', fault='original', task_id='task', scene_epoch=1),
++                     lease_evaluation=ev)
++    m = snapshot(s)
++    assert m.health == 'FAULT'
++    assert {i.code for i in m.issues if i.active} == {'SOURCE_FAULT', 'UNAVAILABLE'}
++
++
++@pytest.mark.parametrize('module', ['runtime', 'tracker'])
++@pytest.mark.parametrize('expected', [False, True])
++def test_never_received_lease_distinguishes_idle_and_required(module, expected, monkeypatch):
++    from carla_sim_adapter import diagnostic_source as sm
++    clock = [100_000_000_000]
++    monkeypatch.setattr(sm.time, 'monotonic_ns', lambda: clock[0])
++    s = source(module)
++    gate = LeaseGate(1, 'task')
++    for i in range(6):
++        clock[0] = 100_000_000_000 + i*500_000_000
++        ev = capture_lease_evaluation(NS(_module_diagnostics=s), gate, False, 1., 100., expected=expected)
++        if module == 'runtime':
++            s.runtime_tick(frame=i+1, sim_seconds=float(i+1), duration=.01,
++                epoch=1, task_id='task', faulted=False,
++                control=NS(reason='control_not_allowed', accepted=False, source_sequence=0,
++                           throttle=0., brake=1., steer=0.), lease_evaluation=ev)
++        else:
++            s.tracker_status(dict(reason='no_task_lease', fault='', task_id='task', scene_epoch=1),
++                             lease_evaluation=ev)
++        m = snapshot(s)
++    assert m.health == ('DEGRADED' if expected else 'OK')
++    assert evidence(m)['current_lease_evaluation']['gate']['stamp'] == {'not_received': True}
++    assert not s.error

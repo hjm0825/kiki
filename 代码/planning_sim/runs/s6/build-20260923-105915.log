@@ -1,0 +1,30 @@
+Starting >>> carla_sim_msgs
+Starting >>> move_base
+Finished <<< carla_sim_msgs [5.61s]
+--- stderr: move_base
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::pub_state_thread()’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1937:10: warning: variable ‘offset_x’ set but not used [-Wunused-but-set-variable]
+ 1937 |   double offset_x = -104.57;
+      |          ^~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1938:10: warning: variable ‘offset_y’ set but not used [-Wunused-but-set-variable]
+ 1938 |   double offset_y = -133.55;
+      |          ^~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::run_control_cycle(move_base_ros2::MoveBase::ExecuteContext&)’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2737:23: warning: comparison of integer expressions of different signedness: ‘std::__atomic_base<int>::__int_type’ {aka ‘int’} and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2737 |     if (currentcurve_ < ctx.global_path.curves.size()) {
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘bool move_base_ros2::MoveBase::get_limit(double, double, sta_common_msgs::msg::NavLimit&)’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3522:33: warning: unused parameter ‘x’ [-Wunused-parameter]
+ 3522 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                          ~~~~~~~^
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3522:43: warning: unused parameter ‘y’ [-Wunused-parameter]
+ 3522 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                                    ~~~~~~~^
+---
+[Processing: move_base]
+Finished <<< move_base [59.0s]
+Starting >>> carla_sim_adapter
+Finished <<< carla_sim_adapter [1.16s]
+
+Summary: 3 packages finished [1min 1s]
+  1 package had stderr output: move_base

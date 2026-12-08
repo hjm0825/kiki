@@ -1,0 +1,20 @@
+=== 决策规划仿真一键启动 ===
+运行目录：/home/leador/planning_sim/log/startup-20261015-141512
+[1/4] 正在启动 CARLA（低画质，1280×720）……
+[2/4] 等待 CARLA 并加载业务物理场地……
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py", line 144, in <module>
+    raise SystemExit(main())
+  File "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py", line 132, in main
+    result = load_opendrive_world(
+  File "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py", line 67, in load_opendrive_world
+    client = _connect(carla_module, host, port, wait_seconds)
+  File "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py", line 20, in _connect
+    raise RuntimeError(
+RuntimeError: CARLA at 127.0.0.1:2000 was not ready within 120.0 seconds: time-out of 2000ms while waiting for the simulator, make sure the simulator is ready and connected to 127.0.0.1:2000
+正在停止本次启动的 CARLA……
+仿真已退出（状态码 130）。请查看 /home/leador/planning_sim/log/startup-20261015-141512/one-click-launch.log

@@ -1,0 +1,27 @@
+{
+  "status": "IMPLEMENTED_PENDING_REAL_UI_VERIFICATION",
+  "source": "Existing sole authority JSONL and already verified anchor",
+  "semantics": "Root producer history displayed only in map/switch details; no child impersonation, lamp influence or control changes",
+  "bounds": {
+    "per_poll_bytes": 262144,
+    "line_bytes": 1048576,
+    "visible_events": 8,
+    "per_event_visible_bytes": 8192
+  },
+  "checks": [
+    "current anchor/session/pid/start/boot",
+    "regular nonsymlink same inode/device",
+    "schema and actual root producer",
+    "positive increasing sequence, detected<=received<=post-read clock",
+    "unknown codes labelled, raw decimal evidence preserved",
+    "partial backlog/record rejection/truncation explicit",
+    "source exit historical only and new authority resets"
+  ],
+  "review": "existing /root/et7_review found no current-environment blocker; two scope limits below",
+  "limitations": [
+    "Qt JSON metadata number validation is limited to exact integer range <=2^53-1; full uint64 monotonic time domain is NOT supported; >104.25-day uptime event timestamps become unverified",
+    "Regular-file reads and stat on GUI thread have byte bounds but no hard wall-time bound; slow filesystem and growing/backlog display latency require separate measurement",
+    "File EOF does not establish queue/writer completeness; source authority channel maintains its own incomplete-state rules"
+  ],
+  "invalid_build": "root-build-attempt-15/incident.json; no package compile; source hash changes only expected UI files"
+}

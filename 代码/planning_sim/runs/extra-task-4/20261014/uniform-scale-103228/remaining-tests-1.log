@@ -1,0 +1,174 @@
+FFFFFFFFFF...........                                                    [100%]
+=================================== FAILURES ===================================
+________ test_runtime_set_pose_uses_rear_axle_reference_and_reads_back _________
+
+    def test_runtime_set_pose_uses_rear_axle_reference_and_reads_back():
+        node = runtime_fixture()
+        request = SetInitialPose.Request()
+        request.scene_epoch = 3
+        request.pose = stamped_pose(-54.475, -341.249, -0.023975093)
+        response = node._set_initial_pose(request, SetInitialPose.Response())
+>       assert response.accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:135: AttributeError
+__________ test_runtime_set_pose_does_not_return_stale_pre_tick_pose ___________
+
+    def test_runtime_set_pose_does_not_return_stale_pre_tick_pose():
+        node = runtime_fixture()
+        previous_transform = node._ego.get_transform()
+        node._ego.set_transform = lambda transform: setattr(
+            node._ego, "pending_transform", transform
+        )
+        request = SetInitialPose.Request()
+        request.scene_epoch = 3
+        request.pose = stamped_pose(-70.0, -340.8655, -0.0247)
+    
+        response = node._set_initial_pose(request, SetInitialPose.Response())
+    
+>       assert response.accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:154: AttributeError
+_______ test_runtime_editing_rejects_stale_epoch_motion_and_active_lease _______
+
+    def test_runtime_editing_rejects_stale_epoch_motion_and_active_lease():
+        node = runtime_fixture()
+        request = SetInitialPose.Request()
+        request.pose = stamped_pose(0, 0, 0)
+        request.scene_epoch = 2
+>       assert node._set_initial_pose(request, SetInitialPose.Response()).error_code == "STALE_SCENE_EPOCH"
+E       AttributeError: 'coroutine' object has no attribute 'error_code'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:166: AttributeError
+_______ test_runtime_obstacle_create_move_delete_with_actual_dimensions ________
+
+    def test_runtime_obstacle_create_move_delete_with_actual_dimensions():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-1"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45, -335, 0.2)
+        created = node._upsert_obstacle(request, UpsertObstacle.Response())
+>       assert created.accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:183: AttributeError
+_____ test_runtime_rejects_new_obstacle_overlapping_ego_and_destroys_actor _____
+
+    def test_runtime_rejects_new_obstacle_overlapping_ego_and_destroys_actor():
+        node = runtime_fixture()
+        spawned = []
+        original_spawn = node._world.try_spawn_actor
+    
+        def capture_spawn(blueprint, transform):
+            actor = original_spawn(blueprint, transform)
+            spawned.append(actor)
+            return actor
+    
+        node._world.try_spawn_actor = capture_spawn
+        ego = node._ego.get_transform().location
+        map_x, map_y = BUSINESS_MAP_TRANSFORM.carla_to_map(ego.x, ego.y)
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-overlap"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(map_x, map_y, 0.0)
+    
+        response = node._upsert_obstacle(request, UpsertObstacle.Response())
+    
+>       assert response.error_code == "OBSTACLE_OVERLAPS_EGO"
+E       AttributeError: 'coroutine' object has no attribute 'error_code'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:227: AttributeError
+_______ test_runtime_rejects_moving_obstacle_onto_ego_without_moving_it ________
+
+    def test_runtime_rejects_moving_obstacle_onto_ego_without_moving_it():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-move-overlap"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45.0, -335.0, 0.0)
+>       assert node._upsert_obstacle(request, UpsertObstacle.Response()).accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:241: AttributeError
+_______ test_runtime_rejects_initial_pose_overlapping_existing_obstacle ________
+
+    def test_runtime_rejects_initial_pose_overlapping_existing_obstacle():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-pose-overlap"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45.0, -335.0, 0.0)
+>       assert node._upsert_obstacle(request, UpsertObstacle.Response()).accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:261: AttributeError
+______ test_runtime_obstacle_create_does_not_persist_pre_tick_actor_pose _______
+
+    def test_runtime_obstacle_create_does_not_persist_pre_tick_actor_pose():
+        node = runtime_fixture()
+        requested_transform = None
+    
+        def delayed_spawn(blueprint, transform):
+            nonlocal requested_transform
+            requested_transform = transform
+            return FakeActor(blueprint.id, Transform())
+    
+        node._world.try_spawn_actor = delayed_spawn
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-delayed-create"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45, -335, 0.2)
+        created = node._upsert_obstacle(request, UpsertObstacle.Response())
+    
+>       assert created.accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:297: AttributeError
+_______ test_runtime_obstacle_move_does_not_persist_previous_frame_pose ________
+
+    def test_runtime_obstacle_move_does_not_persist_previous_frame_pose():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-delayed"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45, -335, 0.2)
+        created = node._upsert_obstacle(request, UpsertObstacle.Response())
+>       assert created.accepted
+E       AttributeError: 'coroutine' object has no attribute 'accepted'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:312: AttributeError
+___________ test_runtime_rejects_unvalidated_blueprint_and_bad_frame ___________
+
+    def test_runtime_rejects_unvalidated_blueprint_and_bad_frame():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-1"
+        request.blueprint_id = "vehicle.tesla.model3"
+        request.pose = stamped_pose(0, 0, 0)
+>       assert node._upsert_obstacle(request, UpsertObstacle.Response()).error_code == "BLUEPRINT_NOT_ALLOWED"
+E       AttributeError: 'coroutine' object has no attribute 'error_code'
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:337: AttributeError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_set_pose_uses_rear_axle_reference_and_reads_back
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_set_pose_does_not_return_stale_pre_tick_pose
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_editing_rejects_stale_epoch_motion_and_active_lease
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_obstacle_create_move_delete_with_actual_dimensions
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_rejects_new_obstacle_overlapping_ego_and_destroys_actor
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_rejects_moving_obstacle_onto_ego_without_moving_it
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_rejects_initial_pose_overlapping_existing_obstacle
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_obstacle_create_does_not_persist_pre_tick_actor_pose
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_obstacle_move_does_not_persist_previous_frame_pose
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_rejects_unvalidated_blueprint_and_bad_frame
+10 failed, 11 passed in 0.64s
+Warning: coroutine 'CarlaRuntime._set_initial_pose' was never awaited
+Warning: coroutine 'CarlaRuntime._upsert_obstacle' was never awaited

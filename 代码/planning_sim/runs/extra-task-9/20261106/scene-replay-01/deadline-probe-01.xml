@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.472" timestamp="2026-11-06T14:30:43.883511" hostname="leador-ThinkStation-P5"><testcase classname="test.test_scene_task_motions" name="test_motion_preparation_does_not_extend_recorder_deadline[poll]" time="0.003"><failure message="assert (not [] and False)&#10; +  where [] = &lt;carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7a07f70&gt;.sent">gateway = (&lt;carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7a07f70&gt;, &lt;carla_sim_adapter.motion_scene.SceneMotions object at 0x7815a7a05e70&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7815a7a04820&gt;
+entry = 'poll'
+
+    @pytest.mark.parametrize('entry',['poll','ready'])
+    def test_motion_preparation_does_not_extend_recorder_deadline(gateway,monkeypatch,entry):
+        scene,motions=gateway;request=prepare(scene)
+        answer(motions,'car');answer(motions,'walker')
+        monkeypatch.setattr(time,'monotonic_ns',lambda:request.deadline_monotonic_ns)
+        if entry=='poll':scene._poll_recording_preparation()
+        else:running(motions)
+&gt;       assert not scene.sent and motions.task_start['aborted']
+E       assert (not [] and False)
+E        +  where [] = &lt;carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7a07f70&gt;.sent
+
+ws/src/carla_sim_adapter/test/test_scene_task_motions.py:256: AssertionError</failure></testcase><testcase classname="test.test_scene_task_motions" name="test_motion_preparation_does_not_extend_recorder_deadline[ready]" time="0.003"><failure message="assert (not [move_base_msgs.action.MoveBase_Goal(actiontype=10, start=geometry_msgs.msg.Pose(position=geometry_msgs.msg.Point(x=0....sgs.msg.Point(x=0.0, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)), curves=[]))])&#10; +  where [move_base_msgs.action.MoveBase_Goal(actiontype=10, start=geometry_msgs.msg.Pose(position=geometry_msgs.msg.Point(x=0....sgs.msg.Point(x=0.0, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)), curves=[]))] = &lt;carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7d0ff70&gt;.sent">gateway = (&lt;carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7d0ff70&gt;, &lt;carla_sim_adapter.motion_scene.SceneMotions object at 0x7815a7d0fe50&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7815a7cd6e60&gt;
+entry = 'ready'
+
+    @pytest.mark.parametrize('entry',['poll','ready'])
+    def test_motion_preparation_does_not_extend_recorder_deadline(gateway,monkeypatch,entry):
+        scene,motions=gateway;request=prepare(scene)
+        answer(motions,'car');answer(motions,'walker')
+        monkeypatch.setattr(time,'monotonic_ns',lambda:request.deadline_monotonic_ns)
+        if entry=='poll':scene._poll_recording_preparation()
+        else:running(motions)
+&gt;       assert not scene.sent and motions.task_start['aborted']
+E       assert (not [move_base_msgs.action.MoveBase_Goal(actiontype=10, start=geometry_msgs.msg.Pose(position=geometry_msgs.msg.Point(x=0....sgs.msg.Point(x=0.0, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)), curves=[]))])
+E        +  where [move_base_msgs.action.MoveBase_Goal(actiontype=10, start=geometry_msgs.msg.Pose(position=geometry_msgs.msg.Point(x=0....sgs.msg.Point(x=0.0, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)), curves=[]))] = &lt;carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7d0ff70&gt;.sent
+
+ws/src/carla_sim_adapter/test/test_scene_task_motions.py:256: AssertionError</failure></testcase></testsuite></testsuites>

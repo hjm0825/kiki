@@ -1,0 +1,62 @@
+{
+  "status": "AUDIT_AND_PROPOSAL_REVIEW_COMPLETE_AWAITING_DESIGN_CONFIRMATION",
+  "ET4": "CLOSED_ACCEPTED_FINITE_SCOPE",
+  "ET5": "OPEN_DESIGN_GATE",
+  "independent_reviews": [
+    {
+      "reviewer": "/root/et5_ui_review",
+      "scope": "UI/ROS/persistence and baseline test correction",
+      "conclusion": "no blocking proposal omission; invalid edits versus legacy preservation clarified; review artifact supplied"
+    },
+    {
+      "reviewer": "/root/et5_native_audit",
+      "scope": "mode/speed/native boundaries and V1 proposal",
+      "conclusion": "no blocking attribution error; initial global min and later speed increases clarified; reverse traversal distinct from reversing"
+    }
+  ],
+  "validation": {
+    "baseline_before": {
+      "passed": 67,
+      "failed": 1,
+      "evidence": "baseline-tests.log",
+      "failure": "obsolete assertion expects saved scene v3; production ET4 emits approved v4",
+      "wrapper_note": "first shell wrapper ended at tail exit0; pytest log correctly retained FAILED, not counted PASS"
+    },
+    "baseline_after": {
+      "passed": 68,
+      "failed": 0,
+      "evidence": "baseline-tests-v4.log",
+      "actual_pytest_exit": 0
+    },
+    "old_bundles": {
+      "passed": 25,
+      "failed": 0,
+      "evidence": "bundle-validation.json"
+    },
+    "et4_fingerprints": "et4-fingerprint-verification.json",
+    "source_and_links": "checks.json"
+  },
+  "requirements_mapping": {
+    "ET5-UI01/UI02/UI04": "static event routing, ambiguity and epoch-cache audit; proposed fix, not implemented",
+    "ET5-A01/C01/C02/C03": "native mode and speed chain static audit; real consumers NOT_RUN",
+    "ET5-A02/A03/C04": "algorithm capability gaps exposed; no external compensation",
+    "ET5-UI03/UI04": "ROS fields and manifest v3/legacy branch proposal only",
+    "ET5 V1/V2/V3": "V1 frozen-output proposal awaiting confirmation; V2/V3 NOT_RUN"
+  },
+  "actual_changes": [
+    "one baseline test aligned to approved scene v4, with v3 read and downgrade/hash rejection preserved",
+    "new audit/design document",
+    "ET5 status/navigation/contract factual updates"
+  ],
+  "production_changed": false,
+  "maps_or_runtime_changed": false,
+  "commit_push": false,
+  "not_run": [
+    "ROS build/install: no production changes; ROS system read needs normal escalation",
+    "GUI viewport and live CARLA: await concrete design; current live state not claimed",
+    "V1/V2/V3; business algorithm extensions"
+  ],
+  "pending_approval": "proposal section4: UI/ROS/new bundle v3/input range/V1; does not authorize V2/V3 or algorithm extension",
+  "diff": "changes.diff",
+  "recovery": "before/; original failures retained"
+}

@@ -1,0 +1,35 @@
+{
+  "status": "PASS_FINITE_CHANGE_REVIEW_NOT_ET7_ACCEPTANCE",
+  "source_patch": "tracker-observation-16.patch",
+  "original_evidence": "tracker-log-block-evidence-16.json",
+  "recovery": "tracker-observation-16-before",
+  "independent_reviewer": "/root/et7_review16",
+  "findings": [
+    {
+      "issue": "Input evidence stale when work stalled",
+      "resolution": "Independent snapshot input capture; no work count or recovery change",
+      "test": "test_tracker_input_keeps_progressing_without_faking_stalled_work"
+    },
+    {
+      "issue": "Root cause attribution too specific",
+      "resolution": "Bounded to measured synchronous diagnostic output section; logger/I/O/scheduling not uniquely identified"
+    },
+    {
+      "issue": "Transient nonfault reason transitions may not persist",
+      "resolution": "Disclosed sampling boundary; original status topic preserved"
+    }
+  ],
+  "validation": {
+    "full_python_tests": 659,
+    "full_build_packages": 28,
+    "live": "tracker-live-16/tracker-audit.json",
+    "installation": "Imports resolve to ws/src/carla_sim_adapter/carla_sim_adapter/{tracker_node,diagnostic_source}.py"
+  },
+  "limitations": [
+    "Final 30min soak not performed on this version",
+    "No proof that all host-related scheduling pauses are eliminated",
+    "Resource sensor stage can block >1s; individual channel not yet isolated",
+    "P01 CARLA signal11 remains",
+    "Not full ET7 source catalogue/negative/recovery coverage"
+  ]
+}

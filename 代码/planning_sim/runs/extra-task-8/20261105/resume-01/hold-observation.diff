@@ -1,0 +1,11 @@
+--- before/probe-blocked-recovery.py
++++ probe-blocked-recovery.py
+@@ -402,7 +402,7 @@
+                              ctx.phase_code == TaskContext.OBSTACLE_STOPPED and speed() < .05)
+                 if not qualified: hold_start[0] = None
+                 elif hold_start[0] is None: hold_start[0] = stamp
+-                return hold_start[0] is not None and stamp-hold_start[0] >= 1.
++                return hold_start[0] is not None and stamp-hold_start[0] >= 1.2
+             require(native_stopped, 180, 'native obstacle-stop hold not observed')
+             active_case['before_cancel'] = {k: doc(data[k]) for k in
+                 ('context','odom','applied','trajectory','planning_result','decider_output') if k in data}

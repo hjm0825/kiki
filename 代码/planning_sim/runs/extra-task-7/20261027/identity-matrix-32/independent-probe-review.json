@@ -1,0 +1,75 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T10:51:05.659178+08:00",
+  "status": "READ_ONLY_PRE_COMPLETION_REVIEW_REQUIRES_INDEPENDENT_CLEANUP_AND_CONSUMER_AUDIT",
+  "production_or_probe_modified_by_reviewer": false,
+  "running_case_not_passed": true,
+  "script_hashes": {
+    "probe-matrix.py": "77d007ea6bcc3522b811c2ab0bbbae4fe5755d6dc0bad6ffe17a22e64ccbe362",
+    "verify-matrix.py": "07ea8e4791ac73c9889fa51b1d9732db334c30b1b29684d3ded925330f490aad"
+  },
+  "supported_design": [
+    "Only public config preview/apply/save/load/reset/selection services; no direct production state patch",
+    "Empty scene precondition before changes",
+    "Restore preview must exactly match original bundle before apply, preventing accidental approximate restore",
+    "Original A and B both effective-map and world hashes differ",
+    "Three actual accepted operations require original terminalSUCCEEDED and changed epoch/bundle",
+    "Same-map no-op expects same launches; prevalidation failure repetitions expect same launches but distinct operation IDs",
+    "Existing UI process and late transient-local Marker subscriptions collect actual consumers; no fake health publisher"
+  ],
+  "offline_verification": {
+    "candidate_map_differs": true,
+    "candidate_world_differs": true,
+    "restored_bundle_matches": true,
+    "immutable_original_assets_hash_match_at_review": true,
+    "limit": "Offline preparation only; runtime switch still must complete. Active pointer can legitimately differ while test is running."
+  },
+  "findings": [
+    {
+      "severity": "HIGH_CLEANUP_ROBUSTNESS",
+      "source": "verify-matrix.py subprocess.run(timeout=1500)",
+      "finding": "Timeout kills probe without guaranteed Python finally restore. If current mapB, root stop does not restore active-map pointer.",
+      "required_for_this_running_case": "Keep probe unchanged/frozen. Parent externally monitor completion/actual map; on failure/timeout, recover via authorized existing public restore path and verify originalbundle/map/world before final acceptance. If normalstop already happened, next normal entry/public restore or preserve evidence/request needed action, never silently patch pointer."
+    },
+    {
+      "severity": "HIGH_FALSE_PASS_BOUNDARY",
+      "source": "probe-matrix.py status set before finally; verify-matrix.py PASS aggregation",
+      "finding": "Probe status does not become failure when finally original_map_restored false or restore_error set. Outer status also omits cleanup/identity-state/return-code/fingerprint checks from final PASS predicate.",
+      "required": "Independent final verdict must require restorationtrue,norestore_error,caseexit0,normalstop0,state released,no unexpected children,source/install/probe fingerprints unchanged. Never use raw PASS label alone."
+    },
+    {
+      "severity": "MEDIUM_CLEANUP_REPORTING",
+      "source": "verify-matrix.py finally",
+      "finding": "stop timeout or CARLA log read exception can skip final result report. UI wait timeout leaves external offscreen UI process; normal root stop does not own separately spawned UI.",
+      "required": "Track test-owned UI/observer child termination and preserve failure if leftover; no broad process-name cleanup."
+    },
+    {
+      "severity": "MEDIUM_CONSUMER_COVERAGE",
+      "source": "probe-matrix.py ui_and_markers",
+      "finding": "UI process exit0 and5.5second wait collect evidence but do not assert current-source binding/text. ready compares declaration and health fields but does not independently prove health DDSGID; actual production authority/UI evidence must be audited.",
+      "required": "Read actual plugin events per stage, match current session/launch/source, require fresh verified state, preserve UNKNOWN/conflict; do not infer UI validation from process survival."
+    },
+    {
+      "severity": "SCOPE_LIMIT",
+      "source": "clock/Marker snapshot",
+      "finding": "One settled clock/applied publisher per snapshot plus normalized Marker digest is finite settled-state evidence only. Does not prove continuous unique world tick owner across transition, no stale transient sample, or physical driving on new road.",
+      "required": "Audit source timeline for ownership/epoch/frame transitions; verify A/B Marker digests and actual geometry hashes. State settled uniqueness scope honestly."
+    },
+    {
+      "severity": "SCOPE_LIMIT",
+      "source": "invalid restore and load/reset",
+      "finding": "Two missing-file validation failures exercise manual resubmission before any restart. They do not prove restart-after-late-failure retry identity or old surviving publisher rejection.",
+      "required": "Keep coverage separate from existing rollback case and remaining old-publisher/cross-session matrix."
+    }
+  ],
+  "requested_final_audit_inputs": [
+    "matrix/summary.json and transitions",
+    "matrix/*/snapshot.json and late-markers.json",
+    "matrix/*/ui/module-ui-events.jsonl",
+    "bound observer result and raw observations",
+    "actual active map pointer and immutable asset checks after cleanup",
+    "run/result.json and normal root stop logs",
+    "source/install/probe fingerprints plus test-owned process lifecycle"
+  ],
+  "no_full_ET7_or_complete_identity_claim": true
+}

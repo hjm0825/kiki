@@ -1,0 +1,362 @@
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -95,10 +95,12 @@
+       argv.size() >= 3 && argv[1] == "-m" && argv[2] == "carla_sim_adapter.map_switch_supervisor";
+   } catch (...) { live = false; }
+   module_observer_->anchor(anchor, live);
++  authority_history_.anchor(anchor, live, qEnvironmentVariable("ET7_AUTHORITY_ANCHOR"));
+ }
+ 
+ void ScenePanel::refreshModuleDiagnostics() {
+   const auto now = communication_msgs::diagnosticMonotonicNs();
++  authority_history_.poll(now);
+   const std::map<std::string, std::vector<std::string>> rows = {
+     {"runtime/时钟", {"runtime"}}, {"真值", {"truth"}}, {"地图/换图", {"map_server"}},
+     {"全局规划", {"gp"}}, {"move_base/任务网关", {"move_base"}}, {"decider", {"decider"}},
+@@ -157,6 +159,7 @@
+         details += QString::fromStdString(msg.evidence_keys[index] + " = " + msg.evidence_values[index]) + "\n";
+       for (const auto & limit : msg.limitations) details += "观测边界：" + QString::fromStdString(limit) + "\n";
+     }
++    if (row.first == "地图/换图") details += authority_history_.text();
+     if (row.first == "全局规划") {
+       // Preserve the existing lamp's planning-result meaning; health has its own text.
+       module_labels_.at(row.first)->setText(module_labels_.at(row.first)->text() + "\n" + details);
+--- before/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
++++ after/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+@@ -11,6 +11,7 @@
+ #include "carla_sim_msgs/msg/operation_status.hpp"
+ #include "carla_sim_rviz_panel/gp_fault_observer.hpp"
+ #include "carla_sim_rviz_panel/module_diagnostic_observer.hpp"
++#include "carla_sim_rviz_panel/authority_event_history.hpp"
+ #include "carla_sim_msgs/msg/sim_status.hpp"
+ #include "carla_sim_msgs/msg/task_context.hpp"
+ #include "carla_sim_msgs/srv/cancel_task.hpp"
+@@ -162,6 +163,7 @@
+   rclcpp::Subscription<communication_msgs::msg::GlobalPlannerFault>::SharedPtr gp_sub_;
+   std::unique_ptr<GpFaultObserver> gp_observer_;
+   std::unique_ptr<ModuleDiagnosticObserver> module_observer_;
++  AuthorityEventHistory authority_history_;
+   rclcpp::Subscription<carla_sim_msgs::msg::ModuleHealth>::SharedPtr module_health_sub_;
+   rclcpp::Subscription<carla_sim_msgs::msg::ModuleLaunchIdentityArray>::SharedPtr module_identity_sub_;
+   std::set<std::string> module_authority_endpoints_, module_health_endpoints_;
+--- before/ws/src/carla_sim_rviz_panel/CMakeLists.txt
++++ after/ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -64,6 +64,10 @@
+ 
+ if(BUILD_TESTING)
+   find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(authority_event_history_test test/authority_event_history_test.cpp)
++  target_include_directories(authority_event_history_test PRIVATE include)
++  target_link_libraries(authority_event_history_test Qt5::Widgets)
++  ament_target_dependencies(authority_event_history_test carla_sim_msgs)
+   ament_add_gtest(module_diagnostic_observer_test test/module_diagnostic_observer_test.cpp)
+   target_include_directories(module_diagnostic_observer_test PRIVATE include)
+   ament_target_dependencies(module_diagnostic_observer_test carla_sim_msgs)
+--- /dev/null
++++ after/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/authority_event_history.hpp
+@@ -0,0 +1,181 @@
++#ifndef CARLA_SIM_RVIZ_PANEL_AUTHORITY_EVENT_HISTORY_HPP
++#define CARLA_SIM_RVIZ_PANEL_AUTHORITY_EVENT_HISTORY_HPP
++#include "carla_sim_rviz_panel/module_diagnostic_observer.hpp"
++#include <QDir>
++#include <QFile>
++#include <QFileInfo>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QRegularExpression>
++#include <QString>
++#include <algorithm>
++#include <cmath>
++#include <chrono>
++#include <deque>
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++namespace carla_sim_rviz_panel {
++// Read-only projection of the sole authority journal. Never a health/control
++// source. Byte/line/display bounds are explicit; unread data is not "no faults".
++class AuthorityEventHistory {
++public:
++  using Anchor = ModuleDiagnosticObserver::Anchor;
++  explicit AuthorityEventHistory(qint64 budget = 262144, qint64 max_line = 1048576)
++  : budget_(std::clamp<qint64>(budget, 1, 262144)),
++    max_line_(std::clamp<qint64>(max_line, 1, 1048576)) {}
++
++  void anchor(const Anchor & value, bool live, const QString & anchor_path) {
++    live_ = live;
++    if (!live) {file_.close(); return;}
++    const QString directory = QFileInfo(anchor_path).canonicalPath();
++    const QString authority = QString::fromStdString(value.authority);
++    if (directory.isEmpty() || value.session.empty() || value.boot.empty() ||
++        !value.pid || !value.start ||
++        !QRegularExpression("^[A-Za-z0-9_-]{1,128}$").match(authority).hasMatch()) {
++      live_ = false; file_.close(); return;
++    }
++    const QString path = QDir(directory).filePath("diagnostics-" + authority + ".jsonl");
++    if (path != path_ || !same(value, anchor_)) {
++      file_.close(); path_ = path; anchor_ = value;
++      offset_ = 0; sequence_ = stamp_ = accepted_ = rejected_ = 0;
++      inode_ = device_ = 0; pending_.clear(); events_.clear();
++      error_.clear(); failed_ = skipping_ = caught_up_ = false;
++    }
++  }
++
++  void poll(uint64_t now) {
++    if (!live_ || failed_ || path_.isEmpty()) return;
++    if (!file_.isOpen()) {
++      // Refuse symlinks, devices and FIFOs without blocking on their open.
++      const int fd = ::open(QFile::encodeName(path_).constData(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
++      if (fd < 0) {error_ = "日志尚不可读"; caught_up_ = false; return;}
++      struct stat info{};
++      if (::fstat(fd, &info) || !S_ISREG(info.st_mode) ||
++          (inode_ && (inode_ != info.st_ino || device_ != info.st_dev))) {
++        ::close(fd); fail("日志类型或文件身份变化"); return;
++      }
++      if (!file_.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
++        ::close(fd); fail("日志文件句柄不可读"); return;
++      }
++      inode_ = info.st_ino; device_ = info.st_dev;
++      if (!file_.seek(offset_)) {fail("日志读取位置不可恢复"); return;}
++    }
++    struct stat path_info{};
++    if (::lstat(QFile::encodeName(path_).constData(), &path_info) ||
++        !S_ISREG(path_info.st_mode) || inode_ != path_info.st_ino || device_ != path_info.st_dev ||
++        path_info.st_size < offset_) {fail("日志被替换、截断或移除"); return;}
++    const qint64 available = path_info.st_size - offset_;
++    const auto bytes = file_.read(std::min(budget_, available));
++    if (file_.error() != QFileDevice::NoError) {fail("日志读取失败"); return;}
++    offset_ += bytes.size();
++    pending_.append(bytes);
++    // The file can grow between the caller's clock read and this read. Compare
++    // event timestamps to a clock sampled after obtaining the bytes.
++    now = std::max<uint64_t>(now, std::chrono::duration_cast<std::chrono::nanoseconds>(
++        std::chrono::steady_clock::now().time_since_epoch()).count());
++    while (true) {
++      const auto end = pending_.indexOf('\n');
++      if (end < 0) break;
++      const auto line = pending_.left(end); pending_.remove(0, end + 1);
++      if (skipping_ || line.size() > max_line_) {
++        if (!skipping_) ++rejected_;
++        skipping_ = false; continue;
++      }
++      consume(line, now);
++    }
++    if (pending_.size() > max_line_) {
++      if (!skipping_) ++rejected_;
++      skipping_ = true; pending_.clear();
++    }
++    caught_up_ = offset_ == path_info.st_size && pending_.isEmpty() && !skipping_;
++    error_.clear();
++  }
++
++  QString text() const {
++    QString result = live_ ? "协调器历史：当前生产者身份已核验；不代表模块健康\n" :
++      "协调器历史：来源已退出或未核验；不作为当前结论\n";
++    result += "生产者 map_switch_supervisor；会话 " + QString::fromStdString(anchor_.session) + "\n";
++    result += "原日志：" + path_ + "\n";
++    if (!error_.isEmpty()) result += "历史读取未知：" + error_ + "\n";
++    if (!live_) result += "仅保留已读取历史；退出后的未读记录未补采\n";
++    else if (!caught_up_) result += "历史尚未读完或末行未完成；不能判断没有其他事件\n";
++    else result += "已读至本次文件尾；不证明队列或写盘证据完整\n";
++    if (rejected_) result += QString("历史不完整：拒绝/超长记录 %1 项\n").arg(rejected_);
++    result += QString("已读取事件 %1 项，仅展示最近 %2 项；原日志保留完整内容\n")
++      .arg(accepted_).arg(events_.size());
++    for (const auto & event : events_) {
++      result += "历史事件 " + event.name_space + "/" + event.code + "：" + event.reason + "\n";
++      if (!event.mapped) result += "未映射代码；仅显示原始证据，不推断健康\n";
++      // Preserve original decimal spelling, including large integer evidence.
++      // Re-serializing a QJsonObject would round values above 2^53.
++      result += QString::fromUtf8(event.preview);
++      if (event.truncated) result += " [显示截断；完整内容见原日志]";
++      result += "\n";
++    }
++    return result;
++  }
++  uint64_t accepted() const {return accepted_;}
++  uint64_t rejected() const {return rejected_;}
++  bool caughtUp() const {return caught_up_;}
++  bool failed() const {return failed_;}
++  qint64 offset() const {return offset_;}
++
++private:
++  static bool same(const Anchor & a, const Anchor & b) {
++    return a.session == b.session && a.authority == b.authority && a.boot == b.boot &&
++      a.pid == b.pid && a.start == b.start;
++  }
++  static bool integer(const QJsonValue & value, uint64_t & result) {
++    const double number = value.toDouble(-1);
++    if (!value.isDouble() || !std::isfinite(number) || number < 1 ||
++        number > 9007199254740991. || std::floor(number) != number) return false;
++    result = static_cast<uint64_t>(number); return true;
++  }
++  void fail(const QString & why) {error_ = why; failed_ = true; caught_up_ = false; file_.close();}
++  void consume(const QByteArray & line, uint64_t now) {
++    QJsonParseError error;
++    const auto document = QJsonDocument::fromJson(line, &error);
++    if (error.error != QJsonParseError::NoError || !document.isObject()) {++rejected_; return;}
++    const auto row = document.object();
++    if (row["kind"].toString() != "authority_operation_result") return;
++    uint64_t pid = 0, start = 0, seq = 0, stamp = 0, received = 0;
++    if (row["schema_version"].toDouble() != 1 || row["producer"].toString() != "map_switch_supervisor" ||
++        row["session_id"].toString().toStdString() != anchor_.session ||
++        row["authority_instance"].toString().toStdString() != anchor_.authority ||
++        row["host_boot_id"].toString().toStdString() != anchor_.boot ||
++        !integer(row["process_id"], pid) || pid != anchor_.pid ||
++        !integer(row["process_start_ticks"], start) || start != anchor_.start ||
++        !integer(row["event_sequence"], seq) || seq <= sequence_ ||
++        !integer(row["detected_monotonic_ns"], stamp) || stamp < stamp_ ||
++        !integer(row["received_monotonic_ns"], received) || stamp > received || received > now ||
++        row["event_id"].toString().isEmpty() || row["code_namespace"].toString().isEmpty() ||
++        row["code"].toString().isEmpty() || !row["reason"].isString() || !row["evidence"].isObject()) {
++      ++rejected_; return;
++    }
++    if (seq != sequence_ + 1) ++rejected_;  // Explicit gap, never silently complete.
++    sequence_ = seq; stamp_ = stamp; ++accepted_;
++    const auto name_space = row["code_namespace"].toString(), code = row["code"].toString();
++    const bool mapped = name_space == "REQUEST" &&
++      (code == "REJECTED" || code == "OPERATION_FAILED" || code == "CALLBACK_EXCEPTION");
++    events_.push_back({name_space, code, row["reason"].toString().left(512),
++                      line.left(8192), line.size() > 8192, mapped});
++    if (events_.size() > 8) events_.pop_front();
++  }
++  Anchor anchor_;
++  bool live_ = false, failed_ = false, skipping_ = false, caught_up_ = false;
++  QFile file_;
++  QString path_, error_;
++  QByteArray pending_;
++  qint64 offset_ = 0, budget_, max_line_;
++  uint64_t inode_ = 0, device_ = 0, sequence_ = 0, stamp_ = 0, accepted_ = 0, rejected_ = 0;
++  struct DisplayEvent {
++    QString name_space, code, reason;
++    QByteArray preview;
++    bool truncated, mapped;
++  };
++  std::deque<DisplayEvent> events_;
++};
++}  // namespace carla_sim_rviz_panel
++#endif
+--- /dev/null
++++ after/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp
+@@ -0,0 +1,121 @@
++#include "carla_sim_rviz_panel/authority_event_history.hpp"
++#include <gtest/gtest.h>
++#include <QTemporaryDir>
++
++using History = carla_sim_rviz_panel::AuthorityEventHistory;
++namespace {
++History::Anchor anchor() {return {"session", "authority", "boot", 42, 123};}
++uint64_t now() {return std::chrono::duration_cast<std::chrono::nanoseconds>(
++    std::chrono::steady_clock::now().time_since_epoch()).count();}
++QJsonObject event(int seq = 1) {
++  return {{"kind", "authority_operation_result"}, {"schema_version", 1},
++    {"producer", "map_switch_supervisor"}, {"session_id", "session"},
++    {"authority_instance", "authority"}, {"host_boot_id", "boot"},
++    {"process_id", 42}, {"process_start_ticks", 123}, {"event_sequence", seq},
++    {"detected_monotonic_ns", 100. + seq}, {"received_monotonic_ns", 100. + seq},
++    {"event_id", "event-" + QString::number(seq)}, {"code_namespace", "REQUEST"},
++    {"code", "REJECTED"}, {"reason", "original refusal"},
++    {"evidence", QJsonObject{{"operation_id", "op-" + QString::number(seq)}}}};
++}
++void append(const QString & path, const QByteArray & data, bool truncate = false) {
++  QFile file(path); ASSERT_TRUE(file.open(QIODevice::WriteOnly |
++    (truncate ? QIODevice::Truncate : QIODevice::Append)));
++  ASSERT_EQ(file.write(data), data.size());
++}
++QByteArray line(QJsonObject row) {return QJsonDocument(row).toJson(QJsonDocument::Compact) + '\n';}
++struct Paths {
++  QTemporaryDir dir;
++  QString anchor = dir.filePath("authority-authority.json");
++  QString journal = dir.filePath("diagnostics-authority.jsonl");
++  // Production passes an existing, independently verified anchor file.
++  Paths() {append(anchor, "{}");}
++};
++}
++
++TEST(AuthorityHistory, VerifiedProducerRequiredAndExitRetainsOnlyHistory) {
++  Paths p; append(p.journal, line(event())); History h;
++  h.anchor(anchor(), false, p.anchor); h.poll(now()); EXPECT_EQ(h.accepted(), 0u);
++  h.anchor(anchor(), true, p.anchor); h.poll(now()); ASSERT_EQ(h.accepted(), 1u);
++  EXPECT_TRUE(h.caughtUp()); EXPECT_TRUE(h.text().contains("op-1"));
++  h.anchor(anchor(), false, p.anchor); append(p.journal, line(event(2))); h.poll(now());
++  EXPECT_EQ(h.accepted(), 1u); EXPECT_TRUE(h.text().contains("来源已退出或未核验"));
++  EXPECT_TRUE(h.text().contains("op-1")); EXPECT_FALSE(h.text().contains("op-2"));
++  h.anchor(anchor(), true, p.anchor); h.poll(now()); EXPECT_EQ(h.accepted(), 2u);
++}
++
++TEST(AuthorityHistory, WrongIdentitySequenceAndFutureTimeAreRejected) {
++  Paths p; QByteArray data;
++  for (const auto & key : {"session_id", "authority_instance", "host_boot_id", "producer"}) {
++    auto row = event(); row[key] = "foreign"; data += line(row);
++  }
++  auto wrong = event(); wrong["process_start_ticks"] = 124; data += line(wrong);
++  wrong = event(); wrong["process_id"] = 43; data += line(wrong);
++  wrong = event(); wrong["received_monotonic_ns"] = double(now() + 60000000000ULL);
++  data += line(wrong);
++  data += line(event()); data += line(event());  // duplicate sequence
++  data += line(event(3));  // missing sequence 2 remains explicit
++  append(p.journal, data); History h; h.anchor(anchor(), true, p.anchor); h.poll(now());
++  EXPECT_EQ(h.accepted(), 2u); EXPECT_EQ(h.rejected(), 9u);
++  EXPECT_TRUE(h.text().contains("历史不完整"));
++}
++
++TEST(AuthorityHistory, BoundedReadsPartialLinesAndDisplayLimit) {
++  Paths p; QByteArray data;
++  for (int i = 1; i <= 10; ++i) data += line(event(i));
++  append(p.journal, data.left(data.size() - 1)); History h(64);
++  h.anchor(anchor(), true, p.anchor); h.poll(now());
++  EXPECT_LE(h.offset(), 64); EXPECT_FALSE(h.caughtUp());
++  for (int i = 0; i < 200; ++i) h.poll(now());
++  EXPECT_EQ(h.accepted(), 9u); EXPECT_FALSE(h.caughtUp());
++  append(p.journal, "\n"); h.poll(now());
++  EXPECT_EQ(h.accepted(), 10u); EXPECT_TRUE(h.caughtUp());
++  EXPECT_TRUE(h.text().contains("仅展示最近 8 项"));
++  EXPECT_FALSE(h.text().contains("\"op-1\"")); EXPECT_TRUE(h.text().contains("op-10"));
++}
++
++TEST(AuthorityHistory, MalformedAndOversizeDoNotHideFollowingEvent) {
++  Paths p; append(p.journal, "invalid-json\n" + QByteArray(2000, 'x') + '\n' + line(event()));
++  History h(64, 1000); h.anchor(anchor(), true, p.anchor);
++  for (int i = 0; i < 100; ++i) h.poll(now());
++  EXPECT_EQ(h.rejected(), 2u); EXPECT_EQ(h.accepted(), 1u); EXPECT_TRUE(h.caughtUp());
++}
++
++TEST(AuthorityHistory, ReplacementAndTruncationAreNotSilentlyRestarted) {
++  Paths p; append(p.journal, line(event())); History h;
++  h.anchor(anchor(), true, p.anchor); h.poll(now()); ASSERT_EQ(h.accepted(), 1u);
++  append(p.journal, "", true); h.poll(now()); EXPECT_TRUE(h.failed());
++  append(p.journal, line(event(2))); h.poll(now()); EXPECT_EQ(h.accepted(), 1u);
++  History replaced; replaced.anchor(anchor(), true, p.anchor); replaced.poll(now());
++  ASSERT_TRUE(QFile::rename(p.journal, p.journal + ".old"));
++  append(p.journal, line(event(3))); replaced.poll(now()); EXPECT_TRUE(replaced.failed());
++}
++
++TEST(AuthorityHistory, RejectsSymlinkAndFifoWithoutReadingOtherFile) {
++  Paths p; const auto original = p.dir.filePath("protected.jsonl"); append(original, line(event()));
++  ASSERT_TRUE(QFile::link(original, p.journal)); History h;
++  h.anchor(anchor(), true, p.anchor); h.poll(now()); EXPECT_EQ(h.accepted(), 0u);
++  ASSERT_TRUE(QFile::remove(p.journal)); ASSERT_EQ(::mkfifo(QFile::encodeName(p.journal).constData(), 0600), 0);
++  h.poll(now()); EXPECT_TRUE(h.failed()); EXPECT_EQ(h.accepted(), 0u);
++  QFile file(original); ASSERT_TRUE(file.open(QIODevice::ReadOnly)); EXPECT_EQ(file.readAll(), line(event()));
++}
++
++TEST(AuthorityHistory, NewVerifiedAuthorityStartsSeparateHistory) {
++  Paths p; append(p.journal, line(event())); History h;
++  h.anchor(anchor(), true, p.anchor); h.poll(now()); ASSERT_EQ(h.accepted(), 1u);
++  auto next = anchor(); next.authority = "new";
++  auto row = event(); row["authority_instance"] = "new";
++  row["evidence"] = QJsonObject{{"operation_id", "new-operation"}};
++  append(p.dir.filePath("diagnostics-new.jsonl"), line(row));
++  append(p.dir.filePath("authority-new.json"), "{}");
++  h.anchor(next, true, p.dir.filePath("authority-new.json")); h.poll(now());
++  EXPECT_EQ(h.accepted(), 1u); EXPECT_TRUE(h.text().contains("new-operation"));
++  EXPECT_FALSE(h.text().contains("op-1"));
++}
++
++TEST(AuthorityHistory, UnknownCodeAndLargeEvidenceRemainExplicitAndUnmodified) {
++  Paths p; auto row = event(); row["code"] = "FUTURE_UNKNOWN_CODE";
++  auto bytes = line(row); bytes.replace("\"op-1\"", "18446744073709551615");
++  append(p.journal, bytes); History h; h.anchor(anchor(), true, p.anchor); h.poll(now());
++  EXPECT_EQ(h.accepted(), 1u); EXPECT_TRUE(h.text().contains("未映射代码"));
++  EXPECT_TRUE(h.text().contains("18446744073709551615"));
++}

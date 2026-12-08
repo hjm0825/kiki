@@ -1,0 +1,874 @@
+--- runs/extra-task-7/20261027/resource-budget-34/before/ws/src/carla_sim_rviz_panel/CMakeLists.txt
++++ ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -81,5 +81,11 @@
+   target_include_directories(scene_panel_probe PRIVATE include)
+   target_link_libraries(scene_panel_probe ${PROJECT_NAME} Qt5::Widgets)
+   ament_target_dependencies(scene_panel_probe communication_msgs pluginlib rclcpp rviz_common)
++  add_executable(module_diagnostic_render_test test/module_diagnostic_render_test.cpp)
++  target_include_directories(module_diagnostic_render_test PRIVATE include)
++  target_link_libraries(module_diagnostic_render_test ${PROJECT_NAME} Qt5::Widgets)
++  ament_target_dependencies(module_diagnostic_render_test communication_msgs rclcpp rviz_common carla_sim_msgs)
++  add_test(NAME module_diagnostic_render_test COMMAND module_diagnostic_render_test)
++  set_tests_properties(module_diagnostic_render_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+ endif()
+ ament_package()
+--- runs/extra-task-7/20261027/resource-budget-34/before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -25,7 +25,9 @@
+ bool coded(const carla_sim_msgs::msg::DiagnosticIssue & issue) {
+   static const std::map<std::string, std::set<std::string>> catalog = {
+     {"HEALTH", {"WORK_PROGRESS_STALE", "WORK_BUDGET_EXCEEDED", "SOURCE_EXCEPTION"}},
+-    {"RESOURCE", {"GPU_THERMAL_ACTIVE", "THERMAL_COUNTER_INCREASE", "OBSERVATION_UNAVAILABLE"}},
++    {"RESOURCE", {"GPU_THERMAL_ACTIVE", "THERMAL_COUNTER_INCREASE", "OBSERVATION_UNAVAILABLE",
++                  "CPU_PRESSURE", "RAM_PRESSURE", "GPU_MEMORY_PRESSURE"}},
++    {"LEASE_CURRENT", {"UNAVAILABLE"}},
+     {"RUNTIME", {"FRAME_NOT_INCREASING", "SIM_TIME_NOT_INCREASING", "SAFETY_LOCK_ACTIVE"}},
+     {"CONTROL_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
+                         "future_stamp", "stale_on_arrival", "range_error"}},
+@@ -184,7 +186,18 @@
+               .arg(value["clocks_event_reasons.hw_thermal_slowdown"].toString("未知"))
+               .arg(value["clocks_event_reasons.sw_thermal_slowdown"].toString("未知"));
+           }
+-          details += "全主机数据包含其他负载；数值超限门待确认。完整资源证据见本会话诊断日志。\n";
++          if (resource["numeric_limits"].toString() == "ET7-20261027-APPROVED-RESOURCE-1" &&
++              resource["numeric_windows"].isObject()) {
++            const auto windows = resource["numeric_windows"].toObject();
++            details += QString("CPU30秒窗口：%1；覆盖%2秒；区间平均%3%。\n")
++              .arg(windows["ready"].toBool() ? "完整" : "未完整，不能据此判正常")
++              .arg(windows["cpu_covered_ns"].toDouble()/1e9, 0, 'f', 2)
++              .arg(windows["cpu_average_percent"].isDouble() ?
++                QString::number(windows["cpu_average_percent"].toDouble(), 'f', 1) : "未知");
++            details += "全主机包含其他负载；已批准CPU30秒85/95%、RAM/显存5秒85/95%压力门。完整资源证据见本会话诊断日志。\n";
++          } else {
++            details += "当前来源未提供已批准的资源数值门实施证据；不能只凭采样判资源正常。\n";
++          }
+         } else {
+           details += QString::fromStdString(msg.evidence_keys[index] + " = " + msg.evidence_values[index]) + "\n";
+         }
+--- runs/extra-task-7/20261027/resource-budget-34/before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py
+@@ -1,11 +1,12 @@
+ """Read-only host resource evidence, owned by the existing runtime source.
+ 
+ No business callback calls the sampler. Host measurements include other work.
+-This detects explicit thermal evidence, not unapproved utilization limits.
++Thermal evidence and approved ET7 resource pressure never authorize control.
+ """
+ from __future__ import annotations
+ 
+ import csv
++from collections import deque
+ import io
+ import json
+ import math
+@@ -26,6 +27,90 @@
+     'clocks_event_reasons_counters.sw_thermal_slowdown')
+ GPU_FLAGS = GPU_FIELDS[-4:-2]
+ GPU_COUNTERS = GPU_FIELDS[-2:]
++RESOURCE_BUDGET_VERSION = 'ET7-20261027-APPROVED-RESOURCE-1'
++
++
++class PressureWindows:
++    """Bounded state inside the existing resource worker; no IO or control."""
++    def __init__(self):
++        self.started = None
++        self.cpu = deque()
++        self.high_since = {}
++        self.active = {}
++
++    def interrupt(self):
++        self.started = None
++        self.cpu.clear()
++        self.high_since.clear()
++        # An observation hole is not evidence that known pressure disappeared.
++
++    def update(self, sample, valid):
++        started = sample['started_ns']
++        if not valid:
++            self.interrupt()
++            return list(self.active.values()), {'ready': False, 'interrupted': True}, None
++        previous, self.started = self.started, started
++        if previous is not None:
++            self.cpu.append((previous, started, sample['host']['cpu_busy_percent']))
++        cutoff = started - 30_000_000_000
++        while self.cpu and self.cpu[0][1] <= cutoff:
++            self.cpu.popleft()
++        if len(self.cpu) > 512:
++            self.interrupt()
++            return list(self.active.values()), {'ready': False}, 'CPU interval capacity exceeded'
++        covered = sum(end-max(begin, cutoff) for begin, end, _ in self.cpu)
++        cpu_ready = covered == 30_000_000_000
++        average = (sum((end-max(begin, cutoff))*value for begin, end, value in self.cpu)
++                   / covered if covered else None)
++        windows = dict(ready=cpu_ready, cpu_covered_ns=covered, cpu_average_percent=average,
++                       cpu_window_ns=30_000_000_000, cpu_intervals=len(self.cpu),
++                       memory_duration_ns=5_000_000_000, memory={}, evaluated_pressure_scopes=[])
++
++        def pressure(code, identity, threshold, severity, value, duration, since):
++            return Problem('RESOURCE', code,
++                '主机资源%s压力；不是runtime线程损坏或本仿真负载归因' % ('严重' if severity == 2 else '持续'),
++                severity=severity, scope='host/resources/' + identity + '/' + str(threshold),
++                safety_action='只读资源压力；不制动、不重试、不解除后端锁',
++                recovery='新鲜完整观测低于对应门限；健康仍须连续2秒/4份新快照恢复',
++                evidence=tuple((k,json.dumps(v,ensure_ascii=False,allow_nan=False)) for k,v in (
++                    ('budget_version',RESOURCE_BUDGET_VERSION), ('threshold_percent',threshold),
++                    ('observed_percent',value), ('duration_ns',duration),
++                    ('window_start_ns',since), ('window_end_ns',started),
++                    ('sample_sequence',sample['sequence']))))
++
++        if cpu_ready:
++            for threshold, severity in ((85, 1), (95, 2)):
++                key = ('cpu', threshold)
++                if average >= threshold:
++                    self.active[key] = pressure('CPU_PRESSURE', 'cpu', threshold, severity,
++                                                average, covered, cutoff)
++                    windows['evaluated_pressure_scopes'].append(self.active[key].scope)
++                else:
++                    self.active.pop(key, None)
++        memory = sample['host']['memory_kib']
++        total, available = integer(memory['MemTotal']), integer(memory['MemAvailable'])
++        metrics = [('ram', 'RAM_PRESSURE', 100*(total-available)/total)]
++        for uuid, row in sample['gpus'].items():
++            identity = 'gpu/' + uuid + '/' + row['driver_version']
++            metrics.append((identity, 'GPU_MEMORY_PRESSURE',
++                            100*float(row['memory.used'])/float(row['memory.total'])))
++        for identity, code, value in metrics:
++            windows['memory'][identity] = dict(used_percent=value, continuous_high_ns={})
++            for threshold, severity in ((85, 1), (95, 2)):
++                key = (identity, threshold)
++                if value < threshold:
++                    self.high_since.pop(key, None)
++                    self.active.pop(key, None)
++                    duration = 0
++                else:
++                    since = self.high_since.setdefault(key, started)
++                    duration = started - since
++                    if duration >= 5_000_000_000:
++                        self.active[key] = pressure(code, identity, threshold, severity,
++                                                    value, duration, since)
++                        windows['evaluated_pressure_scopes'].append(self.active[key].scope)
++                windows['memory'][identity]['continuous_high_ns'][str(threshold)] = duration
++        return list(self.active.values()), windows, None
+ 
+ 
+ def read_small(path, limit=65536):
+@@ -206,17 +291,25 @@
+         self.previous_sequence = 0
+         self.flags = {}
+         self.inventory = {}
+-
+-    def evaluate(self, sample):
++        self.last_started = None
++        self.pressure = PressureWindows()
++
++    def evaluate(self, sample, *, now_ns=None):
+         errors = dict(sample['errors'])
+         started,finished = integer(sample['started_ns']),integer(sample['finished_ns'])
++        now = time.monotonic_ns() if now_ns is None else integer(now_ns)
+         if finished < started or finished-started > 3_000_000_000:
+-            errors['sample_span'] = 'sample interval invalid or exceeds candidate3s; early reads are stale'
++            errors['sample_span'] = 'sample interval invalid or exceeds approved3s; early reads are stale'
++        if now < finished or now-started > 3_000_000_000:
++            errors['sample_age'] = 'sample future or older than approved3s at evaluation'
++        if self.last_started is not None and not 0 < started-self.last_started <= 1_500_000_000:
++            errors['sample_cadence'] = 'sampling start gap outside (0,1.5s]; continuous interval broken'
++        self.last_started = started
+         try:
+             host = sample['host']
+             busy = host['cpu_busy_percent']
+             memory = host['memory_kib']
+-            if busy is None or not math.isfinite(busy) or not 0 <= busy <= 100:
++            if isinstance(busy,bool) or busy is None or not math.isfinite(busy) or not 0 <= busy <= 100:
+                 raise ValueError('host CPU interval unavailable')
+             total,available = integer(memory['MemTotal']),integer(memory['MemAvailable'])
+             swap,free = integer(memory['SwapTotal']),integer(memory['SwapFree'])
+@@ -230,6 +323,7 @@
+             errors['host_values'] = str(exc)
+         current = {}
+         completed = []
++        inactive_flags = []
+         baseline_missing = False
+         def event(code, scope, reason, evidence):
+             return Problem('RESOURCE',code,reason,severity=1,scope='host/resources/'+scope,
+@@ -265,13 +359,20 @@
+                 errors[group] = 'resource source inventory missing or changed; restart needed for new inventory'
+         sequence = integer(sample['sequence'])
+         if sequence <= self.previous_sequence:
++            self.pressure.interrupt()
+             raise ValueError('resource sample sequence not increasing')
++        if self.previous_sequence and sequence != self.previous_sequence+1:
++            errors['sample_sequence'] = 'resource samples missing; continuous interval broken'
+         self.previous_sequence = sequence
+         for path,value in sample['cpu_counters'].items():
+             counter(('cpu',path),value)
+         if not sample['cpu_counters']:
+             errors['cpu_counters'] = 'no CPU thermal counter evidence'
+         for uuid,row in sample['gpus'].items():
++            if (not set(GPU_FIELDS).issubset(row) or row['uuid'] != uuid or
++                    not isinstance(row['driver_version'],str) or not row['driver_version']):
++                errors[uuid+'/fields'] = 'required GPU fields or identity unavailable'
++                continue
+             for key in GPU_FLAGS:
+                 identity=(uuid,key)
+                 value=row[key]
+@@ -280,7 +381,7 @@
+                         '驱动报告GPU热降频标志Active；不是本模块损坏或负载归因',
+                         (('flag',value),('sample_sequence',str(sequence))))
+                 elif value == 'Not Active':
+-                    self.flags.pop(identity,None)
++                    inactive_flags.append(identity)
+                 else:
+                     errors[uuid+'/'+key] = 'thermal flag unavailable'
+             for key in GPU_COUNTERS:
+@@ -290,13 +391,13 @@
+                     value=float(row[key])
+                     if not math.isfinite(value) or value<0:
+                         raise ValueError('nonfinite/negative')
+-                except ValueError:
++                except (ValueError,TypeError):
+                     errors[uuid+'/'+key]='numeric GPU observation unavailable'
+             try:
+                 total,used=float(row['memory.total']),float(row['memory.used'])
+                 if not total>0 or not 0<=used<=total or not 0<=float(row['utilization.gpu'])<=100:
+                     raise ValueError('GPU memory/utilization values inconsistent')
+-            except ValueError as exc:
++            except (ValueError,TypeError) as exc:
+                 errors[uuid+'/ranges']=str(exc)
+         if not sample['gpus']:
+             errors['gpu']='GPU evidence unavailable'
+@@ -305,12 +406,34 @@
+         self.previous=current
+         if baseline_missing:
+             errors['counter_baseline']='first interval or changed source; no counter delta yet'
++        pressure_sources = {'ram', 'cpu'} | {
++            'gpu/' + uuid + '/' + row.get('driver_version', '')
++            for uuid,row in sample['gpus'].items() if isinstance(row.get('driver_version'),str)}
++        if any(key[0] not in pressure_sources for key in self.pressure.active):
++            errors['pressure_identity'] = 'known pressure source no longer observed; cannot infer recovery'
++        if not errors:
++            for identity in inactive_flags:
++                self.flags.pop(identity, None)
+         # Unknown devices/read failures retain known active flags until a fresh
+         # explicit Not Active for that device. No invented recovery on absence.
+-        active=list(self.flags.values())
++        pressure, windows, window_error = self.pressure.update(sample, not errors)
++        if window_error:
++            errors['pressure_window'] = window_error
++        active=[*self.flags.values(), *pressure]
++        # Retained pressure after a hole is still an active historical condition,
++        # but cannot assert current severity until that metric's window is valid.
++        evaluated = set(windows.get('evaluated_pressure_scopes', ()))
++        current_active = [*self.flags.values(), *[p for p in pressure if p.scope in evaluated]]
++        known_health = ('FAULT' if any(p.severity>=2 for p in current_active) else
++                        ('DEGRADED' if current_active or completed else 'OK'))
++        health = 'UNKNOWN' if errors else known_health
++        if not windows['ready'] and health == 'OK':
++            health = 'UNKNOWN'
++        if not windows['ready']:
++            errors['cpu_pressure_window'] = 'complete30s interval unavailable; partial average is not final'
+         if errors:
+             active.append(event('OBSERVATION_UNAVAILABLE','coverage',
+                 '资源必要观测或比较区间不完整，不能判断资源正常',
+                 tuple((str(k),str(v)) for k,v in errors.items())))
+-        health='UNKNOWN' if errors else ('DEGRADED' if active or completed else 'OK')
+-        return dict(health=health,active=active,completed=completed,errors=errors)
++        return dict(health=health,active=active,completed=completed,errors=errors,
++                    numeric_windows=windows,budget_version=RESOURCE_BUDGET_VERSION)
+--- runs/extra-task-7/20261027/resource-budget-34/before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -212,7 +212,9 @@
+         # Encoding and sensor IO are outside the shared business observation lock.
+         encoded = json.dumps(dict(sample=sample, assessment_errors=evaluation['errors'],
+             assessment=evaluation['health'], scope='host resources including unrelated workloads; not workload attribution',
+-            numeric_limits='utilization/memory/temperature/growth limits not approved or evaluated'),
++            numeric_limits=evaluation.get('budget_version', 'resource budget unavailable'),
++            numeric_windows=evaluation.get('numeric_windows'),
++            acceptance_scope='CPU/RAM/VRAM pressure only; tick/RSS/log/disk final acceptance remains separate'),
+             ensure_ascii=False, allow_nan=False)
+         if len(encoded.encode('utf-8')) > 131072:
+             raise ValueError('resource evidence exceeds bounded snapshot capability')
+@@ -658,7 +660,7 @@
+                 host_boot_id=self.boot, source_instance_id=self.instance,
+                 snapshot_sequence=sequence, published_monotonic_ns=now_ns,
+                 work_phase='WAITING_EVIDENCE', health='UNKNOWN',
+-                threshold_version='ET7-CANDIDATE-1-NOT-ACCEPTED',
++                threshold_version='ET7-20261027-APPROVED-PYTHON-RESOURCE-1',
+                 limitations=['尚无真实工作观测，心跳不能证明模块健康'])
+             if obs is not None:
+                 msg.work_phase, msg.health, msg.request_result = obs['phase'], obs['health'], obs['result']
+@@ -704,6 +706,7 @@
+                     evidence_value(runtime_frames), ensure_ascii=False, allow_nan=False)]
+                 msg.limitations = [*msg.limitations,
+                     '帧耗时为原tick计时至诊断入口；最近128次完成窗口，消费者须按源与序号核验覆盖']
++            original_work_fault = msg.health == 'FAULT'
+             if module == 'runtime' and self.collect_resources:
+                 resource_unknown = (resource_state is None or resource_exception or resource_losses or
+                     now_ns < resource_state['finished_ns'] or
+@@ -718,18 +721,21 @@
+                     msg.evidence_keys = [*msg.evidence_keys, 'host_resource_observation']
+                     msg.evidence_values = [*msg.evidence_values, resource_state['encoded']]
+                 msg.limitations = [*msg.limitations,
+-                    '资源为全主机观测，不归因于CARLA；采样1秒/新鲜度3秒为候选，资源数值超限门尚未批准']
+-                msg.capabilities = [*msg.capabilities, 'host_thermal_flags_and_counter_changes']
++                    '资源为全主机观测，不归因于CARLA；已批准CPU30秒85/95%、RAM/显存5秒85/95%；完整长稳另验']
++                msg.capabilities = [*msg.capabilities, 'host_thermal_flags_and_counter_changes',
++                                    'approved_cpu_ram_vram_pressure_windows']
+                 with self.lock:
+                     ledger = self.ledgers.setdefault('runtime:resource_timeout', IssueLedger())
+                     problems = [Problem('RESOURCE', 'OBSERVATION_UNAVAILABLE',
+-                        '资源采样缺失/超出候选3秒新鲜度/历史损失或采样器异常: '+resource_exception,
++                        '资源采样缺失/超出批准3秒新鲜度/历史损失或采样器异常: '+resource_exception,
+                         severity=1, scope='host/resources/stream')] if resource_unknown else []
+                     events = ledger.update(problems, now_ns)
+                 msg.issues = [*msg.issues, *[DiagnosticIssue(**row) for row in events]]
+                 if msg.health != 'FAULT':
+                     if resource_unknown or resource_state['health'] == 'UNKNOWN':
+                         msg.health = 'UNKNOWN'
++                    elif resource_state['health'] == 'FAULT':
++                        msg.health = 'FAULT'
+                     elif resource_state['health'] == 'DEGRADED' and msg.health == 'OK':
+                         msg.health = 'DEGRADED'
+             if module == 'tracker':
+@@ -757,7 +763,7 @@
+                 # original work/backend FAULT. Other loss semantics are unchanged.
+                 other_loss = any(value for key,value in losses.items()
+                     if key not in ('runtime:resources','runtime:resource_timeout'))
+-                if msg.health != 'FAULT' or other_loss:
++                if not original_work_fault or other_loss:
+                     msg.health = 'UNKNOWN'
+                 msg.limitations = [*msg.limitations, '诊断历史发生丢弃；完整性不可确认']
+             if self.error:
+@@ -771,7 +777,7 @@
+                     msg.issues = [*msg.issues, *control_events]
+                     if any(i.active for i in control_events) and msg.health == 'OK':
+                         msg.health = 'DEGRADED'
+-                    if self.collect_resources and self.resource_revision != resource_revision and msg.health != 'FAULT':
++                    if self.collect_resources and self.resource_revision != resource_revision and not original_work_fault:
+                         msg.health = 'UNKNOWN'
+                         msg.limitations = [*msg.limitations, '资源观测在快照生成期间变化；等待下一份一致观测']
+                     if self.control_revision != control_revision and msg.health != 'FAULT':
+--- runs/extra-task-7/20261027/resource-budget-34/before/ws/src/carla_sim_adapter/test/test_diagnostic_resources.py
++++ ws/src/carla_sim_adapter/test/test_diagnostic_resources.py
+@@ -20,10 +20,15 @@
+         cpu_temperature_c={'core0':50.},gpus={'GPU-test':gpu})
+ 
+ 
++def evaluate(evaluator, row):
++    # Deterministic synthetic timestamps; production evaluate defaults to real now.
++    return evaluator.evaluate(row, now_ns=row['finished_ns'])
++
++
+ def stable():
+     evaluator=resource.ResourceEvaluator()
+-    assert evaluator.evaluate(sample())['health']=='UNKNOWN'
+-    assert evaluator.evaluate(sample(2))['health']=='OK'
++    assert evaluate(evaluator, sample())['health']=='UNKNOWN'
++    assert evaluate(evaluator, sample(2))['health']=='UNKNOWN' # CPU30s window warming
+     return evaluator
+ 
+ 
+@@ -39,54 +44,55 @@
+ def test_exact_counter_delta_history_and_units():
+     evaluator=stable();s=sample(3);s['cpu_counters']['package']=2
+     s['gpus']['GPU-test'][resource.GPU_COUNTERS[0]]='500'
+-    result=evaluator.evaluate(s)
+-    assert result['health']=='DEGRADED' and not result['active']
++    result=evaluate(evaluator, s)
++    assert result['health']=='DEGRADED'
++    assert {p.code for p in result['active']}=={'OBSERVATION_UNAVAILABLE'} # CPU window warming
+     assert len(result['completed'])==2
+     ev=[{k:json.loads(v) for k,v in p.evidence} for p in result['completed']]
+     assert {v['unit'] for v in ev}=={'count','microseconds'}
+     assert {v['delta'] for v in ev}=={2,500}
+     assert all(v['previous_sample_bounds_ns']==[2000000000,2000000100] for v in ev)
+     s['sequence']=4;s['started_ns']+=1_000_000_000;s['finished_ns']+=1_000_000_000
+-    assert evaluator.evaluate(s)['health']=='OK'
++    assert evaluate(evaluator, s)['health']=='UNKNOWN' # CPU30s window warming
+ 
+ 
+ def test_active_not_lost_by_failed_read_and_explicit_recovery():
+     evaluator=stable();s=sample(3);s['gpus']['GPU-test'][resource.GPU_FLAGS[0]]='Active'
+-    result=evaluator.evaluate(s);assert result['health']=='DEGRADED'
++    result=evaluate(evaluator, s);assert result['health']=='DEGRADED'
+     for n in (4,5):
+-        s=sample(n);s['gpus']={};result=evaluator.evaluate(s)
++        s=sample(n);s['gpus']={};result=evaluate(evaluator, s)
+         assert result['health']=='UNKNOWN'
+         assert any(p.code=='GPU_THERMAL_ACTIVE' for p in result['active'])
+-    result=evaluator.evaluate(sample(6));assert result['health']=='UNKNOWN' # new baseline after missing
+-    assert not any(p.code=='GPU_THERMAL_ACTIVE' for p in result['active'])
+-    assert evaluator.evaluate(sample(7))['health']=='OK'
++    result=evaluate(evaluator, sample(6));assert result['health']=='UNKNOWN' # new baseline after missing
++    assert any(p.code=='GPU_THERMAL_ACTIVE' for p in result['active']) # baseline unknown cannot clear
++    assert evaluate(evaluator, sample(7))['health']=='UNKNOWN' # interrupted CPU window must rebuild
+ 
+ 
+ @pytest.mark.parametrize('group',['cpu_counters','cpu_frequency_khz','cpu_temperature_c','gpus'])
+ def test_missing_inventory_never_recovers_to_ok_without_return(group):
+     evaluator=stable()
+     for n in (3,4):
+-        s=sample(n);s[group]={};assert evaluator.evaluate(s)['health']=='UNKNOWN'
++        s=sample(n);s[group]={};assert evaluate(evaluator, s)['health']=='UNKNOWN'
+ 
+ 
+ @pytest.mark.parametrize('value',['N/A','nan','inf','-1'])
+ def test_unavailable_counter_not_zero_or_recovery(value):
+     evaluator=stable();s=sample(3);s['gpus']['GPU-test'][resource.GPU_COUNTERS[0]]=value
+-    result=evaluator.evaluate(s);assert result['health']=='UNKNOWN' and not result['completed']
+-    assert evaluator.evaluate(sample(4))['health']=='UNKNOWN'
++    result=evaluate(evaluator, s);assert result['health']=='UNKNOWN' and not result['completed']
++    assert evaluate(evaluator, sample(4))['health']=='UNKNOWN'
+ 
+ 
+ def test_counter_reset_and_driver_change_are_unknown():
+-    evaluator=resource.ResourceEvaluator();s=sample();s['cpu_counters']['package']=10;evaluator.evaluate(s)
+-    result=evaluator.evaluate(sample(2));assert result['health']=='UNKNOWN'
++    evaluator=resource.ResourceEvaluator();s=sample();s['cpu_counters']['package']=10;evaluate(evaluator, s)
++    result=evaluate(evaluator, sample(2));assert result['health']=='UNKNOWN'
+     assert 'regression' in str(result['errors'])
+     s=sample(3);s['gpus']['GPU-test']['driver_version']='changed'
+-    assert evaluator.evaluate(s)['health']=='UNKNOWN'
++    assert evaluate(evaluator, s)['health']=='UNKNOWN'
+ 
+ 
+ def test_duplicate_sample_rejected():
+     evaluator=stable()
+-    with pytest.raises(ValueError):evaluator.evaluate(sample(2))
++    with pytest.raises(ValueError):evaluate(evaluator, sample(2))
+ 
+ 
+ class Node:
+@@ -109,21 +115,21 @@
+ 
+ def test_no_fake_work_and_counter_history_persists(monkeypatch):
+     now=[1_000_000_100];monkeypatch.setattr(source_module.time,'monotonic_ns',lambda:now[0])
+-    s=source();ev=resource.ResourceEvaluator();row=sample();s.resource_observed(row,ev.evaluate(row))
++    s=source();ev=resource.ResourceEvaluator();row=sample();s.resource_observed(row,evaluate(ev, row))
+     assert not s.observations
+     assert s.snapshots(now[0])[0].work_completed_sequence==0
+     row=sample(2);now[0]=row['finished_ns'];row['cpu_counters']['package']=2
+-    s.resource_observed(row,ev.evaluate(row));tick(s,2)
++    s.resource_observed(row,evaluate(ev, row));tick(s,2)
+     message=s.snapshots(now[0])[0]
+     assert message.health=='DEGRADED'
+     events=[i for i in message.issues if i.code=='THERMAL_COUNTER_INCREASE']
+     assert len(events)==1 and not events[0].active
+-    for n in range(3,7):
++    for n in range(3,36):
+         for part in (1,2,3):
+             now[0]=(n-1)*1_000_000_000+100+part*250_000_000
+             tick(s,n*10-4+part)
+         row=sample(n);row['cpu_counters']['package']=2;now[0]=row['finished_ns']
+-        s.resource_observed(row,ev.evaluate(row));tick(s,n*10);message=s.snapshots(now[0])[0]
++        s.resource_observed(row,evaluate(ev, row));tick(s,n*10);message=s.snapshots(now[0])[0]
+     assert message.health=='OK'
+     assert any(i.event_id==events[0].event_id and not i.active for i in message.issues)
+ 
+@@ -141,7 +147,7 @@
+     now=[1_000_000_100];monkeypatch.setattr(source_module.time,'monotonic_ns',lambda:now[0])
+     s=source();ev=resource.ResourceEvaluator()
+     for n in (1,2):
+-        row=sample(n);now[0]=row['finished_ns'];s.resource_observed(row,ev.evaluate(row))
++        row=sample(n);now[0]=row['finished_ns'];s.resource_observed(row,evaluate(ev, row))
+     now[0]+=3_000_000_000-100;tick(s,3);a=s.snapshots(now[0])[0]
+     assert not any(i.active and i.scope=='host/resources/stream' for i in a.issues)
+     now[0]+=1;b=s.snapshots(now[0])[0]
+@@ -150,7 +156,7 @@
+ 
+ 
+ def test_resource_json_block_does_not_hold_source_lock(monkeypatch):
+-    s=source();row=sample();ev=resource.ResourceEvaluator();evaluation=ev.evaluate(row)
++    s=source();row=sample();ev=resource.ResourceEvaluator();evaluation=evaluate(ev, row)
+     entered=threading.Event();release=threading.Event();progress=threading.Event();original=source_module.json.dumps
+     def blocked(value,*args,**kwargs):
+         if isinstance(value,dict) and 'assessment_errors' in value:
+@@ -189,7 +195,7 @@
+     rows[1]['cpu_counters']['package']=7
+     rows[2]['errors']['read']='failed read'
+     for row in rows:
+-        result=evaluator.evaluate(row)
++        result=evaluate(evaluator, row)
+         for problem in result['active']+result['completed']:
+             for key,value in problem.evidence:json.loads(value)
+ 
+@@ -199,7 +205,7 @@
+     s=source();tick(s,1);ev=resource.ResourceEvaluator()
+     for n in range(1,260):
+         row=sample(n);row['cpu_counters']['package']=n
+-        now[0]=row['finished_ns'];s.resource_observed(row,ev.evaluate(row))
++        now[0]=row['finished_ns'];s.resource_observed(row,evaluate(ev, row))
+     message=s.snapshots(now[0])[0]
+     assert s.ledgers['runtime:resources'].history_dropped>0
+     assert message.health=='FAULT'
+@@ -229,7 +235,7 @@
+ def test_slow_finished_sample_is_not_fresh(monkeypatch):
+     row=sample();row['finished_ns']=row['started_ns']+4_000_000_000
+     now=[row['finished_ns']];monkeypatch.setattr(source_module.time,'monotonic_ns',lambda:now[0])
+-    ev=resource.ResourceEvaluator();result=ev.evaluate(row)
++    ev=resource.ResourceEvaluator();result=evaluate(ev, row)
+     assert 'sample_span' in result['errors']
+     s=source();s.resource_observed(row,result);tick(s,1)
+     message=s.snapshots(now[0])[0]
+@@ -281,7 +287,7 @@
+     s.close()
+     assert not s.resource_shutdown_clean
+     assert 'RESOURCE_SHUTDOWN_INCOMPLETE' in capsys.readouterr().err
+-    row=sample();s.resource_observed(row,resource.ResourceEvaluator().evaluate(row))
++    row=sample();s.resource_observed(row,evaluate(resource.ResourceEvaluator(), row))
+     assert s.resource_state is None
+ 
+ 
+@@ -296,7 +302,7 @@
+     monkeypatch.setattr(resource.ResourceSampler,'sample',next_sample)
+     monkeypatch.setattr(s.stop_event,'wait',lambda seconds:False)
+     s._resource_loop()
+-    assert s.resource_state['health']=='OK' and not s.resource_exception
++    assert s.resource_state['health']=='UNKNOWN' and not s.resource_exception # CPU30s window warming
+     assert s.resource_observation_losses==1
+     assert not any(i.code=='THERMAL_COUNTER_INCREASE' for i in s.resource_events)
+     for n in range(1,20):
+--- runs/extra-task-7/20261027/resource-budget-34/before/docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md
++++ docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md
+@@ -1,6 +1,6 @@
+ # ET7最终诊断与长稳预算建议
+ 
+-日期：2026-10-27。状态：PROPOSED_NOT_APPROVED。本表是待确认的具体预算，不是通过结论。用户确认后实现、做正负边界测试，再冻结版本进行30分钟验收；不能以确认代替测试，也不能在失败后自动放宽。
++日期：2026-10-27。状态：USER_APPROVED（2026-10-27明确确认）。本表数值是本机代表配置正式门，不是通过结论。按批准全文实施、做正负边界测试，再冻结版本进行30分钟验收；不能以确认代替测试，也不能在失败后自动放宽。批准时原始建议全文/hash保存在 budget-approval-33。
+ 
+ 现有安全控制、业务等待、速度、到点与净距门保持。这里新增的工作watchdog只观察“执行线程是否继续推进”，资源门只报告资源压力，不发制动、不重试、不清后端锁。依赖请求超时、模块工作停滞、物理安全故障分别记录。
+ 
+@@ -12,7 +12,7 @@
+ - 已存在业务等待：PlanningResult 500ms、服务可用2s、服务响应10s、TF变换2s。它们不覆盖之前锁等待及后处理，不能直接当整个任务/周期的期限。
+ - 资源占用与增长门是有实测余量的验收选择，不是硬件理论极限；同阶段RSS增长必须新增同版证据，旧跨阶段差不能代替。
+ 
+-## 2 诊断预算（待确认）
++## 2 诊断预算（已批准）
+ 
+ | 来源/阶段 | 软提示与硬观测门 | 依据和边界 |
+ | --- | --- | --- |
+@@ -35,7 +35,7 @@
+ 
+ 没有单列软门的行，软门为“不另设”；不能为满足格式再制造一层模糊正常/异常状态。所有硬观测门仍需源码分支、负向及恢复证据。输入frame/单位/顺序按原生产者/消费者契约检查，不借此改写业务输入或新增请求配对接口。
+ 
+-## 3 资源压力与最终长稳门（待确认）
++## 3 资源压力与最终长稳门（已批准）
+ 
+ | 指标 | 建议固定门与计算方法 | 说明 |
+ | --- | --- | --- |
+@@ -62,7 +62,7 @@
+ - 最终试验预声明：就绪后固定60s预热（保留原始数据但不计正式30分钟），随后以单调时间启动连续30分钟窗口，首尾各60s为相同地图、相同进程实例与相同对象组成的静止窗口，累计真实有效活动≥600s。换图/重启矩阵另验，不在该RSS比较窗口中重启进程。采集或进程失败时保留本次失败，不重新挑一个有利起点拼成通过。
+ - 本机必要观测：主机CPU忙碌率、MemTotal/MemAvailable、预热清单中可读的CPU温度/频率/热计数路径、GPU UUID/driver、核心温度/显存used-total/利用率/时钟/软硬热Active与本机支持的热累计计数、自有进程CPU/RSS、原runtime连续帧及会话日志/磁盘空间。显存结温等驱动不支持的可选传感器明确N/A，不因缺它编造正常；已列为必要且运行中消失则UNKNOWN。热计数初次无baseline、设备/driver变化或计数回退均打断比较，不拼接delta。
+ 
+-## 4 本次需要确认的决定
++## 4 已确认决定（保留提交时理由）
+ 
+ 建议采用本表数值作为ET7本机已声明代表配置的最终诊断/验收预算，允许在既有模块中完成只读观测接入与隔离故障验证；不修改业务安全门、算法能力、CARLA源码或公共业务接口。批准后若测试失败，保持失败记录并定位，不自行放宽预算。
+ 
+--- /dev/null
++++ ws/src/carla_sim_adapter/test/test_resource_pressure.py
+@@ -0,0 +1,209 @@
++"""Approved diagnostic windows; synthetic sensor data never moves a vehicle."""
++import copy
++import json
++import pytest
++
++from carla_sim_adapter.diagnostic_resources import ResourceEvaluator
++from test_diagnostic_resources import sample, source, tick
++
++
++def row(n, *, at=None, cpu=1., ram=50., vram=0.):
++    s = sample(n)
++    if at is not None:
++        s['started_ns'] = round(at*1e9)
++        s['finished_ns'] = s['started_ns']+100
++    s['host']['cpu_busy_percent'] = cpu
++    s['host']['memory_kib'].update(MemTotal=10000, MemAvailable=round((100-ram)*100))
++    s['gpus']['GPU-test'].update({'memory.total':'10000', 'memory.used':str(vram*100)})
++    return s
++
++
++def evaluate(e, s, **kw):
++    return e.evaluate(s, now_ns=kw.get('now_ns', s['finished_ns']))
++
++
++def pressure(r, code):
++    return [p for p in r['active'] if p.code == code]
++
++
++@pytest.mark.parametrize('value,levels', [(84.999, []), (85., [1]), (94.999, [1]), (95., [1,2])])
++def test_cpu_complete_window_exact_thresholds(value, levels):
++    e=ResourceEvaluator()
++    for n in range(1,32):
++        r=evaluate(e,row(n,cpu=value))
++        assert not pressure(r,'CPU_PRESSURE')
++    assert r['numeric_windows']['cpu_covered_ns']==29_000_000_000
++    r=evaluate(e,row(32,cpu=value))
++    assert r['numeric_windows']['cpu_average_percent']==pytest.approx(value)
++    assert r['numeric_windows']['cpu_covered_ns']==30_000_000_000
++    assert [p.severity for p in pressure(r,'CPU_PRESSURE')]==levels
++    assert r['health']==('FAULT' if 2 in levels else 'DEGRADED' if levels else 'OK')
++
++
++def test_cpu_time_weighted_and_clipped_intervals_not_sample_average():
++    e=ResourceEvaluator();evaluate(e,row(1,at=0));evaluate(e,row(2,at=1))
++    # 15 alternating intervals: .5s at100%, 1.5s at80% => exactly85%.
++    at=1.
++    for i in range(30):
++        at+=.5 if i%2==0 else 1.5
++        r=evaluate(e,row(i+3,at=at,cpu=100. if i%2==0 else 80.))
++    assert r['numeric_windows']['cpu_average_percent']==85.
++    assert [p.severity for p in pressure(r,'CPU_PRESSURE')]==[1]
++    # Add .25s at0%, clip .25s of the initial100% interval.
++    r=evaluate(e,row(33,at=31.25,cpu=0.))
++    assert r['numeric_windows']['cpu_covered_ns']==30_000_000_000
++    assert r['numeric_windows']['cpu_average_percent']==pytest.approx((2550-25)/30)
++    assert not pressure(r,'CPU_PRESSURE')
++
++
++@pytest.mark.parametrize('metric,code',[('ram','RAM_PRESSURE'),('vram','GPU_MEMORY_PRESSURE')])
++@pytest.mark.parametrize('value,levels',[(84.99,[]),(85.,[1]),(94.99,[1]),(95.,[1,2])])
++def test_memory_actual_five_seconds_and_thresholds(metric,code,value,levels):
++    e=ResourceEvaluator()
++    for n in range(1,7):
++        r=evaluate(e,row(n,**{metric:value}))
++        assert not pressure(r,code)
++    r=evaluate(e,row(7,**{metric:value}))
++    assert [p.severity for p in pressure(r,code)]==levels
++    r=evaluate(e,row(8,**{metric:94.99}))
++    assert not any(p.severity==2 for p in pressure(r,code))
++    r=evaluate(e,row(9,**{metric:84.99}))
++    assert not pressure(r,code)
++
++
++@pytest.mark.parametrize('failure',['gap','backwards','read','missing_field','stale','future','missing_sequence'])
++def test_holes_do_not_clear_pressure_or_bridge_windows(failure):
++    e=ResourceEvaluator()
++    for n in range(1,33):r=evaluate(e,row(n,cpu=96.,ram=96.,vram=96.))
++    before={(p.code,p.scope,p.severity) for p in r['active']}
++    s=row(33,cpu=0.,ram=0.,vram=0.)
++    kwargs={}
++    if failure=='gap':s=row(33,at=34,cpu=0.,ram=0.,vram=0.)
++    if failure=='backwards':s=row(33,at=31,cpu=0.,ram=0.,vram=0.)
++    if failure=='read':s['errors']['read']='unavailable'
++    if failure=='missing_field':del s['gpus']['GPU-test']['memory.used']
++    if failure=='stale':kwargs['now_ns']=s['started_ns']+3_000_000_001
++    if failure=='future':kwargs['now_ns']=s['finished_ns']-1
++    if failure=='missing_sequence':s['sequence']=34
++    r=evaluate(e,s,**kwargs)
++    assert r['health']=='UNKNOWN'
++    assert before.issubset({(p.code,p.scope,p.severity) for p in r['active']})
++    assert not r['numeric_windows']['ready']
++
++
++def test_gpu_driver_change_cannot_use_previous_five_seconds():
++    e=ResourceEvaluator()
++    for n in range(1,7):evaluate(e,row(n,vram=96.))
++    s=row(7,vram=96.);s['gpus']['GPU-test']['driver_version']='new'
++    assert evaluate(e,s)['health']=='UNKNOWN'
++    for n in range(8,13):
++        s=row(n,vram=96.);s['gpus']['GPU-test']['driver_version']='new'
++        assert not pressure(evaluate(e,s),'GPU_MEMORY_PRESSURE')
++    s=row(13,vram=96.);s['gpus']['GPU-test']['driver_version']='new'
++    assert {p.severity for p in pressure(evaluate(e,s),'GPU_MEMORY_PRESSURE')}=={1,2}
++
++
++def test_window_capacity_is_bounded_and_explicitly_unknown():
++    e=ResourceEvaluator()
++    for n in range(1,516):r=evaluate(e,row(n,at=n*.001,cpu=100.))
++    assert len(e.pressure.cpu)<=512
++    assert r['health']=='UNKNOWN' and 'pressure_window' in r['errors']
++
++
++def test_changed_driver_does_not_clear_or_misclassify_old_pressure_as_current_fault():
++    e=ResourceEvaluator()
++    for n in range(1,8):r=evaluate(e,row(n,vram=96.))
++    assert r['health']=='FAULT'
++    for n in range(8,42):
++        s=row(n,vram=0.);s['gpus']['GPU-test']['driver_version']='new'
++        r=evaluate(e,s)
++        assert r['health']=='UNKNOWN' and 'pressure_identity' in r['errors']
++        assert any(p.severity==2 for p in pressure(r,'GPU_MEMORY_PRESSURE'))
++    # A genuinely fresh comparison for the original identity can close it.
++    evaluate(e,row(42,vram=0.))
++    r=evaluate(e,row(43,vram=0.))
++    assert not pressure(r,'GPU_MEMORY_PRESSURE')
++
++
++def test_cpu_pressure_remains_unknown_while_rebuilding_after_hole():
++    e=ResourceEvaluator()
++    for n in range(1,33):evaluate(e,row(n,cpu=96.))
++    s=row(33);s['errors']['read']='failed'
++    assert evaluate(e,s)['health']=='UNKNOWN'
++    for n in range(34,64):
++        r=evaluate(e,row(n,cpu=0.))
++        assert r['health']=='UNKNOWN' and any(p.severity==2 for p in pressure(r,'CPU_PRESSURE'))
++    r=evaluate(e,row(64,cpu=0.))
++    assert r['health']=='OK' and not pressure(r,'CPU_PRESSURE')
++
++
++def test_fresh_memory_fault_can_be_proven_while_cpu_window_still_warms():
++    e=ResourceEvaluator()
++    for n in range(1,8):r=evaluate(e,row(n,ram=96.))
++    assert r['health']=='FAULT' and not r['numeric_windows']['ready']
++    assert any(p.severity==2 for p in pressure(r,'RAM_PRESSURE'))
++
++
++def test_sample_age_exact_three_seconds_and_gap_exact_one_point_five():
++    e=ResourceEvaluator();evaluate(e,row(1))
++    s=row(2,at=2.5)
++    r=evaluate(e,s,now_ns=s['started_ns']+3_000_000_000)
++    assert not {'sample_age','sample_cadence'} & r['errors'].keys()
++    s=row(3,at=4.000000001)
++    assert 'sample_cadence' in evaluate(e,s)['errors']
++
++
++def test_source_severe_pressure_and_recovery_do_not_change_work_or_control(monkeypatch):
++    from carla_sim_adapter import diagnostic_source as sm
++    clock=[0];monkeypatch.setattr(sm.time,'monotonic_ns',lambda:clock[0])
++    s=source();e=ResourceEvaluator()
++    for n in range(1,33):
++        data=row(n,ram=96.);clock[0]=data['finished_ns']
++        s.resource_observed(data,evaluate(e,data));tick(s,n)
++    m=s.snapshots(clock[0])[0]
++    assert m.health=='FAULT'
++    assert any(i.active and i.code=='RAM_PRESSURE' and i.severity==2 for i in m.issues)
++    completed=m.work_completed_sequence
++    for n in range(33,37):
++        data=row(n);clock[0]=data['finished_ns']
++        s.resource_observed(data,evaluate(e,data))
++        # Source resource observation alone never advances runtime work.
++        assert s.observations['runtime']['count']==completed
++    assert s.snapshots(clock[0])[0].health=='FAULT' # original work is now stale
++    for part in range(10):
++        clock[0]+=250_000_000
++        if part%4==0:
++            data=row(37+part//4,at=clock[0]/1e9);data['finished_ns']=clock[0]
++            s.resource_observed(data,evaluate(e,data))
++        tick(s,100+part);m=s.snapshots(clock[0])[0]
++        if part==0:assert m.health!='OK'
++    assert m.health=='OK'
++    assert any(i.code=='RAM_PRESSURE' and not i.active for i in m.issues)
++    assert not s.error
++
++
++@pytest.mark.parametrize('failure',['history_loss','concurrent_observation'])
++def test_resource_fault_cannot_hide_its_own_evidence_loss(monkeypatch,failure):
++    from carla_sim_adapter import diagnostic_source as sm
++    clock=[0];monkeypatch.setattr(sm.time,'monotonic_ns',lambda:clock[0])
++    s=source();e=ResourceEvaluator()
++    for n in range(1,8):
++        data=row(n,ram=96.);clock[0]=data['finished_ns']
++        s.resource_observed(data,evaluate(e,data))
++    tick(s,123)
++    assert s.snapshots(clock[0])[0].health=='FAULT'
++    if failure=='history_loss':
++        s.ledgers['runtime:resources'].history_dropped=1
++    else:
++        original=sm.json.dumps
++        def concurrent(value,*args,**kwargs):
++            if type(value) is int and value==123:s.resource_revision+=1
++            return original(value,*args,**kwargs)
++        monkeypatch.setattr(sm.json,'dumps',concurrent)
++    m=s.snapshots(clock[0])[0]
++    assert m.health=='UNKNOWN'
++    assert any(i.active and i.code=='RAM_PRESSURE' and i.severity==2 for i in m.issues)
++    clock[0]+=600_000_000
++    m=s.snapshots(clock[0])[0]
++    assert m.health=='FAULT' # Independent original work timeout remains visible.
++    assert any(i.active and i.code=='WORK_PROGRESS_STALE' for i in m.issues)
+--- /dev/null
++++ ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
+@@ -0,0 +1,93 @@
++// Production panel rendering with synthetic provenance/messages; no DDS/CARLA.
++#include "carla_sim_rviz_panel/scene_panel.hpp"
++#include <QApplication>
++#include <QLabel>
++#include <QTimer>
++#include <iostream>
++#include <stdexcept>
++
++namespace carla_sim_rviz_panel {
++struct ScenePanelTestAccess {
++  static std::pair<QString, QString> render(const std::vector<carla_sim_msgs::msg::DiagnosticIssue> & issues,
++                                           const std::string & health) {
++    ScenePanel panel;
++    panel.diagnostic_timer_->stop();
++    using Observer = ModuleDiagnosticObserver;
++    const auto now = communication_msgs::diagnosticMonotonicNs();
++    panel.module_observer_->anchor({"fixture", "authority", "boot", 42, 123}, true);
++    Observer::Declaration declaration;
++    declaration.schema_version=1; declaration.session_id="fixture";
++    declaration.authority_instance="authority"; declaration.host_boot_id="boot";
++    declaration.authority_process_id=42; declaration.authority_process_start_ticks=123;
++    declaration.declaration_sequence=1; declaration.published_monotonic_ns=now;
++    std::set<std::string> owners;
++    for (const auto & entry : Observer::owners()) owners.insert(entry.second);
++    Observer::Binding runtime;
++    for (const auto & owner : owners) {
++      Observer::Binding b;
++      b.schema_version=1; b.session_id="fixture"; b.authority_instance="authority";
++      b.host_boot_id="boot"; b.module_id=owner; b.operation_id="fixture";
++      b.launch_id=owner; b.scene_epoch=1; b.process_id=43; b.process_start_ticks=124;
++      b.publisher_gid=owner+"-gid"; b.source_instance_id=owner+"-instance"; b.state="VERIFIED";
++      declaration.identities.push_back(b);
++      panel.module_health_endpoints_.insert(b.publisher_gid);
++      if (owner=="runtime") runtime=b;
++    }
++    panel.module_authority_endpoints_.insert("authority-gid");
++    if (!panel.module_observer_->declaration(declaration,"authority-gid",now))
++      throw std::runtime_error("fixture declaration rejected");
++    Observer::Health msg;
++    msg.schema_version=1; msg.session_id=runtime.session_id; msg.authority_instance=runtime.authority_instance;
++    msg.host_boot_id=runtime.host_boot_id; msg.operation_id=runtime.operation_id; msg.launch_id=runtime.launch_id;
++    msg.process_module="runtime"; msg.module_id="runtime"; msg.scene_epoch=1;
++    msg.process_id=runtime.process_id; msg.process_start_ticks=runtime.process_start_ticks;
++    msg.source_instance_id=runtime.source_instance_id; msg.snapshot_sequence=1;
++    msg.published_monotonic_ns=now; msg.health=health; msg.issues=issues;
++    if (!panel.module_observer_->health(msg,runtime.publisher_gid,now))
++      throw std::runtime_error("fixture health rejected");
++    panel.refreshModuleDiagnostics();
++    return {panel.module_lamps_.at("runtime/时钟")->property("diagnosticState").toString(),
++            panel.module_labels_.at("runtime/时钟")->text()};
++  }
++};
++}
++
++int main(int argc,char ** argv) {
++  QApplication app(argc,argv); rclcpp::init(argc,argv);
++  unsigned cases=0;
++  try {
++    auto issue=[](const std::string & ns,const std::string & code,unsigned severity) {
++      carla_sim_msgs::msg::DiagnosticIssue p;
++      p.event_id=ns+code; p.code_namespace=ns; p.code=code; p.reason="synthetic rendering boundary";
++      p.severity=severity; p.active=true; p.scope="host/resources/fixture";
++      return p;
++    };
++    using Access=carla_sim_rviz_panel::ScenePanelTestAccess;
++    for (const auto & code : {"CPU_PRESSURE","RAM_PRESSURE","GPU_MEMORY_PRESSURE"}) {
++      auto p=issue("RESOURCE",code,2);
++      auto rendered=Access::render({p},"FAULT");
++      if (rendered.first!="fault" || !rendered.second.contains(QString("RESOURCE/")+code))
++        throw std::runtime_error("known severe resource pressure not rendered as coded fault");
++      ++cases;
++      p.active=false;
++      if (Access::render({p},"OK").first!="success") throw std::runtime_error("history became active fault");
++      ++cases;
++    }
++    auto pressure=issue("RESOURCE","RAM_PRESSURE",2);
++    auto lease=issue("LEASE_CURRENT","UNAVAILABLE",1);
++    if (Access::render({pressure,lease},"FAULT").first!="fault")
++      throw std::runtime_error("known lease code hides concurrent resource fault");
++    ++cases;
++    auto unknown=issue("RESOURCE","NOT_REGISTERED",2);
++    if (Access::render({pressure,unknown},"FAULT").first!="unknown")
++      throw std::runtime_error("unknown-code protection bypassed");
++    ++cases;
++    if (Access::render({pressure},"UNKNOWN").first!="unknown")
++      throw std::runtime_error("retained pressure with invalid window became red");
++    ++cases;
++    std::cout << "PASS_PRODUCTION_PANEL_SYNTHETIC_RENDER cases=" << cases << std::endl;
++  } catch (const std::exception & e) {
++    std::cerr << e.what() << std::endl; rclcpp::shutdown(); return 1;
++  }
++  rclcpp::shutdown(); return 0;
++}

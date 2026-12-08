@@ -1,0 +1,197 @@
+{
+  "slow_frames": [],
+  "runtime_issues": [
+    {
+      "event_id": "6c46d7bbecf747abb73143d6bd2ceee8",
+      "code_namespace": "RESOURCE",
+      "code": "OBSERVATION_UNAVAILABLE",
+      "reason": "资源必要观测或比较区间不完整，不能判断资源正常",
+      "severity": 1,
+      "scope": "host/resources/coverage",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": true,
+      "detected_monotonic_ns": 8750054579515,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "仅表示资源观测；后续新鲜有效采样恢复，不解除后端安全锁",
+      "evidence_keys": [
+        "host_values",
+        "counter_baseline",
+        "cpu_pressure_window"
+      ],
+      "evidence_values": [
+        "\"host CPU interval unavailable\"",
+        "\"first interval or changed source; no counter delta yet\"",
+        "\"complete30s interval unavailable; partial average is not final\""
+      ]
+    },
+    {
+      "event_id": "4bdc1993344e4e1bb9d2b65dd214db78",
+      "code_namespace": "RESOURCE",
+      "code": "GPU_THERMAL_ACTIVE",
+      "reason": "驱动报告GPU热降频标志Active；不是本模块损坏或负载归因",
+      "severity": 1,
+      "scope": "host/resources/GPU-920a8460-9f4d-6742-f02d-599cfd0935fc/clocks_event_reasons.hw_thermal_slowdown",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 8750054579515,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "仅表示资源观测；后续新鲜有效采样恢复，不解除后端安全锁",
+      "evidence_keys": [
+        "flag",
+        "sample_sequence",
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "\"Active\"",
+        "\"1\"",
+        "8758834171226"
+      ]
+    },
+    {
+      "event_id": "07db5f8646db4fb28768bdd14528f8d6",
+      "code_namespace": "RESOURCE",
+      "code": "OBSERVATION_UNAVAILABLE",
+      "reason": "资源采样缺失/超出批准3秒新鲜度/历史损失或采样器异常: ",
+      "severity": 1,
+      "scope": "host/resources/stream",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 8753492536950,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+      "evidence_keys": [
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "8758038321830"
+      ]
+    },
+    {
+      "event_id": "7b28b93ec60c489bb575f50e70bff2a6",
+      "code_namespace": "RUNTIME",
+      "code": "SAFETY_LOCK_ACTIVE",
+      "reason": "原runtime._faulted锁有效；根因需关联原始碰撞/动态对象/上下文事件",
+      "severity": 1,
+      "scope": "runtime",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": true,
+      "detected_monotonic_ns": 8767443892203,
+      "safety_action": "原runtime安全门制动；诊断恢复不能解除",
+      "recovery_condition": "仅按原安全状态机的显式恢复流程解除",
+      "evidence_keys": [],
+      "evidence_values": []
+    },
+    {
+      "event_id": "a6cfd43a7ca14222ae065f54a59fba7f",
+      "code_namespace": "HEALTH",
+      "code": "WORK_PROGRESS_STALE",
+      "reason": "真实工作观测超过该模块声明预算",
+      "severity": 2,
+      "scope": "runtime",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": true,
+      "detected_monotonic_ns": 8772727859119,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+      "evidence_keys": [],
+      "evidence_values": []
+    }
+  ],
+  "last_motion_frames": [
+    {
+      "received_ns": 8772069864809,
+      "frame": 14159,
+      "stopped": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "received_ns": 8772118681596,
+      "frame": 14160,
+      "stopped": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "received_ns": 8772168669542,
+      "frame": 14161,
+      "stopped": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "received_ns": 8772739392885,
+      "frame": 14162,
+      "stopped": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "received_ns": 8772775103137,
+      "frame": 14163,
+      "stopped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "received_ns": 8772820261502,
+      "frame": 14164,
+      "stopped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "received_ns": 8772869464192,
+      "frame": 14165,
+      "stopped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "received_ns": 8772918397185,
+      "frame": 14166,
+      "stopped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}

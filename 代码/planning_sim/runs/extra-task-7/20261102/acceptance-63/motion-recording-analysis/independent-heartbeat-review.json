@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-02",
+  "reviewer": "native_attribution independent read-only",
+  "status": "CONFIRMED_REAL_MOTION_INTERRUPTION__COMMIT_PROGRESS_STALL_LOCALIZED__INTERNAL_CAUSE_UNRESOLVED",
+  "scope": {
+    "session": "log/startup-20261102-105320",
+    "task_id": "s8-5-1793588188369-5",
+    "motion_id": "motion-433c1f88464a4ae38d608dcb9d456abb",
+    "scene_epoch": 5,
+    "current_source_sha256": {
+      "motion_recording.py": "20135ac7f265abeae18f3d186c9f622f78bb78b7b6fe05553620f859e8c2a7b5",
+      "motion_runtime.py": "4a6f8653bad508b288af836f94befa846e7555d1dd7ab920719efa497df58285",
+      "task_recording.py": "5ab6c4a24b39cd7d2a4f1aef2206973d63ba3721dbf58999631e089612bb7509"
+    },
+    "source_applicability": "Current sources read; root frozen-run identity remains authoritative. No production edits, control, rerun, or threshold changes."
+  },
+  "verdict": "dynamic02 cannot be accepted as fully successful solely on its earlier genuine native stop. Later motion recording progress ceased to advance long enough to trigger the original safety deadline and permanently interrupt the motion. This is separate from the OBSTACLE_STOPPED classification omission and cannot be waived by the approved P95 observation change.",
+  "evidence": {
+    "raw_task_bag": "log/startup-20261102-105320/tasks/s8-5-1793588188369-5/rosbag/data/data_0.db3",
+    "raw_motion_frames": "log/startup-20261102-105320/motions/motion-433c1f88464a4ae38d608dcb9d456abb/frames.jsonl",
+    "raw_manifest": "log/startup-20261102-105320/motions/motion-433c1f88464a4ae38d608dcb9d456abb/manifest.json",
+    "diagnostics_journal": "log/startup-20261102-105320/diagnostics-c4294db38a4f480ca528403c46ba442f.jsonl",
+    "decoded_bag_window": "motion-recording-analysis/bag-heartbeat-window.json",
+    "decoded_runtime_window": "motion-recording-analysis/runtime-frame-window-v2.json",
+    "decoded_source_window": "motion-recording-analysis/motion-source-window.json",
+    "tracker_late_fault_audit": "analysis/dynamic02-late-fault-audit.json",
+    "recorder_resource_window": "motion-recording-analysis/recorder-resource-window.json"
+  },
+  "facts": {
+    "ack_identity": "All examined ACKs identify epoch 5, exact motion ID in operation_id, state SUCCEEDED (2), empty error_code. motion_id field is empty by published schema usage; runtime indexes operation_id, so not an identity mismatch.",
+    "ack_committed_stamp_stall": {
+      "repeated_stamp": 306.400734354,
+      "first_bag_receipt_sim": 306.450734354,
+      "last_bag_receipt_sim": 307.150734365,
+      "repeated_message_count": 15,
+      "next_recovery_bag_receipt_sim": 307.200734366,
+      "next_committed_stamp": 307.150734365,
+      "meaning": "ACK topic continued; confirmed committed source stamp failed to advance. Callback did not merely stop publishing."
+    },
+    "source_callbacks": {
+      "source": "log/startup-20261102-105320/motions/motion-433c1f88464a4ae38d608dcb9d456abb/frames.jsonl",
+      "count": 60,
+      "contiguous_frames": true,
+      "max_append_wall_gap_s": 0.058807927999623644
+    },
+    "runtime_continuity": {
+      "frames": 80,
+      "sim_window": [
+        305,
+        309
+      ],
+      "max_tick_duration_seconds": 0.05281305100015743,
+      "max_observed_wallgap_seconds": 0.096748903,
+      "all_gate_accepted": true,
+      "any_backend_lock": false,
+      "slow_tick_entries": 0
+    },
+    "first_motion_fault": {
+      "sim": 306.950734362,
+      "wall_monotonic": 4099.685281331,
+      "carla_frame": 63414,
+      "phase": "FAULT",
+      "stopped": false,
+      "error": "MOTION_RECORDING_LOST: recording heartbeat failed",
+      "actual_speed_mps": 5.6026314442737956e-05
+    },
+    "terminal_stopped_fault": {
+      "sim": 307.950734377,
+      "wall_monotonic": 4100.686620197,
+      "carla_frame": 63434,
+      "phase": "FAULT",
+      "stopped": true,
+      "error": "MOTION_RECORDING_LOST: recording heartbeat failed",
+      "actual_speed_mps": 3.439568243737445e-07
+    },
+    "final_manifest": {
+      "outcome": "FAULT",
+      "complete": true,
+      "writer_error": "",
+      "records": 2427,
+      "dropped_records": 0
+    },
+    "trajectory_stale": "Separate tracker audit establishes seven stale frames at sim 306.800734–307.100734 using last source trajectory stamp 306.300734. Temporally overlaps commit stall, but common root cause is not established. Do not call these label-only or assert one caused the other.",
+    "recorder_progress_addendum": "Same process task writer continued commits while motion commit count held at 2396 and queued frames grew from 2 to 12. Localized motion writer progress defect; no evidence entire recorder process/callback stopped or CPU saturated. Per-thread kernel state and I/O timing absent. D-state PID 34502 is rviz2 per launch log and is not recorder evidence."
+  },
+  "causal_chain": [
+    "MotionRecorder.observe continues to append current motion truth and publish ACK using archive.committed source stamp.",
+    "MotionArchive writer assigns committed only after write, flush and json.loads. Repeated ACK source stamp therefore localizes the missing progress to the writer commit boundary, while input callback continues.",
+    "ScenarioMotions._recording_status rejects non-increasing source stamps and source age >= 0.5 s; duplicates cannot renew healthy recording.",
+    "before_tick also requires accepted ACK wall age < 0.5 s and source age < 0.5 s. Continuous but stale ACKs correctly fail this gate; first raw motion FAULT is sim 306.950734, earlier than its stopped terminal at 307.950734.",
+    "Writer later drains successfully and complete=true/zero drops preserve eventual evidence. Those fields do not prove timely commit or successful motion execution."
+  ],
+  "excluded_or_limited": [
+    "No support for a >= 0.5 s runtime tick/getter RPC block in the measured fault window: all 80 frames continue and maximum wall gap is < 0.1 s.",
+    "Motion source callback append wall gaps remain <= 58.808 ms for 60 consecutive physical frames; global recorder callback cessation is not supported.",
+    "No writer exception, queue drop, wrong epoch/ID, early archive close or process exit is shown by this window and final manifest. Later successful drain argues against permanent writer failure.",
+    "Bag receipt time is simulation time, not ACK subscriber wall receipt. Exact runtime ACK callback delivery/acceptance wall times were not persisted. Runtime frames and producer callback wall times cannot fabricate this missing measurement.",
+    "Existing data does not time queue dequeue, write, flush, JSON decode or worker scheduling, and does not sample thread stacks. Disk stall, GIL/scheduler starvation, worker execution cost and correlated planner stall remain unresolved; none is proven."
+  ],
+  "minimal_next_step": {
+    "production_scope": "If pursuing repair, first add bounded per-writer commit progress timing (enqueue/source stamp; dequeue/queue depth; write/flush/decode stage start/end; committed stamp/monotonic; error/alive state) to existing diagnostics owner. Include runtime last-received versus last-accepted ACK source/wall/rejection reason. No new daemon or duplicate owner.",
+    "repair_choice": "Choose the smallest writer-path repair only after the new measurement identifies which stage misses the deadline. Eliminating an avoidable decode/copy may be a candidate, but current evidence does not validate it as the root-cause fix.",
+    "validation": "Finite injected delayed writer test must show stale committed ACK cannot renew motion and eventual finalization remains truthful; healthy writer case must advance ACKs. Then one bounded current public moving-object case long enough to cover the observed late window, preserving original 0.5 s gates, raw failure, no compensating probe.",
+    "stop_condition": "No additional broad forensic replay or P95 work from the same missing stage timestamps. Mark this observed run failed and blocker unresolved until repair or an explicit scoped user disposition supported by real impact. Earlier native-stop physical proof remains valid only for its finite interval.",
+    "prohibited_shortcuts": [
+      "Do not renew recording health from duplicate receipt alone.",
+      "Do not ACK enqueue before write/flush commit.",
+      "Do not loosen recording/tracker safety gates or convert this actual motion interruption into a performance observation.",
+      "Do not blame disk, algorithm or bag-reader contention without timing evidence."
+    ]
+  },
+  "generated_artifacts": {
+    "runtime-frame-window.json": "Superseded empty extraction from incorrect samples key; retained process artifact, NOT evidence. Use runtime-frame-window-v2.json.",
+    "audit-heartbeat.py": "Read-only SQLite/ROS decoding script; completed without runtime control.",
+    "raw_preservation": "All original session files unchanged; only acceptance-63 analysis artifacts added."
+  }
+}

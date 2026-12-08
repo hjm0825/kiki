@@ -1,0 +1,105 @@
+--- R03/probe-b04.py
++++ R04/probe-b04.py
+@@ -49,13 +49,14 @@
+ base_document=SceneStore.load(base_scene)
+ document=base_document
+ data={};received={};operations={};counts={};clients={}
+-report=dict(status='STARTING',cases=[],errors=[],scope='D4-R03 repaired version, one original 60m B04 task; separate stopped recovery; no injection',
+-            limits=dict(wall_seconds=650,observation_seconds=450,total_bytes=10*1024**3,observation_bytes=512*1024**2))
++report=dict(status='STARTING',cases=[],errors=[],scope='D4-R04 corrected request identity, repaired version, one original 60m B04 task; separate stopped recovery; no injection',
++            limits=dict(wall_seconds=500,observation_seconds=300,total_bytes=10*1024**3,observation_bytes=512*1024**2))
+ raw=(out/'events.jsonl').open('x');requests=(out/'requests.jsonl').open('x')
+ raw_bytes=0;launcher=node=log=None;task='';epoch=0;case=None;cleanup=False
+ started=time.monotonic();next_capacity=next_progress=0.;session=None
+ source_files=json.loads((batch/'runtime-source.json').read_text())['files']
+ report['task_attempts']=0
++history=json.loads((batch/'preceding-budget.json').read_text())
+ 
+ 
+ def fingerprints_match():
+@@ -101,7 +102,7 @@
+     else:value=doc(message)
+     line=json.dumps(dict(received_monotonic_ns=time.monotonic_ns(),kind=kind,message=value),ensure_ascii=False)+'\n'
+     raw_bytes+=len(line.encode())
+-    if raw_bytes>report['limits']['observation_bytes']:raise RuntimeError('observation capacity reached')
++    if raw_bytes+history['observer_bytes']>report['limits']['observation_bytes']:raise RuntimeError('observation capacity reached')
+     raw.write(line)
+ 
+ 
+@@ -113,15 +114,15 @@
+         session=Path((state/'run_dir').read_text().strip()).resolve()
+         assert session.is_relative_to(root)
+         report['session']=str(session.relative_to(root))
+-    if now-started>(500 if cleanup else 450):raise TimeoutError('main observation/cleanup deadline')
++    if now-started>(350 if cleanup else 300):raise TimeoutError('main observation/cleanup deadline')
+     if launcher is not None and launcher.poll() is not None and not cleanup:raise RuntimeError('owned launcher exited')
+     if now>=next_capacity and not cleanup:
+         next_capacity=now+5
+         trees=[out]+([session] if session else [])
+         total=sum(p.stat().st_size for tree in trees for p in tree.rglob('*') if p.is_file() and not p.is_symlink())
+-        if total>report['limits']['total_bytes']:raise RuntimeError('raw evidence capacity reached')
++        if total+history['session_bytes']+history['observer_bytes']>report['limits']['total_bytes']:raise RuntimeError('raw evidence capacity reached')
+         observer_size=sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
+-        if observer_size>report['limits']['observation_bytes']:raise RuntimeError('observer capacity reached')
++        if observer_size+history['observer_bytes']>report['limits']['observation_bytes']:raise RuntimeError('observer capacity reached')
+     if now>=next_progress:
+         next_progress=now+10;raw.flush();requests.flush()
+         context=data.get('context');status=data.get('status')
+@@ -216,6 +217,14 @@
+     assert manifest.get('complete') and not metrics.get('writer_error') and metrics.get('queue_dropped_records')==0
+     assert metrics.get('collision_count')==0 and rosbag_complete(metrics['rosbag'])
+     return result
++
++
++def check_road_base(road):
++    active=load_active_map(root)
++    assert road.success and road.bundle_id==active.identity
++    assert road.scene_epoch==data['status'].scene_epoch
++    assert road.effective_sha256==active.map_sha256==data['status'].map_hash
++    assert road.world_sha256==active.xodr_sha256
+ 
+ 
+ def physical_sample(client):
+@@ -270,7 +279,7 @@
+     for port in (2000,2001,2002):
+         with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',port))!=0, 'existing CARLA; refuse reuse'
+     assert json.loads((root/'maps/active_map.json').read_text())==json.loads((batch/'active-map-before.json').read_text())
+-    rclpy.init();node=rclpy.create_node('et9_b04_r03_observer')
++    rclpy.init();node=rclpy.create_node('et9_b04_r04_observer')
+     qos=QoSProfile(depth=10,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+     for typ,kind,topic,policy in [
+         (SimStatus,'status','/sim/status',qos),(TaskContext,'context','/sim/task_context',qos),
+@@ -366,16 +375,18 @@
+     assert road.success and not road.initialized
+     edits=[RoadSegmentConfig(edge_id=f'l_{9001+i}',left_count=count,right_count=count,lane_width=1.5)
+            for i,count in enumerate((6,1,6))]
++    check_road_base(road)
+     preview=service(PreviewRoadConfiguration,'/sim/preview_road_configuration',PreviewRoadConfiguration.Request(
+-        expected_epoch=data['status'].scene_epoch,expected_bundle_id=data['status'].bundle_id,
++        expected_epoch=road.scene_epoch,expected_bundle_id=road.bundle_id,
+         initialize_defaults=True,edits=edits),False)
+     assert preview.success and preview.can_apply, preview.error_code+': '+preview.message
+     report['preview']=doc(preview)
+     assert [(x.edge_id,x.left_count,x.right_count,x.lane_width) for x in preview.candidate]==[
+         (x.edge_id,x.left_count,x.right_count,x.lane_width) for x in edits]
+     report['status']='APPLYING_B04_WORLD'
++    check_road_base(road)
+     service(ApplyRoadConfiguration,'/sim/apply_road_configuration',ApplyRoadConfiguration.Request(
+-        expected_epoch=data['status'].scene_epoch,expected_bundle_id=data['status'].bundle_id,
++        expected_epoch=road.scene_epoch,expected_bundle_id=road.bundle_id,
+         candidate_id=preview.candidate_id))
+     wait_stationary()
+     road=service(GetRoadConfiguration,'/sim/get_road_configuration',GetRoadConfiguration.Request(),False)
+@@ -479,9 +490,9 @@
+     report['session_bytes']=sum(p.stat().st_size for p in session.rglob('*') if p.is_file() and not p.is_symlink()) if session else 0
+     report['observer_bytes']=sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
+     report['active_map_after']=json.loads((root/'maps/active_map.json').read_text())
+-    if (report['duration_seconds']>650 or any(v!=111 for v in report['ports_after'].values())
+-            or report['observer_bytes']>report['limits']['observation_bytes']
+-            or report['session_bytes']>report['limits']['total_bytes']):
++    if (report['duration_seconds']>500 or report['duration_seconds']+history['seconds']>650 or any(v!=111 for v in report['ports_after'].values())
++            or report['observer_bytes']+history['observer_bytes']>report['limits']['observation_bytes']
++            or report['session_bytes']+report['observer_bytes']+history['session_bytes']+history['observer_bytes']>report['limits']['total_bytes']):
+         report['errors'].append('main time/port boundary not satisfied')
+     if report['errors'] or not report['registry_empty'] or not report['source_unchanged'] or report.get('stop_returncode')!=0:
+         report['status']='FAILED_OR_PARTIAL'

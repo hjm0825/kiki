@@ -1,0 +1,241 @@
+[0.605s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:
+	'carla_sim_msgs' is in: /home/leador/planning_sim/ws/install/carla_sim_msgs
+If a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.
+If the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.
+
+If you understand the risks and want to override a package anyways, add the following to the command line:
+	--allow-overriding carla_sim_msgs
+
+This may be promoted to an error in a future release of colcon-override-check.
+Starting >>> carla_sim_msgs
+Finished <<< carla_sim_msgs [14.5s]
+Starting >>> carla_sim_rviz_panel
+Starting >>> local_path_planner
+Starting >>> move_base
+Finished <<< carla_sim_rviz_panel [19.5s]
+--- stderr: move_base
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::pub_state_thread()’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1957:10: warning: variable ‘offset_x’ set but not used [-Wunused-but-set-variable]
+ 1957 |   double offset_x = -104.57;
+      |          ^~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1958:10: warning: variable ‘offset_y’ set but not used [-Wunused-but-set-variable]
+ 1958 |   double offset_y = -133.55;
+      |          ^~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::run_control_cycle(move_base_ros2::MoveBase::ExecuteContext&)’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2802:23: warning: comparison of integer expressions of different signedness: ‘std::__atomic_base<int>::__int_type’ {aka ‘int’} and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2802 |     if (currentcurve_ < ctx.global_path.curves.size()) {
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘bool move_base_ros2::MoveBase::get_limit(double, double, sta_common_msgs::msg::NavLimit&)’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3672:33: warning: unused parameter ‘x’ [-Wunused-parameter]
+ 3672 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                          ~~~~~~~^
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3672:43: warning: unused parameter ‘y’ [-Wunused-parameter]
+ 3672 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                                    ~~~~~~~^
+---
+Finished <<< move_base [40.5s]
+--- stderr: local_path_planner
+** WARNING ** io features related to pcap will be disabled
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:637:1: warning: multi-line comment [-Wcomment]
+  637 | //      "Version,LoopID,Ego_x,Ego_y,Ego_yaw,Ego_steer,Ego_v_raw,Ego_w,Goal_x,Goal_y,Goal_yaw,\
+      | ^
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::configure(const WeakPtr&, std::string, std::shared_ptr<tf2_ros::Buffer>, std::shared_ptr<nav2_costmap_2d::Costmap2DROS>)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:202:53: warning: unused parameter ‘parent’ [-Wunused-parameter]
+  202 |     const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:202:73: warning: unused parameter ‘name’ [-Wunused-parameter]
+  202 |     const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name,
+      |                                                             ~~~~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:203:38: warning: unused parameter ‘tf’ [-Wunused-parameter]
+  203 |     std::shared_ptr<tf2_ros::Buffer> tf,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:204:52: warning: unused parameter ‘costmap_ros’ [-Wunused-parameter]
+  204 |     std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::setPlan(const Path&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:214:59: warning: unused parameter ‘path’ [-Wunused-parameter]
+  214 | void LocalPathPlanner::setPlan(const nav_msgs::msg::Path& path) {}
+      |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::setSpeedLimit(const double&, const bool&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:216:52: warning: unused parameter ‘speed_limit’ [-Wunused-parameter]
+  216 | void LocalPathPlanner::setSpeedLimit(const double& speed_limit,
+      |                                      ~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:217:50: warning: unused parameter ‘percentage’ [-Wunused-parameter]
+  217 |                                      const bool& percentage) {}
+      |                                      ~~~~~~~~~~~~^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual geometry_msgs::msg::TwistStamped local_path_planner::LocalPathPlanner::computeVelocityCommands(const PoseStamped&, const Twist&, nav2_core::GoalChecker*)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:219:44: warning: unused parameter ‘pose’ [-Wunused-parameter]
+  219 |     const geometry_msgs::msg::PoseStamped& pose,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:220:38: warning: unused parameter ‘velocity’ [-Wunused-parameter]
+  220 |     const geometry_msgs::msg::Twist& velocity,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:221:29: warning: unused parameter ‘goal_checker’ [-Wunused-parameter]
+  221 |     nav2_core::GoalChecker* goal_checker) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::initialize(std::string, std::shared_ptr<tf2_ros::Buffer>, std::shared_ptr<nav2_costmap_2d::Costmap2DROS>)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:232:9: warning: unused parameter ‘costmap_ros’ [-Wunused-parameter]
+  231 |     std::shared_ptr<nav2_costmap_2d::Costmap2DROS>
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  232 |         costmap_ros)  // 修改：costmap类型
+      |         ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::initialize(std::string, std::shared_ptr<tf2_ros::Buffer>)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:904:7: warning: unused variable ‘grid_resolution’ [-Wunused-variable]
+  904 |       grid_resolution;
+      |       ^~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:248:17: warning: unused parameter ‘name’ [-Wunused-parameter]
+  248 |     std::string name, std::shared_ptr<tf2_ros::Buffer> tf)  // 修改：tf类型
+      |     ~~~~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::checkLocation()’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3193:32: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 3193 |   if (is_skip && locate_state_ != old_locate_state) {
+      |                  ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘unsigned int local_path_planner::LocalPathPlanner::searchObstacleInGlobalPath(double, double, double)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3432:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 3432 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3433:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 3433 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘unsigned int local_path_planner::LocalPathPlanner::searchObstacleInGlobalPath()’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3549:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 3549 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3550:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 3550 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::searchObstacleInRotatePath(const double&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3660:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 3660 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::getTurnLightAvoid(const std::vector<double, std::allocator<double> >&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4026:10: warning: unused variable ‘delta_back’ [-Wunused-variable]
+ 4026 |   double delta_back = c - b;
+      |          ^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::check_line_ok(const std::vector<Geolib::Vec2>&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4068:39: warning: unused parameter ‘points’ [-Wunused-parameter]
+ 4068 |     const std::vector<Geolib::Point>& points,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4069:51: warning: unused parameter ‘path’ [-Wunused-parameter]
+ 4069 |     std::vector<geometry_msgs::msg::PoseStamped>& path)  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::checkoffsetplan(const std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&, std::vector<double, std::allocator<double> >&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4319:10: warning: unused variable ‘left_bound’ [-Wunused-variable]
+ 4319 |   double left_bound = 0.5 * lane_width_ + left_lane_num_ * lane_width_;
+      |          ^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4320:10: warning: unused variable ‘right_bound’ [-Wunused-variable]
+ 4320 |   double right_bound = -0.5 * lane_width_ - right_lane_num_ * lane_width_;
+      |          ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::creatBackLine(const std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&, std::vector<double, std::allocator<double> >&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4528:9: warning: variable ‘pal_index’ set but not used [-Wunused-but-set-variable]
+ 4528 |     int pal_index = offset_size - 1;
+      |         ^~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4635:12: warning: unused variable ‘check_cost_flag’ [-Wunused-variable]
+ 4635 |       bool check_cost_flag = false;
+      |            ^~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::record_plan_2_bag(nav_msgs::msg::Path)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4795:25: warning: unused parameter ‘gui_path’ [-Wunused-parameter]
+ 4795 |     nav_msgs::msg::Path gui_path) {  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::searchObstacleInPath(geometry_msgs::msg::Pose)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5327:48: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 5327 |   for (int i = static_cast<int>(look_ahead); i > point_index_nearest;
+      |                                              ~~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5329:35: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 5329 |     if ((i - point_index_nearest) >= static_cast<int>(local_offset.size()))
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5339:39: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 5339 |         if ((j - point_index_nearest) >= static_cast<int>(local_offset.size()))
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5449:25: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 5449 |       for (int i = 0; i < point_index_nearest; i++) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5557:9: warning: unused variable ‘offsetcheck’ [-Wunused-variable]
+ 5557 |     int offsetcheck = 0;
+      |         ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5809:51: warning: variable ‘start3_index’ set but not used [-Wunused-but-set-variable]
+ 5809 |           int start1_index = 0, start2_index = 0, start3_index = 0;
+      |                                                   ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5942:51: warning: variable ‘start3_index’ set but not used [-Wunused-but-set-variable]
+ 5942 |           int start1_index = 0, start2_index = 0, start3_index = 0;
+      |                                                   ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5784:9: warning: variable ‘offset_flag’ set but not used [-Wunused-but-set-variable]
+ 5784 |     int offset_flag = 0;  // 负值
+      |         ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5785:12: warning: variable ‘lane_offset’ set but not used [-Wunused-but-set-variable]
+ 5785 |     double lane_offset = offset_dis_;
+      |            ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6097:51: warning: variable ‘start3_index’ set but not used [-Wunused-but-set-variable]
+ 6097 |           int start1_index = 0, start2_index = 0, start3_index = 0;
+      |                                                   ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6182:51: warning: variable ‘start3_index’ set but not used [-Wunused-but-set-variable]
+ 6182 |           int start1_index = 0, start2_index = 0, start3_index = 0;
+      |                                                   ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6061:9: warning: variable ‘offset_flag’ set but not used [-Wunused-but-set-variable]
+ 6061 |     int offset_flag = 0;  // 负值
+      |         ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6062:12: warning: variable ‘lane_offset’ set but not used [-Wunused-but-set-variable]
+ 6062 |     double lane_offset = offset_dis_;
+      |            ^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6345:21: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 6345 |   for (int i = 0; i < point_index_nearest; i++) {
+      |                   ~~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5146:16: warning: unused variable ‘occost’ [-Wunused-variable]
+ 5146 |   unsigned int occost = 0;
+      |                ^~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5147:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 5147 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5401:25: warning: unused variable ‘isend’ [-Wunused-variable]
+ 5401 |   bool isstart = false, isend = false;
+      |                         ^~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5405:8: warning: variable ‘for_ward’ set but not used [-Wunused-but-set-variable]
+ 5405 |   bool for_ward = true;
+      |        ^~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5747:7: warning: unused variable ‘keep_index’ [-Wunused-variable]
+ 5747 |   int keep_index =
+      |       ^~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5751:7: warning: unused variable ‘append_index’ [-Wunused-variable]
+ 5751 |   int append_index = static_cast<int>(5 / 0.05);  // 修改：使用static_cast
+      |       ^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5762:7: warning: unused variable ‘lane_start_index’ [-Wunused-variable]
+ 5762 |   int lane_start_index = point_index_nearest;
+      |       ^~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5763:7: warning: unused variable ‘lane_end_index’ [-Wunused-variable]
+ 5763 |   int lane_end_index = local_obs_end;
+      |       ^~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘Geolib::Point local_path_planner::LocalPathPlanner::global2map(const Point&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6379:65: warning: unused parameter ‘point’ [-Wunused-parameter]
+ 6379 | Geolib::Point LocalPathPlanner::global2map(const Geolib::Point& point) {
+      |                                            ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘Geolib::Point local_path_planner::LocalPathPlanner::map2global(const Point&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6385:65: warning: unused parameter ‘point’ [-Wunused-parameter]
+ 6385 | Geolib::Point LocalPathPlanner::map2global(const Geolib::Point& point) {
+      |                                            ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::speedPlanning(const Pose&, double&, bool&)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6709:37: warning: unused parameter ‘target_pose’ [-Wunused-parameter]
+ 6709 |     const geometry_msgs::msg::Pose& target_pose,  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::computeVelocityCommands(sta_control_msgs::msg::VehicleControl&, geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, double, bool)’:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6947:10: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 6947 |        i < point_index_nearest + 200; i++) {
+      |        ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7645:28: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 7645 |       (point_index_nearest ==
+      |        ~~~~~~~~~~~~~~~~~~~~^~
+ 7646 |        (static_cast<int>(global_path_size_) - 1))) {  // 修改：使用static_cast
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6719:30: warning: unused parameter ‘target_pose’ [-Wunused-parameter]
+ 6719 |     geometry_msgs::msg::Pose target_pose,                // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: At global scope:
+/home/leador/planning_sim/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:192:13: warning: ‘void local_path_planner::_zero_init_members(local_path_planner::LocalPathPlanner*)’ defined but not used [-Wunused-function]
+  192 | static void _zero_init_members(LocalPathPlanner* self)
+      |             ^~~~~~~~~~~~~~~~~~
+---
+Finished <<< local_path_planner [56.1s]
+Starting >>> carla_sim_adapter
+Finished <<< carla_sim_adapter [2.32s]
+
+Summary: 5 packages finished [1min 13s]
+  2 packages had stderr output: local_path_planner move_base

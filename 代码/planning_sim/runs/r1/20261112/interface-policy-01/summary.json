@@ -1,0 +1,38 @@
+{
+  "batch": "R1-INTERFACE-POLICY-20261112-01",
+  "status": "PASS_HOST_SCOPE",
+  "version": "3.0.3",
+  "deb_revision": "r1.3",
+  "policy": "No Depends/Pre-Depends, deployment prepares dependencies",
+  "governance": [
+    "AGENTS.md section 4.1",
+    "PROJECT_CONTRACT.example.md section 7.1"
+  ],
+  "modes": {
+    "off": {
+      "unit_cases": 56,
+      "node_checks": 25,
+      "unchanged_logger_payload_files": 34,
+      "installation_policy_checks": [
+        "actual DEB has no Depends/Pre-Depends",
+        "no maintainer scripts"
+      ]
+    },
+    "on": {
+      "unit_cases": 56,
+      "node_checks": 25,
+      "unchanged_logger_payload_files": 34,
+      "installation_policy_checks": [
+        "actual DEB has no Depends/Pre-Depends",
+        "no maintainer scripts"
+      ]
+    }
+  },
+  "packaging_boundary_tests": 4,
+  "messages_modified": false,
+  "limits": [
+    "No actual system installation or ARM/vehicle test",
+    "Successful installation is not proof of runtime dependency readiness",
+    "Only GP 56 tests per mode rerun; shared diagnostics 26 tests unchanged, not rerun"
+  ]
+}

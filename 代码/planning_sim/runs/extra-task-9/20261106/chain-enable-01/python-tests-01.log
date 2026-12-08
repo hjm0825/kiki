@@ -1,0 +1,77 @@
+........................................................................ [ 41%]
+....F................................................................... [ 83%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_______ test_installed_ld_preserves_invalid_stop_and_reports_input_wait ________
+
+tmp_path = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/chain-enable-01/tmp/pytest-01/test_installed_ld_preserves_in0')
+
+    def test_installed_ld_preserves_invalid_stop_and_reports_input_wait(tmp_path):
+        import rclpy
+        from rclpy.context import Context
+        from carla_sim_msgs.msg import ModuleHealth
+        from ld_local_decision_output_msgs.msg import LocalDecisionFrameMsg
+        from rosgraph_msgs.msg import Clock
+    
+        context = Context()
+        rclpy.init(context=context)
+        observer = rclpy.create_node('et9_ld_input_wait_probe', context=context)
+        frames, health = [], []
+        observer.create_subscription(LocalDecisionFrameMsg, '/local_decision/local_decision_frame', frames.append, 10)
+        observer.create_subscription(ModuleHealth, '/sim/module_health', health.append, 100)
+        clock = observer.create_publisher(Clock, '/clock', 10)
+        env = dict(os.environ)
+        for key, value in dict(SESSION_ID='et9-c2-node-test', AUTHORITY_INSTANCE='test-authority',
+                               OPERATION_ID='test-operation', LAUNCH_ID='test-local-decision', SCENE_EPOCH='7').items():
+            env['ET7_SOURCE_' + key] = value
+        executable = Path(get_package_prefix('local_decision')) / 'lib/local_decision/local_decision_node'
+        command = [str(executable), '--glog_dir:=' + str(tmp_path / 'local_decision_'), '--ros-args',
+                   '--params-file', str(share('local_decision') / 'config/local_decision.yaml'),
+                   '-p', 'use_sim_time:=true']
+        process = None
+        try:
+            with (tmp_path / 'local_decision.log').open('wb') as output:
+                process = subprocess.Popen(command, env=env, stdout=output, stderr=subprocess.STDOUT,
+                                           start_new_session=True)
+                deadline = time.monotonic() + 10.0
+                tick = 0
+                while time.monotonic() < deadline:
+                    assert process.poll() is None, (tmp_path / 'local_decision.log').read_text()
+                    tick += 1
+                    message = Clock()
+                    message.clock.sec = 10 + tick // 10
+                    message.clock.nanosec = (tick % 10) * 100_000_000
+                    clock.publish(message)
+>                   rclpy.spin_once(observer, timeout_sec=.05)
+
+ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:203: in spin_once
+    executor = get_global_executor() if executor is None else executor
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:106: in get_global_executor
+    __executor = SingleThreadedExecutor()
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py:794: in __init__
+    super().__init__(context=context)
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py:187: in __init__
+    self._guard = GuardCondition(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.guard_condition.GuardCondition object at 0x7bfc3cfac2e0>
+callback = None, callback_group = None
+context = <rclpy.context.Context object at 0x7bfc3e7b12d0>
+
+    def __init__(self, callback, callback_group, context=None):
+        self._context = get_default_context() if context is None else context
+>       with self._context.handle:
+E       AttributeError: __enter__
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/guard_condition.py:23: AttributeError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-9/20261106/chain-enable-01/python-tests-01.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py::test_installed_ld_preserves_invalid_stop_and_reports_input_wait
+1 failed, 172 passed in 1.88s
+Exception ignored in: <function Executor.__del__ at 0x7bfc3e906830>
+Traceback (most recent call last):
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 272, in __del__
+    if self._sigint_gc is not None:
+AttributeError: 'SingleThreadedExecutor' object has no attribute '_sigint_gc'

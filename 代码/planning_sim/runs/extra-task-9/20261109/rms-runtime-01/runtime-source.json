@@ -1,0 +1,1951 @@
+{
+  "date": "2026-11-09",
+  "parent_head": "9d3d3017be4bba45d726cfc48910604c64e4f35c",
+  "parent_branch": "fearture",
+  "submodules": " c0d45ce037c355bd414c8985971691f4fa7a86fa ws/src/decider (heads/decider_sim_feature)\n 935f131ffbbef08ffb2b492d979755717eab6f01 ws/src/decision_planning (heads/decision_planning_sim_feature)\n 055796de3f685f647266f993880b68dfbf4e28b0 ws/src/global_path_planner (heads/route_planner_sim_feature)\n a8966135ea3652eeae9f9b324754dbf164922b71 ws/src/local_path_planner (heads/local_path_planner_sim_feature)\n b7abf199543735e7fb6905026b535ef6a2c06bc8 ws/src/messages (heads/sim_feature)\n 17c9978c2c0d66967314ef6bdbad445277d1d516 ws/src/move_base (move_base2.0.0.6-2.0.11-17-g17c9978)\n 41d39299a6b898b3c750e9a8b152688ed59aa501 ws/src/route_map_server (heads/route_map_server_sim_feature)\n",
+  "staged_change": "M\t.gitmodules\nA\tws/src/route_map_server\nD\tws/src/route_map_server/CHANGELOG.md\nD\tws/src/route_map_server/CMakeLists.txt\nD\tws/src/route_map_server/README.md\nD\tws/src/route_map_server/include/map_parser.h\nD\tws/src/route_map_server/include/map_server.h\nD\tws/src/route_map_server/include/route_map.h\nD\tws/src/route_map_server/include/types.h\nD\tws/src/route_map_server/launch/route_map_server.xml\nD\tws/src/route_map_server/make.sh\nD\tws/src/route_map_server/package.xml\nD\tws/src/route_map_server/src/main.cpp\nD\tws/src/route_map_server/src/map_parser.cpp\nD\tws/src/route_map_server/src/map_server.cpp\nD\tws/src/route_map_server/src/route_map.cpp\nD\tws/src/route_map_server/test.sh\nD\tws/src/route_map_server/test/generate_10m_map.py\nD\tws/src/route_map_server/test/map1.json\nD\tws/src/route_map_server/test/map2.json\nD\tws/src/route_map_server/test/map3.txt\nD\tws/src/route_map_server/test/map4.json\nD\tws/src/route_map_server/test/map_server_test.cpp\nD\tws/src/route_map_server/test/route_map_test.cpp\nD\tws/src/route_map_server/test/temp.json\n",
+  "files": [
+    {
+      "path": ".gitmodules",
+      "size": 1251,
+      "sha256": "8e069debb096f58b8d0d3878f1ede3e3bd7f096f0339386183f6a1e52b9ab489"
+    },
+    {
+      "path": "maps/active_map.json",
+      "size": 454,
+      "sha256": "94eacd4ba1793eb13259b505c6a4467a08add915a227dbd054e0c299a22d62a1"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/audit.json",
+      "size": 7798,
+      "sha256": "59c4ff1e7c771b0c1fe6e1fd49fd93da5728b085dc0579f92a17896289278220"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/effective.json",
+      "size": 200048,
+      "sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/geometry.json",
+      "size": 684721,
+      "sha256": "0132dffec60f1c62a6f06d00b0cefbdfa32a4cd8eb56e2dc0c1a256eb7772cec"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+      "size": 1679,
+      "sha256": "a584976987815e16bac76b01232acd45ce773cc02ae3e6d148c3df09335435d8"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/road_config.json",
+      "size": 19879,
+      "sha256": "efd6482fa217d60554a037d982aa234f606b11a303fb254092f75c5871f6a39a"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/roads.xodr",
+      "size": 1126829,
+      "sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+    },
+    {
+      "path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/source.json",
+      "size": 199623,
+      "sha256": "9bfbf4c452630d0f714f7321156fc8949dbe15b0e815ff44094bf73d6fd5a5d1"
+    },
+    {
+      "path": "runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py",
+      "size": 25547,
+      "sha256": "5ae8f6f1dac7336e23435e74605d9c1ac99665bc3ce829f707fb01032664dfcf"
+    },
+    {
+      "path": "scenarios/ET9-B01/scene.json",
+      "size": 1864,
+      "sha256": "40e0d724c0d0225a80b2cf5ae65016ea07c55bd357bf8a0b2ba6857224fd5603"
+    },
+    {
+      "path": "scenarios/ET9-B02/scene.json",
+      "size": 2312,
+      "sha256": "9c240ca4ab5d962f300b185885260286baece732885b2bbc5569e5e9683c40b7"
+    },
+    {
+      "path": "scenarios/ET9-B03/scene.json",
+      "size": 2420,
+      "sha256": "2f0e8a6313422025646a2b2ed0d8d7dd751ac4fd3e0895009d398deb6c7f9e97"
+    },
+    {
+      "path": "scenarios/ET9-B04/route-source.json",
+      "size": 4655,
+      "sha256": "1f7cbd9d70866d0f56f0d9a3dacccb870df89fc58dc3a1d53053bac6720ccb15"
+    },
+    {
+      "path": "start_simulation.sh",
+      "size": 8761,
+      "sha256": "3e5f54e81acbbf85ea6e026a9c7cfae2564093af700b0d0ab9088bee215246bf"
+    },
+    {
+      "path": "stop_simulation.sh",
+      "size": 1109,
+      "sha256": "49a1a555736ed91c52a73b6f51aff63b591a02c407b2c90f0f59aba3261cbdd4"
+    },
+    {
+      "path": "tools/simulation_process.py",
+      "size": 7540,
+      "sha256": "d86979d90b74cc8725c088230a07b49249eefc2f2d5e638dae22db116622f03a"
+    },
+    {
+      "path": "ws/build/route_map_server/route_map_server",
+      "size": 2744808,
+      "sha256": "01fc1f52b10056cc10e7cc725d04f50666649dd624108ca3cfb583d5a3d6c5a4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/__init__.py",
+      "size": 40,
+      "sha256": "6791bb0f14591f9f5a374e2afbedaa6c8fc6f6c69fe54921c402a93fd6faceed"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/adapter_core.py",
+      "size": 19737,
+      "sha256": "42d20ba3d953c6856e4e4b53fb4b328b95d5c4262a2579b203ca319cfe583f18"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/auxiliary_surface.py",
+      "size": 4958,
+      "sha256": "596a294f431fc9f16d6816a6c99dc50afd2b6ddb69a7cf00825dcb4d41617dd5"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/coordinates.py",
+      "size": 1260,
+      "sha256": "a2c2f32e5a09815378866828d548b70a9405be9280bd7b77a19498b4631177f3"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/deferred_stop.py",
+      "size": 1450,
+      "sha256": "11110e2c5f940007b14c9d28cce80aa9fe2bb69e1f883ea414c0702e2ca361ba"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+      "size": 11291,
+      "sha256": "a58f2525eca83643a2a2dff5daac005c67ab4d11b73b01c260b5514fd6d5cf38"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py",
+      "size": 11472,
+      "sha256": "40b41047d1596390db2ea6be7d6452fdab6045fa4ac987897032089f3a9a43b3"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_executor.py",
+      "size": 3144,
+      "sha256": "ca63b4decd1fa4ed7748a5b68e9fc02d1b6d7e0748a15dbc666c7db0bf324c2e"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+      "size": 7126,
+      "sha256": "d1d79d87025bb5ac2e0756a72bb649a05cd633585c59096ba507cd729e17bf18"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+      "size": 13484,
+      "sha256": "3a57d65cdc57a87b1d31a4b12845abfcec276b6d864654d71344d642e65d2f02"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_journal.py",
+      "size": 1872,
+      "sha256": "c0527e41e941cc8cdfd554ef86b151308b79c0835a13b1f74fcd8cc2c3fb08d7"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_launch.py",
+      "size": 5774,
+      "sha256": "c1693722c36fc2bddf5554fc937b7b1af4ced18cbd5749924d3091ee1fdec8b2"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py",
+      "size": 22002,
+      "sha256": "45e0b01143b6b9002011fa70397ee8ed1d163adeb5d21b8f134b2543aa58d9f3"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+      "size": 50124,
+      "sha256": "8e1143fba1e461056aae853abc0526da5e093e82eae30e7d6fb8b49f8fe6da3a"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_timing.py",
+      "size": 3051,
+      "sha256": "342f324c0a3ba8826abbd4744b378d038437a1792acd4bae90fdac7084518a5a"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/ground_builder.py",
+      "size": 5025,
+      "sha256": "2c6d18c653a780f45a8142008bc9846faf880c5cf7ef1bb9a3b003fa091cd381"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/ground_physics_smoke.py",
+      "size": 6905,
+      "sha256": "3e875540bb2d5d7fe910f2ec181c6b8486c658feb39b42669a6eadeaca287737"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py",
+      "size": 16861,
+      "sha256": "4448916dc6e483401562d9a63b5be3bb62a282080136a68800e8b7b308ac8629"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/map_import.py",
+      "size": 26135,
+      "sha256": "fae3de834d2778f9120a6463a4eab22684bef2f17dca85d0d4175b8af5b13bc2"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+      "size": 37311,
+      "sha256": "af9ad159c34479b5122c03b16154ac194bfecad9dcbd75c62b6403debedecc3b"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/motion_core.py",
+      "size": 10546,
+      "sha256": "25688f59dd004c941cc8222a39c045ac33b7b8af3187719e77115d9d45bb1ff2"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/motion_recording.py",
+      "size": 10747,
+      "sha256": "20135ac7f265abeae18f3d186c9f622f78bb78b7b6fe05553620f859e8c2a7b5"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/motion_ros.py",
+      "size": 1771,
+      "sha256": "ebfeb2b8874fa2981a6c99d9f87ccce0c6d7e7937ddb7e8fd7bfde745de67546"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/motion_route.py",
+      "size": 2970,
+      "sha256": "94efa63dfb06a7577bc75fd775886d39306aac8f8f499d7cf8430f8aea45bedb"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py",
+      "size": 29538,
+      "sha256": "4a6f8653bad508b288af836f94befa846e7555d1dd7ab920719efa497df58285"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py",
+      "size": 20037,
+      "sha256": "67b35fa2f85ba2bb96ea3cab4526d26e471989e7c1b031ba55a8616583f3fb5c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/obstacle_runtime.py",
+      "size": 11804,
+      "sha256": "cf692fe7821c48f393092a1fba2585a1291b13753c59bdbe6ff27c0a143db3b9"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/obstacle_shapes.py",
+      "size": 4062,
+      "sha256": "0f5e3941edf887779d2e4e34006eb4698a73732ed6058dcaa9cbeb6567e37110"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/recording_preparation.py",
+      "size": 1991,
+      "sha256": "2d2314785589980f93ba5b04ac7bf25747bc76c2fb548bc34aa6b942790cc005"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py",
+      "size": 7626,
+      "sha256": "3477d6406df8d71e77cc104ff11425cb13d57d3085a961c829cc78bfc249cc22"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/road_config.py",
+      "size": 6901,
+      "sha256": "4934f7742bff165b350e47208a5a2fc94c951508767f698f6141ae130eb55d44"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py",
+      "size": 36406,
+      "sha256": "3461ab5d9d59f8d99f9e94767bdae583275afb825f85a63f23effb8888b963d1"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/road_visualization.py",
+      "size": 2134,
+      "sha256": "322db382edfc29c03755fe5b353bf66743e3904ac276b49ce28c55dd2e6b44f3"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/route_probe.py",
+      "size": 8016,
+      "sha256": "b7f8b97282dfa3adeeaf92c9974451b506391af6a76817c246bb0d24e76b3399"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py",
+      "size": 7359,
+      "sha256": "21e266679ad647f03651def8ce073fe0f410d81e86202c3282128afe607cb395"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+      "size": 57268,
+      "sha256": "3bb8bfa98cf24504ce17aa233cd6af667f8d6110741f010766d98c1f49def5cf"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py.orig",
+      "size": 40158,
+      "sha256": "eb834ae22e0f25e5f6a09a0416a9ddb6483ca655898669419daea8d8e9805744"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/s4_acceptance.py",
+      "size": 14237,
+      "sha256": "733252eafead0401ac0f79234d2cd57da9db4ecf470f982d9f401593ff430a9e"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/s5_acceptance.py",
+      "size": 14777,
+      "sha256": "fb4dddf14a060628188daecb931333b40c7008499f3c702089e7814d5edc0af4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/s6_acceptance.py",
+      "size": 17937,
+      "sha256": "126752b1a47e274e5bdf87525de2ec89d07d855c61fb093528939ef0bd9d097c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/s8_resource_monitor.py",
+      "size": 11127,
+      "sha256": "91ed35888ac2cf83ca068f9bcdf0cd64b7c3658a20050eb09047d975fa20c3a5"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py",
+      "size": 26836,
+      "sha256": "54da12413fe3b2012cb18f58b12c67011ab6be6dccad0f36866785b6801d0230"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_interlock.py",
+      "size": 1124,
+      "sha256": "2515ad173993fb45a53a8e95e5fc045332f9addc5c233c0fe0673a6df98bdfa4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+      "size": 97319,
+      "sha256": "76ba09f1dba9355e650213d76bcab791ac622075e0a2e6cfb612247ad886e96c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py.orig",
+      "size": 53973,
+      "sha256": "68e55188e8fcb9adaa5d72b46b6645b0e9a348871edc78ff569a5d928071a814"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/surface_display.py",
+      "size": 9066,
+      "sha256": "ac5271b9e96cae5ef1cee5a2a80039461f1d3aac6c6d539caa66b8964aa6f1d4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/task_phase.py",
+      "size": 2200,
+      "sha256": "09fa3a569f5520252ef3a6ecf9fd7555743f7a331ad37f921b6944686a538808"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py",
+      "size": 38073,
+      "sha256": "03bbc82192125dd0582b48c975a03ac863f6e0c5f89a7743d022208f66bb9c7f"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py",
+      "size": 38271,
+      "sha256": "0deafd28e89ac61420809f99d555123d80d9f29fe1f59e1a6b5060d2bba97944"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py",
+      "size": 7238,
+      "sha256": "e1ff9f3d624bdfb402a202a56a618be8935e1b26bf259e68ccaa89eb688a38c2"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py",
+      "size": 17872,
+      "sha256": "58e9a1db9b6a49c9018d5c9a05d0742052c2d0f64dbfb75902e0b8def418f6ff"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/vehicle_control_smoke.py",
+      "size": 11961,
+      "sha256": "b0efa5f323b40124b266ac25b331ecc6234cfb8105e25c2963d869bbff874c60"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py",
+      "size": 5373,
+      "sha256": "5c19ecc11653fe7dd7c783ba829bc4b2eae4afa9a7fc9abe28485068e5251e92"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/config/s4_acceptance.rviz",
+      "size": 2851,
+      "sha256": "e9e8bfed42bbb9231bd1341ff82b87ddc71ae98d9c237433cbd434578478806f"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/config/s4_runtime.yaml",
+      "size": 791,
+      "sha256": "edbdd6e43b37dedea2bd1201cc1ebc1b6be00a74d0231675ce5245453bbd3f4c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/config/s6_tracker.yaml",
+      "size": 466,
+      "sha256": "6dc4e93ac937314b036a06fb14b1e4fa287f5f38a40a7d9c0e12dc0f98fe0046"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/config/simulation_overrides.yaml",
+      "size": 1444,
+      "sha256": "8ef016910d7e49fb9755b7f90bb2601aa4fc5370c89f6f12070e82ddc28ba899"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/config/vehicle_spec.yaml",
+      "size": 826,
+      "sha256": "a98bdc247e0cf0878d571ac2b99d4b51fae280fd8cc571c7b99a3b3b595023f8"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/algorithm.launch.py",
+      "size": 4060,
+      "sha256": "8bd9c695660c6530ef6d4a65262ea7d9c18b9100271fa982e611406acad703f0"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/data_plane.launch.py",
+      "size": 3056,
+      "sha256": "70772c4f6c4c5f99915e69955416566f11f84e7fd3edbf279e45659d588cfba0"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/infrastructure.launch.py",
+      "size": 2286,
+      "sha256": "5556c8d048011bb612b17c61a9728c61eb8f822b796872915f9bd078362c61f1"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py",
+      "size": 5306,
+      "sha256": "b1a07b68fc00b44860679517cae7e78f120555477aec4954647cc9fe119b4348"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py.orig",
+      "size": 2000,
+      "sha256": "8332267cf39db9737354f76a0cc016c76b65dfe1aa994de69255f9f5fc2e4f8e"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/simulation.launch.py",
+      "size": 4158,
+      "sha256": "5bfd6d89af1c9e577ebbd99304de821493748c4d1f81935abd49d7238ea91044"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/launch/tracker.launch.py",
+      "size": 1137,
+      "sha256": "7917c04af4a521c75a734fa4d380d02a7b94d74ef3c6b095b28524c662660ad1"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/package.xml",
+      "size": 1990,
+      "sha256": "d9f840773db4feb9f57d82f631494819e63c58759f30e567b88f7394ea766677"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/package.xml.orig",
+      "size": 1732,
+      "sha256": "1bdc07eed151b86271c7db7bfc07ec304bd8c4d6bafd56b2162a2ec6c3d25767"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/resource/carla_sim_adapter",
+      "size": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/setup.cfg",
+      "size": 134,
+      "sha256": "2a5e558373adac5fa6d15002f36fde842b3b287d84c1b4d9030112d62a1b6760"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/setup.py",
+      "size": 2172,
+      "sha256": "a4a0259a91ed8a67b75ccae31fe1c6666efe29627617b87ae52e41ff62091899"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_adapter_core.py",
+      "size": 9716,
+      "sha256": "63813379dcee823b17646ed418a0d9f6de8213bb275782aa5c710942e4fae725"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_auxiliary_surface.py",
+      "size": 5957,
+      "sha256": "98e7e164876d199555e182a835a505bb7d96fa2fe4c30c053344d0b088cb3872"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_coordinates.py",
+      "size": 1163,
+      "sha256": "05186a322f1507ab4f9cad65c63976512f8c6096e8684f6d64d48d31d83f56ea"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_current_lease_diagnostics.py",
+      "size": 9428,
+      "sha256": "4b82e782cbae774ef70290b971aed747d6289bf59e6319dafd7f489ca28348c9"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_deferred_stop.py",
+      "size": 6968,
+      "sha256": "27aa2f5d51d66e381101cc01d3371a4a93e101732f575cff7ae9eda7cdcf7d78"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_events.py",
+      "size": 11615,
+      "sha256": "1c677f66de58857e1bf83d9b5392eeb395c29c053a8d7d887f0c7ef5bc493dac"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_health.py",
+      "size": 3880,
+      "sha256": "7d92b2e41769798c44f7ea0d14f662bbb37a5df65c1e1916caa7f53a35e68818"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_identity.py",
+      "size": 8280,
+      "sha256": "bf3c1f4fb03c4aa8107b5c51c30e8a216853376592cff670ff30ab3ae388de49"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_isolation.py",
+      "size": 6242,
+      "sha256": "30a0b8fa735a699b7c144bda20a07c666cab9e150f9509f74074e01992eb77d7"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_resources.py",
+      "size": 14874,
+      "sha256": "f1dfac06b4ea2f755905c310c1924ff30ca77d0010e48e6a8e38ef8583274120"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_source.py",
+      "size": 37894,
+      "sha256": "dbe86f054f2366c24fa733e9530f74c767993384d011fef474d483310afeddde"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_diagnostic_timing.py",
+      "size": 10014,
+      "sha256": "30b5fa913ae38ef60596debb4580902b412d88de14abec3e42bc47ccf7952c1f"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_endpoint_bearing.py",
+      "size": 9116,
+      "sha256": "9afdc9de2286dc88d59e7711356d8a616f881d4610a1fde31ea1d8eaeb1fbe9c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_et7_diagnostic_branch_wiring.py",
+      "size": 7685,
+      "sha256": "8d5033db691df144468d03e33bdca71467b64cff31996ccc3808a7975d333f33"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py",
+      "size": 10974,
+      "sha256": "724b13ddde41fb95111d9f4ccde4a5d6d46a004f7c3dd642983556134ddcdfd5"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_ground_builder.py",
+      "size": 1747,
+      "sha256": "d866391d2e0604bb42a128ea42f95f21af6f8596e6da6c8eb7d4e284435bc794"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_lease_diagnostics.py",
+      "size": 10132,
+      "sha256": "da600c7f6cf4707308c4a36adf6c5da44da6d2216aa3cd9f49c7bf2e28c68c9a"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_map_bundle.py",
+      "size": 1943,
+      "sha256": "dd056b517cec205a26ccceb4851f1f732e97017ab0b8f5edb1a88706f6924b3e"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_map_import.py",
+      "size": 5411,
+      "sha256": "5194d49f1689fcbd21f74f6930edd3048d5fc51279633ffbac0fd4609cfaa34b"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_map_portability.py",
+      "size": 4645,
+      "sha256": "cd3a810b43aaf0fee14bcf9321ba8984e1a714e3f8d70fc083f11e4e7b6a2d4a"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py",
+      "size": 14054,
+      "sha256": "117cd121272d51ea42db615ce9a66e9fcc6a8669b1be896b59da3ae580a78022"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_collision_association.py",
+      "size": 6509,
+      "sha256": "ed1bc4a463af9470938b5d82054a6e13fe38b314d3cc1017e075c8f37ea74705"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_core.py",
+      "size": 3219,
+      "sha256": "ff10131901d6966ff8b9f49c162f51023ab106b6985cd2ef55a4780dd57b685b"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_physical_transactions.py",
+      "size": 16368,
+      "sha256": "1627aa857dbad7f7ba4341dde4eed3064a4b7fc27b10e1422189d22057232df3"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_recorder_callbacks.py",
+      "size": 11471,
+      "sha256": "64e87e73dc8cb400a66eebfe0d937080c94e6b081efcaf0e7384b70a2840ead5"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_recording.py",
+      "size": 3036,
+      "sha256": "42ce20088ddd4edbf452db76bea737e1367dfba8e8eca1573de3106df5159885"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_route.py",
+      "size": 1479,
+      "sha256": "580ec48478c19417ea5ac8b994f766ca9fa3c03f89e8bf2e8f9dca642be80d07"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_safety.py",
+      "size": 11376,
+      "sha256": "a3c1144db2d49001ba7a3023037e6ab9ce288adf6a10f6d02ea962b8e87e8f9f"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_scene.py",
+      "size": 4461,
+      "sha256": "281633c485177a127f2d812af565098e298ea9160d66f01c19b4b211e499222d"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_watchdogs.py",
+      "size": 5385,
+      "sha256": "c46c07bf3782420b763edf13e00a3018bddb11bfa93295f52042bff7520c3d97"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_motion_writer_timing.py",
+      "size": 2358,
+      "sha256": "5098700a179920fa9888c48f65acaf3b3c888bab5335489794bc046b23169cd1"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_obstacle_runtime.py",
+      "size": 6206,
+      "sha256": "ca26cc7b6640174a2277d1fd69f240c37f54f9f209d79100dd979e5e58cc2234"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_prediction_input.py",
+      "size": 8601,
+      "sha256": "4a06622ff7eeccf31ce8a5abd9595f1804bbe8df1add88b3e923ebf2001f5d03"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py",
+      "size": 12892,
+      "sha256": "2bd3410dd5e9303e4078766f166dcb5541a3bea45235f4d64137ac6bc9169afe"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_recording_preparation.py",
+      "size": 12489,
+      "sha256": "f72362733894765fa3db9aecd774cffe79336a05118ff6ef64697b6dd59ed3db"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_resource_pressure.py",
+      "size": 9235,
+      "sha256": "0500a1d83df73a6dc072266b564a224a7b4de9ab7a4f24853601240c30d4bf13"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_road_bundle.py",
+      "size": 7399,
+      "sha256": "6a5381130a9fd5fb79b7af5276fa5043808054793a6ecb34801f39a94349c4d7"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_road_config.py",
+      "size": 13365,
+      "sha256": "97c5d3abd714c98372c62932aa10daf1a549838fb23b0fa342bd4548bd876a2e"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_road_seams.py",
+      "size": 9668,
+      "sha256": "b1eba059cefe26c8d7dd16ba28291a247578d95fd99a865fff5d04d1709a36e4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_road_services.py",
+      "size": 6337,
+      "sha256": "b9cab8a7e71ff3bbfea15b20ac92b7f8b33c5aa0e94034bcd04020070667d539"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_route_probe.py",
+      "size": 758,
+      "sha256": "167069e7bdd12ae9aac43cd28097f8a0a0fc709f79ffe7b10c792690d6b416f7"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_route_visualization.py",
+      "size": 2252,
+      "sha256": "8a940f3f7584a98ca90e14a0342c1192ecd69755c6bc5b2a52c483fa3160b586"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_runtime_diagnostic_wiring.py",
+      "size": 10857,
+      "sha256": "9aacfdebeae1b509e4b6703feaf356e3361198545676fcb10224ae59533e16e6"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_s7_launch_files.py",
+      "size": 3909,
+      "sha256": "be3f4733b180eba8a4da9e28740a332ca2db353f9fd20606d9b2dd385e3313f9"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_s7_launch_files.py.orig",
+      "size": 1112,
+      "sha256": "eb5ee497c8a221386baf922bd88f36dc68cf88cfe5069a717e7dd9edac032242"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_s7_runtime_services.py",
+      "size": 14429,
+      "sha256": "1253358fe9ead83dc8f379b10bbfc3be3ee63745e59b4a582bc06af4db067b0f"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_s7_runtime_services.py.orig",
+      "size": 7072,
+      "sha256": "0af80f499dc8fdc9435bd765a8a3a51aed6c09e94ba4418eb63e9a4695b495e4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_s8_contracts.py",
+      "size": 3020,
+      "sha256": "2f66837192e81f9cf0df688a3c3a0697f3436adae037c0f7fa3b4f756907979d"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_s8_resource_monitor.py",
+      "size": 1819,
+      "sha256": "95abd0de0ce457781fcd31f2e6e4105395c8ac9721b9fa51eeabf0ae80546330"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_scene_core.py",
+      "size": 14195,
+      "sha256": "28a7607c02fcf1e93a8710982fc78da68fe5d56942ee75eeee41f275f4447ee9"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_scene_dynamic_stop_phase.py",
+      "size": 6009,
+      "sha256": "bfb1586b39cd472d3fe93be53e01c39453790b943043e0a813823e32452697ed"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_scene_path_visualization.py",
+      "size": 9240,
+      "sha256": "78c9aa0e95aa7c1f72e93850850d72b83c76fde102d1dc29705540934ca39652"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_scene_pose_flow.py",
+      "size": 16235,
+      "sha256": "0c604534245d5878dbd22e26daf99180aa9c496f545b35ec65b6296142844178"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_scene_task_motions.py",
+      "size": 13298,
+      "sha256": "f5964114331b5d791877b3471ef9217bfbda5f66480f55e7eb8c42a569fc223c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_scene_v5.py",
+      "size": 6382,
+      "sha256": "a014f1e3c8817f2e25e74b127ca762d651e815d2fbd4ad8a9035643c7d0a14f1"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_simulation_process.py",
+      "size": 2900,
+      "sha256": "2f915f0bf7a89a3793ebb08e9745ad317bc4bed5d5dfe581b3508e2ca041e385"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_task_phase.py",
+      "size": 1263,
+      "sha256": "4de8ddc269647fee24738b90b6a8a538e4b47097608faf4462a81e6e01e24450"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_task_phase_integration.py",
+      "size": 6870,
+      "sha256": "02f24e4b84e399e9245193a953f2db059e21d716cb232ed9b4f143b35054544e"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_task_recording.py",
+      "size": 7647,
+      "sha256": "9ba91ed1accab7b71659d88268e8132ead2b0fa9ae41d4ad3d8d77ed4a85b7de"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_tracker_core.py",
+      "size": 5720,
+      "sha256": "9d9f1030f9af77ad81798f030be63cedad45824be6d310253b702e4a4e50fbe8"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_tracker_readiness.py",
+      "size": 6432,
+      "sha256": "3ebe96c457825ab019882d38b7a4a52b1fa43c477438a15fa1d0479420db7c79"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py",
+      "size": 17849,
+      "sha256": "4efc7af874e22beda36ec55a03f104f4ff51b250b8ca482d6ad6ea8388c468f4"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_traffic_area_grant.py",
+      "size": 702,
+      "sha256": "38b8ccb194c5ba33b7950c240075cff4b24275991c1e05c374231673ac71900c"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_world_loader.py",
+      "size": 2852,
+      "sha256": "85e3b1a277d93c4848eab6f8cedbb581ddb6d90ef508d7bb61c7f65a4af38578"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/CMakeLists.txt",
+      "size": 4406,
+      "sha256": "cc3d26a1037e98082d55ee01ca674c007d8467dacf85e5184319cac0f33ca8fd"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/config/s7_operator.rviz",
+      "size": 4530,
+      "sha256": "8b8c27174359f6c4f2aa055edd2f6e633402ce103c07b999059228c92605fef0"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/authority_event_history.hpp",
+      "size": 9050,
+      "sha256": "f0012b87de270babf07b80260f4677961e66f961f71105317e715edb5c3da389"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/gp_fault_observer.hpp",
+      "size": 4633,
+      "sha256": "41bd184fc2c1d7e4873591aabae27b0de4a3223d65e2e3476df726435a1a62ee"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/module_diagnostic_observer.hpp",
+      "size": 7362,
+      "sha256": "db1d0b1d020b5068cfa508cfc13241c7bb53b07c5afc2e75fe14c84c875d99d9"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/obstacle_operation_results.hpp",
+      "size": 1531,
+      "sha256": "ecf17fda15811bab965faca8aafa1e198350af3caf8c84d9d969f22cbbd766dc"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/obstacle_tool.hpp",
+      "size": 1006,
+      "sha256": "f23b12798b351d75290e30d49fea3ba1faac3cf454b2083550a55ab7da01187a"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp",
+      "size": 8996,
+      "sha256": "cd3d9a252bb81e43246ca0b2158ffa91bae06ff5b325cdea1da9ac7b14411eca"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/package.xml",
+      "size": 862,
+      "sha256": "cf19e2fb41ba9622c6ee15b61f817216de9787acd6ce54d95f6f52a6fcd46520"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/plugin_description.xml",
+      "size": 499,
+      "sha256": "aab4e6ecce2b25404c848ecf51b06e86f93e41777928d4420bb9ffad0e2e102a"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp",
+      "size": 14200,
+      "sha256": "e53c2afba05eca1a255dda53ae5c615965ef7c13381ad6e3c6b3045a8e01d206"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp",
+      "size": 45180,
+      "sha256": "e103a03999510b9ee52cea483729c4a8b06cfaa185b80f18951a4425aa8ac626"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/src/road_editor.cpp",
+      "size": 26917,
+      "sha256": "21e773196364c7a913b7fbfbfed323d5c57070c2b5afc2e91c0dd242efcd4053"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/src/scene_panel.cpp",
+      "size": 54622,
+      "sha256": "ff2e3da911ce852ad050fcbab49c94db16c0aa489d74ce7e20544d76df07030a"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp",
+      "size": 6650,
+      "sha256": "1f5541d5b0cc15ccad107b01eade1fbd00759199a033447784ec997d49e452c7"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/gp_fault_observer_test.cpp",
+      "size": 3848,
+      "sha256": "42d6f567f0cd026a6b5301b77f2b616d64044bc4607db35b007d7b8ddeee5a64"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/module_diagnostic_observer_test.cpp",
+      "size": 9974,
+      "sha256": "78533d22004655ad9f709dcd4e4d445ac86c710948ce4d2ba97d61787038a3ed"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp",
+      "size": 9156,
+      "sha256": "4e3ca050c6f8f4f836ff1ee95d4562bb365ce27db0f3f689426d5c291aed9924"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/obstacle_operation_results_test.cpp",
+      "size": 2373,
+      "sha256": "6a9a04371f129da2f92c69952cdd1b4582f94bfdf567b858974c9e42bfdd2267"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp",
+      "size": 34576,
+      "sha256": "5de284b97f71f13801fb932d74e992a1ced4d52204146ad2064c252a23fc5a34"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/road_editor_probe.cpp",
+      "size": 6827,
+      "sha256": "2047d5a31300a77e5106c28b657fc409024bbbea759c6958a80b08fdb2ddae85"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp",
+      "size": 10952,
+      "sha256": "4e779a3bd05413c8b1bc23ae643020f5fb6b43237f54bf5ebf46b0d129b1ea97"
+    },
+    {
+      "path": "ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp",
+      "size": 8125,
+      "sha256": "567d9398b1a0e76281fb96cae5fb4180acc4caab9ecd4682d7e793b34423b64a"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/CMakeLists.txt",
+      "size": 364,
+      "sha256": "5ff08a94645d4a2b8a76805be91677d74a302e4fe26c4c8e91b1babcf1a19a05"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/debian/control",
+      "size": 217,
+      "sha256": "dcea669f643b0becc864449fbf675ec7431eff427aae49734da143b4a360a871"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/make.sh",
+      "size": 13274,
+      "sha256": "09b986e8cbf4f18b270cae446f2f617e9d2439bbe441c936b6891e44be4ce9d9"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/BehaviorDecisionMsg.msg",
+      "size": 526,
+      "sha256": "023fa7ad7230e241247fcd33a3b3599ef21b1ada7a849e6b026e8a96ea25b877"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ConflictZoneElementMsg.msg",
+      "size": 123,
+      "sha256": "17c7a45d4cd5b84b2aa89ddc98a765280207118142775d3d12bbf934eda3ff32"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/EnvironmentContextMsg.msg",
+      "size": 254,
+      "sha256": "3b75e39500cd8aa12cc1fc66ff3cfcee445325f7f136006528aa129b37d4b01c"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/EnvironmentRiskInfoMsg.msg",
+      "size": 205,
+      "sha256": "a857fceab8fc95c691f67d277603c23f14505e40d6a9a50479dc490dfb649ada"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/FollowingSceneInfoMsg.msg",
+      "size": 148,
+      "sha256": "b01843e4bba6ccd56ce92020053222515ba9bb925a1b14015f5747eae6460cc6"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ForbiddenAreaElementMsg.msg",
+      "size": 45,
+      "sha256": "815b68e7bd723aa85babe25d90745a99001e2c22ca11b05ac1f69b6a5a245f2b"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/GlobalPathMsg.msg",
+      "size": 205,
+      "sha256": "74d6113ca6e3f41684a316e642d05bcc4d8d0ad1661a735437f4cf480c8b93cd"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/GlobalPathSummaryMsg.msg",
+      "size": 135,
+      "sha256": "fa92373f3fb0548183c0319d73e171152ba314f1bc62c7b5a73d8739eec66fef"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/HeaderMsg.msg",
+      "size": 59,
+      "sha256": "8465ff64b5992f08d99b489cb0318d3c1c942b6bfb9466b77c9e1d4f3246159c"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/IntersectionElementMsg.msg",
+      "size": 150,
+      "sha256": "93d358442c8e708ac28d7443218fcf7cd4978055a2e8690175fe8a42e1293930"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/IntersectionSceneInfoMsg.msg",
+      "size": 140,
+      "sha256": "cc605e273812448aa7a289271ee3a7eeca6133671edee9d0405950f88761198d"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LaneBoundaryElementMsg.msg",
+      "size": 177,
+      "sha256": "25127c40264a322e03b2e84f330cfa5229154060c38ca9fe2284c461db417051"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LaneChangeSceneInfoMsg.msg",
+      "size": 152,
+      "sha256": "0dba8e567887096e4530e29527403330e0281c857a0ea7d62bbb2a514a3b024a"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LineStringMsg.msg",
+      "size": 17,
+      "sha256": "2907178a7821fb2d702a3a5a1160974c84d4894e495963aaa4e5e43506ded12f"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LocalDecisionDebugOutputMsg.msg",
+      "size": 799,
+      "sha256": "6567197428e8efab9da99bcaac03fec2aa7769d056da0847059b5b60ffbe6432"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LocalDecisionFrameMsg.msg",
+      "size": 495,
+      "sha256": "97928f6f7e36576f4dee6fea5d2b0e465233274f2b83fc0bf4ba905078bfc8c1"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LocalPlannerStatusMsg.msg",
+      "size": 480,
+      "sha256": "bf0765a26ae9a2b11524dccf039d7223d64a12c01382880583a45d8134bec1c7"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LocalRouteContextMsg.msg",
+      "size": 256,
+      "sha256": "7e90a4ab0d1c2980ef860b760b4509c68b550097dc3129729f12d9072321ffa5"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/LocalSceneStatusMsg.msg",
+      "size": 357,
+      "sha256": "bc0d1995e620f52c63f7be82de92ff240ff3aeff7df02dc2824c23ce3f0a3151"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/MapElementContextMsg.msg",
+      "size": 370,
+      "sha256": "26016bc5e08d936c37234803c9f6cb4f8bdb369101c3ee6f260905d8468c1ee2"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/NarrowPassageElementMsg.msg",
+      "size": 233,
+      "sha256": "ed123d18f849d74fa5ee5cdda0b3e9b1cd4d24ce9d4f4d1c60f9dac6f934d7ad"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/NarrowPassageInfoMsg.msg",
+      "size": 1876,
+      "sha256": "a6ed14c06cc47c73055d6e661e51b59793dc2a669903e709d0ef28ac49e59ce1"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleAnalysisMsg.msg",
+      "size": 279,
+      "sha256": "86a49710a2ad27bf47fefc148814c82c8ab6dd04e45335f703dfac7dae299fcd"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleDecisionListMsg.msg",
+      "size": 32,
+      "sha256": "ca43af241b9cca4e75d65c144d354c3cd52835179e28a90f9d0670c968ac035d"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleDecisionMsg.msg",
+      "size": 85,
+      "sha256": "82c6c14c1777f7a19230f3c7fc0fb8247d20bc06d5a5357f7b02b6ee13fa23a9"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleInfoArrayMsg.msg",
+      "size": 45,
+      "sha256": "785a62b04bb9bd6e4604e3c88ed7908106197e8d81c64853b4554bb8ed2d2412"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleInfoMsg.msg",
+      "size": 219,
+      "sha256": "13ea43483d8249b6a072be06a77bbba48db1d58736e016abb4bded44462e47bc"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleMapCellMsg.msg",
+      "size": 134,
+      "sha256": "e6424b4dacc0a1fc7507a3b69439c8d516fac909dd4330dd92e662af425fcec4"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleMapContextMsg.msg",
+      "size": 295,
+      "sha256": "6e07d2edba0aa7c772905cfb0a55426519cbd0432d4ae08985e4ee8410bfb10e"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleMapRegionMsg.msg",
+      "size": 160,
+      "sha256": "b3478068e92a7c2b9de95cabb9bdd3ab2a47de42cc0148875efeb3fcb36e8f48"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleRiskInfoMsg.msg",
+      "size": 332,
+      "sha256": "1bab66d6e2c654874d944c64d262ba990d88f7804482baf3e6e3e8bd99887ae1"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/ObstacleSceneInfoMsg.msg",
+      "size": 156,
+      "sha256": "c858444543a0bd0022bc40b2fa028e90ec9a839ad479b750ee7481afa47e679f"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/PathPointMsg.msg",
+      "size": 87,
+      "sha256": "318cab660199c70f59f73c795ae8ab938be9ad805058eb1bc9acfc541bde0860"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/PlannerConstraintMsg.msg",
+      "size": 321,
+      "sha256": "289ff9616157a7ae4932f954bee48333a61c338d00c4ebd74871c9f781e70c50"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/PolygonMsg.msg",
+      "size": 17,
+      "sha256": "2907178a7821fb2d702a3a5a1160974c84d4894e495963aaa4e5e43506ded12f"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/PoseMsg.msg",
+      "size": 32,
+      "sha256": "f6ae7c204ffa71f66b03f56396bc5ae010c13eeb5efec40d3aa060367dc7ceae"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/PredictedTrajectoryMsg.msg",
+      "size": 22,
+      "sha256": "7709babacaaa97b96ecc0a6c956c6233658af52cc55bec7dadf260bae49e03a2"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/RoadBoundaryElementMsg.msg",
+      "size": 160,
+      "sha256": "88b81077c6318b9c49684a335d4c7a167dcff280ed313679c2084169c598d10c"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/RoadWidthContextMsg.msg",
+      "size": 278,
+      "sha256": "2530a988ab30facb59628605a6d01785c985fd662a6d6db7cca3d079ff042d79"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/SceneRecognitionMsg.msg",
+      "size": 305,
+      "sha256": "1d3e2b2f78020e3c4e849941820661a0513674f2a3153111aab76e15d5685b02"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/SpeedLimitElementMsg.msg",
+      "size": 102,
+      "sha256": "9fccbcdecc74c50dc2cc3dcd4ce45f1d1c0049132aa02522014dbe8eaa71f5c9"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/StopLineElementMsg.msg",
+      "size": 115,
+      "sha256": "f499008603dcd8a1aabaf3f4becfc908c6373b500d9ffc9c5e272e2b7b48c785"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/msg/VehicleStateMsg.msg",
+      "size": 210,
+      "sha256": "8abcf257839cb4688368fd6d625c3cfd3912ec0b155309a678cfdbfe4598ff65"
+    },
+    {
+      "path": "ws/src/decision_planning/ld_local_decision_output_msgs/package.xml",
+      "size": 715,
+      "sha256": "0d410c587dcaa50c718e8f7c6fe1c733bd1977df668a5b20e208762d421af706"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/CHANGELOG.md",
+      "size": 96,
+      "sha256": "999c7b4291a18bc4166626250726e8ba9536dd30401ac0bbdb8cb195fb5d7478"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/CHANGELOG_NARROW_PASSAGE.md",
+      "size": 6208,
+      "sha256": "ce7f1d16a27e01b8909e6a8cf1ce215b09b1febba8eed7cd4dd946cd7d58a8e0"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/CHANGELOG_SYNC.md",
+      "size": 2472,
+      "sha256": "924844f5b18a78aca3b91a6b5ae5d809065103e8e3a67b61e0a06c198b61265b"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/CMakeLists.txt",
+      "size": 7101,
+      "sha256": "3badb953d7aaf22cd2a4a6a226fa5b618f62272c409d24678fce0d1fc7cc7913"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/README.md",
+      "size": 5736,
+      "sha256": "d3a714981dee6f5cc0157d750afaa64c2f01b2ac211db477304f46b54717b60f"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/config/dynamic_decision.rviz",
+      "size": 799,
+      "sha256": "46f395233aae9e44881cb9290b817ddcce6e348e93aa69c79adf840ee4fa8a07"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/config/local_decision.yaml",
+      "size": 20196,
+      "sha256": "379f78b5ca7f04e33309959866148c67f4ab2e29e8413932ab5e58ca199f4a78"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/config/narrow_channel_closed_loop.yaml",
+      "size": 417,
+      "sha256": "e2b91785be3bcb607a1c6831583236b6f8ed013a66223e6e5acc50c4c4f8007c"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/doc/dynamic_decision_flow/algorithm.png",
+      "size": 533971,
+      "sha256": "1afffb6713a13ebf6136724babfef93877b7da387c7a93c65e960c53c69f2650"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/doc/dynamic_decision_flow/overview.png",
+      "size": 187236,
+      "sha256": "a436541630e1679aa5fe9d50143b202baeb5832868dd6dbce56289cfe6b029d4"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/doc/narrow_candidate_association_fix_20261029.md",
+      "size": 3639,
+      "sha256": "e522eb801995a4881aadfba39091d19bea5f7eb08ed38c5720705ac12ed8595b"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/doc/narrow_exit_continuity_fix_20261028.md",
+      "size": 3142,
+      "sha256": "022d896ebff26ab7821d739df9c00a38feacc85f18826f961ffe0a1c5e55f678"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/doc/narrow_exit_stability_fix_20261028.md",
+      "size": 3414,
+      "sha256": "3298c2a48e192339f36da10f1cdd8a905bb6d7c9d6b4015c1276cf64d7f82d74"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/behavior_selector.hpp",
+      "size": 2725,
+      "sha256": "4d44cfaa349ea554911296935f784b5a1a4824203760f93a70c42b429be7d9bd"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/common_types.hpp",
+      "size": 3001,
+      "sha256": "3a716ba04a1a7b7f67eb9d23d20bddfd32d0c6637155c780ec6ba3624df423a7"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/constraint_builder.hpp",
+      "size": 1427,
+      "sha256": "1e2123d1b16485e3827bc3d36a494b325c0b9d37c96ac7d0de71ea333b4fac6d"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/dynamic_decision.hpp",
+      "size": 16433,
+      "sha256": "57f60430e5d37f216481d14a42c2455c22070f3ad4e25a7ae2184169e70b999b"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/dynamic_decision_interface.hpp",
+      "size": 4567,
+      "sha256": "97dc9a0058c147b62dc3e853a94539e5cf02e852de8124e0768fe613eac0fb0e"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/dynamic_decision_ros_adapter.hpp",
+      "size": 6824,
+      "sha256": "7213208cfac2419961d2e27aa994e54238107cb54b3e0730ab9c54089b829445"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/failure_monitor.hpp",
+      "size": 816,
+      "sha256": "cc47136ab4ed7d7a5d59ec9fcfaa545c0c80e87f013dd07ad73fea690461f139"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/lane_change_scene_recognizer.hpp",
+      "size": 1579,
+      "sha256": "0ef95abc75a763774f55c3e6fcd8e92e85e8ccc5ea17a17f9428880fb9610b6e"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/local_decision_engine.hpp",
+      "size": 4897,
+      "sha256": "48fddeee285cb941fd40310e3bdd5293eb6d5b1c8345ee7939d260d3bff0a44f"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/local_decision_types.hpp",
+      "size": 19021,
+      "sha256": "2c997788d07423d470e829a10038ba82bcab19f91484b15f09191143deeea5c6"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/narrow_passage_detector.hpp",
+      "size": 20035,
+      "sha256": "e4e3c05366367e09dda8588e46d6db42e3bcbf05473625e91cceebc59b5ef294"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/obstacle_analyzer.hpp",
+      "size": 1638,
+      "sha256": "836bb331d70aaa44aa99176efb7ab45357535d1177190188f939c3c669e29c9a"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/obstacle_decider.hpp",
+      "size": 1235,
+      "sha256": "e48b867bc82b9e88d8064fefec14ff0b3f4db0b206a509ee11781e13abfa90b5"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/ros_msg_converter.hpp",
+      "size": 3131,
+      "sha256": "8eefcbaf9b40e4e734bf61ea7a14713b40a5e2789811cbb439b84c4c812f868d"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/route_matcher.hpp",
+      "size": 982,
+      "sha256": "5bb5b4f520fb4fb195bc5547188a7cf78cc470941cba930d6372ae6eba12809b"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/scene_fusion_policy.hpp",
+      "size": 1628,
+      "sha256": "6be24db5a2bdae5b0c2aa7c9f4ab1e4031b40d55b4b217eeeea41971b004f6be"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/scene_recognizer.hpp",
+      "size": 2426,
+      "sha256": "dbb502d9a37bbd7998075a121e244a8701473e79a130f3831d5ed5d4f24eef6a"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/include/local_decision/simulation/narrow_channel_simulation.hpp",
+      "size": 2515,
+      "sha256": "33d2ed128e18fa3baf2c062bb5f638758da9b534cbe0a52e14222b32d5cab050"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/launch/local_decision.launch.py",
+      "size": 1704,
+      "sha256": "3db1008b31698c1a853026c6041b20b4cd3d25f41b0eddd5bb56490f573be905"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/launch/narrow_channel_closed_loop.launch.py",
+      "size": 1535,
+      "sha256": "1b9ccce82b66687b6204dd0ba4ffe85221a2f7a5895934942a8653674452a411"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/make.sh",
+      "size": 7654,
+      "sha256": "a6035d9929f5cc3433cb45d457dd364412a67ae60a6e254f774d5ca9d1e7e52a"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/package.xml",
+      "size": 1046,
+      "sha256": "62cb84807f2d14200e8dc7d7fb89bc9f2ceba3a6d2a4164f2acb426a67a52f56"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/behavior_selector.cpp",
+      "size": 12230,
+      "sha256": "393c38dee2c03ac86660cef0ae5e0a8c2c587e33288ec3d32d707ebfb34cc6cc"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/constraint_builder.cpp",
+      "size": 6417,
+      "sha256": "fbfc0a072a93b8367325ede1e1ee80a6627cf7d9c8b9952620b0b8e23f3f23f8"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/dynamic_decision.cpp",
+      "size": 70835,
+      "sha256": "f5bb3fab874bab0cb6108618113181848df69ed12b8b51bfe95cf0b8641fac3c"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/dynamic_decision_interface.cpp",
+      "size": 19942,
+      "sha256": "683b39f94f2d21150836b7832e2e807fde78303489f30e8150061bd67095d32c"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/dynamic_decision_ros_adapter.cpp",
+      "size": 47799,
+      "sha256": "108bd126778dd4bb6ea1c76a9d51e1a236a27fe9da79a898ded24a6f077b247b"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/failure_monitor.cpp",
+      "size": 4651,
+      "sha256": "2286566060e0a547e72918243da16e6d88327e93cbcca40746af5325561b8c45"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/lane_change_scene_recognizer.cpp",
+      "size": 3798,
+      "sha256": "e2219c4181568b40862408cffbb2c7fb831c6af791f91a47c4432246ca1c4f00"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/local_decision_engine.cpp",
+      "size": 33323,
+      "sha256": "594e42b21db356c99367f2227148d325a75ef7b1556b4112f877580dfcd575eb"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/local_decision_node.cpp",
+      "size": 75293,
+      "sha256": "35c3b1a42ec109369da9676672f304f9f96227b8c6dd33264f596ff7b5e604fc"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/narrow_passage_detector.cpp",
+      "size": 213434,
+      "sha256": "c52653d80a1eea547201add9f87e012ee2a9721ae9a2f61476abce23d46ec765"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/narrow_reference_geometry.hpp",
+      "size": 1969,
+      "sha256": "ca85c460fc591779ec83538a87da39a136b92523fc7b1cb3292e85eb4a9e6477"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/obstacle_analyzer.cpp",
+      "size": 9539,
+      "sha256": "831832b327c779ac50a8ada9fb28029ea903a672c33227f959f96f77e5f48d37"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/obstacle_decider.cpp",
+      "size": 3812,
+      "sha256": "cfc042be4bcd12a1864394ce2093d1c4cf5bda0a18f9b0e1c2184bbb8a3a9b3a"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/ros_msg_converter.cpp",
+      "size": 41225,
+      "sha256": "f3b2dbca8533f18023eec62d2186bd2550ed29a2900a399146ebd9ef298191e4"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/route_matcher.cpp",
+      "size": 3122,
+      "sha256": "42e84a17d02be2817aa05e3dcef42c5976a703c140982a58a8a683923c9bbfdb"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/scene_fusion_policy.cpp",
+      "size": 5137,
+      "sha256": "a1ed1431a7502ff8bda1eab73b479a3c0090d6ebfabc9a3b2ea8a60aa465dc66"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/scene_recognizer.cpp",
+      "size": 14122,
+      "sha256": "682a493aeac731b282bef1f52317cadc679983620636971cdaa537ac7685db58"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/simulation/narrow_channel_closed_loop_test.cpp",
+      "size": 40163,
+      "sha256": "cd6bcbe7fcd2527d1a24d8cb7617db70e7b7d12f84166ab9adc945d9d77bb5e3"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/simulation/narrow_channel_simulation.cpp",
+      "size": 19201,
+      "sha256": "7ee7968c2616caac6b337f75611234db9c912bc09e167133bfdbd59765636716"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/check_narrow_markers.py",
+      "size": 8820,
+      "sha256": "f08f67b4f9894b2ae1dd65eb076267c058612318be52e4adaadc54dbdcbbc338"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/narrow_passage_test.cpp",
+      "size": 34226,
+      "sha256": "edbe4ab05e4d7050f66ba96400013d698cc1e2ee76f162e455893746d7e4dbb2"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/replay_dynamic_decision_bag.py",
+      "size": 653,
+      "sha256": "2afff54831cf05c73639dedc1a15c2e90661f55e8dee4f61550f52d1da443579"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/replay_narrow_bag.py",
+      "size": 4154,
+      "sha256": "c74dd998b64bc46922829bb078d0984230802cf2d47da318e33618e5f70f00f2"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/replay_narrow_frames.cpp",
+      "size": 7068,
+      "sha256": "26e3cdae13986e4713ad14f7fb5410d0e7b1fa42a4717274373b5d8d5b964eef"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/run_dynamic_algorithm_tests.sh",
+      "size": 466,
+      "sha256": "0219fc9a057a780081d44a5d6e166615c78e7c61d7e182998e71b6b1d50a9a7d"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/run_dynamic_gate_tests.sh",
+      "size": 812,
+      "sha256": "71b695be640a858c43ab68a7d7d0e85731a4f64a0c956d0d8fbc13bcfb927d6c"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_dynamic_decision_algorithm.cpp",
+      "size": 5186,
+      "sha256": "400c5d41ebdbb940f2b24a0b59e171d69deb89e3ca7b92e5c9a27cf69449ded0"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_dynamic_decision_gate.cpp",
+      "size": 11831,
+      "sha256": "289a6322b99c192fa1be911e5fb85bc747ffd272192fbd1bfd062eb202817764"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_local_decision_engine.cpp",
+      "size": 31713,
+      "sha256": "843e22574d32f4456d7e8f2537aafc47c966490ba4fafb3ab5f0971593dc9e28"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_main.cpp",
+      "size": 128,
+      "sha256": "af9af9456384b322bb280d5ed8e679f2f184b816daf91b64b38f585c09141a9a"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_narrow_entry_path.cpp",
+      "size": 15666,
+      "sha256": "48339d8e0ba85ba71143a2c08bdd35c46502fd099e1563b365e4fde3213b377c"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_narrow_stability.cpp",
+      "size": 45943,
+      "sha256": "2c885b69238dfbadb57efc92fe8b14c8cb9a2d438c23f97d053e73fbf8a055b4"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_ros_msg_converter.cpp",
+      "size": 6002,
+      "sha256": "f063591ec2356d591f76dc4a004aaa8fe42ff0bc253b040084f655b758e38a4b"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/test/test_scenario_runner.cpp",
+      "size": 13686,
+      "sha256": "2f6fe3f582f2bfa42eca0ac9405009bf3d6e92944f529c0020d9a6239be0d0a1"
+    },
+    {
+      "path": "ws/src/local_path_planner/README.md",
+      "size": 33,
+      "sha256": "7d5f6d2f3fb10dc5fe5c9d741fcd6641945cbc2e71b7d79d06c7da1dd04c3e33"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/CHANGELOG.md",
+      "size": 2447,
+      "sha256": "d0995a6942aefaca7a41ef6563fa460ea5258622ff2513fbde7834f6a56e4cbe"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/CMakeLists.txt",
+      "size": 5649,
+      "sha256": "89deb56c67119cd853e613c27c5701776ba4e23a35fd394e12357b44b949846c"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/config/control.yaml",
+      "size": 8027,
+      "sha256": "2b52f6d187bf842875825150ce0e3d31b5d273e6e1253d1e8f722c4d736a2ed8"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/config/gridmap_generator.yaml",
+      "size": 437,
+      "sha256": "3ee1bd2662a7ae9e23891a7fb305a028ee32fae068f319e18fd87eeed4bf2185"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/config/lidar.yaml",
+      "size": 215,
+      "sha256": "232809c2dee375430d347b4baaffe5cf28bc172ea64184653fef812bc58bdd21"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/config/vehicle.yaml",
+      "size": 615,
+      "sha256": "94ba5522118626f89bb4171fdf076b391fb1134130b7afe71f20e59004456825"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/copy_extra.sh",
+      "size": 2066,
+      "sha256": "0524a1726acb102312034098efb388cadc14236f14c91f35b45475ba43175961"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/debian/control",
+      "size": 217,
+      "sha256": "dcea669f643b0becc864449fbf675ec7431eff427aae49734da143b4a360a871"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/debug.h",
+      "size": 3794,
+      "sha256": "317da3c53eb9f9a254d031d579ed22c1cbccadbbe380ad670b6c14992699d01f"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp",
+      "size": 3489,
+      "sha256": "f2f3ddeee8c9823e7b5a30b7aafddc52de1722b84ad71d0905f4115ef44481b1"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_trajectory.hpp",
+      "size": 2460,
+      "sha256": "1e0e5d0e1abf92e802becbf5706befff8a83aa49537ce451bf530a41953eae48"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/hermite_curve.h",
+      "size": 2769,
+      "sha256": "1fa48cdb06141c3150732d1f367f26f5bc221495cfc017d128f989c859016a6b"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h",
+      "size": 47042,
+      "sha256": "eea20ad022439e14a60a21cab7c71dced79cebeb4e6cd2625fccbff8cdb1ad1c"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/object_collision.h",
+      "size": 4086,
+      "sha256": "4573885415cc1817891c077a5e6e60e2cf56148f1d5745d8dc10e2f94f6fc112"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/offset_transition.hpp",
+      "size": 2159,
+      "sha256": "e48c886fd6664816edbc4fe111b6ad2d142aadf69274cc812bae6a48d03cddb1"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/rolling_log.h",
+      "size": 2588,
+      "sha256": "71b037eec69049848eeeede88984fb0845fe48175df633276e9776a2cddfd4c6"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/strategy.h",
+      "size": 1203,
+      "sha256": "cb54491065b0ff689153346489325719feb1348a30b323fc3da3b0b236a1a28f"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/transform_global_plan.h",
+      "size": 5659,
+      "sha256": "03b603368b81d8d76147fecad12bbff3363295d4f098dc445b8a7e02d9bae79e"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/utils.h",
+      "size": 10334,
+      "sha256": "f9ffef773aaf69e5e9815e6ac63efccb122537a935efc6d0f2ea3cb7326f3585"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/include/local_path_planner/velocity_set.h",
+      "size": 7462,
+      "sha256": "f62d1aae6b7bf124a7c259646d4f239a291f55dc9c91af48bf7b3e65cd9be2ab"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/launch/local_path_planner.launch.py",
+      "size": 2233,
+      "sha256": "4e34a600eee96f322663ed66299a272592753bca4e6454b1f6b153e1c3a2f7c8"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/launch/record_topics.sh",
+      "size": 7694,
+      "sha256": "a2755743a4ed1542a7711117bfd34a8c6b4cbcc41ce2c0b6daeb24a0de51aff2"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/local_path_planner.zip",
+      "size": 563078,
+      "sha256": "b59e2904775ce9b15ee0dfd3736c55dc668a3f305ada57e8ec3f8cdc1fa188c7"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/make.sh",
+      "size": 11656,
+      "sha256": "a8a2758b25e3f7c39062881f605a4bbb899626df0c8f1273a372006ee9f2afe4"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/package.xml",
+      "size": 1989,
+      "sha256": "d27cf23ace1240163d84a664eea0b283e3bbe690d16e528c561455808badf6a9"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/debug.cpp",
+      "size": 11363,
+      "sha256": "d5874bb79d536ec063bb81a3d4b682bfff5a2ef1b14723dd569cbe4ca965a6b5"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/hermite_curve.cpp",
+      "size": 6781,
+      "sha256": "3f1cf0b147d0649fa7f3ba590e3e80105c388b2a7b5606c5062ab563cdd14140"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp",
+      "size": 472651,
+      "sha256": "cf717b2f7e57ed14b30ecfb3ed6ef5e1f933370485a4c1b83aee83cd66f0968d"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/main.cpp",
+      "size": 3512,
+      "sha256": "fa7a5e5fca80aec2ad429d47fb09cd69acabbae1d5c78eb5ac2f4ffebd65abf1"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/object_collision.cpp",
+      "size": 13093,
+      "sha256": "c45daa46206534d69179a2341fa292cf5368a8adcf8c82069ef640b11055f895"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/rolling_log.cpp",
+      "size": 7987,
+      "sha256": "6cc3a758d182f2aad5e178c6d5af84ae9e98293f13daa42b616af552103e10d6"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/strategy.cpp",
+      "size": 5601,
+      "sha256": "85be20aaad3083dc56f2a2532a167c13d66303e8a32ff83805d8d1c00ae04d11"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/transform_global_plan.cpp",
+      "size": 9582,
+      "sha256": "fd9d83b94963b201218ebda5343b55e98772466811a0587d1c575b0772f3d64c"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp",
+      "size": 23324,
+      "sha256": "cfea67336163e2545ebb514aada29b8f8a9b85c4d9707542009ae29ebeb9ea56"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/avoidance_connection_test.cpp",
+      "size": 8335,
+      "sha256": "d2583640bbb6bfd4bcdd84abc44ca5c7a89b7cdea9e9b8a89f798cba0bfd3b1c"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/candidate_behavior_test.cpp",
+      "size": 11381,
+      "sha256": "abce5f1561c3c69a7a4ad4ce94d5f977fbf47956d1d07ac081f3507278f8d124"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/collision_consistency_test.cpp",
+      "size": 7332,
+      "sha256": "c0f2de909cfee344abcef621ea7c24f598a3d9514dc3ab0ebd7d89b348c76ab5"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/corner-input.README.md",
+      "size": 1626,
+      "sha256": "ba375b812c1c43584c0e7cdd2e9ceac30bda51d78088daa1f4282de81cc98efe"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/corner-input.csv",
+      "size": 33074,
+      "sha256": "be5afd20ed11e644482f005b051039598453788b52097f30aaf33244d302a9c0"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/diagnostic_input_test.cpp",
+      "size": 7450,
+      "sha256": "a04ca95ae897c3b57611f7ed6e78c8862d49730696e20a2e23e38dea44853c1e"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/diagnostic_trajectory_test.cpp",
+      "size": 5031,
+      "sha256": "78af8ec5ac4741c83e8d2a63e91e73abeb22a24fc2c0b192a1f4fd54333622c7"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/test/input_boundary_test.cpp",
+      "size": 8548,
+      "sha256": "5207575363acff8d3d3a9d95b7a1ce9cbaf7b64250e8cbdf92f75613fd8d0ab2"
+    },
+    {
+      "path": "ws/src/move_base/CHANGELOG.md",
+      "size": 12938,
+      "sha256": "7c7a701a0f861fb30442f3242e53ae3719bad5ac2a24ccc93458f36757fd7973"
+    },
+    {
+      "path": "ws/src/move_base/CMakeLists.txt",
+      "size": 5884,
+      "sha256": "77939f13ada2b5562fc2b103a651becdd09c61062e836b67b390b00e7374c849"
+    },
+    {
+      "path": "ws/src/move_base/CMakeLists_test.txt",
+      "size": 4382,
+      "sha256": "2611d7f450e11dbdc6f201b37124ca45d75c189f63f802f0c71977785f98a2e9"
+    },
+    {
+      "path": "ws/src/move_base/README.md",
+      "size": 13,
+      "sha256": "80519d6f17be5c4c1d75c085c3e5ebd97d4ee2c9c865424d990bd3671fcabf94"
+    },
+    {
+      "path": "ws/src/move_base/cfg/MoveBase.cfg",
+      "size": 2842,
+      "sha256": "8e492f74c5458e9124a53661cb4af6e87c06f2a15efb72559b5a972935b8aae9"
+    },
+    {
+      "path": "ws/src/move_base/config/move_base_params.yaml",
+      "size": 1388,
+      "sha256": "a3829c7a529b5dbeb1b1e84f9cd1daab154fd5e6d401fdd67ae624d40c88da92"
+    },
+    {
+      "path": "ws/src/move_base/debian/control",
+      "size": 217,
+      "sha256": "dcea669f643b0becc864449fbf675ec7431eff427aae49734da143b4a360a871"
+    },
+    {
+      "path": "ws/src/move_base/doc/move_base_flowchart.drawio",
+      "size": 33099,
+      "sha256": "f5167aa41c9c29a6d5edf1627206a7ed2aed6920896cb146ab3769b95687267a"
+    },
+    {
+      "path": "ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp",
+      "size": 1977,
+      "sha256": "ee5e83ff19f8df2c433409b142609e0af3f7ea340db9cc8e386abeb7774fe889"
+    },
+    {
+      "path": "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp",
+      "size": 8322,
+      "sha256": "df8b8ce57aa6c1b854c675409196ec4eac29febb7dd65853792422e6c9c6bd7e"
+    },
+    {
+      "path": "ws/src/move_base/include/move_base/diagnostic_work_budget.hpp",
+      "size": 1123,
+      "sha256": "77ce5be0f27c8974d642fdabf9dd7af57a633a049f38a02b484bc686fcbf7e23"
+    },
+    {
+      "path": "ws/src/move_base/include/move_base/move_base.h",
+      "size": 26014,
+      "sha256": "ef7304b3a3c5a742298a9ab01bb6e7554df15e6dcfde08dc4f88135c0f37eecd"
+    },
+    {
+      "path": "ws/src/move_base/launch/move_base.launch",
+      "size": 1352,
+      "sha256": "b60c46996a1d506bb86d282f831701feb4a5f2f39b0221bb9cbae654b37c563f"
+    },
+    {
+      "path": "ws/src/move_base/launch/move_base.launch.py",
+      "size": 1277,
+      "sha256": "813901225acb3ffa9b9b4ac875581f34487fc8d10fea0cc0e4fae539c7d48193"
+    },
+    {
+      "path": "ws/src/move_base/make.sh",
+      "size": 8792,
+      "sha256": "93da0e7d8eb3d314f8e4df6629378b1297fdd29bf265b30926992ea792a9b124"
+    },
+    {
+      "path": "ws/src/move_base/make_test.sh",
+      "size": 10697,
+      "sha256": "58182c61d13808a341468ff25797e7c9e363cc8ff2ec68e8ca60cc55f4c41ded"
+    },
+    {
+      "path": "ws/src/move_base/package.xml",
+      "size": 2238,
+      "sha256": "ab781a149182e9c4b9159b3419bd9b13d70307f3c2746015488e7d3221569720"
+    },
+    {
+      "path": "ws/src/move_base/src/move_base.cpp",
+      "size": 189786,
+      "sha256": "ef4c2a08427ad420bf2ec4906e737f23e7bb5e0813a31b21546642f6cdba1c19"
+    },
+    {
+      "path": "ws/src/move_base/src/move_base_node.cpp",
+      "size": 4386,
+      "sha256": "6f5f9b49a5fb7c5313ad8574150e7e7929acfdb838f92394f4dceffc48c3af99"
+    },
+    {
+      "path": "ws/src/move_base/test/diagnostic_cycle_timing_test.cpp",
+      "size": 1881,
+      "sha256": "e66f0b848654e4948e20128ab9171da310a4f7633c75d26074346b2107dc94f3"
+    },
+    {
+      "path": "ws/src/move_base/test/diagnostic_decider_input_test.cpp",
+      "size": 12483,
+      "sha256": "9bb62c476043ac81439c763dfe9c55f95958fb1a8e92208a105034b17dc73017"
+    },
+    {
+      "path": "ws/src/move_base/test/diagnostic_service_budget_test.cpp",
+      "size": 6740,
+      "sha256": "40702a969260cac0028d4a916d75f3b2e8444a5e3d1a773bdb25b56cb5611b09"
+    },
+    {
+      "path": "ws/src/move_base/test/diagnostic_tf_dependency_test.cpp",
+      "size": 4839,
+      "sha256": "73488362bab81baf939136cbb8a956d682fd89dff754cd59ce72911f70da5eb1"
+    },
+    {
+      "path": "ws/src/move_base/test/diagnostic_work_budget_test.cpp",
+      "size": 4420,
+      "sha256": "6c3c9aedab1be61c2b5599da81013d75babdd2135d29e6db85ec9dfe87930e76"
+    },
+    {
+      "path": "ws/src/move_base/test/move_base_test.cpp",
+      "size": 12543,
+      "sha256": "0c481915f31e125962f67caa9fe5854a5e864009e4d8d7fca5efb033939d3898"
+    },
+    {
+      "path": "ws/src/move_base/test/move_base_test_check_interrupts.cpp",
+      "size": 13487,
+      "sha256": "17f8f892fdd8199bcdf879fc99ac0ebec9c1570248f58fca8d352f8e71ab3136"
+    },
+    {
+      "path": "ws/src/move_base/test/move_base_test_gtest.cpp",
+      "size": 22572,
+      "sha256": "dc857c26dd55f4f0b92dc7497d8574c7be8bcac8ad59fdf13b0ed2c0f670f529"
+    },
+    {
+      "path": "ws/src/move_base/test/move_base_test_simple.cpp",
+      "size": 41458,
+      "sha256": "c0647835e57d8adbd1e12fd74ec81fe9e4e5feea002810148697d9b53910f372"
+    },
+    {
+      "path": "ws/src/move_base/test/replan_state_test.cpp",
+      "size": 9396,
+      "sha256": "cb3e1ff574aee65bedea200dba2b30eaee1519c93d67ca374c8bb13b7a8806ce"
+    },
+    {
+      "path": "ws/src/move_base/test/test_local_decision_bridge.py",
+      "size": 5353,
+      "sha256": "bb362ca501a5b6921f64d8b4b0227b9bf9322c352a38a357d3bece6840ccef38"
+    },
+    {
+      "path": "ws/src/route_map_server/.git",
+      "size": 88,
+      "sha256": "11c19dad481570171b17a199b6ecc6634dfa4b4ab81d142bb02ebf5e53fac953"
+    },
+    {
+      "path": "ws/src/route_map_server/CHANGELOG.md",
+      "size": 4677,
+      "sha256": "bb4bc6721f76d5235f495ea4daf69ded98c703082726447cf154bf6ad6ab65c7"
+    },
+    {
+      "path": "ws/src/route_map_server/CMakeLists.txt",
+      "size": 3004,
+      "sha256": "3d158232f9360d0b94c05c099495183188f177734e7c96452c374bf87e3c7008"
+    },
+    {
+      "path": "ws/src/route_map_server/README.md",
+      "size": 481,
+      "sha256": "f76d838f22233e3077b6f31827914f4fda67148a5119b5875ea4a24441bf2b62"
+    },
+    {
+      "path": "ws/src/route_map_server/include/map_parser.h",
+      "size": 1146,
+      "sha256": "3a876e1656c6c943742e19e01f82df1b5e8457754cea01f29d61fa57ec2ec045"
+    },
+    {
+      "path": "ws/src/route_map_server/include/map_server.h",
+      "size": 1568,
+      "sha256": "6dfef21b756a4a298f6443c7e58b6a12642325de7afaa12de86090d021879ade"
+    },
+    {
+      "path": "ws/src/route_map_server/include/route_map.h",
+      "size": 693,
+      "sha256": "2ebcf290bc189fa5c085690c23e35235dea1ba3b7bc865083d897df4d2fb4078"
+    },
+    {
+      "path": "ws/src/route_map_server/include/types.h",
+      "size": 495,
+      "sha256": "ae6bd105b3302ad09c0a2bf79be1139f97fd6069a1134972bf0895882eb8ffa3"
+    },
+    {
+      "path": "ws/src/route_map_server/launch/route_map_server.xml",
+      "size": 119,
+      "sha256": "b9264448d1d8779c2ff17f728f0152797836cb7455ac1c33c81b5de904951a86"
+    },
+    {
+      "path": "ws/src/route_map_server/make.sh",
+      "size": 5589,
+      "sha256": "701b9cf78b7262ff4cbc3bfe04790ae8f1c04987f8db241644f63b702ef551a0"
+    },
+    {
+      "path": "ws/src/route_map_server/package.xml",
+      "size": 1345,
+      "sha256": "973aa1e13c8bf428acb59de29e7292397a3fd8df956a3a435de220b768c4207d"
+    },
+    {
+      "path": "ws/src/route_map_server/src/main.cpp",
+      "size": 2931,
+      "sha256": "b5fd9f77e56e98dab492916b38997c588ad17765b36bb52d6835b642d0989ecd"
+    },
+    {
+      "path": "ws/src/route_map_server/src/map_parser.cpp",
+      "size": 17108,
+      "sha256": "68a9dbe10b249591aaeb4986f53cc39a3ecce47369d8dbd03ddc29b0a09d04ec"
+    },
+    {
+      "path": "ws/src/route_map_server/src/map_server.cpp",
+      "size": 7575,
+      "sha256": "851ba42839c7e8031c4e090c335ce97ac5515373e224b1c8e6e197e6b987603c"
+    },
+    {
+      "path": "ws/src/route_map_server/src/route_map.cpp",
+      "size": 2521,
+      "sha256": "4d9ba02123750411c7805f228abaa73e6ff9881ab843dad44321ec1568257268"
+    },
+    {
+      "path": "ws/src/route_map_server/test.sh",
+      "size": 666,
+      "sha256": "af96572be2717f7fb045bacae3ff7440c54b13cfdc11da0edc5f9a9f56becee1"
+    },
+    {
+      "path": "ws/src/route_map_server/test/generate_10m_map.py",
+      "size": 4144,
+      "sha256": "70939c3d5cc3544745ea312257c1aa5d2ae5f3df459fd34cf6aad3c1cf1e6962"
+    },
+    {
+      "path": "ws/src/route_map_server/test/map1.json",
+      "size": 222665,
+      "sha256": "8b769baa0fb9c4485362ef4b6778fc7371f077a0cda8b2d6443083adaf570376"
+    },
+    {
+      "path": "ws/src/route_map_server/test/map2.json",
+      "size": 8,
+      "sha256": "2aa9b98dada10cc8e73a2958221ed883e3d336e96abebb43cb82cc158167a91e"
+    },
+    {
+      "path": "ws/src/route_map_server/test/map3.txt",
+      "size": 10,
+      "sha256": "363b9fae3aab8da86e959191348c8757ad8ebc2db2a0a58332acaff7c8a870c0"
+    },
+    {
+      "path": "ws/src/route_map_server/test/map4.json",
+      "size": 47505,
+      "sha256": "7c0a499564b322a940a945d632274a5d6c2ac974cb1106fe47b3a5b6113272f1"
+    },
+    {
+      "path": "ws/src/route_map_server/test/map_server_test.cpp",
+      "size": 3512,
+      "sha256": "3a7f340f5a7c23d84853a0784f4c3d63b91acf0f5b07bc406b7dec91003c90c3"
+    },
+    {
+      "path": "ws/src/route_map_server/test/route_map_test.cpp",
+      "size": 3530,
+      "sha256": "5a304cdd25a3d1360045bdc1f41d9f9643b274bbc7b1fc23b8f90188ec59ad4b"
+    },
+    {
+      "path": "ws/src/route_map_server/test/temp.json",
+      "size": 47505,
+      "sha256": "7c0a499564b322a940a945d632274a5d6c2ac974cb1106fe47b3a5b6113272f1"
+    }
+  ],
+  "basis": "384 D4 frozen files unchanged plus current map pointer, gitmodules, RMS gitdir pointer and M2 installed binary target",
+  "scope": "explicit current dirty worktree and staged seventh gitlink, not a committed parent release"
+}

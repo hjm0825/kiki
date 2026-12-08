@@ -1,0 +1,40 @@
+--- current/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
++++ candidate/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
+@@ -37,13 +37,27 @@
+         self.enabled = False
+         self.started = False
+         self.closed = False
++        self.last_receipt_reason = 'no_receipt'
+ 
+     def reset(self, epoch, task):
+         self.__init__(epoch, task)
+ 
+     def receive(self, epoch, task, sequence, enabled, stamp, sim, wall):
+-        if (epoch != self.epoch or task != self.task or sequence <= self.sequence
+-                or not fresh(stamp, wall, sim, wall)):
++        # Source-owned observation of the original short-circuit guards.
++        # This field never participates in lease validity or control decisions.
++        if epoch != self.epoch or task != self.task:
++            self.last_receipt_reason = 'context_mismatch'
++            return False
++        if sequence <= self.sequence:
++            self.last_receipt_reason = 'sequence_not_increasing'
++            return False
++        if not fresh(stamp, wall, sim, wall):
++            if not all(math.isfinite(value) for value in (stamp, sim, wall)):
++                self.last_receipt_reason = 'non_finite'
++            elif sim - stamp < -1e-6:
++                self.last_receipt_reason = 'future_stamp'
++            else:
++                self.last_receipt_reason = 'stale_on_arrival'
+             return False
+         if self.started and not fresh(self.stamp, self.wall, sim, wall):
+             self.closed = True
+@@ -52,6 +66,7 @@
+             self.closed = True
+         self.started |= enabled
+         self.enabled = enabled and not self.closed
++        self.last_receipt_reason = 'accepted'
+         return True
+ 
+     def valid(self, sim, wall):

@@ -1,0 +1,47 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_unreadable_recent_process_is_pending_until_exit_not_assumed_gone _____
+
+child_identity = (<Popen: returncode: None args: ['/home/leador/planning_sim/venv/bin/python',...>, {'group': 2650806, 'host_boot_id': 'bcbb17a7-1f85-4c74-b726-7eae19dba7d8', 'owner_token': 'a6ae0f2af9f54eee8473caf1c747d1cc', 'pid': 2650806, ...})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7554dddb69b0>
+
+    def test_unreadable_recent_process_is_pending_until_exit_not_assumed_gone(child_identity, monkeypatch):
+        child, identity = child_identity
+        # The target is an independent child session of this hypothetical parent
+        # record, so ownership must be read rather than inferred from its group.
+        parent = dict(identity, group=identity['group'] + 10000000,
+                      session=identity['session'] + 10000000)
+        original = owned.ownership
+        def unreadable(pid):
+            if pid == child.pid:
+                raise PermissionError('transient exiting /proc environment')
+            return original(pid)
+        monkeypatch.setattr(owned, 'ownership', unreadable)
+        rows = owned.members(parent)
+        assert any(row['pid'] == child.pid and row.get('ownership_unreadable') for row in rows)
+        with pytest.raises(TimeoutError):
+>           owned.wait_owned(parent, 0, group=True)
+
+ws/src/carla_sim_adapter/test/test_simulation_process.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+identity = {'group': 12650806, 'host_boot_id': 'bcbb17a7-1f85-4c74-b726-7eae19dba7d8', 'owner_token': 'a6ae0f2af9f54eee8473caf1c747d1cc', 'pid': 2650806, ...}
+seconds = 0, group = True
+
+    def wait_owned(identity, seconds, group=False):
+        end = time.monotonic() + seconds
+        while True:
+            if group:
+                try:
+                    current = process(identity['pid'])
+                except (FileNotFoundError, ProcessLookupError):
+                    current = None
+                if current is not None and current != core(identity):
+>                   raise RuntimeError('leader PID reused; group ownership is no longer provable')
+E                   RuntimeError: leader PID reused; group ownership is no longer provable
+
+tools/simulation_process.py:133: RuntimeError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/lifecycle-unit-05.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_simulation_process.py::test_unreadable_recent_process_is_pending_until_exit_not_assumed_gone
+1 failed, 2 passed in 0.21s

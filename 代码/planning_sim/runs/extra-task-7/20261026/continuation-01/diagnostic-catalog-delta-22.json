@@ -1,0 +1,92 @@
+{
+  "status": "IMPLEMENTED_RECEIVE_OBSERVATION_FINITE_VALIDATION",
+  "prior": "diagnostic-catalog-18.json + diagnostic-catalog-delta-19.json",
+  "mapping_count_with_deltas": 130,
+  "entries": [
+    {
+      "namespace": "LEASE_REJECT",
+      "code": "context_mismatch",
+      "condition": "Original first guard: epoch/task differs from actual gate",
+      "severity": 1,
+      "active": false,
+      "scope": "Original consumer runtime or tracker, actual task/epoch and incoming request preserved separately",
+      "safety": "Original gate rejects the receipt; prior valid lease may remain valid; no control or retry",
+      "recovery": "Completed event remains history; new valid receipt does not undo original rejection or closed latch",
+      "evidence": [
+        "regression-22.xml",
+        "lease-dds-22/result.json"
+      ],
+      "actual_full_runtime_invalid_DDS_input": "NOT_TESTED",
+      "actual_ui_coded_history": "NOT_OBSERVED_IN_LEASE_LIVE_22"
+    },
+    {
+      "namespace": "LEASE_REJECT",
+      "code": "sequence_not_increasing",
+      "condition": "Matching context, sequence <= last accepted sequence",
+      "severity": 1,
+      "active": false,
+      "scope": "Original consumer runtime or tracker, actual task/epoch and incoming request preserved separately",
+      "safety": "Original gate rejects the receipt; prior valid lease may remain valid; no control or retry",
+      "recovery": "Completed event remains history; new valid receipt does not undo original rejection or closed latch",
+      "evidence": [
+        "regression-22.xml",
+        "lease-dds-22/result.json"
+      ],
+      "actual_full_runtime_invalid_DDS_input": "NOT_TESTED",
+      "actual_ui_coded_history": "NOT_OBSERVED_IN_LEASE_LIVE_22"
+    },
+    {
+      "namespace": "LEASE_REJECT",
+      "code": "non_finite",
+      "condition": "Original fresh returned false because stamp/sim/wall nonfinite; ROS integer stamp cannot carry NaN, internal clock/pure gate evidence only",
+      "severity": 1,
+      "active": false,
+      "scope": "Original consumer runtime or tracker, actual task/epoch and incoming request preserved separately",
+      "safety": "Original gate rejects the receipt; prior valid lease may remain valid; no control or retry",
+      "recovery": "Completed event remains history; new valid receipt does not undo original rejection or closed latch",
+      "evidence": [
+        "regression-22.xml",
+        "pure and unit tests only"
+      ],
+      "actual_full_runtime_invalid_DDS_input": "NOT_TESTED",
+      "actual_ui_coded_history": "NOT_OBSERVED_IN_LEASE_LIVE_22"
+    },
+    {
+      "namespace": "LEASE_REJECT",
+      "code": "future_stamp",
+      "condition": "Original fresh returned false with finite inputs and sim-stamp < -1e-6",
+      "severity": 1,
+      "active": false,
+      "scope": "Original consumer runtime or tracker, actual task/epoch and incoming request preserved separately",
+      "safety": "Original gate rejects the receipt; prior valid lease may remain valid; no control or retry",
+      "recovery": "Completed event remains history; new valid receipt does not undo original rejection or closed latch",
+      "evidence": [
+        "regression-22.xml",
+        "lease-dds-22/result.json"
+      ],
+      "actual_full_runtime_invalid_DDS_input": "NOT_TESTED",
+      "actual_ui_coded_history": "NOT_OBSERVED_IN_LEASE_LIVE_22"
+    },
+    {
+      "namespace": "LEASE_REJECT",
+      "code": "stale_on_arrival",
+      "condition": "Original fresh returned false with finite inputs and sim-stamp >0.5",
+      "severity": 1,
+      "active": false,
+      "scope": "Original consumer runtime or tracker, actual task/epoch and incoming request preserved separately",
+      "safety": "Original gate rejects the receipt; prior valid lease may remain valid; no control or retry",
+      "recovery": "Completed event remains history; new valid receipt does not undo original rejection or closed latch",
+      "evidence": [
+        "regression-22.xml",
+        "lease-dds-22/result.json"
+      ],
+      "actual_full_runtime_invalid_DDS_input": "NOT_TESTED",
+      "actual_ui_coded_history": "NOT_OBSERVED_IN_LEASE_LIVE_22"
+    }
+  ],
+  "scope_limits": [
+    "Not full current lease validity/stream absence/expiry detection",
+    "Physical production positive receipts and historical semantics covered; isolated negative runtime is actual callback fixture, not fullCARLA",
+    "All original safety/budgets preserved"
+  ]
+}

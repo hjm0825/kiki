@@ -1,0 +1,160 @@
+{
+  "label": "mixed-20-0",
+  "tf": true,
+  "params": {
+    "move_base.vehicle.chassis_type": 20,
+    "move_base.back_speed_limite": false,
+    "route_planner.angle": 3.141592653589793,
+    "route_planner.turn_angle_threshold": 3.141592653589793
+  },
+  "rule": null,
+  "calls": [
+    {
+      "label": "mixed",
+      "expected": "reverse and forward on route, compare speed",
+      "kind": 10,
+      "start": [
+        0,
+        0,
+        3.141592653589793
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 104
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "direct": 108
+          }
+        ]
+      }
+    },
+    {
+      "label": "mixed-ordered",
+      "expected": "observe first and later segments",
+      "kind": 40,
+      "start": [
+        0,
+        0,
+        3.141592653589793
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 104
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "direct": 108
+          }
+        ]
+      }
+    }
+  ]
+}

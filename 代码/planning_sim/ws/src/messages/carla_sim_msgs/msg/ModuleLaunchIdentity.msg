@@ -1,0 +1,16 @@
+uint32 schema_version
+string session_id
+string authority_instance
+string operation_id
+string phase
+uint64 scene_epoch
+string module_id
+string launch_id
+uint32 process_id
+uint64 process_start_ticks
+string host_boot_id
+string executable
+string publisher_gid
+string source_instance_id
+string state
+string reason

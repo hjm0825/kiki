@@ -1,0 +1,43 @@
+{
+  "status": "CHANGES_REQUIRED_BEFORE_APPROVAL_REQUEST",
+  "reviewer": "et5_native_audit",
+  "scope": "Read-only review of section 10.5; no production edits or runtime experiment",
+  "reviewed_document": "docs/03_扩展任务/Extra-Task-5实施与验证记录.md",
+  "document_sha256": "8321e8cf2fd82b45d0b6c70f29dc1385fe6b130a148177e1afd660ec98b5bd7a",
+  "accepted": [
+    "Conservative axle-to-axle body-width envelope accurately distinguished from measured wheel track and full body footprint",
+    "Explicit limitation to lateral constraint; physical longitudinal coverage remains frozen-case precondition",
+    "Candidate/smoothing/fallback and same-lock final zero-velocity protection, including auxiliary extension",
+    "Existing failure preserved; concrete implementation not yet authorized; tracker/road surfaces unchanged"
+  ],
+  "blocking_findings": [
+    {
+      "id": "R1",
+      "document_section": "10.5 item 2",
+      "claim": "模式1遇曲线、跨边、变宽、倒车或无法建立可靠原始索引时，明确拒绝并零速",
+      "issue": "LP-only existing Curve input cannot reliably identify every source-edge crossing. Same-direction adjacent edges are concatenated by move_base, with point and lane arrays but without per-point source-edge identity. Collinear equal-width multi-edge routes can be indistinguishable from one edge.",
+      "source_evidence": [
+        "ws/src/move_base/src/move_base.cpp:1374",
+        "ws/src/move_base/src/move_base.cpp:1384",
+        "ws/src/messages/sta_nav_msgs/msg/Curve.msg"
+      ],
+      "minimal_resolution": "Define production supported geometry as one continuous constant-width straight input Curve. Explicitly classify source single-edge identity and physical longitudinal coverage as externally verified frozen-case preconditions, not automatically enforced LP abilities. Do not claim automatic rejection or support of all source-edge crossings. Alternatively separately approve provenance propagation beyond LP-only scope."
+    }
+  ],
+  "nonblocking_clarifications": [
+    {
+      "id": "R2",
+      "issue": "Acceptance currently requires three native stops on the original scene, although the stated behavior allows any feasible safe route. Geometry feasibility of all replacement candidates has not been proved impossible.",
+      "recommendation": "Require rejection of captured unsafe candidates; accept actual safe stopping or a separately evidenced safe bypass on the original scene, without rewriting the old failure. Keep the independent feasible bypass case."
+    }
+  ],
+  "implementation_review_gates": [
+    "Axial 1e-4 m allowance must enlarge/cover the measured envelope, never excuse unsupported physical wheel points.",
+    "Retain immutable original geometry association and clear validity on new task/map/respawn; do not infer road boundary from shifted path.",
+    "Complete interval sweep or rigorous bound is required; simple discrete corner sampling is insufficient.",
+    "Final output zeroing must remain effective against late DeciderOutput and every publish path; general scene plan_status alone does not enforce stopping.",
+    "Unsupported-input decision must use actually observable data; do not fabricate source-edge identity."
+  ],
+  "runtime_not_run": true,
+  "production_files_modified": false
+}

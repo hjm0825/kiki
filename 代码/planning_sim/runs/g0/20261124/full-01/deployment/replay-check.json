@@ -1,0 +1,127 @@
+{
+  "out": "/tmp/g0-deployment-e2e-20261124-a",
+  "stages": [
+    {
+      "stage": "build-off",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/build.py",
+        "off",
+        "/tmp/g0-deployment-e2e-20261124-a/build-off",
+        "--repeat"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "inspect-off",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/unpack.py",
+        "/tmp/g0-deployment-e2e-20261124-a/build-off",
+        "/tmp/g0-deployment-e2e-20261124-a/install-off"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "sdk-off",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/verify.py",
+        "/tmp/g0-deployment-e2e-20261124-a/build-off",
+        "/tmp/g0-deployment-e2e-20261124-a/install-off",
+        "/tmp/g0-deployment-e2e-20261124-a/sdk-off"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "build-on",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/build.py",
+        "on",
+        "/tmp/g0-deployment-e2e-20261124-a/build-on"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "inspect-on",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/unpack.py",
+        "/tmp/g0-deployment-e2e-20261124-a/build-on",
+        "/tmp/g0-deployment-e2e-20261124-a/install-on"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "sdk-on",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/verify.py",
+        "/tmp/g0-deployment-e2e-20261124-a/build-on",
+        "/tmp/g0-deployment-e2e-20261124-a/install-on",
+        "/tmp/g0-deployment-e2e-20261124-a/sdk-on"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "bare-colcon",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/variants.py",
+        "/tmp/g0-deployment-e2e-20261124-a/build-on",
+        "/tmp/g0-deployment-e2e-20261124-a/install-on",
+        "/tmp/g0-deployment-e2e-20261124-a/variants"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "interfaces",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/interfaces.py",
+        "/tmp/g0-deployment-e2e-20261124-a/install-off",
+        "/tmp/g0-deployment-e2e-20261124-a/install-on",
+        "/tmp/g0-deployment-e2e-20261124-a/interfaces"
+      ],
+      "exit": 0
+    }
+  ],
+  "stage_exits": {
+    "build-off": 0,
+    "inspect-off": 0,
+    "sdk-off": 0,
+    "build-on": 0,
+    "inspect-on": 0,
+    "sdk-on": 0,
+    "bare-colcon": 0,
+    "interfaces": 0
+  },
+  "sdk": {
+    "off": {
+      "packaging-boundaries": 0,
+      "configure": 0,
+      "sdk-link": 0,
+      "sdk-run": 0,
+      "sdk-ldd": 0,
+      "missing-link": 2
+    },
+    "on": {
+      "packaging-boundaries": 0,
+      "configure": 0,
+      "sdk-link": 0,
+      "sdk-run": 0,
+      "sdk-ldd": 0,
+      "missing-link": 2
+    }
+  },
+  "configured_header": "#pragma once\n// Generated for this installed library. Do not override in consuming targets.\n#define ROUTE_PLANNER_MODULE_DIAGNOSTICS 1\n"
+}

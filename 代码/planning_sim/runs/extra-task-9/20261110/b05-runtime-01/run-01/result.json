@@ -1,0 +1,2482 @@
+{
+  "status": "FAILED_OR_PARTIAL",
+  "cases": [],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261110/b05-runtime-01/probe-b05.py\", line 404, in <module>\n    service(UpsertObstacle,'/sim/upsert_obstacle',request)\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261110/b05-runtime-01/probe-b05.py\", line 165, in service\n    if event.state!=OperationStatus.SUCCEEDED:raise RuntimeError(name+': '+event.error_code+': '+event.message)\nRuntimeError: /sim/upsert_obstacle: OBSTACLE_OVERLAPS_OBSTACLE: OBSTACLE_OVERLAPS_OBSTACLE: requires 0.10 m clearance\n"
+  ],
+  "scope": "D5 six real cubes, native B05 save/load, one 40m task; separate B01 recovery; no injection",
+  "limits": {
+    "wall_seconds": 500,
+    "observation_seconds": 300,
+    "total_bytes": 10737418240,
+    "observation_bytes": 536870912
+  },
+  "task_attempts": 0,
+  "selected_map": {
+    "bundle_id": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "committed_at": "2026-11-10T02:07:43.814196+00:00",
+    "manifest_path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+    "map_sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "schema_version": 1,
+    "xodr_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+  },
+  "launcher_pid": 57509,
+  "session": "log/startup-20261110-114353",
+  "active_map": {
+    "bundle_id": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "committed_at": "2026-11-10T02:07:43.814196+00:00",
+    "manifest_path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+    "map_sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "schema_version": 1,
+    "xodr_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+  },
+  "actual_parameters": {
+    "/move_base": {
+      "local_decision_bridge.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "vehicle.chassis_length": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 4.79178,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "vehicle.chassis_width": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 2.16345,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      }
+    },
+    "/local_path_planner": {
+      "dynamic_decision_adapter.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "narrow_adapter.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      }
+    },
+    "/local_decision_node": {
+      "dynamic_decision.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "dynamic_decision.prediction.dt": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 0.1,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "dynamic_decision.algorithm.horizon": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 10.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      }
+    }
+  },
+  "scene_resource_binding": {
+    "project_root": "/home/leador/planning_sim-A",
+    "vehicle_spec_path": "/home/leador/planning_sim-A/ws/src/carla_sim_adapter/config/vehicle_spec.yaml",
+    "sha256": "a98bdc247e0cf0878d571ac2b99d4b51fae280fd8cc571c7b99a3b3b595023f8"
+  },
+  "stationary_seconds": 1.0,
+  "applied_road": {
+    "bundle": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "map_sha": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "world_sha": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8",
+    "settings": [
+      {
+        "edge_id": "b_123",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_14",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_147",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_148",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.6,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_149",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_157",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_16",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_162",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_172",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_173",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_174",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_176",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_177",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_178",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_180",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_191",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_192",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_194",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_195",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.7,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_196",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_197",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.6,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_198",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.6,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_200",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.6,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_202",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_211",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_215",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_217",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.7,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_223",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.4,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_224",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.4,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_23",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_233",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_236",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_237",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_25",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_251",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_252",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_257",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_259",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_26",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 5.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_260",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_261",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_262",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_263",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_264",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_265",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_267",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.7,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_270",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_271",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.7,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_274",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_275",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_276",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_278",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.7,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_279",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_281",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_282",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_283",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_284",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_285",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_286",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_287",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_288",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_289",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_290",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_291",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.2,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_292",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_293",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.2,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_294",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_296",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_300",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_4",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_42",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_7",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "b_95",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_100",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_101",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_102",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_104",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_105",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_118",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_147",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_148",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_151",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_154",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_155",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_157",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_160",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_161",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_164",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_166",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_167",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_169",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_172",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_173",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_174",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_175",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_177",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_178",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_179",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_180",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_181",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_182",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_183",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_185",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_186",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_187",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_188",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_190",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_191",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_192",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_193",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_195",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_199",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_200",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.4,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_202",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_203",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_204",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_210",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_212",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_214",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_215",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_219",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_220",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_221",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_223",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_225",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.4,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_228",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_229",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_230",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_231",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_232",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_233",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_234",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_235",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_237",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_238",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_239",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_240",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_242",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_243",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_244",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_245",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_246",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_247",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_248",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_249",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_250",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_251",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_254",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_255",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_256",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_257",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 5.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_262",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_265",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_267",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_268",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_269",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_270",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_271",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_274",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.2,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_275",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_277",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_278",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.2,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_279",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_280",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.2,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_281",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_282",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.2,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_283",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_286",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 2.22,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_287",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 2.22,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_288",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_289",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_290",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_291",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_293",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_295",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_297",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_298",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_299",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_36",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_39",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_42",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 2.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_43",
+        "left_count": 1,
+        "right_count": 0,
+        "lane_width": 1.5,
+        "obstype": 1,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_44",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_46",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 5.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_47",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_48",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_5",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_50",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_53",
+        "left_count": 6,
+        "right_count": 6,
+        "lane_width": 1.5,
+        "obstype": 1,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_54",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_55",
+        "left_count": 0,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.3,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_56",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_57",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_58",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_59",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_6",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_70",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_71",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_76",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_77",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_78",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_82",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_84",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_85",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 1.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_91",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_92",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 0.5,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_94",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_95",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_96",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_97",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_98",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      },
+      {
+        "edge_id": "l_99",
+        "left_count": 1,
+        "right_count": 1,
+        "lane_width": 1.5,
+        "obstype": 0,
+        "maxspeed": 8.0,
+        "set_obstype": false,
+        "set_maxspeed": false
+      }
+    ]
+  },
+  "actor_observations": [
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 5700,
+      "actors": [
+        {
+          "id": 25,
+          "type": "vehicle.tesla.model3",
+          "role": "planning_sim_ego"
+        }
+      ]
+    }
+  ],
+  "measured_geometry": {
+    "actor_id": 25,
+    "blueprint": "vehicle.tesla.model3",
+    "length": 4.791779518127441,
+    "width": 2.163450002670288,
+    "height": 1.4876600503921509,
+    "wheel_geometry": {
+      "header": {
+        "stamp": {
+          "sec": 0,
+          "nanosec": 0
+        },
+        "frame_id": ""
+      },
+      "wheelbase_m": 3.004647280196676,
+      "max_steer_rad": 1.2217303432379762,
+      "speed_kmh": [
+        0.0,
+        20.0,
+        60.0,
+        120.0
+      ],
+      "steer_fraction": [
+        1.0,
+        0.8999999761581421,
+        0.800000011920929,
+        0.699999988079071
+      ]
+    }
+  },
+  "actor_visibility_checks": [
+    {
+      "start_monotonic_ns": 8073132954534,
+      "attempts": [
+        {
+          "frame": 5725,
+          "actors": [
+            {
+              "id": 25,
+              "blueprint": "vehicle.tesla.model3",
+              "role": "planning_sim_ego"
+            }
+          ]
+        }
+      ],
+      "end_monotonic_ns": 8073133484876
+    }
+  ],
+  "physical_samples": [
+    {
+      "frame": 5725,
+      "actor_id": 25,
+      "blueprint": "vehicle.tesla.model3",
+      "location": {
+        "x": -167.48318481445312,
+        "y": 357.5920104980469,
+        "z": 0.0018042754381895065
+      },
+      "velocity": {
+        "x": 3.9019723563349373e-10,
+        "y": -6.771157412543971e-09,
+        "z": -7.390975724774762e-07
+      },
+      "speed_3d": 7.391286914121832e-07,
+      "road_z": 0.0,
+      "road_z_offset": 0.0018042754381895065,
+      "vehicle_height": 1.4876600503921509,
+      "wheel_bottom_z_m": [
+        -8.59832763671875e-05,
+        -8.594512939453125e-05,
+        -8.594512939453125e-05,
+        -8.602142333984375e-05
+      ]
+    }
+  ],
+  "loaded_world_xodr_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8",
+  "map_service": {
+    "nodes": 231,
+    "edges": 212,
+    "areas": 85,
+    "map_file": "/home/leador/planning_sim-A/maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/effective.json",
+    "map_sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "world_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+  },
+  "scenario_resource_manifest": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+  "stop_returncode": 0,
+  "launcher_returncode": 130,
+  "registry_empty": true,
+  "source_unchanged": true,
+  "duration_seconds": 57.530765084999985,
+  "counts": {
+    "lp_status": 637,
+    "narrow_centerline": 318,
+    "decision": 319,
+    "health": 748,
+    "context": 26,
+    "obstacles": 124,
+    "geometry": 2,
+    "motions": 307,
+    "odom": 307,
+    "prediction": 153,
+    "applied": 307,
+    "status": 23,
+    "operation": 9
+  },
+  "ports_after": {
+    "2000": 111,
+    "2001": 111,
+    "2002": 111
+  },
+  "session_bytes": 7233840,
+  "observer_bytes": 8239824,
+  "active_map_after": {
+    "bundle_id": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "committed_at": "2026-11-10T02:07:43.814196+00:00",
+    "manifest_path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+    "map_sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "schema_version": 1,
+    "xodr_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+  }
+}

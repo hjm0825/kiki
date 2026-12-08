@@ -1,0 +1,168 @@
+{
+  "status": "REVIEWED_OUTCOME_EVENT_CATALOG_FRAGMENT_NOT_COMPLETE_D02",
+  "created_unix_ns": 1792993935340036975,
+  "scope": "Exact new source-owned completed events; old candidate inventory preserved and remaining codes require separate semantic/source audit",
+  "entries": [
+    {
+      "namespace": "REQUEST",
+      "code": "REJECTED",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "actual scene/runtime/root producer",
+      "stage": "Original callback executes",
+      "trigger": "Original service response accepted=False or success=False; original error_code retained",
+      "original_safety_action": "Original response unchanged; no retries",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py:_response",
+      "evidence": [
+        "event-tests-14-final.xml",
+        "operation-events-14/result.json (actual stale-epoch scene/runtime/root responses only)"
+      ]
+    },
+    {
+      "namespace": "REQUEST",
+      "code": "OPERATION_FAILED",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "actual scene/runtime/root producer",
+      "stage": "Original callback executes",
+      "trigger": "Original OperationStatus.state == FAILED; original code/operation/epoch/object/motion retained",
+      "original_safety_action": "Original terminal publication unchanged",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py:operation_status",
+      "evidence": [
+        "event-tests-14-final.xml",
+        "operation-events-14: scene synchronous refusal also publishes original FAILED status; independent async failure live case still pending"
+      ]
+    },
+    {
+      "namespace": "REQUEST",
+      "code": "CALLBACK_EXCEPTION",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "actual scene/runtime/root producer",
+      "stage": "Original callback executes",
+      "trigger": "Original service callback raises Exception (including after awaited Future); same exception re-raised",
+      "original_safety_action": "Original callback exception propagation preserved",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py:_callback_failed",
+      "evidence": [
+        "test_diagnostic_events.py::test_async_result_observed_after_real_completion_and_errors_unchanged (exception identity); live exception case pending"
+      ]
+    },
+    {
+      "namespace": "RUNTIME_EVENT",
+      "code": "STALE_CONTEXT_REJECTED",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "runtime",
+      "stage": "Original callback executes",
+      "trigger": "message.scene_epoch < actual scene epoch",
+      "original_safety_action": "Original warning and early return; does not set fault",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:_on_task_context",
+      "evidence": [
+        "event-tests-14-final.xml: original callback with controlled inputs; no physical collision injection in this round"
+      ]
+    },
+    {
+      "namespace": "RUNTIME_EVENT",
+      "code": "EPOCH_CHANGE_WITH_ACTIVE_MOTIONS",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "runtime",
+      "stage": "Original callback executes",
+      "trigger": "Different scene epoch with edit, queued operation, or not all_stopped()",
+      "original_safety_action": "Original _faulted=True and return",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:_on_task_context",
+      "evidence": [
+        "event-tests-14-final.xml: original callback with controlled inputs; no physical collision injection in this round"
+      ]
+    },
+    {
+      "namespace": "RUNTIME_EVENT",
+      "code": "EPOCH_CHANGE_WITH_OLD_IDENTITIES",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "runtime",
+      "stage": "Original callback executes",
+      "trigger": "Different scene epoch after stopped check with remaining motion objects",
+      "original_safety_action": "Original _faulted=True and return",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:_on_task_context",
+      "evidence": [
+        "event-tests-14-final.xml: original callback with controlled inputs; no physical collision injection in this round"
+      ]
+    },
+    {
+      "namespace": "RUNTIME_EVENT",
+      "code": "MOVING_CONTEXT_REJECTED",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "runtime",
+      "stage": "Original callback executes",
+      "trigger": "Changed task/epoch with actual ego velocity magnitude >=0.05 m/s",
+      "original_safety_action": "Original _faulted=True and return",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:_on_task_context",
+      "evidence": [
+        "event-tests-14-final.xml: original callback with controlled inputs; no physical collision injection in this round"
+      ]
+    },
+    {
+      "namespace": "RUNTIME_EVENT",
+      "code": "COLLISION",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "runtime",
+      "stage": "Original callback executes",
+      "trigger": "Original non-ignored collision; ignored rule is other_actor.id==0 and OpenDriveMap suffix",
+      "original_safety_action": "Original shared safety lock and CollisionEvent publication",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:_on_collision",
+      "evidence": [
+        "event-tests-14-final.xml: original callback with controlled inputs; no physical collision injection in this round"
+      ]
+    },
+    {
+      "namespace": "RUNTIME_EVENT",
+      "code": "COLLISION_RECORD_FAILED",
+      "category": "completed_original_event",
+      "severity": 1,
+      "scope": "runtime",
+      "stage": "Original callback executes",
+      "trigger": "Original motions.record_collision raises Exception, including ignored collision",
+      "original_safety_action": "Original _faulted=True and original error log",
+      "current_health_effect": "None; historical completed event does not manufacture work progress, module FAULT or recovery. History loss makes completeness UNKNOWN.",
+      "latch_and_clear": "Event stays historical in bounded ledger/journal; not a cleared request or unlocked backend.",
+      "recovery": "Original operation must be retried explicitly if appropriate. Runtime _faulted is only initialized False at runtime construction; these events cannot clear it.",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:_on_collision",
+      "evidence": [
+        "event-tests-14-final.xml: original callback with controlled inputs; no physical collision injection in this round"
+      ]
+    }
+  ],
+  "coverage_limits": [
+    "Root journal source identity and sequence are implemented; trusted UI journal projection remains pending",
+    "Runtime branch tests use original callback bodies with controlled world doubles; not real physical fault acceptance",
+    "Thresholds here describe existing business rules, not newly approved diagnostic/resource gates",
+    "No fabricated cause_event_id; first cause remains unknown without causal evidence"
+  ]
+}

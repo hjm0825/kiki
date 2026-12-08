@@ -1,0 +1,16 @@
+--- runs/extra-task-5/20261015/observer-cdr-135557/run_dynamic_and_restore.py	2026-10-15 13:32:56.513020661 +0800
++++ runs/extra-task-5/20261015/observer-series-140658/run_dynamic_and_restore.py	2026-10-15 14:08:18.493719105 +0800
+@@ -19,9 +19,10 @@
+     report['switch_attempted']=True
+     assert run([sys.executable,str(restore),str(B/'aux-session')],'aux-session',300)==0,'auxiliary startup/restore not proven'
+     manifest=str(root/'maps/imports/et3-8a433dcfa95a9e7bc91ca0bd16bbd6e366f6920b7ba40b0c61f3052289b5b30e/map_manifest.json')
+-    cmd=[sys.executable,str(probe/'dynamic_probe.py'),str(probe/'series'),'--edge','b_191','--start','0.1','--end','0.9','--trials','3','--timeout','180','--expected-speed','1','--expected-mode','0','--manifest',manifest]
+-    report['probe_command']=cmd
+-    report['probe_exit']=run(cmd,'dynamic-series',720)
++    from series_runner import run_series
++    report['probe_exit']=1
++    run_series(run,sys.executable,probe,manifest,report,protocol['scripts']['dynamic_probe.py'])
++    report['probe_exit']=0
+ except Exception as exc:report.update(error=repr(exc),traceback=traceback.format_exc())
+ finally:
+     if report.get('switch_attempted'):

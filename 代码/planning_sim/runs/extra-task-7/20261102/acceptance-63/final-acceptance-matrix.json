@@ -1,0 +1,1208 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-final-acceptance-matrix",
+  "date": "2026-11-02",
+  "status": "ACCEPTED_WITH_KNOWN_LIMITATION",
+  "approved_scope": "完整诊断与平台综合验收；原生算法失败独立留证移交，不由外围补偿；平台安全/恢复/数据缺陷不豁免",
+  "scope_authority": "runs/extra-task-7/20261019/implementation/user-design-approval.json",
+  "current_policy": "2026-11-02用户确认75ms P95改性能观察，旧原始结果不变，其余门保持",
+  "path_basis": "all paths relative to project root unless stated",
+  "requirements": [
+    {
+      "id": "ET7-D01",
+      "requirement": "沿ET2契约审计runtime、真值、地图/协调器、move_base、decider、局部规划、tracker/控制门、场景/静态/动态障碍、记录器和RViz连接。各模块明确职责、输入输出、阶段适用性与观测来源。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "11逻辑源真实接入、实际启动归属和源/UI消费者已有分层证据，非仅ready布尔。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "11逻辑源/8实际宿主，加authority/RViz消费者组成当前12行模块范围；见current_module_scope。阶段/输入/进展/输出/依赖/恢复声明与层级已映射；当前动态phase修复已由完整180秒安装态实测有限验证。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-D02",
+      "requirement": "现有GP编码不重编；其他模块复用已有稳定码或建立命名空间，保存来源映射。每码有原因、触发/阈值、严重度与作用范围、安全动作、锁存/清除、恢复方法、关联测试与证据。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "GP编码保持；其他码有命名空间与来源索引。当前UI声明89个非GP活动码、52非零GP枚举只是声明，不是141项逐码通过。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "原GP编码与非GP命名空间保留；63新增18项接线测试=14 tracker/scene/recorder+4 motion真实原分支。当前码族有分层负向/恢复证据；GP52/LP原业务码静态/有限触发范围不扩为逐码物理通过。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-D03",
+      "requirement": "聚合展示只消费源证据，不建立第二个控制状态所有者。集体ready布尔、进程存在和日志关键字不能代替模块完整诊断。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "61审查及隔离测试支持观测消费者与原控制职责分离；60握手由scene持有任务许可、recorder只负责档案，不新增tick/控制所有者。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "DiagnosticSource and C++ Source publish ModuleHealth only; DiagnosticMetadataExecutor only wraps diagnostic subscriptions; source observer exceptions remain inside diagnostics. Original runtime/tracker gates remain sole control authorization.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-D04",
+      "requirement": "完整覆盖输入过期/乱序/非法、规划失败、控制拒绝/过期、实体应用/清理失败、事务/回滚、记录丢弃/写盘/rosbag、资源超限等实际类别；未知码与未验证探测能力明确显示。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "控制/租约拒绝、输入年龄/格式、规划/依赖失败、实体事务、真实回滚、writer/队列/bag失败及资源门已有分层测试；60/62首包与活动关档补录包链。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "Control/lease reject and timeout, input age/format, entity edit rollback/unknown, rosbag/writer/queue loss, resource samples and request errors all have production-method or real runtime evidence. New tests close tracker source faults and recorder/scene diagnostic channels.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-D05",
+      "requirement": "首因、连带错误、活动项与历史正确关联；旧实例/epoch/task/motion事件不污染当前。自车与独立动态运动在同会话内可分别定位。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "53四对象各自故障/锁存及原始motion档案，46跨session旧11载荷隔离，health测试并发活动集/历史和首证据保持已证。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "IssueLedger keys namespace/code/scope/task/motion/actor/occurrence; independent closing and history loss explicit. 53 four-actor real faults and 46 old-session rejection plus health tests establish independent attribution.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-D06",
+      "requirement": "工作阶段不当风险，证据不足不当正常；普通请求失败、受控停车和取消与模块损坏分开。故障恢复须有实际条件，UI已读不清后端锁存。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "请求结果/健康分离、通信恢复不解锁、原拒绝及明确重启恢复已有；62活动终止档案保留FAILED，未冒报到点。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "Current original requests/cancel/planner stop are separate from health; new tracker tests prove repaired input does not clear fault, original new-task entry is required. 53/54 show communication recovery not clearing physical latch and explicit restart/load recovery.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-H01",
+      "requirement": "逐模块建立“工作阶段—必要输入—处理进度/响应—输出—依赖—恢复条件”表。区分空闲、等待输入、处理中、正常结束、请求失败、模块异常和无法评估。空闲无输出不直接判卡死；一次规划失败不直接判模块损坏。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "已有逐模块阶段表与当前输入/预算/依赖真实接线，空闲与请求失败分离有测试。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "12行阶段表已更新；dynamic02发现实际运动对象未接phase，当前生产helper已修并经60新增原回调测试，最终1004回归通过；真实新180秒及原aggregate已有限通过，旧writer原因仍未决。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-H02",
+      "requirement": "检查进程/端点存活、心跳与实际工作进度、输入有效性/单位/坐标系/新鲜度、处理超时、输出有效性及必要依赖。分别声明哪些状态可被直接观测，哪些只有间接证据；心跳仍在但处理线程不响应须有单独用例，不能以消息持续发布代替健康。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "实际进程退出/恢复、地图工作阻塞但心跳继续、LP双输入、MB真实TF/服务依赖及source工作进度分离已有分层证明。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "Source heartbeat/work separation, actual map blocking with continuing heartbeat, tracker stalled work with continuing inputs, LP/decider input checks, actual MB dependencies and process retirement are covered.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-H03",
+      "requirement": "各模块固定检查周期、软/硬超时、启动宽限、恢复稳定窗口、适用工作阶段和证据来源；参数来自源码与实测，在ET7设计门确认，不能直接将GP显示新鲜度预算套到所有模块。未确认前不编造数值或宣称可评估。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "33/40预算已批准并实施，恢复窗口与输入/阶段/资源边界已分层测试；30日批准偶发卡顿按实际影响。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "33/40批准预算边界已执行，当前最终固定窗完整审计通过；75ms仅观察，未取消原安全/数据/恢复要求。62旧FAIL及版本适用性保留。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-H04",
+      "requirement": "规划调用结果、模块运行健康、控制授权/安全锁存分别记录。现有全局规划灯的结果含义保持；决策规划模块只有已审计且有对应故障码的异常才能红灯，未知码/无对应码或证据不足为灰色并保留原因。新增故障目录须有真实触发来源与测试，不为凑红灯制造码。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "61源码审查和实际Panel对象/Source/控制测试证明结果、健康、安全许可分别记录；未知或未映射异常不绿，有码活动FAULT才红。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "Actual Panel rendering requires verified coded active FAULT for red; unmapped/insufficient data UNKNOWN; request outcome is separate and cannot grant control.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-H05",
+      "requirement": "每项健康结论给出检测时间、证据来源、阈值、当前/历史属性和恢复条件。超时/断连后的健康恢复须由新鲜有效证据满足恢复窗口证明，UI刷新、已读或GP成功均不能解除后端安全锁存。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "恢复需2秒/至少4不同快照、中断重计时；重复快照不恢复，当前/历史独立；物理后端锁不会随通信恢复清除。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "RecoveryWindow: >=2s, >=4 unique snapshots, gap <=1.5s; same/older snapshots reset recovery; history carries detection/recovery times and original evidence. New tests observe UNKNOWN then OK after explicit new task.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-I01",
+      "requirement": "复用现有协调器作为受管理模块启动归属的唯一权威来源。绑定至少能区分仿真会话、操作尝试及启动/回滚阶段、场景轮次、模块和实际启动编号；具体字段、注册/核对机制、消息兼容性在实施前共创确认，不默认新增进程或第二个状态所有者。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "已批准并实现协调器唯一启动权威及真实进程/会话/操作/launch/epoch绑定，45–47真实链路可汇合。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "Authority owns session/attempt/launch declarations tied to actual Popen, boot/process start ticks and source GID; design approved before implementation.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-I02",
+      "requirement": "启动声明必须与实际被启动的模块核对，不能只接受发布者自报epoch或任意注册；明确未注册、身份冲突、多个活跃来源、启动失败和过期声明的处理。页面只展示经过核验的结论，证据不足时说明原因并灰灯。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "8宿主/11源退出、当前GID、缺锚/过期/冲突、真实失败启动与Panel代表13状态已有。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "45 process retirement/restart, 46 13 actual Panel cases and source GID conflict/expiry, plus 30 Python identity tests and C++ field-boundary cases cover claimed protocol.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-I03",
+      "requirement": "内容不同的换图、场景加载/重置、人工重新发起的失败操作，以及失败回滚后重启旧模块，都需识别新的启动身份。重复导入相同地图而不重启模块，不伪造新启动身份；校验阶段失败且原模块未停，不使原合法身份失效。普通选点、障碍编辑、规划与取消不创建新的模块启动身份。具体操作编号与启动身份如何编码在设计门确定。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "32三轮几何A/B往返、noop/校验失败/load/reset，47同epoch回滚/旧Apply拒绝/显式重试，54真实LoadScene新motion恢复已有。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "32 geometry/load/reset/noop and 47 failed candidate→same epoch new launch rollback→explicit retry→original map support launch boundary.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-I04",
+      "requirement": "回滚可能回到相同场景轮次，但必须接受回滚后新启动的程序并拒绝回滚前的旧诊断。整套仿真重启后即便epoch重新从1开始，也不能接受上个会话遗留的数据。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "45保留原tracker GID跨启动，46跨session旧11源载荷拒绝，47回滚新launch及旧Apply拒绝可组合支持要求。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "45 original tracker GID retained across launch, 46 11 previous-session original payloads rejected, 47 original Apply rejection after rollback.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-I05",
+      "requirement": "页面晚打开/重开，必须能取得当前有效声明并与新鲜诊断核对；不能仅凭最后一条保留消息判已核验。等待声明、切换中、已核验、声明过期/冲突等状态可解释，旧结果只作历史保留。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "真实晚开/重开Panel、缺新鲜声明、过期/冲突与原源恢复有代表矩阵；同GID13边界有生产消费者对象测试。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "46 real Panel late/expired/conflicting authority and current declarations with original source recovery already observed.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "ET7-I06",
+      "requirement": "身份核验不得因本次补充而自动增加重试、自动恢复、任务/请求关联或改变安全控制职责。当前“重试”指用户再次发起失败操作，是否需要自动重试须另行决定。",
+      "status": "VERIFIED",
+      "verified_prior_scope": "61边界审查无自动任务重试/控制owner；60内部准备握手已另批准，同数据平面代号绑定，公开StartTask/CancelTask字段保持。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "Source/authority/launch observation has no task retry or control writes. 60 prepare binds recorder readiness to existing scene task permission; 62 deferred signals changes teardown order only.",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "final_version_join": "当前860源码/254安装与writer180及最终全构建一致，最终固定窗源/安装/计划未变；11源8host身份、健康恢复与事件边界由终审核对。"
+    },
+    {
+      "id": "T7-01",
+      "requirement": "原基线回归：空障碍到点、实际运动后障碍停车、取消、三类路径、记录完整性继续成立",
+      "status": "VERIFIED",
+      "verified_prior_scope": "25/27原150m到点2成功/1失败与26/28三次静态停车原判据保持；56原10m成功及到点后独立运动已证；60/62首包对包与62原FAILED完整归档已证。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/road02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-observer-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/native-attribution-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "63原10m和150m各一次自然SUCCEEDED/原aggregate=true，三路径与原包/原lease链通过；road02有限原生静态停车；62十次取消/路径清空有原包与observer补审。旧27/60失败保留，不称任意几何/可靠性全部通过。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-02",
+      "requirement": "ET1换图：两图往返、失败回滚、晚订阅Marker、单clock/tick、版本与epoch一致",
+      "status": "VERIFIED",
+      "verified_prior_scope": "32三轮真实不同几何与原图恢复/晚Marker，47连续clock/applied/源帧及真实host启退已有。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+        "runs/extra-task-7/20261102/acceptance-63/baseline-reuse-check.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "32真实A/B三轮几何往返、load/reset/晚Marker；47真实失败→同epoch回滚→人工重试、clock/applied全局单调、8host启退。当前事务/Marker入口保留；62冻结857文件仍完全匹配。",
+      "scope_limits": "停机重启分段，不称物理连续无间隙；历史功能场景+当前回归接线，不宣称旧二进制即当前。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-03",
+      "requirement": "新道路与静态绕障：非对称、弯道/路口/断口、方块编辑、可绕/封堵停车、恢复与持久化组合",
+      "status": "VERIFIED",
+      "verified_prior_scope": "ET3/4/5保留非对称/弯道/断口/方块编辑/物理承载及各自有限验证；32/47证明当前几何与事务消费者。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/analysis/road02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/reverse01-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/dynamic02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-classification-scope-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "road02当前l53非对称7/6宽1.5、方块移位缩放/保存加载恢复、实际PlanningInput消费和原生物理静态停车有限通过；reverse01当前原服务正向2/1、反向1/2及下游未再交换源码已核；dynamic02首个真实动态停车链有限成立，但后期实际motion fault。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "historical_road_scope": "ET3/5弯道/路口/断口/可绕等保留原版本有限证据；本轮road02当前l53编辑/持久化/原生静态停车、writer180当前动态停车/阶段，不扩为任意当前道路全图通过。"
+    },
+    {
+      "id": "T7-04",
+      "requirement": "独立动态生命周期：任务前运动、自车取消/到点后继续、独立停止、操作门、全场安全故障停止",
+      "status": "VERIFIED",
+      "verified_prior_scope": "任务前/取消后独立运动旧混合证据、53四对象故障停稳锁存/拒绝、54新session恢复、56原到点后连续5秒保持四motion已证。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json",
+        "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+        "runs/extra-task-7/20261029/arrival-motion-56/independent-review.json",
+        "runs/extra-task-7/20261029/arrival-motion-56/checkpoint-56.json",
+        "runs/extra-task-7/20261031/acceptance-62/soak-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/dynamic02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/writer-timing-implementation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-disposition.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "writer180新版本完整180.002919秒：3600motion连续帧RUNNING、3600正确ACK最大源年龄0.150s，无活动中锁闭；新phase原生物理停车因果通过，原aggregate通过，恢复/冻结/停机通过。 当前固定窗四motionFINISHED/原档案完整、十task取消与路径清空/无旧状态复活有独立证据。历史dynamic02中断不抹除当前记录完整/安全有效；作为唯一阶段范围接受项单列。",
+      "scope_limits": "原S8 aggregate=false保留；动态障碍原生停车因果属T7-03/DELIVERY11另项。",
+      "verified_latest_scope": "writer180新版本完整180.002919秒：3600motion连续帧RUNNING、3600正确ACK最大源年龄0.150s，无活动中锁闭；新phase原生物理停车因果通过，原aggregate通过，恢复/冻结/停机通过。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-05",
+      "requirement": "模块负向恢复：每个纳入模块至少一个真实边界/故障及恢复路径；无法现场破坏性注入时注明证据层级",
+      "status": "VERIFIED",
+      "verified_prior_scope": "所有8宿主/11源真实退出及恢复、地图阻塞、LP输入、控制/真值真实方法、记录器真实writer/bag及MB依赖均已有相应层级。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "module_applicability落到已执行故障/恢复。45八宿主11源真实退出恢复；业务分支有真实生产方法、DDS、隔离原进程或物理证据，明确层级。",
+      "scope_limits": "不等于GP52每码物理重注入；精确请求配对等未声明能力仍保留限制。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-06",
+      "requirement": "晚订阅与重复运行：无旧状态/actor/Marker/路径/控制复活，历史保留，任务/motion记录完整",
+      "status": "VERIFIED",
+      "verified_prior_scope": "旧来源/Marker替换/新actor-motion恢复和原始档案已有有限证明；49已修A归档来源绑定，60启动前缀缺口新版本实测弥补。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-raw-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-observer-audit.json",
+        "runs/extra-task-7/20261031/acceptance-62/soak-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/dynamic02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/writer-timing-implementation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-disposition.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "writer180新版本完整180.002919秒：3600motion连续帧RUNNING、3600正确ACK最大源年龄0.150s，无活动中锁闭；新phase原生物理停车因果通过，原aggregate通过，恢复/冻结/停机通过。 当前固定窗四motionFINISHED/原档案完整、十task取消与路径清空/无旧状态复活有独立证据。历史dynamic02中断不抹除当前记录完整/安全有效；作为唯一阶段范围接受项单列。",
+      "scope_limits": "CANCELED关档后bag控制零样本不作无复活证明，已由observer补；不推断任意恶意重放/每DDS消息无损。",
+      "verified_latest_scope": "writer180新版本完整180.002919秒：3600motion连续帧RUNNING、3600正确ACK最大源年龄0.150s，无活动中锁闭；新phase原生物理停车因果通过，原aggregate通过，恢复/冻结/停机通过。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-07",
+      "requirement": "资源长稳：正式配置下CPU/RAM/GPU/显存、温度/降频、帧时间与日志增长持续记录，无未解释恶化",
+      "status": "VERIFIED",
+      "verified_prior_scope": "62正式soak-01已完成并停止，1800.000118秒固定窗、601.227696秒有效活动；原始P95门失败报告保留。此前“正运行”说明已过时。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/soak62-policy-reassessment.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-plan/README.md",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "当前soak-final-01完整1800.001230秒、36000连续帧、601.451885秒有效活动，29固定窗+5档案+8原始资产+19健康/租约/退出检查全部满足。P95原75ms比较仍未满足，但按批准政策仅观察；其余门保留。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-08",
+      "requirement": "健康与请求结果分离：合法空闲不误报故障；不可达请求不等于模块损坏；心跳存在但工作不响应可识别；缺少诊断或未映射异常灰灯，有码异常按目录展示",
+      "status": "VERIFIED",
+      "verified_prior_scope": "源与实际Panel对空闲/请求失败/未知灰灯/有码异常、工作与心跳分离有分层证据；61/62实际TF/服务超时负向仍保留原结果。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261026/continuation-01/map-work-stall-01/result.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "实际FIFO阻塞LOAD_MAP心跳继续、work未完FAULT；解除同进程OK保留历史。当前map Work入口/2s门仍在；62 Source/Panel实际对象覆盖健康结果灰红，用户视觉已确认。",
+      "scope_limits": "旧隔离map authority明确非全栈绑定，只证明真实工作阻塞；当前协议由当前对象/DDS证据覆盖，候选标签不当当前门依据。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-09",
+      "requirement": "健康失效与恢复：每模块覆盖适用的进程退出、输入过期/非法、处理超时、依赖失效及恢复窗口；正向与负向阈值边界留证，未接入能力不得算通过",
+      "status": "VERIFIED",
+      "verified_prior_scope": "进程退出、原控制/租约门、输入年龄/非法、MB预算/依赖、恢复窗口边界已有已执行测试。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261027/input-age-42/review-final.json",
+        "runs/extra-task-7/20261027/input-age-42/installed-step-audit.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261031/acceptance-62/build-01.log",
+        "runs/extra-task-7/20261031/acceptance-62/regression-01.xml",
+        "runs/extra-task-7/20261031/acceptance-62/targeted-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "module_applicability明确direct/indirect/N/A；共同process由45、恢复window由Python/C++生产Source边界；输入/工作/依赖声明均关联执行证据。",
+      "scope_limits": "真值共runtime宿主；静态地图没有消息输入时年龄N/A，不硬套统一周期；无额外物理可行性算法。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-10",
+      "requirement": "同轮次回滚身份：换图失败回滚后即使epoch相同，只接纳新启动编号；旧进程延迟/保留诊断不会覆盖当前；验证和旧请求隔离一起成立",
+      "status": "VERIFIED",
+      "verified_prior_scope": "真实同epoch回滚只接纳新launch，原GID跨启动及旧跨session载荷隔离与旧Apply请求拒绝已分层合并。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "47同epoch回滚新launch与旧Apply拒绝；45原trackerGID跨启动、46旧session11载荷、当前字段对象边界与视觉补齐。",
+      "scope_limits": "旧业务请求有限ApplyRoadConfiguration，不泛化所有接口防重放。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-11",
+      "requirement": "重启/重试/晚订阅：仿真重启epoch重置、人工重新发起操作、加载/重置、页面重开均能正确核对启动归属；同图无重启和校验前失败不误换身份",
+      "status": "VERIFIED",
+      "verified_prior_scope": "32noop/校验前失败/load/reset、47人工retry、46Panel重开和62完整启动/停止已有；62正式长稳已完成，旧“正进行”说明失效。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261031/acceptance-62/soak-01/shutdown-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "32noop/校验失败身份保持、load/reset新；47人工retry，45/46重启与Panel重开；新10包普通task/cancel不变8host绑定；62正常拥有者完整停止/空registry。",
+      "scope_limits": "旧active-goal move_base -6保留；62取消后clean不证明任意活动goal无缺陷。CARLA正常停Signal11原例外未扩大。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-12",
+      "requirement": "身份证据缺失/冲突：声明缺失、错误启动编号、多个源、过期声明、乱序声明均不能冒报已核验；只有获得权威匹配及新鲜诊断后恢复",
+      "status": "VERIFIED",
+      "verified_prior_scope": "缺声明/错身份/多GID/过期/乱序与新鲜合法恢复由同GID生产对象13边界+真实Panel代表矩阵证明。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "真实Panel13代表+同GID生产消费者字段边界执行；当前协议字段/视觉已核。缺锚/错launch/多GID/过期/乱序拒绝，新鲜权威匹配才恢复。",
+      "scope_limits": "非恶意本机认证；13代表不称所有任意异常组合。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "T7-13",
+      "requirement": "安全职责保持：健康恢复、诊断来源核验成功和GP成功均不越权解除控制禁止或后端锁存；新方案不新增tick或控制所有者",
+      "status": "VERIFIED",
+      "verified_prior_scope": "诊断成功不作为控制许可；53通信恢复不解后端锁、54明确重启恢复；61实际原gate/当前lease负向及观察隔离测试通过。",
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261030/acceptance-61/ownership-review.json",
+        "runs/extra-task-7/20261030/acceptance-61/safety-regression.xml",
+        "runs/extra-task-7/20261030/acceptance-61/diagnostic-regression.xml",
+        "runs/extra-task-7/20261030/acceptance-61/native-test-summary.json",
+        "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json",
+        "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml",
+        "runs/extra-task-7/20261031/acceptance-62/regression-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "remaining": [],
+      "verified_current_scope": "当前调用链复核：GP/health/identity只observer/UI；原runtime gate先决策再诊断；原native成功不能解已fault Scene。60prepare/62stop保留所有者。",
+      "scope_limits": "UI无后端已读解锁接口；不造不存在按钮试验；GP成功不是控制许可，未新增GP精确配对。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    }
+  ],
+  "delivery_gates": [
+    {
+      "id": "DELIVERY-01",
+      "requirement": "模块状态/逐码故障目录",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "docs/03_扩展任务/Extra-Task-7故障与健康目录.md",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-02",
+      "requirement": "健康检查与证据覆盖矩阵",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "docs/03_扩展任务/Extra-Task-7故障与健康目录.md",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-03",
+      "requirement": "权威启动归属协议及兼容说明",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-04",
+      "requirement": "参数与适用阶段表",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md",
+        "docs/03_扩展任务/Extra-Task-7故障与健康目录.md",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-05",
+      "requirement": "恢复手册/道路障碍动态操作说明",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "docs/04_使用与维护/一键启动与停止使用说明.md",
+        "runs/extra-task-7/20261102/acceptance-63/native-attribution-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-06",
+      "requirement": "实现与验收记录/需求映射",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/road02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-07",
+      "requirement": "一键说明及旧平台扩展索引",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "README.md",
+        "docs/README.md",
+        "docs/04_使用与维护/一键启动与停止使用说明.md",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-08",
+      "requirement": "全工作区正式构建与相关/全量回归",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261031/acceptance-62/native-summary.json",
+        "runs/extra-task-7/20261102/acceptance-63/baseline-reuse-check.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repair-build.log",
+        "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/writer-timing-tests.xml",
+        "runs/extra-task-7/20261102/acceptance-63/final-build.log",
+        "runs/extra-task-7/20261102/acceptance-63/final-host-preflight.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verified_current_scope": "当前全28包正式构建exit0（6.25s），1004适配器测试通过；原17原生功能目标适用源未变，6历史lint失败保留。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "legacy_lint_limit": "原6lint目标失败原样保留；当前全28包构建与1004adapter、原17native功能目标证据不等于全部lint全绿。"
+    },
+    {
+      "id": "DELIVERY-09",
+      "requirement": "安装态/CARLA_ROS真实消费者/综合长稳/负向恢复",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/analysis/road02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-plan/README.md",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-disposition.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "verified_latest_scope": "writer180新版本完整180.002919秒：3600motion连续帧RUNNING、3600正确ACK最大源年龄0.150s，无活动中锁闭；新phase原生物理停车因果通过，原aggregate通过，恢复/冻结/停机通过。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-10",
+      "requirement": "当前源码与安装态指纹/能力归因表",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/native-attribution-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。"
+    },
+    {
+      "id": "DELIVERY-11",
+      "requirement": "反向车道只交换一次/动态停车完整因果链",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/analysis/reverse01-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/road02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/dynamic02-independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/writer180-disposition.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json"
+      ],
+      "verified_latest_scope": "writer180新版本完整180.002919秒：3600motion连续帧RUNNING、3600正确ACK最大源年龄0.150s，无活动中锁闭；新phase原生物理停车因果通过，原aggregate通过，恢复/冻结/停机通过。",
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "reverse_scope": "当前原生服务2/1→1/2字段交换+下游未再交换源码和正向PlanningInput；未执行当前反向物理驾驶，不得称反向整链物理通过。"
+    },
+    {
+      "id": "DELIVERY-12",
+      "requirement": "独立最终review及现场确认",
+      "status": "VERIFIED",
+      "remaining": [],
+      "current_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "verification_scope": "已批准平台声明范围内分层验证；限本项证据实际覆盖的版本/分支/场景，不等于全部历史用例或任意条件全部通过。",
+      "verified_current_scope": "用户现场视觉确认；诊断/协议/道路/endpoint/reverse/180s及当前固定窗多份独立review已汇合，保留各审查有限范围；最终仅已知中断范围接受未完成。"
+    }
+  ],
+  "manual_visual": "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+  "completion_requires": "已完成：30项要求/12交付门在声明范围VERIFIED，用户2026-11-02明确接受唯一历史motion中断可用性限制。ET7带已知限制验收通过；原失败/未知根因/恢复及其他适用边界保留。",
+  "current_module_scope": {
+    "count": 12,
+    "meaning": "11 logical diagnostic sources on8hosts plus authority/RViz consumer row; not12independent ROS processes",
+    "matrix": [
+      {
+        "module": "runtime",
+        "production_entry": "CarlaRuntime._tick/_on_control/_on_task_context/_on_collision; DiagnosticSource.runtime_tick",
+        "inputs_and_stages": "actual world frame, sim time, prior control/lease decision; idle still ticks",
+        "output_progress": "applied original control, actual frame/time progress; truth/actors/lease",
+        "observation_boundary": "direct completed tick and gate; no unique lock cause inference",
+        "recovery": "control input valid may recover diagnostic history; backend lock only original reset",
+        "evidence_families": "test_runtime_diagnostic_wiring; test_diagnostic_events; test_current_lease_diagnostics; 53/54 physical loss/recovery"
+      },
+      {
+        "module": "truth",
+        "production_entry": "CarlaRuntime._publish_truth; DiagnosticSource.truth_sample",
+        "inputs_and_stages": "actual published odom/location/TF/chassis",
+        "output_progress": "finite numbers, quaternion, frame/stamp agreement and km/h conversion",
+        "observation_boundary": "direct published packet; does not cover every consumer freshness or complete cloud semantics",
+        "recovery": "new valid packets + source recovery window",
+        "evidence_families": "test_runtime_diagnostic_wiring; test_diagnostic_source::test_actual_truth_packet_frame_stamp_quaternion_and_units_are_observed"
+      },
+      {
+        "module": "map_server",
+        "production_entry": "map_server.cpp LOAD_MAP/GET_MAP/MAP_PUBLISH + C++ Work",
+        "inputs_and_stages": "actual loaded route-map and service/publication stages",
+        "output_progress": "load result/service map/real work completion; map I/O",
+        "observation_boundary": "direct real load/work, not guarantee whole-map semantic validity",
+        "recovery": "real reload or map data restored + source window",
+        "evidence_families": "map-work-stall-01 historical actual FIFO blocked worker; 32/47 transactions; route_planner plan_validation_test"
+      },
+      {
+        "module": "gp",
+        "production_entry": "route_planner.cpp request/init branches + C++ Work",
+        "inputs_and_stages": "actual route map, TF, config, planning request; idle has no call",
+        "output_progress": "original GP codes/result; actual planning progress",
+        "observation_boundary": "direct actual original branch/result, no exact external request association",
+        "recovery": "same dependency/init restored; later valid request does not rewrite failed request",
+        "evidence_families": "route_planner_config_test; plan_validation_test; dji_failure_test; ET2 init/fault-success evidence"
+      },
+      {
+        "module": "move_base",
+        "production_entry": "move_base.cpp control-cycle, Work stage and TF/service observations",
+        "inputs_and_stages": "actual task/cycle, original 500ms PlanningResult wait; TF/service stages",
+        "output_progress": "cycle13 phase progress, original request responses and waits",
+        "observation_boundary": "direct actual called stage; no inferred precise GP response pairing",
+        "recovery": "dependency valid/new call; work window recovered without releasing safety lock",
+        "evidence_families": "diagnostic_cycle_timing_test; diagnostic_work_budget_test; diagnostic_tf_dependency_test; diagnostic_service_budget_test"
+      },
+      {
+        "module": "decider",
+        "production_entry": "move_base.cpp SCENE_DECIDER actual call",
+        "inputs_and_stages": "branch-specific curve/route/pose/other required input; approved ages",
+        "output_progress": "actual scene decision output and finite checks",
+        "observation_boundary": "direct accessed fields and timestamps, not original measurement age proof",
+        "recovery": "same input source revalidated + stable source recovery",
+        "evidence_families": "diagnostic_decider_input_test; 42 actual decider output equivalence; 59 nonempty evidence"
+      },
+      {
+        "module": "local_planner",
+        "production_entry": "local_path_planner.cpp onPlanningInput/onDeciderOutput; diagnostic_input.hpp/trajectory.hpp",
+        "inputs_and_stages": "two independent streams; frame/stamp/finite/age; empty path legitimate waiting",
+        "output_progress": "actual PlanningResult/trajectory and complete phase evidence",
+        "observation_boundary": "direct actual callback/output; no added physical feasibility algorithm",
+        "recovery": "each bad input stream separately valid; valid output does not clear unrelated input failure",
+        "evidence_families": "diagnostic_input_test; diagnostic_trajectory_test; 42 installed DDS25 steps; 59 nonempty source observations"
+      },
+      {
+        "module": "tracker",
+        "production_entry": "TrackerNode.tick/on_geometry/on_task_context; DiagnosticSource.tracker_status",
+        "inputs_and_stages": "actual odom, geometry, trajectory, stage, original lease; idle/no lease valid disabled state",
+        "output_progress": "original throttle/brake/feedback and fault reason",
+        "observation_boundary": "direct original branch + diagnostic join; no physical vehicle proof from unit fixture",
+        "recovery": "existing new-task reset; new original valid inputs/lease + source window",
+        "evidence_families": "62 tracker callbacks/core; 63 diagnostic-branch-01.xml9 rejection cases; current lease tests; 27 live failed goal"
+      },
+      {
+        "module": "scene",
+        "production_entry": "SceneManagerNode actual status/services; diagnostic_events wrappers",
+        "inputs_and_stages": "truth/map/runtime/tracker/algorithm readiness; task and edit state",
+        "output_progress": "original response/operation terminal; work callback progress",
+        "observation_boundary": "direct original status/response; action endpoint availability not algorithm health",
+        "recovery": "original reset/reload; repaired dependency never clears backend fault",
+        "evidence_families": "test_diagnostic_events; test_diagnostic_source; test_motion_scene; 63 three dependency-latch tests; 47/54"
+      },
+      {
+        "module": "motions",
+        "production_entry": "ScenarioMotions before_tick/after_tick; MotionProgress; DiagnosticSource.motion_frame",
+        "inputs_and_stages": "actual actor/readback/route/config; recorder acknowledgement; scene authority",
+        "output_progress": "per actor/motion phase, speed, stop and fault prefix",
+        "observation_boundary": "direct original actor frame/progress; generic raw unknown remains UNKNOWN",
+        "recovery": "original explicit stop/reset/load; healthy authority alone does not unlock",
+        "evidence_families": "test_motion_core/watchdogs/safety/physical_transactions; 53 fault/54 recovery/56 continued motion"
+      },
+      {
+        "module": "recorder",
+        "production_entry": "TaskRecorderNode callback/preparation/finalize; MotionRecorder; DiagnosticSource.recorder_poll",
+        "inputs_and_stages": "actual task/motion payload, queue, writer/bag state, prepare readiness",
+        "output_progress": "flush progress/writer error/drop and archive completion",
+        "observation_boundary": "direct process/queue/write evidence; flush is not fsync durability or all-wire delivery proof",
+        "recovery": "failed original archive stays failed; new healthy archive is separate",
+        "evidence_families": "test_recorder_failure_chain; test_recording_preparation; test_motion_recorder_callbacks; 63 two failure channel tests; 60/62 bag prefixes and archives"
+      },
+      {
+        "module": "authority/RViz",
+        "production_entry": "DiagnosticAuthority/identity/launch; module_diagnostics.cpp",
+        "inputs_and_stages": "authoritative actual launch declarations, ModuleHealth real GID and fresh timestamps",
+        "output_progress": "verified/current/history/UNKNOWN/CONFLICT and request-health separate rendering",
+        "observation_boundary": "direct DDS metadata/process identity; user appearance remains visual",
+        "recovery": "fresh matched single source and declaration, original ledger/history preserved",
+        "evidence_families": "test_diagnostic_identity/isolation; actual Panel C++ observer/render; 45/46/47"
+      }
+    ],
+    "applicability_matrix": [
+      {
+        "module": "runtime",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct原control/lease非法过期、world/actor依赖、frame/time进展",
+        "executed_boundary_recovery": "test_runtime_diagnostic_wiring/current_lease_diagnostics；53物理故障54恢复",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "无GP结果输入；不能推唯一阻塞原因"
+      },
+      {
+        "module": "truth",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct实际包finite/quaternion/frame/stamp/units；共runtime宿主",
+        "executed_boundary_recovery": "test_runtime_diagnostic_wiring真实_publish_truth；diagnostic_source packet/tolerance；45",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "独立线程timeout N/A；不覆盖所有消费者/点云语义"
+      },
+      {
+        "module": "map_server",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct文件/map loaded、Work预算；静态输入消息age N/A",
+        "executed_boundary_recovery": "FIFO map-work-stall01；当前C++ Source stages；32/47",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "历史FIFO不是当前权威绑定"
+      },
+      {
+        "module": "gp",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct原参数/map/TF/request码和Work；idle无输出N/A",
+        "executed_boundary_recovery": "gp-initialization11非法parameter/rule→valid_defaults；route_planner_config/plan_validation/dji_failure；45",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "GP52 ET2静态/有限触发区别；不精确外部请求配对"
+      },
+      {
+        "module": "move_base",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct TF/service/work；action端点可用indirect",
+        "executed_boundary_recovery": "diagnostic_tf_dependency/service_budget/work_budget/cycle_timing tests；45",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "未调用阶段不推超时；原500ms wait未改"
+      },
+      {
+        "module": "decider",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct分支实际输入finite/age/work",
+        "executed_boundary_recovery": "diagnostic_decider_input_test；42 DDS36outputs；59非空",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "不是传感器原测量年龄证明"
+      },
+      {
+        "module": "local_planner",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct双输入各自合法/新鲜度、轨迹输出finite/work",
+        "executed_boundary_recovery": "diagnostic_input/trajectory_test；42 DDS25steps；59",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "空输入waiting；无新增物理可行性算法"
+      },
+      {
+        "module": "tracker",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct原odom/geometry/trajectory/lease/gate、workstall及锁存",
+        "executed_boundary_recovery": "62 tracker_core/readiness/callbacks/currentlease；63原tick9拒绝→Source→新task恢复",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "fixture非物理；无任务空闲无输出N/A"
+      },
+      {
+        "module": "scene",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct truth/map/runtime/tracker原status依赖、事务；action可用indirect",
+        "executed_boundary_recovery": "diagnostic_events/motion_scene/63dependency3；47/54真实transaction",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "63依赖是Source状态通道，不称物理杀进程"
+      },
+      {
+        "module": "motions",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct actor/frame/drive/recorder/endpoint/watchdog",
+        "executed_boundary_recovery": "53fault54恢复56到点后运动；62 watchdog/physical_transactions；63before-after4边界",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "无活动motion不判stall；健康不解锁"
+      },
+      {
+        "module": "recorder",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct writer/queue/bag/flush/backlog/prepare deadline；订阅图indirect",
+        "executed_boundary_recovery": "recorder_failure_chain真实writer/bag；recording_preparation；63通道2；60/62真实首包关档",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "flush非fsync；订阅不保证全部持久化；失败档案不由成功改写"
+      },
+      {
+        "module": "authority/RViz",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct process/launch/GID/seq/freshness；视觉用户",
+        "executed_boundary_recovery": "45process；46actualPanel；62observer/render/identity30；63visual",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "业务超时N/A，无控制所有权，非攻击者认证"
+      }
+    ],
+    "current_overrides": {
+      "scene": "新phase原callback、1004回归及完整180秒安装态物理因果/原aggregate已验证；最终固定窗回归通过，phase本身不唯一归因。",
+      "motions": "当前180秒3600连续RUNNING帧/ACK和最终四motionFINISHED验证；旧dynamic02中断作为已知可用性限制待用户接受，不改旧FAIL。",
+      "recorder": "当前180秒与最终10task/4motion完整及时性/提交/安全证据通过；writer计时仅观测，旧停滞原因仍未知，无根因修复声明。",
+      "authority/RViz": "用户实际视觉已确认；不推定所有未知异常组合"
+    },
+    "algorithm_limits": "GP52原码及LP业务码保留static/finite/原版本层级，不由当前码族接线或12行总表改逐码物理PASS。"
+  },
+  "independent_join_review": "runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json",
+  "resolved_current_items": [
+    {
+      "id": "dynamic-phase",
+      "evidence": "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json",
+      "state": "FIXED_UNIT_BUILT_AND_INSTALLED180_FINITE_VERIFIED",
+      "impact": "当前180.002919秒原生动态停车及新phase/原aggregate已实测通过；存在声明本身仍不证明唯一原因，独立原始因果审计另证。"
+    },
+    {
+      "id": "current-version-fixed-window",
+      "state": "VERIFIED_AFTER_COMPLETED_RAW_AUDITS_AND_OWNED_STOP",
+      "evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ]
+    }
+  ],
+  "preclose_review": "runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json",
+  "final_soak_join": {
+    "status": "VERIFIED_DECLARED_FINITE_SCOPE",
+    "formal_duration_seconds": 1800.001229841,
+    "frames": 36000,
+    "effective_activity_seconds": 601.4518849009992,
+    "completed_checks": {
+      "soak-final-01/fixed-window-audit.json": 29,
+      "soak-final-01/archive-activity-audit.json": 5,
+      "analysis/soak-final-raw-review.json": 8,
+      "soak-final-analysis/independent-final-review.json": 19
+    },
+    "source_host_scope": "11logical sources/8hosts;12module rows includeauthority/RViz",
+    "unknown_health_snapshots": 315,
+    "unknown_disposition": "all original2s/4snapshot recovery; no unexplained UNKNOWN at audited scope",
+    "owned_shutdown": "10ROS clean exits; ownedPID identity gone/portfree/registryempty; source-install-plan frozen",
+    "evidence": [
+      "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json",
+      "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json",
+      "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json",
+      "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+    ],
+    "original75ms_comparison": {
+      "kind": "performance_observation",
+      "threshold_seconds_original": 0.075,
+      "original_threshold_met": false,
+      "policy": "User-approved2026-11-02; no independent veto; actual safety/task/data/recovery impact remains blocking"
+    },
+    "limits": "Canceled10tasks are activity/cancel evidence, not arrival. Fourmotion short route completion not30min continuous dynamic; separate180s verifies concurrency. Original failed reports remain failed."
+  },
+  "accepted_known_limitations": [
+    {
+      "id": "known-motion-interruption-acceptance",
+      "state": "USER_ACCEPTED_KNOWN_AVAILABILITY_LIMITATION",
+      "evidence": "runs/extra-task-7/20261102/acceptance-63/acceptance-impact-review.json",
+      "failed_evidence": "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+      "current_success_evidence": [
+        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+      ],
+      "impact": "曾一次committed进展停顿触发motionFAULT并中断场景；原门安全停止，档案完整/清理复图成功，原因及复发概率未明。当前180秒和固定窗通过不证明旧根因修复。",
+      "decision": "接受已知限制，完成 ET7 验收（建议）",
+      "acceptance_record": "runs/extra-task-7/20261102/acceptance-63/user-final-acceptance.json"
+    }
+  ],
+  "current_blockers": [],
+  "user_final_acceptance": "runs/extra-task-7/20261102/acceptance-63/user-final-acceptance.json"
+}

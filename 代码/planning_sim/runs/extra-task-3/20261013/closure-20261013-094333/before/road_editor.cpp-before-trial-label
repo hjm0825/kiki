@@ -1,0 +1,337 @@
+#include "carla_sim_rviz_panel/scene_panel.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMetaObject>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QVBoxLayout>
+#include "visualization_msgs/msg/interactive_marker.hpp"
+#include "visualization_msgs/msg/interactive_marker_control.hpp"
+#include "rviz_common/display_context.hpp"
+#include "rviz_common/view_manager.hpp"
+#include "rviz_common/view_controller.hpp"
+#include "rviz_common/render_panel.hpp"
+
+namespace carla_sim_rviz_panel
+{
+void ScenePanel::buildRoadUi(QVBoxLayout * layout)
+{
+  auto * box = new QGroupBox("道路配置", this);
+  auto * form = new QFormLayout(box);
+  auto * read = new QPushButton("读取当前道路 / 撤销候选", box);
+  form->addRow(read);
+  auto * views = new QHBoxLayout();
+  auto * whole = new QPushButton("查看全图", box);
+  auto * selected = new QPushButton("定位所选路段", box);
+  whole->setToolTip("绿色为路网中心线，黄色为所选路段边界；显示线宽不代表道路宽度。");
+  views->addWidget(whole); views->addWidget(selected); form->addRow(views);
+  connect(whole, &QPushButton::clicked, this, [this]() {focusRoadView(true);});
+  connect(selected, &QPushButton::clicked, this, [this]() {focusRoadView(false);});
+  road_edge_ = new QComboBox(box);
+  road_edge_->setMinimumWidth(0);
+  road_edge_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+  form->addRow("点击道路或选择路段", road_edge_);
+  road_left_ = new QSpinBox(box); road_left_->setRange(0, 255);
+  road_right_ = new QSpinBox(box); road_right_->setRange(0, 255);
+  road_width_ = new QLineEdit("1.5", box);
+  form->addRow("左侧数量", road_left_); form->addRow("右侧数量", road_right_);
+  form->addRow("共用车道宽度（米）", road_width_);
+  road_initialize_ = new QCheckBox("首次初始化全图：左右各 1，共用 1.5 m", box);
+  form->addRow(road_initialize_);
+  road_info_ = new QLabel("先读取道路；选择后显示方向、当前值与候选值。", box);
+  road_info_->setWordWrap(true); road_info_->setTextFormat(Qt::PlainText);
+  form->addRow(road_info_);
+  auto * buttons = new QHBoxLayout();
+  road_preview_ = new QPushButton("预览候选", box);
+  road_apply_ = new QPushButton("应用道路", box); road_apply_->setEnabled(false);
+  buttons->addWidget(road_preview_); buttons->addWidget(road_apply_); form->addRow(buttons);
+  layout->addWidget(box);
+  connect(read, &QPushButton::clicked, this, &ScenePanel::readRoads);
+  connect(road_edge_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {selectRoad();});
+  connect(road_left_, qOverload<int>(&QSpinBox::valueChanged), this, [this](int) {editRoad();});
+  connect(road_right_, qOverload<int>(&QSpinBox::valueChanged), this, [this](int) {editRoad();});
+  connect(road_width_, &QLineEdit::textEdited, this, [this](const QString &) {invalidateRoadCandidate();});
+  connect(road_width_, &QLineEdit::editingFinished, this, &ScenePanel::editRoad);
+  connect(road_initialize_, &QCheckBox::toggled, this, [this](bool) {
+    if (!road_populating_) {invalidateRoadCandidate(); selectRoad();}
+  });
+  connect(road_preview_, &QPushButton::clicked, this, &ScenePanel::previewRoads);
+  connect(road_apply_, &QPushButton::clicked, this, &ScenePanel::applyRoads);
+}
+
+void ScenePanel::focusRoadView(bool whole_map)
+{
+  if (road_points_.empty() || !getDisplayContext()) {
+    appendLog("请先读取当前道路，再选择查看范围。"); return;
+  }
+  const auto selected = road_edge_->currentData().toString().toStdString();
+  double xmin=std::numeric_limits<double>::infinity(), xmax=-xmin, ymin=xmin, ymax=-xmin;
+  for (const auto & item : road_points_) {
+    if (!whole_map && item.first != selected) {continue;}
+    for (const auto & p : item.second) {
+      xmin=std::min(xmin,p.x); xmax=std::max(xmax,p.x);
+      ymin=std::min(ymin,p.y); ymax=std::max(ymax,p.y);
+    }
+  }
+  if (!std::isfinite(xmin)) {appendLog("请先选择一个明确的路段。"); return;}
+  auto * manager = getDisplayContext()->getViewManager();
+  manager->setCurrentViewControllerType("rviz_default_plugins/TopDownOrtho");
+  auto * view = manager->getCurrent(); auto * render = manager->getRenderPanel();
+  view->subProp("Target Frame")->setValue("map");
+  view->subProp("Angle")->setValue(0.0);
+  view->subProp("X")->setValue((xmin+xmax)/2);
+  view->subProp("Y")->setValue((ymin+ymax)/2);
+  const double scale = std::min(render->width()/std::max(20.0,xmax-xmin+10),
+                                render->height()/std::max(20.0,ymax-ymin+10))*.85;
+  view->subProp("Scale")->setValue(scale);
+  refreshRoadMarkers();
+  getDisplayContext()->queueRender();
+}
+
+void ScenePanel::connectRoadRos()
+{
+  road_get_client_ = node_->create_client<carla_sim_msgs::srv::GetRoadConfiguration>("/sim/get_road_configuration");
+  road_preview_client_ = node_->create_client<carla_sim_msgs::srv::PreviewRoadConfiguration>("/sim/preview_road_configuration");
+  road_apply_client_ = node_->create_client<carla_sim_msgs::srv::ApplyRoadConfiguration>("/sim/apply_road_configuration");
+}
+
+void ScenePanel::invalidateRoadCandidate()
+{
+  ++road_revision_; road_candidate_id_.clear();
+  if (road_apply_) {road_apply_->setEnabled(false);}
+}
+
+void ScenePanel::readRoads()
+{
+  invalidateRoadCandidate();
+  if (!road_get_client_ || !road_get_client_->service_is_ready()) {
+    appendLog("道路配置服务尚未就绪"); return;
+  }
+  const auto sequence = ++road_read_sequence_;
+  auto request = std::make_shared<carla_sim_msgs::srv::GetRoadConfiguration::Request>();
+  road_get_client_->async_send_request(request,
+    [this, life = callback_life_, sequence](rclcpp::Client<carla_sim_msgs::srv::GetRoadConfiguration>::SharedFuture future) {
+      std::lock_guard<std::mutex> lock(life->mutex); if (!life->alive) {return;}
+      const auto response = future.get();
+      QMetaObject::invokeMethod(this, [this, response, sequence]() {
+        if (sequence != road_read_sequence_ || response->scene_epoch != scene_epoch_) {return;}
+        if (!response->success) {appendLog(responseText(false, response->error_code, response->message)); return;}
+        invalidateRoadCandidate();
+        if (marker_server_) {
+          for (const auto & item : road_points_) {marker_server_->erase("road_" + item.first);}
+          marker_server_->erase("road_preview");
+        }
+        road_populating_ = true;
+        road_settings_.clear(); road_edits_.clear(); road_points_.clear(); road_directions_.clear(); road_edge_->clear();
+        road_bundle_id_ = response->bundle_id; road_epoch_ = response->scene_epoch;
+        road_initialize_->setChecked(false); road_initialize_->setEnabled(!response->initialized);
+        for (const auto & value : response->settings) {road_settings_[value.edge_id] = value;}
+        const auto document = QJsonDocument::fromJson(QByteArray::fromStdString(response->effective_map_json));
+        for (const auto & feature : document.object()["features"].toArray()) {
+          const auto f = feature.toObject(); const auto p = f["properties"].toObject();
+          const auto id = p["id"].toString().toStdString();
+          if (!road_settings_.count(id)) {continue;}
+          road_directions_[id] = p["startid"].toString() + " → " + p["endid"].toString();
+          const auto geometry = f["geometry"].toObject();
+          std::vector<geometry_msgs::msg::Point> controls;
+          for (const auto & coordinate : geometry["coordinates"].toArray()) {
+            const auto xy = coordinate.toArray(); geometry_msgs::msg::Point point;
+            point.x = xy[0].toDouble(); point.y = xy[1].toDouble(); point.z = .04; controls.push_back(point);
+          }
+          if (geometry["type"].toString() == "MultiPoint" && controls.size() >= 2) {
+            auto & points = road_points_[id];
+            for (int i = 0; i <= 1000; ++i) {
+              auto work = controls; const double t = i / 1000.0;
+              while (work.size() > 1) {
+                for (size_t j = 0; j+1 < work.size(); ++j) {
+                  work[j].x = (1-t)*work[j].x+t*work[j+1].x;
+                  work[j].y = (1-t)*work[j].y+t*work[j+1].y;
+                }
+                work.pop_back();
+              }
+              points.push_back(work.front());
+            }
+          } else {road_points_[id] = controls;}
+        }
+        for (const auto & item : road_settings_) {
+          road_edge_->addItem(QString::fromStdString(item.first) + " | " + road_directions_[item.first], QString::fromStdString(item.first));
+        }
+        road_populating_ = false; selectRoad(); refreshRoadMarkers(); updateEditingEnabled(editable_);
+        appendLog(QString("已读取 %1 条已生效配置；原始 JSON 保留。首次生成可勾选全图初始化。").arg(road_settings_.size()));
+      }, Qt::QueuedConnection);
+    });
+}
+
+void ScenePanel::selectRoad()
+{
+  if (road_populating_) {return;}
+  const auto id = road_edge_->currentData().toString().toStdString();
+  if (!road_settings_.count(id)) {return;}
+  const auto old = road_settings_.at(id);
+  auto value = old;
+  if (road_initialize_->isChecked()) {value.left_count = 1; value.right_count = 1; value.lane_width = 1.5;}
+  if (road_edits_.count(id)) {value = road_edits_.at(id);}
+  road_populating_ = true;
+  road_left_->setValue(value.left_count); road_right_->setValue(value.right_count);
+  road_width_->setText(QString::number(value.lane_width, 'g', 17));
+  road_populating_ = false;
+  const double left = (value.left_count+.5)*value.lane_width, right = (value.right_count+.5)*value.lane_width;
+  road_info_->setText(QString::fromStdString(id) + " | " + road_directions_[id] +
+    QString("\n当前：左 %1 / 右 %2 / 共用 %3 m\n候选：左侧 %4 m，右侧 %5 m，总宽 %6 m\n黄色边界为当前编辑预览；通行由原生算法决定。")
+    .arg(old.left_count).arg(old.right_count).arg(old.lane_width, 0, 'g', 8)
+    .arg(left, 0, 'g', 8).arg(right, 0, 'g', 8).arg(left+right, 0, 'g', 8));
+  refreshRoadMarkers();
+}
+
+void ScenePanel::editRoad()
+{
+  if (road_populating_) {return;}
+  const auto id = road_edge_->currentData().toString().toStdString();
+  if (!road_settings_.count(id)) {return;}
+  auto value = road_settings_.at(id);
+  bool valid = false; const double width = road_width_->text().toDouble(&valid);
+  if (!valid || !std::isfinite(width) || width <= 0) {
+    invalidateRoadCandidate(); road_info_->setText("共用宽度必须为有限正数（米）。"); return;
+  }
+  value.left_count = road_left_->value(); value.right_count = road_right_->value(); value.lane_width = width;
+  road_edits_[id] = value; invalidateRoadCandidate(); selectRoad();
+}
+
+void ScenePanel::previewRoads()
+{
+  invalidateRoadCandidate();
+  bool valid = false; const double width = road_width_->text().toDouble(&valid);
+  if (!valid || !std::isfinite(width) || width <= 0) {appendLog("共用宽度必须为有限正数（米）。"); return;}
+  if (road_bundle_id_.empty() || !road_preview_client_ || !road_preview_client_->service_is_ready()) {
+    appendLog("请先读取当前道路，等待预览服务就绪"); return;
+  }
+  auto request = std::make_shared<carla_sim_msgs::srv::PreviewRoadConfiguration::Request>();
+  request->expected_epoch = road_epoch_; request->expected_bundle_id = road_bundle_id_;
+  request->initialize_defaults = road_initialize_->isChecked();
+  for (const auto & item : road_edits_) {request->edits.push_back(item.second);}
+  const auto revision = road_revision_;
+  road_preview_client_->async_send_request(request,
+    [this, life = callback_life_, revision](rclcpp::Client<carla_sim_msgs::srv::PreviewRoadConfiguration>::SharedFuture future) {
+      std::lock_guard<std::mutex> lock(life->mutex); if (!life->alive) {return;}
+      const auto response = future.get();
+      QMetaObject::invokeMethod(this, [this, response, revision]() {
+        if (revision != road_revision_) {return;}
+        if (!response->success) {appendLog(responseText(false, response->error_code, response->message)); return;}
+        road_candidate_id_ = response->can_apply ? response->candidate_id : std::string{};
+        road_apply_->setEnabled(response->can_apply && editable_ && !map_switch_active_);
+        const auto report = QJsonDocument::fromJson(QByteArray::fromStdString(response->geometry_report_json)).object();
+        road_info_->setText(road_info_->text() + QString("\n后端预览已准备：%1 条边；%2 项几何风险记录。尚未生效。")
+          .arg(response->candidate.size()).arg(report["risks"].toArray().size()));
+        appendLog("候选报告：" + QString::fromStdString(response->report_path));
+      }, Qt::QueuedConnection);
+    });
+}
+
+void ScenePanel::applyRoads()
+{
+  if (road_candidate_id_.empty() || !road_apply_client_ || !road_apply_client_->service_is_ready()) {return;}
+  auto request = std::make_shared<carla_sim_msgs::srv::ApplyRoadConfiguration::Request>();
+  request->expected_epoch = road_epoch_; request->expected_bundle_id = road_bundle_id_;
+  request->candidate_id = road_candidate_id_; invalidateRoadCandidate();
+  road_apply_client_->async_send_request(request,
+    [this, life = callback_life_](rclcpp::Client<carla_sim_msgs::srv::ApplyRoadConfiguration>::SharedFuture future) {
+      std::lock_guard<std::mutex> lock(life->mutex); if (!life->alive) {return;}
+      const auto response = future.get();
+      QMetaObject::invokeMethod(this, [this, response]() {
+        appendLog(responseText(response->accepted, response->error_code, response->message));
+        if (response->accepted) {road_info_->setText("道路应用已受理，等待真实加载与回读；尚未提交。");}
+      }, Qt::QueuedConnection);
+    });
+}
+
+void ScenePanel::refreshRoadMarkers()
+{
+  if (!marker_server_) {return;}
+  double centerline_width = .15, boundary_width = .08;
+  if (getDisplayContext()) {
+    auto * view = getDisplayContext()->getViewManager()->getCurrent();
+    const double scale = view ? view->subProp("Scale")->getValue().toDouble() : 0.0;
+    if (scale > 0 && std::isfinite(scale)) {
+      centerline_width = std::clamp(1.5/scale, .15, 2.0);
+      boundary_width = std::clamp(1.0/scale, .08, 1.3);
+    }
+  }
+  const auto selected = road_edge_->currentData().toString().toStdString();
+  for (const auto & item : road_points_) {
+    visualization_msgs::msg::InteractiveMarker marker;
+    marker.header.frame_id = "map"; marker.name = "road_" + item.first; marker.scale = 1;
+    marker.pose.orientation.w = 1;
+    visualization_msgs::msg::InteractiveMarkerControl control;
+    control.name = "select_road"; control.interaction_mode = control.BUTTON; control.always_visible = true;
+    visualization_msgs::msg::Marker line; line.type = line.LINE_STRIP;
+    line.pose.orientation.w = 1; line.scale.x = centerline_width;
+    line.color.r = item.first == selected ? 1 : .25; line.color.g = 1; line.color.b = .3; line.color.a = 1;
+    line.points = item.second; control.markers.push_back(line); marker.controls.push_back(control);
+    marker_server_->insert(marker, [this, life = callback_life_](auto feedback) {
+      std::lock_guard<std::mutex> lock(life->mutex); if (!life->alive) {return;}
+      QMetaObject::invokeMethod(this, [this, feedback]() {roadFeedback(feedback);}, Qt::QueuedConnection);
+    });
+  }
+  marker_server_->erase("road_preview");
+  if (road_points_.count(selected) && road_points_.at(selected).size() >= 2) {
+    visualization_msgs::msg::InteractiveMarker marker;
+    marker.header.frame_id = "map"; marker.name = "road_preview"; marker.pose.orientation.w = 1; marker.scale = 1;
+    visualization_msgs::msg::InteractiveMarkerControl control; control.always_visible = true;
+    const auto & pts = road_points_.at(selected);
+    const double width = road_width_->text().toDouble();
+    for (const double offset : {(road_left_->value()+.5)*width, -(road_right_->value()+.5)*width}) {
+      visualization_msgs::msg::Marker line; line.type = line.LINE_STRIP; line.pose.orientation.w = 1;
+      line.scale.x = boundary_width; line.color.r = 1; line.color.g = .8; line.color.a = 1;
+      for (size_t i = 0; i < pts.size(); ++i) {
+        const auto & a = pts[i == 0 ? 0 : i-1]; const auto & b = pts[std::min(i+1, pts.size()-1)];
+        const double dx = b.x-a.x, dy = b.y-a.y, norm = std::hypot(dx,dy);
+        auto p = pts[i]; if (norm > 1e-9) {p.x -= offset*dy/norm; p.y += offset*dx/norm;}
+        p.z = .07; line.points.push_back(p);
+      }
+      control.markers.push_back(line);
+    }
+    marker.controls.push_back(control); marker_server_->insert(marker);
+  }
+  marker_server_->applyChanges();
+}
+
+void ScenePanel::roadFeedback(visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr feedback)
+{
+  if (feedback->event_type != feedback->BUTTON_CLICK || !editable_ || map_switch_active_) {return;}
+  const auto clicked = feedback->marker_name.substr(5);
+  std::vector<std::string> candidates;
+  if (feedback->mouse_point_valid) {
+    const auto p = feedback->mouse_point;
+    for (const auto & item : road_points_) {
+      const auto & pts = item.second; double distance = 1e30;
+      for (size_t i = 1; i < pts.size(); ++i) {
+        const auto & a = pts[i-1]; const auto & b = pts[i];
+        const double dx = b.x-a.x, dy = b.y-a.y, norm = dx*dx+dy*dy;
+        const double u = norm > 0 ? std::clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/norm, 0.0, 1.0) : 0;
+        distance = std::min(distance, std::hypot(p.x-a.x-u*dx, p.y-a.y-u*dy));
+      }
+      if (distance <= .5) {candidates.push_back(item.first);}
+    }
+  }
+  if (candidates.empty() && road_points_.count(clicked)) {candidates.push_back(clicked);}
+  road_populating_ = true; road_edge_->clear();
+  for (const auto & id : candidates) {road_edge_->addItem(QString::fromStdString(id) + " | " + road_directions_[id], QString::fromStdString(id));}
+  if (candidates.size() > 1) {road_edge_->setCurrentIndex(-1);}
+  road_populating_ = false;
+  if (candidates.size() > 1) {road_info_->setText("此处有多条候选边，请从上方列表选择，未自动选边。");}
+  else {selectRoad();}
+}
+}  // namespace carla_sim_rviz_panel

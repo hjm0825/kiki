@@ -1,0 +1,18 @@
+................................................F...................     [100%]
+=================================== FAILURES ===================================
+_______________ test_scene_v3_binds_world_and_rejects_downgrade ________________
+
+tmp_path = PosixPath('/tmp/et5-baseline-142747/test_scene_v3_binds_world_and_0')
+
+    def test_scene_v3_binds_world_and_rejects_downgrade(tmp_path):
+        _,_,road=candidate(tmp_path)
+        doc=complete_document(road.effective_path)
+        doc.map.bundle_id=road.bundle_id;doc.map.world_sha256=road.xodr_sha256
+        path=tmp_path/'scene.json';SceneStore.save(path,doc)
+>       assert json.loads(path.read_text())['schema_version']==3
+E       assert 4 == 3
+
+ws/src/carla_sim_adapter/test/test_road_bundle.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_bundle.py::test_scene_v3_binds_world_and_rejects_downgrade
+1 failed, 67 passed in 1.63s

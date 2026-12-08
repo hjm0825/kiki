@@ -1,0 +1,281 @@
+{
+  "record_id": "ET8-WORKTREE-PROBE-20261104",
+  "scope": "synthetic repositories only; no project source or Git refs changed",
+  "path": "/tmp/et8-worktree-probe-e6p6g2h9",
+  "status": "PASS_FINITE_SYNTHETIC_SCOPE",
+  "checks": {
+    "other_worktrees_unchanged": true,
+    "fresh_clone_pinned_child": true,
+    "fresh_clone_clean": true
+  },
+  "retention": "temporary process data; no migration; review after ET8 topology decision, no automatic deletion",
+  "gitdirs": {
+    "linked_child": "/tmp/et8-worktree-probe-e6p6g2h9/main/.git/worktrees/A/modules/ws/src/module",
+    "fresh_child": "/tmp/et8-worktree-probe-e6p6g2h9/fresh/.git/modules/ws/src/module"
+  },
+  "commands": [
+    {
+      "cwd": "child",
+      "args": [
+        "init",
+        "-b",
+        "module_sim_feature"
+      ],
+      "exit_code": 0,
+      "stdout": "已初始化空的 Git 仓库于 /tmp/et8-worktree-probe-e6p6g2h9/child/.git/",
+      "stderr": ""
+    },
+    {
+      "cwd": "child",
+      "args": [
+        "add",
+        "payload"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "child",
+      "args": [
+        "commit",
+        "-m",
+        "synthetic child v1"
+      ],
+      "exit_code": 0,
+      "stdout": "[module_sim_feature （根提交） ff1e404] synthetic child v1\n 1 file changed, 1 insertion(+)\n create mode 100644 payload",
+      "stderr": ""
+    },
+    {
+      "cwd": "main",
+      "args": [
+        "init",
+        "-b",
+        "master"
+      ],
+      "exit_code": 0,
+      "stdout": "已初始化空的 Git 仓库于 /tmp/et8-worktree-probe-e6p6g2h9/main/.git/",
+      "stderr": ""
+    },
+    {
+      "cwd": "main",
+      "args": [
+        "add",
+        "."
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "main",
+      "args": [
+        "commit",
+        "-m",
+        "synthetic original"
+      ],
+      "exit_code": 0,
+      "stdout": "[master （根提交） 2fc4f21] synthetic original\n 1 file changed, 1 insertion(+)\n create mode 100644 ws/src/module/payload",
+      "stderr": ""
+    },
+    {
+      "cwd": "main",
+      "args": [
+        "worktree",
+        "add",
+        "-b",
+        "fearture",
+        "/tmp/et8-worktree-probe-e6p6g2h9/A"
+      ],
+      "exit_code": 0,
+      "stdout": "准备工作区（新分支 'fearture'）\nHEAD 现在位于 2fc4f21 synthetic original",
+      "stderr": ""
+    },
+    {
+      "cwd": "main",
+      "args": [
+        "worktree",
+        "add",
+        "-b",
+        "fix",
+        "/tmp/et8-worktree-probe-e6p6g2h9/B"
+      ],
+      "exit_code": 0,
+      "stdout": "准备工作区（新分支 'fix'）\nHEAD 现在位于 2fc4f21 synthetic original",
+      "stderr": ""
+    },
+    {
+      "cwd": "A",
+      "args": [
+        "rm",
+        "ws/src/module/payload"
+      ],
+      "exit_code": 0,
+      "stdout": "rm 'ws/src/module/payload'",
+      "stderr": ""
+    },
+    {
+      "cwd": "A",
+      "args": [
+        "submodule",
+        "add",
+        "-b",
+        "module_sim_feature",
+        "/tmp/et8-worktree-probe-e6p6g2h9/child",
+        "ws/src/module"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "正克隆到 '/tmp/et8-worktree-probe-e6p6g2h9/A/ws/src/module'...\n完成。"
+    },
+    {
+      "cwd": "A",
+      "args": [
+        "commit",
+        "-m",
+        "synthetic submodule migration"
+      ],
+      "exit_code": 0,
+      "stdout": "[fearture 39a704f] synthetic submodule migration\n 3 files changed, 5 insertions(+), 1 deletion(-)\n create mode 100644 .gitmodules\n create mode 160000 ws/src/module\n delete mode 100644 ws/src/module/payload",
+      "stderr": ""
+    },
+    {
+      "cwd": "A/ws/src/module",
+      "args": [
+        "add",
+        "payload"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "A/ws/src/module",
+      "args": [
+        "commit",
+        "-m",
+        "synthetic child v2"
+      ],
+      "exit_code": 0,
+      "stdout": "[module_sim_feature 3f23865] synthetic child v2\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "stderr": ""
+    },
+    {
+      "cwd": "A/ws/src/module",
+      "args": [
+        "push",
+        "origin",
+        "HEAD:refs/heads/probe_publish"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "To /tmp/et8-worktree-probe-e6p6g2h9/child\n * [new branch]      HEAD -> probe_publish"
+    },
+    {
+      "cwd": "A",
+      "args": [
+        "add",
+        "ws/src/module"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "A",
+      "args": [
+        "commit",
+        "-m",
+        "synthetic combination v2"
+      ],
+      "exit_code": 0,
+      "stdout": "[fearture b2021f6] synthetic combination v2\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "stderr": ""
+    },
+    {
+      "cwd": "main",
+      "args": [
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "B",
+      "args": [
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": ".",
+      "args": [
+        "clone",
+        "--no-hardlinks",
+        "--recurse-submodules",
+        "-b",
+        "fearture",
+        "/tmp/et8-worktree-probe-e6p6g2h9/main",
+        "/tmp/et8-worktree-probe-e6p6g2h9/fresh"
+      ],
+      "exit_code": 0,
+      "stdout": "子模组路径 'ws/src/module'：检出 '3f23865e18a0b74850d07ca85c08997dbc1e5382'",
+      "stderr": "正克隆到 '/tmp/et8-worktree-probe-e6p6g2h9/fresh'...\n完成。\n子模组 'ws/src/module'（/tmp/et8-worktree-probe-e6p6g2h9/child）已对路径 'ws/src/module' 注册\n正克隆到 '/tmp/et8-worktree-probe-e6p6g2h9/fresh/ws/src/module'...\n完成。"
+    },
+    {
+      "cwd": "fresh/ws/src/module",
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "3f23865e18a0b74850d07ca85c08997dbc1e5382",
+      "stderr": ""
+    },
+    {
+      "cwd": "A/ws/src/module",
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "3f23865e18a0b74850d07ca85c08997dbc1e5382",
+      "stderr": ""
+    },
+    {
+      "cwd": "fresh",
+      "args": [
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "A/ws/src/module",
+      "args": [
+        "rev-parse",
+        "--absolute-git-dir"
+      ],
+      "exit_code": 0,
+      "stdout": "/tmp/et8-worktree-probe-e6p6g2h9/main/.git/worktrees/A/modules/ws/src/module",
+      "stderr": ""
+    },
+    {
+      "cwd": "fresh/ws/src/module",
+      "args": [
+        "rev-parse",
+        "--absolute-git-dir"
+      ],
+      "exit_code": 0,
+      "stdout": "/tmp/et8-worktree-probe-e6p6g2h9/fresh/.git/modules/ws/src/module",
+      "stderr": ""
+    }
+  ]
+}

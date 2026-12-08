@@ -1,0 +1,40 @@
+........................................................................ [ 35%]
+.............F.......................................................... [ 71%]
+..........................................................               [100%]
+=================================== FAILURES ===================================
+______ test_preview_is_staged_and_invalid_edit_invalidates_old_candidate _______
+
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-4/test_preview_is_staged_and_inv0')
+
+    def test_preview_is_staged_and_invalid_edit_invalidates_old_candidate(tmp_path):
+        fake=backend(tmp_path)
+        read=MapSwitchSupervisor._get_road_configuration(fake,None,GetRoadConfiguration.Response())
+        assert read.success and not read.initialized and read.settings[0].lane_width==1
+        candidate=preview(fake,initialize_defaults=True)
+        assert candidate.success and candidate.can_apply
+        assert candidate.before[0].lane_width==1 and candidate.candidate[0].lane_width==1.5
+        assert fake._active.map_sha256==read.effective_sha256 and not fake._switch_active
+>       invalid=preview(fake,edits=[RoadSegmentConfig(edge_id='unknown',left_count=1,right_count=1,lane_width=1)])
+
+ws/src/carla_sim_adapter/test/test_road_services.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/install/carla_sim_msgs/lib/python3.10/site-packages/carla_sim_msgs/msg/_road_segment_config.py:87: in __init__
+    self.lane_width = kwargs.get('lane_width', float())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'RoadSegmentConfig' object has no attribute '_lane_width'") raised in repr()] RoadSegmentConfig object at 0x7d4260e79c40>
+value = 1
+
+    @lane_width.setter
+    def lane_width(self, value):
+        if __debug__:
+>           assert \
+                isinstance(value, float), \
+                "The 'lane_width' field must be of type 'float'"
+E           AssertionError: The 'lane_width' field must be of type 'float'
+
+ws/install/carla_sim_msgs/lib/python3.10/site-packages/carla_sim_msgs/msg/_road_segment_config.py:184: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261012/implementation/python-regression-2.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_services.py::test_preview_is_staged_and_invalid_edit_invalidates_old_candidate
+1 failed, 201 passed in 2.31s

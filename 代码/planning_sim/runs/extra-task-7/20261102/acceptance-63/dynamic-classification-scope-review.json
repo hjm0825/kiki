@@ -1,0 +1,79 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-dynamic-classification-scope-review",
+  "date": "2026-11-02 Asia/Shanghai",
+  "reviewer": "native_attribution independent agent",
+  "status": "PLATFORM_PHASE_AND_AUTOMATIC_SUMMARY_GAP_REQUIRES_PRECISE_DISPOSITION",
+  "scope": "Read-only requirements/source/prior approval review; no product changes or tests. Physical/native causal acceptance is delegated to separate combined reviewer and is not established by this scope report.",
+  "path_basis": "project root",
+  "evidence": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py": "5ab6c4a24b39cd7d2a4f1aef2206973d63ba3721dbf58999631e089612bb7509",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py": "1c309ce05a0749e2a39972e5b209b0396a8e30270de283eab7c3d105f3ac488d",
+    "docs/02_基础阶段/S8障碍停车重复运行与交付验收记录.md": "92705b6ee15be6c3ef63a7e58a9f00471c8ca4ab3f23f87bfc76a862a342b7af",
+    "docs/03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md": "5614ea6d2807f9b16164e0f4f6ce3bcf416fae870fa38df42d3912bf63b51cfe",
+    "runs/extra-task-7/20261019/implementation/user-design-approval.json": "17036e78b4138f3de06392754c7ffc450a09781ed8c80d17c9698158d7ccdc58",
+    "runs/extra-task-7/20261029/arrival-motion-56/README.md": "e37aa89918437b85613bbaf15cc9382f7170a6535a75e140c247cb90dcbb8e7e",
+    "runs/extra-task-7/20261029/arrival-motion-56/independent-review.json": "fae61e2e1abadbdc39b23fd80af7a398fa813f7b5ae3c9ab8b49731bfdc63eb7",
+    "runs/extra-task-7/20261102/acceptance-63/combined-02/dynamic/summary.json": "a5eb7f21686fc3530a4b985d0907f69a9cf3ac326dc406037ebc093ab97331fc",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/dynamic02-physical-cause.json": "467dbb7d9f9de0463c138d9352feb96594a97be48ab7c7ae5e7a10d67c58e0c8"
+  },
+  "confirmed_source_chain": [
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+      "locations": [
+        "SceneManagerNode._on_odom about1459",
+        "SceneManagerNode._on_tracker_status about1663",
+        "SceneManagerNode._publish_obstacles about1870-1900"
+      ],
+      "fact": "Both phase transitions require bool(self._state.obstacles). That collection is static edited records. The same owner publishes separate current-epoch actual motion objects from self._motions.latest into ObstacleStateArray; phase predicate omits those objects."
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py",
+      "locations": [
+        "ObstacleClearanceAccumulator.observe about267",
+        "evaluate_acceptance about342-430"
+      ],
+      "fact": "Clearance observes all actual obstacle frames and makes obstacle scenario applicable; minimum_obstacle_stop/duration are accumulated only when phase==OBSTACLE_STOPPED. Original S8 aggregate requires observed phase plus stop subset/hold, so omitted phase creates false-negative summary despite recoverable raw physical evidence."
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py",
+      "locations": [
+        "final metrics about597"
+      ],
+      "fact": "obstacle_stop_observed is derived from phase_sequence, not a separate authoritative planning-cause detector."
+    }
+  ],
+  "requirement_interpretation": {
+    "s8_not_formally_static_only": "S8§2 explicitly says ordinary obstacle stopping remains active and displaysOBSTACLE_STOPPED. Its historical dynamic tests were fixed cones inserted during motion, not independently moving ET6 objects; the2026-10-10correction rejects equating label with full native cause. Therefore historical coverage is static-only in fact, but there is no explicit standing exclusion that all future moving-object task-phase/summary correctness may be ignored.",
+    "et7_scope": "20261019user approval is complete diagnostics and platform integration, native failures separate. This omission lies in platform phase/summary, not native algorithm failure. ET7T7-01 preserves baseline, D01/H01 concern source/phase/output semantics, DELIVERY-11requires actual dynamic stopping causal chain. Automatic generic mixed-scenario PASS is not separately demanded as a universal capability.",
+    "prior56_not_blanket_waiver": "56mixed-arrival summary was false because obstacle presence selects obstacle_stop with aSUCCEEDED outcome; its independent behavioral audit expressly retained aggregate restriction pending disposition. Dynamic02 is a related classifier family but distinct omission of moving-object phase. Prior56does not by itself authorize claiming the current phase/automatic summary capability complete.",
+    "75ms_policy_not_waiver": "Actual-impact principle avoids hard denial for isolated cosmetic/performance signals; it does not turn a known required output mismatch into implementation success or native algorithm exemption."
+  },
+  "impact_assessment": {
+    "control_safety": "The examined phase predicates publish TaskContext status; they do not alter source trajectory, tracker control, lease validity or independent motion execution. No unsafe actuation is established solely by this label defect.",
+    "user_visible": "Aphysically waiting ego can retainVEHICLE_MOVING; task stage is misleading while tracker detail/actual speed can show stop. This is a finite task-state display limitation, distinct from module health lamps.",
+    "recording": "Original bag/trajectory/odom/control/obstacle data can remain complete. Yet automated obstacle-stop flag and stopped clearance/hold subset are unavailable, so generic original S8dynamic aggregate cannot be calledPASS. This is summary capability gap, not proven raw record loss.",
+    "probe": "Probe waits on missing phase and times out; this outcome must stayFAILED. Aseparate raw audit can establish finite native physical behavior without retroactively turning the probe/aggregatePASS.",
+    "physical_audit_pending": "At review read, dynamic02-physical-cause.json isFAILED_OR_GAP and no_safety_or_stage_arrival_before_cancel=false. The combined reviewer must resolve/check that evidence before concluding only label remains; do not replace the failed check with assumed cause."
+  },
+  "recommended_disposition": {
+    "preferred": "Treat as bounded platform task-phase/automatic-summary defect. Do not claim complete dynamic automatic classification or use native-failure handoff. For unchanged fullphase/output requirements, make the smallest production correction with truthful semantics and targeted evidence, or obtain a precise user acceptance of this known limitation as nonblocking. Broad75msapproval and prior56do not already supply that explicit scope disposition.",
+    "avoid_false_positive_fix": "Do not simply replace static bool with any motion configured and then claim algorithm_obstacle_stop. Existing S8audit established that obstacle existence+zero trajectory can be endpoint stopping, not obstacle causality. Afix must preserve phase/cause boundaries, actual current-epoch applied objects, stale/lost/no-object/arrival/fault precedence; automatic algorithm success still needs actual causal evidence.",
+    "verification_scope": "For a phase/summary-only fix: affected realcallback/recorder positive and negative tests, one current moving-object native stop/clearance/hold/UI/archive case, and independent finaldiff/ownership review. No algorithm/control/safety changes. Whether62longsoak remains applicable is a source-impact/freeze review decision; this report does not automatically require or waive a new30minrun.",
+    "if_user_accepts_limitation": "Keep production/probe/original aggregate unchanged; mark dynamic physical causal behavior separately with raw evidence, phase/autoaggregate capability explicitlyLIMITED_NOT_ACCEPTED, document user decision/date/extent. Do not write allET7featuresPASS or hide the misleading live phase. This can support finite platform-scope acceptance only under that precise disposition.",
+    "no_unbounded_investigation": "Do not investigate scheduler/P95or rerun longsoaks merely to improve this label. There is a direct finite predicate/summary cause; stop once required correction or precise accepted limitation is evidenced."
+  },
+  "not_claimed": [
+    "No full dynamic physical/native pass is issued here.",
+    "No implicit user approval to waive a declared phase requirement is invented.",
+    "No recommendation to modify raw historical reports or relabel probe failure.",
+    "No proof that all future dynamic or mixed goal scenarios classify automatically."
+  ],
+  "later_independent_fault_addendum": {
+    "date": "2026-11-02",
+    "report": "motion-recording-analysis/independent-heartbeat-review.json",
+    "status": "ACTUAL_INTERRUPTION_CONFIRMED_NOT_LABEL_ONLY",
+    "conclusion": "Dynamic02 later entered permanent MOTION_RECORDING_LOST. Fifteen ACKs retained committed stamp 306.400734 s despite current input; first motion FAULT 306.950734 s, terminal stopped FAULT 307.950734 s. This independently blocks treating the whole case as successful under a label/display limitation disposition. Earlier classification analysis remains valid only for that separate gap."
+  }
+}

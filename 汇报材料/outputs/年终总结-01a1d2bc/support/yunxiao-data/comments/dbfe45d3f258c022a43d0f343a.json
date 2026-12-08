@@ -1,0 +1,52 @@
+{
+  "workitem_id": "dbfe45d3f258c022a43d0f343a",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2660",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/dbfe45d3f258c022a43d0f343a/comments",
+  "fetched_at": "2026-11-13T16:59:38+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "21650868",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>编译环境中，更新&nbsp;C++&nbsp;源码后程序功能未生效，根源为编译环境缓存与残留文件带来的环境干扰。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>项目构建过程中，原有&nbsp;build&nbsp;编译目录内留存大量历史中间产物，包含旧版&nbsp;C++&nbsp;目标文件&nbsp;(.o)、预编译头缓存、依赖库链接缓存、CMake/Make&nbsp;生成的配置缓存文件、未清理的静态库归档文件，同时交叉编译工具链存在全局缓存、头文件检索路径残留记录。编译流程未做全量清理时，构建工具会优先复用缓存内未变更校验标识的旧中间文件，跳过对修改后源码的重新编译与链接步骤，最终打包输出的程序二进制文件仍挂载原有业务逻辑，造成代码更新失效。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"编译环境中，更新 C++ 源码后程序功能未生效，根源为编译环境缓存与残留文件带来的环境干扰。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"项目构建过程中，原有 build 编译目录内留存大量历史中间产物，包含旧版 C++ 目标文件 (.o)、预编译头缓存、依赖库链接缓存、CMake/Make 生成的配置缓存文件、未清理的静态库归档文件，同时交叉编译工具链存在全局缓存、头文件检索路径残留记录。编译流程未做全量清理时，构建工具会优先复用缓存内未变更校验标识的旧中间文件，跳过对修改后源码的重新编译与链接步骤，最终打包输出的程序二进制文件仍挂载原有业务逻辑，造成代码更新失效。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "余雄风",
+        "id": "6717633977f1c27370387a01"
+      },
+      "gmtCreate": 1782352602000,
+      "gmtModified": 1782352602000
+    },
+    {
+      "id": "21650270",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>写清楚详细原因，避免后续再出现打包升级无效情况</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"写清楚详细原因，避免后续再出现打包升级无效情况\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "何凯",
+        "id": "69cf969144df4d0708e564bf"
+      },
+      "gmtCreate": 1782351485000,
+      "gmtModified": 1782351485000
+    },
+    {
+      "id": "21643330",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>打包编译的环境有干扰，删除build重新打包</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"打包编译的环境有干扰，删除build重新打包\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "余雄风",
+        "id": "6717633977f1c27370387a01"
+      },
+      "gmtCreate": 1782295104000,
+      "gmtModified": 1782295104000
+    }
+  ]
+}

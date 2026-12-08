@@ -1,0 +1,75 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-dynamic-stop-phase-repair",
+  "reviewer_implementer": "/root/diagnostic_review",
+  "status": "IMPLEMENTED_125_TARGETED_AND_1002_ADAPTER_TESTS_PASS_INSTALL_RUNTIME_PENDING",
+  "path_basis": "project root",
+  "source": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+  "source_sha256": "ff5e0acdbacb6bcc25e86b2754123509bb134324ddf4934afa9dd5c101ed057b",
+  "before": "runs/extra-task-7/20261102/acceptance-63/repair-before/scene_manager_node.phase-before.py",
+  "before_sha256": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+  "source_patch": "runs/extra-task-7/20261102/acceptance-63/phase-source.patch",
+  "test_file": "ws/src/carla_sim_adapter/test/test_scene_dynamic_stop_phase.py",
+  "test_sha256": "bfb1586b39cd472d3fe93be53e01c39453790b943043e0a813823e32452697ed",
+  "changes": [
+    "两处_on_odom/_on_tracker仅static presence改共用_has_obstacle_evidence；保留static truthiness",
+    "动态须当前array与object epoch、非负接收年龄<0.5秒、actual actor_id>0且非MOTION_ACTOR_LOST；不限制RUNNING，已停止真实对象仍存在",
+    "原state/reason/speed/terminal/控制许可路径不变；详情明示obstacle present与stop cause not associated；枚举及UI标签未改"
+  ],
+  "test_layers": "60新增参数化原SceneManager callback+实际_publish_context测试，使用ROS原消息、控制transport/monotonic。无CARLA、无控制输出补偿；不是动态停车物理因果证明。",
+  "new_cases": [
+    "两回调×两停止原因×四motion phase含IDLE/STOPPED/FINISHED",
+    "两回调的无gateway/snapshot/objects、array/object旧epoch、age=0.5/过期/未来/NaN、actor0、ACTOR_LOST不同原因文字",
+    "0.499999新鲜边界、混合旧+新对象；static兼容",
+    "四种终态/STOPPING不重开；stage_arrived/no_task_lease/tracking及speed=0.05/0.1不产生障碍phase",
+    "遥远真实actor仅产生非因果声明，不制造ARRIVE/SUCCEEDED；原RUNNING context权限保持，无cancel/operation副作用"
+  ],
+  "executions": [
+    {
+      "command": "source /opt/ros/humble/setup.bash && source ws/install/setup.bash && ROS_DOMAIN_ID=188 ROS_LOCALHOST_ONLY=1 ROS_LOG_DIR=$PWD/runs/extra-task-7/20261102/acceptance-63/phase-ros-log timeout 600 /usr/bin/python3 -m pytest -q -p no:cacheprovider ws/src/carla_sim_adapter/test/{test_scene_dynamic_stop_phase.py,test_task_phase_integration.py,test_scene_path_visualization.py,test_scene_pose_flow.py,test_motion_scene.py,test_task_recording.py} --junitxml=runs/extra-task-7/20261102/acceptance-63/phase-targeted-01.xml",
+      "log": "runs/extra-task-7/20261102/acceptance-63/phase-targeted-01.log",
+      "xml": "runs/extra-task-7/20261102/acceptance-63/phase-targeted-01.xml",
+      "exit_code": 0,
+      "seconds": 0.81,
+      "tests": 125,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "command": "source /opt/ros/humble/setup.bash && source ws/install/setup.bash && ROS_DOMAIN_ID=188 ROS_LOCALHOST_ONLY=1 ROS_LOG_DIR=$PWD/runs/extra-task-7/20261102/acceptance-63/phase-ros-log timeout 600 /usr/bin/python3 -m pytest -q -p no:cacheprovider ws/src/carla_sim_adapter/test --junitxml=runs/extra-task-7/20261102/acceptance-63/phase-regression-01.xml",
+      "log": "runs/extra-task-7/20261102/acceptance-63/phase-regression-01.log",
+      "xml": "runs/extra-task-7/20261102/acceptance-63/phase-regression-01.xml",
+      "exit_code": 0,
+      "seconds": 23.97,
+      "tests": 1002,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "permission": "First non-escalated ROS setup failed on protected /opt/ros/humble read before tests. Retried via normal authorized require_escalated; no fixture compensation.",
+  "production_files_different_from62_baseline": [
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py"
+  ],
+  "preflight": "Confirmed code_staging/ros1_legacy,pending and empty COLCON_IGNORE exist; ignored; no temporary source integration. Existing user source preserved exact before copy.",
+  "budget": "Each test batch enforced timeout600s; generated log/XML/patch measured 168354 bytes, below approved100MiB budget; no simulator/build.",
+  "remaining": [
+    "Parent independent final diff/review",
+    "Parent installed/source identity and actual dynamic-only integration revalidation; do not reuse62 frozen hash as new production hash",
+    "Task-level original acceptance still needs native causal evidence; stage alone cannot identify obstructing actor or prove original algorithm obstacle stop"
+  ],
+  "data_lifecycle": "Before copy/patch and small logs/XML/review retained within63 while current repair/acceptance is active. No original evidence edited, no external archive/delete.",
+  "evidence_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": "ff5e0acdbacb6bcc25e86b2754123509bb134324ddf4934afa9dd5c101ed057b",
+    "ws/src/carla_sim_adapter/test/test_scene_dynamic_stop_phase.py": "bfb1586b39cd472d3fe93be53e01c39453790b943043e0a813823e32452697ed",
+    "runs/extra-task-7/20261102/acceptance-63/repair-before/scene_manager_node.phase-before.py": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+    "runs/extra-task-7/20261102/acceptance-63/phase-source.patch": "b34880fd810044a4e36d64d60e6036d4f07d93869c42d6d513059caa3fc326fa",
+    "runs/extra-task-7/20261102/acceptance-63/phase-targeted-01.xml": "a8b628b4cbab9fd6d222c4a6d343179b64112111cfd55ef017c8987830c96847",
+    "runs/extra-task-7/20261102/acceptance-63/phase-targeted-01.log": "5f527a778bec80ddc577c044c09cd8d4ee5302d412fedc94c41dcfe9c35e39cd",
+    "runs/extra-task-7/20261102/acceptance-63/phase-regression-01.xml": "96f2e04a30be4b196cb0ac4e75bc2cdeb1658596a6ead3c34798016d5df4d1fb",
+    "runs/extra-task-7/20261102/acceptance-63/phase-regression-01.log": "89ddee3747a460122be40811eb46b1220e8d24c456a35030bb476d033102eba6"
+  },
+  "generated_evidence_bytes": 168354,
+  "python_import_mode": "Existing install egg-link points to ws/build/carla_sim_adapter; build package link resolves scene_manager_node.py to ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py. New Python implementation tested without rebuild."
+}

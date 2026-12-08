@@ -1,0 +1,17 @@
+.........F................................                               [100%]
+=================================== FAILURES ===================================
+____ test_added_strips_are_in_all_resource_rejects[maximum_axis_span_m-8.5] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79b68da4d8a0>
+metric = 'maximum_axis_span_m', limit = 8.5
+
+    @pytest.mark.parametrize('metric,limit', [('geometry_pieces',5),('total_road_length_m',2+2*math.sqrt(5)+.005),('maximum_axis_span_m',8.5),('xodr_bytes',100)])
+    def test_added_strips_are_in_all_resource_rejects(monkeypatch,metric,limit):
+        monkeypatch.setitem(RESOURCE_LIMITS,metric,limit)
+>       with pytest.raises(RoadConfigError) as e:build_road_world(star(),0,0)
+E       Failed: DID NOT RAISE <class 'carla_sim_adapter.road_config.RoadConfigError'>
+
+ws/src/carla_sim_adapter/test/test_endpoint_bearing.py:98: Failed
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_endpoint_bearing.py::test_added_strips_are_in_all_resource_rejects[maximum_axis_span_m-8.5]
+1 failed, 41 passed in 0.21s

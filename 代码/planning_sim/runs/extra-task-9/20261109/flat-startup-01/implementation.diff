@@ -1,0 +1,239 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+@@ -62,8 +62,9 @@
+     if restore_scene:
+         command.extend([f"restore_scene:={restore_scene}",
+                         f"restore_operation:={restore_operation}"])
+-    if activation.bundle_id:
+-        command.append(f"road_manifest:={activation.manifest_path}")
++    # Rectangular schema-1 maps also need world identity and safe startup
++    # placement; the runtime selects the schema-specific initialization.
++    command.append(f"road_manifest:={activation.manifest_path}")
+     return command
+ 
+ 
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -241,6 +241,86 @@
+         self._world = self._client.get_world()
+         self._original_settings = self._world.get_settings()
+         self._map_name = self._world.get_map().name
++        self._configure_startup_map()
++        expected_map_suffix = self.get_parameter("expected_map_suffix").value
++        if expected_map_suffix and not self._map_name.endswith(
++            expected_map_suffix
++        ):
++            raise RuntimeError(
++                f"wrong CARLA map {self._map_name!r}; expected a map ending "
++                f"with {expected_map_suffix!r}. Load the validated business "
++                "OpenDRIVE ground before starting the S4 runtime."
++            )
++        settings = self._world.get_settings()
++        settings.synchronous_mode = True
++        settings.fixed_delta_seconds = self.get_parameter("fixed_delta_seconds").value
++        settings.substepping = True
++        settings.max_substep_delta_time = 0.005
++        settings.max_substeps = 10
++        self._world.apply_settings(settings)
++        self._ego = self._find_or_spawn_ego()
++        # A newly spawned actor can still expose its pre-first-tick transform
++        # while wheel positions already use Unreal world centimetres. Advance
++        # exactly one initialization frame before measuring their relationship.
++        initialization_frame = self._world.tick()
++        initialization_snapshot = self._world.get_snapshot()
++        if initialization_snapshot.frame != initialization_frame:
++            raise RuntimeError(
++                "initial tick/snapshot mismatch: "
++                f"tick={initialization_frame}, "
++                f"snapshot={initialization_snapshot.frame}"
++            )
++        if self._road_activation is not None:
++            # Validate the physical startup before publishing ready data. This
++            # observes support; it does not widen roads or alter planning rules.
++            self._wait_for_startup_support()
++            # Initialize an understandable view once; never fight user camera motion.
++            view = self._ego.get_transform()
++            yaw = math.radians(view.rotation.yaw)
++            self._world.get_spectator().set_transform(self._carla.Transform(
++                self._carla.Location(view.location.x-12*math.cos(yaw),
++                                     view.location.y-12*math.sin(yaw), view.location.z+18),
++                self._carla.Rotation(pitch=-55, yaw=view.rotation.yaw)))
++        physics = self._ego.get_physics_control()
++        self._steer_max = math.radians(min(
++            wheel.max_steer_angle for wheel in physics.wheels[:2]
++        ))
++        self._steer_curve = [(p.x, p.y) for p in physics.steering_curve]
++        wheel_positions = [wheel.position for wheel in physics.wheels]
++        actor_transform = self._ego.get_transform()
++        try:
++            (
++                self._rear_axle_offset_x,
++                self._measured_wheelbase,
++            ) = rear_axle_offset_from_world_wheels(
++                actor_transform.location.x,
++                actor_transform.location.y,
++                actor_transform.rotation.yaw,
++                [(position.x, position.y) for position in wheel_positions],
++            )
++        except ValueError as error:
++            raise RuntimeError(
++                "ego vehicle wheel geometry is unavailable"
++            ) from error
++        if not (
++            -3.0 < self._rear_axle_offset_x < -0.1
++            and 1.0 < self._measured_wheelbase < 5.0
++        ):
++            raise RuntimeError(
++                "implausible rear-axle measurement: "
++                f"offset={self._rear_axle_offset_x:.6f} m, "
++                f"wheelbase={self._measured_wheelbase:.6f} m, "
++                "actor="
++                f"({actor_transform.location.x:.6f},"
++                f"{actor_transform.location.y:.6f},"
++                f"{actor_transform.rotation.yaw:.6f}), "
++                "wheels_cm="
++                f"{[(position.x, position.y) for position in wheel_positions]}"
++            )
++        if self.get_parameter("spawn_test_obstacles").value:
++            self._spawn_test_obstacles()
++
++    def _configure_startup_map(self) -> None:
+         self._road_activation = None
+         self._road_spawn = None
+         self._road_display_segments = []
+@@ -255,6 +335,12 @@
+             actual = hashlib.sha256(self._world.get_map().to_opendrive().encode()).hexdigest()
+             if actual != self._road_activation.xodr_sha256:
+                 raise RuntimeError("runtime world does not match the road bundle")
++            if not self._road_activation.bundle_id:
++                # Schema 1 is a rectangular carrier centred on CARLA (0, 0).
++                # Its map origin may change on import; fixed configured spawn
++                # coordinates can lie outside this surface.
++                self._road_spawn = (0.0, 0.0, 0.0)
++                return
+             # Park at the midpoint of an actual straight segment during startup.
+             # This is initialization only; user pose and all planning stay native.
+             document = json.loads(self._road_activation.effective_path.read_text())
+@@ -287,96 +373,22 @@
+                 raise RuntimeError("road startup parking tangent is degenerate")
+             x, y = self._map_transform.map_to_carla(*parking)
+             self._road_spawn = (x, y, -math.degrees(math.atan2(tangent[1], tangent[0])))
+-        expected_map_suffix = self.get_parameter("expected_map_suffix").value
+-        if expected_map_suffix and not self._map_name.endswith(
+-            expected_map_suffix
+-        ):
+-            raise RuntimeError(
+-                f"wrong CARLA map {self._map_name!r}; expected a map ending "
+-                f"with {expected_map_suffix!r}. Load the validated business "
+-                "OpenDRIVE ground before starting the S4 runtime."
+-            )
+-        settings = self._world.get_settings()
+-        settings.synchronous_mode = True
+-        settings.fixed_delta_seconds = self.get_parameter("fixed_delta_seconds").value
+-        settings.substepping = True
+-        settings.max_substep_delta_time = 0.005
+-        settings.max_substeps = 10
+-        self._world.apply_settings(settings)
+-        self._ego = self._find_or_spawn_ego()
+-        # A newly spawned actor can still expose its pre-first-tick transform
+-        # while wheel positions already use Unreal world centimetres. Advance
+-        # exactly one initialization frame before measuring their relationship.
+-        initialization_frame = self._world.tick()
+-        initialization_snapshot = self._world.get_snapshot()
+-        if initialization_snapshot.frame != initialization_frame:
+-            raise RuntimeError(
+-                "initial tick/snapshot mismatch: "
+-                f"tick={initialization_frame}, "
+-                f"snapshot={initialization_snapshot.frame}"
+-            )
+-        if self._road_activation is not None:
+-            # Validate the physical startup before publishing ready data. This
+-            # observes support; it does not widen roads or alter planning rules.
+-            supported_frames = 0
+-            for _ in range(100):
+-                self._world.tick()  # runtime remains the only tick owner
+-                velocity = self._ego.get_velocity()
+-                wheels = self._ego.get_physics_control().wheels
+-                bottoms = [(w.position.z-w.radius)/100.0 for w in wheels]
+-                supported = (len(bottoms) == 4 and all(abs(z) < .05 for z in bottoms)
+-                             and math.sqrt(velocity.x**2+velocity.y**2+velocity.z**2) < .05)
+-                supported_frames = supported_frames+1 if supported else 0
+-                if supported_frames >= 5:
+-                    self.get_logger().info(f"ROAD_STARTUP_SUPPORT wheel_bottom_z_m={bottoms}")
+-                    break
+-            else:
+-                raise RuntimeError("ROAD_STARTUP_UNSUPPORTED: vehicle did not settle on the road surface")
+-            # Initialize an understandable view once; never fight user camera motion.
+-            view = self._ego.get_transform()
+-            yaw = math.radians(view.rotation.yaw)
+-            self._world.get_spectator().set_transform(self._carla.Transform(
+-                self._carla.Location(view.location.x-12*math.cos(yaw),
+-                                     view.location.y-12*math.sin(yaw), view.location.z+18),
+-                self._carla.Rotation(pitch=-55, yaw=view.rotation.yaw)))
+-        physics = self._ego.get_physics_control()
+-        self._steer_max = math.radians(min(
+-            wheel.max_steer_angle for wheel in physics.wheels[:2]
+-        ))
+-        self._steer_curve = [(p.x, p.y) for p in physics.steering_curve]
+-        wheel_positions = [wheel.position for wheel in physics.wheels]
+-        actor_transform = self._ego.get_transform()
+-        try:
+-            (
+-                self._rear_axle_offset_x,
+-                self._measured_wheelbase,
+-            ) = rear_axle_offset_from_world_wheels(
+-                actor_transform.location.x,
+-                actor_transform.location.y,
+-                actor_transform.rotation.yaw,
+-                [(position.x, position.y) for position in wheel_positions],
+-            )
+-        except ValueError as error:
+-            raise RuntimeError(
+-                "ego vehicle wheel geometry is unavailable"
+-            ) from error
+-        if not (
+-            -3.0 < self._rear_axle_offset_x < -0.1
+-            and 1.0 < self._measured_wheelbase < 5.0
+-        ):
+-            raise RuntimeError(
+-                "implausible rear-axle measurement: "
+-                f"offset={self._rear_axle_offset_x:.6f} m, "
+-                f"wheelbase={self._measured_wheelbase:.6f} m, "
+-                "actor="
+-                f"({actor_transform.location.x:.6f},"
+-                f"{actor_transform.location.y:.6f},"
+-                f"{actor_transform.rotation.yaw:.6f}), "
+-                "wheels_cm="
+-                f"{[(position.x, position.y) for position in wheel_positions]}"
+-            )
+-        if self.get_parameter("spawn_test_obstacles").value:
+-            self._spawn_test_obstacles()
++
++    def _wait_for_startup_support(self) -> None:
++        supported_frames = 0
++        for _ in range(100):
++            self._world.tick()  # runtime remains the only tick owner
++            velocity = self._ego.get_velocity()
++            wheels = self._ego.get_physics_control().wheels
++            bottoms = [(w.position.z-w.radius)/100.0 for w in wheels]
++            supported = (len(bottoms) == 4 and all(abs(z) < .05 for z in bottoms)
++                         and math.sqrt(velocity.x**2+velocity.y**2+velocity.z**2) < .05)
++            supported_frames = supported_frames+1 if supported else 0
++            if supported_frames >= 5:
++                self.get_logger().info(f"ROAD_STARTUP_SUPPORT wheel_bottom_z_m={bottoms}")
++                break
++        else:
++            raise RuntimeError("ROAD_STARTUP_UNSUPPORTED: vehicle did not settle on the road surface")
+ 
+     def _find_or_spawn_ego(self):
+         role_name = self.get_parameter("ego_role_name").value
+--- before/ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
++++ ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
+@@ -46,6 +46,7 @@
+     assert "map_origin_x:=12.5" in command
+     assert "map_origin_y:=-4.25" in command
+     assert "scene_epoch:=7" in command
++    assert f"road_manifest:={item.manifest_path}" in command
+     assert "clock_offset_seconds:=0.000000000" in command
+     assert "simulation.launch.py" not in joined
+     assert not any(arg.endswith(":=") for arg in command)

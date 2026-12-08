@@ -1,0 +1,1694 @@
+{
+  "project": "planning_sim",
+  "date": "2026-10-31 Asia/Shanghai",
+  "reviewer": "independent acceptance_review agent",
+  "status": "INTERIM_FINAL_REVIEW_RECOMMENDATION_ET7_NOT_ACCEPTED",
+  "path_basis": "All evidence and implementation paths are relative to project root; evidence_groups resolve through evidence_registry.",
+  "scope": "Read-only review of existing requirements, implementation locations, historical finite reviews, current XML/build/active-stop summaries. Writes only this new review artifact. No simulation or tests started by reviewer; running soak and frozen sources/probes untouched.",
+  "baseline": {
+    "path": "runs/extra-task-7/20261019/preflight/et7-requirement-coverage-baseline.json",
+    "sha256": "b56825f53abd6efbe1a1be473caa5afb3d5c858cc59b6dde1157d388eaf2253e",
+    "original_requirement_count": 30,
+    "original_delivery_gate_count": 12,
+    "historical_scope_note": "Baseline predates 2026-10-19 approval; original wording retained, but its NOT_APPROVED scope assessment is superseded by user-design-approval.json, not silently adopted."
+  },
+  "prior_review": {
+    "path": "runs/extra-task-7/20261029/dynamic-safety-48/remaining-review-48.json",
+    "sha256": "089ccecfb2f2e0c1e0270eb2f4d68208192481ef02682057d6850ef16e6f1fd2"
+  },
+  "current_acceptance_policy": {
+    "native_failures": "Approved complete diagnostic/platform scope: native algorithm failures remain FAILED with causal attribution and separate future algorithm acceptance; platform safety/data/recovery defects cannot be reassigned as native failures.",
+    "short_stalls": "2026-10-30 approved occasional short stalls as observations; task failure, control/safety abnormality, loss of data or sustained material usability impact remain blocking; business safety gates unchanged.",
+    "source_mapping": "Source declarations, names, static references and catalog counts are not executed per-code evidence. No blanket new physical injection requirement.",
+    "final_soak": "soak-01 running; no intermediate PASS or favorable-window selection. Final fixed window and final artifact audit remain pending."
+  },
+  "requirements": [
+    {
+      "id": "ET7-D01",
+      "original_requirement": "沿ET2契约审计runtime、真值、地图/协调器、move_base、decider、局部规划、tracker/控制门、场景/静态/动态障碍、记录器和RViz连接。各模块明确职责、输入输出、阶段适用性与观测来源。",
+      "original_source_line_at_baseline": 18,
+      "prior_review_48_classification": "MAPPING_AND_FINAL_REVIEW",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "catalog",
+        "identity45",
+        "layered61",
+        "build62"
+      ],
+      "verified_scope": "11逻辑源真实接入、实际启动归属和源/UI消费者已有分层证据，非仅ready布尔。",
+      "actual_remaining": [
+        "将当前逐模块阶段/输入/进展/输出/依赖/恢复表与最终源码明确串联；表中旧“预算待批准/年龄未实施”须按42及后续修正。",
+        "终审只补确无证据的声明分支，不重做全部物理故障。"
+      ],
+      "review_classification": "MAPPING_RECONCILIATION_REQUIRED",
+      "suggested_closeable_scope": "11逻辑源真实接入、实际启动归属和源/UI消费者已有分层证据，非仅ready布尔。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-D02",
+      "original_requirement": "现有GP编码不重编；其他模块复用已有稳定码或建立命名空间，保存来源映射。每码有原因、触发/阈值、严重度与作用范围、安全动作、锁存/清除、恢复方法、关联测试与证据。",
+      "original_source_line_at_baseline": 19,
+      "prior_review_48_classification": "MAPPING_AND_FINAL_REVIEW",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "catalog",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "GP编码保持；其他码有命名空间与来源索引。当前UI声明89个非GP活动码、52非零GP枚举只是声明，不是141项逐码通过。",
+      "actual_remaining": [
+        "仍需每个声明码/码族的原因、触发阈值、严重度/作用域、安全动作、锁存/清除/恢复与已执行测试对应表。",
+        "原字符串/静态搜索引用不能代替原分支执行；先复用原分支测试，确有未证分支才补精确测试。"
+      ],
+      "review_classification": "SOURCE_MAPPING_AND_BRANCH_JOIN_REQUIRED",
+      "suggested_closeable_scope": "GP编码保持；其他码有命名空间与来源索引。当前UI声明89个非GP活动码、52非零GP枚举只是声明，不是141项逐码通过。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-D03",
+      "original_requirement": "聚合展示只消费源证据，不建立第二个控制状态所有者。集体ready布尔、进程存在和日志关键字不能代替模块完整诊断。",
+      "original_source_line_at_baseline": 20,
+      "prior_review_48_classification": "MAPPING_AND_FINAL_REVIEW",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_executor.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "layered61",
+        "recording60",
+        "build62"
+      ],
+      "verified_scope": "61审查及隔离测试支持观测消费者与原控制职责分离；60握手由scene持有任务许可、recorder只负责档案，不新增tick/控制所有者。",
+      "actual_remaining": [
+        "最终diff审查包含60准备握手与62退出顺序；现场展示另验。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "61审查及隔离测试支持观测消费者与原控制职责分离；60握手由scene持有任务许可、recorder只负责档案，不新增tick/控制所有者。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-D04",
+      "original_requirement": "完整覆盖输入过期/乱序/非法、规划失败、控制拒绝/过期、实体应用/清理失败、事务/回滚、记录丢弃/写盘/rosbag、资源超限等实际类别；未知码与未验证探测能力明确显示。",
+      "original_source_line_at_baseline": 21,
+      "prior_review_48_classification": "MAPPING_THEN_ONLY_UNPROVEN_BRANCHES",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/recording_preparation.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py",
+        "ws/src/move_base/src/move_base.cpp"
+      ],
+      "evidence_groups": [
+        "recorder41",
+        "input42",
+        "wiring43",
+        "rollback47",
+        "fault53",
+        "recording60",
+        "layered61",
+        "native62",
+        "stop62"
+      ],
+      "verified_scope": "控制/租约拒绝、输入年龄/格式、规划/依赖失败、实体事务、真实回滚、writer/队列/bag失败及资源门已有分层测试；60/62首包与活动关档补录包链。",
+      "actual_remaining": [
+        "对实际类别汇合源→UI→历史/恢复证据，尤其SOURCE_FAULT细分字符串及未明确映射的异步实体分支。",
+        "道路组合与最终运行记录完整性待审。"
+      ],
+      "review_classification": "CATEGORY_EVIDENCE_JOIN_REQUIRED",
+      "suggested_closeable_scope": "控制/租约拒绝、输入年龄/格式、规划/依赖失败、实体事务、真实回滚、writer/队列/bag失败及资源门已有分层测试；60/62首包与活动关档补录包链。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-D05",
+      "original_requirement": "首因、连带错误、活动项与历史正确关联；旧实例/epoch/task/motion事件不污染当前。自车与独立动态运动在同会话内可分别定位。",
+      "original_source_line_at_baseline": 22,
+      "prior_review_48_classification": "CONCURRENT_HISTORY_AND_LOCK_SCOPE_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity46",
+        "rollback47",
+        "fault53",
+        "arrival56",
+        "layered61"
+      ],
+      "verified_scope": "53四对象各自故障/锁存及原始motion档案，46跨session旧11载荷隔离，health测试并发活动集/历史和首证据保持已证。",
+      "actual_remaining": [
+        "将各actor/motion首因与连带/未知因果限界写入最终表；不外推所有组合。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "53四对象各自故障/锁存及原始motion档案，46跨session旧11载荷隔离，health测试并发活动集/历史和首证据保持已证。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-D06",
+      "original_requirement": "工作阶段不当风险，证据不足不当正常；普通请求失败、受控停车和取消与模块损坏分开。故障恢复须有实际条件，UI已读不清后端锁存。",
+      "original_source_line_at_baseline": 23,
+      "prior_review_48_classification": "CONCURRENT_HISTORY_AND_LOCK_SCOPE_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "fault53",
+        "recovery54",
+        "shutdown57",
+        "layered61",
+        "stop62"
+      ],
+      "verified_scope": "请求结果/健康分离、通信恢复不解锁、原拒绝及明确重启恢复已有；62活动终止档案保留FAILED，未冒报到点。",
+      "actual_remaining": [
+        "最终长稳任务取消/空闲显示和现场确认；原move_base活动goal停止-6只按已验证影响处置，不宣称全退出干净。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "请求结果/健康分离、通信恢复不解锁、原拒绝及明确重启恢复已有；62活动终止档案保留FAILED，未冒报到点。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-H01",
+      "original_requirement": "逐模块建立“工作阶段—必要输入—处理进度/响应—输出—依赖—恢复条件”表。区分空闲、等待输入、处理中、正常结束、请求失败、模块异常和无法评估。空闲无输出不直接判卡死；一次规划失败不直接判模块损坏。",
+      "original_source_line_at_baseline": 32,
+      "prior_review_48_classification": "MAPPING_AND_FINAL_REVIEW",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/move_base/src/move_base.cpp"
+      ],
+      "evidence_groups": [
+        "catalog",
+        "input42",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "已有逐模块阶段表与当前输入/预算/依赖真实接线，空闲与请求失败分离有测试。",
+      "actual_remaining": [
+        "阶段表仍含历史缺口描述，需合并当前输入frame/单位/年龄与直接/间接观测边界；不以本矩阵替代细表。"
+      ],
+      "review_classification": "MODULE_STAGE_TABLE_RECONCILIATION_REQUIRED",
+      "suggested_closeable_scope": "已有逐模块阶段表与当前输入/预算/依赖真实接线，空闲与请求失败分离有测试。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-H02",
+      "original_requirement": "检查进程/端点存活、心跳与实际工作进度、输入有效性/单位/坐标系/新鲜度、处理超时、输出有效性及必要依赖。分别声明哪些状态可被直接观测，哪些只有间接证据；心跳仍在但处理线程不响应须有单独用例，不能以消息持续发布代替健康。",
+      "original_source_line_at_baseline": 33,
+      "prior_review_48_classification": "MAPPING_THEN_ONLY_UNPROVEN_BRANCHES",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/move_base/src/move_base.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "input42",
+        "wiring43",
+        "recorder41",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "实际进程退出/恢复、地图工作阻塞但心跳继续、LP双输入、MB真实TF/服务依赖及source工作进度分离已有分层证明。",
+      "actual_remaining": [
+        "逐模块关联适用测试/真实调用证据，缺失输入/输出细分分支不得靠同码或端点存活推定。",
+        "最终非空输入年龄与工作阶段应从正式任务bag/源快照复核。"
+      ],
+      "review_classification": "APPLICABLE_BOUNDARY_MAPPING_REQUIRED",
+      "suggested_closeable_scope": "实际进程退出/恢复、地图工作阻塞但心跳继续、LP双输入、MB真实TF/服务依赖及source工作进度分离已有分层证明。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-H03",
+      "original_requirement": "各模块固定检查周期、软/硬超时、启动宽限、恢复稳定窗口、适用工作阶段和证据来源；参数来自源码与实测，在ET7设计门确认，不能直接将GP显示新鲜度预算套到所有模块。未确认前不编造数值或宣称可评估。",
+      "original_source_line_at_baseline": 34,
+      "prior_review_48_classification": "APPROVED_BUDGET_FINAL_INTEGRATION",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/move_base/src/move_base.cpp"
+      ],
+      "evidence_groups": [
+        "budget",
+        "input42",
+        "layered61",
+        "native62",
+        "soak62"
+      ],
+      "verified_scope": "33/40预算已批准并实施，恢复窗口与输入/阶段/资源边界已分层测试；30日批准偶发卡顿按实际影响。",
+      "actual_remaining": [
+        "冻结正式1800秒/≥600秒活动、首尾静止RSS与资源/帧连续覆盖离线审计未完成；不要重新索取已批准数值。"
+      ],
+      "review_classification": "FINAL_FIXED_WINDOW_AUDIT_PENDING",
+      "suggested_closeable_scope": "33/40预算已批准并实施，恢复窗口与输入/阶段/资源边界已分层测试；30日批准偶发卡顿按实际影响。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-H04",
+      "original_requirement": "规划调用结果、模块运行健康、控制授权/安全锁存分别记录。现有全局规划灯的结果含义保持；决策规划模块只有已审计且有对应故障码的异常才能红灯，未知码/无对应码或证据不足为灰色并保留原因。新增故障目录须有真实触发来源与测试，不为凑红灯制造码。",
+      "original_source_line_at_baseline": 35,
+      "prior_review_48_classification": "MAPPING_THEN_ONLY_UNPROVEN_BRANCHES",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "layered61",
+        "native62",
+        "identity46"
+      ],
+      "verified_scope": "61源码审查和实际Panel对象/Source/控制测试证明结果、健康、安全许可分别记录；未知或未映射异常不绿，有码活动FAULT才红。",
+      "actual_remaining": [
+        "最终集成及用户现场灯色/详情确认。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "61源码审查和实际Panel对象/Source/控制测试证明结果、健康、安全许可分别记录；未知或未映射异常不绿，有码活动FAULT才红。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-H05",
+      "original_requirement": "每项健康结论给出检测时间、证据来源、阈值、当前/历史属性和恢复条件。超时/断连后的健康恢复须由新鲜有效证据满足恢复窗口证明，UI刷新、已读或GP成功均不能解除后端安全锁存。",
+      "original_source_line_at_baseline": 36,
+      "prior_review_48_classification": "CONCURRENT_HISTORY_AND_LOCK_SCOPE_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity46",
+        "fault53",
+        "recovery54",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "恢复需2秒/至少4不同快照、中断重计时；重复快照不恢复，当前/历史独立；物理后端锁不会随通信恢复清除。",
+      "actual_remaining": [
+        "最终目录逐项保留阈值/时间/来源/恢复条件与显示字段映射，用户现场确认。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "恢复需2秒/至少4不同快照、中断重计时；重复快照不恢复，当前/历史独立；物理后端锁不会随通信恢复清除。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-I01",
+      "original_requirement": "复用现有协调器作为受管理模块启动归属的唯一权威来源。绑定至少能区分仿真会话、操作尝试及启动/回滚阶段、场景轮次、模块和实际启动编号；具体字段、注册/核对机制、消息兼容性在实施前共创确认，不默认新增进程或第二个状态所有者。",
+      "original_source_line_at_baseline": 42,
+      "prior_review_48_classification": "MAPPING_AND_FINAL_REVIEW",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_launch.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py"
+      ],
+      "evidence_groups": [
+        "approval",
+        "identity45",
+        "identity46",
+        "rollback47",
+        "layered61"
+      ],
+      "verified_scope": "已批准并实现协调器唯一启动权威及真实进程/会话/操作/launch/epoch绑定，45–47真实链路可汇合。",
+      "actual_remaining": [
+        "最终协议/兼容说明更新；旧实现前“未批准”文本仅作为历史。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "已批准并实现协调器唯一启动权威及真实进程/会话/操作/launch/epoch绑定，45–47真实链路可汇合。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-I02",
+      "original_requirement": "启动声明必须与实际被启动的模块核对，不能只接受发布者自报epoch或任意注册；明确未注册、身份冲突、多个活跃来源、启动失败和过期声明的处理。页面只展示经过核验的结论，证据不足时说明原因并灰灯。",
+      "original_source_line_at_baseline": 43,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "identity46",
+        "rollback47",
+        "native62"
+      ],
+      "verified_scope": "8宿主/11源退出、当前GID、缺锚/过期/冲突、真实失败启动与Panel代表13状态已有。",
+      "actual_remaining": [
+        "最终来源/版本适用性核对与现场确认；不要求每字段重复同原GID物理注入。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "8宿主/11源退出、当前GID、缺锚/过期/冲突、真实失败启动与Panel代表13状态已有。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-I03",
+      "original_requirement": "内容不同的换图、场景加载/重置、人工重新发起的失败操作，以及失败回滚后重启旧模块，都需识别新的启动身份。重复导入相同地图而不重启模块，不伪造新启动身份；校验阶段失败且原模块未停，不使原合法身份失效。普通选点、障碍编辑、规划与取消不创建新的模块启动身份。具体操作编号与启动身份如何编码在设计门确定。",
+      "original_source_line_at_baseline": 44,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py"
+      ],
+      "evidence_groups": [
+        "geometry32",
+        "rollback47",
+        "recovery54"
+      ],
+      "verified_scope": "32三轮几何A/B往返、noop/校验失败/load/reset，47同epoch回滚/旧Apply拒绝/显式重试，54真实LoadScene新motion恢复已有。",
+      "actual_remaining": [
+        "最终矩阵串联与现场确认；普通公开任务/取消的启动身份保持在正式长稳原始源中复核。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "32三轮几何A/B往返、noop/校验失败/load/reset，47同epoch回滚/旧Apply拒绝/显式重试，54真实LoadScene新motion恢复已有。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-I04",
+      "original_requirement": "回滚可能回到相同场景轮次，但必须接受回滚后新启动的程序并拒绝回滚前的旧诊断。整套仿真重启后即便epoch重新从1开始，也不能接受上个会话遗留的数据。",
+      "original_source_line_at_baseline": 45,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "identity46",
+        "rollback47"
+      ],
+      "verified_scope": "45保留原tracker GID跨启动，46跨session旧11源载荷拒绝，47回滚新launch及旧Apply拒绝可组合支持要求。",
+      "actual_remaining": [
+        "旧业务请求覆盖限定ApplyRoadConfiguration，不外推任意历史请求字节；最终版本适用性与现场确认。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "45保留原tracker GID跨启动，46跨session旧11源载荷拒绝，47回滚新launch及旧Apply拒绝可组合支持要求。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-I05",
+      "original_requirement": "页面晚打开/重开，必须能取得当前有效声明并与新鲜诊断核对；不能仅凭最后一条保留消息判已核验。等待声明、切换中、已核验、声明过期/冲突等状态可解释，旧结果只作历史保留。",
+      "original_source_line_at_baseline": 46,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "geometry32",
+        "identity46",
+        "native62"
+      ],
+      "verified_scope": "真实晚开/重开Panel、缺新鲜声明、过期/冲突与原源恢复有代表矩阵；同GID13边界有生产消费者对象测试。",
+      "actual_remaining": [
+        "现场窗口确认；其余已证矩阵无需重跑。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "真实晚开/重开Panel、缺新鲜声明、过期/冲突与原源恢复有代表矩阵；同GID13边界有生产消费者对象测试。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "ET7-I06",
+      "original_requirement": "身份核验不得因本次补充而自动增加重试、自动恢复、任务/请求关联或改变安全控制职责。当前“重试”指用户再次发起失败操作，是否需要自动重试须另行决定。",
+      "original_source_line_at_baseline": 47,
+      "prior_review_48_classification": "MAPPING_AND_FINAL_REVIEW",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_launch.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/recording_preparation.py"
+      ],
+      "evidence_groups": [
+        "layered61",
+        "recording60",
+        "build62"
+      ],
+      "verified_scope": "61边界审查无自动任务重试/控制owner；60内部准备握手已另批准，同数据平面代号绑定，公开StartTask/CancelTask字段保持。",
+      "actual_remaining": [
+        "最终diff包含60/62增量，明确内部录包操作关联不恢复被撤回GP请求精确关联。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "61边界审查无自动任务重试/控制owner；60内部准备握手已另批准，同数据平面代号绑定，公开StartTask/CancelTask字段保持。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-01",
+      "original_requirement": "原基线回归：空障碍到点、实际运动后障碍停车、取消、三类路径、记录完整性继续成立",
+      "original_source_line_at_baseline": 57,
+      "prior_review_48_classification": "BOUND_NATIVE_DISPOSITION_AND_FINAL_COMBINED_CASE",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py"
+      ],
+      "evidence_groups": [
+        "arrival56",
+        "input59",
+        "recording60",
+        "stop62",
+        "soak62"
+      ],
+      "verified_scope": "25/27原150m到点2成功/1失败与26/28三次静态停车原判据保持；56原10m成功及到点后独立运动已证；60/62首包对包与62原FAILED完整归档已证。",
+      "actual_remaining": [
+        "当前原生取消/三路径/档案链从正式长稳逐任务审计。",
+        "27越界/60距终点4.8m零速按真实原因和平台贡献作有限归因，不能以取消代到点；原生能力失败按批准移交。"
+      ],
+      "review_classification": "NATIVE_OUTCOMES_RETAINED_FINAL_TASK_AUDIT_PENDING",
+      "suggested_closeable_scope": "25/27原150m到点2成功/1失败与26/28三次静态停车原判据保持；56原10m成功及到点后独立运动已证；60/62首包对包与62原FAILED完整归档已证。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-02",
+      "original_requirement": "ET1换图：两图往返、失败回滚、晚订阅Marker、单clock/tick、版本与epoch一致",
+      "original_source_line_at_baseline": 58,
+      "prior_review_48_classification": "TRANSITION_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py"
+      ],
+      "evidence_groups": [
+        "geometry32",
+        "rollback47"
+      ],
+      "verified_scope": "32三轮真实不同几何与原图恢复/晚Marker，47连续clock/applied/源帧及真实host启退已有。",
+      "actual_remaining": [
+        "最终版本与接口适用性串联即可；停机/重启分段，不称无缝物理连续。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "32三轮真实不同几何与原图恢复/晚Marker，47连续clock/applied/源帧及真实host启退已有。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-03",
+      "original_requirement": "新道路与静态绕障：非对称、弯道/路口/断口、方块编辑、可绕/封堵停车、恢复与持久化组合",
+      "original_source_line_at_baseline": 59,
+      "prior_review_48_classification": "ROAD_COMBINATION_EVIDENCE_TRIAGE_AND_TARGETED_GAP",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py"
+      ],
+      "evidence_groups": [
+        "roads",
+        "geometry32",
+        "rollback47",
+        "build62"
+      ],
+      "verified_scope": "ET3/4/5保留非对称/弯道/断口/方块编辑/物理承载及各自有限验证；32/47证明当前几何与事务消费者。",
+      "actual_remaining": [
+        "当前道路/静态编辑—实际原生输入—保存加载/恢复组合仍缺，需先按旧证据/当前hash缩小到真实未证组合再集中验证。",
+        "反向左右仅交换一次及动态障碍停车因果须补当前版本串联；不能以源码字符串或旧有限关闭替代。",
+        "原生绕障失败独立移交，平台失支撑/碰撞/恢复缺陷不能当算法豁免。"
+      ],
+      "review_classification": "TARGETED_ROAD_COMBINATION_PENDING",
+      "suggested_closeable_scope": "ET3/4/5保留非对称/弯道/断口/方块编辑/物理承载及各自有限验证；32/47证明当前几何与事务消费者。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-04",
+      "original_requirement": "独立动态生命周期：任务前运动、自车取消/到点后继续、独立停止、操作门、全场安全故障停止",
+      "original_source_line_at_baseline": 60,
+      "prior_review_48_classification": "MIXED_SAFETY_AND_ARRIVAL_CONTINUATION_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/motion_recording.py"
+      ],
+      "evidence_groups": [
+        "fault53",
+        "recovery54",
+        "arrival56",
+        "soak62"
+      ],
+      "verified_scope": "任务前/取消后独立运动旧混合证据、53四对象故障停稳锁存/拒绝、54新session恢复、56原到点后连续5秒保持四motion已证。",
+      "actual_remaining": [
+        "最终正式配置四对象运动/停稳/档案复核；不把原S8混合aggregate=false改写通过。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "任务前/取消后独立运动旧混合证据、53四对象故障停稳锁存/拒绝、54新session恢复、56原到点后连续5秒保持四motion已证。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-05",
+      "original_requirement": "模块负向恢复：每个纳入模块至少一个真实边界/故障及恢复路径；无法现场破坏性注入时注明证据层级",
+      "original_source_line_at_baseline": 61,
+      "prior_review_48_classification": "MAPPING_THEN_ONLY_UNPROVEN_BRANCHES",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/move_base/src/move_base.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "input42",
+        "wiring43",
+        "recorder41",
+        "fault53",
+        "recovery54",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "所有8宿主/11源真实退出及恢复、地图阻塞、LP输入、控制/真值真实方法、记录器真实writer/bag及MB依赖均已有相应层级。",
+      "actual_remaining": [
+        "把每个模块至少一组故障与恢复明确落到最终表；实体细分/SOURCE_FAULT/GP拒绝后合法请求只补缺证项，不要求破坏硬件。"
+      ],
+      "review_classification": "PER_MODULE_EVIDENCE_JOIN_REQUIRED",
+      "suggested_closeable_scope": "所有8宿主/11源真实退出及恢复、地图阻塞、LP输入、控制/真值真实方法、记录器真实writer/bag及MB依赖均已有相应层级。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-06",
+      "original_requirement": "晚订阅与重复运行：无旧状态/actor/Marker/路径/控制复活，历史保留，任务/motion记录完整",
+      "original_source_line_at_baseline": 62,
+      "prior_review_48_classification": "REPEATED_SCENE_ARCHIVE_JOIN_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/motion_recording.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "identity46",
+        "rollback47",
+        "recovery54",
+        "arrival56",
+        "recording60",
+        "stop62",
+        "soak62"
+      ],
+      "verified_scope": "旧来源/Marker替换/新actor-motion恢复和原始档案已有有限证明；49已修A归档来源绑定，60启动前缀缺口新版本实测弥补。",
+      "actual_remaining": [
+        "正式10任务重复运行的路径清空、无旧控制复活与完整档案/原包核验；不得仅靠manifest.complete。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "旧来源/Marker替换/新actor-motion恢复和原始档案已有有限证明；49已修A归档来源绑定，60启动前缀缺口新版本实测弥补。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-07",
+      "original_requirement": "资源长稳：正式配置下CPU/RAM/GPU/显存、温度/降频、帧时间与日志增长持续记录，无未解释恶化",
+      "original_source_line_at_baseline": 63,
+      "prior_review_48_classification": "FINAL_FIXED_WINDOW_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_timing.py"
+      ],
+      "evidence_groups": [
+        "budget",
+        "approval",
+        "soak62"
+      ],
+      "verified_scope": "正式配置/资源门/固定窗口预声明已具备；本批soak-01正运行，本审查不读取中间数据形成通过。",
+      "actual_remaining": [
+        "完整1800秒/≥600秒活动、首尾同组成RSS、1Hz资源/热计数/帧/日志/磁盘/安全/证据连续性与正常收尾全待离线审计。",
+        "孤立短时停顿非单独否决；任务失败、控制安全、丢档或持续实质影响仍阻断。"
+      ],
+      "review_classification": "RUNNING_NOT_AUDITED",
+      "suggested_closeable_scope": "正式配置/资源门/固定窗口预声明已具备；本批soak-01正运行，本审查不读取中间数据形成通过。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-08",
+      "original_requirement": "健康与请求结果分离：合法空闲不误报故障；不可达请求不等于模块损坏；心跳存在但工作不响应可识别；缺少诊断或未映射异常灰灯，有码异常按目录展示",
+      "original_source_line_at_baseline": 64,
+      "prior_review_48_classification": "MAPPING_THEN_ONLY_UNPROVEN_BRANCHES",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "layered61",
+        "identity46",
+        "native62"
+      ],
+      "verified_scope": "源与实际Panel对空闲/请求失败/未知灰灯/有码异常、工作与心跳分离有分层证据；61/62实际TF/服务超时负向仍保留原结果。",
+      "actual_remaining": [
+        "把真实地图阻塞反例与当前消费者源版本串联，现场确认显示；无需再制造同类工作阻塞。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "源与实际Panel对空闲/请求失败/未知灰灯/有码异常、工作与心跳分离有分层证据；61/62实际TF/服务超时负向仍保留原结果。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-09",
+      "original_requirement": "健康失效与恢复：每模块覆盖适用的进程退出、输入过期/非法、处理超时、依赖失效及恢复窗口；正向与负向阈值边界留证，未接入能力不得算通过",
+      "original_source_line_at_baseline": 65,
+      "prior_review_48_classification": "MAPPING_THEN_ONLY_UNPROVEN_BRANCHES",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp",
+        "ws/src/move_base/src/move_base.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "input42",
+        "wiring43",
+        "recorder41",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "进程退出、原控制/租约门、输入年龄/非法、MB预算/依赖、恢复窗口边界已有已执行测试。",
+      "actual_remaining": [
+        "逐模块标直接/间接/N/A及证据层级，确认全部声明适用分支；SOURCE_MAPPING_ONLY不能替代测试。"
+      ],
+      "review_classification": "APPLICABLE_BOUNDARY_MAPPING_REQUIRED",
+      "suggested_closeable_scope": "进程退出、原控制/租约门、输入年龄/非法、MB预算/依赖、恢复窗口边界已有已执行测试。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-10",
+      "original_requirement": "同轮次回滚身份：换图失败回滚后即使epoch相同，只接纳新启动编号；旧进程延迟/保留诊断不会覆盖当前；验证和旧请求隔离一起成立",
+      "original_source_line_at_baseline": 66,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity45",
+        "identity46",
+        "rollback47"
+      ],
+      "verified_scope": "真实同epoch回滚只接纳新launch，原GID跨启动及旧跨session载荷隔离与旧Apply请求拒绝已分层合并。",
+      "actual_remaining": [
+        "最终协议适用性及现场确认；不扩为每种历史业务请求通用隔离。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "真实同epoch回滚只接纳新launch，原GID跨启动及旧跨session载荷隔离与旧Apply请求拒绝已分层合并。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-11",
+      "original_requirement": "重启/重试/晚订阅：仿真重启epoch重置、人工重新发起操作、加载/重置、页面重开均能正确核对启动归属；同图无重启和校验前失败不误换身份",
+      "original_source_line_at_baseline": 67,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "geometry32",
+        "identity46",
+        "rollback47",
+        "recovery54",
+        "shutdown57",
+        "stop62",
+        "soak62"
+      ],
+      "verified_scope": "noop/校验前失败身份保持、人工重试、load/reset、Panel重开和真实恢复已有；62活动关档后下一新启动正进行正式长稳。",
+      "actual_remaining": [
+        "本次恢复/完整收尾最终核验与现场确认，move_base活动goal退出-6保持明确适用边界。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "noop/校验前失败身份保持、人工重试、load/reset、Panel重开和真实恢复已有；62活动关档后下一新启动正进行正式长稳。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-12",
+      "original_requirement": "身份证据缺失/冲突：声明缺失、错误启动编号、多个源、过期声明、乱序声明均不能冒报已核验；只有获得权威匹配及新鲜诊断后恢复",
+      "original_source_line_at_baseline": 68,
+      "prior_review_48_classification": "IDENTITY_FINITE_MATRIX_READY_FOR_FINAL_JOIN",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py",
+        "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp"
+      ],
+      "evidence_groups": [
+        "identity46",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "缺声明/错身份/多GID/过期/乱序与新鲜合法恢复由同GID生产对象13边界+真实Panel代表矩阵证明。",
+      "actual_remaining": [
+        "现场视觉确认和最终字段/阈值映射；无证据要求每字段重复DDS注入。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "缺声明/错身份/多GID/过期/乱序与新鲜合法恢复由同GID生产对象13边界+真实Panel代表矩阵证明。",
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "T7-13",
+      "original_requirement": "安全职责保持：健康恢复、诊断来源核验成功和GP成功均不越权解除控制禁止或后端锁存；新方案不新增tick或控制所有者",
+      "original_source_line_at_baseline": 69,
+      "prior_review_48_classification": "CONCURRENT_HISTORY_AND_LOCK_SCOPE_PENDING",
+      "implementation": [
+        "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py",
+        "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py"
+      ],
+      "evidence_groups": [
+        "wiring43",
+        "fault53",
+        "recovery54",
+        "layered61",
+        "recording60",
+        "build62"
+      ],
+      "verified_scope": "诊断成功不作为控制许可；53通信恢复不解后端锁、54明确重启恢复；61实际原gate/当前lease负向及观察隔离测试通过。",
+      "actual_remaining": [
+        "最终diff复核全部修改入口包括60准备与62退出；明确GP成功/UI已读不会写控制锁的调用链证据。"
+      ],
+      "review_classification": "FINITE_EVIDENCE_READY_FOR_FINAL_JOIN",
+      "suggested_closeable_scope": "诊断成功不作为控制许可；53通信恢复不解后端锁、54明确重启恢复；61实际原gate/当前lease负向及观察隔离测试通过。",
+      "stage_pass_claimed": false
+    }
+  ],
+  "delivery_gates": [
+    {
+      "id": "DELIVERY-01",
+      "original_item": "模块状态/逐码故障目录",
+      "review_classification": "SOURCE_MAPPING_AND_BRANCH_JOIN_REQUIRED",
+      "evidence_groups": [
+        "catalog",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "已有命名空间与历史来源码表；不以89/52或133/137历史计数当逐码实测。",
+      "actual_remaining": [
+        "补原因/触发/恢复/安全动作/作用域与已执行原分支证据映射；声明不能替代实测。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-02",
+      "original_item": "健康检查与证据覆盖矩阵",
+      "review_classification": "FINAL_MATRIX_JOIN_PENDING",
+      "evidence_groups": [
+        "catalog",
+        "layered61",
+        "native62"
+      ],
+      "verified_scope": "本审查保留原30项、区分有限已证与缺口。",
+      "actual_remaining": [
+        "将当前阶段表、适用分支和最终运行证据合并；此报告为审查建议，不是阶段PASS。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-03",
+      "original_item": "权威启动归属协议及兼容说明",
+      "review_classification": "IMPLEMENTED_FINITE_PROTOCOL_EVIDENCE",
+      "evidence_groups": [
+        "approval",
+        "identity45",
+        "identity46",
+        "rollback47"
+      ],
+      "verified_scope": "原权威协议已批准并有真实进程/GID/回滚/重开证据。",
+      "actual_remaining": [
+        "最终协议兼容说明与60内部准备协议关联说明更新，不声称旧客户端自动兼容核验。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-04",
+      "original_item": "参数与适用阶段表",
+      "review_classification": "APPROVED_IMPLEMENTED_FINAL_RUNTIME_PENDING",
+      "evidence_groups": [
+        "budget",
+        "input42",
+        "native62"
+      ],
+      "verified_scope": "批准周期/恢复/资源/工作与输入预算已有实现和测试。",
+      "actual_remaining": [
+        "当前阶段表补齐，按30日卡顿口径和其余批准门审正式运行。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-05",
+      "original_item": "恢复手册/道路障碍动态操作说明",
+      "review_classification": "DOCUMENTATION_RECONCILIATION_PENDING",
+      "evidence_groups": [
+        "roads",
+        "recovery54",
+        "shutdown57",
+        "recording60",
+        "stop62"
+      ],
+      "verified_scope": "恢复和道路/静态/动态操作已有分散记录。",
+      "actual_remaining": [
+        "形成易查当前恢复入口、已知原生失败及活动任务停机边界；不让旧未实施说明覆盖实际实现。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-06",
+      "original_item": "实现与验收记录/需求映射",
+      "review_classification": "CURRENT_RECORDS_EXIST_FINAL_ACCEPTANCE_PENDING",
+      "evidence_groups": [
+        "requirements",
+        "build62",
+        "stop62",
+        "soak62"
+      ],
+      "verified_scope": "实现/验证记录与本批报告存在，原失败保留。",
+      "actual_remaining": [
+        "最终全矩阵和长稳/道路证据定位、能力归因更新。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-07",
+      "original_item": "一键说明及旧平台扩展索引",
+      "review_classification": "NAVIGATION_UPDATE_PENDING",
+      "evidence_groups": [
+        "requirements"
+      ],
+      "verified_scope": "工程/docs导航有历史ET7入口但状态落后于60/62。",
+      "actual_remaining": [
+        "收尾更新一键说明及旧平台扩展索引，保持历史事实。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-08",
+      "original_item": "全工作区正式构建与相关/全量回归",
+      "review_classification": "BUILD_AND_FUNCTIONAL_TESTS_PASS_LINT_FAILURES_RETAINED",
+      "evidence_groups": [
+        "build62",
+        "native62"
+      ],
+      "verified_scope": "28包构建、928适配器测试及17功能CTest目标通过；6 lint失败保留。",
+      "actual_remaining": [
+        "不得称CTest全绿；将既有lint失败与两次命令错误单列，必要最终diff复核。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-09",
+      "original_item": "安装态/CARLA_ROS真实消费者/综合长稳/负向恢复",
+      "review_classification": "LAYERED_CONSUMERS_READY_FINAL_COMBINATION_PENDING",
+      "evidence_groups": [
+        "identity45",
+        "identity46",
+        "rollback47",
+        "fault53",
+        "recovery54",
+        "recording60",
+        "stop62",
+        "soak62"
+      ],
+      "verified_scope": "安装态/实际Panel/真实CARLA与负向恢复已有有限链。",
+      "actual_remaining": [
+        "道路组合、正式长稳离线审核及剩余声明分支映射未完成。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-10",
+      "original_item": "当前源码与安装态指纹/能力归因表",
+      "review_classification": "FROZEN_RUN_IN_PROGRESS_ATTRIBUTION_PENDING",
+      "evidence_groups": [
+        "approval",
+        "build62",
+        "stop62",
+        "soak62"
+      ],
+      "verified_scope": "本批源码冻结及安装/探针指纹随运行记录，原生失败独立留证。",
+      "actual_remaining": [
+        "运行完成复核源码/实际安装ELF/探针未变；最终能力归因表区分算法、平台安全、证据不足。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-11",
+      "original_item": "反向车道只交换一次/动态停车完整因果链",
+      "review_classification": "CURRENT_VERSION_CAUSAL_JOIN_PENDING",
+      "evidence_groups": [
+        "roads",
+        "fault53",
+        "arrival56"
+      ],
+      "verified_scope": "ET3历史非对称反向原交换证据和ET6/7物理运动证据存在；53为平台故障制动，不能当算法避停。",
+      "actual_remaining": [
+        "当前反向车道只交换一次的生产链/测试串联、动态障碍原生停车完整因果仍需明确核验；不能仅用静态障碍或全场锁存代替。"
+      ],
+      "stage_pass_claimed": false
+    },
+    {
+      "id": "DELIVERY-12",
+      "original_item": "独立最终review及现场确认",
+      "review_classification": "INDEPENDENT_INTERIM_REVIEW_ONLY_USER_VISUAL_PENDING",
+      "evidence_groups": [
+        "identity46",
+        "fault53",
+        "arrival56",
+        "soak62"
+      ],
+      "verified_scope": "本代理独立复核方案、局部修改、矩阵；历史独立有限审查可复用。",
+      "actual_remaining": [
+        "最终raw审计及全部交付diff后独立终审，用户实际灯色/详情/轨迹现场确认。"
+      ],
+      "stage_pass_claimed": false
+    }
+  ],
+  "evidence_registry": {
+    "approval": [
+      "runs/extra-task-7/20261019/implementation/user-design-approval.json",
+      "runs/extra-task-7/20261029/recorder-readiness-60/approval-20261030.json"
+    ],
+    "catalog": [
+      "docs/03_扩展任务/Extra-Task-7故障与健康目录.md",
+      "runs/extra-task-7/20261026/continuation-01/diagnostic-catalog-18.json",
+      "runs/extra-task-7/20261030/acceptance-61/current-ui-code-index.json"
+    ],
+    "budget": [
+      "docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md",
+      "runs/extra-task-7/20261027/budget-approval-33/approval.json",
+      "runs/extra-task-7/20261027/input-age-42/review-final.json"
+    ],
+    "identity45": [
+      "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+      "runs/extra-task-7/20261029/readiness-45/review-original-gid.json"
+    ],
+    "identity46": [
+      "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+      "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json"
+    ],
+    "rollback47": [
+      "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+      "runs/extra-task-7/20261029/rollback-retry-47/README.md"
+    ],
+    "geometry32": [
+      "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+      "runs/extra-task-7/20261027/identity-matrix-32/audit.json"
+    ],
+    "fault53": [
+      "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json"
+    ],
+    "recovery54": [
+      "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json"
+    ],
+    "arrival56": [
+      "runs/extra-task-7/20261029/arrival-motion-56/independent-review.json",
+      "runs/extra-task-7/20261029/arrival-motion-56/checkpoint-56.json"
+    ],
+    "shutdown57": [
+      "runs/extra-task-7/20261029/shutdown-cause-57/review-source.json",
+      "runs/extra-task-7/20261029/shutdown-cause-57/review-live.json"
+    ],
+    "input42": [
+      "runs/extra-task-7/20261027/input-age-42/review-final.json",
+      "runs/extra-task-7/20261027/input-age-42/installed-step-audit.json"
+    ],
+    "input59": [
+      "runs/extra-task-7/20261029/nonempty-age-audit-59/input-age-audit.json",
+      "runs/extra-task-7/20261029/nonempty-age-audit-59/startup-gap-analysis.json",
+      "runs/extra-task-7/20261029/nonempty-age-audit-59/review-final.json"
+    ],
+    "recorder41": [
+      "runs/extra-task-7/20261027/recorder-repair-41/review-and-results.json"
+    ],
+    "wiring43": [
+      "runs/extra-task-7/20261027/runtime-wiring-43/review-final.json"
+    ],
+    "recording60": [
+      "runs/extra-task-7/20261029/recorder-readiness-60/implementation-review.json",
+      "runs/extra-task-7/20261029/recorder-readiness-60/live-02/offline-prefix-audit.json",
+      "runs/extra-task-7/20261029/recorder-readiness-60/regression-02.xml"
+    ],
+    "layered61": [
+      "runs/extra-task-7/20261030/acceptance-61/ownership-review.json",
+      "runs/extra-task-7/20261030/acceptance-61/safety-regression.xml",
+      "runs/extra-task-7/20261030/acceptance-61/diagnostic-regression.xml",
+      "runs/extra-task-7/20261030/acceptance-61/native-test-summary.json"
+    ],
+    "build62": [
+      "runs/extra-task-7/20261031/acceptance-62/build-01.log",
+      "runs/extra-task-7/20261031/acceptance-62/regression-01.xml",
+      "runs/extra-task-7/20261031/acceptance-62/targeted-01.xml"
+    ],
+    "native62": [
+      "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+      "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+      "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+      "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+      "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+      "runs/extra-task-7/20261031/acceptance-62/native-test-results.json"
+    ],
+    "stop62": [
+      "runs/extra-task-7/20261031/acceptance-62/active-stop-audit.json",
+      "runs/extra-task-7/20261031/acceptance-62/active-stop-01/offline-prefix-audit.json",
+      "runs/extra-task-7/20261031/acceptance-62/host-post-stop.json"
+    ],
+    "soak62": [
+      "runs/extra-task-7/20261031/acceptance-62/README.md",
+      "runs/extra-task-7/20261031/acceptance-62/run-final-soak.py",
+      "runs/extra-task-7/20261031/acceptance-62/probe-final-soak.py",
+      "runs/extra-task-7/20261031/acceptance-62/soak-01/source-before.json",
+      "runs/extra-task-7/20261031/acceptance-62/soak-01/probe-hashes.json"
+    ],
+    "roads": [
+      "docs/03_扩展任务/Extra-Task-3实施与验证记录.md",
+      "docs/03_扩展任务/Extra-Task-4实施与验证记录.md",
+      "docs/03_扩展任务/Extra-Task-5实施与验证记录.md",
+      "docs/03_扩展任务/Extra-Task-5原生源码缺陷台账.md"
+    ],
+    "requirements": [
+      "runs/extra-task-7/20261019/preflight/et7-requirement-coverage-baseline.json",
+      "docs/03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md",
+      "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md"
+    ]
+  },
+  "evidence_path_verification": [
+    {
+      "path": "docs/03_扩展任务/Extra-Task-3实施与验证记录.md",
+      "exists": true,
+      "bytes": 56854,
+      "sha256": "e6a3a04049c366bb24d7af31ebbeb8215616bfa0b751f07ca4905cce76fcf37a"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-4实施与验证记录.md",
+      "exists": true,
+      "bytes": 32349,
+      "sha256": "6e84ec8a84b3777f834dd502334ac2efd77fecd356af20ee6a6b5af822b24769"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-5原生源码缺陷台账.md",
+      "exists": true,
+      "bytes": 11150,
+      "sha256": "abd38ec8daa10bf000e36b11274c70e880a07d4780e8cb7683ce5367df142e48"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-5实施与验证记录.md",
+      "exists": true,
+      "bytes": 129917,
+      "sha256": "11c9098d554723acdc86ce8ef585972c87e39e824c9af5d0e872b19753a88177"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md",
+      "exists": true,
+      "bytes": 11290,
+      "sha256": "5614ea6d2807f9b16164e0f4f6ce3bcf416fae870fa38df42d3912bf63b51cfe"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-7故障与健康目录.md",
+      "exists": true,
+      "bytes": 54535,
+      "sha256": "ad7472817376851f4362a503e72c96b8b501ec4a062c365af7423a001e4373e1"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md",
+      "exists": true,
+      "bytes": 10941,
+      "sha256": "7608623458841d989f0ae66bc0d113787f410616dbc2ccff5b14175eb02ed2b0"
+    },
+    {
+      "path": "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md",
+      "exists": true,
+      "bytes": 22148,
+      "sha256": "f501696ce7f4fd0d0d9a7038649dde1c25ee40121f9b7e798b67e211aaa11529"
+    },
+    {
+      "path": "runs/extra-task-7/20261019/implementation/user-design-approval.json",
+      "exists": true,
+      "bytes": 540,
+      "sha256": "17036e78b4138f3de06392754c7ffc450a09781ed8c80d17c9698158d7ccdc58"
+    },
+    {
+      "path": "runs/extra-task-7/20261019/preflight/et7-requirement-coverage-baseline.json",
+      "exists": true,
+      "bytes": 16760,
+      "sha256": "b56825f53abd6efbe1a1be473caa5afb3d5c858cc59b6dde1157d388eaf2253e"
+    },
+    {
+      "path": "runs/extra-task-7/20261026/continuation-01/diagnostic-catalog-18.json",
+      "exists": true,
+      "bytes": 272979,
+      "sha256": "60a3e70c892dc2cc4bf20c979b574354ad89bbea51d9e0cbd39e7d8d932bbac9"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/budget-approval-33/approval.json",
+      "exists": true,
+      "bytes": 776,
+      "sha256": "91f020b4caf81bcd4669669cde3af8f974fb92c029bcce5f55393f25f11d047b"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+      "exists": true,
+      "bytes": 6388,
+      "sha256": "e1587f5351005401e43e7f8fc2bfdc8e8a80f92bb2623c16ac20e971af8917b1"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+      "exists": true,
+      "bytes": 11240,
+      "sha256": "f9ed092731ecac2d017dab9d0c170e248dab82fd80a3bc859c346b71fc5d01b7"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/input-age-42/installed-step-audit.json",
+      "exists": true,
+      "bytes": 257,
+      "sha256": "6f1343cafa67f8e93a134fe961b7083f88bf3eef904b6d6c7070cdc3f39a17d0"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/input-age-42/review-final.json",
+      "exists": true,
+      "bytes": 2676,
+      "sha256": "de0a274c88b280268e84aca354d26e0e180f168f07a5d2a2d0fa57dd58aaee4f"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/recorder-repair-41/review-and-results.json",
+      "exists": true,
+      "bytes": 2092,
+      "sha256": "5a3af7ec2a603b1178698be399d9f179e460a622aae884caee440b269f8fd14f"
+    },
+    {
+      "path": "runs/extra-task-7/20261027/runtime-wiring-43/review-final.json",
+      "exists": true,
+      "bytes": 1485,
+      "sha256": "f25116906f3e4a4508311403d7349cca5df8790125e14ff916dc250766ae6c38"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/arrival-motion-56/checkpoint-56.json",
+      "exists": true,
+      "bytes": 2593,
+      "sha256": "e8843d82e4b9c35c8de981a5bc88ace8958a4358ac5a27ae91c3ca1ff79354ca"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/arrival-motion-56/independent-review.json",
+      "exists": true,
+      "bytes": 8450,
+      "sha256": "fae61e2e1abadbdc39b23fd80af7a398fa813f7b5ae3c9ab8b49731bfdc63eb7"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json",
+      "exists": true,
+      "bytes": 1327,
+      "sha256": "6ca3ee9eea7fe3371e026c1d60e9891b70e43be17cd7674a46d57ebc454c93d8"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+      "exists": true,
+      "bytes": 1148,
+      "sha256": "2d6dee88171ef6d8922fea45d3b32d5397e34765e64c22f33eaa99cbbe29dfca"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/nonempty-age-audit-59/input-age-audit.json",
+      "exists": true,
+      "bytes": 117289,
+      "sha256": "2b10665d496bdcefdfa6fa0f24ccea8ca358c8f771d0eaebc5fa0fa17ede380b"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/nonempty-age-audit-59/review-final.json",
+      "exists": true,
+      "bytes": 4135,
+      "sha256": "d0dd4219b32ebfa8b5742b9a492b80608fc8c873ad3238a9654dd5cb35ff6d2f"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/nonempty-age-audit-59/startup-gap-analysis.json",
+      "exists": true,
+      "bytes": 3110,
+      "sha256": "223f367f3053c9bb3222c851ddb71764aff3a913437135230f181766550230db"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+      "exists": true,
+      "bytes": 2855,
+      "sha256": "aac5ba311d784956397c635a48f4af9a15291a7f728002691ca8030e532695e0"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+      "exists": true,
+      "bytes": 4136,
+      "sha256": "6fbf3decdab064b1cd39172d4ac4deb01f710d866820a4f452fb3bd3f829c033"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+      "exists": true,
+      "bytes": 654,
+      "sha256": "f64d3bac4122f50f11ba9921d3051e876f5190ebfcc1562c6152a266f5697222"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+      "exists": true,
+      "bytes": 952,
+      "sha256": "f5ae7716b8d3785c50bcea5b9f4e2aad3d24e4c46022fba0a70aa835321a5170"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/recorder-readiness-60/approval-20261030.json",
+      "exists": true,
+      "bytes": 1440,
+      "sha256": "e51fde9d21f28810a7a6c5ae25519d9729ef8e39410704fdfb67f982323971f0"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/recorder-readiness-60/implementation-review.json",
+      "exists": true,
+      "bytes": 3038,
+      "sha256": "062fc95cccade62c50a798966b1c24ddef096d6bd6703a531e4d73f89785895d"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/recorder-readiness-60/live-02/offline-prefix-audit.json",
+      "exists": true,
+      "bytes": 4795,
+      "sha256": "2910306ceeaadfd36b3583c8b3845ca0f1bbe11bf2769402a703288b49265e19"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/recorder-readiness-60/regression-02.xml",
+      "exists": true,
+      "bytes": 131050,
+      "sha256": "0c70b10a72fbc4d4f3915134e16bf99625ff7d7281ef4a91ac7893cc678da67c"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+      "exists": true,
+      "bytes": 4566,
+      "sha256": "39f52db371fedd62652a053f9635e0bd5f86988c3a6039d4864991e1499bca55"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+      "exists": true,
+      "bytes": 3054,
+      "sha256": "73189e00a99e3dda400f6f287a3c4c32c0ab7f72c61d6dd81a5ffe04033bc5d4"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/shutdown-cause-57/review-live.json",
+      "exists": true,
+      "bytes": 10933,
+      "sha256": "d8e3cde6ccced95ed32e4247fdd56d221caea57eeec17e10a560e5bf953f70e2"
+    },
+    {
+      "path": "runs/extra-task-7/20261029/shutdown-cause-57/review-source.json",
+      "exists": true,
+      "bytes": 3499,
+      "sha256": "2b6db760e871b2b42d6f072977365b95c4d26218bce2602bedd7d4ac6b7f8b6f"
+    },
+    {
+      "path": "runs/extra-task-7/20261030/acceptance-61/current-ui-code-index.json",
+      "exists": true,
+      "bytes": 7812,
+      "sha256": "030be467f4ec8838a0bfcfdd73341945160d52f302d32f7d704ad8b5dfc92f5e"
+    },
+    {
+      "path": "runs/extra-task-7/20261030/acceptance-61/diagnostic-regression.xml",
+      "exists": true,
+      "bytes": 14353,
+      "sha256": "3de4bbe25d532bab6eac295dfc89bb1d89b991c9d562f7b399bfffacc7c26ff4"
+    },
+    {
+      "path": "runs/extra-task-7/20261030/acceptance-61/native-test-summary.json",
+      "exists": true,
+      "bytes": 1152,
+      "sha256": "0742693b42463eb69b3ee70f7ca947529ddc9318529fe6c90aa4b47b587351d2"
+    },
+    {
+      "path": "runs/extra-task-7/20261030/acceptance-61/ownership-review.json",
+      "exists": true,
+      "bytes": 5527,
+      "sha256": "d9357a0b9538b53d19b4e91af7229fb01fd77c799f9e48a2f26edfdb201fc01d"
+    },
+    {
+      "path": "runs/extra-task-7/20261030/acceptance-61/safety-regression.xml",
+      "exists": true,
+      "bytes": 22254,
+      "sha256": "2e74234d00955bf0bba187ac2d10acd91fcf0c0851444490c0ced1e161776100"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/README.md",
+      "exists": true,
+      "bytes": 4343,
+      "sha256": "c4ec3a3420a0fce2222ba591dbf6618f74215061bbb58281165e88a2a81c0440"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/active-stop-01/offline-prefix-audit.json",
+      "exists": true,
+      "bytes": 4793,
+      "sha256": "47704fe74ecfff360b71884e48a8698d95cf28f7e4d462cd1faf14ee99f8ba06"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/active-stop-audit.json",
+      "exists": true,
+      "bytes": 2417,
+      "sha256": "db28a5cbd41b7be7d396f87c96d652f1e024341bac46be27420a2d2717d94f3a"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/build-01.log",
+      "exists": true,
+      "bytes": 2256,
+      "sha256": "201cc385ea738d56fe0526342192487591a3f4541f5d5356a68111c5017bf618"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+      "exists": true,
+      "bytes": 5641,
+      "sha256": "6ba8254babc01da2b97b10a13005234fca1e60d363b126019afe5f7818ac4b2c"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+      "exists": true,
+      "bytes": 9141,
+      "sha256": "fdf0db62268d59894f8438a50645f2340645ee4c8a9c960f403bacb0a5569ebe"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/host-post-stop.json",
+      "exists": true,
+      "bytes": 98,
+      "sha256": "a99c2c7c5b062ed195553896b34a5e54e5f717d0c572a99fcdc9bdffad862c73"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+      "exists": true,
+      "bytes": 12543,
+      "sha256": "17d35c54da884da450928dececa080f75815585c51b37bd81b64c3ae8e5a36f7"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+      "exists": true,
+      "bytes": 171525,
+      "sha256": "87839657fcd55b4ea293607825a846d2d67c447454b17c57d1e9182ae6b3122d"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+      "exists": true,
+      "bytes": 1718,
+      "sha256": "fe5cca2e16784c0ffec2e736a0683c15d4c63056419d15950177bbbfe72815f1"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/probe-final-soak.py",
+      "exists": true,
+      "bytes": 12113,
+      "sha256": "c619c323cff11db57437bd174f0061b4d2df66ff32c3e1f1901dcc3bb1a310d6"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/regression-01.xml",
+      "exists": true,
+      "bytes": 132048,
+      "sha256": "3fcea8106ea3fbd14b0e200897b3f064d71389647af654b91ab51e32afbee19e"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+      "exists": true,
+      "bytes": 10978,
+      "sha256": "926d8502d4f15e3dd819e8fc0565221897a25baa36c44d3a6495f45fbca8a9f8"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/run-final-soak.py",
+      "exists": true,
+      "bytes": 6204,
+      "sha256": "a9236fbedc0bd456fd37826b6028c55f4d618665154119eee5892e749aaae971"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/probe-hashes.json",
+      "exists": true,
+      "bytes": 561,
+      "sha256": "1ebc7c1088766e67f0643c5b9c9bc7b7e0892e9863865e4ea3e05ac93bda72a1"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/source-before.json",
+      "exists": true,
+      "bytes": 108179,
+      "sha256": "8f52fdb41e2295d0b404b1ed2bff392ea4ebaec1f1ece534715bad3995b6b3fa"
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/targeted-01.xml",
+      "exists": true,
+      "bytes": 9741,
+      "sha256": "0c35f894d0adc1816cc46c1593d0092b6622ad7fc9abbf9a49aed688e32aa05d"
+    }
+  ],
+  "current_validation": {
+    "full_build": "build-01.log: 28 packages finished, 52.3s; stderr from three packages retained, no blanket warning-free claim.",
+    "adapter_tests": {
+      "passed": 928,
+      "failures": 0,
+      "skipped": 0,
+      "evidence": "runs/extra-task-7/20261031/acceptance-62/regression-01.xml"
+    },
+    "functional_ctest_targets": [
+      {
+        "package": "carla_sim_msgs",
+        "test": "diagnostic_source_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "local_path_planner",
+        "test": "diagnostic_trajectory_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "local_path_planner",
+        "test": "diagnostic_input_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "diagnostic_decider_input_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "diagnostic_cycle_timing_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "diagnostic_work_budget_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "diagnostic_tf_dependency_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "diagnostic_service_budget_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "carla_sim_rviz_panel",
+        "test": "authority_event_history_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "carla_sim_rviz_panel",
+        "test": "module_diagnostic_observer_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "carla_sim_rviz_panel",
+        "test": "obstacle_operation_results_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "carla_sim_rviz_panel",
+        "test": "gp_fault_observer_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "carla_sim_rviz_panel",
+        "test": "module_diagnostic_render_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "route_planner",
+        "test": "direct_decoder_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "route_planner",
+        "test": "dji_failure_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "route_planner",
+        "test": "plan_validation_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "route_planner",
+        "test": "route_planner_config_test",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "failed": false,
+        "skipped": false
+      }
+    ],
+    "retained_lint_failures": [
+      {
+        "package": "local_path_planner",
+        "test": "flake8",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": true,
+        "skipped": false
+      },
+      {
+        "package": "local_path_planner",
+        "test": "lint_cmake",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": true,
+        "skipped": false
+      },
+      {
+        "package": "local_path_planner",
+        "test": "uncrustify",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": true,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "copyright",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": true,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "cpplint",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": true,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "uncrustify",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": true,
+        "skipped": false
+      }
+    ],
+    "other_passing_static_targets": [
+      {
+        "package": "local_path_planner",
+        "test": "cppcheck",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "local_path_planner",
+        "test": "pep257",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "local_path_planner",
+        "test": "xmllint",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "cppcheck",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "flake8",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "lint_cmake",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "pep257",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      },
+      {
+        "package": "move_base",
+        "test": "xmllint",
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "failed": false,
+        "skipped": false
+      }
+    ],
+    "lint_disposition": "Six failures are retained and separate from 17 functional targets. Parent classified them as existing lint issues; reviewer verified current XML failures and did not independently rerun historical baseline lint. No algorithm formatting changes requested; cannot say all CTest passed.",
+    "command_errors": [
+      {
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/global_path_planner-ctest.log",
+        "kind": "wrong build directory",
+        "fact": "ws/build/global_path_planner does not exist; no test execution; corrected package is route_planner."
+      },
+      {
+        "evidence": "runs/extra-task-7/20261031/acceptance-62/route_planner-ctest.log",
+        "kind": "test selection matched zero tests",
+        "fact": "No tests were found; route_planner-ctest.xml contains zero testcases; not a pass. Later route_planner-all-ctest.xml executes four functional targets successfully."
+      }
+    ],
+    "active_stop": "active-stop-audit.json independently read: recorder clean exit, original task FAILED complete=true, drops0 and writer_error empty; move_base exit-6 retained, no full-process-clean claim."
+  },
+  "actionable_remainder": [
+    "Finish current fixed-window soak, audit raw resources/frames/10 task and four motion archives and source/install/probe freezes; preserve any failure.",
+    "Narrow and run still-unproven road/static-edit/persistence/input combined case; independently join reverse-lane and dynamic native-stop causal evidence.",
+    "Join module-stage/declared-code/negative-recovery matrices from existing real branches; only test confirmed uncovered branches, not every code physically.",
+    "Finish documentation/navigation/recovery and capability attribution; retain six lint failures, two command mistakes, native failures and shutdown -6 scope.",
+    "Independent final review after raw audit and final diff; user现场确认灯色、详情、轨迹。"
+  ],
+  "limitations": [
+    "This is an interim independent recommendation, not approval of stage closure.",
+    "Historical review summaries and current XML were inspected; not all historical raw bags were replayed or rehashed.",
+    "Each listed implementation file is a navigation point; this matrix alone does not certify all branches or every code.",
+    "No final outcome from active soak has been used.",
+    "No files except this newly authorized report were written by this reviewer."
+  ]
+}

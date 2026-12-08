@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "service_reply_and_operation",
+      "status": "PASS",
+      "expected_success": true,
+      "error": null,
+      "simulated_seconds": 0.113,
+      "spins": {
+        "service": 3,
+        "subscription": 3
+      }
+    },
+    {
+      "name": "missing_service_reply",
+      "status": "PASS",
+      "expected_success": false,
+      "error": "AssertionError: /sim/test response timeout",
+      "simulated_seconds": 15.003999999999785,
+      "spins": {
+        "service": 484,
+        "subscription": 484
+      }
+    },
+    {
+      "name": "rejected_reply",
+      "status": "PASS",
+      "expected_success": false,
+      "error": "AssertionError: {'accepted': False, 'operation_id': 'op1'}",
+      "simulated_seconds": 0.062,
+      "spins": {
+        "service": 2,
+        "subscription": 2
+      }
+    },
+    {
+      "name": "missing_operation_completion",
+      "status": "PASS",
+      "expected_success": false,
+      "error": "RuntimeError: scene operation deadline",
+      "simulated_seconds": 90.07699999999838,
+      "spins": {
+        "service": 1767,
+        "subscription": 1767
+      }
+    },
+    {
+      "name": "operation_failed",
+      "status": "PASS",
+      "expected_success": false,
+      "error": "AssertionError: {'state': 3}",
+      "simulated_seconds": 0.113,
+      "spins": {
+        "service": 3,
+        "subscription": 3
+      }
+    },
+    {
+      "name": "service_unavailable",
+      "status": "PASS",
+      "expected_success": false,
+      "error": "AssertionError: ",
+      "simulated_seconds": 0.0,
+      "spins": {
+        "service": 0,
+        "subscription": 0
+      }
+    },
+    {
+      "name": "parameter_future_pumps_both",
+      "status": "PASS",
+      "spins": {
+        "service": 3,
+        "subscription": 3
+      }
+    }
+  ],
+  "limits": "Deterministic dispatch/error tests; not proof of DDS latency or unique prior timeout cause."
+}

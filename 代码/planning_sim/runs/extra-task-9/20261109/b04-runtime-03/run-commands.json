@@ -1,0 +1,27 @@
+{
+  "cwd": "project root",
+  "setup": [
+    "/opt/ros/humble/setup.bash",
+    "ws/install/setup.bash"
+  ],
+  "environment": {
+    "ROS_DOMAIN_ID": "173",
+    "ROS_LOCALHOST_ONLY": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ROS_LOG_DIR": "<batch>/observer-ros/<phase>"
+  },
+  "main": [
+    "venv/bin/python3",
+    "<batch>/probe-b04.py",
+    "--project-root",
+    "<root>"
+  ],
+  "recovery_after_stopped_main": [
+    "venv/bin/python3",
+    "<batch>/restore-b01.py",
+    "--project-root",
+    "<root>"
+  ],
+  "retry": "none",
+  "cumulative_budget": "preceding-budget.json + this main/recovery; max900s/10GiB/512MiB"
+}

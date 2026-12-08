@@ -1,0 +1,76 @@
+--- runs/extra-task-9/20261110/b05-runtime-01/probe-b05.py
++++ runs/extra-task-9/20261110/b05-runtime-02/probe-b05.py
+@@ -1,4 +1,4 @@
+-"""One authorized B05 obstacle-narrowing run using the native decision/control chain.
++"""D5-R01 authorized B05 obstacle-narrowing run using the native decision/control chain.
+ 
+ Only public scene/task service requests mutate simulation state. No publishers,
+ world ticks, decision injection, control commands or algorithm overrides.
+@@ -50,7 +50,7 @@
+ verify_activation(activation)
+ assert (activation.identity,activation.map_sha256,activation.xodr_sha256)==(document.map.bundle_id,document.map.effective_sha256,document.map.world_sha256)
+ data={};received={};operations={};counts={};clients={}
+-report=dict(status='STARTING',cases=[],errors=[],scope='D5 six real cubes, native B05 save/load, one 40m task; separate B01 recovery; no injection',
++report=dict(status='STARTING',cases=[],errors=[],scope='D5-R01 six real cubes, native B05 save/load, one 40m task; separate B01 recovery; no injection',
+             limits=dict(wall_seconds=500,observation_seconds=300,total_bytes=10*1024**3,observation_bytes=512*1024**2))
+ raw=(out/'events.jsonl').open('x');requests=(out/'requests.jsonl').open('x')
+ raw_bytes=0;launcher=node=log=None;task='';epoch=0;case=None;cleanup=False
+@@ -58,6 +58,11 @@
+ source_files=json.loads((batch/'runtime-source.json').read_text())['files']
+ report['task_attempts']=0
+ history=json.loads((batch/'preceding-budget.json').read_text())
++main_limit=500-history['seconds']
++observation_limit=main_limit-175
++cleanup_limit=main_limit-145
++assert observation_limit>0, 'no budget left for observation'
++report['limits'].update(wall_seconds=main_limit,observation_seconds=observation_limit,cleanup_seconds=cleanup_limit)
+ 
+ 
+ def fingerprints_match():
+@@ -115,7 +120,7 @@
+         session=Path((state/'run_dir').read_text().strip()).resolve()
+         assert session.is_relative_to(root)
+         report['session']=str(session.relative_to(root))
+-    if now-started>(350 if cleanup else 300):raise TimeoutError('main observation/cleanup deadline')
++    if now-started>(cleanup_limit if cleanup else observation_limit):raise TimeoutError('main observation/cleanup deadline')
+     if launcher is not None and launcher.poll() is not None and not cleanup:raise RuntimeError('owned launcher exited')
+     if task and not cleanup:
+         if counts.get('collision',0):raise RuntimeError('collision observed; stop this task')
+@@ -285,7 +290,7 @@
+             sock.settimeout(.3)
+             assert sock.connect_ex(('127.0.0.1',port))==111, 'CARLA port not confirmed refused'
+     assert json.loads((root/'maps/active_map.json').read_text())==json.loads((batch/'active-map-before.json').read_text())
+-    rclpy.init();node=rclpy.create_node('et9_b05_d5_observer')
++    rclpy.init();node=rclpy.create_node('et9_b05_d5_r01_observer')
+     qos=QoSProfile(depth=10,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+     for typ,kind,topic,policy in [
+         (SimStatus,'status','/sim/status',qos),(TaskContext,'context','/sim/task_context',qos),
+@@ -390,7 +395,7 @@
+     dx,dy=(goal.x-start.x)/distance,(goal.y-start.y)/distance
+     yaw=math.atan2(dy,dx);expected={}
+     report['status']='CREATING_B05'
+-    for longitudinal in (18,20,22):
++    for longitudinal in (18,20.2,22.4):
+         for side in (-1,1):
+             oid=f'et9-b05-{longitudinal}-'+('left' if side==1 else 'right')
+             lateral=side*2.5
+@@ -427,8 +432,8 @@
+             assert abs(math.atan2(math.sin(actual_yaw-yaw),math.cos(actual_yaw-yaw)))<.01
+         return [doc(x) for x in data['obstacles'].obstacles]
+     report['created_obstacles']=verify_layout()
+-    report['layout']=dict(origin=[start.x,start.y],direction=[dx,dy],longitudinal=[18,20,22],
+-                         lateral=[-2.5,2.5],cube_side=2.,clear_width=3.,length=6.)
++    report['layout']=dict(origin=[start.x,start.y],direction=[dx,dy],longitudinal=[18,20.2,22.4],
++                         lateral=[-2.5,2.5],cube_side=2.,clear_width=3.,length=6.4)
+     scene_file.parent.mkdir(parents=True,exist_ok=False)
+     service(SaveScene,'/sim/save_scene',SaveScene.Request(scene_epoch=data['status'].scene_epoch,output_path=str(scene_file)))
+     saved=SceneStore.load(scene_file)
+@@ -493,7 +498,7 @@
+     report['session_bytes']=sum(p.stat().st_size for p in session.rglob('*') if p.is_file() and not p.is_symlink()) if session else 0
+     report['observer_bytes']=sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
+     report['active_map_after']=json.loads((root/'maps/active_map.json').read_text())
+-    if (report['duration_seconds']>500 or report['duration_seconds']+history['seconds']>500 or any(v!=111 for v in report['ports_after'].values())
++    if (report['duration_seconds']>main_limit or report['duration_seconds']+history['seconds']>500 or any(v!=111 for v in report['ports_after'].values())
+             or report['observer_bytes']+history['observer_bytes']>report['limits']['observation_bytes']
+             or report['session_bytes']+report['observer_bytes']+history['session_bytes']+history['observer_bytes']>report['limits']['total_bytes']):
+         report['errors'].append('main time/port boundary not satisfied')

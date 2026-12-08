@@ -1,0 +1,51 @@
+{
+  "wall_time": 1791873561.896981,
+  "read_only": true,
+  "commands": [
+    {
+      "argv": [
+        "nvidia-smi",
+        "--query-gpu=uuid,name,memory.total,memory.used,memory.free",
+        "--format=csv"
+      ],
+      "code": 0,
+      "stdout": "uuid, name, memory.total [MiB], memory.used [MiB], memory.free [MiB]\nGPU-920a8460-9f4d-6742-f02d-599cfd0935fc, NVIDIA RTX A4000, 16376 MiB, 4045 MiB, 11909 MiB\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "nvidia-smi"
+      ],
+      "code": 0,
+      "stdout": "Tue Oct 13 14:39:21 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 595.99.02              Driver Version: 595.99.02      CUDA Version: 13.2     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA RTX A4000               Off |   00000000:17:00.0  On |                  Off |\n| 45%   58C    P8             18W /  140W |    4045MiB /  16376MiB |     33%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            2555      G   /usr/lib/xorg/Xorg                      528MiB |\n|    0   N/A  N/A            2741      G   /usr/bin/gnome-shell                    186MiB |\n|    0   N/A  N/A            4117      G   .../8995/usr/lib/firefox/firefox        386MiB |\n|    0   N/A  N/A            4957      G   ...rack-uuid=3190708988185955192        222MiB |\n|    0   N/A  N/A          171704    C+G   ...Linux/CarlaUE4-Linux-Shipping       2502MiB |\n|    0   N/A  N/A          171998      G   /opt/ros/humble/lib/rviz2/rviz2           4MiB |\n+-----------------------------------------------------------------------------------------+\n",
+      "stderr": ""
+    }
+  ],
+  "owned_carla_pid": 171696,
+  "server_exists": true,
+  "owned_carla_status": [
+    "Name:\tCarlaUE4.sh",
+    "State:\tS (sleeping)",
+    "VmSize:\t    2896 kB",
+    "VmHWM:\t    1816 kB",
+    "VmRSS:\t    1816 kB",
+    "Threads:\t1"
+  ],
+  "owned_carla_executable": "/usr/bin/dash",
+  "owned_carla_stat": "171696 (CarlaUE4.sh) S 171599 171696 171696 0 -1 4194304 2571 928 0 0 0 4 0 1 20 0 1 0 1815005 2965504 384 18446744073709551615 107958899286016 107958899366293 140732318866096 0 0 0 0 6 65536 1 0 0 17 1 0 0 0 0 0 107958899392240 107958899397152 107959334375424 140732318873733 140732318873858 140732318873858 140732318879678 0\n",
+  "process_memory_scope": "owned CarlaUE4.sh wrapper RSS above; engine descendants recorded separately",
+  "owned_descendants": [
+    {
+      "pid": 171704,
+      "exe": "/home/leador/planning_sim/vendor/carla-0.9.16/CarlaUE4/Binaries/Linux/CarlaUE4-Linux-Shipping",
+      "status": [
+        "Name:\tCarlaUE4-Linux-",
+        "State:\tR (running)",
+        "VmSize:\t 6366640 kB",
+        "VmHWM:\t11739028 kB",
+        "VmRSS:\t 3135760 kB",
+        "Threads:\t98"
+      ]
+    }
+  ]
+}

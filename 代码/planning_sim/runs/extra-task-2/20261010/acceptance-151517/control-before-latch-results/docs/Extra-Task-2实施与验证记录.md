@@ -1,0 +1,117 @@
+# Extra Task 2 实施与验证记录
+
+日期：2026-10-10（Asia/Shanghai）  
+状态：**已按确认方案实现并完成部分验证；完整 ET2 联机验收未完成，阶段保持开放。**  
+范围：[需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[基线 v1.3 / D14–D15](Extra-Task-2至7阶段需求基线与决定记录.md)、[已确认设计](Extra-Task-2模块诊断来源审计与实施设计.md)。
+
+本轮授权：用户确认“成功后清除故障”，随后要求“方案定好了就开始修改代码”。按最小四包方案实施；不延伸到任务/请求关联、move_base、业务规划或控制能力。独立源码审查和主助手证据复核已执行。实现状态见[机器报告](../runs/extra-task-2/20261010/implementation-141754/result.json)。
+
+## 实现与需求映射
+
+| 用户要求 / 需求 | 实现 | 验证及边界 |
+| --- | --- | --- |
+| GP 源头发布最新故障，RViz 接收 | `communication_msgs/msg/GlobalPlannerFault`；`route_planner` 发布 `/diagnostics/global_planner`；ScenePanel 直接消费 | 安装态消息与插件加载、真实 GP/map 服务请求、实际面板标签和截图；没有日志解析适配层 |
+| 成功后清除，原日志保留 | 源头递增 `state_sequence`，清空故障码、原因、时间、阶段与证据；失败/清除写出带源实例和状态序号的日志 | 普通路线和 TSP 各 8 次真实失败→非空成功→清除；所有收到的状态转换均能匹配原日志；任意调用者成功均可清除，不判定任务归属 |
+| 不修改 move_base、不显示任务/请求关联 | 原服务、TaskContext、action 不扩展；GP 行独立于任务阶段 | 源码指纹证明相关原文件未改变；4 包实施之外的业务源码未修改 |
+| 首因、中文原因、阶段及证据 | 原 `planning_fault` 提供码与原因；失败出口冻结诊断副本 | 52 个原码静态映射一致；真实探针触发 GP2001、GP2008、GP2005；报告时间/阶段是失败出口采集值，不宣称最初内部失败时刻 |
+| TSP 不污染原故障状态 | RAII 临时隔离 `current_fault_`，捕获诊断后恢复原值；在原本返回失败的少量分支补既有错误码 | 实际“初始化 GP2005→TSP GP2008→普通路线仍 GP2005”；保留原服务结果，没有新拒绝条件 |
+| 晚订阅、旧序号、重启、换图观测边界 | Reliable / Transient Local / KeepLast(1)；源实例、GID、boot ID、epoch 与单调时间校验；成功清除状态递增 | 实际晚订阅、同 epoch 重启；纯接收器测试覆盖旧状态、身份矛盾、时间回退、换图退休源及同 epoch 回滚。真实 ET1 换图回滚仍待验收 |
+| 停更与恢复，健康不伪装正常 | 周期 1 Hz，状态变化立即发；面板 5 Hz 刷新，2.5/5 秒探针显示通路延迟/停更 | 实際暂停自有 GP 进程，观察停更后恢复收包仍保留故障；通路颜色不代表模块健康，未知源/时钟/健康为灰色 |
+| 四页、折叠和 11 个模块 | 模块状态、地图/道路、障碍、任务/记录；区域标题保留摘要；已有基础回读和未接入范围逐行说明 | 实际插件四页和 600×650、900×740 离屏截图；准确定位 GP 折叠按钮后触发真实故障，隐藏详情时摘要继续更新；首次隔离阶段实际 RViz 窗口/DPI 未确认；后续用户确认见末尾联机增量 |
+| 诊断不得改变业务能力、安全门 | 诊断初始化/捕获/发布异常隔离；展示层没有控制写入或安全锁清除权限 | 实際诊断参数类型错误产生 `GP_DIAGNOSTIC_INIT_ERROR`，原 GP 仍返回非空真实路线；既有适配器 141 个测试回归 |
+
+变更仅涉及 `communication_msgs`、`route_planner`、`carla_sim_rviz_panel` 和 `carla_sim_adapter` 的两个 launch 文件。原始 755 个源码文件中 10 个修改，新增 6 个；其余 745 个原文件字节不变。修改前副本和[实施补丁](../runs/extra-task-2/20261010/implementation-141754/implementation.patch)已保留，不重置或覆盖用户的 AGENTS/template 改动。详见[源码核验](../runs/extra-task-2/20261010/implementation-141754/source-integrity.json)。
+
+消息 schema_version=1，共 16 字段，不含 task/request/action 标识。初始无记录与成功清除可区分；取消、超时或恢复收包本身不清除。没有任务关联意味着任何一次原 GP 成功都能清除展示故障，不能据此清后端安全锁。历史失败记录继续保留。
+
+## 验证结果与原始证据
+
+证据根：`runs/extra-task-2/20261010/implementation-141754/`。
+
+| 层级 | 结果 | 证据 |
+| --- | --- | --- |
+| 源码/语法/差异 | 修改范围受控；Python AST 解析及 diff 检查；原服务、任务 schema 与业务包保持原字节 | `source-integrity.json`、`implementation.patch` |
+| 原码映射 | 52/52 原枚举、中文原因及审计目录一致；静态映射通过，不是 52 类全部真实触发 | [码表报告](../runs/extra-task-2/20261010/implementation-141754/gp-code-coverage.json) |
+| 构建 | 工作区 28 包构建成功；后续 UI 小修再次重建面板；没有系统安装或逐包 make.sh | `build-workspace.log`、`build-final-affected3.log`、`build-final-ui-title.log` |
+| 单元/回归 | 188 个业务及边界用例，无错误/失败：新增 6、GP 原测试 35、首因库 6、适配器 141 | [测试摘要](../runs/extra-task-2/20261010/implementation-141754/test-summary.json)、`tests-final-layout.log` |
+| 工具测试摘要 | colcon 总计 437 tests、0 errors、0 failures、69 skipped；包括 CTest 包装和生成消息 lint，不等同 437 个独立业务用例 | 同上；69 项生成消息 cppcheck 跳过明确保留，不计作通过 |
+| 安装态 | 新消息实际可导入/显示；algorithm launch 参数可解析且包含 scene_epoch；实际 pluginlib 加载已安装 ScenePanel | `install-entry-check.log`、最终探针 |
+| 隔离真实消费者 | `ros-probe-8` 的 44 项检查 PASS_SCOPE_LIMITED，所有自有进程正常清理 | [探针结果](../runs/extra-task-2/20261010/implementation-141754/ros-probe-8/result.json)、`source-messages.jsonl`、`ui/ui-events.jsonl`、`gp-*.log` |
+| 负向/恢复 | 实际请求和初始化错误、停更、实例重启、诊断设施错误、面板关闭重开均留证；失败历史未删除 | [负向报告](../runs/extra-task-2/20261010/implementation-141754/negative-evidence.json) |
+
+真实链路探针使用安装态 GP、原地图服务和通过 pluginlib 加载的实际 ScenePanel，用测试 ROS node 调用原 `connectRos()`；Qt 使用 offscreen 平台。它不创建 CARLA 客户端、不调用 tick、不合成原规划成功或故障。路线成功选择原业务地图已有可通行直线边 l_110（p_365→p_366），按原方向和切线构造请求，并要求返回非空路线/TSP。完整 RViz DisplayContext 和 CARLA 物理运行未在本轮验收。
+
+最终 37 个源状态转换延迟样本的 P95 为 **13.655 ms**，度量是“同机源快照生成→离屏面板标签采样”；不是内部故障最初发生→用户可见像素，也不是满载 CARLA/RViz 指标。分布、最大值和逐样本数据见[延迟报告](../runs/extra-task-2/20261010/implementation-141754/latency-summary.json)。该隔离阶段 2.5/5 秒仅为探针预算、参数门当时未关闭；后续用户已确认显示通路参数，见末尾联机增量。
+
+原生日志中仍有最近边距离及关机心跳的 ERROR 打印，已保留并单列于负向报告；不能用日志级别或单一退出码替代原结果、非空路径和故障快照核验。
+
+原始小型诊断采样可随 Git 保存；PNG、ROS/glog 原始目录按本地证据规则排除，仍在当前目录，需另行备份才能异机恢复。不要把安装产物或大截图目录放入 docs。
+
+## 失败与修正过程
+
+- 最初两轮构建暴露手写诊断头文件未随现代 ament 消息 target 导出安装根路径。已补导出并重建真实消费者；失败日志 `build-affected.log`、`build-affected-retry1.log` 保留。
+- `ros-probe-1` 整体 FAILED：首个测试路线用了方向/朝向不匹配的边，原 GP 如实报告 GP6004。修正测试请求选择已有合法方向和切线，不改业务地图、算法或验收成功判据；该失败保留。
+- `ros-probe-2` 整体 FAILED：22 项已通过，但脚本把主动结束、退出码 0 的面板当作后续业务验证的意外退出。修正探针生命周期检查；不将旧报告改成成功。
+- `ros-probe-3` 真实链路验证通过，但当帧截图沿用 Qt 旧布局高度，不能作为稳定视觉验收证据。后续抓图先处理 LayoutRequest。
+- `ros-probe-4` 整体 FAILED：截图控制逻辑在构建期间才保存，旧可执行探针未包含 visual.request 分支。重新编译并核验二进制后独立运行，不改旧结果。
+- `ros-probe-5` 的折叠子项不采用：探针按第一个 QToolButton 点击，可能命中标签页按钮；截图证明 GP 详情未折叠。后续按“GP 故障”文字定位并验证关闭，收到 `gp_folded` 后才触发真实故障。
+- `ros-probe-6` 验证实际 GP 折叠及链路；截图仍显示长模块标题边缘裁切，后续为模块标题设置按字体测量的最小列宽。
+- 早期探针至 `ros-probe-7` 的诊断初始化异常子项不采用：同一参数重复传入，预期错误没有触发。原始日志核验发现该缺口后，移除重复参数并将实际 `GP_DIAGNOSTIC_INIT_ERROR` 日志设为必需条件；最终 `ros-probe-8` 确实出现类型错误，随后原 GP 返回非空真实路线。
+- 最终以 `ros-probe-8` 及重建后的稳定截图作为本轮结论依据；先前报告/截图保持原样，不能用后续成功抹掉失败。
+
+## 复现与下一步
+
+隔离验证执行目录为 `/home/leador/planning_sim/`；环境是现有 ROS2 Humble 和已构建工作区，无需安装依赖、连接 CARLA 或启动现有仿真。预计 20–45 秒；固定案例结束自动清理自有进程。输出为下面指定的新证据目录，目录必须未存在。
+
+```bash
+cd /home/leador/planning_sim
+set -eo pipefail
+source /opt/ros/humble/setup.bash
+source ws/install/local_setup.bash
+export ROS_DOMAIN_ID=184 ROS_LOCALHOST_ONLY=1
+et2_probe_dir="runs/extra-task-2/$(date +%Y%m%d)/replay-$(date +%H%M%S)"
+mkdir -p "$(dirname "$et2_probe_dir")"
+python3 runs/extra-task-2/20261010/implementation-141754/probe_gp_chain.py \
+  "$et2_probe_dir" > "${et2_probe_dir}-driver.log" 2>&1
+```
+
+运行前确认该 ROS domain 未被其他验证使用。成功标志是退出码 0、`result.json` 为 PASS_SCOPE_LIMITED、44 项检查通过且无 cleanup_errors；它仍不等于 ET2 完整验收。失败时保持输出目录，提供 driver.log 首个有效错误及前后 10–30 行；可由助手直接读取，无需转贴整份日志。
+
+真实 GUI 需由用户现场确认。确认旧会话已按现有流程停止后，在工程根目录执行以下完整入口，脚本准备现有环境，预计启动 1–3 分钟，随后前台持续运行；输出 `log/startup-<时间>/one-click-launch.log` 和同目录世界报告。
+
+```bash
+cd /home/leador/planning_sim
+./start_simulation.sh
+```
+
+检查第一页及后续四页/折叠在实际窗口和 DPI 下可读；GP 最新故障、报告时间、阶段及证据能展开查看，真实成功后展示清除，初始无记录不显示独立健康正常。失败时提供启动日志第一个有效错误及前后 10–30 行，停止扩大测试。现有运行进程必须重启才能加载本轮新消息和面板；不要并行启动第二套仿真或 tick owner。
+
+前轮隔离验证结束时的剩余门（历史；后续覆盖以末尾联机增量为准）：真实 CARLA/RViz 消费和窗口缩放；真实 ET1 换图/回滚、计划停止/取消及安全锁存保持；原生离图、拓扑、障碍封路、TF/地图服务故障等类别；消息多源/矛盾注入与候选溢出实测；完整故障目录的严重度、安全动作和恢复证据；真实负载预算固定及完整 T2 回归。冷启动同 epoch 的事务代次未核验、完整事件历史未接入，其余模块健康保持已披露的灰色/未知。
+
+S8 原生障碍减速停车继续待重新验收。ET3–ET7 没有在本轮自动开启；本轮不修改安全门阈值或补偿业务算法以制造通过。
+
+## 2026-10-10 真实联机验收增量
+
+状态：**以下限定场景新增通过证据；ET2 仍开放，后端安全锁存集成验收和完整负载/稳定性门未关闭。** 用户要求继续验收后，确认主机旧仿真已结束、ROS 域 173 为空，沿现有 `start_simulation.sh` 启动本轮自有会话。证据根为 [acceptance-151517](../runs/extra-task-2/20261010/acceptance-151517/result.json)，原始运行事实在 `log/startup-20261010-151530/`。测试没有增加 CARLA 客户端/tick 或控制写入者，没有修改生产源码或业务地图几何。
+
+| 验收内容 | 结论与精确范围 | 证据 |
+| --- | --- | --- |
+| 实际 RViz 布局与详情 | 用户确认四页、折叠、窄窗可读；GP2001 原因、报告时间、route_request 与 x=nan 完整可见。其他故障图片核验折叠摘要 | `ui-user-confirmation.json`、`gp2001-user-confirmation.json`、`native-ui-observations.json` |
+| 原生请求失败与清除 | GP2001/2002/2004/2008/4001 各三次真实失败→原非空路线成功清除，共 30 次调用，实际 RViz 摘要/清除留图 | `native-cases-2/result.json`、逐请求/响应/诊断 JSON 与 PNG |
+| 原图拓扑不可达 | 初始 l_223 起点未找到 fixture，不能据此称整张图无不可达节点。扩大只读检查后，原图 p_173 的可达节点只有三项，p_1 不可达；实际 GP6002→非空成功清除各三次 | `topology-cases/result.json`、`original-graph.json`、`rviz-native-gp6002*.png` |
+| 真实物理障碍封路 | 在 l_223 中点放置自有 CARLA 锥筒，距当时自车 626.885 m；原 runtime 真实轮廓点云触发 GP5006。各三次失败→官方删除实体→非空成功清除；runtime fault 回读保持 0 | `obstacle-cases/result.json`、spawn/delete 原回读、cloud/control JSONL、`rviz-physical-gp5006*.png`；只验 GP 封路诊断，不是 S8 自车障碍减速停车 |
+| 地图服务与 TF 故障 | 独立域 185，真实 map_server 停止/恢复触发 GP1001；没有 TF 发布者时原 replan 触发 GP1002、retry_count=101。各三次失败→普通原规划成功清除，实际安装面板匹配 | `module-cases/result.json`、GP 原日志及 `ui/ui-events.jsonl`；消费者 offscreen，非完整 RViz/物理故障画面 |
+| 真实换图与失败回滚 | 官方切换旧地图后恢复双流，epoch 1→2→3、源实例更新；另精确识别协调器自有候选数据面进程组，每次单次 SIGINT，三次真实 `MAP_SWITCH_ROLLED_BACK`，保持 epoch 3、原 hash，每次新 GP 实例无旧故障 | `map-cases/result.json`、`rollback-cases/result.json`、`injection-*.json`、operation/status/gp JSONL 和实际 RViz PNG。正常恢复原地图不冒充失败回滚 |
+| 正常取消 | 使用原场景服务与 move_base 任务入口，三个任务接受后立即取消，CANCELED、停稳、无控制授权，未新增 GP 故障。原任务记录全部保留 | `cancel-cases-2/result.json`、逐服务回读与启动会话 task 原记录；取消不计导航到点成功 |
+| 协议边界 | 未知 GP42424 保留并“未映射”；同状态矛盾、旧状态、多源、超过 16 候选均拒绝/丢弃；停更恢复三次不清旧故障；同 epoch 换图边界退休旧源、接纳新源 | `protocol-cases/result.json`、`synthetic-fixtures.jsonl`、实际 DDS/安装面板标签；明确只算合成协议输入，不算原生业务故障 |
+| 实际窗口可见延迟 | 故障/清除交替 30 个样本，源快照发布→首个精确匹配实际 RViz compositor 窗口 RGB 的帧捕获完成上界：P95 **80.312 ms**、最大 **82.239 ms**。匹配区域仅稳定 GP 摘要；不代表内部最初故障或物理屏幕扫描时刻 | `pixel-cases-2/result.json`、逐样本原快照/整窗 PNG、`live-pixel-latency.json`。种子清除样本剔除；本轮空闲负载，不代表满载 |
+| 正式显示参数 | 用户确认可见延迟 P95 ≤1 s；源年龄 >2.5 s 提示延迟、>5 s 提示停更。只约束显示通路，不改变安全门或独立健康判定 | `parameter-confirmation.json`；代码原探针值与确认值一致，无需再次改源码/构建 |
+| 保护与最终状态 | 761 个当前源码文件（含新增 6 个）较联机前无差异；两张原图 source/effective/XODR 与 Git 基线相同；43 个成功清除 payload 的码、原因、阶段、两类时间及证据均为空 | `source-and-clear-audit.json`、`final-readback-2/result.json`。任务取消后用官方事务恢复原地图空场景，最终 epoch 5、EDITABLE/IDLE、零障碍、runtime fault=0、throttle=0/brake=1，真实 applied_frame 递增；全量仿真保持运行 |
+
+本轮不改生产源码，复用前轮 28 包正式构建与 188 个业务/边界测试；没有用再次编译或重复既有单测替代新增联机证据。独立 review 与需求覆盖见本证据根 `review.json`、`result.json`。52 码目录见 `gp-fault-catalog.csv`，补充原触发源码位置、展示严重度/作用范围、安全权限、清除及恢复策略和逐码证据。原代码无统一独立健康严重度，当前保持未评估；未真实触发的码明确标静态映射，不能声称 52 类全部实测。
+
+失败原样保留：`native-cases` 为 GUI 留证门超时；`pixel-cases` 原始 RGB32 哈希包含不显示的 alpha 字节而未匹配，当前截图与基准可见 RGB 完全相同，后轮改为相同区域 RGB888 全字节精确匹配；`cancel-cases` 使用错误速度字段，真实任务已取消停稳但整轮 FAILED，后轮按消息定义 actual_speed_mps 修正；`final-readback` 指向错误备份路径，后轮引用 before/maps/active_map.json。原 `rviz-initial.png` 被桌面遮挡，不采用作 RViz 图像证据；后轮使用真实窗口 compositor pixmap。所有修正仅涉及测试工具，未放宽业务判据。
+
+官方地图事务更新审计/提交时间，这是本轮运行事实；归档 source 路径再导入曾使双流显示名变为 hash，已通过原文件 `/home/leador/项目问题/双流/map.json` 的同 hash 官方刷新及最终恢复事务还原双流名称和来源路径。没有人工回写审计时间，没有改图几何。
+
+剩余关键门：后端故障锁实际成立后，原 GP 成功清除展示仍不能解除该锁；当前空闲制动/runtime fault=0 不足以证明锁存保持。独立会话方案见 [safety-latch-next-case.md](../runs/extra-task-2/20261010/acceptance-151517/safety-latch-next-case.md)。执行需处理当前实际 RViz 未保存布局及仿真切换；未执行前不关闭此门。完整负载/长稳未核验，其余模块独立健康继续灰色未知，S8 与 ET3–ET7 状态不变。

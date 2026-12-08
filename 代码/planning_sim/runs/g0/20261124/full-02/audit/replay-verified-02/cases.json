@@ -1,0 +1,213 @@
+[
+  {
+    "case": 1,
+    "label": "startup",
+    "group": "requests",
+    "observed_health": [
+      "UNKNOWN"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "规划器已初始化；健康资格与初始化结果分别观察。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 2,
+    "label": "initial-ok",
+    "group": "requests",
+    "observed_health": [
+      "OK"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "返回 SA、AB，扩展故障无活动项。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 3,
+    "label": "routine-empty-tsp",
+    "group": "requests",
+    "observed_health": [
+      "OK"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "返回空点列和 GP2008；记录普通业务拒绝。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 4,
+    "label": "degraded-map",
+    "group": "requests",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "3002"
+    ],
+    "expect": "返回空路和 GP3002，模块降级。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 5,
+    "label": "repeat-degraded-map",
+    "group": "requests",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "3002"
+    ],
+    "expect": "相同失败再次产生业务事件。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 6,
+    "label": "routine-with-existing-degradation",
+    "group": "requests",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "3002"
+    ],
+    "expect": "空点列、GP2008；检查已有规划器异常能否保留。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 7,
+    "label": "valid-clears",
+    "group": "requests",
+    "observed_health": [
+      "UNKNOWN"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "有路线且清除扩展故障；单独观察健康恢复时间。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 8,
+    "label": "assembly-fault",
+    "group": "requests",
+    "observed_health": [
+      "FAULT"
+    ],
+    "actual_active_codes": [
+      "8003"
+    ],
+    "expect": "相邻同节点无对应边，GP8003。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 9,
+    "label": "valid-after-assembly-fault",
+    "group": "requests",
+    "observed_health": [
+      "UNKNOWN",
+      "OK"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "清除故障，记录成功后健康是否恢复。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 10,
+    "label": "startup",
+    "group": "bad-initialization",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "2005"
+    ],
+    "expect": "初始化异常 GP2005，模块降级。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 11,
+    "label": "invalid-init-route",
+    "group": "bad-initialization",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "2005,2005"
+    ],
+    "expect": "Route 返回空路及 GP2005。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 12,
+    "label": "invalid-init-tsp-fault",
+    "group": "bad-initialization",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "2005,2005"
+    ],
+    "expect": "此次业务故障为 GP2008；初始化异常仍在。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 13,
+    "label": "init-fault-restored",
+    "group": "bad-initialization",
+    "observed_health": [
+      "DEGRADED"
+    ],
+    "actual_active_codes": [
+      "2005,2005"
+    ],
+    "expect": "再次看到初始 GP2005。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 14,
+    "label": "startup",
+    "group": "packaged-yaml",
+    "observed_health": [
+      "UNKNOWN"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "生效底盘 20、d_line=1.0，启动成功。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  },
+  {
+    "case": 15,
+    "label": "official-yaml-normal",
+    "group": "packaged-yaml",
+    "observed_health": [
+      "OK"
+    ],
+    "actual_active_codes": [
+      "无"
+    ],
+    "expect": "返回 SA、AB，记录成功结果与健康。",
+    "status": "已观测，符合本例判据",
+    "differences": []
+  }
+]

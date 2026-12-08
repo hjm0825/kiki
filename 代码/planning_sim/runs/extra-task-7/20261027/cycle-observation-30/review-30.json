@@ -1,0 +1,72 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T10:26:00.320793+08:00",
+  "status": "FINITE_OBSERVATION_DIFF_REVIEW_WITH_TIMING_SEMANTICS_NOTES_BUILD_LIVE_PENDING",
+  "production_files_modified_by_reviewer": false,
+  "reviewed_source_sha256": {
+    "ws/src/move_base/src/move_base.cpp": "9beae760700ddecfee791698cd32a9eb71bf68c884360ba7dd4a38962a60d365",
+    "ws/src/move_base/CMakeLists.txt": "308bbf6fdc038e79340ef12bad9f726f1c9386b779bc1080f5da2d3c1639cd60",
+    "ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp": "ee5e83ff19f8df2c433409b142609e0af3f7ea340db9cc8e386abeb7774fe889",
+    "ws/src/move_base/test/diagnostic_cycle_timing_test.cpp": "e66f0b848654e4948e20128ab9171da310a4f7633c75d26074346b2107dc94f3"
+  },
+  "source_diff_findings": {
+    "business_calls_conditions_assignments_preserved": true,
+    "lock_acquisition_and_scope_preserved": true,
+    "original_500ms_wait_unchanged": true,
+    "original_dependency_MB9_DEGRADED_semantics_preserved": true,
+    "no_new_numeric_gate": true,
+    "whole_task_budget_remains_unknown": true,
+    "all_three_explicit_early_return_sites_and_normal_exit_have_finish_cycle": true,
+    "exceptions_still_propagate_via_existing_Work_destructor": true,
+    "fixed_13_duration_storage_no_allocation_in_timing_class": true,
+    "diagnostic_argument_construction_in_observe_exception_boundary": true,
+    "original_CONTROL_CYCLE_completed_cache_key_kept_on_explicit_completion": true,
+    "evidence_entries_17_within_Source_limit32": true,
+    "repeat_stage_accumulation_and_final_segment_correct": true
+  },
+  "timing_semantics": [
+    {
+      "topic": "whole versus stage versus segment",
+      "detail": "Source work_duration_ns remains begin-to-finish total including instrumentation. finish_cycle resets phase to CONTROL_CYCLE immediately before complete, so generic last_stage_duration_ns and completed_phase/CONTROL_CYCLE/stage_duration_ns become short final-tail duration, not former whole-cycle duration. New cycle_stage_ns fields partition cycle_stage_observed_total_ns. This distinction must be stated in consumer/calibration documentation."
+    },
+    {
+      "topic": "observer overhead and boundaries",
+      "detail": "Each segment includes observe_stage Source.phase string construction/mutex handling after timing mark. Total excludes initial Work construction and ends before final evidence serialization, phase reset and Source.finish. It is neither pure business time nor all instrumentation-inclusive whole-call time."
+    },
+    {
+      "topic": "wait labels",
+      "detail": "WAIT_PLANNING_RESULT begins after planning mutex acquired; contains condition_variable wait (including reacquire), original timeout logging and lock release until next mark. WAIT_RESET_RESULT_MUTEX includes reset assignment and unlock. Other lock segments include prior mark observation overhead. Treat labels as source regions, not pure kernel mutex/wait profiling."
+    },
+    {
+      "topic": "decider existing measured budget",
+      "detail": "New observe_stage(PUBLISH_OUTPUT) runs after SceneDeciderProcess and before decider_work.complete; its overhead enters existing decider Work duration. No threshold changed, but real timing effects require installed regression evidence."
+    },
+    {
+      "topic": "exception boundary",
+      "detail": "Business exception before finish_cycle preserves original propagation and Source exception record at current subphase; no completed13-segment partition is promised for exceptional exit."
+    }
+  ],
+  "pure_test_review": {
+    "test_covers": [
+      "repeated stage accumulation",
+      "sum segments equals declared total",
+      "idempotent finish",
+      "post-finish mark invalidation",
+      "early return",
+      "backward mark",
+      "invalid enum",
+      "equal stamps",
+      "unfinished evidence"
+    ],
+    "existing_executable_independently_run": true,
+    "scope": "Pure timer arithmetic only, not ROS integration or production branch coverage"
+  },
+  "required_before_acceptance": [
+    "Explicitly disclose timing region/overhead/last_stage reset semantics",
+    "Build ROS package and run registered test",
+    "Verify actual installed-source stage fields, sum equality, cache key and whole-call versus measured-total ordering",
+    "Preserve dependency timeout classification and original behavior in relevant negative test",
+    "Do not claim full-cycle timeout capability from this observation-only increment"
+  ],
+  "no_current_algorithm_or_control_fix_claim": true
+}

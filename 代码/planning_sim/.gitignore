@@ -1,0 +1,56 @@
+# Local credentials and Codex state
+/PROJECT_CONTRACT.md
+.aws/
+.codex/
+.agents/
+.env
+.env.*
+
+# Local temporary code inputs: no Git or archival responsibility
+/code_staging/
+
+# Local third-party packages and Python environment
+packages/*
+!packages/.gitkeep
+vendor/
+venv/
+
+# Colcon and generated install trees
+/build/
+/install/
+/log/
+ws/build/
+ws/install/
+ws/log/
+
+# Runtime state and newly generated restore evidence
+runs/.simulation-session/
+runs/restore/
+
+# Large raw evidence intentionally kept outside the Git recovery repository
+runs/**/*.jsonl
+runs/**/glog/
+runs/**/ros-log/
+runs/**/*-ros-log/
+runs/**/local-planner-debug-log/
+runs/s7/simulation-traffic-fix-20260924-111312.log
+source_snapshot/**/original_worktree.tar.gz
+
+# Python, test and editor caches
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+.vscode/
+.idea/
+
+# Local backups and transient downloads
+# Governance recovery copies include the local PROJECT_CONTRACT.md
+/runs/audits/data-guidance-before-20261028-152553.tar.gz
+/runs/audits/project-issues-normalization-before-20261028-145206.tar.gz
+*.orig
+*.part
+*.tmp
+*~
+

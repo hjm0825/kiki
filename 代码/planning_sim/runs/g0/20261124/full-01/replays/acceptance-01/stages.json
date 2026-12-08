@@ -1,0 +1,141 @@
+[
+  {
+    "stage": "deployment",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/replay.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment"
+    ]
+  },
+  {
+    "stage": "repeated",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/repeated.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/repeated"
+    ]
+  },
+  {
+    "stage": "shared",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/shared.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/shared"
+    ]
+  },
+  {
+    "stage": "lifecycle",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/shared.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/lifecycle",
+      "--probe",
+      "lifecycle"
+    ]
+  },
+  {
+    "stage": "library-build-off",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/library/run.py",
+      "replay-acceptance-01-build-off",
+      "--mode",
+      "off"
+    ]
+  },
+  {
+    "stage": "library-off",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/library/replay.py",
+      "replay-acceptance-01-build-off",
+      "replay-acceptance-01-off"
+    ]
+  },
+  {
+    "stage": "library-build-on",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/library/run.py",
+      "replay-acceptance-01-build-on",
+      "--mode",
+      "on"
+    ]
+  },
+  {
+    "stage": "library-on",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/library/replay.py",
+      "replay-acceptance-01-build-on",
+      "replay-acceptance-01-on"
+    ]
+  },
+  {
+    "stage": "library-index",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/library/index.py",
+      "replay-acceptance-01-cases.json",
+      "replay-acceptance-01"
+    ]
+  },
+  {
+    "stage": "service",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/service/replay.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/service",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off/runtime.json",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on/runtime.json"
+    ]
+  },
+  {
+    "stage": "compare-service",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/service/summarize.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/service",
+      "--reference",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/service/final-observations.json",
+      "--file",
+      "comparison.json"
+    ]
+  },
+  {
+    "stage": "caller",
+    "status": 0,
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay.py",
+      "replay-acceptance-01",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on/runtime.json"
+    ]
+  }
+]

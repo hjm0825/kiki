@@ -1,0 +1,384 @@
+{
+  "status": "FAILED_OR_GAP",
+  "formal_duration_seconds": 1800.000118371,
+  "checks": {
+    "formal_window_1800s": true,
+    "warmup_60s": true,
+    "first_last_idle60s": true,
+    "ten_cycles_600s": true,
+    "sources_installed_probes_frozen": true,
+    "collectors_and_cleanup": true,
+    "resource_full_window": true,
+    "resource_no_errors": true,
+    "resource_sequences_contiguous": true,
+    "cpu_online_stable": true,
+    "cpu_temperature_paths_complete": true,
+    "thermal_no_unexplained_events": true,
+    "gpu_identity_stable": true,
+    "cpu_sources_complete": true,
+    "cpu_pressure": true,
+    "ram_pressure": true,
+    "vram_pressure": true,
+    "rss_peak": true,
+    "rss_growth": true,
+    "same_idle_process_composition": true,
+    "same_idle_actor_composition": true,
+    "disk_free": true,
+    "log_growth_conservative_upper": true,
+    "eleven_sources_stable": true,
+    "continuous_frames": true,
+    "frames_cover_window": true,
+    "tick_p95": true,
+    "completion_p95": false,
+    "no_backend_safety_lock": true
+  },
+  "active_seconds": 601.2276955980005,
+  "resources": {
+    "samples": 1798,
+    "intervals": {
+      "n": 1797,
+      "min": 1.00008021,
+      "max": 1.001167003,
+      "p95": 1.001095744
+    },
+    "cpu": {
+      "n": 1798,
+      "min": 11.064543168482816,
+      "max": 47.750424448217316,
+      "p95": 19.045625784847218
+    },
+    "cpu30s": {
+      "n": 1768,
+      "min": 11.675181337523906,
+      "max": 22.083587011496803,
+      "p95": 18.19237316941376
+    },
+    "ram_percent": {
+      "n": 1798,
+      "min": 7.859880533813908,
+      "max": 8.668895281758381,
+      "p95": 8.383859575626769
+    },
+    "vram_percent": {
+      "n": 1798,
+      "min": 21.983390327308257,
+      "max": 22.435271128480704,
+      "p95": 22.154372252076207
+    },
+    "gpu_utilization": {
+      "n": 1798,
+      "min": 18.0,
+      "max": 60.0,
+      "p95": 48.0
+    },
+    "gpu_temperature": {
+      "n": 1798,
+      "min": 52.0,
+      "max": 56.0,
+      "p95": 55.0
+    },
+    "rss": {
+      "n": 1798,
+      "min": 4160524288,
+      "max": 4384649216,
+      "p95": 4366983168
+    },
+    "rss_growth_bytes": 127905792.0,
+    "post_stop_session_bytes": 6562220444,
+    "log_bytes_per_s_upper": 3645677.784698597,
+    "thermal_events": [],
+    "counter_resets": []
+  },
+  "runtime": {
+    "frames": 36000,
+    "tick_seconds": {
+      "n": 36000,
+      "min": 0.0033820600001490675,
+      "max": 0.059622918000059144,
+      "p95": 0.03543880500001251
+    },
+    "completion_seconds": {
+      "n": 35999,
+      "min": 0.00492162,
+      "max": 0.105346985,
+      "p95": 0.080426391
+    },
+    "ticks_over100ms": 0,
+    "completion_over250ms": 0,
+    "errors": []
+  },
+  "health_counts": {
+    "('map_server', 'OK')": 3599,
+    "('gp', 'OK')": 3599,
+    "('local_planner', 'OK')": 3598,
+    "('decider', 'OK')": 3598,
+    "('move_base', 'OK')": 3598,
+    "('recorder', 'OK')": 3545,
+    "('tracker', 'OK')": 3514,
+    "('scene', 'OK')": 3512,
+    "('runtime', 'OK')": 3498,
+    "('truth', 'OK')": 3537,
+    "('motions', 'OK')": 3577,
+    "('recorder', 'UNKNOWN')": 50,
+    "('tracker', 'UNKNOWN')": 72,
+    "('runtime', 'UNKNOWN')": 75,
+    "('truth', 'UNKNOWN')": 40,
+    "('tracker', 'DEGRADED')": 6,
+    "('runtime', 'DEGRADED')": 4,
+    "('scene', 'UNKNOWN')": 80
+  },
+  "active_issue_events": [
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "1daad3392fbd4e93a0e0861d3bb434a5",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "tracker/lease",
+        "task_id": "s8-1-1793432969747-7",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6659806746534,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793432969747-7\", \"observed_monotonic_ns\": 6659806092403, \"sim_seconds\": 147.104239648, \"wall_seconds\": 6659.806038892, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "runtime",
+      "issue": {
+        "event_id": "f00030084ffb490a8c374ac555938ec8",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "runtime/lease",
+        "task_id": "s8-1-1793432969747-7",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6659833275809,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793432969747-7\", \"observed_monotonic_ns\": 6659829043163, \"sim_seconds\": 147.10423964791698, \"wall_seconds\": 6659.828921071, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "runtime",
+      "issue": {
+        "event_id": "d0d4bf1b4535488b9eb34dbf6513b1ec",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "runtime/lease",
+        "task_id": "s8-1-1793433039148-11",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6728234417113,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433039148-11\", \"observed_monotonic_ns\": 6728228983472, \"sim_seconds\": 215.5042406671564, \"wall_seconds\": 6728.228865504, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "3a9995129b894a39905d024865e58e34",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "tracker/lease",
+        "task_id": "s8-1-1793433039148-11",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6728208371484,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433039148-11\", \"observed_monotonic_ns\": 6728208067961, \"sim_seconds\": 215.504240667, \"wall_seconds\": 6728.208039131, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "7c969fe461dc4818868c986cc4edf3fd",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "tracker/lease",
+        "task_id": "s8-1-1793433171720-19",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6860712824134,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433171720-19\", \"observed_monotonic_ns\": 6860712223036, \"sim_seconds\": 348.004242642, \"wall_seconds\": 6860.712181768, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "9e336dfedf1a4c5c96c0413b49cee05b",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "tracker/lease",
+        "task_id": "s8-1-1793433237346-23",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6926414809861,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433237346-23\", \"observed_monotonic_ns\": 6926414307095, \"sim_seconds\": 413.70424362100005, \"wall_seconds\": 6926.414262962, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "runtime",
+      "issue": {
+        "event_id": "44cda88b1376401e8a8fe8df3a0e5972",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "runtime/lease",
+        "task_id": "s8-1-1793433237346-23",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6926433830247,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433237346-23\", \"observed_monotonic_ns\": 6926428939219, \"sim_seconds\": 413.70424362056656, \"wall_seconds\": 6926.428861427, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "a0eebce93f8640de92bd41b7aaa4df7a",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "tracker/lease",
+        "task_id": "s8-1-1793433303021-27",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 6992016593187,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433303021-27\", \"observed_monotonic_ns\": 6992016221281, \"sim_seconds\": 479.304244598, \"wall_seconds\": 6992.016187347, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "tracker",
+      "issue": {
+        "event_id": "46d5423e95f145d3bfe9e371e6fc84a5",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "tracker/lease",
+        "task_id": "s8-1-1793433499448-39",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 7188422667946,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433499448-39\", \"observed_monotonic_ns\": 7188422323311, \"sim_seconds\": 675.704247525, \"wall_seconds\": 7188.422288519, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    },
+    {
+      "module": "runtime",
+      "issue": {
+        "event_id": "1fa8b4e32b56484790f4b303dfccc629",
+        "code_namespace": "LEASE_CURRENT",
+        "code": "UNAVAILABLE",
+        "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+        "severity": 1,
+        "scope": "runtime/lease",
+        "task_id": "s8-1-1793433565022-43",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 7253934511326,
+        "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+        "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+        "evidence_keys": [
+          "original_gate_evaluation"
+        ],
+        "evidence_values": [
+          "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793433565022-43\", \"observed_monotonic_ns\": 7253928940270, \"sim_seconds\": 741.2042485006968, \"wall_seconds\": 7253.928849942, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}"
+        ]
+      }
+    }
+  ],
+  "notes": [],
+  "limits": "Resources/frames/identity audit only. Task/motion bag integrity, safety issues and native causal evidence require separate audit; canceled tasks are not arrival successes."
+}

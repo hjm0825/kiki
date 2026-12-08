@@ -1,0 +1,37 @@
+{
+  "status": "PREDECLARED",
+  "scope": "Actual CarlaRuntime methods + unmodified ControlGate + real DiagnosticSource; synthetic ROS messages and CARLA getters, captured publishers and simulated monotonic clock; no CARLA/DDS/hardware claim.",
+  "control_cases": [
+    "non_finite",
+    "context_mismatch",
+    "sequence_not_increasing",
+    "future_stamp",
+    "stale_on_arrival",
+    "range_error"
+  ],
+  "control_checks": [
+    "actual callback captures original rejection and receipt identity",
+    "rejected input does not replace previous valid output",
+    "original wall-time timeout brakes",
+    "valid subsequent input recovers only diagnostic; controlled/faulted output stays forbidden",
+    "observed-vs-unobserved output equivalence",
+    "same input object unchanged",
+    "2s/four snapshots stable recovery"
+  ],
+  "truth_cases": [
+    "position_nan",
+    "yaw_nan",
+    "height_infinite",
+    "wheel_nan",
+    "invalid_stamp",
+    "original_publisher_failure",
+    "observer_error_isolation"
+  ],
+  "truth_checks": [
+    "actual method passes published packet to Source",
+    "unchanged original messages with/without diagnostic",
+    "faults/current/history and valid recovery",
+    "original publisher exception propagates; no fabricated work completion",
+    "diagnostic failure does not repair inputs or change publication"
+  ]
+}

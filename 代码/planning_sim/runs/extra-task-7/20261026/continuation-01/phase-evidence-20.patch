@@ -1,0 +1,195 @@
+--- before/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
++++ after/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
+@@ -29,11 +29,20 @@
+   bool input;
+   uint64_t progressed, progress_sequence = 1;
+ };
++struct CompletedObservation {
++  uint64_t token, completed, duration, stage_duration;
++  std::string result;
++  Evidence evidence;
++};
+ struct Module {
+   Health value;
+   std::map<uint64_t, Flight> flights;
+   std::map<std::string, Issue> active;
+   std::deque<Issue> history;
++  // Latest actual completion for each original phase, not additional work or
++  // an event history. A fast different phase must not erase this observation.
++  std::map<std::string, CompletedObservation> completed_phases;
++  uint64_t completed_evidence_losses = 0;
+   uint64_t losses = 0, cyclic_budget = 0, recovery_since = 0, good_snapshots = 0, last_snapshot = 0;
+   std::string candidate = "UNKNOWN";
+ };
+@@ -135,7 +144,7 @@
+       if (issue.second.severity >= 2) {health = "FAULT";}
+       else if (health == "OK") {health = "DEGRADED";}
+     }
+-    if (state.broken || m.losses) {health = "UNKNOWN";}
++    if (state.broken || m.losses || m.completed_evidence_losses) {health = "UNKNOWN";}
+     if (health != "OK" || (m.last_snapshot && now - m.last_snapshot > 1500000000ULL)) {
+       m.recovery_since = 0; m.good_snapshots = 0;
+     }
+@@ -154,6 +163,24 @@
+     message.evidence_values.push_back(std::to_string(m.losses));
+     message.evidence_keys.push_back("in_flight_calls");
+     message.evidence_values.push_back(std::to_string(m.flights.size()));
++    message.evidence_keys.push_back("completed_phase_evidence_dropped");
++    message.evidence_values.push_back(std::to_string(m.completed_evidence_losses));
++    for (const auto & entry : m.completed_phases) {
++      const auto prefix = "completed_phase/" + entry.first + "/";
++      const auto & last = entry.second;
++      for (const auto & item : Evidence{{"call_token", std::to_string(last.token)},
++          {"completed_monotonic_ns", std::to_string(last.completed)},
++          {"work_duration_ns", std::to_string(last.duration)},
++          {"stage_duration_ns", std::to_string(last.stage_duration)},
++          {"request_result", last.result}}) {
++        message.evidence_keys.push_back(prefix + item.first);
++        message.evidence_values.push_back(item.second);
++      }
++      for (const auto & item : last.evidence) {
++        message.evidence_keys.push_back(prefix + "source/" + item.first);
++        message.evidence_values.push_back(item.second);
++      }
++    }
+     for (const auto & call : m.flights) {
+       const auto prefix = "call/" + std::to_string(call.first) + "/";
+       for (const auto & item : Evidence{{"phase", call.second.phase},
+@@ -167,6 +194,9 @@
+     }
+     if (state.broken) {message.limitations.push_back("诊断内部异常；重启前UNKNOWN");}
+     if (m.losses) {message.limitations.push_back("诊断历史已丢弃；完整性不可确认");}
++    if (m.completed_evidence_losses) {
++      message.limitations.push_back("分阶段完成证据超过观测容量；保留的旧完成记录不能代替缺失记录");
++    }
+     result.push_back(std::move(message));
+   }
+   return result;
+@@ -314,6 +344,23 @@
+     m.value.evidence_values = {std::to_string(duration), std::to_string(stage_duration),
+                               std::to_string(found->second.progress_sequence)};
+     for (const auto & item : evidence) {m.value.evidence_keys.push_back(item.first); m.value.evidence_values.push_back(item.second);}
++    // Bound only this diagnostic cache. Overflow does not change original work
++    // or its result; it makes observation incompleteness explicit until restart.
++    size_t evidence_bytes = 0;
++    bool fits = phase.size() <= 128 && result.size() <= 128 && evidence.size() <= 32 &&
++        (m.completed_phases.count(phase) || m.completed_phases.size() < 16);
++    if (fits) {
++      for (const auto & item : evidence) {
++        if (item.first.size() > 8192 - evidence_bytes) {fits = false; break;}
++        evidence_bytes += item.first.size();
++        if (item.second.size() > 8192 - evidence_bytes) {fits = false; break;}
++        evidence_bytes += item.second.size();
++      }
++    }
++    if (fits) {
++      m.completed_phases.insert_or_assign(phase,
++        CompletedObservation{token, now, duration, stage_duration, result, evidence});
++    } else {++m.completed_evidence_losses;}
+     if (!code.empty() && found->second.input) {
+       completed_event(*state_, m, token, phase, space, code, reason, result, now, duration,
+                       health == "FAULT" ? 2 : 1, evidence);
+--- before/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
++++ after/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
+@@ -40,7 +40,101 @@
+     for (const auto & issue : latest.issues) if (issue.active && issue.code == code) ++count;
+     return count;
+   }
++  std::string evidence(const std::string & key) {
++    const auto it = std::find(latest.evidence_keys.begin(), latest.evidence_keys.end(), key);
++    if (it == latest.evidence_keys.end()) return "";
++    return latest.evidence_values[std::distance(latest.evidence_keys.begin(), it)];
++  }
+ };
++
++TEST_F(SourceTest, CompletedPhasesRemainDistinctAndSamePhaseReplacesOnlyItself) {
++  const auto first = source->begin("gp", "PLANNING", 1.0);
++  source->finish("gp", first, "OK", "PLANNED", "", "", "",
++    {{"input_log_section_ns", "123"}, {"request_result", "source-value"}}, true);
++  const auto control = source->begin("gp", "CONTROL", 1.0);
++  source->finish("gp", control, "OK", "CONTROLLED", "", "", "", {{"value", "456"}}, true);
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 2;}));
++  EXPECT_EQ(latest.request_result, "CONTROLLED");
++  EXPECT_EQ(evidence("completed_phase/PLANNING/call_token"), std::to_string(first));
++  EXPECT_EQ(evidence("completed_phase/PLANNING/source/input_log_section_ns"), "123");
++  EXPECT_EQ(evidence("completed_phase/PLANNING/request_result"), "PLANNED");
++  EXPECT_EQ(evidence("completed_phase/PLANNING/source/request_result"), "source-value");
++  const auto first_stamp = evidence("completed_phase/PLANNING/completed_monotonic_ns");
++  ASSERT_FALSE(first_stamp.empty());
++  EXPECT_LE(std::stoull(first_stamp), latest.published_monotonic_ns);
++  const auto next = source->begin("gp", "PLANNING", 1.0);
++  source->finish("gp", next, "OK", "PLANNED_AGAIN", "", "", "", {{"new", "789"}}, true);
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 3;}));
++  EXPECT_EQ(latest.work_started_sequence, 3u);
++  EXPECT_EQ(latest.output_sequence, 3u);
++  EXPECT_EQ(evidence("completed_phase/CONTROL/call_token"), std::to_string(control));
++  EXPECT_EQ(evidence("completed_phase/CONTROL/source/value"), "456");
++  EXPECT_EQ(evidence("completed_phase/PLANNING/call_token"), std::to_string(next));
++  EXPECT_TRUE(evidence("completed_phase/PLANNING/source/input_log_section_ns").empty());
++  EXPECT_EQ(evidence("completed_phase/PLANNING/source/new"), "789");
++  EXPECT_GT(std::stoull(evidence("completed_phase/PLANNING/completed_monotonic_ns")), std::stoull(first_stamp));
++  EXPECT_TRUE(latest.issues.empty());
++}
++
++TEST_F(SourceTest, CompletedPhaseCapacityLossIsExplicitWithoutChangingWorkResults) {
++  for (unsigned i = 0; i < 17; ++i) {
++    const auto token = source->begin("gp", "PHASE_" + std::to_string(i), 1.0);
++    source->finish("gp", token, "OK", "ORIGINAL_RESULT", "", "", "", {}, true);
++  }
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 17;}));
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  EXPECT_EQ(latest.output_sequence, 17u);
++  EXPECT_EQ(latest.request_result, "ORIGINAL_RESULT");
++  EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "1");
++  EXPECT_FALSE(evidence("completed_phase/PHASE_15/call_token").empty());
++  EXPECT_TRUE(evidence("completed_phase/PHASE_16/call_token").empty());
++  EXPECT_FALSE(latest.limitations.empty());
++  const auto token = source->begin("gp", "PHASE_0", 1.0);
++  source->finish("gp", token, "OK", "NEW_RESULT");
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 18;}));
++  EXPECT_EQ(evidence("completed_phase/PHASE_0/request_result"), "NEW_RESULT");
++  EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "1");
++  EXPECT_EQ(latest.health, "UNKNOWN");
++}
++
++TEST_F(SourceTest, CompletedEvidenceByteBoundaryRetainsIdentifiedOldRecordOnOverflow) {
++  const auto first = source->begin("gp", "SAME", 1.0);
++  source->finish("gp", first, "OK", "EXACT_LIMIT", "", "", "", {{"blob", std::string(8188, 'a')}});
++  const auto second = source->begin("gp", "SAME", 1.0);
++  source->finish("gp", second, "OK", "TOO_LARGE", "", "", "", {{"blob", std::string(8189, 'b')}});
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 2;}));
++  EXPECT_EQ(evidence("completed_phase/SAME/call_token"), std::to_string(first));
++  EXPECT_EQ(evidence("completed_phase/SAME/source/blob"), std::string(8188, 'a'));
++  EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "1");
++  EXPECT_EQ(latest.request_result, "TOO_LARGE");
++  EXPECT_EQ(latest.health, "UNKNOWN");
++}
++
++TEST_F(SourceTest, CompletedEvidencePairAndMetadataBoundariesAreExplicit) {
++  et7_diagnostics::Evidence pairs;
++  for (unsigned i = 0; i < 32; ++i) pairs.emplace_back(std::to_string(i), "v");
++  const std::string phase(128, 'p'), result(128, 'r');
++  auto token = source->begin("gp", phase, 1.0);
++  source->finish("gp", token, "OK", result, "", "", "", pairs);
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 1;}));
++  const auto saved = latest;
++  EXPECT_EQ(evidence("completed_phase/" + phase + "/source/31"), "v");
++  EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "0");
++  pairs.emplace_back("32", "overflow");
++  token = source->begin("gp", phase, 1.0);
++  source->finish("gp", token, "OK", result, "", "", "", pairs);
++  token = source->begin("gp", phase + "p", 1.0);
++  source->finish("gp", token, "OK", result);
++  token = source->begin("gp", phase, 1.0);
++  source->finish("gp", token, "OK", result + "r");
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 4;}));
++  EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "3");
++  EXPECT_EQ(evidence("completed_phase/" + phase + "/request_result"), result);
++  EXPECT_EQ(evidence("completed_phase/" + phase + "/source/31"), "v");
++  EXPECT_EQ(saved.work_completed_sequence, 1u);
++  EXPECT_EQ(saved.evidence_keys.size(), saved.evidence_values.size());
++  EXPECT_EQ(latest.health, "UNKNOWN");
++}
+ 
+ TEST_F(SourceTest, ConcurrentCallsRecoverOnlyTheirOwnTimeout) {
+   const auto first = source->begin("gp", "FIRST", .05);

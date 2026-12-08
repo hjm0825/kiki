@@ -1,0 +1,80 @@
+{
+  "workitem_id": "eaa3ab93a9652613dab9aaad84",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2685",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/eaa3ab93a9652613dab9aaad84/comments",
+  "fetched_at": "2026-11-13T17:02:20+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "21699878",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>maping2.0，中试还没测试，没有发版。把现在的情况上报一下项目组。然后先保持这个recon-map，如果现场建不出来图，把bag包发回来再建。</span><span data-type=\\\"mention\\\" data-id=\\\"6a0d1d66562f09713f5d62c7\\\" data-login=\\\"6a0d1d66562f09713f5d62c7\\\">@高盼晴</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"maping2.0，中试还没测试，没有发版。把现在的情况上报一下项目组。然后先保持这个recon-map，如果现场建不出来图，把bag包发回来再建。\"]],[\"span\",{\"id\":\"6a0d1d66562f09713f5d62c7\",\"login\":\"6a0d1d66562f09713f5d62c7\",\"name\":\"高盼晴\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113u78ecdecc5ce016324496cc619812ea36/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21697703",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "张鲁锋",
+        "id": "6a02c408a407dfca29996697"
+      },
+      "gmtCreate": 1782469846000,
+      "gmtModified": 1782469846000
+    },
+    {
+      "id": "21697703",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>mapping&nbsp;2.0&nbsp;建图包&nbsp;这个包发布了么</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"mapping 2.0 建图包 这个包发布了么\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21696234",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "高盼晴",
+        "id": "6a0d1d66562f09713f5d62c7"
+      },
+      "gmtCreate": 1782466784000,
+      "gmtModified": 1782466784000
+    },
+    {
+      "id": "21696234",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>目前排查结果如下：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>现版本&nbsp;recon-map&nbsp;在该场景下建图会出现关键帧生成/保存异常，最终导致轨迹地图只有&nbsp;2&nbsp;个点，页面上也只看到两帧点云地图和两个点的轨迹。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>今天已做节点级测试，节点启动和运行流程没有报错；同时对参数配置进行了多组适配和调试，包括雷达线数和类型、RTK是否参与优化、IMU&nbsp;是否参与建图及相关建图参数，但该问题仍未解决。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>从现有源码和测试现象看，当前&nbsp;recon-map&nbsp;前端为&nbsp;LiDAR+IMU&nbsp;紧耦合&nbsp;LIO-EKF，后端依赖&nbsp;GPS/RTK&nbsp;等因子图优化；暂未支持纯激光里程计建图模式。因此在该类场景下，现版本&nbsp;recon-map&nbsp;适应性不足，容易出现关键帧不足导致建图失败的问题。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>同时，使用新版本&nbsp;mapping&nbsp;2.0&nbsp;对同一场景、同一&nbsp;bag&nbsp;数据进行测试，可以正常完成建图。因此建议考虑切换到新版&nbsp;mapping&nbsp;2.0&nbsp;建图包，并在替换前先备份当前版本及配置文件，使用同一&nbsp;bag&nbsp;离线验证通过后再部署到现场。&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"6a0d1d66562f09713f5d62c7\\\" data-login=\\\"6a0d1d66562f09713f5d62c7\\\">@高盼晴</span><span>&nbsp;&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"6a02f478a407dfca29aa77fc\\\" data-login=\\\"6a02f478a407dfca29aa77fc\\\">@熊晨</span><span>&nbsp;</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>&nbsp;&nbsp;</span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=0a74338cefe08a7a7273b440c6\\\" style=\\\"width:664.8px;height:436.5709401709401px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=95c7c0557e507b81f5a72a9231\\\" style=\\\"width:664.8px;height:597.0656603773584px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=2024958bc16a78b6ad30292e60\\\" style=\\\"width:664.8px;height:456.4241019698725px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"目前排查结果如下：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"现版本 recon-map 在该场景下建图会出现关键帧生成/保存异常，最终导致轨迹地图只有 2 个点，页面上也只看到两帧点云地图和两个点的轨迹。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"今天已做节点级测试，节点启动和运行流程没有报错；同时对参数配置进行了多组适配和调试，包括雷达线数和类型、RTK是否参与优化、IMU 是否参与建图及相关建图参数，但该问题仍未解决。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"从现有源码和测试现象看，当前 recon-map 前端为 LiDAR+IMU 紧耦合 LIO-EKF，后端依赖 GPS/RTK 等因子图优化；暂未支持纯激光里程计建图模式。因此在该类场景下，现版本 recon-map 适应性不足，容易出现关键帧不足导致建图失败的问题。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"同时，使用新版本 mapping 2.0 对同一场景、同一 bag 数据进行测试，可以正常完成建图。因此建议考虑切换到新版 mapping 2.0 建图包，并在替换前先备份当前版本及配置文件，使用同一 bag 离线验证通过后再部署到现场。 \"]],[\"span\",{\"id\":\"6a0d1d66562f09713f5d62c7\",\"login\":\"6a0d1d66562f09713f5d62c7\",\"name\":\"高盼晴\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113u78ecdecc5ce016324496cc619812ea36/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"  \"]],[\"span\",{\"id\":\"6a02f478a407dfca29aa77fc\",\"login\":\"6a02f478a407dfca29aa77fc\",\"name\":\"熊晨\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113uc33ba809c41f1f1cb4e0d06073c8c448/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"  \"]],[\"img\",{\"id\":\"uu5oqo\",\"name\":\"7ca29a3b1f8f47b1afafe8d09d2b0f36.png\",\"size\":16888,\"width\":664.8,\"height\":436.5709401709401,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=0a74338cefe08a7a7273b440c6\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"7x2ggx\",\"name\":\"2026-06-26_16-58.png\",\"size\":48564,\"width\":664.8,\"height\":597.0656603773584,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=95c7c0557e507b81f5a72a9231\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"ydcmzv\",\"name\":\"2026-06-26_16-59.png\",\"size\":429156,\"width\":664.8,\"height\":456.4241019698725,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=2024958bc16a78b6ad30292e60\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21681577",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "张鲁锋",
+        "id": "6a02c408a407dfca29996697"
+      },
+      "gmtCreate": 1782466478000,
+      "gmtModified": 1782466478000
+    },
+    {
+      "id": "21681577",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>0.5.26版本建图行走30m，地图上显示的轨迹点只有两个。看看是否正常，不是问题的话就关闭云效&nbsp;&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"6a02f478a407dfca29aa77fc\\\" data-login=\\\"6a02f478a407dfca29aa77fc\\\">@熊晨</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"6a02c408a407dfca29996697\\\" data-login=\\\"6a02c408a407dfca29996697\\\">@张鲁锋</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"0.5.26版本建图行走30m，地图上显示的轨迹点只有两个。看看是否正常，不是问题的话就关闭云效  \"]],[\"span\",{\"id\":\"6a02f478a407dfca29aa77fc\",\"login\":\"6a02f478a407dfca29aa77fc\",\"name\":\"熊晨\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113uc33ba809c41f1f1cb4e0d06073c8c448/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"6a02c408a407dfca29996697\",\"login\":\"6a02c408a407dfca29996697\",\"name\":\"张鲁锋\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113u3f1ece24a9a51ad48ae77a98b3959679/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21679324",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "蔡远松",
+        "id": "655ab3ec654eaaddc6899208"
+      },
+      "gmtCreate": 1782440069000,
+      "gmtModified": 1782440069000
+    },
+    {
+      "id": "21679324",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>建图时录制距离为30m+，recon_map版本为0.5.26</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=cdd831f860101ed937ca15fcb8\\\" style=\\\"width:404.4px;height:15.06889733840304px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"建图时录制距离为30m+，recon_map版本为0.5.26\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"x21ean\",\"name\":\"image.png\",\"size\":7143,\"width\":404.4,\"height\":15.06889733840304,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=cdd831f860101ed937ca15fcb8\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "高盼晴",
+        "id": "6a0d1d66562f09713f5d62c7"
+      },
+      "gmtCreate": 1782438876000,
+      "gmtModified": 1782438876000
+    }
+  ]
+}

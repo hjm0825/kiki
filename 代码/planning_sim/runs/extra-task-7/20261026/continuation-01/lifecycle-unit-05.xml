@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.209" timestamp="2026-10-26T12:07:04.197983" hostname="leador-ThinkStation-P5"><testcase classname="test.test_simulation_process" name="test_changed_start_identity_refuses_signal" time="0.006" /><testcase classname="test.test_simulation_process" name="test_unreadable_recent_process_is_pending_until_exit_not_assumed_gone" time="0.017"><failure message="RuntimeError: leader PID reused; group ownership is no longer provable">child_identity = (&lt;Popen: returncode: None args: ['/home/leador/planning_sim/venv/bin/python',...&gt;, {'group': 2650806, 'host_boot_id': 'bcbb17a7-1f85-4c74-b726-7eae19dba7d8', 'owner_token': 'a6ae0f2af9f54eee8473caf1c747d1cc', 'pid': 2650806, ...})
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7554dddb69b0&gt;
+
+    def test_unreadable_recent_process_is_pending_until_exit_not_assumed_gone(child_identity, monkeypatch):
+        child, identity = child_identity
+        # The target is an independent child session of this hypothetical parent
+        # record, so ownership must be read rather than inferred from its group.
+        parent = dict(identity, group=identity['group'] + 10000000,
+                      session=identity['session'] + 10000000)
+        original = owned.ownership
+        def unreadable(pid):
+            if pid == child.pid:
+                raise PermissionError('transient exiting /proc environment')
+            return original(pid)
+        monkeypatch.setattr(owned, 'ownership', unreadable)
+        rows = owned.members(parent)
+        assert any(row['pid'] == child.pid and row.get('ownership_unreadable') for row in rows)
+        with pytest.raises(TimeoutError):
+&gt;           owned.wait_owned(parent, 0, group=True)
+
+ws/src/carla_sim_adapter/test/test_simulation_process.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+identity = {'group': 12650806, 'host_boot_id': 'bcbb17a7-1f85-4c74-b726-7eae19dba7d8', 'owner_token': 'a6ae0f2af9f54eee8473caf1c747d1cc', 'pid': 2650806, ...}
+seconds = 0, group = True
+
+    def wait_owned(identity, seconds, group=False):
+        end = time.monotonic() + seconds
+        while True:
+            if group:
+                try:
+                    current = process(identity['pid'])
+                except (FileNotFoundError, ProcessLookupError):
+                    current = None
+                if current is not None and current != core(identity):
+&gt;                   raise RuntimeError('leader PID reused; group ownership is no longer provable')
+E                   RuntimeError: leader PID reused; group ownership is no longer provable
+
+tools/simulation_process.py:133: RuntimeError</failure></testcase><testcase classname="test.test_simulation_process" name="test_exec_child_resets_inherited_ignored_sigint" time="0.114" /></testsuite></testsuites>

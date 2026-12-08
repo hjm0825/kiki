@@ -1,0 +1,71 @@
+{
+  "reviewer": "/root/et7_review",
+  "date": "2026-10-29",
+  "status": "PASS_REPRESENTATIVE_PANEL_IDENTITY_SCOPE",
+  "production_modified_by_reviewer": false,
+  "tests_or_simulation_run_by_reviewer": false,
+  "accepted_run": "live-02",
+  "excluded_failed_run": "live-01",
+  "cases": 13,
+  "verified": {
+    "all_case_ui_samples_exist_in_original_panel_jsonl": true,
+    "per_logical_source_current_launch_and_current_history_classification_checked": 11,
+    "missing_anchor_all_11_unverified": true,
+    "actual_supervisor_pause_expires_all_11_declarations": true,
+    "late_panel_without_fresh_declaration_unverified_then_recovers": true,
+    "second_actual_authority_gid_all_11_unverified_then_original_recovers": true,
+    "actual_tracker_pause_only_tracker_identity_expires_then_original_gid_recovers": true,
+    "matching_tracker_payload_wrong_actual_gid_is_conflict_in_production_journal_and_panel": true,
+    "first_original_tracker_journal_acceptance_after_conflict_removal_seconds": 2.928230766,
+    "old_session_replayed_logical_sources": 11,
+    "old_session_payloads_match_last_original_samples_from_readiness_45_observation_02": true,
+    "both_old_and_current_scene_epoch": 1,
+    "all_11_old_payloads_exactly_match_rejected_production_journal_samples": true,
+    "old_replay_reason": "源身份与协调器真实启动记录不匹配",
+    "panel_rejected_counter_before_after_old_replay": [
+      52,
+      63
+    ],
+    "all_11_current_identities_remain_current_after_old_replay": true,
+    "accepted_actual_control_or_positive_throttle_samples": 0,
+    "all_recorded_pause_targets_resumed": true,
+    "all_3_panel_probe_subprocess_returncodes": [
+      0,
+      0,
+      0
+    ],
+    "raw_bytes_observed_and_reported": 5164036,
+    "observer_errors": [],
+    "journal_rejection_reasons_during_run": {
+      "诊断过期、来自未来或序号非法": 50,
+      "同一实际启动身份出现冲突诊断源": 8,
+      "源身份与协调器真实启动记录不匹配": 11
+    },
+    "diagnostic_unavailable_or_close_error_records_in_review_window": 0
+  },
+  "unit_boundary_review": "Two production ModuleDiagnosticObserver object tests cover 13 same-GID declaration/source branches; independent code review confirmed branch targeting, preservation, expiry without renewal, and recovery. Build/CTest execution belongs to parent; not rerun here.",
+  "failure_preservation": "live-01 remains FAILED_OR_PARTIAL. v2 only deep-copies the dictionary passed to set_message_fields and adds traceback; it preserves the original decoded-field equality criterion. No retroactive PASS for live-01.",
+  "evidence": {
+    "raw": "live-02/received.jsonl",
+    "case_snapshots": "live-02/result.json",
+    "panel_samples": [
+      "live-02/missing-anchor/module-ui-events.jsonl",
+      "live-02/current/module-ui-events.jsonl",
+      "live-02/late-during-pause/module-ui-events.jsonl"
+    ],
+    "production_session_relative": "log/startup-20261029-114343",
+    "original_replay_input_relative": "runs/extra-task-7/20261029/readiness-45/live-observation-02/observations.jsonl",
+    "path_basis": "production session and original replay input relative to project root; all other paths relative to this batch"
+  },
+  "sha256": {
+    "live-02/result.json": "a86b0f4b2f5730b9f04fa437b1bbfbfe7da7fc1ec773868701270993d5ddcca5",
+    "live-02/received.jsonl": "465f1966429bd5040a7d71f28fe99b608d673c2a27b6e65f34e706d1c65b2652",
+    "probe-panel-identities-v2.py": "771fa5bb4d5822fba23847adf8115fcd7f3cc7573a9296a75a267b50c2997282"
+  },
+  "limits": [
+    "Representative actual DDS/installed Panel cases plus separate production-object exact-field boundary tests; not every field injected over actual original-GID DDS.",
+    "No physical driving, full safety-lock recovery, actual map rollback/old-request isolation, long stability, or visual acceptance conclusion.",
+    "Normal simulation stop, final process cleanup and source freeze verification are parent-owned and not inferred from these probe results.",
+    "Graph and UI observations are sampled; rejection totals retain expected stale backlog after real supervisor pause."
+  ]
+}

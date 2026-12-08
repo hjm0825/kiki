@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-19 Asia/Shanghai",
+  "root": "/home/leador/planning_sim",
+  "head": "b56cee81cd639c2bc1e70269af873077cf66a551",
+  "initial_worktree": "clean",
+  "source_files": 788,
+  "nested_agents": [],
+  "source_symlinks": 0,
+  "et6": "CLOSED_SIMULATION_PLATFORM_FINITE_SCOPE",
+  "et6_evidence_entries": 45,
+  "et6_missing": 0,
+  "et7": "AUDIT_DESIGN_PENDING_CONFIRMATION",
+  "runtime": "Recorded launcher 336819, ros 337335, carla 336974 all NOT_RUNNING in host check; no start/stop performed",
+  "environment": {
+    "python": "3.10.12",
+    "pytest": "6.2.5",
+    "ros": "Humble imports OK with normal escalation",
+    "carla": "project venv imports OK",
+    "gpu": "NVIDIA RTX A4000 16376 MiB, 49 C",
+    "disk_available": "815 GiB",
+    "memory_available": "116 GiB"
+  },
+  "permission_evidence": "sandbox setup/rclpy reads PermissionError; escalated read-only import succeeds; no system change",
+  "entrypoints": {
+    "build": "source /opt/ros/humble/setup.bash; colcon build --symlink-install in ws",
+    "test": "source ROS and install; venv/bin/python -m pytest ws/src/carla_sim_adapter/test",
+    "run": "./start_simulation.sh",
+    "stop": "./stop_simulation.sh"
+  },
+  "protected": [
+    "original algorithm semantics and business interfaces",
+    "maps and active pointer",
+    "existing log/runs evidence",
+    "saved RViz layout",
+    "source_snapshot",
+    "vendor/packages"
+  ],
+  "recovery": "clean Git b56cee8 baseline; source-before.json; only new audit/design files before design approval",
+  "risks": [
+    "ET7 design gate explicitly pending in H03/I01/2.3",
+    "native algorithm failures are not platform passes",
+    "ET5-P01 remains OPEN",
+    "no current live baseline or performance calibration",
+    "PID file presence is not runtime evidence"
+  ],
+  "network": "not required for local audit; external network not tested"
+}

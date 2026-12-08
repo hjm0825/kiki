@@ -1,0 +1,96 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:47:21.623236+08:00",
+  "status": "ACCEPT_FINITE_BASELINE_COLLECTION_AND_NATIVE_OBSTACLE_CHECKS_ROOT_CAUSE_UNRESOLVED",
+  "session": "/home/leador/planning_sim/log/startup-20261027-123958",
+  "independent_checks": {
+    "errors": [],
+    "samples": 9000,
+    "targets": 4,
+    "samples_each": {
+      "('runtime', 192617, 192617)": 9000,
+      "('carla', 192241, 192241)": 9000,
+      "('carla', 192241, 192377)": 9000,
+      "('carla', 192241, 192480)": 9000
+    },
+    "scope_duration_seconds": 90.000075021,
+    "actual_interval_max_ms": 10.429615,
+    "scan_max_ms": 2.762337,
+    "json_write_flush_max_ms": 6.440693,
+    "sampler_cpu_seconds": 8.575672695,
+    "sampler_cpu_percent_one_core": 9.528517274012284,
+    "cpu_ticks_per_second": 100,
+    "carla_bound_to_recorded_carla_root": true,
+    "launcher_root_matches_spawned_identity": true
+  },
+  "identity_and_coverage": [
+    "Runtime source-authority PID/startticks/boot binding is checked by auditor; independent review additionally checked CARLA direct parent/group/session against its recorded owned root and launcher identity against the spawned root.",
+    "All9000 rows have exactly4 unique declared targets, identical outer target metadata and matching actual thread start identity. All rows/read intervals fit capture bounds; no target/error/context-counter regression found.",
+    "Scope is90.000075s selected runtime main, CARLA main, RHIThread, RenderThread1. No claim about all RPC/render workers. This window covers the original task and part of idle; not the entire101.09s ready window."
+  ],
+  "cost_and_interpretation": [
+    "Sampler CPU8.575672695s/90.000075s=9.5285% of one core. This is measurable observer overhead and must not be described as negligible/free or as production resource use.",
+    "10ms target actual maximum10.429615ms; proc scan maximum2.762337ms; recorded JSON/write/flush maximum6.440693ms. Per-thread reads are sequential point observations, not an atomic server snapshot.",
+    "sched_schedstats=0: raw counters may be retained, but no dependable blocked/runqueue-duration attribution is accepted. wchan0 and sampled R/S/D states are not continuous durations.",
+    "CARLA main ~89.04CPU seconds over~89.99s baseline and repeated R states do not prove historical server overload, nor that its work caused checkpoint36 delay. Normal synchronous server polling may also appear busy."
+  ],
+  "finite_task_and_timing": {
+    "native_archive_metrics": "/home/leador/planning_sim/log/startup-20261027-123958/tasks/s8-1-1793076029875-4/metrics.json",
+    "native_checks_passed": 12,
+    "active_seconds": 49.84856924599808,
+    "obstacle_hold_sim_seconds": 2.9500000429999886,
+    "minimum_obstacle_stop_clearance_m": 7.649233857355775,
+    "collision_count": 0,
+    "drops": 0,
+    "outcome": "CANCELED",
+    "semantic_limit": "CANCELED after observed obstacle hold is expected archive semantics, not destination-arrival success. Native12checks pass; this review does not reconstruct independent PlanningResult request/output causal linkage.",
+    "runtime_snapshots": 198,
+    "continuous_frames": 2032,
+    "sampled_detailed_timings": 198,
+    "slow_frames_over100ms": 0,
+    "slow_correlations": 0,
+    "interpretation": "No slow call captured: passive samples are baseline only, cannot distinguish the previous blocking cause or prove repair."
+  },
+  "auditor_review": {
+    "verdict": "Current artifact supports limited collection conclusion; not all ET7 acceptance.",
+    "good": [
+      "Declared runtime identity/session and probe/source freeze checks",
+      "Consecutive sample sequence and actual time/cost summaries",
+      "Per-thread identity and monotonic CPU deltas",
+      "Explicit before/after brackets without interpolation for slow-call correlation",
+      "No-correlation limit and original outcome kept separate"
+    ],
+    "leakage_limits": [
+      "Auditor itself does not assert CARLA-root ownership, exact duplicate-target cardinality, full outer target metadata, capture bounds, context-switch monotonicity or proc-counter shape; independent review verified these on current raw data. Future reuse should add these checks before relying solely on its status.",
+      "Collection status does not require native task/stop success or timing-audit success; those must remain separate checked gates. Current review checked actual result/stop/native metrics.",
+      "previous_emit_ns metrics exclude final emit unless added from scope.last_emit_ns; reviewer included it and maximum unchanged."
+    ]
+  },
+  "cleanup": {
+    "recorded_normal_stop_verified": true,
+    "selected_process_instance_recheck": [
+      {
+        "pid": 192617,
+        "same_instance_remaining": false
+      },
+      {
+        "pid": 192241,
+        "same_instance_remaining": false
+      }
+    ],
+    "current_session_state_entries": [],
+    "signal11": "Absent before normal stop, present after stop; not this task failure cause."
+  },
+  "preserved_failures": [
+    "Checkpoint37 first sampler target discovery failed; later attachment after session end failed safely. Their artifacts remain separate and are not relabeled successful sampling.",
+    "Checkpoint35/36 real task failures and checkpoint36 left getter417.867ms off-CPU interval remain unresolved. This successful finite normal run does not replace or repair them."
+  ],
+  "evidence_sha256": {
+    "runs/extra-task-7/20261027/rpc-waits-37/audit-thread-waits.py": "ffc2737273743952df311676a566825ae4dabe8919ec77120e24585397d75d22",
+    "runs/extra-task-7/20261027/rpc-waits-37/wait-live-v2/thread-wait-audit.json": "fd9440a486efa818e78c0dd6c0b84b8c72d302d90e77855d9b69d39b3ab9381b",
+    "runs/extra-task-7/20261027/rpc-waits-37/wait-live-v2/tick-stage-audit.json": "730ba142f018b23ab65326d1fdbe98ceca0e14b98c83342015d14f6ab97e2b7b",
+    "runs/extra-task-7/20261027/rpc-waits-37/wait-live-v2/result.json": "31d9cae861cabe493698e1b2b52a37096b2bb4af94d1a3a453bc405ff786b7e7",
+    "runs/extra-task-7/20261027/rpc-waits-37/wait-live-v2/threads/samples.jsonl": "7a57d911c05306355e69180f514474b72ea48b35be26a609e7ad68bdad662b75"
+  },
+  "acceptance_decision": "Accept37v2 as finite native obstacle checks plus passive selected-thread baseline collection. No historical-stall root cause resolved, no change toCARLA or steering data, no final soak, and ET7 remains unaccepted."
+}

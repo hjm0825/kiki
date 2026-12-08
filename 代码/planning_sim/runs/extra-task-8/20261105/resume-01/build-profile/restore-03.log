@@ -1,0 +1,931 @@
+=== Planning Simulation 环境恢复 ===
+工程目录：/tmp/planning-sim-et8-restore-20261105-02
+当前子模块版本（+ 表示开发提交尚未与父库引用一致）：
+ c0d45ce037c355bd414c8985971691f4fa7a86fa ws/src/decider (heads/decider_sim_feature)
+ 935f131ffbbef08ffb2b492d979755717eab6f01 ws/src/decision_planning (heads/decision_planning_sim_feature)
+ 055796de3f685f647266f993880b68dfbf4e28b0 ws/src/global_path_planner (heads/route_planner_sim_feature)
+ a8966135ea3652eeae9f9b324754dbf164922b71 ws/src/local_path_planner (heads/local_path_planner_sim_feature)
+ b7abf199543735e7fb6905026b535ef6a2c06bc8 ws/src/messages (heads/sim_feature)
+ 17c9978c2c0d66967314ef6bdbad445277d1d516 ws/src/move_base (heads/move_base_sim_feature)
+[1/6] 校验 CARLA 安装包……
+[2/6] 解压 CARLA，可能需要数分钟……
+[3/6] 准备 Python 虚拟环境……
+Processing ./vendor/carla-0.9.16/PythonAPI/carla/dist/carla-0.9.16-cp310-cp310-manylinux_2_31_x86_64.whl
+Installing collected packages: carla
+Successfully installed carla-0.9.16
+[4/6] 验证 CARLA 与 ROS2 Python 共存……
+carla+rclpy import: PASS
+[5/6] 统一构建 ROS2 工作区（parallel-workers=2）……
+Starting >>> sta_common_msgs
+Starting >>> carla_sim_msgs
+Finished <<< sta_common_msgs [13.5s]
+Starting >>> sta_nav_msgs
+Finished <<< sta_nav_msgs [23.1s]
+Starting >>> communication_msgs
+Finished <<< communication_msgs [12.0s]
+Starting >>> geo_lib
+Finished <<< geo_lib [1.98s]
+Starting >>> sta_nav_srvs
+Finished <<< sta_nav_srvs [11.3s]
+Starting >>> en_control_msgs
+Finished <<< carla_sim_msgs [1min 2s]
+Starting >>> ld_local_decision_output_msgs
+Finished <<< en_control_msgs [21.6s]
+Starting >>> ld_planning_msgs
+Finished <<< ld_planning_msgs [21.7s]
+Starting >>> planning_fault
+Finished <<< planning_fault [4.45s]
+Starting >>> sta_control_msgs
+Finished <<< ld_local_decision_output_msgs [1min 3s]
+Starting >>> ld_decider_msgs
+Finished <<< sta_control_msgs [18.2s]
+Starting >>> route_map_srvs
+Finished <<< route_map_srvs [9.10s]
+Starting >>> ld_control_feedback_msgs
+Finished <<< ld_decider_msgs [13.5s]
+Starting >>> ld_sensor_msgs
+Finished <<< ld_control_feedback_msgs [6.47s]
+Starting >>> location_msgs
+Finished <<< ld_sensor_msgs [12.2s]
+Starting >>> perception_fuse_msgs
+Finished <<< location_msgs [8.04s]
+Starting >>> sta_ui_msgs
+Finished <<< sta_ui_msgs [7.15s]
+Starting >>> vcu_msgs
+Finished <<< vcu_msgs [14.0s]
+Starting >>> sta_graph_msgs
+Finished <<< perception_fuse_msgs [31.6s]
+Starting >>> decider
+Finished <<< sta_graph_msgs [9.88s]
+Starting >>> move_base_msgs
+--- stderr: decider
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/general_scene_handler.cpp: In member function ‘virtual bool GeneralSceneHandler::match(const VehicleState&, const EnvironmentData&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/general_scene_handler.cpp:4:53: warning: unused parameter ‘state’ [-Wunused-parameter]
+    4 | bool GeneralSceneHandler::match(const VehicleState& state, const EnvironmentData& env) const  {
+      |                                 ~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/general_scene_handler.cpp: In member function ‘virtual void GeneralSceneHandler::decide(const VehicleState&, const EnvironmentData&, DecisionOutput&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/general_scene_handler.cpp:16:12: warning: unused variable ‘plan_speed’ [-Wunused-variable]
+   16 |     double plan_speed = env.plan_speed;
+      |            ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/general_scene_handler.cpp:17:9: warning: unused variable ‘vehicle_point_index’ [-Wunused-variable]
+   17 |     int vehicle_point_index = env.vehicle_point_index;
+      |         ^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/general_scene_handler.cpp:19:9: warning: unused variable ‘obstacle_index’ [-Wunused-variable]
+   19 |     int obstacle_index = env.obstacle_index;
+      |         ^~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/intersection_scene_handler.cpp: In member function ‘virtual bool IntersectionSceneHandler::match(const VehicleState&, const EnvironmentData&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/intersection_scene_handler.cpp:3:61: warning: unused parameter ‘state’ [-Wunused-parameter]
+    3 |    bool IntersectionSceneHandler::match(const VehicleState& state, const EnvironmentData& env) const  {
+      |                                         ~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/obstacle_scene_handler.cpp: In member function ‘virtual bool ObstacleSceneHandler::match(const VehicleState&, const EnvironmentData&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/obstacle_scene_handler.cpp:4:55: warning: unused parameter ‘state’ [-Wunused-parameter]
+    4 |  bool ObstacleSceneHandler::match(const VehicleState& state, const EnvironmentData& env) const  {
+      |                                   ~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/obstacle_scene_handler.cpp: In member function ‘virtual void ObstacleSceneHandler::decide(const VehicleState&, const EnvironmentData&, DecisionOutput&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/obstacle_scene_handler.cpp:13:12: warning: unused variable ‘plan_speed’ [-Wunused-variable]
+   13 |     double plan_speed = env.plan_speed;
+      |            ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/narrow_scene_handler.cpp: In member function ‘virtual bool NarrowSceneHandler::match(const VehicleState&, const EnvironmentData&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/narrow_scene_handler.cpp:4:52: warning: unused parameter ‘state’ [-Wunused-parameter]
+    4 | bool NarrowSceneHandler::match(const VehicleState& state, const EnvironmentData& env) const  {
+      |                                ~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/platform_scene_handler.cpp: In member function ‘virtual bool PlatfromSceneHandler::match(const VehicleState&, const EnvironmentData&) const’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/src/platform_scene_handler.cpp:4:54: warning: unused parameter ‘state’ [-Wunused-parameter]
+    4 | bool PlatfromSceneHandler::match(const VehicleState& state, const EnvironmentData& env) const  {
+      |                                  ~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp: In member function ‘virtual void decider::scene_decider_test1_SceneDeciderProcess_Test::TestBody()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp:139:20: warning: variable ‘output’ set but not used [-Wunused-but-set-variable]
+  139 |     DecisionOutput output = scene_decider_test1.SceneDeciderProcess();
+      |                    ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp: In member function ‘virtual void decider::scene_decider_test2_SceneDeciderProcess_Test::TestBody()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp:150:20: warning: variable ‘output’ set but not used [-Wunused-but-set-variable]
+  150 |     DecisionOutput output = scene_decider_test2.SceneDeciderProcess();
+      |                    ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp: In member function ‘virtual void decider::scene_decider_test3_SceneDeciderProcess_Test::TestBody()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp:161:20: warning: variable ‘output’ set but not used [-Wunused-but-set-variable]
+  161 |     DecisionOutput output = scene_decider_test3.SceneDeciderProcess();
+      |                    ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp: In member function ‘virtual void decider::scene_decider_test4_SceneDeciderProcess_Test::TestBody()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp:172:20: warning: variable ‘output’ set but not used [-Wunused-but-set-variable]
+  172 |     DecisionOutput output = scene_decider_test4.SceneDeciderProcess();
+      |                    ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp: In member function ‘virtual void decider::scene_decider_test5_SceneDeciderProcess_Test::TestBody()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/decider/test/test_scene_decider.cpp:185:20: warning: variable ‘output’ set but not used [-Wunused-but-set-variable]
+  185 |     DecisionOutput output = scene_decider_test5.SceneDeciderProcess();
+      |                    ^~~~~~
+---
+Finished <<< decider [7.91s]
+Starting >>> carla_sim_rviz_panel
+Finished <<< move_base_msgs [23.3s]
+Starting >>> local_path_planner
+[Processing: carla_sim_rviz_panel, local_path_planner]
+Finished <<< carla_sim_rviz_panel [1min 11s]
+Starting >>> move_base
+--- stderr: move_base
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::pub_state_thread()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp:2059:10: warning: variable ‘offset_x’ set but not used [-Wunused-but-set-variable]
+ 2059 |   double offset_x = -104.57;
+      |          ^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp:2060:10: warning: variable ‘offset_y’ set but not used [-Wunused-but-set-variable]
+ 2060 |   double offset_y = -133.55;
+      |          ^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::run_control_cycle(move_base_ros2::MoveBase::ExecuteContext&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp:2945:23: warning: comparison of integer expressions of different signedness: ‘std::__atomic_base<int>::__int_type’ {aka ‘int’} and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2945 |     if (currentcurve_ < ctx.global_path.curves.size()) {
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp: In member function ‘bool move_base_ros2::MoveBase::get_limit(double, double, sta_common_msgs::msg::NavLimit&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp:3843:33: warning: unused parameter ‘x’ [-Wunused-parameter]
+ 3843 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                          ~~~~~~~^
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/move_base/src/move_base.cpp:3843:43: warning: unused parameter ‘y’ [-Wunused-parameter]
+ 3843 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                                    ~~~~~~~^
+---
+[Processing: local_path_planner, move_base]
+[Processing: local_path_planner, move_base]
+Finished <<< move_base [1min 13s]
+Starting >>> route_map_server
+--- stderr: local_path_planner
+** WARNING ** io features related to pcap will be disabled
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/main.cpp: In function ‘void SignalHandle(const char*, int)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/main.cpp:21:28: warning: ignoring return value of ‘ssize_t write(int, const void*, size_t)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+   21 |                 (void)write(STDERR_FILENO, data, size);
+      |                       ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:930:1: warning: multi-line comment [-Wcomment]
+  930 | //      "Version,LoopID,Ego_x,Ego_y,Ego_yaw,Ego_steer,Ego_v_raw,Ego_w,Goal_x,Goal_y,Goal_yaw,\
+      | ^
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::configure(const WeakPtr&, std::string, std::shared_ptr<tf2_ros::Buffer>, std::shared_ptr<nav2_costmap_2d::Costmap2DROS>)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:336:53: warning: unused parameter ‘parent’ [-Wunused-parameter]
+  336 |     const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:336:73: warning: unused parameter ‘name’ [-Wunused-parameter]
+  336 |     const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name,
+      |                                                             ~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:337:38: warning: unused parameter ‘tf’ [-Wunused-parameter]
+  337 |     std::shared_ptr<tf2_ros::Buffer> tf,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:338:52: warning: unused parameter ‘costmap_ros’ [-Wunused-parameter]
+  338 |     std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::setPlan(const Path&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:348:59: warning: unused parameter ‘path’ [-Wunused-parameter]
+  348 | void LocalPathPlanner::setPlan(const nav_msgs::msg::Path& path) {}
+      |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::setSpeedLimit(const double&, const bool&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:350:52: warning: unused parameter ‘speed_limit’ [-Wunused-parameter]
+  350 | void LocalPathPlanner::setSpeedLimit(const double& speed_limit,
+      |                                      ~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:351:50: warning: unused parameter ‘percentage’ [-Wunused-parameter]
+  351 |                                      const bool& percentage) {}
+      |                                      ~~~~~~~~~~~~^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual geometry_msgs::msg::TwistStamped local_path_planner::LocalPathPlanner::computeVelocityCommands(const PoseStamped&, const Twist&, nav2_core::GoalChecker*)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:353:44: warning: unused parameter ‘pose’ [-Wunused-parameter]
+  353 |     const geometry_msgs::msg::PoseStamped& pose,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:354:38: warning: unused parameter ‘velocity’ [-Wunused-parameter]
+  354 |     const geometry_msgs::msg::Twist& velocity,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:355:29: warning: unused parameter ‘goal_checker’ [-Wunused-parameter]
+  355 |     nav2_core::GoalChecker* goal_checker) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::initialize(std::string, std::shared_ptr<tf2_ros::Buffer>, std::shared_ptr<nav2_costmap_2d::Costmap2DROS>)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:366:9: warning: unused parameter ‘costmap_ros’ [-Wunused-parameter]
+  365 |     std::shared_ptr<nav2_costmap_2d::Costmap2DROS>
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  366 |         costmap_ros)  // 修改：costmap类型
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::initialize(std::string, std::shared_ptr<tf2_ros::Buffer>)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:1220:7: warning: unused variable ‘grid_resolution’ [-Wunused-variable]
+ 1220 |       grid_resolution;
+      |       ^~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:382:17: warning: unused parameter ‘name’ [-Wunused-parameter]
+  382 |     std::string name, std::shared_ptr<tf2_ros::Buffer> tf)  // 修改：tf类型
+      |     ~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::checkLocation()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3917:32: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 3917 |   if (is_skip && locate_state_ != old_locate_state) {
+      |                  ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘unsigned int local_path_planner::LocalPathPlanner::searchObstacleInGlobalPath(double, double, double)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4169:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 4169 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4170:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 4170 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘unsigned int local_path_planner::LocalPathPlanner::searchObstacleInGlobalPath()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4301:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 4301 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4302:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 4302 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::searchObstacleInRotatePath(const double&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4414:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 4414 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::getTurnLightAvoid(const std::vector<double, std::allocator<double> >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4780:10: warning: unused variable ‘delta_back’ [-Wunused-variable]
+ 4780 |   double delta_back = c - b;
+      |          ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::check_line_ok(const std::vector<Geolib::Vec2>&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4822:39: warning: unused parameter ‘points’ [-Wunused-parameter]
+ 4822 |     const std::vector<Geolib::Point>& points,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4823:51: warning: unused parameter ‘path’ [-Wunused-parameter]
+ 4823 |     std::vector<geometry_msgs::msg::PoseStamped>& path)  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::checkoffsetplan(const std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&, std::vector<double, std::allocator<double> >&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5156:10: warning: unused variable ‘left_bound’ [-Wunused-variable]
+ 5156 |   double left_bound = 0.5 * lane_width_ + left_lane_num_ * lane_width_;
+      |          ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5157:10: warning: unused variable ‘right_bound’ [-Wunused-variable]
+ 5157 |   double right_bound = -0.5 * lane_width_ - right_lane_num_ * lane_width_;
+      |          ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::creatBackLine(const std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&, std::vector<double, std::allocator<double> >&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5365:9: warning: variable ‘pal_index’ set but not used [-Wunused-but-set-variable]
+ 5365 |     int pal_index = offset_size - 1;
+      |         ^~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5472:12: warning: unused variable ‘check_cost_flag’ [-Wunused-variable]
+ 5472 |       bool check_cost_flag = false;
+      |            ^~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::record_plan_2_bag(nav_msgs::msg::Path)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5611:25: warning: unused parameter ‘gui_path’ [-Wunused-parameter]
+ 5611 |     nav_msgs::msg::Path gui_path) {  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::searchObstacleInPath(geometry_msgs::msg::Pose)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6238:48: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 6238 |   for (int i = static_cast<int>(look_ahead); i > point_index_nearest;
+      |                                              ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6240:35: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 6240 |     if ((i - point_index_nearest) >= static_cast<int>(local_offset.size()))
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6250:39: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 6250 |         if ((j - point_index_nearest) >= static_cast<int>(local_offset.size()))
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6360:25: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 6360 |       for (int i = 0; i < point_index_nearest; i++) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6468:9: warning: unused variable ‘offsetcheck’ [-Wunused-variable]
+ 6468 |     int offsetcheck = 0;
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6695:9: warning: variable ‘offset_flag’ set but not used [-Wunused-but-set-variable]
+ 6695 |     int offset_flag = 0;  // 负值
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6696:12: warning: variable ‘lane_offset’ set but not used [-Wunused-but-set-variable]
+ 6696 |     double lane_offset = offset_dis_;
+      |            ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6970:9: warning: variable ‘offset_flag’ set but not used [-Wunused-but-set-variable]
+ 6970 |     int offset_flag = 0;  // 负值
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6971:12: warning: variable ‘lane_offset’ set but not used [-Wunused-but-set-variable]
+ 6971 |     double lane_offset = offset_dis_;
+      |            ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7262:21: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 7262 |   for (int i = 0; i < point_index_nearest; i++) {
+      |                   ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6019:16: warning: unused variable ‘occost’ [-Wunused-variable]
+ 6019 |   unsigned int occost = 0;
+      |                ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6020:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 6020 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6312:25: warning: unused variable ‘isend’ [-Wunused-variable]
+ 6312 |   bool isstart = false, isend = false;
+      |                         ^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6316:8: warning: variable ‘for_ward’ set but not used [-Wunused-but-set-variable]
+ 6316 |   bool for_ward = true;
+      |        ^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6658:7: warning: unused variable ‘keep_index’ [-Wunused-variable]
+ 6658 |   int keep_index =
+      |       ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6662:7: warning: unused variable ‘append_index’ [-Wunused-variable]
+ 6662 |   int append_index = static_cast<int>(5 / 0.05);  // 修改：使用static_cast
+      |       ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6673:7: warning: unused variable ‘lane_start_index’ [-Wunused-variable]
+ 6673 |   int lane_start_index = point_index_nearest;
+      |       ^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6674:7: warning: unused variable ‘lane_end_index’ [-Wunused-variable]
+ 6674 |   int lane_end_index = local_obs_end;
+      |       ^~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘Geolib::Point local_path_planner::LocalPathPlanner::global2map(const Point&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7296:65: warning: unused parameter ‘point’ [-Wunused-parameter]
+ 7296 | Geolib::Point LocalPathPlanner::global2map(const Geolib::Point& point) {
+      |                                            ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘Geolib::Point local_path_planner::LocalPathPlanner::map2global(const Point&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7302:65: warning: unused parameter ‘point’ [-Wunused-parameter]
+ 7302 | Geolib::Point LocalPathPlanner::map2global(const Geolib::Point& point) {
+      |                                            ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::speedPlanning(const Pose&, double&, bool&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7658:37: warning: unused parameter ‘target_pose’ [-Wunused-parameter]
+ 7658 |     const geometry_msgs::msg::Pose& target_pose,  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::computeVelocityCommands(sta_control_msgs::msg::VehicleControl&, geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, double, bool)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7934:10: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 7934 |        i < point_index_nearest + 200; i++) {
+      |        ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:8632:28: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 8632 |       (point_index_nearest ==
+      |        ~~~~~~~~~~~~~~~~~~~~^~
+ 8633 |        (static_cast<int>(global_path_size_) - 1))) {  // 修改：使用static_cast
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7668:34: warning: unused parameter ‘target_pose’ [-Wunused-parameter]
+ 7668 |         geometry_msgs::msg::Pose target_pose,                // 修改：消息类型
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: At global scope:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:326:13: warning: ‘void local_path_planner::_zero_init_members(local_path_planner::LocalPathPlanner*)’ defined but not used [-Wunused-function]
+  326 | static void _zero_init_members(LocalPathPlanner* self)
+      |             ^~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:930:1: warning: multi-line comment [-Wcomment]
+  930 | //      "Version,LoopID,Ego_x,Ego_y,Ego_yaw,Ego_steer,Ego_v_raw,Ego_w,Goal_x,Goal_y,Goal_yaw,\
+      | ^
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::configure(const WeakPtr&, std::string, std::shared_ptr<tf2_ros::Buffer>, std::shared_ptr<nav2_costmap_2d::Costmap2DROS>)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:336:53: warning: unused parameter ‘parent’ [-Wunused-parameter]
+  336 |     const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:336:73: warning: unused parameter ‘name’ [-Wunused-parameter]
+  336 |     const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name,
+      |                                                             ~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:337:38: warning: unused parameter ‘tf’ [-Wunused-parameter]
+  337 |     std::shared_ptr<tf2_ros::Buffer> tf,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:338:52: warning: unused parameter ‘costmap_ros’ [-Wunused-parameter]
+  338 |     std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::setPlan(const Path&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:348:59: warning: unused parameter ‘path’ [-Wunused-parameter]
+  348 | void LocalPathPlanner::setPlan(const nav_msgs::msg::Path& path) {}
+      |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual void local_path_planner::LocalPathPlanner::setSpeedLimit(const double&, const bool&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:350:52: warning: unused parameter ‘speed_limit’ [-Wunused-parameter]
+  350 | void LocalPathPlanner::setSpeedLimit(const double& speed_limit,
+      |                                      ~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:351:50: warning: unused parameter ‘percentage’ [-Wunused-parameter]
+  351 |                                      const bool& percentage) {}
+      |                                      ~~~~~~~~~~~~^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘virtual geometry_msgs::msg::TwistStamped local_path_planner::LocalPathPlanner::computeVelocityCommands(const PoseStamped&, const Twist&, nav2_core::GoalChecker*)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:353:44: warning: unused parameter ‘pose’ [-Wunused-parameter]
+  353 |     const geometry_msgs::msg::PoseStamped& pose,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:354:38: warning: unused parameter ‘velocity’ [-Wunused-parameter]
+  354 |     const geometry_msgs::msg::Twist& velocity,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:355:29: warning: unused parameter ‘goal_checker’ [-Wunused-parameter]
+  355 |     nav2_core::GoalChecker* goal_checker) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::initialize(std::string, std::shared_ptr<tf2_ros::Buffer>, std::shared_ptr<nav2_costmap_2d::Costmap2DROS>)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:366:9: warning: unused parameter ‘costmap_ros’ [-Wunused-parameter]
+  365 |     std::shared_ptr<nav2_costmap_2d::Costmap2DROS>
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  366 |         costmap_ros)  // 修改：costmap类型
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::initialize(std::string, std::shared_ptr<tf2_ros::Buffer>)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:1220:7: warning: unused variable ‘grid_resolution’ [-Wunused-variable]
+ 1220 |       grid_resolution;
+      |       ^~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:382:17: warning: unused parameter ‘name’ [-Wunused-parameter]
+  382 |     std::string name, std::shared_ptr<tf2_ros::Buffer> tf)  // 修改：tf类型
+      |     ~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::checkLocation()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:3917:32: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 3917 |   if (is_skip && locate_state_ != old_locate_state) {
+      |                  ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘unsigned int local_path_planner::LocalPathPlanner::searchObstacleInGlobalPath(double, double, double)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4169:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 4169 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4170:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 4170 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘unsigned int local_path_planner::LocalPathPlanner::searchObstacleInGlobalPath()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4301:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 4301 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4302:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 4302 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::searchObstacleInRotatePath(const double&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4414:8: warning: unused variable ‘is_forward’ [-Wunused-variable]
+ 4414 |   bool is_forward = true;
+      |        ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::getTurnLightAvoid(const std::vector<double, std::allocator<double> >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4780:10: warning: unused variable ‘delta_back’ [-Wunused-variable]
+ 4780 |   double delta_back = c - b;
+      |          ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::check_line_ok(const std::vector<Geolib::Vec2>&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4822:39: warning: unused parameter ‘points’ [-Wunused-parameter]
+ 4822 |     const std::vector<Geolib::Point>& points,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:4823:51: warning: unused parameter ‘path’ [-Wunused-parameter]
+ 4823 |     std::vector<geometry_msgs::msg::PoseStamped>& path)  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::checkoffsetplan(const std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&, std::vector<double, std::allocator<double> >&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5156:10: warning: unused variable ‘left_bound’ [-Wunused-variable]
+ 5156 |   double left_bound = 0.5 * lane_width_ + left_lane_num_ * lane_width_;
+      |          ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5157:10: warning: unused variable ‘right_bound’ [-Wunused-variable]
+ 5157 |   double right_bound = -0.5 * lane_width_ - right_lane_num_ * lane_width_;
+      |          ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::creatBackLine(const std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&, std::vector<double, std::allocator<double> >&, std::vector<geometry_msgs::msg::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::msg::PoseStamped_<std::allocator<void> > > >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5365:9: warning: variable ‘pal_index’ set but not used [-Wunused-but-set-variable]
+ 5365 |     int pal_index = offset_size - 1;
+      |         ^~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5472:12: warning: unused variable ‘check_cost_flag’ [-Wunused-variable]
+ 5472 |       bool check_cost_flag = false;
+      |            ^~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::record_plan_2_bag(nav_msgs::msg::Path)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:5611:25: warning: unused parameter ‘gui_path’ [-Wunused-parameter]
+ 5611 |     nav_msgs::msg::Path gui_path) {  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘int local_path_planner::LocalPathPlanner::searchObstacleInPath(geometry_msgs::msg::Pose)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6238:48: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 6238 |   for (int i = static_cast<int>(look_ahead); i > point_index_nearest;
+      |                                              ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6240:35: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 6240 |     if ((i - point_index_nearest) >= static_cast<int>(local_offset.size()))
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6250:39: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 6250 |         if ((j - point_index_nearest) >= static_cast<int>(local_offset.size()))
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6360:25: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 6360 |       for (int i = 0; i < point_index_nearest; i++) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6468:9: warning: unused variable ‘offsetcheck’ [-Wunused-variable]
+ 6468 |     int offsetcheck = 0;
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6695:9: warning: variable ‘offset_flag’ set but not used [-Wunused-but-set-variable]
+ 6695 |     int offset_flag = 0;  // 负值
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6696:12: warning: variable ‘lane_offset’ set but not used [-Wunused-but-set-variable]
+ 6696 |     double lane_offset = offset_dis_;
+      |            ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6970:9: warning: variable ‘offset_flag’ set but not used [-Wunused-but-set-variable]
+ 6970 |     int offset_flag = 0;  // 负值
+      |         ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6971:12: warning: variable ‘lane_offset’ set but not used [-Wunused-but-set-variable]
+ 6971 |     double lane_offset = offset_dis_;
+      |            ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7262:21: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 7262 |   for (int i = 0; i < point_index_nearest; i++) {
+      |                   ~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6019:16: warning: unused variable ‘occost’ [-Wunused-variable]
+ 6019 |   unsigned int occost = 0;
+      |                ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6020:14: warning: variable ‘findObstacle’ set but not used [-Wunused-but-set-variable]
+ 6020 |   static int findObstacle = -1;
+      |              ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6312:25: warning: unused variable ‘isend’ [-Wunused-variable]
+ 6312 |   bool isstart = false, isend = false;
+      |                         ^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6316:8: warning: variable ‘for_ward’ set but not used [-Wunused-but-set-variable]
+ 6316 |   bool for_ward = true;
+      |        ^~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6658:7: warning: unused variable ‘keep_index’ [-Wunused-variable]
+ 6658 |   int keep_index =
+      |       ^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6662:7: warning: unused variable ‘append_index’ [-Wunused-variable]
+ 6662 |   int append_index = static_cast<int>(5 / 0.05);  // 修改：使用static_cast
+      |       ^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6673:7: warning: unused variable ‘lane_start_index’ [-Wunused-variable]
+ 6673 |   int lane_start_index = point_index_nearest;
+      |       ^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6674:7: warning: unused variable ‘lane_end_index’ [-Wunused-variable]
+ 6674 |   int lane_end_index = local_obs_end;
+      |       ^~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘Geolib::Point local_path_planner::LocalPathPlanner::global2map(const Point&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7296:65: warning: unused parameter ‘point’ [-Wunused-parameter]
+ 7296 | Geolib::Point LocalPathPlanner::global2map(const Geolib::Point& point) {
+      |                                            ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘Geolib::Point local_path_planner::LocalPathPlanner::map2global(const Point&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7302:65: warning: unused parameter ‘point’ [-Wunused-parameter]
+ 7302 | Geolib::Point LocalPathPlanner::map2global(const Geolib::Point& point) {
+      |                                            ~~~~~~~~~~~~~~~~~~~~~^~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘void local_path_planner::LocalPathPlanner::speedPlanning(const Pose&, double&, bool&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7658:37: warning: unused parameter ‘target_pose’ [-Wunused-parameter]
+ 7658 |     const geometry_msgs::msg::Pose& target_pose,  // 修改：消息类型
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: In member function ‘bool local_path_planner::LocalPathPlanner::computeVelocityCommands(sta_control_msgs::msg::VehicleControl&, geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, double, bool)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7934:10: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+ 7934 |        i < point_index_nearest + 200; i++) {
+      |        ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:8632:28: warning: comparison of integer expressions of different signedness: ‘unsigned int’ and ‘int’ [-Wsign-compare]
+ 8632 |       (point_index_nearest ==
+      |        ~~~~~~~~~~~~~~~~~~~~^~
+ 8633 |        (static_cast<int>(global_path_size_) - 1))) {  // 修改：使用static_cast
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:7668:34: warning: unused parameter ‘target_pose’ [-Wunused-parameter]
+ 7668 |         geometry_msgs::msg::Pose target_pose,                // 修改：消息类型
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp: At global scope:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:326:13: warning: ‘void local_path_planner::_zero_init_members(local_path_planner::LocalPathPlanner*)’ defined but not used [-Wunused-function]
+  326 | static void _zero_init_members(LocalPathPlanner* self)
+      |             ^~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp: In member function ‘void local_path_planner::VelocitySet::changeVelocityForStopping(const int&, const int&, const int&, const double&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:207:56: warning: unused parameter ‘obstacle_waypoint’ [-Wunused-parameter]
+  207 |                                             const int& obstacle_waypoint,
+      |                                             ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp: In member function ‘void local_path_planner::VelocitySet::avoidSuddenAcceleration(const double&, const double&, const int&, const double&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:371:12: warning: unused variable ‘limit_speed’ [-Wunused-variable]
+  371 |     double limit_speed = new_velocity_plan_.vels[end_index + i];
+      |            ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:306:57: warning: unused parameter ‘velocity_change_limit’ [-Wunused-parameter]
+  306 | void VelocitySet::avoidSuddenAcceleration(const double& velocity_change_limit,
+      |                                           ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp: In member function ‘void local_path_planner::VelocitySet::avoidSuddenDeceleration(const double&, const double&, const int&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:388:57: warning: unused parameter ‘velocity_change_limit’ [-Wunused-parameter]
+  388 | void VelocitySet::avoidSuddenDeceleration(const double& velocity_change_limit,
+      |                                           ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/object_collision.cpp: In member function ‘void local_path_planner::ObjectCollision::setFootprintFull(const float&, const float&, const float&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/object_collision.cpp:209:53: warning: unused parameter ‘xfront’ [-Wunused-parameter]
+  209 | void ObjectCollision::setFootprintFull(const float& xfront, const float& xrear,
+      |                                        ~~~~~~~~~~~~~^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp: In member function ‘void local_path_planner::VelocitySet::changeVelocityForStopping(const int&, const int&, const int&, const double&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:207:56: warning: unused parameter ‘obstacle_waypoint’ [-Wunused-parameter]
+  207 |                                             const int& obstacle_waypoint,
+      |                                             ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp: In member function ‘void local_path_planner::VelocitySet::avoidSuddenAcceleration(const double&, const double&, const int&, const double&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:371:12: warning: unused variable ‘limit_speed’ [-Wunused-variable]
+  371 |     double limit_speed = new_velocity_plan_.vels[end_index + i];
+      |            ^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:306:57: warning: unused parameter ‘velocity_change_limit’ [-Wunused-parameter]
+  306 | void VelocitySet::avoidSuddenAcceleration(const double& velocity_change_limit,
+      |                                           ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp: In member function ‘void local_path_planner::VelocitySet::avoidSuddenDeceleration(const double&, const double&, const int&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/velocity_set.cpp:388:57: warning: unused parameter ‘velocity_change_limit’ [-Wunused-parameter]
+  388 | void VelocitySet::avoidSuddenDeceleration(const double& velocity_change_limit,
+      |                                           ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/object_collision.cpp: In member function ‘void local_path_planner::ObjectCollision::setFootprintFull(const float&, const float&, const float&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/local_path_planner/local_path_planner/src/object_collision.cpp:209:53: warning: unused parameter ‘xfront’ [-Wunused-parameter]
+  209 | void ObjectCollision::setFootprintFull(const float& xfront, const float& xrear,
+      |                                        ~~~~~~~~~~~~~^~~~~~
+---
+Finished <<< local_path_planner [2min 24s]
+Starting >>> route_planner
+--- stderr: route_map_server
+BUILD_TESTING
+---
+Finished <<< route_map_server [28.1s]
+Starting >>> robot_network
+Finished <<< robot_network [6.67s]
+Starting >>> vehicle_navigation_msgs
+Finished <<< vehicle_navigation_msgs [6.78s]
+--- stderr: route_planner
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+In file included from /tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/geo_ulti.h:31,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp:12:
+/tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/Arc.h: In constructor ‘Geolib::Arc::Arc(const Point&, double, const Point&, const Point&, bool)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/Arc.h:75:102: warning: unused parameter ‘isoverPi’ [-Wunused-parameter]
+   75 |         Arc(const Point &center, double radius, const Point &start_poit, const Point &end_poit, bool isoverPi = false) : center_(center), radius_(radius)
+      |                                                                                                 ~~~~~^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘void Dijkstra::setMap(sta_nav_msgs::msg::GeometryGraph)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp:55:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+   55 |     for(int i=0;i<route_map.edges.size();i++)
+      |                 ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘double Dijkstra::edgeDis(dji_edge)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp:94:35: warning: unused parameter ‘edge’ [-Wunused-parameter]
+   94 | double Dijkstra::edgeDis(dji_edge edge)
+      |                          ~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘int Dijkstra::minDistance(const std::vector<double, std::allocator<double> >&, bool*)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp:781:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  781 |     for (int v = 0; v < dist.size(); v++)
+      |                     ~~^~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘std::vector<int> Dijkstra::getSolution(const std::vector<int>&, const std::vector<double, std::allocator<double> >&, int, int)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp:836:30: warning: comparison of integer expressions of different signedness: ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]
+  836 |         if (temp_path.size() > nodesize_) {
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘int Dijkstra::minDistance(const std::vector<double, std::allocator<double> >&, bool*)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/dji.cpp:784:12: warning: ‘min_index’ may be used uninitialized in this function [-Wmaybe-uninitialized]
+  784 |     return min_index;
+      |            ^~~~~~~~~
+In file included from /tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/geo_ulti.h:31,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:69,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/Arc.h: In constructor ‘Geolib::Arc::Arc(const Point&, double, const Point&, const Point&, bool)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/Arc.h:75:102: warning: unused parameter ‘isoverPi’ [-Wunused-parameter]
+   75 |         Arc(const Point &center, double radius, const Point &start_poit, const Point &end_poit, bool isoverPi = false) : center_(center), radius_(radius)
+      |                                                                                                 ~~~~~^~~~~~~~~~~~~~~~
+In file included from /usr/include/boost/smart_ptr/detail/sp_thread_sleep.hpp:22,
+                 from /usr/include/boost/smart_ptr/detail/yield_k.hpp:23,
+                 from /usr/include/boost/smart_ptr/detail/spinlock_gcc_atomic.hpp:14,
+                 from /usr/include/boost/smart_ptr/detail/spinlock.hpp:42,
+                 from /usr/include/boost/smart_ptr/detail/spinlock_pool.hpp:25,
+                 from /usr/include/boost/smart_ptr/shared_ptr.hpp:29,
+                 from /usr/include/boost/shared_ptr.hpp:17,
+                 from /usr/include/boost/date_time/time_clock.hpp:17,
+                 from /usr/include/boost/thread/thread_time.hpp:9,
+                 from /usr/include/boost/thread/lock_types.hpp:18,
+                 from /usr/include/boost/thread/pthread/thread_data.hpp:12,
+                 from /usr/include/boost/thread/thread_only.hpp:17,
+                 from /usr/include/boost/thread/thread.hpp:12,
+                 from /usr/include/boost/thread.hpp:13,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:36,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/usr/include/boost/bind.hpp: At global scope:
+/usr/include/boost/bind.hpp:36:1: note: ‘#pragma message: The practice of declaring the Bind placeholders (_1, _2, ...) in the global namespace is deprecated. Please use <boost/bind/bind.hpp> + using namespace boost::placeholders, or define BOOST_BIND_GLOBAL_PLACEHOLDERS to retain the current behavior.’
+   36 | BOOST_PRAGMA_MESSAGE(
+      | ^~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp: In member function ‘bool tsp::extenedpth()’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp:35:22: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+   35 |         for(int i=1;i<indexpath_.size();i++)
+      |                     ~^~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp: In member function ‘std::vector<int> tsp::findShortestPath(std::vector<int>, int, int)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp:134:22: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  134 |         for(int i=0;i<indexpath_.size();i++)
+      |                     ~^~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp:230:22: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  230 |         for(int i=0;i<indexpath_.size();i++)
+      |                     ~^~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp: In member function ‘double tsp::getlength(std::vector<std::pair<int, int> >, int)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/tsp.cpp:246:24: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  246 |         for(int i = 1;i<points.size();i++)
+      |                       ~^~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In function ‘bool route_planner::checkstring(std::string, std::string&, std::string&, std::string&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:258:36: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  258 |                 for(int i=tmpp2+1;i<r1.length();i++)
+      |                                   ~^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In function ‘bool route_planner::checkpathstring(std::string, std::string&, std::string&, std::string&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:280:36: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  280 |                 for(int i=tmpp2+1;i<r1.length();i++)
+      |                                   ~^~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘void route_planner::RoutePlanner::initialize(std::string, tf2_ros::Buffer*)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:414:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::replanRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  414 |                         for(int i=0;i<replanRulers_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:472:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::PathRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  472 |                         for(int i=0;i<pathRulers_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:292:51: warning: unused parameter ‘name’ [-Wunused-parameter]
+  292 |         void RoutePlanner::initialize(std::string name, tf2_ros::Buffer* tf)
+      |                                       ~~~~~~~~~~~~^~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::dynamic_changemap(geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, sta_nav_msgs::msg::GeometryGraph&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:618:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  618 |                 for(int i=0;i<route_map.areas.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:624:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  624 |                 for(int j=0;j<route_map.areas[i].points.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:630:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  630 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:646:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  646 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:665:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  665 |                 for(int i=0;i<route_map.areas.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:671:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  671 |                 for(int j=0;j<route_map.areas[i].points.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:677:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  677 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:693:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  693 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:736:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  736 |                         for(int i=0;i<route_map.areas.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:742:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  742 |                                         for(int j=0;j<route_map.areas[i].points.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:757:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  757 |                 for(int j=0;j<route_map.nodes.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:785:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  785 |                 for(int j=0;j<route_map.nodes.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:871:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  871 |                         for(int i=0;i<pss.size();i++)
+      |                                     ~^~~~~~~~~~~
+In file included from /opt/ros/humble/include/rclcpp/rclcpp/logging.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/client.hpp:40,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/callback_group.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/any_executable.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategy.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategies.hpp:18,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor.hpp:37,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:21,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/install/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp:4,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:1,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:880:57: warning: format ‘%d’ expects argument of type ‘int’, but argument 5 has type ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wformat=]
+  880 |                         RCLCPP_INFO(this->get_logger(), "add %d points",pss.size());
+      |                                                         ^~~~~~~~~~~~~~~ ~~~~~~~~~~
+      |                                                                                 |
+      |                                                                                 std::vector<Geolib::Vec2>::size_type {aka long unsigned int}
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:880:63: note: format string is defined here
+  880 |                         RCLCPP_INFO(this->get_logger(), "add %d points",pss.size());
+      |                                                              ~^
+      |                                                               |
+      |                                                               int
+      |                                                              %ld
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:927:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  927 |                         for(int i=0;i<pss.size();i++)
+      |                                     ~^~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::route_path_callback_impl(sta_nav_srvs::srv::GetRoutePath::Request&, sta_nav_srvs::srv::GetRoutePath::Response&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1070:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::replanRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1070 |                                 for(int i=0;i<replanRulers_.size();i++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1075:56: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1075 |                                         for(int j = 1;j<plan_index.size() - 1;j++)
+      |                                                       ~^~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1107:70: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1107 |                                                         for(int k=0;k<route_map.nodes.size();k++)
+      |                                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1163:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::PathRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1163 |                                 for(int i=0;i<pathRulers_.size();i++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1171:56: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1171 |                                         for(int j = 0;j<plan_index.size() - 1;j++)
+      |                                                       ~^~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1178:70: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1178 |                                                         for(int k=0;k<route_map.nodes.size();k++)
+      |                                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::getRoutePlan(geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, sta_nav_msgs::msg::GeometryGraph&, std::vector<int>&, const std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >&, int)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1362:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1362 |                                 for(int j=0;j<route_map.nodes.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1373:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1373 |                                 for(int j=0;j<route_map.edges.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1391:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1391 |                                 for(int j=0;j<route_map.nodes.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1402:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1402 |                                 for(int j=0;j<route_map.edges.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1431:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1431 |                         for(int i=0;i<route_map.edges.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1567:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1567 |                         for(int i=0;i<route_map.nodes.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1586:42: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1586 |                                 if(swap1 == park_points.size()-1) swap1 = -1;
+      |                                    ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::unStopPlan(sta_nav_msgs::msg::GeometryGraph&, const std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >&, std::vector<int>&, double)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1722:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1722 |                 for(int i=1;i<unstop_points.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1739:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1739 |                         for(int i=1;i<unstop_points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1753:60: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1753 |                                 for(int j=start_tmp_index;j<tmp_path.size();j++)
+      |                                                           ~^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1775:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1775 |                         for(int i=2;i<unstop_points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::tsp_path_callback_impl(sta_nav_srvs::srv::GetTspPath::Request&, sta_nav_srvs::srv::GetTspPath::Response&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1870:35: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1870 |                 for (int i = 0; i < route_map.areas.size(); i++)
+      |                                 ~~^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1875:51: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1875 |                                 for (int j = 0; j < route_map.areas[i].points.size(); j++)
+      |                                                 ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1884:33: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1884 |                 for(int i = 0;i < req.points.size(); i++)
+      |                               ~~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1916:33: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1916 |                 for(int i = 0;i < tsp_plan_points.size(); i++)
+      |                               ~~^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1931:34: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1931 |                 for(int i = 1; i < tspplanner.allpath_.size();i++)
+      |                                ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::getEdge(const GeometryGraph&, sta_nav_msgs::msg::Edge&, int, int, int)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2063:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2063 |                 for(int i=0;i<route_map.edges.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::reconfigurePlan(const GeometryGraph&, std::vector<int>, sta_nav_msgs::msg::RoutePath&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2296:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2296 |                 for(int i=0;i<plan.curves.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘double route_planner::RoutePlanner::getmindis2edge(const GeometryGraph&, const Edge&, geometry_msgs::msg::Point, geometry_msgs::msg::Point&, std::vector<double, std::allocator<double> >&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2450:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2450 |                         for(int i=0;i<edge.points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph&, std::vector<int>, const Pose&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2468:77: warning: unused parameter ‘route_map’ [-Wunused-parameter]
+ 2468 |         bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+      |                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2468:105: warning: unused parameter ‘route_path’ [-Wunused-parameter]
+ 2468 |         bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+      |                                                                                        ~~~~~~~~~~~~~~~~~^~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2468:149: warning: unused parameter ‘posepoint’ [-Wunused-parameter]
+ 2468 |         bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+      |                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+In file included from /opt/ros/humble/include/rclcpp/rclcpp/logging.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/client.hpp:40,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/callback_group.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/any_executable.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategy.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategies.hpp:18,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor.hpp:37,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:21,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/install/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp:4,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:1,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::updatepointcloudobstacle(sta_nav_msgs::msg::GeometryGraph&, std::vector<int>, const Pose&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2575:57: warning: format ‘%d’ expects argument of type ‘int’, but argument 5 has type ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wformat=]
+ 2575 |                         RCLCPP_INFO(this->get_logger(), "[route_planner] : <2>Obst on node ; route_path: %d",  route_path.size());
+      |                                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~
+      |                                                                                                                               |
+      |                                                                                                                               std::vector<int>::size_type {aka long unsigned int}
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2575:107: note: format string is defined here
+ 2575 |                         RCLCPP_INFO(this->get_logger(), "[route_planner] : <2>Obst on node ; route_path: %d",  route_path.size());
+      |                                                                                                          ~^
+      |                                                                                                           |
+      |                                                                                                           int
+      |                                                                                                          %ld
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2586:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2586 |                         for(int i=0;i<route_map.edges.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2569:32: warning: unused variable ‘tx’ [-Wunused-variable]
+ 2569 |                         double tx, ty;
+      |                                ^~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2569:36: warning: unused variable ‘ty’ [-Wunused-variable]
+ 2569 |                         double tx, ty;
+      |                                    ^~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2572:29: warning: unused variable ‘nearby_id’ [-Wunused-variable]
+ 2572 |                         int nearby_id = 0;
+      |                             ^~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::checkedgebypointcloud(const GeometryGraph&, sta_nav_msgs::msg::Edge)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2613:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2613 |                         for(int i=0;i<obs_points_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2607:32: warning: unused variable ‘dis’ [-Wunused-variable]
+ 2607 |                         double dis;
+      |                                ^~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2632:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2632 |                         for(int i=0;i<obs_points_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2623:32: warning: unused variable ‘dis’ [-Wunused-variable]
+ 2623 |                         double dis;
+      |                                ^~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2646:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2646 |                         for(int i=0;i<edge.points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2648:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2648 |                                 for(int j=0;j<obs_points_.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2645:32: warning: unused variable ‘mindis’ [-Wunused-variable]
+ 2645 |                         double mindis = 1000000.0;
+      |                                ^~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘void route_planner::RoutePlanner::getmindis2node(sta_nav_msgs::msg::GeometryGraph&, const Point&, geometry_msgs::msg::Point&, double&, int&)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2668:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2668 |                 for(int i=0;i<route_map.nodes.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2681:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2681 |                 for(int i=0;i<route_map.edges.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2737:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2737 |                 for(int j=0;j<all_nodes.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::updateGraph(sta_nav_msgs::msg::GeometryGraph&, const Pose&, int&, bool, planning_fault::PlanErrorCode)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2812:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2812 |                 for(int i=0;i< route_map.edges.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2828:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2828 |                                 for(int j=0;j<v_direct.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2836:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2836 |                                         for(int j=0;j<v_direct.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2865:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2865 |                                         for(int j=0;j<v_direct.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘void route_planner::RoutePlanner::breakedge(sta_nav_msgs::msg::Edge&, sta_nav_msgs::msg::Edge&, geometry_msgs::msg::Point)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:3004:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3004 |                         for(int i=0;i<points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:3015:44: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3015 |                         for(int i = index;i<points.size();i++)
+      |                                           ~^~~~~~~~~~~~~~
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::checkedgebypointcloud(const GeometryGraph&, sta_nav_msgs::msg::Edge)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2661:9: warning: control reaches end of non-void function [-Wreturn-type]
+ 2661 |         }
+      |         ^
+In file included from /tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/geo_ulti.h:31,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:69,
+                 from /tmp/planning-sim-et8-restore-20261105-02/ws/src/global_path_planner/route_planner/src/route_planner_node.cpp:54:
+/tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/Arc.h: In constructor ‘Geolib::Arc::Arc(const Point&, double, const Point&, const Point&, bool)’:
+/tmp/planning-sim-et8-restore-20261105-02/ws/install/geo_lib/include/geo_lib/Arc.h:75:102: warning: unused parameter ‘isoverPi’ [-Wunused-parameter]
+   75 |         Arc(const Point &center, double radius, const Point &start_poit, const Point &end_poit, bool isoverPi = false) : center_(center), radius_(radius)
+      |                                                                                                 ~~~~~^~~~~~~~~~~~~~~~
+---
+Finished <<< route_planner [51.4s]
+Starting >>> carla_sim_adapter
+Finished <<< carla_sim_adapter [2.14s]
+
+Summary: 30 packages finished [6min 44s]
+  5 packages had stderr output: decider local_path_planner move_base route_map_server route_planner
+[6/6] 检查安装态入口……
+installed Python imports: PASS
+全部离线恢复检查通过；可执行 /tmp/planning-sim-et8-restore-20261105-02/start_simulation.sh。
+恢复完成。报告：/tmp/planning-sim-et8-restore-20261105-02/runs/restore/20261105-135647/result.md

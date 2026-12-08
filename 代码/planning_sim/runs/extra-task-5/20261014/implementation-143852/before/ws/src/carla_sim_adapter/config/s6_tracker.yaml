@@ -1,0 +1,16 @@
+/carla_lightweight_tracker:
+  ros__parameters:
+    use_sim_time: true
+    # ET3 execution calibration candidate: reduce b_278 corner tracking error.
+    # Arrival tolerances, native trajectories and the speed budget are unchanged.
+    lookahead_base: 0.5
+    lookahead_time: 0.8
+    lookahead_max: 2.5
+    speed_kp: 0.55
+    speed_ki: 0.25
+    braking_deceleration: 0.4
+    # Leave margin below the 0.5 m/s ET1 acceptance ceiling for plant overshoot.
+    speed_limit_mps: 0.25
+    # Calibrated below the original 0.45 for the ET1 low-speed acceptance run.
+    throttle_limit: 0.15
+    steer_rate: 1.0

@@ -1,0 +1,307 @@
+{
+  "status": "ET7_NOT_READY_FOR_ACCEPTANCE",
+  "baseline": "b56cee8",
+  "scope_policy": "Original ET7 requirements remain authoritative. Proposed finite platform scope is NOT approved and is not applied to this matrix. Known native failures do not count as passed.",
+  "requirement_source": "docs/03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md",
+  "requirement_sha256": "5fb4cc993cc315fbbba6c1f726c8fba530b51760f34448b0c1b5660407224c95",
+  "requirements": [
+    {
+      "id": "ET7-D01",
+      "requirement": "沿ET2契约审计runtime、真值、地图/协调器、move_base、decider、局部规划、tracker/控制门、场景/静态/动态障碍、记录器和RViz连接。各模块明确职责、输入输出、阶段适用性与观测来源。",
+      "source_line": 18,
+      "assessment": "PARTIAL_AUDIT_ONLY",
+      "required_evidence": "11行真实模块审计已有；仍需生产诊断接入、阶段适用与源码对应复核",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-D02",
+      "requirement": "现有GP编码不重编；其他模块复用已有稳定码或建立命名空间，保存来源映射。每码有原因、触发/阈值、严重度与作用范围、安全动作、锁存/清除、恢复方法、关联测试与证据。",
+      "source_line": 19,
+      "assessment": "PARTIAL_AUDIT_ONLY",
+      "required_evidence": "已有GP/MB枚举和平台候选字面量清单；仍需逐码真实触发、阈值、严重度、安全动作、恢复及负向证据",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-D03",
+      "requirement": "聚合展示只消费源证据，不建立第二个控制状态所有者。集体ready布尔、进程存在和日志关键字不能代替模块完整诊断。",
+      "source_line": 20,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "聚合消费源证据的实现/审查；不得创建第二控制所有者",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-D04",
+      "requirement": "完整覆盖输入过期/乱序/非法、规划失败、控制拒绝/过期、实体应用/清理失败、事务/回滚、记录丢弃/写盘/rosbag、资源超限等实际类别；未知码与未验证探测能力明确显示。",
+      "source_line": 21,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "各类别源触发和拒绝/超时/写盘/资源超限测试；AppliedControl不能覆盖所有接收拒绝",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-D05",
+      "requirement": "首因、连带错误、活动项与历史正确关联；旧实例/epoch/task/motion事件不污染当前。自车与独立动态运动在同会话内可分别定位。",
+      "source_line": 22,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "并发活动集、历史、首因/未知因果与跨session/epoch/task/motion隔离测试",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-D06",
+      "requirement": "工作阶段不当风险，证据不足不当正常；普通请求失败、受控停车和取消与模块损坏分开。故障恢复须有实际条件，UI已读不清后端锁存。",
+      "source_line": 23,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "工作阶段/请求失败/模块异常分离和后端锁不可由UI清除的真实恢复测试",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-H01",
+      "requirement": "逐模块建立“工作阶段—必要输入—处理进度/响应—输出—依赖—恢复条件”表。区分空闲、等待输入、处理中、正常结束、请求失败、模块异常和无法评估。空闲无输出不直接判卡死；一次规划失败不直接判模块损坏。",
+      "source_line": 32,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "模块工作阶段-必要输入-处理进展-输出-依赖-恢复条件细表及源状态实现",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-H02",
+      "requirement": "检查进程/端点存活、心跳与实际工作进度、输入有效性/单位/坐标系/新鲜度、处理超时、输出有效性及必要依赖。分别声明哪些状态可被直接观测，哪些只有间接证据；心跳仍在但处理线程不响应须有单独用例，不能以消息持续发布代替健康。",
+      "source_line": 33,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "进程/心跳/实际工作进度、非法输入/输出/依赖检测；心跳存活而工作阻塞的真实反例",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-H03",
+      "requirement": "各模块固定检查周期、软/硬超时、启动宽限、恢复稳定窗口、适用工作阶段和证据来源；参数来自源码与实测，在ET7设计门确认，不能直接将GP显示新鲜度预算套到所有模块。未确认前不编造数值或宣称可评估。",
+      "source_line": 34,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "逐模块实测预算、用户确认、配置版本及阈值正负边界验证",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-H04",
+      "requirement": "规划调用结果、模块运行健康、控制授权/安全锁存分别记录。现有全局规划灯的结果含义保持；决策规划模块只有已审计且有对应故障码的异常才能红灯，未知码/无对应码或证据不足为灰色并保留原因。新增故障目录须有真实触发来源与测试，不为凑红灯制造码。",
+      "source_line": 35,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "请求结果、健康、安全锁三者分别记录；有码红灯、未知灰灯的UI消费者证据",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-H05",
+      "requirement": "每项健康结论给出检测时间、证据来源、阈值、当前/历史属性和恢复条件。超时/断连后的健康恢复须由新鲜有效证据满足恢复窗口证明，UI刷新、已读或GP成功均不能解除后端安全锁存。",
+      "source_line": 36,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "检测时间/来源/阈值/当前历史/恢复条件可见；稳定窗口恢复不解后端锁",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-I01",
+      "requirement": "复用现有协调器作为受管理模块启动归属的唯一权威来源。绑定至少能区分仿真会话、操作尝试及启动/回滚阶段、场景轮次、模块和实际启动编号；具体字段、注册/核对机制、消息兼容性在实施前共创确认，不默认新增进程或第二个状态所有者。",
+      "source_line": 42,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "用户确认新接口；协调器实际启动清单与生产源绑定、唯一权威验证",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-I02",
+      "requirement": "启动声明必须与实际被启动的模块核对，不能只接受发布者自报epoch或任意注册；明确未注册、身份冲突、多个活跃来源、启动失败和过期声明的处理。页面只展示经过核验的结论，证据不足时说明原因并灰灯。",
+      "source_line": 43,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "真实启动事件/PID/start_ticks/GID核验及未注册、冲突、重复源、退出拒绝",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-I03",
+      "requirement": "内容不同的换图、场景加载/重置、人工重新发起的失败操作，以及失败回滚后重启旧模块，都需识别新的启动身份。重复导入相同地图而不重启模块，不伪造新启动身份；校验阶段失败且原模块未停，不使原合法身份失效。普通选点、障碍编辑、规划与取消不创建新的模块启动身份。具体操作编号与启动身份如何编码在设计门确定。",
+      "source_line": 44,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "换图/加载/重置/重试/回滚新身份与同图/校验前失败不换身份的真实事务矩阵",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-I04",
+      "requirement": "回滚可能回到相同场景轮次，但必须接受回滚后新启动的程序并拒绝回滚前的旧诊断。整套仿真重启后即便epoch重新从1开始，也不能接受上个会话遗留的数据。",
+      "source_line": 45,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "同epoch回滚和跨会话epoch=1的旧消息拒绝",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-I05",
+      "requirement": "页面晚打开/重开，必须能取得当前有效声明并与新鲜诊断核对；不能仅凭最后一条保留消息判已核验。等待声明、切换中、已核验、声明过期/冲突等状态可解释，旧结果只作历史保留。",
+      "source_line": 46,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "晚开/重开读取当前全量清单并等新鲜源；缺失/切换/过期/冲突状态可解释",
+      "et7_pass": false
+    },
+    {
+      "id": "ET7-I06",
+      "requirement": "身份核验不得因本次补充而自动增加重试、自动恢复、任务/请求关联或改变安全控制职责。当前“重试”指用户再次发起失败操作，是否需要自动重试须另行决定。",
+      "source_line": 47,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "调用链审查及安全测试证明没有自动重试、任务接口扩展或越权恢复",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-01",
+      "requirement": "原基线回归：空障碍到点、实际运动后障碍停车、取消、三类路径、记录完整性继续成立",
+      "source_line": 57,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "空障碍到点、实际运动后原生障碍停车、取消、三类路径及完整记录的当前版本真实因果链；旧S8不能替代",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-02",
+      "requirement": "ET1换图：两图往返、失败回滚、晚订阅Marker、单clock/tick、版本与epoch一致",
+      "source_line": 58,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "当前版本两图往返/失败回滚/晚Marker/唯一clock-tick及版本epoch",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-03",
+      "requirement": "新道路与静态绕障：非对称、弯道/路口/断口、方块编辑、可绕/封堵停车、恢复与持久化组合",
+      "source_line": 59,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "新道路几何/编辑/绕障与封堵/恢复持久化组合；原生缺陷仍逐项FAIL或待验证",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-04",
+      "requirement": "独立动态生命周期：任务前运动、自车取消/到点后继续、独立停止、操作门、全场安全故障停止",
+      "source_line": 60,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "任务前、取消/到点后独立运动，独立停止/操作门/全场故障停止的当前混合物理场景",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-05",
+      "requirement": "模块负向恢复：每个纳入模块至少一个真实边界/故障及恢复路径；无法现场破坏性注入时注明证据层级",
+      "source_line": 61,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "每个纳入模块至少一组真实边界/故障和恢复；注明非物理注入证据层级",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-06",
+      "requirement": "晚订阅与重复运行：无旧状态/actor/Marker/路径/控制复活，历史保留，任务/motion记录完整",
+      "source_line": 62,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "晚订阅与重复运行无旧状态/actor/Marker/路径/控制复活，任务和motion证据完整",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-07",
+      "requirement": "资源长稳：正式配置下CPU/RAM/GPU/显存、温度/降频、帧时间与日志增长持续记录，无未解释恶化",
+      "source_line": 63,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "已确认正式配置下持续资源/温度/降频/帧时延/日志增长及趋势/缺帧；时长和新门需批准",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-08",
+      "requirement": "健康与请求结果分离：合法空闲不误报故障；不可达请求不等于模块损坏；心跳存在但工作不响应可识别；缺少诊断或未映射异常灰灯，有码异常按目录展示",
+      "source_line": 64,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "合法空闲/不可达请求/工作卡住但心跳活/缺诊断/未知码/有码异常的消费者测试",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-09",
+      "requirement": "健康失效与恢复：每模块覆盖适用的进程退出、输入过期/非法、处理超时、依赖失效及恢复窗口；正向与负向阈值边界留证，未接入能力不得算通过",
+      "source_line": 65,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "逐模块进程退出、输入过期非法、处理超时、依赖失效及恢复窗口边界",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-10",
+      "requirement": "同轮次回滚身份：换图失败回滚后即使epoch相同，只接纳新启动编号；旧进程延迟/保留诊断不会覆盖当前；验证和旧请求隔离一起成立",
+      "source_line": 66,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "同epoch真实失败回滚只接纳新进程，旧进程延迟/保留诊断隔离",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-11",
+      "requirement": "重启/重试/晚订阅：仿真重启epoch重置、人工重新发起操作、加载/重置、页面重开均能正确核对启动归属；同图无重启和校验前失败不误换身份",
+      "source_line": 67,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "整套重启、人工重试、加载重置、重开，同图和校验前失败不误换身份",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-12",
+      "requirement": "身份证据缺失/冲突：声明缺失、错误启动编号、多个源、过期声明、乱序声明均不能冒报已核验；只有获得权威匹配及新鲜诊断后恢复",
+      "source_line": 68,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "缺声明、错启动号、多源、过期及乱序声明不能冒报核验；匹配新鲜证据后恢复",
+      "et7_pass": false
+    },
+    {
+      "id": "T7-13",
+      "requirement": "安全职责保持：健康恢复、诊断来源核验成功和GP成功均不越权解除控制禁止或后端锁存；新方案不新增tick或控制所有者",
+      "source_line": 69,
+      "assessment": "NOT_PROVEN",
+      "required_evidence": "健康/身份/GP恢复均不解控制禁止与后端锁，不增加tick或控制写入者",
+      "et7_pass": false
+    }
+  ],
+  "unnumbered_deliverables": [
+    {
+      "item": "模块状态/逐码故障目录",
+      "assessment": "SOURCE_AUDIT_ONLY"
+    },
+    {
+      "item": "健康检查与证据覆盖矩阵",
+      "assessment": "BASELINE_MATRIX_ONLY"
+    },
+    {
+      "item": "权威启动归属协议及兼容说明",
+      "assessment": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "item": "参数与适用阶段表",
+      "assessment": "CANDIDATES_NOT_CALIBRATED"
+    },
+    {
+      "item": "恢复手册/道路障碍动态操作说明",
+      "assessment": "ET7_UPDATE_PENDING"
+    },
+    {
+      "item": "实现与验收记录/需求映射",
+      "assessment": "AUDIT_ONLY_NO_IMPLEMENTATION"
+    },
+    {
+      "item": "一键说明及旧平台扩展索引",
+      "assessment": "ET7_UPDATE_PENDING"
+    },
+    {
+      "item": "全工作区正式构建与相关/全量回归",
+      "assessment": "ADAPTER_BASELINE_566_ONLY"
+    },
+    {
+      "item": "安装态/CARLA_ROS真实消费者/综合长稳/负向恢复",
+      "assessment": "NOT_RUN_FOR_ET7"
+    },
+    {
+      "item": "当前源码与安装态指纹/能力归因表",
+      "assessment": "SOURCE_BASELINE_ONLY"
+    },
+    {
+      "item": "反向车道只交换一次/动态停车完整因果链",
+      "assessment": "CURRENT_ET7_EVIDENCE_MISSING"
+    },
+    {
+      "item": "独立最终review及现场确认",
+      "assessment": "PROPOSAL_REVIEW_ONLY"
+    }
+  ],
+  "existing_evidence": [
+    "adapter-baseline.xml",
+    "et6-evidence-check.json",
+    "independent-design-review.json",
+    "fault-source-inventory.json",
+    "control-rejection-observability.json"
+  ],
+  "limitations": "Existing tests/evidence are baseline or proposal evidence only; no new ET7 implementation or live acceptance performed."
+}

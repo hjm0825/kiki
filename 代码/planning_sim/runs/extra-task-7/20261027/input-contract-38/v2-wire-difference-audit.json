@@ -1,0 +1,52 @@
+{
+  "status": "V2_DIFFERENCES_LOCALIZED_TO_CDR_ALIGNMENT_PADDING",
+  "items": [
+    {
+      "step": "both_input_streams_invalid",
+      "encapsulation": "00010000",
+      "frame_string_length_with_null": 5,
+      "string_end": 21,
+      "pose_first_double_offset": 28,
+      "alignment_padding_offsets": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "different_offsets": [
+        21,
+        24,
+        25,
+        26,
+        27
+      ],
+      "all_changes_within_header_to_pose_alignment_padding": true,
+      "object_and_decoded_payload_identical": true
+    },
+    {
+      "step": "finite_control_recovers",
+      "encapsulation": "00010000",
+      "frame_string_length_with_null": 1,
+      "string_end": 17,
+      "pose_first_double_offset": 20,
+      "alignment_padding_offsets": [
+        17,
+        18,
+        19
+      ],
+      "different_offsets": [
+        17,
+        18,
+        19
+      ],
+      "all_changes_within_header_to_pose_alignment_padding": true,
+      "object_and_decoded_payload_identical": true
+    }
+  ],
+  "scope": "DeciderOutput CDR little endian encapsulation4 + Header stamp8 + string length4 + NUL string; next Pose double aligned8 relative to encapsulated payload origin4. Independent decoding confirms field equality.",
+  "old_v1_limit": "No raw before/after bytes retained; cannot establish the cause of old v1 unequal comparisons retroactively. Old probe PASS and reviewer PASS were withdrawn for omitted check.",
+  "production_changed": false
+}

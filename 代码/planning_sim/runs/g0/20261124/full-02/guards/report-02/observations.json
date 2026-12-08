@@ -1,0 +1,1356 @@
+{
+  "search": {
+    "inputs": 6804,
+    "source_csv_sha256": {
+      "off": "f5887fae01c68f608efee7ce7e8ce6a6868f0b15209b85213c3d157ec3e920ec",
+      "on": "f5887fae01c68f608efee7ce7e8ce6a6868f0b15209b85213c3d157ec3e920ec"
+    },
+    "reference_counts": {
+      "0": 2682,
+      "6001": 1476,
+      "6002": 684,
+      "6004": 762,
+      "5006": 816,
+      "6003": 384
+    },
+    "divergences": []
+  },
+  "service": {
+    "adjacent/connected": {
+      "condition": "C 接入 S-C-B",
+      "expected": "SC,CB",
+      "off": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "connected"
+        },
+        "codes": [],
+        "input": "../guards-off-01/adjacent/input.json",
+        "trace": "../guards-off-01/adjacent/trace.jsonl#L3",
+        "result_line": 10,
+        "raw_cdr_sha256": "145b29a232bb74fc066ed2de0c21da85b00ad7a0c391cdddbda1f219b519e65d",
+        "trace_sha256": "76dbeaf258af58ae498e83afd889787d825d288db561d46b1d8c429725ee6d73",
+        "gp_log": "../guards-off-01/adjacent/gp.log"
+      },
+      "on": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "connected"
+        },
+        "codes": [],
+        "input": "../guards-on-01/adjacent/input.json",
+        "trace": "../guards-on-01/adjacent/trace.jsonl#L4",
+        "result_line": 12,
+        "raw_cdr_sha256": "5e96931e6d11e621f1d7f9c75263b2ed66bcea2877396aa569f5e38dffc1982f",
+        "trace_sha256": "774a52a912f75fc9f1c3b6763254e9779b5c69a96596630023653204671b8466",
+        "gp_log": "../guards-on-01/adjacent/gp.log"
+      }
+    },
+    "adjacent/isolated-rule-mid": {
+      "condition": "C 存在且无邻边",
+      "expected": "GP4003",
+      "off": {
+        "actual": "GP4003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "isolated-rule-mid"
+        },
+        "codes": [
+          "GP4003"
+        ],
+        "input": "../guards-off-01/adjacent/input.json",
+        "trace": "../guards-off-01/adjacent/trace.jsonl#L12",
+        "result_line": 20,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "76dbeaf258af58ae498e83afd889787d825d288db561d46b1d8c429725ee6d73",
+        "gp_log": "../guards-off-01/adjacent/gp.log"
+      },
+      "on": {
+        "actual": "GP4003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "isolated-rule-mid"
+        },
+        "codes": [
+          "GP4003"
+        ],
+        "input": "../guards-on-01/adjacent/input.json",
+        "trace": "../guards-on-01/adjacent/trace.jsonl#L14",
+        "result_line": 23,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "774a52a912f75fc9f1c3b6763254e9779b5c69a96596630023653204671b8466",
+        "gp_log": "../guards-on-01/adjacent/gp.log"
+      }
+    },
+    "adjacent/separate-component-mid": {
+      "condition": "C-D 属独立分量",
+      "expected": "GP5003",
+      "off": {
+        "actual": "GP5003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "separate-component-mid"
+        },
+        "codes": [
+          "GP5003"
+        ],
+        "input": "../guards-off-01/adjacent/input.json",
+        "trace": "../guards-off-01/adjacent/trace.jsonl#L22",
+        "result_line": 30,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "76dbeaf258af58ae498e83afd889787d825d288db561d46b1d8c429725ee6d73",
+        "gp_log": "../guards-off-01/adjacent/gp.log"
+      },
+      "on": {
+        "actual": "GP5003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "separate-component-mid"
+        },
+        "codes": [
+          "GP5003"
+        ],
+        "input": "../guards-on-01/adjacent/input.json",
+        "trace": "../guards-on-01/adjacent/trace.jsonl#L25",
+        "result_line": 34,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "774a52a912f75fc9f1c3b6763254e9779b5c69a96596630023653204671b8466",
+        "gp_log": "../guards-on-01/adjacent/gp.log"
+      }
+    },
+    "adjacent/recover-rule": {
+      "condition": "恢复 S-C-B",
+      "expected": "SC,CB",
+      "off": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "recover-rule"
+        },
+        "codes": [],
+        "input": "../guards-off-01/adjacent/input.json",
+        "trace": "../guards-off-01/adjacent/trace.jsonl#L33",
+        "result_line": 40,
+        "raw_cdr_sha256": "40a4e02970116cd4cd912745b0ddbbe75eddfc2fb23da7c9221a92ef942aefbc",
+        "trace_sha256": "76dbeaf258af58ae498e83afd889787d825d288db561d46b1d8c429725ee6d73",
+        "gp_log": "../guards-off-01/adjacent/gp.log"
+      },
+      "on": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "recover-rule"
+        },
+        "codes": [],
+        "input": "../guards-on-01/adjacent/input.json",
+        "trace": "../guards-on-01/adjacent/trace.jsonl#L38",
+        "result_line": 46,
+        "raw_cdr_sha256": "789a3a751f6ac096db5fce402bf77b656784cfd0ab49cd803f6b2c07a460239c",
+        "trace_sha256": "774a52a912f75fc9f1c3b6763254e9779b5c69a96596630023653204671b8466",
+        "gp_log": "../guards-on-01/adjacent/gp.log"
+      }
+    },
+    "qualified-cloud/seed": {
+      "condition": "先发普通 S→B，建立历史",
+      "expected": "SA,AB",
+      "off": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "seed"
+        },
+        "codes": [],
+        "input": "../guards-off-01/qualified-cloud/input.json",
+        "trace": "../guards-off-01/qualified-cloud/trace.jsonl#L3",
+        "result_line": 10,
+        "raw_cdr_sha256": "65588881b2d4368e73b10521b3b97a8992a8d327351764df27b45dffcb9bd941",
+        "trace_sha256": "52887375312fa74bb2df625e5335a7f62c7d363deca5206d6874fa364310cfe6",
+        "gp_log": "../guards-off-01/qualified-cloud/gp.log"
+      },
+      "on": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "seed"
+        },
+        "codes": [],
+        "input": "../guards-on-01/qualified-cloud/input.json",
+        "trace": "../guards-on-01/qualified-cloud/trace.jsonl#L4",
+        "result_line": 12,
+        "raw_cdr_sha256": "4af9ddb0fabe0e5fc4a30e700a429c57f5532da9941bdc6bf60bb13bf82b0207",
+        "trace_sha256": "4bf3a2c8698572f69f8b3448104b4c983bf1d4dd3dc1394256410db413d0f60e",
+        "gp_log": "../guards-on-01/qualified-cloud/gp.log"
+      }
+    },
+    "qualified-cloud/clear": {
+      "condition": "11，空点云，有 TF",
+      "expected": "SA,AB",
+      "off": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "clear"
+        },
+        "codes": [],
+        "input": "../guards-off-01/qualified-cloud/input.json",
+        "trace": "../guards-off-01/qualified-cloud/trace.jsonl#L13",
+        "result_line": 22,
+        "raw_cdr_sha256": "23959ab9ae16ecb5bdbfaf01b4f66075f21f7bfe6613a02d59c8341940a56d90",
+        "trace_sha256": "52887375312fa74bb2df625e5335a7f62c7d363deca5206d6874fa364310cfe6",
+        "gp_log": "../guards-off-01/qualified-cloud/gp.log"
+      },
+      "on": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "clear"
+        },
+        "codes": [],
+        "input": "../guards-on-01/qualified-cloud/input.json",
+        "trace": "../guards-on-01/qualified-cloud/trace.jsonl#L15",
+        "result_line": 25,
+        "raw_cdr_sha256": "da9841ad84d2f716e522eceb969e6a2eaa14193eed885ae7f35ff2c58fa2098a",
+        "trace_sha256": "4bf3a2c8698572f69f8b3448104b4c983bf1d4dd3dc1394256410db413d0f60e",
+        "gp_log": "../guards-on-01/qualified-cloud/gp.log"
+      }
+    },
+    "qualified-cloud/first-edge": {
+      "condition": "11，点 (5,0)，有 TF",
+      "expected": "SC,CB",
+      "off": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "first-edge"
+        },
+        "codes": [],
+        "input": "../guards-off-01/qualified-cloud/input.json",
+        "trace": "../guards-off-01/qualified-cloud/trace.jsonl#L26",
+        "result_line": 35,
+        "raw_cdr_sha256": "8c4befcf793b31df5561624b6dc107fa78ed2bfa70120548a7aae540fc508445",
+        "trace_sha256": "52887375312fa74bb2df625e5335a7f62c7d363deca5206d6874fa364310cfe6",
+        "gp_log": "../guards-off-01/qualified-cloud/gp.log"
+      },
+      "on": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "first-edge"
+        },
+        "codes": [],
+        "input": "../guards-on-01/qualified-cloud/input.json",
+        "trace": "../guards-on-01/qualified-cloud/trace.jsonl#L30",
+        "result_line": 40,
+        "raw_cdr_sha256": "afdb97acc1154bce88189c3a294e7e338fdfc9f097d467ff0bb5d8b5380cc70c",
+        "trace_sha256": "4bf3a2c8698572f69f8b3448104b4c983bf1d4dd3dc1394256410db413d0f60e",
+        "gp_log": "../guards-on-01/qualified-cloud/gp.log"
+      }
+    },
+    "qualified-cloud/both-edges": {
+      "condition": "11，点 (5,0) 与 (5,2.5)，有 TF",
+      "expected": "GP5006",
+      "off": {
+        "actual": "GP5006",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "both-edges"
+        },
+        "codes": [
+          "GP5006"
+        ],
+        "input": "../guards-off-01/qualified-cloud/input.json",
+        "trace": "../guards-off-01/qualified-cloud/trace.jsonl#L38",
+        "result_line": 48,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "52887375312fa74bb2df625e5335a7f62c7d363deca5206d6874fa364310cfe6",
+        "gp_log": "../guards-off-01/qualified-cloud/gp.log"
+      },
+      "on": {
+        "actual": "GP5006",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "both-edges"
+        },
+        "codes": [
+          "GP5006"
+        ],
+        "input": "../guards-on-01/qualified-cloud/input.json",
+        "trace": "../guards-on-01/qualified-cloud/trace.jsonl#L43",
+        "result_line": 54,
+        "raw_cdr_sha256": "866aeba68a8513f84942e25587e41fd1536d7a355f402a1750822584069ead02",
+        "trace_sha256": "4bf3a2c8698572f69f8b3448104b4c983bf1d4dd3dc1394256410db413d0f60e",
+        "gp_log": "../guards-on-01/qualified-cloud/gp.log"
+      }
+    },
+    "qualified-cloud/clear-again": {
+      "condition": "再次发送空点云",
+      "expected": "SA,AB",
+      "off": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "clear-again"
+        },
+        "codes": [],
+        "input": "../guards-off-01/qualified-cloud/input.json",
+        "trace": "../guards-off-01/qualified-cloud/trace.jsonl#L51",
+        "result_line": 60,
+        "raw_cdr_sha256": "c502c9304d8015384121212b866c95734d4cbb10cfb3eef8d04998311ad58708",
+        "trace_sha256": "52887375312fa74bb2df625e5335a7f62c7d363deca5206d6874fa364310cfe6",
+        "gp_log": "../guards-off-01/qualified-cloud/gp.log"
+      },
+      "on": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "clear-again"
+        },
+        "codes": [],
+        "input": "../guards-on-01/qualified-cloud/input.json",
+        "trace": "../guards-on-01/qualified-cloud/trace.jsonl#L57",
+        "result_line": 67,
+        "raw_cdr_sha256": "8a9241c81bbb8200aadf172bf92b92b1d469f4d7a3d27907acc86412d5ecc533",
+        "trace_sha256": "4bf3a2c8698572f69f8b3448104b4c983bf1d4dd3dc1394256410db413d0f60e",
+        "gp_log": "../guards-on-01/qualified-cloud/gp.log"
+      }
+    },
+    "terminal/connected": {
+      "condition": "C 接入 S-C-B",
+      "expected": "SC,CB",
+      "off": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "connected"
+        },
+        "codes": [],
+        "input": "../guards-off-01/terminal/input.json",
+        "trace": "../guards-off-01/terminal/trace.jsonl#L3",
+        "result_line": 10,
+        "raw_cdr_sha256": "ddf1b4a9688c4e60f05ed029b22a526b9b3b1b23270d369deb373dbe936b366c",
+        "trace_sha256": "e02525a4ca8d2ff1ff72185d2220d70ea875fe8714853f00fbbeb4ae7c89001d",
+        "gp_log": "../guards-off-01/terminal/gp.log"
+      },
+      "on": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "connected"
+        },
+        "codes": [],
+        "input": "../guards-on-01/terminal/input.json",
+        "trace": "../guards-on-01/terminal/trace.jsonl#L4",
+        "result_line": 12,
+        "raw_cdr_sha256": "a31bb167c012104cf6519fba59b8a87e7ee5c67d9d20cebb5fa523e3adcc3186",
+        "trace_sha256": "ea80322590c1a52a95c67636b29baf48b94bc9806d362161f81fbcdad14ae507",
+        "gp_log": "../guards-on-01/terminal/gp.log"
+      }
+    },
+    "terminal/isolated-rule-mid": {
+      "condition": "C 存在且无邻边",
+      "expected": "GP4003",
+      "off": {
+        "actual": "GP4003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "isolated-rule-mid"
+        },
+        "codes": [
+          "GP4003"
+        ],
+        "input": "../guards-off-01/terminal/input.json",
+        "trace": "../guards-off-01/terminal/trace.jsonl#L12",
+        "result_line": 20,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "e02525a4ca8d2ff1ff72185d2220d70ea875fe8714853f00fbbeb4ae7c89001d",
+        "gp_log": "../guards-off-01/terminal/gp.log"
+      },
+      "on": {
+        "actual": "GP4003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "isolated-rule-mid"
+        },
+        "codes": [
+          "GP4003"
+        ],
+        "input": "../guards-on-01/terminal/input.json",
+        "trace": "../guards-on-01/terminal/trace.jsonl#L14",
+        "result_line": 23,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "ea80322590c1a52a95c67636b29baf48b94bc9806d362161f81fbcdad14ae507",
+        "gp_log": "../guards-on-01/terminal/gp.log"
+      }
+    },
+    "terminal/separate-component-mid": {
+      "condition": "C-D 属独立分量",
+      "expected": "GP5003",
+      "off": {
+        "actual": "GP5003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "separate-component-mid"
+        },
+        "codes": [
+          "GP5003"
+        ],
+        "input": "../guards-off-01/terminal/input.json",
+        "trace": "../guards-off-01/terminal/trace.jsonl#L22",
+        "result_line": 30,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "e02525a4ca8d2ff1ff72185d2220d70ea875fe8714853f00fbbeb4ae7c89001d",
+        "gp_log": "../guards-off-01/terminal/gp.log"
+      },
+      "on": {
+        "actual": "GP5003",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "separate-component-mid"
+        },
+        "codes": [
+          "GP5003"
+        ],
+        "input": "../guards-on-01/terminal/input.json",
+        "trace": "../guards-on-01/terminal/trace.jsonl#L25",
+        "result_line": 34,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "ea80322590c1a52a95c67636b29baf48b94bc9806d362161f81fbcdad14ae507",
+        "gp_log": "../guards-on-01/terminal/gp.log"
+      }
+    },
+    "terminal/recover-rule": {
+      "condition": "恢复 S-C-B",
+      "expected": "SC,CB",
+      "off": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "recover-rule"
+        },
+        "codes": [],
+        "input": "../guards-off-01/terminal/input.json",
+        "trace": "../guards-off-01/terminal/trace.jsonl#L33",
+        "result_line": 40,
+        "raw_cdr_sha256": "51687585d073349615d81657c419d0b1cc15870b61a6a5d187589c35815570cf",
+        "trace_sha256": "e02525a4ca8d2ff1ff72185d2220d70ea875fe8714853f00fbbeb4ae7c89001d",
+        "gp_log": "../guards-off-01/terminal/gp.log"
+      },
+      "on": {
+        "actual": "SC,CB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SC",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_3"
+            },
+            {
+              "direction": 3,
+              "from": "p_3",
+              "id": "CB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "recover-rule"
+        },
+        "codes": [],
+        "input": "../guards-on-01/terminal/input.json",
+        "trace": "../guards-on-01/terminal/trace.jsonl#L38",
+        "result_line": 46,
+        "raw_cdr_sha256": "24a6d0cc5c07937c0818511ce4635b488c47d974c80d94128a83be8d73caeff1",
+        "trace_sha256": "ea80322590c1a52a95c67636b29baf48b94bc9806d362161f81fbcdad14ae507",
+        "gp_log": "../guards-on-01/terminal/gp.log"
+      }
+    },
+    "tsp-components/4-components": {
+      "condition": "4 个各自可吸附、互不连通的任务点",
+      "expected": "TSP 3",
+      "off": {
+        "actual": "TSP 3",
+        "matched": true,
+        "observed": {
+          "allpath_count": 3,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3"
+          ],
+          "label": "4-components",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../guards-off-01/tsp-components/input.json",
+        "trace": "../guards-off-01/tsp-components/trace.jsonl#L3",
+        "result_line": 10,
+        "raw_cdr_sha256": "2e60435fcd1824907a4b7028091ce1d7f63af1566bf6a6412d543a5b0943c99e",
+        "trace_sha256": "ba03a350e27aba453cf6b795fe0661a18a85be0f4f720f637d44c1243d005e28",
+        "gp_log": "../guards-off-01/tsp-components/gp.log"
+      },
+      "on": {
+        "actual": "TSP 3",
+        "matched": true,
+        "observed": {
+          "allpath_count": 3,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3"
+          ],
+          "label": "4-components",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../guards-on-01/tsp-components/input.json",
+        "trace": "../guards-on-01/tsp-components/trace.jsonl#L4",
+        "result_line": 12,
+        "raw_cdr_sha256": "2e60435fcd1824907a4b7028091ce1d7f63af1566bf6a6412d543a5b0943c99e",
+        "trace_sha256": "a3deb872774f0e8dca2a0224634f3a9e033fbb61ee4a5a6e6b97ee859ad37ff6",
+        "gp_log": "../guards-on-01/tsp-components/gp.log"
+      }
+    },
+    "tsp-components/5-components": {
+      "condition": "5 个各自可吸附、互不连通的任务点",
+      "expected": "TSP 4",
+      "off": {
+        "actual": "TSP 4",
+        "matched": true,
+        "observed": {
+          "allpath_count": 4,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3",
+            "task-4"
+          ],
+          "label": "5-components",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ],
+            [
+              80.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../guards-off-01/tsp-components/input.json",
+        "trace": "../guards-off-01/tsp-components/trace.jsonl#L12",
+        "result_line": 19,
+        "raw_cdr_sha256": "e4de709efec9d90a9fff2896fb18524ed799328305d30e8cc1093b18331625f4",
+        "trace_sha256": "ba03a350e27aba453cf6b795fe0661a18a85be0f4f720f637d44c1243d005e28",
+        "gp_log": "../guards-off-01/tsp-components/gp.log"
+      },
+      "on": {
+        "actual": "TSP 4",
+        "matched": true,
+        "observed": {
+          "allpath_count": 4,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3",
+            "task-4"
+          ],
+          "label": "5-components",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ],
+            [
+              80.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../guards-on-01/tsp-components/input.json",
+        "trace": "../guards-on-01/tsp-components/trace.jsonl#L14",
+        "result_line": 22,
+        "raw_cdr_sha256": "e4de709efec9d90a9fff2896fb18524ed799328305d30e8cc1093b18331625f4",
+        "trace_sha256": "a3deb872774f0e8dca2a0224634f3a9e033fbb61ee4a5a6e6b97ee859ad37ff6",
+        "gp_log": "../guards-on-01/tsp-components/gp.log"
+      }
+    },
+    "tsp-components/6-components": {
+      "condition": "6 个各自可吸附、互不连通的任务点",
+      "expected": "TSP 0",
+      "off": {
+        "actual": "TSP 0",
+        "matched": true,
+        "observed": {
+          "allpath_count": 0,
+          "ids": [],
+          "label": "6-components",
+          "xy": []
+        },
+        "codes": [],
+        "input": "../guards-off-01/tsp-components/input.json",
+        "trace": "../guards-off-01/tsp-components/trace.jsonl#L21",
+        "result_line": 28,
+        "raw_cdr_sha256": "066fa49a5cb02a5e73a6caa73ea937cd2711f6b78e4cdb2099a673e9229dd933",
+        "trace_sha256": "ba03a350e27aba453cf6b795fe0661a18a85be0f4f720f637d44c1243d005e28",
+        "gp_log": "../guards-off-01/tsp-components/gp.log"
+      },
+      "on": {
+        "actual": "TSP 0",
+        "matched": true,
+        "observed": {
+          "allpath_count": 0,
+          "ids": [],
+          "label": "6-components",
+          "xy": []
+        },
+        "codes": [],
+        "input": "../guards-on-01/tsp-components/input.json",
+        "trace": "../guards-on-01/tsp-components/trace.jsonl#L24",
+        "result_line": 32,
+        "raw_cdr_sha256": "066fa49a5cb02a5e73a6caa73ea937cd2711f6b78e4cdb2099a673e9229dd933",
+        "trace_sha256": "a3deb872774f0e8dca2a0224634f3a9e033fbb61ee4a5a6e6b97ee859ad37ff6",
+        "gp_log": "../guards-on-01/tsp-components/gp.log"
+      }
+    },
+    "tsp-components/recovered": {
+      "condition": "同一分量两个可达点",
+      "expected": "TSP 1",
+      "off": {
+        "actual": "TSP 1",
+        "matched": true,
+        "observed": {
+          "allpath_count": 1,
+          "ids": [
+            "task-1"
+          ],
+          "label": "recovered",
+          "xy": [
+            [
+              3.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../guards-off-01/tsp-components/input.json",
+        "trace": "../guards-off-01/tsp-components/trace.jsonl#L31",
+        "result_line": 38,
+        "raw_cdr_sha256": "33df1401f9371775f5f5939359261511005e55e2f1818d6a5f9f0a5802cf46c5",
+        "trace_sha256": "ba03a350e27aba453cf6b795fe0661a18a85be0f4f720f637d44c1243d005e28",
+        "gp_log": "../guards-off-01/tsp-components/gp.log"
+      },
+      "on": {
+        "actual": "TSP 1",
+        "matched": true,
+        "observed": {
+          "allpath_count": 1,
+          "ids": [
+            "task-1"
+          ],
+          "label": "recovered",
+          "xy": [
+            [
+              3.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../guards-on-01/tsp-components/input.json",
+        "trace": "../guards-on-01/tsp-components/trace.jsonl#L36",
+        "result_line": 44,
+        "raw_cdr_sha256": "e9b967dbb15f6013b3a39bb0342dc0ebb8f388684944f93e57ecbdb92d928dfd",
+        "trace_sha256": "a3deb872774f0e8dca2a0224634f3a9e033fbb61ee4a5a6e6b97ee859ad37ff6",
+        "gp_log": "../guards-on-01/tsp-components/gp.log"
+      }
+    },
+    "unavailable-tf/seed": {
+      "condition": "先发普通 S→B，建立历史",
+      "expected": "SA,AB",
+      "off": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "seed"
+        },
+        "codes": [],
+        "input": "../guards-off-01/unavailable-tf/input.json",
+        "trace": "../guards-off-01/unavailable-tf/trace.jsonl#L2",
+        "result_line": 9,
+        "raw_cdr_sha256": "88e4501a29eb01e62d2b99a2da552575d4284f1a576b49a239fbee1bdb52ca8b",
+        "trace_sha256": "64394f21e07453c3ebe1ebd9453a81895c46d4c90c8ab7a979be906495d29d7c",
+        "gp_log": "../guards-off-01/unavailable-tf/gp.log"
+      },
+      "on": {
+        "actual": "SA,AB",
+        "matched": true,
+        "observed": {
+          "curves": [
+            {
+              "direction": 3,
+              "from": "p_0",
+              "id": "SA",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_1"
+            },
+            {
+              "direction": 3,
+              "from": "p_1",
+              "id": "AB",
+              "max": 0.31,
+              "min": -0.17,
+              "to": "p_2"
+            }
+          ],
+          "frame": "map",
+          "label": "seed"
+        },
+        "codes": [],
+        "input": "../guards-on-01/unavailable-tf/input.json",
+        "trace": "../guards-on-01/unavailable-tf/trace.jsonl#L3",
+        "result_line": 11,
+        "raw_cdr_sha256": "87d9b4a2216b88828b9c3550ab7f96810add5164163e788d79833dea33f1b3e6",
+        "trace_sha256": "d9e4ffa9ba133c8090a52673cd3427a7d1934152354abfd2f945e1899c4dee73",
+        "gp_log": "../guards-on-01/unavailable-tf/gp.log"
+      }
+    },
+    "unavailable-tf/same-qualified-point": {
+      "condition": "11，与有 TF 组相同点 (5,0)，无 TF",
+      "expected": "GP1002",
+      "off": {
+        "actual": "GP1002",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "same-qualified-point"
+        },
+        "codes": [
+          "GP1002"
+        ],
+        "input": "../guards-off-01/unavailable-tf/input.json",
+        "trace": "../guards-off-01/unavailable-tf/trace.jsonl#L12",
+        "result_line": 31,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "64394f21e07453c3ebe1ebd9453a81895c46d4c90c8ab7a979be906495d29d7c",
+        "gp_log": "../guards-off-01/unavailable-tf/gp.log"
+      },
+      "on": {
+        "actual": "GP1002",
+        "matched": true,
+        "observed": {
+          "curves": [],
+          "frame": "",
+          "label": "same-qualified-point"
+        },
+        "codes": [
+          "GP1002"
+        ],
+        "input": "../guards-on-01/unavailable-tf/input.json",
+        "trace": "../guards-on-01/unavailable-tf/trace.jsonl#L14",
+        "result_line": 45,
+        "raw_cdr_sha256": "16375669db261fd7fce87a2db2a1a8bf72e147aa41a182c526d214686e1424bc",
+        "trace_sha256": "d9e4ffa9ba133c8090a52673cd3427a7d1934152354abfd2f945e1899c4dee73",
+        "gp_log": "../guards-on-01/unavailable-tf/gp.log"
+      }
+    },
+    "exact-cost/below": {
+      "condition": "初始顺序代价 9,999,999,999",
+      "expected": "TSP 5",
+      "off": {
+        "actual": "TSP 5",
+        "matched": true,
+        "observed": {
+          "allpath_count": 5,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3",
+            "task-4",
+            "task-5"
+          ],
+          "label": "below",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ],
+            [
+              80.0,
+              0.0
+            ],
+            [
+              506.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../threshold-off-01/exact-cost/input.json",
+        "trace": "../threshold-off-01/exact-cost/trace.jsonl#L3",
+        "result_line": 10,
+        "raw_cdr_sha256": "756d77c77dd02abd274925c1b0e07f4dbe9322dc13e9cf1c944c8d9d27f35741",
+        "trace_sha256": "ee437af8a236a6b119596794365dea9eb8729048ea2afe65db2c94148f0971c4",
+        "gp_log": "../threshold-off-01/exact-cost/gp.log"
+      },
+      "on": {
+        "actual": "TSP 5",
+        "matched": true,
+        "observed": {
+          "allpath_count": 5,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3",
+            "task-4",
+            "task-5"
+          ],
+          "label": "below",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ],
+            [
+              80.0,
+              0.0
+            ],
+            [
+              506.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../threshold-on-01/exact-cost/input.json",
+        "trace": "../threshold-on-01/exact-cost/trace.jsonl#L4",
+        "result_line": 12,
+        "raw_cdr_sha256": "e02aab00211dc855dfd11dcc5d20a40b0c042cf9351ec7c94d520fdc38408a2d",
+        "trace_sha256": "222ba52fff0ab61c76abd38ca539a5ce83df887f0f7806ce2dde96386012a62d",
+        "gp_log": "../threshold-on-01/exact-cost/gp.log"
+      }
+    },
+    "exact-cost/equal": {
+      "condition": "初始顺序代价 10,000,000,000",
+      "expected": "TSP 5",
+      "off": {
+        "actual": "TSP 5",
+        "matched": true,
+        "observed": {
+          "allpath_count": 5,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3",
+            "task-4",
+            "task-5"
+          ],
+          "label": "equal",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ],
+            [
+              80.0,
+              0.0
+            ],
+            [
+              506.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../threshold-off-01/exact-cost/input.json",
+        "trace": "../threshold-off-01/exact-cost/trace.jsonl#L12",
+        "result_line": 19,
+        "raw_cdr_sha256": "756d77c77dd02abd274925c1b0e07f4dbe9322dc13e9cf1c944c8d9d27f35741",
+        "trace_sha256": "ee437af8a236a6b119596794365dea9eb8729048ea2afe65db2c94148f0971c4",
+        "gp_log": "../threshold-off-01/exact-cost/gp.log"
+      },
+      "on": {
+        "actual": "TSP 5",
+        "matched": true,
+        "observed": {
+          "allpath_count": 5,
+          "ids": [
+            "task-1",
+            "task-2",
+            "task-3",
+            "task-4",
+            "task-5"
+          ],
+          "label": "equal",
+          "xy": [
+            [
+              20.0,
+              0.0
+            ],
+            [
+              40.0,
+              0.0
+            ],
+            [
+              60.0,
+              0.0
+            ],
+            [
+              80.0,
+              0.0
+            ],
+            [
+              506.0,
+              0.0
+            ]
+          ]
+        },
+        "codes": [],
+        "input": "../threshold-on-01/exact-cost/input.json",
+        "trace": "../threshold-on-01/exact-cost/trace.jsonl#L14",
+        "result_line": 22,
+        "raw_cdr_sha256": "e02aab00211dc855dfd11dcc5d20a40b0c042cf9351ec7c94d520fdc38408a2d",
+        "trace_sha256": "222ba52fff0ab61c76abd38ca539a5ce83df887f0f7806ce2dde96386012a62d",
+        "gp_log": "../threshold-on-01/exact-cost/gp.log"
+      }
+    },
+    "exact-cost/above": {
+      "condition": "初始顺序代价 10,000,000,001",
+      "expected": "TSP 0",
+      "off": {
+        "actual": "TSP 0",
+        "matched": true,
+        "observed": {
+          "allpath_count": 0,
+          "ids": [],
+          "label": "above",
+          "xy": []
+        },
+        "codes": [],
+        "input": "../threshold-off-01/exact-cost/input.json",
+        "trace": "../threshold-off-01/exact-cost/trace.jsonl#L21",
+        "result_line": 29,
+        "raw_cdr_sha256": "066fa49a5cb02a5e73a6caa73ea937cd2711f6b78e4cdb2099a673e9229dd933",
+        "trace_sha256": "ee437af8a236a6b119596794365dea9eb8729048ea2afe65db2c94148f0971c4",
+        "gp_log": "../threshold-off-01/exact-cost/gp.log"
+      },
+      "on": {
+        "actual": "TSP 0",
+        "matched": true,
+        "observed": {
+          "allpath_count": 0,
+          "ids": [],
+          "label": "above",
+          "xy": []
+        },
+        "codes": [],
+        "input": "../threshold-on-01/exact-cost/input.json",
+        "trace": "../threshold-on-01/exact-cost/trace.jsonl#L25",
+        "result_line": 34,
+        "raw_cdr_sha256": "066fa49a5cb02a5e73a6caa73ea937cd2711f6b78e4cdb2099a673e9229dd933",
+        "trace_sha256": "222ba52fff0ab61c76abd38ca539a5ce83df887f0f7806ce2dde96386012a62d",
+        "gp_log": "../threshold-on-01/exact-cost/gp.log"
+      }
+    }
+  }
+}

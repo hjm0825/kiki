@@ -1,0 +1,123 @@
+{
+  "status": "FAIL",
+  "mode": "OFF",
+  "checks": [
+    {
+      "name": "normal",
+      "detail": {
+        "fault": 0,
+        "logger_count": 0
+      }
+    },
+    {
+      "name": "boundary_inside",
+      "detail": {
+        "fault": 0,
+        "logger_count": 0
+      }
+    },
+    {
+      "name": "start_outside",
+      "detail": {
+        "fault": 4001,
+        "logger_count": 1
+      }
+    },
+    {
+      "name": "same_fault_new_request",
+      "detail": {
+        "fault": 4001,
+        "logger_count": 2
+      }
+    },
+    {
+      "name": "heartbeat_no_logger_repeat",
+      "detail": null
+    },
+    {
+      "name": "goal_outside",
+      "detail": {
+        "fault": 4002,
+        "logger_count": 3
+      }
+    },
+    {
+      "name": "finite_end_no_extension",
+      "detail": {
+        "fault": 4001,
+        "logger_count": 4
+      }
+    },
+    {
+      "name": "invalid_width_entire_request",
+      "detail": {
+        "fault": 3015,
+        "logger_count": 5
+      }
+    },
+    {
+      "name": "recover_width",
+      "detail": {
+        "fault": 0,
+        "logger_count": 5
+      }
+    },
+    {
+      "name": "tsp_success",
+      "detail": {
+        "fault": 0,
+        "logger_count": 5
+      }
+    },
+    {
+      "name": "tsp_failure",
+      "detail": {
+        "fault": 2008,
+        "logger_count": 6
+      }
+    },
+    {
+      "name": "history",
+      "detail": {
+        "fault": 0,
+        "logger_count": 6
+      }
+    },
+    {
+      "name": "replan_A_blocked",
+      "detail": {
+        "fault": 0,
+        "logger_count": 6
+      }
+    },
+    {
+      "name": "replan_B_only_A_restored",
+      "detail": {
+        "fault": 0,
+        "logger_count": 6
+      }
+    },
+    {
+      "name": "replan_both_blocked",
+      "detail": {
+        "fault": 5006,
+        "logger_count": 7
+      }
+    },
+    {
+      "name": "replan_after_failure_clean",
+      "detail": {
+        "fault": 0,
+        "logger_count": 7
+      }
+    }
+  ],
+  "source_sha256": "284fddbe4b1819aaeda01e33983680ebd363f0934de55973c4cb20fc881f63b1",
+  "binary_sha256": "77ad840a03696d54fb06a635fe33c9be0d7ef111060d52746559e7ab5e2621bf",
+  "error": "Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/r1/20261112/implementation-01/probe_r1.py\", line 113, in <module>\n    state['map'].edges[0].weight=1e13;r=invoke('new_map_permanent_closure',request(kind=11));assert any(c.id=='B' for c in r.routepath.curves)\n  File \"/home/leador/planning_sim-A/runs/r1/20261112/implementation-01/probe_r1.py\", line 76, in invoke\n    wait(lambda:events and (events[-1].state_sequence>oldseq or (code==0 and not oldfault)) and events[-1].fault_code==code,label+' fault')\n  File \"/home/leador/planning_sim-A/runs/r1/20261112/implementation-01/probe_r1.py\", line 39, in wait\n    raise AssertionError('timeout '+label)\nAssertionError: timeout new_map_permanent_closure fault\n",
+  "seconds": 16.822281103000023,
+  "process_exit_codes": [
+    0,
+    0
+  ]
+}

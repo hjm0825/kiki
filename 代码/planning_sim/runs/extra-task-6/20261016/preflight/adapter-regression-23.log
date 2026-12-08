@@ -1,0 +1,42 @@
+........................................................................ [ 13%]
+......................................................................F. [ 26%]
+........................................................................ [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 80%]
+........................................................................ [ 93%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____ test_vehicle_controller_does_not_treat_rollback_as_forward_speed[0.04] ____
+
+reverse_speed = 0.04
+
+    @pytest.mark.parametrize('reverse_speed', [.04, .11])
+    def test_vehicle_controller_does_not_treat_rollback_as_forward_speed(reverse_speed):
+        from carla_sim_adapter.tracker_core import Tracker
+        motions=runtime()
+        definition=MotionDefinition('car','vehicle','vehicle.tesla.model3',
+                                    (0.,0.,0.),((0.,0.),(10.,0.)),.02,0.,.5)
+        progress=MotionProgress(definition);progress.start('motion-1',10.)
+        applied=[]
+        actor=NS(is_alive=True,get_velocity=lambda:NS(x=-reverse_speed,y=.03,z=.05),apply_control=applied.append)
+        motions.r._carla=NS(VehicleControl=lambda **kwargs:NS(**kwargs))
+        motions.r._measured_wheelbase=2.8;motions.r._steer_max=.5
+        motions.r._steer_curve=[(0.,1.),(10.,1.)]
+        motions.r.get_parameter=lambda name:NS(value=.05)
+        motions._pose=lambda actor,kind:(0.,0.,0.)
+        motions.objects['car']=dict(actor=actor,definition=definition,progress=progress,reference=0.,
+                                   route_segments=[[(0.,0.),(10.,0.)]],controller=Tracker(),
+                                   previous_forward_speed=.1)
+        motions._recording_status(ack())
+        motions.before_tick()
+        if reverse_speed<.1:
+            assert progress.phase==MotionPhase.RUNNING,progress.error
+>           assert applied[-1].throttle>0. and applied[-1].brake==0.
+E           assert (0.0 > 0.0)
+E            +  where 0.0 = namespace(throttle=0.0, brake=0.011250000000000003, steer=0.0).throttle
+
+ws/src/carla_sim_adapter/test/test_motion_safety.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_motion_safety.py::test_vehicle_controller_does_not_treat_rollback_as_forward_speed[0.04]
+1 failed, 537 passed in 2.18s

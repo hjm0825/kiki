@@ -1,0 +1,254 @@
+{
+  "status": "PASS_RAW_FINITE_IDENTITY_AND_LEASE_CHECKS",
+  "session": "/home/leador/planning_sim/log/startup-20261027-110850",
+  "errors": [],
+  "source_identity_fields_checked": [
+    "session_id",
+    "authority_instance",
+    "operation_id",
+    "launch_id",
+    "scene_epoch",
+    "process_id",
+    "process_start_ticks",
+    "host_boot_id",
+    "source_instance_id",
+    "received publisher_gid"
+  ],
+  "summary": {
+    "runtime": {
+      "samples": 198,
+      "snapshot_sequence": [
+        25,
+        222
+      ],
+      "sequence_missing_within_sample_window": 0,
+      "health": {
+        "UNKNOWN": 4,
+        "OK": 194
+      },
+      "tasks": [
+        "s8-1-1793070564371-4"
+      ],
+      "max_source_age_seconds": 0.006117873,
+      "max_work_age_seconds": 0.07025965
+    },
+    "tracker": {
+      "samples": 198,
+      "snapshot_sequence": [
+        26,
+        223
+      ],
+      "sequence_missing_within_sample_window": 0,
+      "health": {
+        "UNKNOWN": 4,
+        "OK": 194
+      },
+      "tasks": [
+        "s8-1-1793070564371-4"
+      ],
+      "max_source_age_seconds": 0.003923821,
+      "max_work_age_seconds": 0.057637026
+    }
+  },
+  "ui": {
+    "runtime": {
+      "evaluation_samples": 176,
+      "visible": 0,
+      "success": 172,
+      "tasks": [
+        "",
+        "s8-1-1793070564371-4"
+      ]
+    },
+    "tracker": {
+      "evaluation_samples": 176,
+      "visible": 0,
+      "success": 171,
+      "tasks": [
+        "",
+        "s8-1-1793070564371-4"
+      ]
+    }
+  },
+  "events": [
+    {
+      "event_id": "443d8723ea914504af8be635724282ef",
+      "module": "runtime",
+      "observed_occurrences": 198,
+      "sampled_active_count": 0,
+      "detected": 5877230264483,
+      "recovered": 5877496166833,
+      "active_duration_seconds": 0.26590235,
+      "recovered_before_first_sample": true,
+      "original_gate": {
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793070564371-4",
+        "observed_monotonic_ns": 5877220763736,
+        "sim_seconds": 19.131527911813464,
+        "wall_seconds": 5877.220737031,
+        "required": true,
+        "expected": true,
+        "evaluated": true,
+        "original_valid_result": false,
+        "gate": {
+          "sequence": -1,
+          "stamp": {
+            "invalid_nonfinite": "-inf"
+          },
+          "wall": {
+            "invalid_nonfinite": "-inf"
+          },
+          "started": false,
+          "enabled": false,
+          "closed": false
+        },
+        "scope": "original decision at control evaluation; not authorization; latch cause not inferred"
+      }
+    },
+    {
+      "event_id": "eecc9e3d77294b008529b4bfe37b1de9",
+      "module": "tracker",
+      "observed_occurrences": 198,
+      "sampled_active_count": 0,
+      "detected": 5877193144121,
+      "recovered": 5877494250762,
+      "active_duration_seconds": 0.301106641,
+      "recovered_before_first_sample": true,
+      "original_gate": {
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793070564371-4",
+        "observed_monotonic_ns": 5877192831924,
+        "sim_seconds": 19.131527912000003,
+        "wall_seconds": 5877.192804477,
+        "required": true,
+        "expected": true,
+        "evaluated": true,
+        "original_valid_result": false,
+        "gate": {
+          "sequence": -1,
+          "stamp": {
+            "invalid_nonfinite": "-inf"
+          },
+          "wall": {
+            "invalid_nonfinite": "-inf"
+          },
+          "started": false,
+          "enabled": false,
+          "closed": false
+        },
+        "scope": "original decision at control evaluation; not authorization; latch cause not inferred"
+      }
+    }
+  ],
+  "reviewed_source_matches_frozen_run": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py": true,
+    "ws/src/carla_sim_adapter/test/test_current_lease_diagnostics.py": true
+  },
+  "identity32_actual_run_hashes_match": {
+    "probe-matrix.py": true,
+    "verify-matrix.py": true
+  },
+  "raw_first_samples": {
+    "runtime": {
+      "first_evaluation": {
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793070564371-4",
+        "observed_monotonic_ns": 5877570734572,
+        "sim_seconds": 19.48152791702887,
+        "wall_seconds": 5877.57070104,
+        "required": true,
+        "expected": true,
+        "evaluated": true,
+        "original_valid_result": true,
+        "gate": {
+          "sequence": 2,
+          "stamp": 19.431527916,
+          "wall": 5877.496815098,
+          "started": true,
+          "enabled": true,
+          "closed": false
+        },
+        "scope": "original decision at control evaluation; not authorization; latch cause not inferred"
+      },
+      "first_health": "UNKNOWN",
+      "first_limitations": [
+        "安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏",
+        "租约接收后门状态仅为历史；无新接收时valid仍可关闭门，不能据此判断当前授权",
+        "帧耗时为原tick计时至诊断入口；最近128次完成窗口，消费者须按源与序号核验覆盖",
+        "资源为全主机观测，不归因于CARLA；采样1秒/新鲜度3秒为候选，资源数值超限门尚未批准",
+        "等待连续2秒且至少4份新鲜有效快照恢复窗口"
+      ]
+    },
+    "tracker": {
+      "first_evaluation": {
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793070564371-4",
+        "observed_monotonic_ns": 5877892799189,
+        "sim_seconds": 19.831527922000003,
+        "wall_seconds": 5877.892772397,
+        "required": true,
+        "expected": true,
+        "evaluated": true,
+        "original_valid_result": true,
+        "gate": {
+          "sequence": 6,
+          "stamp": 19.831527922,
+          "wall": 5877.876738419,
+          "started": true,
+          "enabled": true,
+          "closed": false
+        },
+        "scope": "original decision at control evaluation; not authorization; latch cause not inferred"
+      },
+      "first_health": "UNKNOWN",
+      "first_limitations": [
+        "工作与输入健康不等于控制授权；规划请求精确配对能力未改变",
+        "租约接收后门状态仅为历史；无新接收时valid仍可关闭门，不能据此判断当前授权",
+        "等待连续2秒且至少4份新鲜有效快照恢复窗口"
+      ]
+    }
+  },
+  "scope": "1.5s source and .5s work ages are existing freshness checks for these samples; no exhaustive per-tick coverage claimed",
+  "ui_current_unavailable_snapshots": [
+    {
+      "line": 4,
+      "module": "tracker",
+      "ui_monotonic_ns": "5877945913099",
+      "snapshot_sequence": 25,
+      "rendered_source_health": "DEGRADED",
+      "lamp": "unknown",
+      "visible": false,
+      "evaluation": {
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793070564371-4",
+        "observed_monotonic_ns": 5877392841610,
+        "sim_seconds": 19.331527915000002,
+        "wall_seconds": 5877.39281384,
+        "required": true,
+        "expected": true,
+        "evaluated": true,
+        "original_valid_result": false,
+        "gate": {
+          "sequence": -1,
+          "stamp": {
+            "not_received": true
+          },
+          "wall": {
+            "not_received": true
+          },
+          "started": false,
+          "enabled": false,
+          "closed": false
+        },
+        "scope": "original decision at control evaluation; not authorization; latch cause not inferred"
+      }
+    }
+  ],
+  "correction": {
+    "previous_artifact": "reviewer-raw-check-33.json",
+    "reason": "Reviewer first version incorrectly treated any expected-but-unavailable UI sample as a failed task gate. Correct finite requirement is truthful DEGRADED/UNAVAILABLE/non-green rendering. Raw data and production acceptance gates unchanged. Original failed reviewer artifact retained."
+  }
+}

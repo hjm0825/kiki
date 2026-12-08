@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.295" timestamp="2026-11-06T15:41:19.697264" hostname="leador-ThinkStation-P5"><testcase classname="test.test_et9_chain_wiring" name="test_scene_launch_resource_binding_survives_relocation[True]" time="0.064"><failure message="KeyError: 'project_root'">tmp_path = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before-02/test_scene_launch_resource_bin0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x731a62b04ac0&gt;
+original_available = True
+
+    @pytest.mark.parametrize('original_available', [True, False])
+    def test_scene_launch_resource_binding_survives_relocation(tmp_path, monkeypatch, original_available):
+        from carla_sim_adapter.scene_core import SceneStore
+        from test_scene_core import complete_document, write_map
+    
+        installed_share = share('carla_sim_adapter')
+        launch_path = installed_share / 'launch/s7_infrastructure.launch.py'
+        spec_bytes = (installed_share / 'config/vehicle_spec.yaml').read_bytes()
+        first = tmp_path / 'first'
+        second = tmp_path / 'second'
+        package_relative = Path('install/carla_sim_adapter/share/carla_sim_adapter')
+        spec_relative = package_relative / 'config/vehicle_spec.yaml'
+        (first / spec_relative).parent.mkdir(parents=True)
+        (first / spec_relative).write_bytes(spec_bytes)
+        write_map(first / 'map.json')
+        monkeypatch.chdir(tmp_path)
+    
+        def scene_parameters(project):
+            monkeypatch.setenv('PLANNING_SIM_ROOT', str(project))
+            monkeypatch.setattr(FindPackageShare, 'find', lambda self, name: str(project / package_relative))
+            description = runpy.run_path(str(launch_path))['generate_launch_description']()
+            context = LaunchContext()
+            context.launch_configurations.update(
+                map_file=str(project / 'map.json'), audit_file=str(project / 'audit.json'),
+                scene_epoch='7', restore_scene='', restore_operation='', session_dir=str(project / 'session'))
+            parameters = {action.et7_module: evaluate_parameters(context, action._Node__parameters)[0]
+                          for action in description.entities if getattr(action, 'et7_module', '') in ('scene', 'recorder')}
+            for module in ('scene', 'recorder'):
+                assert parameters[module]['project_root'] == str(project)
+                assert parameters[module]['vehicle_spec_path'] == str(project / spec_relative)
+            return parameters['scene']
+    
+&gt;       parameters = scene_parameters(first)
+
+/home/leador/planning_sim-A/ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before-02/test_scene_launch_resource_bin0/first')
+
+    def scene_parameters(project):
+        monkeypatch.setenv('PLANNING_SIM_ROOT', str(project))
+        monkeypatch.setattr(FindPackageShare, 'find', lambda self, name: str(project / package_relative))
+        description = runpy.run_path(str(launch_path))['generate_launch_description']()
+        context = LaunchContext()
+        context.launch_configurations.update(
+            map_file=str(project / 'map.json'), audit_file=str(project / 'audit.json'),
+            scene_epoch='7', restore_scene='', restore_operation='', session_dir=str(project / 'session'))
+        parameters = {action.et7_module: evaluate_parameters(context, action._Node__parameters)[0]
+                      for action in description.entities if getattr(action, 'et7_module', '') in ('scene', 'recorder')}
+        for module in ('scene', 'recorder'):
+&gt;           assert parameters[module]['project_root'] == str(project)
+E           KeyError: 'project_root'
+
+/home/leador/planning_sim-A/ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py:56: KeyError</failure></testcase><testcase classname="test.test_et9_chain_wiring" name="test_scene_launch_resource_binding_survives_relocation[False]" time="0.005"><failure message="KeyError: 'project_root'">tmp_path = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before-02/test_scene_launch_resource_bin1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x731a62ac8a90&gt;
+original_available = False
+
+    @pytest.mark.parametrize('original_available', [True, False])
+    def test_scene_launch_resource_binding_survives_relocation(tmp_path, monkeypatch, original_available):
+        from carla_sim_adapter.scene_core import SceneStore
+        from test_scene_core import complete_document, write_map
+    
+        installed_share = share('carla_sim_adapter')
+        launch_path = installed_share / 'launch/s7_infrastructure.launch.py'
+        spec_bytes = (installed_share / 'config/vehicle_spec.yaml').read_bytes()
+        first = tmp_path / 'first'
+        second = tmp_path / 'second'
+        package_relative = Path('install/carla_sim_adapter/share/carla_sim_adapter')
+        spec_relative = package_relative / 'config/vehicle_spec.yaml'
+        (first / spec_relative).parent.mkdir(parents=True)
+        (first / spec_relative).write_bytes(spec_bytes)
+        write_map(first / 'map.json')
+        monkeypatch.chdir(tmp_path)
+    
+        def scene_parameters(project):
+            monkeypatch.setenv('PLANNING_SIM_ROOT', str(project))
+            monkeypatch.setattr(FindPackageShare, 'find', lambda self, name: str(project / package_relative))
+            description = runpy.run_path(str(launch_path))['generate_launch_description']()
+            context = LaunchContext()
+            context.launch_configurations.update(
+                map_file=str(project / 'map.json'), audit_file=str(project / 'audit.json'),
+                scene_epoch='7', restore_scene='', restore_operation='', session_dir=str(project / 'session'))
+            parameters = {action.et7_module: evaluate_parameters(context, action._Node__parameters)[0]
+                          for action in description.entities if getattr(action, 'et7_module', '') in ('scene', 'recorder')}
+            for module in ('scene', 'recorder'):
+                assert parameters[module]['project_root'] == str(project)
+                assert parameters[module]['vehicle_spec_path'] == str(project / spec_relative)
+            return parameters['scene']
+    
+&gt;       parameters = scene_parameters(first)
+
+/home/leador/planning_sim-A/ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+project = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before-02/test_scene_launch_resource_bin1/first')
+
+    def scene_parameters(project):
+        monkeypatch.setenv('PLANNING_SIM_ROOT', str(project))
+        monkeypatch.setattr(FindPackageShare, 'find', lambda self, name: str(project / package_relative))
+        description = runpy.run_path(str(launch_path))['generate_launch_description']()
+        context = LaunchContext()
+        context.launch_configurations.update(
+            map_file=str(project / 'map.json'), audit_file=str(project / 'audit.json'),
+            scene_epoch='7', restore_scene='', restore_operation='', session_dir=str(project / 'session'))
+        parameters = {action.et7_module: evaluate_parameters(context, action._Node__parameters)[0]
+                      for action in description.entities if getattr(action, 'et7_module', '') in ('scene', 'recorder')}
+        for module in ('scene', 'recorder'):
+&gt;           assert parameters[module]['project_root'] == str(project)
+E           KeyError: 'project_root'
+
+/home/leador/planning_sim-A/ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py:56: KeyError</failure></testcase></testsuite></testsuites>

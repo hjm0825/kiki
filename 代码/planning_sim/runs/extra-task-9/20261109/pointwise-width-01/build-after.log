@@ -1,0 +1,55 @@
+Starting >>> move_base
+--- stderr: move_base
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::pub_state_thread()’:
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp:2059:10: warning: variable ‘offset_x’ set but not used [-Wunused-but-set-variable]
+ 2059 |   double offset_x = -104.57;
+      |          ^~~~~~~~
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp:2060:10: warning: variable ‘offset_y’ set but not used [-Wunused-but-set-variable]
+ 2060 |   double offset_y = -133.55;
+      |          ^~~~~~~~
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::run_control_cycle(move_base_ros2::MoveBase::ExecuteContext&)’:
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp:2945:23: warning: comparison of integer expressions of different signedness: ‘std::__atomic_base<int>::__int_type’ {aka ‘int’} and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2945 |     if (currentcurve_ < ctx.global_path.curves.size()) {
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp: In member function ‘bool move_base_ros2::MoveBase::get_limit(double, double, sta_common_msgs::msg::NavLimit&)’:
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp:3843:33: warning: unused parameter ‘x’ [-Wunused-parameter]
+ 3843 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                          ~~~~~~~^
+/home/leador/planning_sim-A/ws/src/move_base/src/move_base.cpp:3843:43: warning: unused parameter ‘y’ [-Wunused-parameter]
+ 3843 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                                    ~~~~~~~^
+/home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp: In function ‘int main(int, char**)’:
+/home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp:171:18: error: ‘CURVE_TYPE_PRESET’ was not declared in this scope; did you mean ‘move_base_ros2::CURVE_TYPE_PRESET’?
+  171 |         c.type = CURVE_TYPE_PRESET;
+      |                  ^~~~~~~~~~~~~~~~~
+      |                  move_base_ros2::CURVE_TYPE_PRESET
+In file included from /home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp:8:
+/home/leador/planning_sim-A/ws/src/move_base/include/move_base/move_base.h:153:15: note: ‘move_base_ros2::CURVE_TYPE_PRESET’ declared here
+  153 | constexpr int CURVE_TYPE_PRESET    = 1;
+      |               ^~~~~~~~~~~~~~~~~
+/home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp:172:29: error: ‘PLAN_TYPE_ROUTE’ was not declared in this scope; did you mean ‘move_base_ros2::PLAN_TYPE_ROUTE’?
+  172 |         c.limit.plan_type = PLAN_TYPE_ROUTE;
+      |                             ^~~~~~~~~~~~~~~
+      |                             move_base_ros2::PLAN_TYPE_ROUTE
+In file included from /home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp:8:
+/home/leador/planning_sim-A/ws/src/move_base/include/move_base/move_base.h:147:15: note: ‘move_base_ros2::PLAN_TYPE_ROUTE’ declared here
+  147 | constexpr int PLAN_TYPE_ROUTE      = 0;
+      |               ^~~~~~~~~~~~~~~
+/home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp:173:32: error: ‘CONTROL_TYPE_AUTO_PURSUIT’ was not declared in this scope; did you mean ‘move_base_ros2::CONTROL_TYPE_AUTO_PURSUIT’?
+  173 |         c.limit.control_type = CONTROL_TYPE_AUTO_PURSUIT;
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                move_base_ros2::CONTROL_TYPE_AUTO_PURSUIT
+In file included from /home/leador/planning_sim-A/ws/src/move_base/test/road_width_conversion_test.cpp:8:
+/home/leador/planning_sim-A/ws/src/move_base/include/move_base/move_base.h:141:15: note: ‘move_base_ros2::CONTROL_TYPE_AUTO_PURSUIT’ declared here
+  141 | constexpr int CONTROL_TYPE_AUTO_PURSUIT  = 0;
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~
+gmake[2]: *** [CMakeFiles/road_width_conversion_test.dir/build.make:76：CMakeFiles/road_width_conversion_test.dir/test/road_width_conversion_test.cpp.o] 错误 1
+gmake[1]: *** [CMakeFiles/Makefile2:205：CMakeFiles/road_width_conversion_test.dir/all] 错误 2
+gmake[1]: *** 正在等待未完成的任务....
+gmake: *** [Makefile:146：all] 错误 2
+---
+Failed   <<< move_base [53.1s, exited with code 2]
+
+Summary: 0 packages finished [53.6s]
+  1 package failed: move_base
+  1 package had stderr output: move_base

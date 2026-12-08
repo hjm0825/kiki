@@ -1,0 +1,169 @@
+"""Production lease observation checks. Real message types and callback methods, fake node/publisher.
+No DDS graph or CARLA input injection.
+"""
+import importlib.util,json,sys,threading,time
+from pathlib import Path
+from types import SimpleNamespace as NS
+import pytest
+from carla_sim_adapter import diagnostic_source as candidate
+class Node:
+ def create_publisher(self,*args):return NS(publish=lambda m:None)
+ def create_timer(self,*args,**kwargs):return args[1]
+def source(module='runtime'):
+ s=candidate.DiagnosticSource(Node(),module,stale_after={module:1.5,'truth':1.5,'motions':1.5});assert not s.error;return s
+def receipt(at=100,accepted=False,closed=False,epoch=1,task='actual'):
+ return dict(observed_monotonic_ns=at,actual_epoch=epoch,actual_task_id=task,
+  request=dict(scene_epoch=0,task_id='rejected-request',sequence=2,enabled=True,stamp_sec=1,stamp_nanosec=0),
+  receive_sim_seconds=1.,receive_wall_seconds=2.,accepted=accepted,original_reason='accepted' if accepted else 'context_mismatch',
+  gate_after_receive=dict(sequence=1,stamp=1.,wall=2.,started=True,enabled=not closed,closed=closed),
+  scope='historical receipt only; not current lease validity or control authorization')
+def snapshot(s):return next(m for m in s.snapshots(time.monotonic_ns()) if m.module_id==s.process_module)
+def evidence(m):return dict(zip(m.evidence_keys,map(json.loads,m.evidence_values)))
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_rejection_history_and_accepted_closed_receipt_do_not_invent_progress(module):
+ s=source(module);before=snapshot(s);r=receipt();s.lease_received(r);r['request']['task_id']='mutated-after-call'
+ s.lease_received(receipt(101,True,True,2,'new'))
+ m=snapshot(s);e=evidence(m)['lease_receipts_at_snapshot'];assert e['received']==2 and e['rejected']==1
+ assert e['latest_receipt']['accepted'] and e['latest_receipt']['gate_after_receive']['closed']
+ assert e['latest_receipt']['actual_epoch']==2 and e['latest_receipt']['actual_task_id']=='new'
+ assert m.work_completed_sequence==before.work_completed_sequence==0
+ assert len(m.issues)==1;issue=m.issues[0];assert not issue.active and issue.code_namespace=='LEASE_REJECT' and issue.code=='context_mismatch' and issue.severity==1
+ ev=dict(zip(issue.evidence_keys,map(json.loads,issue.evidence_values)));assert ev['request']['task_id']=='rejected-request' and ev['actual_task_id']=='actual' and issue.task_id=='actual'
+ assert not s.error
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_old_capture_does_not_replace_new_receipt_but_rejection_is_retained(module):
+ s=source(module);s.lease_received(receipt(200,True,True,2,'new'));s.lease_received(receipt(100))
+ m=snapshot(s);e=evidence(m)['lease_receipts_at_snapshot'];assert e['received']==2 and e['rejected']==1 and e['latest_receipt']['observed_monotonic_ns']==200
+ assert len(m.issues)==1 and m.issues[0].code=='context_mismatch'
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_history_overflow_is_unknown_and_does_not_fake_work(module):
+ s=source(module)
+ for i in range(257):s.lease_received(receipt(i))
+ m=snapshot(s);ev=evidence(m);assert m.health=='UNKNOWN' and ev['diagnostic_history_losses'][module+':completed_events']==1
+ assert len(m.issues)==256 and m.work_completed_sequence==0
+ assert ev['lease_receipts_at_snapshot']['received']==257 and not s.error
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_unknown_reason_is_observation_failure_not_invented_code(module):
+ s=source(module);r=receipt();r['original_reason']='not_registered';s.lease_received(r)
+ assert s.error and s.errors==1 and snapshot(s).health=='UNKNOWN' and not snapshot(s).issues
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_rejection_json_construction_does_not_hold_observation_lock(module,monkeypatch):
+ s=source(module);entered=threading.Event();release=threading.Event();progressed=threading.Event()
+ original=candidate.json.dumps
+ def blocked(v,*args,**kwargs):
+  if isinstance(v,dict) and v.get('task_id')=='rejected-request':
+   entered.set();assert release.wait(3)
+  return original(v,*args,**kwargs)
+ monkeypatch.setattr(candidate.json,'dumps',blocked)
+ worker=threading.Thread(target=lambda:s.lease_received(receipt()));worker.start();business=None
+ try:
+  assert entered.wait(1)
+  def advance():
+   if module=='runtime':
+    control=NS(reason='control_not_allowed',accepted=False,source_sequence=0,throttle=0.,brake=1.,steer=0.)
+    s.runtime_tick(frame=1,sim_seconds=1.,duration=.01,epoch=1,task_id='actual',faulted=False,control=control)
+   else:s.tracker_received(wall=1.,sim=1.,stamp=1.,epoch=1,task='actual')
+   progressed.set()
+  business=threading.Thread(target=advance);business.start();assert progressed.wait(.5)
+ finally:
+  release.set();worker.join(1)
+  if business:business.join(1)
+ assert not worker.is_alive() and not s.error
+ assert s.lease_receipts==1
+ if module=='runtime':assert s.runtime_frame_sequence==1
+ else:assert s.tracker_receipt['count']==1
+
+
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_stable_ok_changes_to_unknown_only_when_completed_history_is_lost(module,monkeypatch):
+ clock=[100_000_000_000]
+ monkeypatch.setattr(candidate.time,'monotonic_ns',lambda:clock[0])
+ s=source(module)
+ for i in range(6):
+  clock[0]=100_000_000_000+i*500_000_000
+  s.report(module,phase='ORIGINAL_WORK',health='OK',actual_epoch=1)
+  healthy=snapshot(s)
+ assert healthy.health=='OK'
+ completed=healthy.work_completed_sequence
+ s.lease_received(receipt(1))
+ one=snapshot(s)
+ assert one.health=='OK' and len(one.issues)==1 and not one.issues[0].active
+ assert one.work_completed_sequence==completed
+ for i in range(1,257):s.lease_received(receipt(i+1))
+ lost=snapshot(s)
+ assert lost.health=='UNKNOWN'
+ assert evidence(lost)['diagnostic_history_losses'][module+':completed_events']==1
+ assert lost.work_completed_sequence==completed
+ # A fresh successful receipt does not restore completeness or invent work.
+ s.lease_received(receipt(300,True))
+ assert snapshot(s).health=='UNKNOWN' and snapshot(s).work_completed_sequence==completed
+
+
+from carla_sim_adapter.tracker_core import LeaseGate
+from carla_sim_adapter.runtime_node import CarlaRuntime
+from carla_sim_adapter.tracker_node import TrackerNode
+from carla_sim_adapter.diagnostic_events import capture_lease_receipt, record_lease_receipt
+from carla_sim_msgs.msg import ControlLease
+
+@pytest.mark.parametrize('args,expected',[
+ ((2,'task',1,True,1.,1.,100.),'context_mismatch'),
+ ((1,'other',1,True,1.,1.,100.),'context_mismatch'),
+ ((1,'task',0,True,1.,1.,100.),'sequence_not_increasing'),
+ ((1,'task',1,True,float('nan'),1.,100.),'non_finite'),
+ ((1,'task',1,True,1.,float('inf'),100.),'non_finite'),
+ ((1,'task',1,True,1.,1.,float('nan')),'non_finite'),
+ ((1,'task',1,True,1e-6,0.,100.),'accepted'),
+ ((1,'task',1,True,__import__('math').nextafter(1e-6,float('inf')),0.,100.),'future_stamp'),
+ ((1,'task',1,True,.5,1.,100.),'accepted'),
+ ((1,'task',1,True,.5,__import__('math').nextafter(1.,float('inf')),100.),'stale_on_arrival'),
+ ((2,'task',0,True,float('nan'),1.,100.),'context_mismatch'),
+ ((1,'task',0,True,float('nan'),1.,100.),'sequence_not_increasing'),
+])
+def test_original_lease_receive_branch_reason_and_short_circuit_boundary(args,expected):
+ gate=LeaseGate(1,'task');assert gate.receive(1,'task',0,False,0.,0.,99.)
+ before={k:v for k,v in vars(gate).items() if k!='last_receipt_reason'}
+ accepted=gate.receive(*args)
+ assert accepted==(expected=='accepted') and gate.last_receipt_reason==expected
+ if not accepted:assert {k:v for k,v in vars(gate).items() if k!='last_receipt_reason'}==before
+
+@pytest.mark.parametrize('process,callback,attribute',[
+ ('runtime',CarlaRuntime._on_lease,'_lease'),('tracker',TrackerNode.on_lease,'lease')])
+@pytest.mark.parametrize('sink_failure',[False,True])
+def test_real_lease_callbacks_capture_same_call_and_isolate_sink_failure(process,callback,attribute,sink_failure,monkeypatch):
+ monkeypatch.setattr(time,'monotonic',lambda:100.)
+ lock=threading.Lock();captured=[]
+ class Sink:
+  error='';errors=0
+  def lease_received(self,row):
+   assert not lock.locked()
+   if sink_failure:raise RuntimeError('observer sink failure')
+   captured.append(row)
+ sink=Sink();node=NS(_lock=lock,_last_sim_seconds=1.,now=lambda:1.,_module_diagnostics=sink)
+ gate=LeaseGate(1,'task');setattr(node,attribute,gate)
+ settings=[(1,'task',1,True,1),(1,'task',1,True,1),(0,'task',2,True,1),
+           (1,'task',2,True,2),(1,'task',2,True,0),(1,'task',2,False,1),(1,'task',3,True,1)]
+ for epoch,task,seq,enabled,stamp in settings:
+  msg=ControlLease(scene_epoch=epoch,task_id=task,sequence=seq,enabled=enabled);msg.header.stamp.sec=stamp
+  callback(node,msg)
+ assert gate.sequence==3 and gate.started and gate.closed and not gate.enabled
+ if sink_failure:assert sink.errors==7 and not captured
+ else:
+  assert [r['original_reason'] for r in captured]==['accepted','sequence_not_increasing','context_mismatch','future_stamp','stale_on_arrival','accepted','accepted']
+  assert captured[-1]['accepted'] and captured[-1]['gate_after_receive']['closed']
+  saved=json.loads(json.dumps(captured[-1]));gate.reset(2,'next');assert saved==captured[-1]
+
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_receipt_cannot_claim_current_validity_or_clear_rejected_old_lease(module):
+ s=source(module);node=NS(_module_diagnostics=s);gate=LeaseGate(1,'task')
+ msg=ControlLease(scene_epoch=1,task_id='task',sequence=1,enabled=True);msg.header.stamp.sec=1
+ accepted=gate.receive(1,'task',1,True,1.,1.,100.)
+ record_lease_receipt(node,capture_lease_receipt(node,msg,gate,accepted,1.,100.))
+ msg.sequence=1;msg.header.stamp.nanosec=100_000_000;accepted=gate.receive(1,'task',1,True,1.1,1.1,100.1)
+ assert not accepted and gate.valid(1.1,100.1)
+ record_lease_receipt(node,capture_lease_receipt(node,msg,gate,accepted,1.1,100.1))
+ old=evidence(snapshot(s))['lease_receipts_at_snapshot']
+ assert not old['latest_receipt']['gate_after_receive']['closed']
+ assert not gate.valid(1.1,100.6) and gate.closed
+ assert evidence(snapshot(s))['lease_receipts_at_snapshot']==old
+ gate.reset(2,'new-task')
+ assert evidence(snapshot(s))['lease_receipts_at_snapshot']==old

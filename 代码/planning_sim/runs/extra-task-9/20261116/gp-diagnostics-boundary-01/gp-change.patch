@@ -1,0 +1,130 @@
+diff --git a/route_planner/include/route_planner/route_planner.h b/route_planner/include/route_planner/route_planner.h
+index b97036e..18df3db 100644
+--- a/route_planner/include/route_planner/route_planner.h
++++ b/route_planner/include/route_planner/route_planner.h
+@@ -18,7 +18,9 @@
+ // ROS2 core
+ // =========================
+ #include <rclcpp/rclcpp.hpp>
++#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+ #include <communication_msgs/global_planner_fault_tools.hpp>
++#endif
+ 
+ // =========================
+ // TF2 (ROS2 replacement for tf)
+@@ -36,6 +38,7 @@
+ #include <string>
+ #include <chrono>
+ #include <cstdint>
++#include <mutex>
+ 
+ // 如果你原来 cpp 里用 boost::thread，不丢东西：先保留
+ #include <boost/thread.hpp>
+@@ -421,12 +424,14 @@ private:
+   void initializeDiagnostics();
+   void recordDiagnosticFailure(const planning_fault::PlanFault & fault);
+   void recordDiagnosticSuccess();
++#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+   void publishDiagnostics();
+   std::unique_ptr<communication_msgs::GlobalPlannerFaultStore> diagnostic_store_;
+   rclcpp::Publisher<communication_msgs::msg::GlobalPlannerFault>::SharedPtr diagnostic_pub_;
+   rclcpp::CallbackGroup::SharedPtr diagnostic_group_;
+   rclcpp::TimerBase::SharedPtr diagnostic_timer_;
+   std::mutex diagnostic_publish_mutex_;
++#endif
+   rclcpp::Publisher<ld_logger_msgs::msg::MqttLogger>::SharedPtr logger_pub_;
+   // 统一参数读取接口
+   void load_parameters_();
+diff --git a/route_planner/src/route_planner.cpp b/route_planner/src/route_planner.cpp
+index 6d24f98..7fc75b0 100644
+--- a/route_planner/src/route_planner.cpp
++++ b/route_planner/src/route_planner.cpp
+@@ -133,7 +133,6 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+       }
+ #if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+       try {module_diagnostics_ = et7_diagnostics::Source::create(*this, "gp", {{"gp", 0.0}});} catch (...) {}
+-#endif
+       try {
+         communication_msgs::msg::GlobalPlannerFault identity;
+         identity.schema_version = 1;
+@@ -150,9 +149,7 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+         diagnostic_store_.reset(new communication_msgs::GlobalPlannerFaultStore(identity));
+         diagnostic_pub_ = this->create_publisher<communication_msgs::msg::GlobalPlannerFault>(
+             "/diagnostics/global_planner", rclcpp::QoS(1).reliable().transient_local());
+-#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+         if (module_diagnostics_) {module_diagnostics_->related_gid(diagnostic_pub_->get_gid());}
+-#endif
+         diagnostic_group_ = this->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+         diagnostic_timer_ = this->create_wall_timer(
+             std::chrono::seconds(1), [this]() {publishDiagnostics();}, diagnostic_group_);
+@@ -163,8 +160,10 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+         diagnostic_store_.reset();
+         RCLCPP_ERROR(this->get_logger(), "GP_DIAGNOSTIC_INIT_ERROR: %s", e.what());
+       }
++#endif
+     }
+ 
++#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+     void RoutePlanner::publishDiagnostics()
+     {
+         try {
+@@ -178,6 +177,7 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+             RCLCPP_ERROR(this->get_logger(), "GP_DIAGNOSTIC_PUBLISH_ERROR: %s", e.what());
+         }
+     }
++#endif
+ 
+     void RoutePlanner::recordDiagnosticFailure(const planning_fault::PlanFault & original)
+     {
+@@ -200,6 +200,7 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+             RCLCPP_ERROR(get_logger(), "GP_LOGGER_PUBLISH_ERROR: %s", e.what());
+             LOG(ERROR) << "GP_LOGGER_PUBLISH_ERROR " << e.what();
+         }
++#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+         try {
+             if (!diagnostic_store_) {return;}
+             if (fault.ok()) {
+@@ -229,10 +230,12 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+         } catch (const std::exception & e) {
+             RCLCPP_ERROR(this->get_logger(), "GP_DIAGNOSTIC_CAPTURE_ERROR: %s", e.what());
+         }
++#endif
+     }
+ 
+     void RoutePlanner::recordDiagnosticSuccess()
+     {
++#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+         try {
+             if (!diagnostic_store_) {return;}
+             if (diagnostic_store_->clearOnSuccess()) {
+@@ -246,6 +249,7 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+         } catch (const std::exception & e) {
+             RCLCPP_ERROR(this->get_logger(), "GP_DIAGNOSTIC_CLEAR_ERROR: %s", e.what());
+         }
++#endif
+     }
+ 
+     // 1) 默认构造：也让它成为 Node（不丢这个构造）
+@@ -275,7 +279,9 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 
+     RoutePlanner::~RoutePlanner()
+     {
++#if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+         diagnostic_timer_.reset();
++#endif
+         heartbeat_timer_.reset();
+     }
+ 	bool checkstring(std::string r1, std::string& a1, std::string& a2, std::string& a3)
+diff --git a/route_planner/tools/README.md b/route_planner/tools/README.md
+index ffeb9b6..795255b 100644
+--- a/route_planner/tools/README.md
++++ b/route_planner/tools/README.md
+@@ -8,7 +8,7 @@ With dependencies already installed under `/opt/ros/humble` using dpkg/APT:
+ bash /path/to/workspace/src/global_path_planner/route_planner/make.sh
+ ```
+ 
+-Default diagnostics is OFF. For ON set `ENABLE_MODULE_DIAGNOSTICS=ON` and provide the existing `module_diagnostics` package. Plain colcon retains the existing simulation default ON; install the original logger package first rather than adding new files to its source directory.
++Default diagnostics is OFF. OFF excludes both module health and the `/diagnostics/global_planner` fault snapshots: it needs only the original heartbeat interface from `communication_msgs`, not `GlobalPlannerFault` or its helper header. Planning fault handling, heartbeat publication and `/system/logger` MqttLogger events remain enabled. For ON set `ENABLE_MODULE_DIAGNOSTICS=ON` and provide `module_diagnostics` plus a `communication_msgs` installation containing `GlobalPlannerFault` and its helper header. Plain colcon retains the simulation default ON. Rebuild and deploy the matching installed headers and library together; ON/OFF SDK layouts must not be mixed. The original logger package remains supported without message changes.
+ 
+ For isolated builds without system installation, pass `--dependency-deb /path/to/existing.deb` for each existing custom dependency, including their custom transitive dependencies. These files are extracted locally. Only generated installation metadata is relocated; no message, header or library is changed. Repeated package providers and architecture mismatches fail. Installed system dependencies remain required. The builder records actual DEB versions and SHA256, as build evidence only. The GP DEB intentionally has no Depends or Pre-Depends field: installation does not check or install dependencies or enforce their versions. The deployment owner must prepare the actual runtime dependencies; installation success does not prove runtime readiness. CMake dependency lookup and build/runtime-library resolution remain in place.
+ 

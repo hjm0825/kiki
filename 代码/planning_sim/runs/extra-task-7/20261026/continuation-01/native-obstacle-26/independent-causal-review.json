@@ -1,0 +1,111 @@
+{
+  "status": "PASS_ONE_STATIC_OBSTACLE_CAUSAL_CHAIN_FINITE_SCOPE",
+  "reviewer": "/root/et7_review16",
+  "task_id": "s8-1-1793009707494-4",
+  "session": "/home/leador/planning_sim/log/startup-20261026-181432",
+  "scope": "One original 150m task with a 2m cube preplaced 60m ahead through public EDITABLE services; original planning, disclosed tracker execution and physical stopping. Not full ET7 acceptance.",
+  "method": {
+    "database": "log/startup-20261026-181432/tasks/s8-1-1793009707494-4/rosbag/data/data_0.db3",
+    "open": "sqlite3.connect('file:' + database_path + '?mode=ro', uri=True); original database was not modified",
+    "topic_lookup": "SELECT id,name,type FROM topics; original /local_planner/planning_result had topic_id=14 and type ld_decider_msgs/msg/PlanningResult",
+    "executed_query": "SELECT timestamp,data FROM messages WHERE topic_id=14 ORDER BY timestamp",
+    "decode": "rclpy.serialization.deserialize_message(data, rosidl_runtime_py.utilities.get_message('ld_decider_msgs/msg/PlanningResult')); inspected scalar fields only; no rclpy.init or ROS node",
+    "selection": "First result_stage==0 and plan_status==1, then first subsequent error_code==4. 1082 PlanningResult messages read through the latter.",
+    "time_basis": "Header simulation stamp; bag timestamps equal the quoted header nanoseconds for these two rows. Do not interpret these bag timestamps as Unix wall clock.",
+    "reusable_script": "runs/extra-task-7/20261026/continuation-01/read-native-planning-cause.py",
+    "reusable_script_status": "Saved from the independently executed scalar extraction method; syntax checked. Full reusable file was not re-executed during the concurrent repeat measurement.",
+    "secondary_sources": [
+      "native-obstacle-26/active/events.jsonl: original full TrajectoryInfos, odometry, TaskContext and AppliedControl observations",
+      "session/tasks/s8-1-1793009707494-4/frame_state.csv and trajectory_samples/tracker_status.jsonl",
+      "session/glog/20261026/local_path_planner/local_path_planner_20261026-181455.3433468",
+      "session/glog/20261026/move_base/move_base_20261026-181455.3433466"
+    ]
+  },
+  "original_planning_result_rows": [
+    {
+      "selection": "first PLANNING_STAGE brake",
+      "topic": "/local_planner/planning_result",
+      "bag_timestamp_ns": 66784250231,
+      "header_stamp_ns": 66784250231,
+      "result_stage": 0,
+      "plan_status": 1,
+      "plan_speed": 0.0,
+      "error_code": 0,
+      "goal_reached": false,
+      "obstacle_index": 1103,
+      "obstacle_distance": 14.449999999999113,
+      "supporting_log": "LP glog 18:15:55.706195 reports obs_type=1 and plan_status=1; 18:15:55.706349 reports the published PlanningResult. Lines 13968-13969."
+    },
+    {
+      "selection": "first subsequent error 4",
+      "topic": "/local_planner/planning_result",
+      "bag_timestamp_ns": 74234250342,
+      "header_stamp_ns": 74234250342,
+      "result_stage": 1,
+      "plan_status": 1,
+      "plan_speed": 0.0,
+      "error_code": 4,
+      "goal_reached": false,
+      "obstacle_distance": 8.443072705555437,
+      "supporting_log": "MoveBase glog 18:16:03.240932 reports error_code:4; 18:16:03.240942 enters error_obstacle_stop. Lines 12345-12346."
+    }
+  ],
+  "approach_timeline": [
+    {"sim_seconds": 66.784250231, "fact": "Original LP obstacle brake planning above; not a task or stage arrival."},
+    {"sim_seconds": 72.284250313, "fact": "First approach trajectory speed below 1m/s in the inspected >=66s interval; 300-point trajectory min=0, max=0.9311431646347046."},
+    {"sim_seconds": 72.334250314, "fact": "Tracker target from original trajectory projection falls to 0.882555280466517m/s; source reason tracking."},
+    {"sim_seconds": 72.534250317, "fact": "First approach CSV brake>0.01 after sim68: brake=0.015436733141541481, physical speed=0.9146325148527886m/s, control accepted, reason tracking."},
+    {"sim_seconds": 74.184250342, "fact": "First approach CSV speed below 0.05m/s: 0.00012192784149228295m/s; original control remains accepted."},
+    {"sim_seconds": 74.234250342, "fact": "First error4 above and tracker trajectory_stop/trajectory_zero_speed; destination_distance_m=102.5149711001497, stage_arrived=false, cancel_feedback=false, fault empty."},
+    {"sim_seconds": 77.234250387, "fact": "Probe before_cancel odometry; TaskContext remains OBSTACLE_STOPPED/control_allowed=true, latest applied control accepted. Explicit cancel follows observed stopping."}
+  ],
+  "physical_and_scope_evidence": {
+    "raw_frames": 1175,
+    "active_seconds": 49.7460269650328,
+    "original_minimum_obstacle_stop_boundary_clearance_m": 7.701176495728063,
+    "original_stop_phase_hold_sim_seconds": 2.9500000440000065,
+    "original_collision_count": 0,
+    "stage_destination_during_stop": "Approximately (234.350905,-228.848396), more than 100m from the stopped vehicle; task_command=0 and estop_command=0.",
+    "physical_trajectory_audit": "native-obstacle-26/physical-trajectory-audit.json",
+    "physical_projection_samples": 149,
+    "physical_projection_max_error": 0.0,
+    "owned_obstacle_removed": true,
+    "normal_root_stop_exit_code": 0,
+    "root_state_released": true,
+    "carla_signal11": true
+  },
+  "conclusion": "Original obstacle-aware planning precedes reduced native trajectory speed, disclosed tracker execution and physical stopping. Stage-goal arrival, early cancellation and safety-gate stop do not explain this observed first stop. Error4 is later evidence near stopping, not the first deceleration trigger.",
+  "physical_auditor_review": {
+    "verdict": "No blocker for this concrete run when combined with the independent native planning evidence above",
+    "observed_stop_phase_frames": 60,
+    "stop_phase_indices_contiguous": true,
+    "stop_phase_all_controls_accepted": true,
+    "stop_phase_max_abs_speed_mps": 0.00003476425664003968,
+    "stop_phase_max_sim_frame_gap_seconds": 0.05000000100000079,
+    "actual_different_nanosecond_stamps_colliding_under_auditor_microsecond_rounding": 0,
+    "actual_conflicting_odometry_at_same_rounded_stamp": 0,
+    "repeat_auditor_requirements": [
+      "Use integer nanosecond keys and validate duplicate odometry as well as trajectory payloads; current six-decimal rounding happened to be unambiguous in this run.",
+      "Verify a contiguous stopped interval with speed and accepted controls, rather than only subtracting first and last OBSTACLE_STOPPED timestamps.",
+      "Limit cancellation/safety exclusions to the actual pre-cancel observation interval; do not silently discard every canceled tracker sample.",
+      "Do not copy the run-specific LP4 event-count equality of 32 as a general acceptance gate.",
+      "Repeated tasks share a process/source and retained issue history. Attribute newly observed events using their event IDs and task observation intervals; old history/UI rows do not prove a fresh failure occurrence.",
+      "Repeated probes can initially receive latched paths from an earlier task. Verify current-task original archive paths and timestamps, not only a nonzero path_max counter."
+    ]
+  },
+  "repeat27_adapter_review": {
+    "reviewed_file": "runs/extra-task-7/20261026/continuation-01/verify-native-repeat-27.py",
+    "scope": "Two unchanged goal probes followed by two unchanged obstacle probes in one owned session; per-case output directories and task IDs, source/install/probe freeze checks, normal root cleanup",
+    "verdict": "Collection scope is appropriate; PASS-prefixed probe summaries remain pending per-task causal audit, and do not independently close the repeated-case requirement",
+    "not_evidence_of_results": true
+  },
+  "limitations": [
+    "One static-obstacle scene only; no three-repeat, dynamic-obstacle, full-matrix, long-stability or user-visible acceptance claim.",
+    "No exact request/output pairing contract is added. Original PlanningResult and trajectory have their existing identity limitations.",
+    "Clearance and collision retain original producer provenance; reviewer did not independently recalculate bounding-box geometry.",
+    "Installed UI evidence is offscreen text, not user visual acceptance.",
+    "Probe async upsert may create an obstacle before an operation wait times out, before obstacle_created is set. This run confirmed deletion; all failure cleanup paths are not proven.",
+    "P01 Signal11 remains open. No resource or timing acceptance gate was approved or changed.",
+    "The 5.5s ordering between first planning brake and approach trajectory speed change is a recorded interval, not a newly accepted latency budget or exact per-call causal pairing."
+  ]
+}

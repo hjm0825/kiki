@@ -1,0 +1,93 @@
+{
+  "commit": "6e37572a92f76434b6ef6e21b580dba85d26f883",
+  "mode": "OFF",
+  "deb_sha256": "c2294a72c67eeed2e18474adad5f3a2618085f2b915ca982f64733183f2a611a",
+  "env": {
+    "ROS_VERSION": "2",
+    "ROS_PYTHON_VERSION": "3",
+    "PWD": "/home/leador/planning_sim-A",
+    "HOME": "/tmp/g0-install-off-e7oxezra",
+    "AMENT_PREFIX_PATH": "/tmp/g0-install-off-e7oxezra/opt/ros/humble:/opt/ros/humble",
+    "PYTHONPATH": "/tmp/g0-install-off-e7oxezra/opt/ros/humble/local/lib/python3.10/dist-packages:/tmp/g0-install-off-e7oxezra/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages",
+    "SHLVL": "0",
+    "LD_LIBRARY_PATH": "/tmp/g0-install-off-e7oxezra/opt/ros/humble/lib:/opt/ros/humble/lib:/opt/ros/humble/lib/x86_64-linux-gnu",
+    "ROS_LOCALHOST_ONLY": "1",
+    "PATH": "/opt/ros/humble/bin:/usr/local/bin:/usr/bin:/bin",
+    "ROS_DISTRO": "humble",
+    "_": "/usr/bin/env",
+    "CMAKE_PREFIX_PATH": "/tmp/g0-install-off-e7oxezra/opt/ros/humble:/opt/ros/humble",
+    "OMP_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ROS_DOMAIN_ID": "202",
+    "GLOG_logtostderr": "1"
+  },
+  "steps": [
+    {
+      "argv": [
+        "cmake",
+        "-S",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/shared",
+        "-B",
+        "/tmp/g0-shared-sdk-srik2mob"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "cmake",
+        "--build",
+        "/tmp/g0-shared-sdk-srik2mob",
+        "--target",
+        "lifecycle"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "bwrap",
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-user",
+        "--unshare-net",
+        "--unshare-pid",
+        "--unshare-ipc",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--tmpfs",
+        "/dev/shm",
+        "--proc",
+        "/proc",
+        "--tmpfs",
+        "/tmp",
+        "--ro-bind",
+        "/tmp/g0-shared-sdk-srik2mob",
+        "/tmp/g0-shared-sdk-srik2mob",
+        "--ro-bind",
+        "/tmp/g0-install-off-e7oxezra/opt/ros/humble",
+        "/tmp/g0-install-off-e7oxezra/opt/ros/humble",
+        "--chdir",
+        "/tmp",
+        "--setenv",
+        "HOME",
+        "/tmp",
+        "--setenv",
+        "ROS_LOG_DIR",
+        "/tmp/ros",
+        "/usr/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "ip -j addr; test \"$(ls -1 /sys/class/net | wc -l)\" -ge 1 && test \"$(awk -F: 'NR>2{gsub(/ /,\"\",$1);print $1}' /proc/net/dev)\" = lo && exec \"$@\"",
+        "_",
+        "/tmp/g0-shared-sdk-srik2mob/lifecycle",
+        "--ros-args",
+        "-p",
+        "move_base.vehicle.chassis_type:=10"
+      ],
+      "exit": 0
+    }
+  ]
+}

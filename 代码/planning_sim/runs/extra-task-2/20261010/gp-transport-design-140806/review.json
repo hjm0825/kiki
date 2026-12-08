@@ -1,0 +1,42 @@
+{
+  "status": "CONCRETE_DESIGN_PENDING_INTERFACE_CONFIRMATION",
+  "source_files_checked": 755,
+  "source_changes": [],
+  "broken_local_links": [],
+  "message_fields": 16,
+  "task_request_fields": false,
+  "packages": [
+    "communication_msgs",
+    "route_planner",
+    "carla_sim_rviz_panel",
+    "carla_sim_adapter (two launch files only)"
+  ],
+  "preserved_interfaces": [
+    "GetRoutePath",
+    "GetTspPath",
+    "TaskContext",
+    "move_base action"
+  ],
+  "source_findings": [
+    "TSP bool failures without PlanFault codes or own clear boundary",
+    "glog setup precedes diagnostic facilities and can fail before publisher"
+  ],
+  "verification": "Document/field checks only; no build/runtime performed",
+  "independent_review": {
+    "reviewer": "/root/et2_design_review",
+    "findings": [
+      "Retire accepted old source at start of switch; bound cold-start same-epoch provenance",
+      "RAII restore shared TSP PlanFault on all exits",
+      "Freeze all fault fields and identities; label time as report time"
+    ],
+    "resolution": "All three findings incorporated and independently rechecked; suitable to submit for user interface confirmation"
+  },
+  "design_sha256": "b416285bc3bb614f93feeecb034451833a4d2f6f7f12e221663a24a3b4de6d42",
+  "limits": [
+    "No task/request association",
+    "Cold-start RViz cannot prove exact rollback generation",
+    "Diagnostic facility cannot capture failures before construction/glog setup",
+    "No complete fault history or default rosbag topic guarantee",
+    "No build/runtime/UI verification; interface confirmation pending"
+  ]
+}

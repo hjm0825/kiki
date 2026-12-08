@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-10",
+  "version": "v0.2",
+  "status": "nine_scope_decisions_confirmed_remaining_scope_and_thresholds_pending",
+  "scope": "requirements documentation only",
+  "document": "docs/Extra-Task-2及后续阶段需求讨论稿.md",
+  "document_sha256": "4fb788c75ca62abad83c2326be651ce9ec5c171d608722b5f462052aa7837f5d",
+  "previous_version": {
+    "snapshot": "runs/requirements/20261010/et2-v0.1.snapshot.md",
+    "report": "runs/requirements/20261010/et2-review.json",
+    "preserved": true
+  },
+  "confirmed_decisions": [
+    {
+      "name": "绕障范围",
+      "value": "配置道路宽度内绕行；无安全通道停车"
+    },
+    {
+      "name": "基础宽度",
+      "value": "总基础宽0.5m；不足车宽拒绝该路线通行"
+    },
+    {
+      "name": "动态车模型",
+      "value": "CARLA物理车沿选定路网路线行驶，初速/加速度/速度上限/终点停车"
+    },
+    {
+      "name": "阶段顺序",
+      "value": "ET2状态与GP→ET3道路→ET4可编辑静态障碍→ET5绕障→ET6动态车→ET7诊断回归"
+    },
+    {
+      "name": "左右配置",
+      "value": "每侧一个宽度和数量；业务边startid→endid定义左右"
+    },
+    {
+      "name": "道路首版",
+      "value": "平面有厚度可碰撞道路、可见业务中心线/道路边界、转弯/路口连接、实际承载"
+    },
+    {
+      "name": "首页形式",
+      "value": "分页加区域折叠；绿黄红与灰色未知；文字原因同时显示"
+    },
+    {
+      "name": "车道语义",
+      "value": "道路内可用空间；首版不引入按车道分向交通规则"
+    },
+    {
+      "name": "方块编辑",
+      "value": "长宽高与等比缩放；正方形底面高度独立；锥筒保持现有尺寸"
+    }
+  ],
+  "pending_decisions": [
+    "动态障碍首版交互能力",
+    "动态车启动与任务生命周期绑定",
+    "生成/尺寸实体可行性与接口设计",
+    "验收数值、厚度参数与动力学误差"
+  ],
+  "review": {
+    "independent_reviewer": "requirements_review",
+    "findings": [
+      "Normal work phases were initially included in yellow column",
+      "Missing recorder health evidence was initially included in yellow column",
+      "ET6B proposed scope needed an explicit pending label"
+    ],
+    "corrections": [
+      "Separate phase/progress from risk color; yellow requires actual risk or soft timeout",
+      "No trustworthy evidence is gray; basic observations declare integration level",
+      "ET6B explicitly labeled pending proposal"
+    ],
+    "main_agent_final_review": "Nine user decisions mapped to text and decision table; user-selected ET4/ET5 order takes precedence over reviewer proposal",
+    "edit_attempts": [
+      "Initial patch validation rejected one unmatched context; corrected patch applied successfully"
+    ]
+  },
+  "verification": {
+    "confirmed_decision_rows": 9,
+    "protected_files_checked": 24,
+    "changed_protected_files": [],
+    "local_links_checked": 17,
+    "missing_links": [],
+    "documentation_checks_passed": true,
+    "functional_tests_executed": false,
+    "source_build_runtime_changes": false
+  },
+  "protected_file_sha256": {
+    "docs/S5真实算法数据流接入实施记录.md": "122a2b5b5ba85e3960913a22f4ecb86c2e0f6cc6606a3364f47d968ba602514c",
+    "docs/S2业务地图导入审计记录.md": "72a22727d29224156a0e1c71ac4871e6f0ebfa3fffe51053354bd5778c9f4745",
+    "docs/Extra-Task-1动态地图原子切换需求与验收标准.md": "53f490c22d5d0f742dc332f87e180883c98d4396a0c84c87a186687544978efa",
+    "docs/S6跟踪器接入与物理闭环实施记录.md": "68ecebceec80bafd9d91d50ba7cd6363f281b9a3a87c98a13d19756464b2b221",
+    "docs/S7_RViz2操作面板与场景编辑实施记录.md": "435da10866b2755f84dd3b6922d5ded6ca93b6c7d3da106618f5871b591c05f2",
+    "docs/Extra-Task-1动态地图原子切换实施与验收记录.md": "48cbc3acffafc7848c7625c090face93f2920f62cc286fc2850fa5d7407fa8af",
+    "docs/S8障碍停车重复运行与交付验收记录.md": "bde1b7df829c8fb2bc51383c60dd430c809d4cc04f78674c72d5ede038c07a9a",
+    "docs/S3平坦场地生成与物理验证记录.md": "b0df911a9722f32d622174ca1211a8579a0a544a89029ad99a4f106fdaa1ef4f",
+    "docs/Codex交通灯与强制复核工作流.md": "8218510e7b93e2b159471b80b14b052f66ae871c09da30e4195a4a332f6d0efa",
+    "docs/一键启动与停止使用说明.md": "c0838a54a7c88ff84aca00643ba09319e411454c346e422e6c278099dd997ab4",
+    "docs/Codex协作开发工作流复盘.md": "b10fe065eee1456cd932d9d37a1207469bf83cbd9ca42e516102cc2e4d97c2eb",
+    "docs/CARLA_ROS2仿真平台需求.md": "1c75c49b06beaae0b39d3b344008bd0e75ff19d2d8c35745b04e71dcf2631316",
+    "docs/S0-S8工程任务复盘.md": "3b4b1ecabe61f6ccc360b01c808b1293f22fce77a6b0ef37f22a91d343c4c749",
+    "docs/S4真值输入与控制执行适配实施记录.md": "29114af90b0996ef6d0dd48e4161b94f58c7c9f642242b9fd4d97177bb3b55f5",
+    "docs/CARLA_ROS2仿真平台详细设计与实施手册.md": "03947f0cabb43f7c6b21b23b29edcbfb14bcb6afdad5acaf274c11c0fc56fe75",
+    "AGENTS.md": "41aabf9a9d920753282814c89b3009b3a7e88ef76ac17e4e44d2518c8eaf7ce4",
+    "ws/src/messages/sta_common_msgs/msg/NavLimit.msg": "cc928ad80ec28b95cc017401ca30e66ce645a800ef0cf05ec14fec86e473a04a",
+    "ws/src/global_path_planner/planning_fault/include/planning_fault/plan_fault.h": "3344e5ed04812e1d6721c26c4d75367d4b35a78b6107b3c257824f802dc133b0",
+    "ws/src/global_path_planner/route_planner/src/route_planner.cpp": "952549eb0b735734cdaa154388e9c28fa0114a93cc968286ce96a88c149c50ca",
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp": "cc0eb172069bb8ea975e34a32365080fb63e03c9994110811cae479981c7d468",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": "e2885c25aad983515362bab4e3dcb10f565499e1e84c48a301f0071ba2240e56",
+    "ws/src/carla_sim_rviz_panel/src/scene_panel.cpp": "579be9cccde2cf5fadceeaea7ba5325e5519eef216d2a635632cab8e9a3a56df",
+    "runs/requirements/20261010/et2-review.json": "da69f39cea72a68095accffd8d26743efe063034fa3c9dd4c206119d9aab10e8",
+    "runs/requirements/20261010/et2-v0.1.snapshot.md": "2dc965f08210023407c3309a1508832c862550524998ecac279adf8696a854a5"
+  },
+  "local_links": [
+    "runs/requirements/20261010/et2-v0.2-review.json",
+    "runs/requirements/20261010/et2-v0.1.snapshot.md",
+    "runs/requirements/20261010/et2-review.json",
+    "docs/S8障碍停车重复运行与交付验收记录.md",
+    "docs/Extra-Task-1动态地图原子切换实施与验收记录.md",
+    "docs/S7_RViz2操作面板与场景编辑实施记录.md",
+    "docs/CARLA_ROS2仿真平台需求.md",
+    "docs/CARLA_ROS2仿真平台详细设计与实施手册.md",
+    "ws/src/carla_sim_adapter/config/simulation_overrides.yaml",
+    "ws/src/route_map_server/src/map_parser.cpp",
+    "ws/src/messages/sta_common_msgs/msg/NavLimit.msg",
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp",
+    "ws/src/global_path_planner/planning_fault/include/planning_fault/plan_fault.h",
+    "ws/src/global_path_planner/route_planner/src/route_planner.cpp",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+    "ws/src/messages/carla_sim_msgs/msg/ObstacleState.msg",
+    "source_snapshot/20260921-115021/manifest.json"
+  ]
+}

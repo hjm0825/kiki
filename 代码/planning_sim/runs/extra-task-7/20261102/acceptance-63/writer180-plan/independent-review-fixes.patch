@@ -1,0 +1,32 @@
+--- probe-dynamic-native.py.before-review
++++ probe-dynamic-native.py
+@@ -138,7 +138,9 @@
+    if c and c.task_id==task and c.phase_code in (TaskContext.FAILED,TaskContext.CANCELED,TaskContext.SUCCEEDED):
+     raise RuntimeError('task terminated before obstacle wait: '+c.phase)
+    lead=next(v for v in data['motions'].objects if v.object_id==obstacle_id)
+-   if lead.phase!='RUNNING' or lead.error_code:raise RuntimeError('motion interrupted: '+lead.phase+': '+lead.error_code)
++   if lead.phase!='RUNNING' or lead.error:
++    report['motion_interruption']={'monotonic':time.monotonic(),'observation_seconds':time.monotonic()-observation_started,'lead':doc(lead)}
++    raise RuntimeError('motion interrupted: '+lead.phase+': '+lead.error)
+    qualifies=bool(c and c.task_id==task and c.phase_code==TaskContext.OBSTACLE_STOPPED and c.control_allowed and speed(data['odom'])<.05 and active>1. and lead.phase=='RUNNING' and lead.actual_speed_mps>.05)
+    stamp=data['odom'].header.stamp.sec+data['odom'].header.stamp.nanosec/1e9
+    if not qualifies:stop_first=None
+--- run-combined.py.before-review
++++ run-combined.py
+@@ -84,7 +84,15 @@
+    except subprocess.TimeoutExpired:report[name+'_cleanup_error']='did not finish'
+  if launcher is not None:
+   with (out/'stop.log').open('x') as log:
+-   try:report['stop_exit_code']=subprocess.run(['/bin/bash',str(root/'stop_simulation.sh')],cwd=root,stdout=log,stderr=subprocess.STDOUT,timeout=150).returncode
++   try:
++    owner_file=state/'launcher.pid'
++    if owner_file.exists() and owner_file.read_text().strip()==str(launcher.pid):
++     report['stop_exit_code']=subprocess.run(['/bin/bash',str(root/'stop_simulation.sh')],cwd=root,stdout=log,stderr=subprocess.STDOUT,timeout=150).returncode
++    elif not list(state.iterdir()) and launcher.poll() is not None:
++     report['stop_exit_code']=0
++     report['stop_scope']='owned launcher already exited and registry empty'
++    else:
++     raise RuntimeError('launcher ownership mismatch: refuse to stop another session')
+    except Exception:report['stop_error']=traceback.format_exc()
+   try:report['launcher_exit_code']=launcher.wait(timeout=15)
+   except subprocess.TimeoutExpired:report['launcher_error']='did not finish'

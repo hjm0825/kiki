@@ -1,0 +1,139 @@
+{
+  "record": "ET9-B05-CAUSE-01",
+  "date": "2026-11-10",
+  "project": "planning_sim",
+  "authorization": "User requested further root-cause diagnosis; prior no-optimization instruction retained. Documents and derived summaries only.",
+  "conclusion": {
+    "LD-OBSTACLE-NARROW-01": "Confirmed ordered first4000 sparse points discard complete left obstacle side in sampled real inputs, persistent zero left support in 1309 native evaluations; computed min width10.675-10.7249m prevents candidate recognition. Pending change.",
+    "LP-OBSTACLE-PATH-01": "Confirmed low-speed candidate obstacle segment uses2.6m envelope while actual active-path collision check uses3.06345m, repeated zero-offset candidate acceptance then braking. Pending change; normal safety width itself not declared erroneous.",
+    "stop": "Native8m stop distance, stopped obstacle distance7.95m and physical clearance8.009m consistent with5.217m travel. Budget cancel is separate terminal cause.",
+    "counterfactual_limit": "No corrected LD native replay or vehicle run. Narrow width switch exists in non-bypass branch only here, so fixing LD alone is not proven sufficient."
+  },
+  "method": {
+    "input": "Read-only sqlite connection and ROS deserialization, three chronological sparse maps, all1307 planning-input messages. Actual global path used for signed lateral projections. All sampled occupied cells accepted independently of probability threshold due occupied=true.",
+    "logs": "All original LD log files aggregated; LP startup log inspected and branches traced. Different session/task windows kept distinct.",
+    "source": "Frozen source/config/installed identities checked; no changes to test, production, parameters or scene."
+  },
+  "evidence": {
+    "samples": "root-cause-input-samples.json",
+    "native_logs": "root-cause-log-review.json",
+    "bag_identity": "bag-review.json",
+    "raw_bag": "log/startup-20261110-123112/tasks/s8-3-1794285148252-1/rosbag/data/data_0.db3",
+    "original_report": "README.md"
+  },
+  "source_references": [
+    {
+      "path": "ws/src/decision_planning/local_decision/src/narrow_passage_detector.cpp",
+      "lines": [
+        150,
+        253,
+        814,
+        1850,
+        2465
+      ],
+      "role": "ordered prefix limit before slicing; road fallback and obstacle buffer",
+      "sha256": "c52653d80a1eea547201add9f87e012ee2a9721ae9a2f61476abce23d46ec765"
+    },
+    {
+      "path": "ws/src/move_base/src/move_base.cpp",
+      "lines": [
+        2927,
+        4397,
+        4480
+      ],
+      "role": "narrow flag propagation; row-major full sparse map",
+      "sha256": "58b44bf746ae80d68890093ec27646a2fe2d9f0ffbb5c316ad53b10c66e0124c"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp",
+      "lines": [
+        1208,
+        4375,
+        4903,
+        5019,
+        5025,
+        7490,
+        7535,
+        7591
+      ],
+      "role": "actual and candidate collision envelopes; low-speed bypass and non-bypass narrow branch",
+      "sha256": "cf717b2f7e57ed14b30ecfb3ed6ef5e1f933370485a4c1b83aee83cd66f0968d"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/config/local_decision.yaml",
+      "lines": [
+        78,
+        85,
+        88
+      ],
+      "role": "obstacle buffer .2, occupancy threshold .5, limit 4000",
+      "sha256": "379f78b5ca7f04e33309959866148c67f4ab2e29e8413932ab5e58ca199f4a78"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/config/control.yaml",
+      "lines": [
+        145,
+        187,
+        211
+      ],
+      "role": "stop distance 8m, path threshold13 -> width2.6m, lateral offset .35m",
+      "sha256": "2b52f6d187bf842875825150ce0e3d31b5d273e6e1253d1e8f722c4d736a2ed8"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/config/vehicle.yaml",
+      "lines": [
+        14,
+        16
+      ],
+      "role": "left and right margin .1m each",
+      "sha256": "94ba5522118626f89bb4171fdf076b391fb1134130b7afe71f20e59004456825"
+    }
+  ],
+  "protection": {
+    "frozen_file_count": 401,
+    "mismatches": [],
+    "parent_head": "9d3d3017be4bba45d726cfc48910604c64e4f35c",
+    "branch": "fearture",
+    "staged_unchanged": true,
+    "submodules_unchanged": true,
+    "scene_sha256": "bdff4216c9f24c7ee0ccb06f92499470bbf36e00b3b8fe8091c103572ec14d34"
+  },
+  "artifact_policy": "Three small derived JSON summaries and updated existing documentation retained with original batch. Raw bag/logs unchanged and referenced, no copy/migration/deletion/commit/push. Failed case remains failed.",
+  "documentation_review": {
+    "files": [
+      "runs/extra-task-9/20261110/b05-runtime-02/README.md",
+      "docs/06_优化与提升/ET9接入批次与修改方案.md",
+      "scenarios/ET9-B05/README.md",
+      "runs/GIT_EVIDENCE_SCOPE.md",
+      "docs/06_优化与提升/模块简明记录/README.md",
+      "docs/06_优化与提升/模块简明记录/decision_planning.md",
+      "docs/06_优化与提升/模块简明记录/local_path_planner.md",
+      "docs/06_优化与提升/模块简明记录/move_base.md",
+      "docs/06_优化与提升/模块简明记录/主仓库.md"
+    ],
+    "local_file_links_checked": 307,
+    "missing_targets": [],
+    "scope": "File targets checked; source line references and root-cause heading reviewed, no claim of complete historical anchor validation.",
+    "git_diff_check": "passed; no production edit/build/live runtime in diagnosis"
+  },
+  "derived_artifacts": [
+    {
+      "path": "runs/extra-task-9/20261110/b05-runtime-02/root-cause-input-samples.json",
+      "bytes": 6396
+    },
+    {
+      "path": "runs/extra-task-9/20261110/b05-runtime-02/root-cause-log-review.json",
+      "bytes": 27759
+    }
+  ],
+  "user_closeout": {
+    "date": "2026-11-10",
+    "instruction": "那就保留代修改吧，先收尾",
+    "status": "本轮接入/有界验证/追加归因已收尾；两项保留待修改、未实施",
+    "deferred": [
+      "LD-OBSTACLE-NARROW-01",
+      "LP-OBSTACLE-PATH-01"
+    ],
+    "scope": "Documentation-only closeout. No new code, configuration, scenario change, test, runtime, commit, push, migration or deletion. Prior failed outcomes retained."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "status": "AUTHORIZED_EXISTING_UI01_REQUIREMENT_DISPLAY_ONLY",
+  "reason": "Selected road current values lack explicit provenance required by UI01/UI03",
+  "existing_fields": [
+    "GetRoadConfiguration.source_sha256",
+    "bundle_id",
+    "scene_epoch",
+    "initialized",
+    "settings"
+  ],
+  "change": "Display backend current-value origin, source/bundle/epoch and local/default/readback candidate origin; preserve local edit priority; no invented rawsource counts",
+  "scope": "UI display+existing installed backend probe; no service/interface/Apply/geometry/algorithm changes",
+  "physical_series": "Completed frozen physics/native series remains version-bound before UI display patch; do not relabel prior112 protection to include GUI changes",
+  "backup_files": [
+    "ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp",
+    "ws/src/carla_sim_rviz_panel/src/road_editor.cpp",
+    "ws/src/carla_sim_rviz_panel/test/road_editor_probe.cpp"
+  ]
+}

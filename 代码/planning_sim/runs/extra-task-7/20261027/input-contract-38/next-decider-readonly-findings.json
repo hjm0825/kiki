@@ -1,0 +1,25 @@
+{
+  "status": "READ_ONLY_NEXT_BATCH_FACTS_NOT_IMPLEMENTED",
+  "files": [
+    "ws/src/move_base/src/move_base.cpp",
+    "ws/src/decider/src/decider.cpp",
+    "ws/src/decider/src/common_decider.cpp",
+    "ws/src/decider/src/obstacle_scene_handler.cpp",
+    "ws/src/decider/include/decision_manager.h"
+  ],
+  "findings": [
+    "Embedded decider Work currently begins immediately before SceneDeciderProcess; output finite checked, actual input set in preceding existing decider mutex. Preserve original setter order and one real invocation.",
+    "static_obs_distance_ is atomic updated by independent callback; do not reread for diagnosis and claim it is the value already supplied to SetStaticObsDistance. Minimal local capture should preserve the original single load. Same principle for currentcurve_ atomic setter argument.",
+    "global_route_ produced by original reconfigure_path; header.frame_id same_mode is an existing service sentinel, NOT evidence of coordinates mismatch. Do not blindly apply LP header contract to RoutePath.",
+    "DecisionManager branch order: obstacle, intersection, general, narrow, platform; observation must match relevant branch rather than faulting unused placeholder data.",
+    "General/route targeting consumes current-curve x/y, resolution and indexed velocities; negative nearest_obstacle_dis sentinel is legal. Empty route/invalid curve has original fallback; dangerous malformed index/vector fixtures must not execute undefined behavior to force negative test.",
+    "Obstacle branch consumes local-path x/y and existing indices; target quaternion/unused pose orientation must not gain arbitrary gate.",
+    "Narrow/platform consume static distance first, route branch only when original distance comparisons select fallback. NaN must be diagnosed without changing original branching.",
+    "No approved input message-age threshold exists; gather actual call-source timing without introducing age gate or exact request pair."
+  ],
+  "next": [
+    "Implement small readonly actual supplied-input observation with limited code catalog and branch applicability; no algorithm, retries, public business message, CARLA or original budget changes.",
+    "Test actual decider method safe original boundary/fallback/finite recovery and compare behavior with observation; separate pure observer dangerous shapes.",
+    "Then normal nonempty runtime evidence for new LP/decider observations, remaining negative/recovery/identity coverage, final frozen acceptance."
+  ]
+}

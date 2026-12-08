@@ -1,0 +1,144 @@
+{
+  "status": "FAILED_OR_PARTIAL",
+  "session": "/home/leador/planning_sim/log/startup-20261027-120732",
+  "observer": "runs/extra-task-7/20261026/continuation-01/live-observation-1793074083159662614",
+  "counts": {
+    "snapshots": 361,
+    "in_flight_snapshots": 360,
+    "idle_snapshots": 1
+  },
+  "health": {
+    "OK": 357,
+    "UNKNOWN": 4
+  },
+  "inflight_phases": {
+    "CONTROL_LOOP_SLEEP": 304,
+    "CONTROL_CYCLE": 56,
+    "WAIT_PLANNING_RESULT": 40,
+    "DECIDER_CALL": 5,
+    "PREPARE_DECIDER_INPUT": 4,
+    "PUBLISH_DECIDER_OUTPUT": 1,
+    "CONSUME_GOAL_RESULT": 1,
+    "PUBLISH_PLANNING_INPUT": 5
+  },
+  "sampled_cycles": 357,
+  "cycle_ns": {
+    "p95": 16306834,
+    "max": 19922323
+  },
+  "task_completions": {
+    "2": {
+      "call_token": "2",
+      "completed_monotonic_ns": "9577119131019",
+      "work_duration_ns": "180107998961",
+      "stage_duration_ns": "9542",
+      "request_result": "TASK_TERMINAL_BRANCH_RETURNED",
+      "whole_budget_ns": "0"
+    }
+  },
+  "events": [
+    {
+      "event_id": "a82e59a6-813c-49db-a7c4-beb64714077b:1",
+      "code_namespace": "MB",
+      "code": "9",
+      "reason": "原PlanningResult等待500ms超时；心跳不证明计算进展",
+      "severity": 1,
+      "scope": "move_base/CONTROL_CYCLE/696",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 9468195093848,
+      "safety_action": "仅观测；保留原请求结果",
+      "recovery_condition": "独立调用结果不由其他请求恢复",
+      "evidence_keys": [
+        "event_kind",
+        "request_result",
+        "call_token",
+        "work_duration_ns",
+        "source/original_error_code",
+        "source/request_pairing",
+        "source/cycle_stage_timing_valid",
+        "source/cycle_stage_observed_total_ns",
+        "source/cycle_stage_timing_scope",
+        "source/cycle_stage_ns/PREPARE_PLANNING_INPUT",
+        "source/cycle_stage_ns/WAIT_RESET_RESULT_MUTEX",
+        "source/cycle_stage_ns/PUBLISH_PLANNING_INPUT",
+        "source/cycle_stage_ns/WAIT_PLANNING_MUTEX",
+        "source/cycle_stage_ns/WAIT_PLANNING_RESULT",
+        "source/cycle_stage_ns/WAIT_GOAL_RESULT_MUTEX",
+        "source/cycle_stage_ns/CONSUME_GOAL_RESULT",
+        "source/cycle_stage_ns/WAIT_RESULT_COPY_MUTEX",
+        "source/cycle_stage_ns/CONSUME_PLANNING_RESULT",
+        "source/cycle_stage_ns/WAIT_DECIDER_MUTEX",
+        "source/cycle_stage_ns/PREPARE_DECIDER_INPUT",
+        "source/cycle_stage_ns/DECIDER_CALL",
+        "source/cycle_stage_ns/PUBLISH_DECIDER_OUTPUT"
+      ],
+      "evidence_values": [
+        "COMPLETED_CALL",
+        "DEPENDENCY_TIMEOUT",
+        "696",
+        "1330231960",
+        "9",
+        "NOT_PROVEN_OR_CHANGED",
+        "true",
+        "1330201065",
+        "Observed wall segments include diagnostic phase calls, logs and unlocks; not pure algorithm time. Sum excludes Work construction and final evidence serialization. Generic last_stage_duration_ns is final completion tail; whole call remains last_work_duration_ns.",
+        "33394",
+        "2214",
+        "128704",
+        "1526",
+        "1329672461",
+        "0",
+        "362766",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "event_id": "a82e59a6-813c-49db-a7c4-beb64714077b:2",
+      "code_namespace": "MB",
+      "code": "9",
+      "reason": "原PlanningResult等待500ms超时；心跳不证明计算进展",
+      "severity": 1,
+      "scope": "move_base/planning_response",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 9468195093848,
+      "safety_action": "仅观测；不改变原控制/任务/异常处理",
+      "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+      "evidence_keys": [
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "9468197528258"
+      ]
+    }
+  ],
+  "ui": {
+    "samples": 175,
+    "not_verified": 2,
+    "source_snapshot_not_captured": 1,
+    "exact_bound_samples": 172,
+    "whole_budget_display": 172,
+    "stages_display": 172
+  },
+  "errors": [
+    "original task regression failed: RuntimeError(\"active case failed: TimeoutError('calibration condition deadline')\")"
+  ],
+  "limits": [
+    "Snapshots retain only latest completion per phase; not all cycles",
+    "No forced stall in CARLA run; isolated production method and Source negative tests separate",
+    "Offscreen UI is not onsite visual acceptance",
+    "Finite normal run is not final30minute soak"
+  ]
+}

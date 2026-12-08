@@ -1,0 +1,290 @@
+{
+  "label": "ack-fail",
+  "tf": true,
+  "params": {
+    "move_base.vehicle.chassis_type": 20,
+    "route_planner.angle": 0.5,
+    "route_planner.turn_angle_threshold": 0.4
+  },
+  "rule": null,
+  "calls": [
+    {
+      "label": "opposed-yaw",
+      "expected": "GP6004",
+      "kind": 10,
+      "start": [
+        0,
+        0,
+        3.141592653589793
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 108
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "direct": 108
+          }
+        ]
+      }
+    },
+    {
+      "label": "ack-no-outgoing",
+      "expected": "GP6001",
+      "kind": 10,
+      "start": [
+        20,
+        0
+      ],
+      "goal": [
+        0,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 108
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "direct": 108
+          }
+        ]
+      }
+    },
+    {
+      "label": "ack-turn",
+      "expected": "GP6003",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        10,
+        10
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              10,
+              10
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 108
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "direct": 108
+          }
+        ]
+      }
+    },
+    {
+      "label": "ack-corner-first-vs-next",
+      "expected": "first segment checks yaw; subsequent ordinary search may traverse sharp turn",
+      "kind": 40,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              10,
+              10
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 108
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "direct": 108
+          }
+        ]
+      }
+    }
+  ]
+}

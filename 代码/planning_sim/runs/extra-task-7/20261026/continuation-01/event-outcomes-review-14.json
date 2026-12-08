@@ -1,0 +1,43 @@
+{
+  "status": "IMPLEMENTED_AND_FINITE_VALIDATION_PASSED_NOT_STAGE_ACCEPTANCE",
+  "requirements": [
+    "ET7-D01",
+    "ET7-D02",
+    "ET7-D04",
+    "ET7-D05",
+    "ET7-D06"
+  ],
+  "backup": "event-outcomes-14-before",
+  "patch": "event-outcomes-14.patch",
+  "catalog": "outcome-event-catalog-14.json",
+  "tests": {
+    "regression": "regression-14b.xml: 655 pass",
+    "final_branch_checks": "event-tests-14-final.xml: 10 pass, includes dynamic source actor42 versus other5",
+    "build": "build-full-14.log: 28 packages pass; final Python-only field uses symlink installation"
+  },
+  "independent_review": {
+    "reviewer": "/root/et7_review",
+    "initial_gap": "Collision source actor association missing",
+    "resolution": "Source actor id preserved separately from other actor, used as DiagnosticIssue.actor_id; test original callback with source42/other5",
+    "final": "No remaining blocker in reviewed diff; original sync/async/exception semantics, bounded histories, timestamps, root producer identity preserved"
+  },
+  "live": "operation-events-14/result.json",
+  "remaining": [
+    "Root trusted UI journal projection",
+    "Complete formal fault catalogue",
+    "Remaining real fault/recovery matrix",
+    "Resource detector/numeric gate confirmation",
+    "Final-version soak/visible UI/native capabilities/P01"
+  ],
+  "fingerprints": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py": "278abe3ec660b02c6797d74aad8d33736d459c923dfa5b38e5249df990af42fd",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "fcc655009cd191cdf0f90cbad3eb22b9c3380cb9bbc581947d9d70c671fac387",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py": "a58f2525eca83643a2a2dff5daac005c67ab4d11b73b01c260b5514fd6d5cf38",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": "95e1521c8087d7bd3f0965c46d88de563bb388e946403ce2b4218d11bce3ced5",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": "98e8bc9f2c72ecf400e55cdcda06b557c3f2f112ba61f26e40fb2f04d7f58875",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py": "af9ad159c34479b5122c03b16154ac194bfecad9dcbd75c62b6403debedecc3b",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py": "316cae786c82b979f7542d8bcee0de90829c1efe97d64ac18dbc3167bd48c294",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py": "ef16cb6fb69c50548c21c3cb4b6be603228034aeaf2e84e65fc996360119f15f",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_events.py": "52e9e9747d47544cb20a4879b7ffc1bf46d036a489887ae2a07103ffe6d74232"
+  }
+}

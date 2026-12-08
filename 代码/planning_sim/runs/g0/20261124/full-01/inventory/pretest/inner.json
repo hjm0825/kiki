@@ -1,0 +1,1136 @@
+{
+  "file": "docs/内环/模块/GP/G0立项与现状基线.md",
+  "sha256": "a00ea9149b62a0ad075f4bbe50a7cc669ab5982cf1a39294c29972396c412cbd",
+  "rows": [
+    {
+      "line": 3,
+      "section": "",
+      "original": "2026-11-23 建立基线，2026-11-24 按用户确认的口径复核。当前行为取固定 GP `6e37572` 的实际执行分支；涉及请求构造、接口映射和结果消费时分别追到对应工程版本。下文的“现场反馈”和“升级等价条件”保留其原始来源。文中“缺服务响应”表示缺运行观察，代码已确定的分支仍可作为源码结论。[八方面源码摘要](../../../外环/模块/GP/G0立项与现状基线报告.md)"
+    },
+    {
+      "line": 7,
+      "section": "一、版本与复现条件",
+      "original": "现有车端需要沿用 ROS 服务和部署方式升级 GP；产品化还希望同一套规划能力能脱离 ROS 复用，适配不同车型、任务与平台，保持架构简洁清晰。G0 先查当前行为与依赖。选路、多目标排序、到站动作的未来归属留待后续设计。"
+    },
+    {
+      "line": 9,
+      "section": "一、版本与复现条件",
+      "original": "**工程基线与实车版本。** 用户确认，截至 2026-11-23 尚无车辆使用本次固定的 GP 提交 `6e37572`。工程基线用于复核代码行为和建立 TDD 对照，三类车型的现场反馈用于识别既有业务用法及升级兼容场景。历史试验是否适用于此提交，按源码、制品和运行条件逐项核对。"
+    },
+    {
+      "line": 11,
+      "section": "一、版本与复现条件",
+      "original": "| 固定对象 | 本稿采用的范围 |"
+    },
+    {
+      "line": 13,
+      "section": "一、版本与复现条件",
+      "original": "| 工程与源码 | 正式工作区 `planning_sim-A/ws/src`。主仓 `fearture@154279b68`，有既存未提交差异。GP 子库 `route_planner_sim_feature@6e37572a92f76434b6ef6e21b580dba85d26f883` 干净。任务模块 `move_base@a08453f`，接口仓 `messages@b8477f5`。 |"
+    },
+    {
+      "line": 14,
+      "section": "一、版本与复现条件",
+      "original": "| 复现一次服务调用 | 固定制品、ROS 与消息版本、服务重映射、诊断开关、底盘参数、地图节点/边/区域及规则文件。保存请求字段及顺序、响应、对应故障。重规划还须保存先前成功请求、地图变化、点云与 TF。 |"
+    },
+    {
+      "line": 15,
+      "section": "一、版本与复现条件",
+      "original": "| 复现随机与等价结果 | 随机停车记录候选和实际选中的目标；多目标记录原位置、任务 ID 和返回对应关系。地图、规则及顺序相同，用户接受通行约束相同且代价相同的替代路线。目标先后有业务要求的任务还要核对该顺序。 |"
+    },
+    {
+      "line": 17,
+      "section": "一、版本与复现条件",
+      "original": "**逐项评审进展（第 1 项）。** 当前地图服务子库为 `route_map_server@41d3929`。工程仿真配置写的是底盘 20（阿克曼）。11 月 16 日两份历史节点运行日志则均记录底盘 10（差分）、相邻道路规则数 0、规则文件路径为空。OFF、ON 两批保存的起始地图文件 SHA-256 均为 `f9cb5d5b7ab6fc5532442988421867da7c771580e4f499f28f62b5c6283da58a`，两个结果文件各有 25 项检查通过。这些条件界定了该批服务证据的用法。代表性车端项目及其实际版本、地图和配置尚待对应。[仿真配置](../../../../ws/src/carla_sim_adapter/config/simulation_overrides.yaml) · [OFF 生效参数](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/gp.log) · [ON 生效参数](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-node-02/gp.log) · [OFF 起始地图](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/map-input.json) · [ON 起始地图](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-node-02/map-input.json)"
+    },
+    {
+      "line": 19,
+      "section": "一、版本与复现条件",
+      "original": "**用户确认的现场参照车型与 GP 参数。** 2026-11-23 用户确认现有项目的配置如下。车型消息编号和 GP 读取的底盘参数分别列示，源码核对未发现从前者自动换算后者的逻辑。[车型消息](../../../../ws/src/messages/ld_planning_msgs/msg/VehicleType.msg) · [GP 参数读取](../../../../ws/src/global_path_planner/route_planner/src/route_planner_config.cpp)"
+    },
+    {
+      "line": 21,
+      "section": "一、版本与复现条件",
+      "original": "| 现场参照车型 | 车型消息编号 | GP 底盘参数 `move_base.vehicle.chassis_type`（用户确认） |"
+    },
+    {
+      "line": 23,
+      "section": "一、版本与复现条件",
+      "original": "| 牵引车 | `TRACTOR=0` | 20，阿克曼 |"
+    },
+    {
+      "line": 24,
+      "section": "一、版本与复现条件",
+      "original": "| 叉车 | `FORKLIFT=2` | 10，差分 |"
+    },
+    {
+      "line": 25,
+      "section": "一、版本与复现条件",
+      "original": "| 平板车 | `PLATFORM=1` | 20，阿克曼 |"
+    },
+    {
+      "line": 27,
+      "section": "一、版本与复现条件",
+      "original": "**牵引车现场安装包。** 用户提供牵引车实际使用过的文件名 `ros-humble-leador-route-planner-3.0.3_jammy_arm64.deb`。按工程命名规则，文件名标注 GP 3.0.3、Ubuntu 22.04（Jammy）、arm64。用户确认目前没有可提供的 DEB 文件或路径。本工作区仅找到同名的打包说明和命名测试。诊断 OFF/ON 的制品可使用相同文件名，牵引车这份包的 Debian 内部版本、SHA-256、诊断模式和源码提交仍待制品或发布记录核实。此线索仅对应牵引车。[打包命名说明](../../../../ws/src/global_path_planner/route_planner/tools/README.md)"
+    },
+    {
+      "line": 29,
+      "section": "一、版本与复现条件",
+      "original": "**G0 共用对照路网（用户已确认）。** 三类车以本次核对时仿真启动配置选中的有效路网为参照。工程根的启动脚本解析活动指针，再把地图包内的 `effective.json` 作为 `map_file` 传给仿真。已按实际文件核对 SHA-256 为 `e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc`，与活动指针及地图包清单一致。文件有 528 个 GeoJSON 要素。工程根目录另有 539 个要素的 `map.json`。复现本次基线以此处固定的有效文件及指纹为准。三类车现场部署的安装包、地图与运行记录另行对应。[启动入口](../../../../start_simulation.sh) · [活动指针](../../../../maps/active_map.json) · [固定地图包清单](../../../../maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json) · [G0 有效路网](../../../../maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/effective.json)"
+    },
+    {
+      "line": 33,
+      "section": "G0 评审口径讨论",
+      "original": "五项决定已确认。① 所有公开入口均作为升级兼容对象详细核对。② 源码可确认实现，固定版本实测缺口逐项保留。③ 以调用方能观察的结果拆条，内部步骤挂接相应行为。④ 车端继续使用 ROS，同时记录独立复用所涉及的现有 ROS 依赖。⑤ 疑似缺陷登记旧行为、证据和影响，保留或修复由后续需求评审决定。本稿的历史响应、库级实测和现场待核分别标记。"
+    },
+    {
+      "line": 37,
+      "section": "二、系统职责与实际使用者",
+      "original": "**类型 12 的实现与使用范围。** GP 直接收到类型 12 时会从工作图中名为 `park` 的节点选目标。固定的 528 要素对照路网中没有 `properties.name=park` 的要素。当前任务端行动编号 12 则读取恢复路径缓存。现场反馈为三类车的目的地均由上层指定。GP 自选停车点的源码分支见第四节，历史服务文件未覆盖该类型。"
+    },
+    {
+      "line": 39,
+      "section": "二、系统职责与实际使用者",
+      "original": "| 核对对象 | 能从现有材料确认的范围 |"
+    },
+    {
+      "line": 41,
+      "section": "二、系统职责与实际使用者",
+      "original": "| 任务请求 10、11、40 | 当前 `move_base@a08453f` 的普通路线分支向 `/callroutepath` 发送 10 或 11；多点分支构造 40 并发送。11 超时后可改发 10。同节点成功标记、重规划失败后保留旧任务由调用方处理。极近目标还可能在调用 GP 之前由任务端完成或生成原地转向路径。[任务调用方](../../../../ws/src/move_base/src/move_base.cpp) |"
+    },
+    {
+      "line": 42,
+      "section": "二、系统职责与实际使用者",
+      "original": "| 两种编号 12 | GP 直接收到 `plantype=12` 时从地图停车点中选目标。`move_base` 对 `actiontype=12` 的定义是 RESPAWN，在该分支读取 `/respawn_path` 缓存，要求至少两段，将第一段另存、其余交给路径处理。执行该任务无法据此证明调用了 GP 的随机停车功能。[任务编号](../../../../ws/src/move_base/include/move_base/move_base.h) |"
+    },
+    {
+      "line": 43,
+      "section": "二、系统职责与实际使用者",
+      "original": "| 到站和路段执行 | 任务端读取规划反馈与当前路段，决定切换下一段或结束行动；交通停车点和放行信息也在任务端处理。用户确认，叉车导航报告到达后由上层任务模块发出取货指令。设备执行与完成反馈仍需对应项目的证据。[任务执行逻辑](../../../../ws/src/move_base/src/move_base.cpp) |"
+    },
+    {
+      "line": 44,
+      "section": "二、系统职责与实际使用者",
+      "original": "| TSP 与 SDK | 正式 `ws/src` 中查到 TSP 消息、服务端和仿真名称映射；现存[验证程序](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/probe_r1.py)确实向服务发送了合法双点请求及点数不足的请求。用户确认现场由当前仿真工程以外的模块调用 GP 排序。调用方归属已确认；模块名称、版本及一笔实际多目标请求与响应尚无对应材料。历史[安装态 SDK 示例](../../../../runs/extra-task-10/20261111/gp-diagnostic-switch-01/release-consumer-off/src/main.cpp)直接执行 PlanFault，并包含 RoutePlanner 的头文件；本次在 GP 子库以外的正式源码中，按规划头文件引用、CMake 包引用和 RoutePlanner 类名检索，未找到直接调用规划函数的业务模块。用户确认，已知车端业务模块（含工程外排序调用方）均通过 ROS 服务请求 GP 结果。 |"
+    },
+    {
+      "line": 46,
+      "section": "二、系统职责与实际使用者",
+      "original": "地图服务持有源路网，GP 对当次副本接入起终点、临时封边、搜索和组装。用户确认现场有两种多目标任务：一种由上层排好访问顺序，将全部有序目标一次提交给 GP 规划路线。另一种由工程外的上层模块先把车辆当前位置和待访问目标发给 GP 排序。用户确认，在同一笔任务中，上层收到访问顺序后，再按该顺序一次提交全部目标，请 GP 规划行驶路线。两次调用分别产生访问顺序和行驶路段。现场第二次请求的具体类型及点列仍缺原始记录。当前工程可追到 Route 40 接收有序点列并输出路段，TSP 返回排序后的目标位置和任务编号。现场排序调用方在仿真工程外，具体车型和任务与实际服务记录的对应关系待补。下游任务端处置行动完成、失败及后续路段；具体现场设备动作执行方待核。例如，`move_base` 收到 `same_mode` 后可直接向调用者报告本次导航行动成功。按用户确认，叉车取货指令由上层任务模块在到站后发出。放货及其他到站动作另行取证。[导航行动结果](../../../../ws/src/move_base/src/move_base.cpp)"
+    },
+    {
+      "line": 50,
+      "section": "三、入口与接口契约",
+      "original": "据用户了解，其熟悉的实车项目目前均通过旧名调用这两个 ROS 服务。两项服务都计划改用固定版本 GP 的源码默认名。"
+    },
+    {
+      "line": 52,
+      "section": "三、入口与接口契约",
+      "original": "| 服务 | 熟悉项目目前使用的名称（现场反馈），也是当前仿真重映射后的名称 | 计划使用的名称，也是固定版本 GP 的默认名 |"
+    },
+    {
+      "line": 54,
+      "section": "三、入口与接口契约",
+      "original": "| 路线规划 | `/callroutepath` | `/planning/compute_route` |"
+    },
+    {
+      "line": 55,
+      "section": "三、入口与接口契约",
+      "original": "| 目标排序 | `/calltsppath` | `/planning/optimize_waypoints` |"
+    },
+    {
+      "line": 57,
+      "section": "三、入口与接口契约",
+      "original": "工程内 `move_base` 通过旧名请求路线。仿真映射已核对启动配置。现场使用情况依据用户反馈，各项目实际部署配置及通过新名成功调用的车端记录仍待核。[GP 服务定义](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) · [仿真启动配置](../../../../ws/src/carla_sim_adapter/launch/algorithm.launch.py) · [任务调用方](../../../../ws/src/move_base/src/move_base.cpp)"
+    },
+    {
+      "line": 59,
+      "section": "三、入口与接口契约",
+      "original": "| 接口 | 输入和前提 | 调用方可读的结果与依赖 |"
+    },
+    {
+      "line": 61,
+      "section": "三、入口与接口契约",
+      "original": "| `/planning/compute_route` | `GetRoutePath` 含 `plantype/start/goal/points/id`。路线回调预检起点和终点，类型 40 还逐个检查途经点的有限值。支持类型 10、11、12、40。 | 普通成功填 `routepath`，同节点单设 `header.frame_id=same_mode`。服务定义还列有 `id/tsppath/allpath`，当前 Route 主链未填这三项。 |"
+    },
+    {
+      "line": 62,
+      "section": "三、入口与接口契约",
+      "original": "| `/planning/optimize_waypoints` | `GetTspPath` 含 `plantype/points/id`。回调固定求解模式，按有效点排序。 | `tsppath/id/allpath`。从第二个有效访问点起写位置与标识，两个位置列表在同一分支写入，坐标取自接入后的地图节点。 |"
+    },
+    {
+      "line": 63,
+      "section": "三、入口与接口契约",
+      "original": "| 取图与自由规划客户端 | 两个规划服务都向 `/map/get_route_map` 取图，等待服务发现 1 秒、等待响应 5 秒。源码还创建 `/planning/decision/free_path_request` 客户端。 | 取图失败记录 GP1001 及失败阶段。当前活动链未找到发出自由规划请求的调用。工程仿真把两个对外规划服务映射至 `/callroutepath` 与 `/calltsppath`。[仿真启动配置](../../../../ws/src/carla_sim_adapter/launch/algorithm.launch.py) |"
+    },
+    {
+      "line": 64,
+      "section": "三、入口与接口契约",
+      "original": "| 点云、故障与心跳 | 订阅 `/perception/obstacle_cloud`；节点提供 TF 缓冲、时钟、定时器与发布器。 | 可观察 `/planning/obstacle_cloud`、业务故障日志、心跳；开启扩展诊断另有 `/diagnostics/global_planner`。两个规划服务的响应均无独立故障码字段。 |"
+    },
+    {
+      "line": 66,
+      "section": "三、入口与接口契约",
+      "original": "[Route 服务定义](../../../../ws/src/messages/sta_nav_srvs/srv/GetRoutePath.srv) · [TSP 服务定义](../../../../ws/src/messages/sta_nav_srvs/srv/GetTspPath.srv) · [注册点与服务回调](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)"
+    },
+    {
+      "line": 70,
+      "section": "公开 C++ 入口",
+      "original": "下表按可独立观察的结果列出同类函数及重载。除标明的既有用例、制品和消费样例外，表内语义来自固定源码，公开方法均作为升级兼容对象继续核对，逐方法的安装态可调用性按已有证据登记。已知车端业务调用方式为 ROS 服务，依据为用户确认。节点服务回调和直接调用其实现函数具有不同的报告、状态恢复行为。"
+    },
+    {
+      "line": 72,
+      "section": "公开 C++ 入口",
+      "original": "| 公开方法或类型 | 输入、结果和副作用 |"
+    },
+    {
+      "line": 74,
+      "section": "公开 C++ 入口",
+      "original": "| `RoutePlanner()`、按名称构造、名称加 TF 构造、`initialize`、析构 | 默认构造转入命名构造，创建 ROS 节点并初始化诊断。带 TF 构造立即初始化规划；主程序用命名构造后显式初始化。初始化建立服务、订阅、客户端及定时器，析构释放资源。 |"
+    },
+    {
+      "line": 75,
+      "section": "公开 C++ 入口",
+      "original": "| `route_path_callback`、`route_path_callback_impl` | 共享指针回调对外提供服务，调用按引用接收请求/响应的实现，再上报成功或故障。实现返回布尔值；车端从响应和日志读结果。 |"
+    },
+    {
+      "line": 76,
+      "section": "公开 C++ 入口",
+      "original": "| `tsp_path_callback`、`tsp_path_callback_impl` | 内层取图并写有序目标；外层在进入时保存旧故障、清空当前故障，上报本次结果后恢复。直接调用内层会越过这一层状态管理。 |"
+    },
+    {
+      "line": 77,
+      "section": "公开 C++ 入口",
+      "original": "| `getRoutePlan`、`unStopPlan` | 前者接收位姿、可变图、任务类型及点列，输出节点索引。后者清空原索引及已选边，按给定顺序接入并逐段搜索；点数或某段无效时失败。 |"
+    },
+    {
+      "line": 78,
+      "section": "公开 C++ 入口",
+      "original": "| `updateGraph`、`dynamic_changemap` | 前者将给定位姿接入图，返回节点索引或接入故障；后者根据起终点及特殊区域规则改变工作图。共同影响随后可选的道路。 |"
+    },
+    {
+      "line": 79,
+      "section": "公开 C++ 入口",
+      "original": "| `getEdge`、`reconfigurePlan` | 前者按端点和可选的指定边索引取边、处理方向。后者把节点路径和已选边组装为路段，可观察实际边 ID、遍历方向、限速及组装失败。 |"
+    },
+    {
+      "line": 80,
+      "section": "公开 C++ 入口",
+      "original": "| `getmindis2edge`、`getmindis2node` | 给定位置与地图，前者按边类型返回距离并写最近点等输出；后者从候选中选最近位置，写位置、距离和节点索引。候选过滤包含 stop、wait、whistle 等；无候选时索引为 −1。 |"
+    },
+    {
+      "line": 81,
+      "section": "公开 C++ 入口",
+      "original": "| `obsCB`、`processPointcloud` | 前者复制最近点云并累计回调序号；后者清空平面障碍缓存，取最新 TF 转换点云，成功时发布地图坐标系点云，失败记录故障。 |"
+    },
+    {
+      "line": 82,
+      "section": "公开 C++ 入口",
+      "original": "| `checkedgebypointcloud`、`updatepointcloudobstacle`、`updateobstacle` | 检查缓存障碍是否命中指定道路；逐边封闭命中道路并更改工作图；旧接口直接返回 true。三个调用分别观察命中、权重和返回值。 |"
+    },
+    {
+      "line": 83,
+      "section": "公开 C++ 入口",
+      "original": "| `start_heartbeat`、`set_node_status`、`currentPlanFault`、`logCurrentFault` | 启动心跳、设置节点状态、按常量引用读取当前故障、将当前失败写入日志。外部调用这些方法的运行次序待核。 |"
+    },
+    {
+      "line": 84,
+      "section": "公开 C++ 入口",
+      "original": "| `Dijkstra` 两个构造、`setMap`、`settype`、`setTurnAngleThreshold`、`edgeDis` | 构造空搜索器或按图建邻接关系；可替换地图、车型和转角上限。当前 `edgeDis` 固定返回 0，调用者对该值的依赖待核。 |"
+    },
+    {
+      "line": 85,
+      "section": "公开 C++ 入口",
+      "original": "| `findShortestPath` 两个重载、`findShortestPathResult` | 节点索引对输入，返回节点路径；带长度引用的重载用于 TSP 点间代价。结构化结果含长度、失败和诊断，`RouteSearchResult::ok` 检查故障和路径。 |"
+    },
+    {
+      "line": 86,
+      "section": "公开 C++ 入口",
+      "original": "| `findAckermannPathResult`、`AckermannSearchResult::ok` | 同时输入车头朝向和起步阈值，返回路径及每段实际边索引和前进/倒车方向。`ok` 检查故障、路径、段数及合法方向。有固定基线库级证据。 |"
+    },
+    {
+      "line": 87,
+      "section": "公开 C++ 入口",
+      "original": "| `tsp` 两个构造、析构、`setMap` | 带图构造初始化内部搜索器。默认与带图构造的迭代上限分别为 200000、20000。直接换图方法的可链接性见下表。 |"
+    },
+    {
+      "line": 88,
+      "section": "公开 C++ 入口",
+      "original": "| `tsp::findShortestPath`、`getlength`、`extenedpth` | 库层接受自由、固定首点、固定尾点、固定两端模式；代价可计回起点。后两者分别累加点间代价，以及展开路径、写目标标记与序号。服务只用固定首点和开放路线。 |"
+    },
+    {
+      "line": 89,
+      "section": "公开 C++ 入口",
+      "original": "| `projectRoad`、`attachRoad` | 图、边与位置产生 `RoadProjection`，含有效性、投影点、航向、距离及沿边比例。给定有效投影与吸附距离，在工作图复用端点或插入节点，返回索引。 |"
+    },
+    {
+      "line": 90,
+      "section": "公开 C++ 入口",
+      "original": "| `isFiniteRoutePose`、`filterBoundaryEdges`、`validateRouteMap` | 分别检查位姿分量、从图移除边界线并返回数量、以阶段名校验图并返回 `PlanFault`。地图校验有固定版本局部实测。 |"
+    },
+    {
+      "line": 91,
+      "section": "公开 C++ 入口",
+      "original": "| `normalizeDirectMode`、`decodeDirect`、`directForTraversal`、`driveDirectOptions` | 映射许可、解码扩展值、按遍历方向取许可、枚举前进或倒车。扩展解码函数只接受 100–115。搜索器另有旧编码分支。 |"
+    },
+    {
+      "line": 92,
+      "section": "公开 C++ 入口",
+      "original": "| `RoutePlannerConfig`、`load`、`summary` | 构造默认配置；从 ROS 节点声明/读取参数，校验后返回故障对象；输出生效配置摘要。 |"
+    },
+    {
+      "line": 93,
+      "section": "公开 C++ 入口",
+      "original": "| `PlanFault`、`ok/clear/trySet/adopt`、`addEvidence/put` | 创建、查询或清除故障，两个 `trySet` 重载保留首个失败；接纳子故障并补调用阶段，证据按键存储，字符重载按数值记录。有固定版本库级用例。 |"
+    },
+    {
+      "line": 94,
+      "section": "公开 C++ 入口",
+      "original": "| `code/reason/stage/evidence/label/format`、`planErrorReason`、`diagnosticHealth` | 读取故障字段、标签、格式化信息、错误原因或模块健康分类。业务拒绝可伴随健康分类 OK，仍须读取实际规划结果。 |"
+    },
+    {
+      "line": 95,
+      "section": "公开 C++ 入口",
+      "original": "| 安装的旧类 `Graph_DG`、`tsp_sa` | 公开构造/析构及 `add_edge/change_edge/print/Dijkstra/print_path/init_planner/set_vex`；后者公开 `creatTsp/setEdge/calcPath/rand_of_n/swapnode` 等声明。对应制品证据见下表。 |"
+    },
+    {
+      "line": 97,
+      "section": "公开 C++ 入口",
+      "original": "公开数据同样影响源级消费。节点公开图变更标志、ROS 句柄、点云、规则、`current_fault_` 和 `selected_segments_` 等成员；搜索器和 TSP 对象公开图、路径、标识和代价；配置头和结果结构公开字段。字段的完整拼写、类型、默认参数与重载以固定头文件为准。诊断生成头通过 `ROUTE_PLANNER_MODULE_DIAGNOSTICS` 记录安装库的构建模式。外部程序直接读写这些成员的实际范围待核。[节点公开头](../../../../ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h) · [搜索器](../../../../ws/src/global_path_planner/route_planner/include/route_planner/dji.h) · [TSP](../../../../ws/src/global_path_planner/route_planner/include/route_planner/tsp.h) · [几何](../../../../ws/src/global_path_planner/route_planner/include/route_planner/road_geometry.h) · [故障库](../../../../ws/src/global_path_planner/planning_fault/include/planning_fault/plan_fault.h)"
+    },
+    {
+      "line": 101,
+      "section": "公开声明与历史安装包核对",
+      "original": "本轮逐个查看正式安装规则覆盖的头文件。规划包安装 10 个源头文件，另生成诊断配置头，故障包安装 1 个源头文件。只读比对 11 月 16 日诊断 OFF 和 ON 的解包目录，对两份 `libroute_planner.a` 用 `nm -C --defined-only` 核对以下名称。安装包检查对应历史 amd64 制品，固定提交的外部程序链接和现场使用仍须分别举证。[规划包安装规则](../../../../ws/src/global_path_planner/route_planner/CMakeLists.txt) · [OFF 静态库](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-runtime-01/opt/ros/humble/lib/libroute_planner.a) · [ON 静态库](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-runtime-02/opt/ros/humble/lib/libroute_planner.a)"
+    },
+    {
+      "line": 103,
+      "section": "公开声明与历史安装包核对",
+      "original": "| 公开入口 | 源码及两套制品所见 | 对使用方的意义 |"
+    },
+    {
+      "line": 105,
+      "section": "公开声明与历史安装包核对",
+      "original": "| `tsp::setMap`、`Dijkstra::setMap` | 两者都有公开声明，两份静态库里均找到后者的定义，均未找到前者的定义。TSP 的带图构造函数实际调用内部 `Dijkstra::setMap`。 | 建图构造和“创建 TSP 对象后再调 setMap”要分别核对。已有 TSP 服务响应不能证明第二种写法可链接。[TSP 声明](../../../../ws/src/global_path_planner/route_planner/include/route_planner/tsp.h) · [构造实现](../../../../ws/src/global_path_planner/route_planner/src/tsp.cpp) |"
+    },
+    {
+      "line": 106,
+      "section": "公开声明与历史安装包核对",
+      "original": "| `Graph_DG`、`tsp_sa` | 两份安装目录都有对应头文件，两份规划静态库均未查到这两个类的方法定义。 | 记为公开声明；这些制品缺少证明消费者可以直接链接相应方法的依据。[旧图接口](../../../../ws/src/global_path_planner/route_planner/include/route_planner/Dijkstra.h) · [旧排序接口](../../../../ws/src/global_path_planner/route_planner/include/route_planner/tsp_sa.h) |"
+    },
+    {
+      "line": 107,
+      "section": "公开声明与历史安装包核对",
+      "original": "| `RoutePlanner::updateobstacle`、`updatepointcloudobstacle` | 前者在两份库中都有定义，固定源码直接返回 true。后者按处理后的障碍点逐边检查并改变命中边的权重。 | 调用成功和封路生效是两个独立观察量。该区别关联 Route 11；旧接口外部使用情况待核。[障碍处理实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) |"
+    },
+    {
+      "line": 111,
+      "section": "四、功能与规划规则",
+      "original": "| 入口 | 输入、处理和结果 | 关键边界 |"
+    },
+    {
+      "line": 113,
+      "section": "四、功能与规划规则",
+      "original": "| Route 10 普通规划 | 位姿接入后按起终节点搜路。常规终点所在边按投影距离选择，阿克曼起点还考虑车头朝向；搜索没有传入终点航向。组装时复制工作图末节点的朝向与约束。特殊作业区另走动态接驳。 | 接入同一节点走特殊成功；位置很近也可能接入不同节点，此时仍搜路。见下方现场个案及其取证范围。 |"
+    },
+    {
+      "line": 114,
+      "section": "四、功能与规划规则",
+      "original": "| Route 11 重规划 | 只检查旧图节点、边及旧路径索引是否非空。处理本次缓存点云，将当前起终点接入本次地图，临时封闭障碍命中边，再搜索。 | 无历史报 GP2010；代码不校验上次任务编号。触发按钮、车型和业务任务类别属于现场使用条件。 |"
+    },
+    {
+      "line": 115,
+      "section": "四、功能与规划规则",
+      "original": "| Route 12 交通规划 | 仍校验传入的起终点。此模式另从地图中名为 `park` 的节点随机选取一个位置作为目标，再执行接入和求路。 | 没有候选报 GP2009。选中位置的 X、Y 与起点之差均小于 0.1 时，改取列表下一项并可回绕；仅一个候选时仍可能选回原点。回放需保存实际选中的目标。 |"
+    },
+    {
+      "line": 116,
+      "section": "四、功能与规划规则",
+      "original": "| Route 40 有序途经点 | 以传入的 `points` 作为点列，逐点接入，按相邻点搜索并拼成连续路线。工程调用方 `move_base::request_unstop_path` 先放入当前位置，按输入顺序追加目标，与上一个保留点相距小于 0.5 米的点会跳过，随后一次发送请求。[请求构造](../../../../ws/src/move_base/src/move_base.cpp) · [距离阈值](../../../../ws/src/move_base/include/move_base/move_base.h) | GP 要求至少两个点。差分底盘逐段普通搜索；阿克曼首段考虑初始航向和转向约束，后续段使用普通搜索。拼接时跳过重复端点，失败标记段序。 |"
+    },
+    {
+      "line": 117,
+      "section": "四、功能与规划规则",
+      "original": "| TSP 访问顺序优化 | 筛除禁行区内点，固定首个有效点，按有效点序号接入、排序。若原首点被过滤，后一个有效点成为起点。双点走简化分支；更多点用有向点间代价比较随机候选，只接受严格降价，等价候选不替换当前顺序。 | 有效点少于两个报 GP2008。服务固定使用开放路线，忽略请求的 `plantype`；未接收任务业务优先级。 |"
+    },
+    {
+      "line": 118,
+      "section": "四、功能与规划规则",
+      "original": "| TSP 结果 | 回调从求解器展开的目标标记中取第二个及后续访问点，向 `tsppath` 和 `allpath` 写同一位置，用有效点序号索引原请求 `id`。 | 位置和编号是否错配取决于该有效点之前是否发生过滤。见第六节确定性例子。回调未以求解器返回向量是否为空判错。 |"
+    },
+    {
+      "line": 120,
+      "section": "四、功能与规划规则",
+      "original": "**已有站点的到达朝向。** 用户确认，要求固定朝向的现场站点各自预设到达方向。已按第一节固定的地图指纹核对 G0 对照路网：231 个点要素的 `isyawfix` 均为 `false`。这份地图缺少启用固定朝向的正例。工程地图服务读取节点的 `yaw` 作为朝向、`isyawfix` 作为固定朝向标志。任务模块从当前路段终点读取朝向作为局部目标，局部规划模块读取终点的固定朝向标志。用户不清楚现场上层何时收到“已到站”。具体现场配置、最终车头朝向与到站上报时机仍待对应记录。[地图解析](../../../../ws/src/route_map_server/src/map_parser.cpp) · [任务模块](../../../../ws/src/move_base/src/move_base.cpp) · [局部规划](../../../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp)"
+    },
+    {
+      "line": 122,
+      "section": "四、功能与规划规则",
+      "original": "**现场反馈：起点和终点很近时绕行一圈。** 用户确认第一个点是车辆起点，第二个点是终点。用户期望直接返回同一点。据用户回忆，规划界面画出的路线绕了一圈，实车也绕了一圈回来。用户确认没有可供此次核对的任务记录。现场版本、请求类型、两点坐标及间距、GP 原始响应中的路段序列均待核。该案例的证据等级为现场反馈，固定版本能否复现仍未知。此处记录用户当时的预期，是否作为升级验收条件留待后续评审。"
+    },
+    {
+      "line": 124,
+      "section": "四、功能与规划规则",
+      "original": "固定版本的普通规划分别将起点、终点接入路网。两者的节点索引相同时，规划写入两个相同索引。组装响应时，最终索引序列恰为两个相同索引才返回 `same_mode`。若能取得对应版本的运行记录，可对照两条 `GP_ATTACH result=accepted` 中的角色、路段及节点，再与服务返回的路线核对。该次现场绕行的原因待证。[GP 请求处理](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)"
+    },
+    {
+      "line": 126,
+      "section": "四、功能与规划规则",
+      "original": "依据为[Route/TSP 服务实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)、[TSP 求解实现](../../../../ws/src/global_path_planner/route_planner/src/tsp.cpp)、[Route 请求与响应](../../../../ws/src/messages/sta_nav_srvs/srv/GetRoutePath.srv)、[TSP 请求与响应](../../../../ws/src/messages/sta_nav_srvs/srv/GetTspPath.srv)及[实际 Route 调用方](../../../../ws/src/move_base/src/move_base.cpp)。"
+    },
+    {
+      "line": 130,
+      "section": "车型、地图与任务条件",
+      "original": "下表记录当前源码走到的分支。节点配置接收差分底盘 10 和阿克曼底盘 20，默认 20，其他值在配置校验时报告 GP2005。按用户确认，叉车对应 10，牵引车和平板车对应 20。具体任务入口采用何种约束见下表。"
+    },
+    {
+      "line": 132,
+      "section": "车型、地图与任务条件",
+      "original": "| 可对照的输入 | 差分底盘 10 | 阿克曼底盘 20 |"
+    },
+    {
+      "line": 134,
+      "section": "车型、地图与任务条件",
+      "original": "| 同一位置可投影到多条道路 | 按有效候选的投影距离选路 | Route 起点还按允许行驶方向与车头朝向的差异评分；普通终点按投影距离选择 |"
+    },
+    {
+      "line": 135,
+      "section": "车型、地图与任务条件",
+      "original": "| 同一起终点请求，改变起步朝向 | 普通请求走有向带权最短路径搜索 | 搜索检查首边朝向、沿途转角及行驶方向，保存实际选中的边。道路连通时仍可能因朝向或转向约束失败 |"
+    },
+    {
+      "line": 136,
+      "section": "车型、地图与任务条件",
+      "original": "| 同一组有序途经点，类型 40 | 相邻点逐段走普通最短路径搜索 | 首段调用带航向的搜索，后段改走普通搜索并按既有方向语义还原路段。评审应分首段、后段看结果 |"
+    },
+    {
+      "line": 137,
+      "section": "车型、地图与任务条件",
+      "original": "| 同一组待排序目标，调用 TSP 服务 | 点间代价来自 TSP 自己创建的 Dijkstra 搜索器 | 同一 TSP 入口只给内部搜索器传图。其底盘成员初值为 10，当前调用链未传入节点配置的 20。TSP 的排序代价和整条阿克曼路线的可执行性需要分别验证 |"
+    },
+    {
+      "line": 139,
+      "section": "车型、地图与任务条件",
+      "original": "任务差异也有多个来源。请求类型 11 引入历史与本次障碍，12 由 GP 选择停车目标，40 使用调用方给定的点序。另外，接驳区域由地图标记触发，指定路段组合或目标节点可触发现场插点规则，倒车限速由配置触发。盘点一项功能时须保留请求、地图与配置的组合，才能判断这项差异来自哪里。"
+    },
+    {
+      "line": 141,
+      "section": "车型、地图与任务条件",
+      "original": "依据为[车型配置与校验](../../../../ws/src/global_path_planner/route_planner/src/route_planner_config.cpp)、[接入、规划和分段逻辑](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)、[搜索器初值与转向条件](../../../../ws/src/global_path_planner/route_planner/src/dji.cpp)、[TSP 点间代价](../../../../ws/src/global_path_planner/route_planner/src/tsp.cpp)。已有[搜索正反例](../../../../ws/src/global_path_planner/route_planner/test/dji_failure_test.cpp)和[接入候选用例](../../../../ws/src/global_path_planner/route_planner/test/road_geometry_test.cpp)可用于组织基线复核。"
+    },
+    {
+      "line": 145,
+      "section": "规划规则怎样改变输出",
+      "original": "下表依据固定源码。表内规则分别映射到服务调用或上节的库入口。库级确认、历史服务案例及缺口见第六、八节。"
+    },
+    {
+      "line": 147,
+      "section": "规划规则怎样改变输出",
+      "original": "| 功能点 | 触发条件和可观察行为 |"
+    },
+    {
+      "line": 149,
+      "section": "规划规则怎样改变输出",
+      "original": "| 地图获取 | Route 与 TSP 各自请求 `/map/get_route_map`，等待服务发现和响应。请求使用当次地图副本。地图服务不可用或响应超时报 GP1001。 |"
+    },
+    {
+      "line": 150,
+      "section": "规划规则怎样改变输出",
+      "original": "| 路网筛选 | 从规划副本移除 `linetype=boundary` 的边。TSP 另检查区域类型 2 或名称“2”，剔除禁行区域内的目标。 |"
+    },
+    {
+      "line": 151,
+      "section": "规划规则怎样改变输出",
+      "original": "| 输入和地图校验 | 检查位姿数值、规划类型、底盘类型及角度参数；检查图中点边是否为空、索引容量、端点、权重、路宽、方向编码。针对预录点、线段、圆弧分别检查样点与姿态数量、有限值和几何退化。 |"
+    },
+    {
+      "line": 152,
+      "section": "规划规则怎样改变输出",
+      "original": "| 道路投影 | 将位姿投影到有限直线、有限采样折线或有向圆弧；按路宽及左右车道数判断是否在道路内。道路端点以外和退化几何有独立边界。 |"
+    },
+    {
+      "line": 153,
+      "section": "规划规则怎样改变输出",
+      "original": "| 接入候选选择 | 排除投影无效和两个方向都不可用的道路。常规按距离选边，阿克曼起点综合距离及航向差择边；相同评分时先遇到的候选保留。 |"
+    },
+    {
+      "line": 154,
+      "section": "规划规则怎样改变输出",
+      "original": "| 端点吸附与拆边 | 投影靠近端点时吸附到较近节点，否则插入临时节点并拆成两条边。按弧长比例分摊原权重；预录点拆分并插值朝向，永久禁行边的两个子段保留禁行权重。历史 OFF 服务样例 `normal` 的类型 10 请求指定终点 (7, 0)，响应中路段 A 的终点为临时节点 `gp_split_5`，坐标也是 (7, 0)。[原始请求与响应](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/requests-results.jsonl) |"
+    },
+    {
+      "line": 155,
+      "section": "规划规则怎样改变输出",
+      "original": "| 特殊区域接驳 | 用户确认现有项目用过从路网驶向作业区内目标点的贝塞尔接驳。反向从作业区内起步接入路网的现场使用情况未知。源码有两个方向：从区域内起点接到路网节点 `d_back`，或从路网节点 `d_out` 接到区域内终点。起点或终点命中 `d_plan` 类型 1 区域且满足条件时生成连接边，`d_plan_re` 影响终点方向。缺少接驳节点、靠近现有节点或两端都需更新时有跳过分支。所选 G0 地图的 528 个要素中未出现这四个名称。2024 年 3 月的变更记录提及粮库打点导航；用户暂时没有可定位的现场路网或作业区配置，该案例对应的地图、请求及服务响应待核。[历史变更](../../../../ws/src/global_path_planner/route_planner/CHANGELOG.md) |"
+    },
+    {
+      "line": 156,
+      "section": "规划规则怎样改变输出",
+      "original": "| 差分底盘搜路 | 类型 10 底盘按有向图的可用边和权重运行最短路径搜索。区分起点无出边、终点无入边、拓扑不可达和封边等情况。 |"
+    },
+    {
+      "line": 157,
+      "section": "规划规则怎样改变输出",
+      "original": "| 阿克曼底盘搜路 | 类型 20 底盘枚举允许的行驶方向，检查起步航向和后续转角阈值；搜索结果保存选中的原边和前进或倒车方向，用于路段还原。 |"
+    },
+    {
+      "line": 158,
+      "section": "规划规则怎样改变输出",
+      "original": "| 旧版与扩展方向编码 | 接受旧方向值 1–4 和扩展值 100–115。扩展值分别表达道路两个遍历方向可以怎样行驶。内部搜索许可与输出给下游的方向分别转换。 |"
+    },
+    {
+      "line": 159,
+      "section": "规划规则怎样改变输出",
+      "original": "| 相邻道路规则 | 据用户了解，现场只在给定起点和终点的任务中用过，具体请求编号、规则配置和服务响应待核。固定源码显示，路径出现指定的相邻边 ID 组合时，GP 以原请求起点、规则插点、原请求终点重新规划。缺边或找不到插入节点时记录故障。 |"
+    },
+    {
+      "line": 160,
+      "section": "规划规则怎样改变输出",
+      "original": "| 目标节点规则 | 若当前路线的终点 ID 匹配规则且到达终点前经过指定检查节点，GP 将原请求起点、规则插点、原请求终点交给 `unStopPlan`，在当次路网上逐段搜路。插点是必经点。贝塞尔曲线由此前的 `dynamic_changemap` 在特殊区域满足接驳条件时生成，作为路网中的可选路段。用户确认现场用过这类规则：较短路线上作业车辆多，因此业务希望车辆绕行。固定源码从规则文件读取终点、检查节点和必经点，GP 按节点匹配并计算经必经点的路线。这一规则的触发条件不含实时作业车辆数。具体规则配置、命中前后的路线和实际里程仍待核。 |"
+    },
+    {
+      "line": 161,
+      "section": "规划规则怎样改变输出",
+      "original": "| 类型 40 命中插点规则 | 初次搜索按输入点序拼接。外层规则命中后清空点列，用原请求起点、规则插点、原请求终点再次搜索。原有中间点可能从最终路线消失。此为源码可达组合，现有证据缺少该组合的服务响应，用户也未报告类型 40 与相邻道路规则同时使用的现场实例。 |"
+    },
+    {
+      "line": 162,
+      "section": "规划规则怎样改变输出",
+      "original": "| 类型 12 命中插点规则 | 选停车点属于类型 12 的选目标功能。初次搜索使用选中的停车点，形成路线后才可能触发上述两类插点规则。规则重算使用原请求终点；它可能不同于所选停车点。须区分初选目标和最终路段终点。固定源码已核，现场规则及返回待确认。 |"
+    },
+    {
+      "line": 163,
+      "section": "规划规则怎样改变输出",
+      "original": "| 路段组装 | 按经由节点和所选边组装 `RoutePath.curves`，写入地图坐标系、时间戳、节点、边标识、道路名称、类型、限制及几何。中间节点的部分限制标记设为 255。 |"
+    },
+    {
+      "line": 164,
+      "section": "规划规则怎样改变输出",
+      "original": "| 反向道路与倒车 | 反向遍历时交换左右车道数、反转预录点及航向、调整圆弧参数。旧方向分支还读取目标节点的 `task_id=22`；用户确认，牵引车、叉车和平板车三类车型均有项目曾启用 GP 倒车限速。参数 `move_base.back_speed_limite` 默认关闭。开启时，普通规划组装倒车路段会写入 `minspeed=-0.5` 和 `maxspeed=0.5`。特殊区域接驳段可继承相邻段方向。 |"
+    },
+    {
+      "line": 165,
+      "section": "规划规则怎样改变输出",
+      "original": "| 输出拒绝 | 检查节点索引、路径长度、所选边与节点段的对应、通行方向、禁行边及累计权重。组装失败时按分支清空路段并记录故障。 |"
+    },
+    {
+      "line": 167,
+      "section": "规划规则怎样改变输出",
+      "original": "源码依据包括[规划主链与规则](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)、[地图与输入校验](../../../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp)、[道路投影和拆边](../../../../ws/src/global_path_planner/route_planner/src/road_geometry.cpp)、[图搜索](../../../../ws/src/global_path_planner/route_planner/src/dji.cpp)及[方向解码](../../../../ws/src/global_path_planner/route_planner/include/route_planner/direct_decoder.h)。"
+    },
+    {
+      "line": 171,
+      "section": "普通规划和有序多点规划怎样触发终点规则",
+      "original": "2026-11-24 按 GP `6e37572` 与 `move_base` `a08453f` 核对。以终点规则 `goal_id=B、check_id=A、add_id=C` 为例，GP 先处理相邻路段规则，再检查当时的路线。路径索引超过两个、末节点 ID 是 B，且末节点之前出现过节点 ID 为 A 时，终点规则命中。A 可以由上层指定，也可以是普通规划自然经过的节点。命中后，GP 在当次路网中按 ID 找到 C，清空点列，改用 `[req.start, C, req.goal]` 重算。匹配 B 时读取的路线末节点与重算时读取的请求终点是两个独立的数据来源。[GP 规则判断与重算](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)"
+    },
+    {
+      "line": 173,
+      "section": "普通规划和有序多点规划怎样触发终点规则",
+      "original": "| 发给 GP 的请求 | 怎样命中同一条规则 | 交给重算的点列 |"
+    },
+    {
+      "line": 175,
+      "section": "普通规划和有序多点规划怎样触发终点规则",
+      "original": "| 普通规划 10，从 S 去 B | 任务端填写 `start=S`、`goal=B`。若算出的路线为 S → A → B，A、B 即与规则匹配。 | S → C → B。A 只用于触发规则，重算后是否仍经过 A 取决于选路。 |"
+    },
+    {
+      "line": 176,
+      "section": "普通规划和有序多点规划怎样触发终点规则",
+      "original": "| 当前工程的有序多点规划 40，点列为 S、A、B | 任务端填写 `start=S`，把 A、B 随起点放入 `points`。GP 首轮按点序搜路，若路线节点满足同一匹配条件，规则同样命中。 | S → C → (0, 0)。该调用方保留了 `goal` 的默认位姿，位置为 (0, 0, 0)，四元数为 (0, 0, 0, 1)。此结论限于该请求构造方式；若其他调用方显式填写 `goal=B`，重算点列就是 S → C → B。 |"
+    },
+    {
+      "line": 178,
+      "section": "普通规划和有序多点规划怎样触发终点规则",
+      "original": "找不到 C 会记录 GP7002。重算中的点无法接入、分段不可达或最终路段组装失败，GP 返回失败。成功时直接返回重算结果，没有随后逐一核对原点列的步骤。因此当前类型 40 调用中，若原点能接入且各段规划、组装成功，最终路线可能到达原点接入位置。上述点列已由源码确认；该规则命中后的实际路段、终点或故障仍缺对应的服务记录。[任务端两种请求的构造](../../../../ws/src/move_base/src/move_base.cpp) · [请求字段定义](../../../../ws/src/messages/sta_nav_srvs/srv/GetRoutePath.srv) · [历史服务记录复核](#历史服务记录复核)"
+    },
+    {
+      "line": 182,
+      "section": "功能完整性复核",
+      "original": "2026-11-23 从构建目标、两个服务注册点、规划类型分支、已安装的公开头文件、当前工程调用方、版本记录和现存测试反查上述清单。正式构建入口包含六个规划库实现单元、一个节点主程序及独立故障库。两个 ROS 服务和四个 Route 类型的枚举已核清。公开库入口、异常组合和现场使用范围另行计证。[规划构建清单](../../../../ws/src/global_path_planner/route_planner/CMakeLists.txt) · [历史变化条目](../../../../ws/src/global_path_planner/route_planner/CHANGELOG.md)"
+    },
+    {
+      "line": 184,
+      "section": "功能完整性复核",
+      "original": "| 此前漏列或写得过宽的行为 | 复核结果及证据边界 |"
+    },
+    {
+      "line": 186,
+      "section": "功能完整性复核",
+      "original": "| 回环搜路 | 阿克曼搜索可从起点出发，沿合法路段返回起点，再驶向另一个终点。现有用例的期望节点序列为 0→1→0→2。与接入同一节点直接返回 `same_mode` 分别核对。 |"
+    },
+    {
+      "line": 187,
+      "section": "功能完整性复核",
+      "original": "| 平行道路 | 两条道路可以连接同一对节点。现有阿克曼用例中权重分别为 10 和 1，期望搜索保存实际选中的低权重边索引。服务组装还需核对该边的 ID、方向及属性，单比节点序列会漏掉换错边。 |"
+    },
+    {
+      "line": 188,
+      "section": "功能完整性复核",
+      "original": "| 同一路段的前进和倒车 | 用户确认，有现场项目允许同一路段按同一顺序从 A 到 B 时由 GP 选择前进或倒车，用户只确认地图许可，尚未核对差分叉车在同一路段、同一通行方向的实际返回结果。扩展方向编码分别描述 A→B 和 B→A 的许可。阿克曼搜索在同一通行方向允许两种行驶方式时枚举两者，起步朝向和后续转角参与筛选。普通差分分支先搜节点路径，组装常规路段时将该通行方向上同时允许前进和倒车的许可值 5 输出为前进（3）。G0 对照地图现有的六种方向编码均未提供同一通行方向可任选前进或倒车的样例。阿克曼选向有[基线测试源码](../../../../ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp)和[历史 JUnit 通过记录](../../../../runs/extra-task-8/20261104/implementation-01/tests-01-results/route_planner/test_results/route_planner/direct_decoder_test.gtest.xml)，已在本轮固定基线的库级复验中通过。 |"
+    },
+    {
+      "line": 189,
+      "section": "功能完整性复核",
+      "original": "| 仅见于历史说明的模式 | 历史变更记录提过类型 201 的 GPS 规划。据用户了解，熟悉的现有车端项目不用该请求类型。固定版本 Route 只接受 10、11、12、40；请求走到类型检查时，201 将触发 GP2004 并使规划失败。前置校验或取图失败时可能先报告其他故障。已核对的 27 份历史服务记录中没有类型 201 的路线响应。[历史变更](../../../../ws/src/global_path_planner/route_planner/CHANGELOG.md) · [类型校验](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) |"
+    },
+    {
+      "line": 193,
+      "section": "五、状态与调用时序",
+      "original": "固定代码每次取图并复制工作图，类型 11 只修改本次命中路段的权重。源图有无变化取决于地图服务。现场访谈中提到的“任务执行期间地图保持不变”是所述项目的运行条件。"
+    },
+    {
+      "line": 195,
+      "section": "五、状态与调用时序",
+      "original": "Route 和障碍订阅位于同一互斥回调组，地图客户端另设回调组。重规划取本次地图、读取最近点云，并检查先前搜索留下的地图和路径索引。搜索成功时写入历史，外层随后还要应用现场规则和组装路段。回放连续请求时，要记录历史写入时点、服务最终结果和点云到达顺序。[节点执行器](../../../../ws/src/global_path_planner/route_planner/src/route_planner_node.cpp) · [历史与回调实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)"
+    },
+    {
+      "line": 197,
+      "section": "五、状态与调用时序",
+      "original": "| 按先后顺序给定的输入 | GP 或调用方能看到的变化 | 证据范围 |"
+    },
+    {
+      "line": 199,
+      "section": "五、状态与调用时序",
+      "original": "| 任务仍在执行，GP 单独重启 | 据用户了解，上层先发普通规划（Route 10）。该请求实际是否成功、是否写入路径历史，需结合当次结果判断。 | 用户对现场流程的说明。尚缺同次重启后的首条请求与响应记录。 |"
+    },
+    {
+      "line": 200,
+      "section": "五、状态与调用时序",
+      "original": "| 启动后直接请求 Route 11，地图正常但无历史 | 返回失败，记录 GP2010，故障证据包括旧地图和旧路径规模。 | 固定源码，当前提交完整服务响应待核。工程内任务模块在等待重规划响应超时时才进入改发普通规划的分支。GP 已返回结果时，调用方走结果处理分支，源码未见按 GP2010 自动改发普通规划。 |"
+    },
+    {
+      "line": 201,
+      "section": "五、状态与调用时序",
+      "original": "| 普通选路任务首次遇障，操作员点击“重规划” | 用户确认，熟悉的实车项目目前只在普通起终点选路（类型 10）任务中使用遇障重规划。点击后上层发送类型 11。有序多点规划（类型 40）后再发类型 11 不属于已报告的现场用法。固定版本的点云回调缓存输入，GP 处理类型 11 时再使用点云，在工作图上临时封闭命中路段并搜索替代路线。 | 触发方式来自现场反馈。历史节点用例 `history/replan_A_blocked` 验证的是 GP 收到请求后的绕行结果。 |"
+    },
+    {
+      "line": 202,
+      "section": "五、状态与调用时序",
+      "original": "| 类型 11 返回可用的绕行路线 | 用户确认，操作员发起重规划后，原任务直接沿新路线继续执行，无需再点确认。工程内 `move_base` 成功处理返回路线后更新当前任务的路径及路段数。 | 继续执行的现场流程来自用户反馈。[调用方源码](../../../../ws/src/move_base/src/move_base.cpp)可核对路径更新，同一实车任务从点击到执行新路线的记录待核。 |"
+    },
+    {
+      "line": 203,
+      "section": "五、状态与调用时序",
+      "original": "| 改为仅 B 路有障碍，再发 11 | 原先临时封闭的 A 恢复可选，按本次点云封闭 B。 | 历史同实现节点 `replan_B_only_A_restored`。 |"
+    },
+    {
+      "line": 204,
+      "section": "五、状态与调用时序",
+      "original": "| 两路均有障碍，再用干净点云请求 | 历史样例先报 GP5006，清除障碍后重新成功。永久封闭的地图边仍受本次地图权重约束。 | 历史同实现节点 `replan_both_blocked/replan_after_failure_clean/new_map_permanent_closure/new_map_reopens`。 |"
+    },
+    {
+      "line": 205,
+      "section": "五、状态与调用时序",
+      "original": "| 遇障重规划未得到可用的绕行路线 | 用户确认，其熟悉的项目由上层保留原任务，操作员点击“重规划”按钮后，上层再次向 GP 发送遇障重规划请求（类型 11）。工程内 `move_base` 的路线重规划失败分支保留原任务和已有路径。 | 现场处置有用户反馈，调用方行为有[源码依据](../../../../ws/src/move_base/src/move_base.cpp)。按钮对应类型 11 的依据为现场反馈，仍缺同次点击的原始请求与响应。工程中的另一条分支在等待类型 11 服务响应超时时改发类型 10。 |"
+    },
+    {
+      "line": 206,
+      "section": "五、状态与调用时序",
+      "original": "| 障碍落在道路范围外 | 当前工作图不因该点封路。 | 历史同实现节点 `outside_obstacle_no_closure`。 |"
+    },
+    {
+      "line": 207,
+      "section": "五、状态与调用时序",
+      "original": "| 收到点云后，重规划取不到 TF | 处理先清平面缓存，再查最新 `map←base_link`；无法取得变换时记录 GP1002。成功时过滤 NaN、转换坐标、发布处理后点云。 | 固定源码；不同车端时间戳及点云坐标系组合待核。 |"
+    },
+    {
+      "line": 208,
+      "section": "五、状态与调用时序",
+      "original": "| 普通跨节点搜索写入历史 → 同节点普通请求 → 11 | 第二次调用提前返回 `same_mode`。第三次检查第一次的历史是否非空，用第三次的工作图、点云和起终点规划。新进程若只收到同节点普通请求，随后 11 到达此检查时返回 GP2010。 | 固定源码；未有这组三次请求的服务记录。旧图、索引是文件作用域变量，同一进程多实例可访问同一份。 |"
+    },
+    {
+      "line": 209,
+      "section": "五、状态与调用时序",
+      "original": "| 一次 Route 故障后调用 TSP，再读取故障 | TSP 外层临时清理并恢复之前的故障对象，同时上报本次 TSP 结果。 | 固定源码；ET8 旧版本服务序列有初始化故障、TSP 故障和后续 Route 故障读数。 |"
+    },
+    {
+      "line": 211,
+      "section": "五、状态与调用时序",
+      "original": "[历史 OFF 节点逐项结果](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/result.json) · [原始请求和响应](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/requests-results.jsonl)"
+    },
+    {
+      "line": 215,
+      "section": "六、结果、故障与恢复",
+      "original": "下表把行为转换成后续 TDD 可使用的观察项。源码所见、实测的旧版结果以及未来的兼容要求分别记录。疑似缺陷保留触发条件和影响，修复与否留待需求评审。"
+    },
+    {
+      "line": 217,
+      "section": "六、结果、故障与恢复",
+      "original": "| 前提与触发 | 当前可观察结果或待核的字段 | 证据及影响 |"
+    },
+    {
+      "line": 219,
+      "section": "六、结果、故障与恢复",
+      "original": "| 普通成功，两点接入不同节点 | 返回有序路段及各段的边 ID、行驶方向、几何、速度和道路限制。阿克曼普通搜索按实际选中的原边组装，差分按节点对重新取边。 | 历史同实现节点以对应地图实测；固定提交有阿克曼平行边库测。访谈中的等价路线判据仅用于后续比较结果。 |"
+    },
+    {
+      "line": 220,
+      "section": "六、结果、故障与恢复",
+      "original": "| 普通请求起终点接入同一节点 | 该请求返回 `routepath.header.frame_id=same_mode`。普通任务端识别标记并可成功结束行动。类型 40 的调用方只复制 `curves`，空路段的 `reconfigure_path` 返回失败。 | GP 和消费方源码均可定位；历史 289 条 Route 响应中无这一标记。 |"
+    },
+    {
+      "line": 221,
+      "section": "六、结果、故障与恢复",
+      "original": "| 输入起点、终点含非有限值，或 Route 40 的途经点含非有限值 | 起点报 GP2001、终点报 GP2002；Route 40 的途经点报 GP2003 并记录点序。到达类型分派后不支持的类型报 GP2004。 | 固定源码。初始化和地图等前置条件会影响最先报告的故障。 |"
+    },
+    {
+      "line": 222,
+      "section": "六、结果、故障与恢复",
+      "original": "| 合法位姿落在可接入范围外 | 起点 GP4001、终点 GP4002。折线与圆弧内部可接入，有限道路端点外侧有边界。 | 历史同实现节点有正反例，输入地图、宽度一并保存。 |"
+    },
+    {
+      "line": 223,
+      "section": "六、结果、故障与恢复",
+      "original": "| 地图中出现非法路宽，随后换回有效地图 | 整笔请求因 GP3015 失败，随后恢复。 | 历史同实现节点 `invalid_width_entire_request/recover_width`；其余地图校验用例见固定版本 JUnit。 |"
+    },
+    {
+      "line": 224,
+      "section": "六、结果、故障与恢复",
+      "original": "| Route 12 地图无停车点；有一个或多个候选 | 无候选报 GP2009；有候选时查实际选中节点及道路可达性，记录随机结果。 | 源码已确认。用户确认三类参照车的任务均由上层指定目的地。这批历史记录缺类型 12 的直接响应。 |"
+    },
+    {
+      "line": 225,
+      "section": "六、结果、故障与恢复",
+      "original": "| Route 40 点数不足；相邻点中有一段不可达 | 少于两点报 GP2008；多段请求需记录失败段、途经点顺序及方向。 | GP 与调用方源码；历史记录缺该类型的服务响应。 |"
+    },
+    {
+      "line": 226,
+      "section": "六、结果、故障与恢复",
+      "original": "| TSP 只有零个或一个有效点；一个起点加一个有效目标 | 前者记录 GP2008；历史双点请求返回一个目标，两列位置列表各含一项，原双点样例返回 ID 1。 | 历史服务记录中，25 条零点输入和 9 条单点输入均返回空目标列表。用户不清楚工程外上层收到空结果后如何处置，该情况下是否继续发路线请求也待核。双点结果仅覆盖单个待访问目标。 |"
+    },
+    {
+      "line": 227,
+      "section": "六、结果、故障与恢复",
+      "original": "| TSP 过滤中间目标 A | 输入 S、A、B，编号各异，只有 A 在禁行区，S、B 接入成功。有效点列为 S、B；B 在有效点列中的下标为 1，回调返回 B 的接入位置和原 `id[1]`，即 A 的编号。 | 从筛选、双点展开和回填代码可确定。该条件下的服务运行记录及现场影响待取证。 |"
+    },
+    {
+      "line": 228,
+      "section": "六、结果、故障与恢复",
+      "original": "| TSP 有效双点均成功接入，但两点之间无路或接到同节点 | 双点分支调用 `extenedpth`。逐对搜路即使给出空节点序列，它仍追加该目标节点和有效点序号。若 ID 足够，回调仍可返回这个目标。多个目标不会在入口按坐标去重。 | 这是排序响应的构造逻辑，行驶路线的可执行性须由 Route 搜索判断。 |"
+    },
+    {
+      "line": 229,
+      "section": "六、结果、故障与恢复",
+      "original": "| TSP 缺少 ID，或多点求解提前退出 | 回填 `req.id[pathid]` 前没有长度校验，下标越界时 C++ 行为未定义。另一个独立分支中，多点初始顺序代价超过 `1e10` 会在展开前返回空向量；回调从新建求解器的空 `allpath_` 组装，仍返回 true，目标列表为空。 | 固定源码不能为越界输入给出一个稳定的返回值或故障码。空向量分支可直接由 `tsp.cpp` 和外层回调确定。 |"
+    },
+    {
+      "line": 230,
+      "section": "六、结果、故障与恢复",
+      "original": "| 两个以上目标有等代价的访问顺序 | 排序服务固定首个有效点；其余点只接受严格降低总成本的候选。代价相等时保留当时的顺序。不同时间种子及地图可能产生不同访问顺序。 | 上层业务的先后约束属于外部输入或验收要求。Route 40 接收显式点序，TSP 请求没有单独的业务顺序约束字段。 |"
+    },
+    {
+      "line": 231,
+      "section": "六、结果、故障与恢复",
+      "original": "| 同类失败连续发生，随后成功 | 按请求观察业务故障事件；周期心跳与扩展诊断快照另计。读取首个故障的原因、阶段和补充证据。 | 固定库级 PlanFault 测试，历史节点同故障重复、心跳无重复日志和成功恢复。 |"
+    },
+    {
+      "line": 233,
+      "section": "六、结果、故障与恢复",
+      "original": "[故障码及语义](../../../../ws/src/global_path_planner/planning_fault/include/planning_fault/plan_fault.h) · [故障保存与恢复](../../../../ws/src/global_path_planner/planning_fault/src/plan_fault.cpp) · [健康分类](../../../../ws/src/global_path_planner/route_planner/include/route_planner/diagnostic_classification.h) · [TSP 服务实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) · [旧版失败记录](../../../../runs/r1/20261112/implementation-01/README.md)"
+    },
+    {
+      "line": 237,
+      "section": "七、运行与交付",
+      "original": "| 功能点 | 当前基线 |"
+    },
+    {
+      "line": 239,
+      "section": "七、运行与交付",
+      "original": "| 运行配置 | 读取底盘类型、倒车限速、吸附距离、起步航向、转角阈值、动态曲线因子和速度。检查类型、有限值和范围。`d_line` 声明默认 3.0，示例 YAML 为 1.0；在当前规划实现中只查到赋值及已注释的使用点。 |"
+    },
+    {
+      "line": 240,
+      "section": "七、运行与交付",
+      "original": "| 规则来源 | 最多五个 `ruler` 参数描述相邻边和插入点；另一类规则从配置文件逐行读取，跳过空行和注释，文件打开或解析失败可使初始化失败。 |"
+    },
+    {
+      "line": 241,
+      "section": "七、运行与交付",
+      "original": "| 节点生命周期 | 创建日志目录、初始化 glog、TF、服务、订阅及多线程执行器。运行期间按 1 Hz 发送旧心跳，退出前尝试报告关闭状态。 |"
+    },
+    {
+      "line": 242,
+      "section": "七、运行与交付",
+      "original": "| 故障结果 | 内部 PlanFault 带故障码、原因、阶段和证据。故障码分组覆盖依赖 1xxx、输入配置 2xxx、地图 3xxx、接入 4xxx、搜索 5xxx/6xxx、规则及点云 7xxx、组装和兜底 8xxx。ROS 服务响应本身没有标准错误码字段；故障通过日志和相应发布通道观察。 |"
+    },
+    {
+      "line": 243,
+      "section": "七、运行与交付",
+      "original": "| 诊断与业务日志 | `/system/logger` 记录故障事件；glog 可查地图快照、候选边、拆边及封边过程。开启模块诊断后另有 `/diagnostics/global_planner` 快照和阶段观测；旧心跳和业务故障在默认装车关闭诊断时仍保留。 |"
+    },
+    {
+      "line": 244,
+      "section": "七、运行与交付",
+      "original": "| C++ 与交付 | 现有 ROS C++ 库导出头文件及库目标，节点链接该库；公开规划函数使用 ROS 类型。原生 `make.sh` 按既有包名在 `build_out/debs` 交付单 GP DEB，包含 route_planner 和 planning_fault，运行依赖由部署方准备。 |"
+    },
+    {
+      "line": 246,
+      "section": "七、运行与交付",
+      "original": "依据为[节点入口](../../../../ws/src/global_path_planner/route_planner/src/route_planner_node.cpp)、[配置声明与校验](../../../../ws/src/global_path_planner/route_planner/src/route_planner_config.cpp)、[示例配置](../../../../ws/src/global_path_planner/route_planner/config/route_planner_params.yaml)、[故障码表](../../../../ws/src/global_path_planner/planning_fault/include/planning_fault/plan_fault.h)、[库与节点构建入口](../../../../ws/src/global_path_planner/route_planner/CMakeLists.txt)及[原生打包历史证据](../../../../runs/extra-task-9/20261116/gp-packaging-layout-01/README.md)。"
+    },
+    {
+      "line": 248,
+      "section": "七、运行与交付",
+      "original": "**ROS 依赖的位置。** 节点使用 rclcpp 执行器、参数、服务、TF、定时器和时钟。库层的地图、位姿、边和路段仍使用 ROS 消息类型，部分搜索及 TSP 实现使用 ROS 日志。37 项局部用例在本机 ROS 开发环境编译并运行。升级后车端继续经 ROS 使用 GP；完全脱离 ROS 构建和调用属于后续产品目标。"
+    },
+    {
+      "line": 250,
+      "section": "七、运行与交付",
+      "original": "**部署组合。** 用户确认，在其熟悉的车端项目中，现场单独更新 GP 安装包，业务模块继续通过原有 ROS 服务调用。据用户了解，其熟悉的实车项目均使用 ROS 2 Humble，与仿真工程记录的 ROS 发行版一致。各车实际安装的软件包版本仍待部署记录核实。车端计算机按项目使用 ARM 或 x86，已取得一份牵引车 arm64 安装包的文件名（见第一节），其余车型的实际安装包待对应。[仿真环境说明](../../../../README.md)"
+    },
+    {
+      "line": 252,
+      "section": "七、运行与交付",
+      "original": "**车端在线监控。** 用户确认，熟悉的实车项目有监控模块用 GP 心跳判断规划节点是否在线。固定版本以 `route_planner_node` 标识初始化心跳发布器，默认话题为 `/monitor/heartbeat`，发送定时器周期为 1 秒。历史关闭扩展诊断的节点检查记录收到 7 条心跳。用户不清楚现场监控端的离线超时阈值。此次工程核对未找到能对应实车监控配置的数值，暂记未知。[节点实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) · [默认话题](../../../../ws/src/messages/communication_msgs/include/communication_msgs/heart_beat_publisher.h) · [历史接收记录](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/result.json)"
+    },
+    {
+      "line": 254,
+      "section": "七、运行与交付",
+      "original": "**扩展诊断。** 工程装车默认 OFF。据用户了解，其熟悉的实车项目目前均使用该关闭版本。仿真可启用 ON。关闭扩展诊断时仍保留旧心跳和业务故障日志。GP 使用原消息包，原生 DEB 保留包名及产物路径。控制文件不写 Depends，运行依赖由部署方准备。[部署约定](../../../../runs/r1/20261112/interface-policy-01/README.md)"
+    },
+    {
+      "line": 256,
+      "section": "七、运行与交付",
+      "original": "**验证范围。** 本机打包回执记录的关闭诊断版本为 `3.0.3-r1.3.off`，架构为 `amd64`。解包后的消费者示例仅覆盖其实际执行的故障库接口。据用户确认，固定工程基线目前尚未装车。ARM 和 x86 两类实车的安装、升级及升级后 ROS 服务调用均属未验证项。现场依赖及代表性耗时和资源占用待核，实时性阈值留待后续讨论。[amd64 制品回执](../../../../runs/extra-task-9/20261116/gp-packaging-layout-01/off-final-receipt.json) · [打包验证范围](../../../../runs/extra-task-9/20261116/gp-packaging-layout-01/README.md)"
+    },
+    {
+      "line": 262,
+      "section": "调用方核对与局部实测",
+      "original": "**当前提交的局部实测。** 使用当前子库三个实现文件和四个原有测试文件单独编译。在 amd64 本机运行 37 项，全部通过，其中方向解码 4、阿克曼搜索 7、搜索错误分类 6、地图校验 14、PlanFault 6。回环返回起点、平行边选取、前进与倒车状态分开保留均有本次实际结果。该进程只测库函数；地图服务、ROS 节点、CARLA 和车辆未启动。[逐项 JUnit 结果](../../../../runs/g0/20261123/gp-offline-04/result.xml) · [源文件哈希、命令与环境](../../../../runs/g0/20261123/gp-offline-04/execution.json)"
+    },
+    {
+      "line": 264,
+      "section": "调用方核对与局部实测",
+      "original": "**历史节点结果的适用性。** 核验 11 月 16 日 OFF、ON 两个源码包及 DEB 的 SHA-256 均与各自回执一致。每个源码包的 47 个普通文件中有 44 个与当前源码逐字节相同，其余 3 个是打包工具、打包工具测试及说明，GP 和故障库的规划实现、头文件和已有单测均一致。两个历史节点结果各记录同一组 25 项通过，可用于对应输入和当时依赖组合的行为对照。TSP 成功用例只有起点加一个目标，不能检验多目标何时换序或过滤后的任务标识。[逐文件对照](../../../../runs/g0/20261123/gp-offline-01/source-comparison.json) · [历史 OFF 节点结果](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/result.json) · [历史 ON 节点结果](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-node-02/result.json)"
+    },
+    {
+      "line": 266,
+      "section": "调用方核对与局部实测",
+      "original": "历史双点 TSP 的逐请求数据也已核对。输入标识为 0、1，OFF 与 ON 实际都返回标识 1，两个结果点列各含一个点。两次试验使用差分底盘配置。[OFF 原始请求与响应](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/requests-results.jsonl) · [ON 原始请求与响应](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-node-02/requests-results.jsonl)"
+    },
+    {
+      "line": 268,
+      "section": "调用方核对与局部实测",
+      "original": "**过程记录。** 首轮编译因系统 ROS 头文件读取受限而停止；第二次在编译前核对目录时漏列系统 Qt 目录而停止；第三次链接时系统 gtest 与 ROS 头文件版本不匹配。第四次改用工程已有 OFF 依赖中的匹配 gtest 后通过。早期记录原位保留。[首次编译输出](../../../../runs/g0/20261123/gp-offline-01/compile.log) · [链接失败输出](../../../../runs/g0/20261123/gp-offline-03/compile.log)"
+    },
+    {
+      "line": 270,
+      "section": "调用方核对与局部实测",
+      "original": "2026-11-23 局部复验范围：在临时目录从固定提交的现有源码编译方向解码、搜索失败分类、地图校验和 PlanFault 四组已有用例，使用本工程既有 OFF 依赖和本机 ROS 2 Humble 开发库。测试进程不创建节点。单轮编译预算 180 秒、运行预算 30 秒，失败保留原始结果；输出仅用于相应算法或故障库的结论。另比对此前交付源码快照，并核实任务端是否真的调用了同名规划类型。"
+    },
+    {
+      "line": 272,
+      "section": "调用方核对与局部实测",
+      "original": "| 现有材料或缺口 | G0 要留下的可复核事实 |"
+    },
+    {
+      "line": 274,
+      "section": "调用方核对与局部实测",
+      "original": "| 既有 R1 默认关闭诊断的 25 项节点检查 | 可取普通路线、界内外、圆弧和折线、TSP、连续重规划、清图恢复、故障和心跳等输入。逐项记录来源版本及在固定提交上的适用范围。[原始结果](../../../../runs/r1/20261112/implementation-01/off-deb-node-03/result.json) |"
+    },
+    {
+      "line": 275,
+      "section": "调用方核对与局部实测",
+      "original": "| 特殊业务分支 | 类型 12 的候选及选中停车点、类型 40 的首段与后段、动态接驳、两类插点规则、同节点成功，分别需要输入地图、配置、请求、预期及真实响应。随机分支要记录实际选择及可接受结果集合。 |"
+    },
+    {
+      "line": 276,
+      "section": "调用方核对与局部实测",
+      "original": "| TSP 失败与限制 | 固定提交的筛点错配、双点不可达、缺失 ID 和空求解结果已按第六节逐分支核对。历史异常另保留其版本和输入；当前组合的服务实测缺口保持登记。[历史失败说明](../../../../runs/r1/20261112/implementation-01/README.md) |"
+    },
+    {
+      "line": 277,
+      "section": "调用方核对与局部实测",
+      "original": "| 现场使用与资源 | 源码能证明分支存在。哪些车端任务使用规则文件和 TSP，工程外排序模块的实际请求与响应，以及目标平台地图规模、耗时分布、CPU 和内存，仍缺相应版本的现场或代表性输入证据。既有 amd64 结果仅覆盖其记录的平台和数据。 |"
+    },
+    {
+      "line": 279,
+      "section": "调用方核对与局部实测",
+      "original": "G0 评审时按“触发输入、处理分支、输出或故障、谁消费、证据版本”逐条对照，区分源码可达、已有历史实测、本基线实测和现场待核。现阶段记录源码事实及证据缺口；产品归属和现状调查分别评审。"
+    },
+    {
+      "line": 281,
+      "section": "调用方核对与局部实测",
+      "original": "2026-11-23 核对 R1 实施批次登记的 17 个 GP 文件 SHA-256，15 个与固定基线一致，两个有差异的是 `route_planner.h` 和 `route_planner.cpp`。该清单只涵盖该批登记的文件。复用历史服务结果时需核对变更分支或用同样输入复验。[历史文件指纹](../../../../runs/r1/20261112/implementation-01/global_path_planner-final-files.json)"
+    },
+    {
+      "line": 285,
+      "section": "历史服务记录复核",
+      "original": "2026-11-23 用户决定暂缓新增测试，本轮只读原始记录。按文件名在本工程 `runs/` 内检索（含 Git 忽略的本地文件），找到 16 份 `service-calls.jsonl` 和 11 份 `requests-results.jsonl`。逐行读取，仅统计同时有请求与响应的 GP 调用；地图服务、单独的请求行、点云行不计。统计单位是返回记录条数，同一输入在不同批次或诊断配置可出现多次。此范围不含其他命名的日志、录包及外部现场资料。"
+    },
+    {
+      "line": 287,
+      "section": "历史服务记录复核",
+      "original": "| 对象 | 记录中实际出现的输入与输出 | 可用于评审的结论 |"
+    },
+    {
+      "line": 289,
+      "section": "历史服务记录复核",
+      "original": "| Route | 289 条有响应，其中类型 10 为 228 条、11 为 61 条；12 和 40 均为 0 条 | 12 的停车目标选择与 40 的点序拼接已有源码依据。40 还可追到任务端构造请求。这批历史记录无法补上两者的服务返回证据。 |"
+    },
+    {
+      "line": 290,
+      "section": "历史服务记录复核",
+      "original": "| TSP 点数不足 | 25 条零点输入、9 条单点输入，均返回空目标点列 | 11 月 5 日的旧版本诊断记录还显示，空请求报 GP2008，随后合法双点请求清除故障，状态序号从 3 到 4。 |"
+    },
+    {
+      "line": 291,
+      "section": "历史服务记录复核",
+      "original": "| TSP 双点 | 23 条双点输入，各返回一个目标点。其余记录中没有三个或更多输入点的 TSP 响应 | 能核实起点以外的单目标返回。多个有效目标之间的排序、剔除禁行点后其余任务标识的对应仍缺直接观测。 |"
+    },
+    {
+      "line": 293,
+      "section": "历史服务记录复核",
+      "original": "用户确认，现场有上层调用 GP 排序的任务，但手边没有一笔包含起点、至少两个待访问目标及返回顺序的现场记录。补查本工程 `log/` 与 `runs/` 中的 60 份录包元数据，未查到列出 `/planning/optimize_waypoints`、`/calltsppath` 或 `GetTspPath` 的条目。在这两个目录的 `*.log`、`*.INFO*` 和 `*.jsonl` 中，按固定源码打印的有效点数和返回目标数检索，也未命中有效点数至少三个或返回目标至少两个的日志行。此次核对限于上述文件和标记。实际排序及目标与编号的对应关系继续列为待实测。"
+    },
+    {
+      "line": 295,
+      "section": "历史服务记录复核",
+      "original": "原始材料示例为 [ET8 实际服务调用](../../../../runs/extra-task-8/20261105/resume-01/gp-04/service-calls.jsonl)、[ET10 原生包调用](../../../../runs/extra-task-10/20261111/gp-diagnostic-switch-01/release-off-node/service-calls.jsonl)、[R1 默认配置调用](../../../../runs/r1/20261112/implementation-01/off-deb-node-03/requests-results.jsonl)和 [ET9 默认配置调用](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/requests-results.jsonl)。"
+    },
+    {
+      "line": 297,
+      "section": "历史服务记录复核",
+      "original": "**同一路段允许前进和倒车时的差分底盘响应。** 11 月 16 日历史节点样例 `normal` 的 OFF 和 ON 两次运行均记录 `chassis_type=10`。类型 10 请求从 (3, 0) 到 (7, 0)，输入边 A 的 `direct=115` 允许沿该方向前进或倒车，两次服务响应均返回边 A，行驶方向为 3（前进）。这为该输入提供了差分底盘服务实测，现场叉车在同类配置下的返回值仍待核。[OFF 配置](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/gp.log) · [OFF 请求与响应](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/off-node-01/requests-results.jsonl) · [ON 配置](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-node-02/gp.log) · [ON 请求与响应](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/on-node-02/requests-results.jsonl)"
+    },
+    {
+      "line": 299,
+      "section": "历史服务记录复核",
+      "original": "**普通规划返回倒车路段。** 用户确认，牵引车、平板车（底盘 20，阿克曼）和叉车（底盘 10，差分）均用过一次普通规划就返回前进段和倒车段的路线。三类车型也都有项目启用过倒车限速。"
+    },
+    {
+      "line": 301,
+      "section": "历史服务记录复核",
+      "original": "固定版本的阿克曼搜索库用例 `BothPassingStatesRemainDistinctForLaterExpansion` 已通过，逐段断言结果为先倒车（2）再前进（3），另有倒车起步用例通过。差分分支先搜索节点路径，再按各段对应地图边的方向等信息组装路段。G0 对照地图共有 212 个带 `direct` 字段的要素，涉及 101、102、104、108、109、110 六种值。例如 104 表示沿要素起点至终点仅允许倒车，108 表示沿该方向仅允许前进。这些是地图输入，实际选段和换向顺序仍需核对服务输出。[方向解码](../../../../ws/src/global_path_planner/route_planner/include/route_planner/direct_decoder.h) · [逐段断言](../../../../ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp) · [固定版本库级记录](../../../../runs/g0/20261123/gp-offline-04/result.xml)"
+    },
+    {
+      "line": 303,
+      "section": "历史服务记录复核",
+      "original": "在上述 27 份历史文件里，228 条类型 10 响应中有 119 条仅含前进段，24 条仅含倒车段，85 条路段列表为空。同一输入可能在不同批次重复使用。这批记录缺少一次响应同时含两个方向的实例，两种底盘的完整服务结果均待核。ET8 的 `real_reverse` 返回一段方向为 2 的路段。逐段核对这 24 个倒车路段的速度字段，21 段的最小、最大速度为 (−0.5, 0.5)，3 段为 (0.0, 0.3)。开关生效情况仍缺同次配置与原始响应的对应记录。[ET8 原始响应](../../../../runs/extra-task-8/20261105/resume-01/gp-04/service-calls.jsonl)"
+    },
+    {
+      "line": 305,
+      "section": "历史服务记录复核",
+      "original": "另核实了平行道路和故障隔离的历史服务证据。ET8 的 GP 实际响应保留所选边 `cheap`、`tail`；同一旧批次中，初始化故障 GP2005、空 TSP 请求 GP2008、后续 Route 再报 GP2005 也有连续记录。该批保存的指纹中，`dji.cpp`、`dji.h`、`direct_decoder.h` 和 `tsp.cpp` 与当前提交一致，而 `route_planner.cpp` 有差异。平行边已有旧版本服务实测和当前搜索库实测；固定提交的服务响应仍单列待核。[ET8 逐项结果](../../../../runs/extra-task-8/20261105/resume-01/gp-04/result.json) · [当时的文件指纹](../../../../runs/extra-task-8/20261105/resume-01/gp-04/input-hashes.json)"
+    },
+    {
+      "line": 309,
+      "section": "基线事实评审顺序",
+      "original": "**按源码复核此前提出的五项问题（2026-11-24）。** 下表中的例子以明确输入描述当前实现。已有用例正文、实际执行回执和目标平台运行情况分列。"
+    },
+    {
+      "line": 311,
+      "section": "基线事实评审顺序",
+      "original": "| 问题 | 固定版本可以确定什么 | 证据和剩余边界 |"
+    },
+    {
+      "line": 313,
+      "section": "基线事实评审顺序",
+      "original": "| 道路接入能否给出可重放的预期 | 现有十米采样路段权重 100，点 (2, 0.5) 投影到 (2, 0)，按弧长拆成权重 20 和 80。投影在吸附半径内时取较近端点，等距取起点。非对称直路例中 (5, 3) 在边界上，(5, 3.000001) 在边界外。若整张图没有合格候选，普通请求按起点或终点返回 GP4001 或 GP4002。 | [几何实现](../../../../ws/src/global_path_planner/route_planner/src/road_geometry.cpp) · [样例输入与断言](../../../../ws/src/global_path_planner/route_planner/test/road_geometry_test.cpp)。这些几何断言未计入 11 月 23 日的 37 项库测；历史服务样例另有实际边界接入与拒绝记录。 |"
+    },
+    {
+      "line": 314,
+      "section": "基线事实评审顺序",
+      "original": "| 搜索成功但服务失败，下一笔读谁的历史 | 在新进程先令普通跨节点搜索成功，再令已命中的规则找不到插点。首次搜索已经更新历史，服务随后报 GP7002。下一笔 11 在其前置检查通过时能越过历史非空检查。反之，若首次调用只得到同节点标记，下一笔 11 在同一检查处报 GP2010。 | 历史只被检查是否非空。若实验开始前已有非空历史，单凭下一笔 11 成功无法反推出具体哪次写入。[写入与失败顺序](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) |"
+    },
+    {
+      "line": 315,
+      "section": "基线事实评审顺序",
+      "original": "| 原有点序和任务 ID 怎样保留 | 类型 40 命中插点规则后，新的三点序列替代原序列。若两类规则依次命中，后一类用自己的插点再次替换。TSP 筛点后以压缩后的序号回查原 ID，S、禁行 A、可达 B 的双有效点例中返回 B 配 A 的编号。 | [规则触发和请求终点](#普通规划和有序多点规划怎样触发终点规则) · [排序实现](../../../../ws/src/global_path_planner/route_planner/src/tsp.cpp)。具体地图的路段和现场业务影响需分别观察。 |"
+    },
+    {
+      "line": 316,
+      "section": "基线事实评审顺序",
+      "original": "| 两种底盘的平行边、换向及限速 | 阿克曼普通搜索记录原边索引和方向，候选边允许两种方式时逐项按航向判断。现有用例分别得到前进起步、倒车起步，以及先倒车再前进。差分普通搜索只回传节点路径，组装器按节点对找边；扩展编码在同向同时允许两种方式时，常规组装输出前进。两种底盘输出倒车段时，开启限速会写入 −0.5 和 0.5。 | [阿克曼用例](../../../../ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp) · [基线 JUnit](../../../../runs/g0/20261123/gp-offline-04/result.xml)。固定提交实测到搜索层；服务响应中的边、方向、速度仍须与该次配置对应。 |"
+    },
+    {
+      "line": 317,
+      "section": "基线事实评审顺序",
+      "original": "| 兼容哪些实际入口和制品 | Route、TSP 的服务字段与仿真名称映射可查，旧消息、业务故障、心跳及诊断两种构建组合各有对应实现。原生单包并入两个包内容，生成的控制文件省略 Depends。C++ 导出中有头文件声明但历史静态库缺少定义的项，不能据头文件推定外部可链接。 | [导出与符号核对](#公开声明与历史安装包核对) · [打包实现](../../../../ws/src/global_path_planner/route_planner/tools/package_gp.py)。工程外二进制消费者、实际安装包 SHA、车辆升级和资源数据需独立材料。 |"
+    },
+    {
+      "line": 319,
+      "section": "基线事实评审顺序",
+      "original": "2026-11-24 已按固定源码复核路线与排序服务、四种 Route 分派、历史写入与读取、规则重算、两个底盘分支和消费端处理。源码依据见第三至六节及第九节，库级测试和历史服务观察在本节单独登记。工程外排序模块、现场制品、车辆实际到站及资源测量仍需外部材料。以下新增服务样例继续暂缓。"
+    },
+    {
+      "line": 323,
+      "section": "全量基线复验需求讨论",
+      "original": "2026-11-24 用户确认全量复验覆盖两个来源。内外环报告中每项可验证的行为都要测试；同时从固定 GP 提交 `6e37572` 独立盘点实际实现，为报告漏写或写得过粗的可验证行为补用例、运行取证，并将结果补入报告。优先复用本工程的环境和测试输入，缺少触发条件时构造地图、请求、点云或调用序列。此处已确定覆盖原则，具体测试改动和运行批次另行登记。"
+    },
+    {
+      "line": 325,
+      "section": "全量基线复验需求讨论",
+      "original": "**怎样检查遗漏。** 分别建立报告条目和源码行为清单。源码侧从实际构建目标、两个服务、公开 C++ 接口、类型与故障分支、参数开关、跨请求状态、已知调用方及安装产物起查，沿调用链寻找会改变输出、状态、副作用或调用方结果的条件。最后合并两份清单，给每个行为关联来源、输入、可区分分支的观察项、测试层级和运行证据。多个条目可共用一次运行，但每个条目须有自己的观察依据。报告尚无条目时先记源码预期，运行后再写实测结论。输入组合按会改变行为的条件设计正例、反例和临界值；随机分支记录候选及实际选择。真正无法触达的项登记具体原因并保留为未测，统计时与已测项分列。"
+    },
+    {
+      "line": 327,
+      "section": "全量基线复验需求讨论",
+      "original": "例如，原报告的“输出拒绝”只概括了禁行边及累计权重。当前组装函数有两个独立判断：单边权重达到 10,000,000 时记录 `edge_weight`；每条边均低于该值、但路径累计权重达到 10,000,000 时记录 `path_cost`。二者都会清空路段并报 GP8004。源码清单应分别纳入单边到达阈值、累计刚好到达、累计略低于阈值的例子。可在公开组装入口固定输入，观察路段及故障证据字段；服务链是否更早拒绝由服务用例另记。以上为源码预期，尚未在本轮运行。[路段组装实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)"
+    },
+    {
+      "line": 329,
+      "section": "全量基线复验需求讨论",
+      "original": "| 哪个结论需要核实 | 建议采用的证据 |"
+    },
+    {
+      "line": 331,
+      "section": "全量基线复验需求讨论",
+      "original": "| 道路接入、图搜索、方向解码与故障分类 | 重跑固定版本已有库测，核实用例断言和对应条目。针对几何边界、底盘差异等空白补最小正反例。 |"
+    },
+    {
+      "line": 332,
+      "section": "全量基线复验需求讨论",
+      "original": "| ROS 请求字段、规则重算、TSP 地点与编号、跨请求历史 | 运行固定版本真实 GP 服务。构造小路网、任务请求、点云和 TF；保存完整请求、响应、故障与先后顺序。类型 12 和 40 共用已有 Route 服务。 |"
+    },
+    {
+      "line": 333,
+      "section": "全量基线复验需求讨论",
+      "original": "| 任务端实际填写什么字段、收到响应后继续还是结束 | 用真实任务端、地图服务和 GP 验证数据链。需要运动或环境反馈的结论再进 CARLA。直接请求 GP 的结果仅覆盖服务端行为。 |"
+    },
+    {
+      "line": 334,
+      "section": "全量基线复验需求讨论",
+      "original": "| 旧消息、诊断 ON/OFF、SDK 导出与单 DEB | 用构建、解包和真实消费样例核验。本机无法重现的 ARM、车辆部署与现场使用单列证据边界。 |"
+    },
+    {
+      "line": 336,
+      "section": "全量基线复验需求讨论",
+      "original": "**用户确认的唯一目的（2026-11-24）。** 查清并如实记录固定版本 GP 在各项条件下的表现。异常只记录，不阻断本轮其余可独立执行的用例或后续重构验收，也不触发修复。已确认保留可重跑的套件，供以后在相同输入下观察行为差异。"
+    },
+    {
+      "line": 338,
+      "section": "全量基线复验需求讨论",
+      "original": "每条用例保存版本、配置、输入与调用顺序，运行前写下报告中的判断，运行后另记实际响应、故障或超时，并链接原始证据。若观察与报告不符，复核输入、制品和测试方法后修订报告，保留原判断及差异。若环境或测试工具导致请求没有到达 GP，该条记为未观测，并注明原因。"
+    },
+    {
+      "line": 340,
+      "section": "全量基线复验需求讨论",
+      "original": "例如，TSP 收到 S、A、B 且仅 A 被过滤时，应同时记录返回位置和编号，以便看清它们各自对应哪个输入点。以后在同一输入上得到不同组合，两次记录并列保留。复验完成情况按条目覆盖、证据和仍未观测的范围说明。[固定版本库测](../../../../runs/g0/20261123/gp-offline-04/result.xml) · [历史服务探针](../../../../runs/extra-task-9/20261116/gp-diagnostics-boundary-01/probe_r1.py)"
+    },
+    {
+      "line": 344,
+      "section": "下一批服务样例登记（暂缓）",
+      "original": "2026-11-23 用户选择先继续文档与历史证据核对。以下样例保留为未实施提案，恢复该批须另行确认。"
+    },
+    {
+      "line": 346,
+      "section": "下一批服务样例登记（暂缓）",
+      "original": "主仓拟在工程根相对路径 `runs/g0/20261123/gp-service-cases-01/` 新增小型合成地图、请求驱动与原始结果；旧证据保留。GP 子库维持固定基线，公共消息、地图服务源码和两种诊断配置的接口组合沿用原状。先测装车默认 OFF 模式，记录实际制品及依赖身份。新增的是基线样例，规划结果由原 GP 服务产生。"
+    },
+    {
+      "line": 348,
+      "section": "下一批服务样例登记（暂缓）",
+      "original": "本批拟覆盖三个尚缺完整请求/响应对照的场景。① Route 12 使用唯一 `park` 节点确定性地验出选中的目标，再用没有停车点的图核 GP2009。② Route 40 用合法有序点列核对经过顺序、路段方向，再核点数不足返回的故障。③ TSP 用完整、等长的目标与 ID 数组核对三个以上有效点的返回对应关系，再检验过滤一个禁行区目标后其余目标与原 ID 的对应。为每例单独保存原输入、输出、故障和判断，保留失败原样。"
+    },
+    {
+      "line": 350,
+      "section": "下一批服务样例登记（暂缓）",
+      "original": "实施前核对独占测试 ROS 域、工作区输入和宿主执行保护。仅在隔离环境运行本批自有 GP 和测试地图应答器，不接车辆或 CARLA，不占用活动仿真。限一轮、每请求最多 15 秒、整批运行最多 5 分钟（准备或编译单计）；若无法隔离或服务不可用，登记阻塞并停止该集成步骤。新驱动和结果只写新目录，结束时仅停止自有进程，活动安装与历史证据无需回退。"
+    },
+    {
+      "line": 354,
+      "section": "九、重构前的代码架构与调用链",
+      "original": "2026-11-24 用户确认先盘全入口和实际调用方，再沿受影响链路核对实现。以下是当前行为对照。工作区为 `planning_sim-A`，主仓 `fearture@154279b68` 有既存工作树差异，本次盘点开始时暂存区为空。GP 子库 `6e37572` 干净，地图服务 `41d3929`、消息 `b8477f5`、任务模块 `a08453f` 与主仓指针一致。任务模块已有未跟踪的测试缓存。本文使用正式源码和既有回执，服务记录的适用版本见第八节。"
+    },
+    {
+      "line": 358,
+      "section": "从任务请求追到结果消费",
+      "original": "在当前仿真启动配置中，`move_base` 通过 `/callroutepath` 请求 GP；GP 向重映射后的 `/callroutemap` 取当次路网副本。地图服务管理已加载的源图。GP 在副本上改图、接点、封路和搜索；任务模块接收路段后还会生成逐段路径，可能在此处拒绝结果。GP 也创建了自由规划客户端，核对活动实现只找到创建点。任务模块另行调用的 `/callfreepath` 属于自由规划链。[启动映射](../../../../ws/src/carla_sim_adapter/launch/algorithm.launch.py) · [地图返回](../../../../ws/src/route_map_server/src/map_server.cpp) · [任务端实现](../../../../ws/src/move_base/src/move_base.cpp)"
+    },
+    {
+      "line": 360,
+      "section": "从任务请求追到结果消费",
+      "original": "| 入口和已知调用方 | 从输入到输出的实际路径 | 结果由谁处理，怎样判断回归 |"
+    },
+    {
+      "line": 362,
+      "section": "从任务请求追到结果消费",
+      "original": "| Route 10 · 任务端 `request_path` | Route 回调校验位姿、取图、过滤边界并验图。进入 `getRoutePlan` 后处理动态接驳，再用 `updateGraph` 投影并接入两端。同节点走特殊返回。不同节点按底盘搜索，必要时插点重算，经 `reconfigurePlan` 组装路段。 | 任务端识别 `same_mode` 后结束行动；通常路线还须通过任务端 `reconfigure_path`。比较实际边 ID、顺序、行驶方向和路段约束，并观察行动结果。极近目标可能在任务端直接完成，核对时先确认 GP 收到请求。 |"
+    },
+    {
+      "line": 363,
+      "section": "从任务请求追到结果消费",
+      "original": "| Route 11 · 任务端 `request_path` | 在本次工作图上先检查历史是否存在，处理缓存点云与最新 TF，接入本次两端，逐边检查障碍并临时封边，随后走路线搜索和组装。 | 已收到响应但绕行失败时，任务端可保留原任务和已有路线。等待重规划响应超时有改发 10 的分支。回归要分别观察重试类型、旧任务是否继续，以及下一次清除障碍后道路能否恢复。 |"
+    },
+    {
+      "line": 364,
+      "section": "从任务请求追到结果消费",
+      "original": "| Route 12 · 公开服务 | 校验请求后，在工作图的 `park` 节点中选择目标并走起终点规划；无候选记录 GP2009。 | 三类参照车由上层指定目的地。任务端编号 12 表示从缓存恢复路径。测试 GP 选停车点需要直接发 Route 12，保留候选集合、选中点和实际响应。 |"
+    },
+    {
+      "line": 365,
+      "section": "从任务请求追到结果消费",
+      "original": "| Route 40 · 任务端 `request_unstop_path` | 任务端将当前位置置首，跳过与上一保留点相距小于 0.5 米的目标。GP 对保留下来的点逐点接入。`unStopPlan` 对差分逐段普通搜索；阿克曼首段带起步航向，后段普通搜索，再拼接。 | 调用方只复制 `routepath.curves` 再处理，空路段会失败。这里没有普通入口读取 `same_mode` 的处理。核对交给 GP 的实际点序、首段和后续段方向、最终路段以及任务端成功或中止。 |"
+    },
+    {
+      "line": 366,
+      "section": "从任务请求追到结果消费",
+      "original": "| TSP · 工程外上层通过 ROS 调用，工程内有测试调用 | 单独取图并过滤禁行区目标，接入有效点，在内部搜索器上计算点间代价，固定首点排序。响应从第二个有效访问点起写 `tsppath/id/allpath`。内部搜索器底盘初值为 10，带图构造只传图。 | 据现场反馈，上层读取顺序后再一次提交全部有序目标请求路线。工程内能核到 Route 40 的消费逻辑，现场第二次请求的类型和原始点列仍待对应。比较地点与原任务编号、必需业务先后及第二次规划的可达性。 |"
+    },
+    {
+      "line": 368,
+      "section": "从任务请求追到结果消费",
+      "original": "源码定位以固定 GP 的 `route_planner.cpp` 为准。Route 入口在 1091 行，类型分派在 1503–1584 行，逐段规划在 1663 行，TSP 服务在 1788 行；输入接路在 2714 行，路段组装在 2171 行。任务端普通与重规划入口在 `move_base.cpp` 的 2269 行，多点入口在 3508 行，任务行动结果在 2649–2706 行。[GP 主链](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp) · [道路投影和拆边](../../../../ws/src/global_path_planner/route_planner/src/road_geometry.cpp) · [搜索](../../../../ws/src/global_path_planner/route_planner/src/dji.cpp) · [TSP](../../../../ws/src/global_path_planner/route_planner/src/tsp.cpp) · [任务调用方](../../../../ws/src/move_base/src/move_base.cpp)"
+    },
+    {
+      "line": 372,
+      "section": "哪些状态会改变下一次调用",
+      "original": "| 状态、作用域 | 谁写、谁读、何时改变 | 对复现的影响 |"
+    },
+    {
+      "line": 374,
+      "section": "哪些状态会改变下一次调用",
+      "original": "| 历史图 `old_route_map_`、历史路径索引 `old_path_index_`，均在文件作用域 | Route 10/11/12 的不同节点搜索得到非空路径时写入（1653–1654 行）；Route 40 在有序搜索成功且非空后写入（1575–1576 行）。同节点提前返回、TSP 及外层规则重算均无这两项赋值。Route 11 在 1510 行检查旧图节点、边和路径非空。 | **普通跨节点规划成功 → 同节点普通请求 → Route 11**，第三次检查的是第一次写下的历史，随后用第三次请求的地图、起终点和最近点云算路。进程重启且只收到同节点普通请求时，下一次 11 走到历史检查会报 GP2010。历史写入早于外层规则与组装，因此搜索成功后，即使服务在后面失败，历史也可能已经更新。 |"
+    },
+    {
+      "line": 375,
+      "section": "哪些状态会改变下一次调用",
+      "original": "| 本次工作图、选中边与响应路段 | 工作图是每次取图的局部副本。`selected_segments_` 属于规划器对象，在常规和多点规划入口清空，记录阿克曼选中的边和方向。组装器还使用文件作用域的 `global_route_path_`，成功后复制给服务响应。 | 平行路段可能有相同的端点；只比较节点序列会漏掉换边或换向。文件作用域的历史和组装缓冲由同进程实例共享；当前单实例源码结论与未来的每实例隔离要求应分别验。 |"
+    },
+    {
+      "line": 376,
+      "section": "哪些状态会改变下一次调用",
+      "original": "| 障碍输入与故障 | 障碍订阅回调缓存最近一帧。Route 11 清空平面障碍缓存并用最新 `map←base_link` 变换重算。本实例的 Route、TSP 和点云订阅共用互斥回调组，取图客户端另设回调组。TSP 外层先保存并清除当前业务故障，上报后恢复旧值。 | 重放需保留点云到达顺序和 TF；相同 Route 11 请求可因这些输入不同而返回不同路段。故障核对需同时观察本次上报和后续 Route 可见状态。 |"
+    },
+    {
+      "line": 378,
+      "section": "哪些状态会改变下一次调用",
+      "original": "上述写入点已按变量名反查整个 GP 子库。规则命中后外层直接调用 `unStopPlan`，它会重新写本次路径序列及选中边，未再写历史图和旧索引。故直接调用同名 C++ 方法、调用内层实现、通过 ROS 外层回调三种方式可见的副作用不同。公开类、重载、已安装头文件和历史可链接性沿用[公开入口明细](#公开-c-入口)及[安装包核对](#公开声明与历史安装包核对)。[历史和规则实现](../../../../ws/src/global_path_planner/route_planner/src/route_planner.cpp)"
+    },
+    {
+      "line": 382,
+      "section": "构建、运行与待补证据",
+      "original": "节点主程序创建 TF、初始化规划器和心跳并启动执行器。`route_planner` 库同时编入节点服务实现、配置、几何、校验、搜索和 TSP；公开类型包含 ROS 消息，构建依赖 ament、消息、TF、PCL、geo_lib 等。业务故障类型在单独的 `planning_fault` 包。原生入口 `make.sh` 交付单 GP DEB，车端默认诊断 OFF，仿真可用 ON。今后更换内层实现时，需分别验旧 ROS 服务、公开 C++ 消费及现有安装方式。历史安装态证据覆盖 amd64 特定组合，固定提交的 ARM、x86 实车升级仍待验。[构建目标](../../../../ws/src/global_path_planner/route_planner/CMakeLists.txt) · [原生入口](../../../../ws/src/global_path_planner/route_planner/make.sh) · [部署回执](../../../../runs/extra-task-9/20261116/gp-packaging-layout-01/README.md)"
+    },
+    {
+      "line": 384,
+      "section": "构建、运行与待补证据",
+      "original": "| 后续触及哪段代码时补证 | 可区分两种行为的最小对照 | 当前依据 |"
+    },
+    {
+      "line": 386,
+      "section": "构建、运行与待补证据",
+      "original": "| 重规划历史 | 同进程分别观察“普通跨节点成功 → 同节点 → 11”和“新进程仅同节点 → 11”。固定第三次请求的地图、点云和 TF，比较是否进入搜索及是否记录 GP2010。 | 固定源码可确定读写；在本工程已核的 289 条历史 Route 响应中，`frame_id=same_mode` 为 0 条。 |"
+    },
+    {
+      "line": 387,
+      "section": "构建、运行与待补证据",
+      "original": "| 规则与 Route 40 | 构造有原必经点的有序任务，触发相邻路段或终点规则。对照原序列、插入点与最终边序列。规则重算使用由请求起点、新插点、请求终点重建的点列；工程内 40 调用方用 `points` 传目标，未显式设置 `req.goal`。 | 两侧源码可定位；原目标是否仍被实际经过、失败由哪个环节返回，要看对应输入的服务输出。 |"
+    },
+    {
+      "line": 388,
+      "section": "构建、运行与待补证据",
+      "original": "| TSP 过滤和回填 ID | 令输入为起点 S、禁行目标 A、可达目标 B，各有不同编号。有效点列为 S、B；若两点成功接入并返回 B，其有效点序号为 1，回调按 1 读取原请求编号，指向 A。另核无过滤的至少两个目标及排序后再规划。 | 这是由过滤、双点分支和回填下标推出的例子。历史 TSP 成功记录最多一个待访问目标，现场对应响应待补。 |"
+    },
+    {
+      "line": 389,
+      "section": "构建、运行与待补证据",
+      "original": "| 随机停车与底盘分支 | Route 12 分别给唯一停车点与零候选；阿克曼 Route 40 对相邻两段分别核对首段航向、后段实际边与方向。 | 37 项固定提交的库级用例含阿克曼搜索；历史 27 份文件中 Route 12、40 服务响应均为 0 条。 |"
+    },
+    {
+      "line": 391,
+      "section": "构建、运行与待补证据",
+      "original": "2026-11-24 只读复核了 27 份 `service-calls.jsonl` 和 `requests-results.jsonl`。Route 10 有 228 条、11 有 61 条；TSP 零点 25 条、单点 9 条、双点 23 条。复核了 11 月 23 日 JUnit 的 37 项均通过，执行清单中七个源码和测试文件的 SHA-256 与当前子库一致。本次新增工作为静态盘点，运行证据沿用原批次。[测试回执](../../../../runs/g0/20261123/gp-offline-04/result.xml) · [版本、源文件与命令](../../../../runs/g0/20261123/gp-offline-04/execution.json) · [历史记录的检索范围](#历史服务记录复核)"
+    }
+  ]
+}

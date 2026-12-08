@@ -1,0 +1,208 @@
+{
+  "status": "CONFIRMED_ORIGINAL_ARRIVAL_FAILURE_NOT_ACCEPTANCE",
+  "reviewer": "/root/et7_review16",
+  "session": "/home/leador/planning_sim/log/startup-20261026-182223",
+  "failed_task_id": "s8-1-1793010343837-7",
+  "repeat_outcomes": {
+    "first_task_in_27": {
+      "task_id": "s8-1-1793010177330-3",
+      "outcome": "SUCCEEDED",
+      "final_goal_error": {
+        "heading_rad": 0.008212123537368221,
+        "position_m": 0.1657770508678768
+      }
+    },
+    "second_task_in_27": "FAILED",
+    "obstacle_repeat1": "NOT_EXECUTED",
+    "obstacle_repeat2": "NOT_EXECUTED",
+    "across_25_and_27": "Two successful empty-goal observations followed by one failed empty-goal observation; not three passes"
+  },
+  "original_first_tracker_fault": {
+    "along_destination_m": -0.15045750215080628,
+    "cancel_feedback": false,
+    "cross_track_error": null,
+    "destination_distance_m": 0.1505117160027817,
+    "destination_yaw_error_rad": 0.002949371085992247,
+    "fault": "destination_overshoot_outside_arrival_tolerance",
+    "geometry_ready": true,
+    "odom_stamp": 345.937160646,
+    "reason": "destination_overshoot_outside_arrival_tolerance",
+    "received_odom_stamp": 345.937160646,
+    "received_trajectory_stamp": 345.887160646,
+    "scene_epoch": 1,
+    "sequence": 3208,
+    "sim_time": 345.937160646,
+    "stage_arrived": false,
+    "stage_stamp": 185.637158258,
+    "stop_reason": "",
+    "target_speed": 0.0,
+    "task_id": "s8-1-1793010343837-7",
+    "trajectory_stamp": 345.887160646,
+    "wall_monotonic": 521561.324958619
+  },
+  "first_fault_not_preceded_by_another_archived_tracker_fault": true,
+  "exact_rosbag_decode": {
+    "database": "/home/leador/planning_sim/log/startup-20261026-182223/tasks/s8-1-1793010343837-7/rosbag/data/data_0.db3",
+    "access": "sqlite3 URI mode=ro; topic ID/type discovered from topics table; rclpy.deserialize_message and installed generated type; no node or ROS initialization",
+    "query": "SELECT timestamp,data FROM messages WHERE topic_id=? AND timestamp>=? ORDER BY timestamp; select exact message.header stamp matching tracker consumption; stop when stamp exceeds target",
+    "trajectory": {
+      "topic": "/trajectory_infos",
+      "bag_timestamp_ns": 345887160646,
+      "header_stamp_ns": 345887160646,
+      "destination_command": 2,
+      "stage_goal_xy_yaw": [
+        234.35090476392563,
+        -228.84839584062,
+        -3.1380950443089217
+      ],
+      "points": 161,
+      "speed_min": 0.0,
+      "speed_max": 0.0,
+      "task_command": 0,
+      "estop_command": 0
+    },
+    "odometry": {
+      "topic": "/chassis/odom",
+      "bag_timestamp_ns": 345937160646,
+      "header_stamp_ns": 345937160646,
+      "pose_xy_yaw": [
+        234.20043405387582,
+        -228.8448827122121,
+        -3.1351456732229295
+      ],
+      "longitudinal_speed_mps": -2.142187067380714e-07
+    },
+    "time_scope": "These recorded bag timestamps equal simulation header stamps, not Unix wall timestamps."
+  },
+  "independent_geometry": {
+    "stage_distance_m": 0.1505117160027817,
+    "stage_along_m": -0.15045750215080628,
+    "stage_heading_error_rad": 0.002949371085992247,
+    "excess_over_tracker_arrival_distance_m": 0.0005117160027817147,
+    "request_goal": {
+      "x": 234.3809068894904,
+      "y": -228.84895109327476,
+      "yaw": -3.138094857814083,
+      "z": 0.0
+    },
+    "request_to_stage_goal_delta_m": 0.0300072631860243,
+    "final_request_position_error_m": 0.18051868634365345
+  },
+  "existing_thresholds_and_branch": {
+    "tracker_arrival_distance_m": 0.15,
+    "tracker_arrival_yaw_rad": 0.13962634015954636,
+    "tracker_overshoot_along_limit_m": -0.08,
+    "tracker_overshoot_distance_bound_m": 1.0,
+    "tracker_heading_stop_distance_m": 0.12,
+    "tracker_stopped_speed_mps": 0.005,
+    "tracker_stopped_hold_sim_seconds": 1.0,
+    "archive_final_request_position_m": 0.3,
+    "archive_final_heading_rad": 0.17453292519943295,
+    "archive_stopped_speed_mps": 0.05,
+    "branch": "near is false because stage distance>0.15; with stopped, projected native trajectory speed==0, along<-0.08 and distance<1, existing tracker raises destination_overshoot_outside_arrival_tolerance. Thresholds serve different stage/runtime and final-archive predicates and must not be silently equated."
+  },
+  "original_archive": {
+    "outcome": "FAILED",
+    "detail": "tracker failure: destination_overshoot_outside_arrival_tolerance",
+    "acceptance_passed": false,
+    "first_failure": "terminal_semantics",
+    "final_goal_error": {
+      "heading_rad": 0.002949184591153564,
+      "position_m": 0.18051868634365345
+    },
+    "full_checks": [
+      {
+        "detail": "writer_error='', dropped=0",
+        "name": "structured_evidence_complete",
+        "passed": true
+      },
+      {
+        "detail": "{\"duration_wall_seconds\": 160.39198984199902, \"enabled\": true, \"return_code\": 0, \"started\": true}",
+        "name": "rosbag_complete",
+        "passed": true
+      },
+      {
+        "detail": "non_ignored=0",
+        "name": "no_collision",
+        "passed": true
+      },
+      {
+        "detail": "max=0.02513165714775856, limit=0.5",
+        "name": "cross_track_error",
+        "passed": true
+      },
+      {
+        "detail": "speed=1.6040317837101115e-07, limit=0.05",
+        "name": "final_stop",
+        "passed": true
+      },
+      {
+        "detail": "sim_regressions=0, nonpositive_wall=0",
+        "name": "sim_time_monotonic",
+        "passed": true
+      },
+      {
+        "detail": "outcome=FAILED",
+        "name": "terminal_semantics",
+        "passed": false
+      },
+      {
+        "detail": "error=0.18051868634365345, limit=0.3",
+        "name": "final_position",
+        "passed": true
+      },
+      {
+        "detail": "error=0.002949184591153564, limit=0.17453292519943295",
+        "name": "final_heading",
+        "passed": true
+      }
+    ],
+    "note": "Final numeric position passing the archive 0.3m gate does not override original FAILED terminal semantics."
+  },
+  "causal_order": [
+    "Original planner trajectory already has all zero speeds; tracker previously reports trajectory_stop without fault.",
+    "Tracker sequence3208 evaluates the original stage-arrival/overshoot boundary and latches the first archived tracker fault.",
+    "SceneManager existing tracker-failure branch marks FAILED, revokes control and requests native Action cancellation for cleanup.",
+    "Probe observes original FAILED and exits with failure; requests.jsonl contains set_initial_pose/set_goal/start_task only, no probe cancel_task.",
+    "The last CSV frame can precede the asynchronously received failure context and still show VEHICLE_MOVING/accepted; original task event/outcome records explicitly remain FAILED."
+  ],
+  "diagnostic_intervention": {
+    "direct_business_or_safety_action": "No evidence of a new diagnostic decision causing this failure. Original tracker geometry branch explains the exact reason and thresholds. Tracker publishes original control/status before its diagnostic observation; resource diagnostics only alter diagnostic health/evidence.",
+    "source_changes_during_run": [],
+    "installed_changes_during_run": [],
+    "probe_changes_during_run": [],
+    "limit": "No claim of zero diagnostic timing overhead. This review does not establish the root cause of the small physical stopping variation or quantify scheduling/control-response effects."
+  },
+  "authorization": {
+    "continue_without_business_change": "Read-only compare successful/failed approach trajectories, goal mapping, timing and controls; retain this failure and report the original capability boundary.",
+    "requires_explicit_design_confirmation": "Changing tracker arrival/overshoot thresholds, terminal semantics or safety latch; changing target mapping, controller/speed behavior or native stopping algorithm. PROJECT_CONTRACT section7 and algorithm-authenticity rules require a separately explained scope and acceptance decision. Do not raise 0.15 to0.3 or add epsilon solely to make this run pass.",
+    "numerical_gates": "No new acceptance gate approved or changed by this review."
+  },
+  "cleanup": {
+    "stop_exit_code": 0,
+    "state_released": true,
+    "launcher_exit_code": 130,
+    "carla_signal11": true
+  },
+  "limitations": [
+    "First-trigger boundary is confirmed; root cause of the approximately0.512mm excess beyond the stage-arrival tolerance is not yet established.",
+    "The requested goal differs from the consumed native stage goal by approximately30mm; this difference is measured, not classified as a mapping defect without source/contract analysis.",
+    "Do not call this three repeats passed, or treat unexecuted obstacle repeats as failures or successes.",
+    "P01 remains open; no full ET7 or user-visible acceptance claim."
+  ],
+  "source_locations": [
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py:11",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py:23",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py:274",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py:286",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py:1520"
+  ],
+  "evidence_sha256": {
+    "/home/leador/planning_sim/log/startup-20261026-182223/tasks/s8-1-1793010343837-7/scene.yaml": "35b596308193fc09d07247080880a6db8bd1c33b89e982f46a366c25d680842e",
+    "/home/leador/planning_sim/log/startup-20261026-182223/tasks/s8-1-1793010343837-7/metrics.json": "95abf3c5f321e1d8136a36e3d148cd58ee23aa6e4fb1593ffa2830a25d7ea692",
+    "/home/leador/planning_sim/log/startup-20261026-182223/tasks/s8-1-1793010343837-7/manifest.json": "685051754400d10a908e5565b7f8e972b550ca9b93796f873574a9fc79144dec",
+    "/home/leador/planning_sim/log/startup-20261026-182223/tasks/s8-1-1793010343837-7/trajectory_samples/tracker_status.jsonl": "cfbbb4f450b4307a43906d4a766caa573c4ba654146e8e8e5cc7ee4b0fc2914c",
+    "runs/extra-task-7/20261026/continuation-01/native-repeat-27/goal-repeat/requests.jsonl": "d92d09f7f836b767347fad23bd9e06bf61dc3bf0d2cfb8e602f57f7640e0a578",
+    "runs/extra-task-7/20261026/continuation-01/native-repeat-27/result.json": "511492c8472155fdc604d8b7b57599c38d7de164a0e20b6e9632ed27f0304e10"
+  }
+}

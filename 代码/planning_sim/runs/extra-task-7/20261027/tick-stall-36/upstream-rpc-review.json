@@ -1,0 +1,23 @@
+{
+  "status": "READ_ONLY_UPSTREAM_TAG_REVIEW_NOT_LOCAL_ENGINE_MODIFICATION",
+  "tag": "0.9.16",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/client/detail/Client.cpp",
+      "fact": "GetWheelSteerAngle uses CallAndWait for get_wheel_steer_angle; GetControl is separately cached in Vehicle.cpp."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/PythonAPI/carla/source/libcarla/Actor.cpp",
+      "fact": "Wheel angle is directly bound; unlike some other methods, this entry does not use a WITHOUT_GIL wrapper. Inspect local build origin before asserting identical binary internals."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Server/CarlaServer.cpp",
+      "fact": "Wheel getter is BIND_SYNC."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Game/CarlaEngine.cpp",
+      "fact": "OnPreTick processes RPC with RunSome; this source is not evidence identifying the current delay as GC/rendering/scheduler."
+    }
+  ],
+  "constraint": "No replacement of true physical wheel angles by control command/zero/old data. LP consumes real_angle at its geometric calculation sites. No engine patch or dependency install."
+}

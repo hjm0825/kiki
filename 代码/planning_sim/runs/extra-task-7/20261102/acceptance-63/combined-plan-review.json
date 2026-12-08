@@ -1,0 +1,73 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-combined-plan-independent-review",
+  "date": "2026-11-02",
+  "reviewer": "combined_review",
+  "status": "CONDITIONALLY_READY_WITH_RUNNER_CLEANUP_FIX_AND_EXPLICIT_RAW_AUDIT",
+  "scope": "Read-only review of unexecuted62 public-service probes and observer/resource dependencies; no simulation/tests run, no production source changed. Paths relative to repository root.",
+  "reviewed_sha256": {
+    "runs/extra-task-7/20261031/acceptance-62/run-combined.py": "4c5712865a00ebb8b2e9908d70e5047b2996c5c098da6a95543bc315e7f75779",
+    "runs/extra-task-7/20261031/acceptance-62/probe-road-combined.py": "c334abdc8ec4fdc4b28dd65e250303d4c6caf61814e7aac19864d0e607a38326",
+    "runs/extra-task-7/20261031/acceptance-62/probe-dynamic-native.py": "234064273013ef8124a0184e7d269c8205df0e04b9dc342f768d1d46a36d52dc",
+    "runs/extra-task-7/20261031/acceptance-62/observe_live.py": "37be41696abde2179ebdb5e9127566ecb641df9c0323e47fc0d54e77b68d7acd",
+    "runs/extra-task-7/20261031/acceptance-62/sample-resources-23.py": "730e3b49f75f2037cb84e4cd072ac72af86569842e51339ad994a23212a54fe9",
+    "runs/extra-task-7/20261031/acceptance-62/gpu-observation-23.py": "82c2c74355f31c30b45213525e379e356e74e3dac6881968b43dcb598d9008fe"
+  },
+  "verified_design": [
+    "Requests match current Get/Preview/ApplyRoadConfiguration, SaveScene/LoadScene, ConfigureMotion/ControlMotion service schemas.",
+    "Probes use existing public scene/motion/task APIs and only cancel after observation or failure cleanup. They do not publish controls, alter trajectories, patch native output or tick CARLA.",
+    "Road probe captures original settings/bundle/assets, creates asymmetric l_53 candidate, edits and saves cube, changes it, loads saved scene and checks new actor identity, dimensions/pose and bundle, then restores original setting/bundle and checks original asset hashes.",
+    "Motion probe configures lead vehicle0.2m/s20m ahead and observes genuine motion; demands ego obstacle-stop while lead remains moving. This is a declared finite scenario, not general dynamic prediction/bypass acceptance.",
+    "Observers are read-only; resource process scope uses saved launcher/ROS/CARLA start identities. gpu-observation-23.py must accompany copied sampler.",
+    "Root resolution parents[4] remains correct when copied to63. Output directories use exclusive creation. Runner has1200s/12GiB limit and normal owner stop150s."
+  ],
+  "required_before_run": [
+    {
+      "id": "R1",
+      "severity": "process_cleanup",
+      "finding": "Runner sends scenario SIGINT then waits45s; timeout only records note. Its finally may still be restoring map for substantially longer; after owner stop there is no wait/poll for remaining scenario process and no requirement that it exited.",
+      "minimal_fix": "After normal owner stop, bounded wait for this exact Popen; if still live terminate only that owned probe and record forced termination/failed restoration. Reap/poll every child before completion. Never mark restored after forced termination."
+    },
+    {
+      "id": "R2",
+      "severity": "readiness_preflight",
+      "finding": "Start script may reuse independent CARLA before runner verifies carla.owned=1; post-start assertion is too late to guarantee no other world was changed.",
+      "minimal_fix": "Before start, parent must establish free2000/known ROS domain and empty registry with host process visibility. Do not use unrelated running CARLA. Existing current task requires uniqueA session."
+    }
+  ],
+  "required_post_run_audit": [
+    "Road: verify current effective geometry and actual /json_route_map, GP/NavLimit, PlanningInput show the edited l_53 value on the executed path; changed world hash alone does not prove consumer/route field coverage.",
+    "Road: raw cube observations, saved scene, post-load dimensions/pose, all task path consumers, physical support/collision facts, complete archive and original restoration must be audited; summary flags alone insufficient.",
+    "Dynamic: match configured motion actor identity/epoch and actual movement to obstacle/perception input, native PlanningResult, TrajectoryInfos, tracker command, applied control and odometry deceleration/stopped interval. Confirm no platform safety brake/latch supplied the claimed native stop; contextOBSTACLE_STOPPED alone insufficient.",
+    "Original metrics acceptance remains unchanged; dynamic probe collects original aggregate but does not require it true. Its collected status is not dynamic native PASS until raw causal audit resolves aggregate scope.",
+    "Audit both success and failure cleanup/normal owner shutdown, source/install/probe freeze, registry and child exits. Scenario collection does not close ET7."
+  ],
+  "coverage_limits": [
+    "Road probe changes one l_53 left_count; it does not independently test every bend/intersection/gap or reverse travel, nor prove native bypass.",
+    "Dynamic case is one moving lead vehicle; it does not establish all mixed vehicle/pedestrian paths or predictive avoidance.",
+    "Observer summary latest only is insufficient to prove all transactional identities; rawobservations.jsonl and authority logs cover history and must be joined."
+  ],
+  "reusable_history": [
+    {
+      "entry": "docs/03_扩展任务/Extra-Task-3实施与验证记录.md",
+      "lines": "252-318",
+      "machine_record": "runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/closure-summary-1.json",
+      "readback": "CLOSED_ACCEPTED_FINITE_SCOPE; six declared classes three tasks each; cross-seam/bridge/b278sharpbend/widthtransition/l104asymmetricreverse/originalb170, total18 tasks2695physical samples; original GP/NavLimit/LP and rawcollision/support independently audited. Reverse recipe2/1/1.5->1/2/1.5.",
+      "applicability": "Historical sealed finite scope, not current ET7 automatic PASS. Join current relevant production/installation fingerprints or unchanged logic before reuse; no need to invent all-network continuous intersection/body-envelope gate."
+    },
+    {
+      "entry": "docs/03_扩展任务/Extra-Task-5原生源码缺陷台账.md",
+      "lines": "3-67",
+      "readback": "Original bypass/return/speed/lane-boundary failures retained and explicitly deferred as native algorithm scope. Platform support/collision/input safety/recovery remain required.",
+      "applicability": "Use to preserve native failures rather than broaden scope into algorithm repairs. New platform failures cannot be labelled native without evidence."
+    }
+  ],
+  "reverse_lane_source_locations": [
+    "ws/src/route_map_server/src/map_parser.cpp:443-444 parses native left/right fields",
+    "ws/src/global_path_planner/route_planner/src/route_planner.cpp:2100-2102 swaps at reverse-edge branch",
+    "ws/src/move_base/src/move_base.cpp:1352/1454 exposes native NavLimit consumption",
+    "ws/src/carla_sim_adapter/test/test_road_config.py:test_zero_counts_retain_common_width_and_reverse_once tests geometry config, but not full native consumer chain"
+  ],
+  "test_actions": "AST parse of six probe/observer files only; no execution or physical result claimed.",
+  "retention": "Small review/fingerprints kept with63 through acceptance/rollback/dispute closure; review2026-11-30. No archival/deletion."
+}

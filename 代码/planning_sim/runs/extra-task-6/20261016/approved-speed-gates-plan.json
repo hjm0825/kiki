@@ -1,0 +1,97 @@
+{
+  "status": "USER_APPROVED_PREDECLARED_REVALIDATION",
+  "recorded_local": "2026-10-16T14:41:20.603402",
+  "physics": {
+    "main_step": 0.05,
+    "max_substep": 0.005,
+    "max_substeps": 10
+  },
+  "constant_cases": [
+    {
+      "name": "car-low",
+      "kind": "vehicle",
+      "speed": 0.1,
+      "distance": 3
+    },
+    {
+      "name": "car-half",
+      "kind": "vehicle",
+      "speed": 0.5,
+      "distance": 8
+    },
+    {
+      "name": "car-one",
+      "kind": "vehicle",
+      "speed": 1.0,
+      "distance": 15
+    },
+    {
+      "name": "ped-low",
+      "kind": "pedestrian",
+      "speed": 0.05,
+      "distance": 1.5
+    },
+    {
+      "name": "ped-eight",
+      "kind": "pedestrian",
+      "speed": 0.8,
+      "distance": 8
+    },
+    {
+      "name": "ped-one",
+      "kind": "pedestrian",
+      "speed": 1.0,
+      "distance": 10
+    }
+  ],
+  "acceleration_cases": [
+    {
+      "name": "vehicle-accel",
+      "kind": "vehicle",
+      "speed": 1.0,
+      "initial_speed": 0.0,
+      "acceleration": 0.1,
+      "distance": 12.0
+    },
+    {
+      "name": "vehicle-decel",
+      "kind": "vehicle",
+      "speed": 1.0,
+      "initial_speed": 1.0,
+      "acceleration": -0.1,
+      "distance": 20.0
+    },
+    {
+      "name": "pedestrian-accel",
+      "kind": "pedestrian",
+      "speed": 1.0,
+      "initial_speed": 0.0,
+      "acceleration": 0.1,
+      "distance": 12.0
+    },
+    {
+      "name": "pedestrian-decel",
+      "kind": "pedestrian",
+      "speed": 1.0,
+      "initial_speed": 1.0,
+      "acceleration": -0.1,
+      "distance": 20.0
+    }
+  ],
+  "gates": {
+    "startup": "first RUNNING frame origin; enter abs error <= max(0.03,0.05*target) by 5 sim seconds and stay for >=1 sim second in consecutive physical frames",
+    "cruise": "RUNNING, elapsed >=5s, reference equals configured constant target within 1e-6; require >=1s consecutive observed cruise; no physical data smoothing",
+    "vehicle": {
+      "p95": 0.03,
+      "max_abs_error": 0.06
+    },
+    "pedestrian": {
+      "p95": 0.02,
+      "max_abs_error": 0.05
+    },
+    "measurement": "vehicle signed longitudinal from independent CARLA snapshot yaw/velocity; pedestrian 3D norm; join exact actor/frame to authoritative archive; all RUNNING must match",
+    "full_report": "all RUNNING includes startup/end brake, never replaced by cruise subset",
+    "acceleration": "finite behavior and recording verification, no newly invented numeric acceleration tracking gate"
+  },
+  "scope": "named finite cases, no arbitrary parameter/route guarantee; UI shall identify verified range only after tests"
+}

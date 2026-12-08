@@ -1,0 +1,81 @@
+{
+  "reviewer": "/root/et5_native_audit",
+  "status": "FAILED_MODE1_SELECTED_CASE_PHYSICAL_SUPPORT_AND_TIMEOUT",
+  "reviewed_result_sha256": "22edc02bec3585721d5ff51c10c558e5f3c9467284457bae55077c523f598ffb",
+  "scope": "First l46 .1->.65 mode1 cap.2 cone.4 trial only; other two not run; no general claim that all mode1 capability is absent",
+  "task_id": "s8-3-1791974453778-4",
+  "native_facts": {
+    "input_original_points": 474,
+    "auxiliary_extension_points": 161,
+    "planning_results_stream_records": 3627,
+    "planning_stage_records": 1814,
+    "control_stage_records": 1813,
+    "first_is_bypass_true_sim": 111.430757469,
+    "scanned_last_planning_sim": 295.080760206,
+    "maximum_absolute_normal_reference_point_lateral_m": 2.1392506375808162,
+    "source_road_half_width_m": 2.25,
+    "planning_snapshots_normal_prefix_outside_halfwidth": 0,
+    "captured_trajectory_messages": 1510,
+    "all_captured_trajectory_speed_values_finite": true,
+    "maximum_absolute_trajectory_speed_mps": 0.20000000298023224,
+    "limitation": "Reference-point corridor and finite velocity checks do not establish complete vehicle/wheel swept envelope or exact control-cycle association; success gates were not reached after timeout"
+  },
+  "physical_facts": {
+    "samples": 462,
+    "body_corner_first_unsupported_frame": 9013,
+    "wheel_support_first_failed_sample_index": 180,
+    "wheel_support_first_failed_frame": 9067,
+    "wheel_support_first_failed_wall": 32511.853518101,
+    "nearest_odom_sim": 176.930758445,
+    "first_unsupported_wheel_index_zero_based": 1,
+    "first_unsupported_wheel_map_xy": [
+      835.2097929249586,
+      -231.79933977829484
+    ],
+    "first_unsupported_wheel_lateral_m": 2.2862516526850993,
+    "first_unsupported_wheel_bottom_z_m": -0.20749582290649415,
+    "first_unsupported_ray": "Car hits only; no road-plane hit at z approximately0",
+    "unsupported_samples": 282,
+    "wheel_height_violation_samples": 282,
+    "minimum_wheel_bottom_z_m": -0.6175647544860839,
+    "maximum_absolute_roll_degrees": 17.723508834838867,
+    "maximum_absolute_pitch_degrees": 8.767333030700684,
+    "minimum_vehicle_reference_z_m": -0.06701900064945221,
+    "vehicle_reference_z_below_minus0_1_samples": 0,
+    "sampled_obstacle_bbox_gap_min_m": 0.690543120587099,
+    "bbox_gap_samples": 447
+  },
+  "collisions": {
+    "count": 37,
+    "all_other_actor_type": "static.unknown",
+    "all_ignored": true,
+    "all_reason": "OpenDRIVE carrier mesh",
+    "nonignored_count": 0,
+    "first_frame": 9069,
+    "first_sim": 177.030758447,
+    "last_sim": 229.680759231,
+    "interpretation": "Carrier contact events begin two frames after first sampled wheel-support failure; no evidence these events are cone collisions"
+  },
+  "terminal_before_cleanup": {
+    "task_goal_not_reached": true,
+    "destination_distance_m": 14.2324034909777,
+    "tracker_reason": "tracking",
+    "tracker_target_speed_mps": 0.20000000298023224,
+    "tracker_fault": ""
+  },
+  "observer_gap": {
+    "finding": "Task wait checked terminal task or tracker fault, while wheel support/height/collision gates were deferred until after the wait. Physical failure did not trigger prompt cancellation; task timed out at180s.",
+    "recommendation": "Before any future physical run, existing sampled wheel-support/height/collision gate failure should record evidence, stop the trial, issue public CancelTask immediately and verify safe state/restoration. This is test supervision, not added native capability or proof of native protection."
+  },
+  "authorization_boundary": {
+    "body_exception": "Only body road-boundary excursion was allowed; it does not exempt wheel-support loss, abnormal wheel height or physical collision gates.",
+    "next_step": "Deliver bounded failure evidence and compare native full-envelope constraints, tracking/actuation and road-surface consistency using read-only diagnosis first. Do not preselect a layer or modify protected native code, tracker, or physical road without a concrete scoped proposal and user confirmation."
+  },
+  "restoration": {
+    "normal_restore": "PASS_ACTUAL_BASELINE_RESTORED",
+    "public_scene_restore": "PASS",
+    "actual_final_readback": "PASS",
+    "objects": 21
+  },
+  "reviewer_changed_production_or_executed_tasks": false
+}

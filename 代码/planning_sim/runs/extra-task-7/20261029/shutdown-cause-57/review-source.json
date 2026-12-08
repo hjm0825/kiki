@@ -1,0 +1,38 @@
+{
+  "reviewer": "independent review_shutdown57",
+  "date": "2026-10-29",
+  "status": "PASS_SOURCE_AND_INSTALLED_CONVERSION_SCOPE_PENDING_LIVE",
+  "scope": "checkpoint57 delta against before/ only; no simulation or tests executed by reviewer",
+  "approved_scope": "approval.json and proposed-fix.md",
+  "findings": [],
+  "verified": [
+    "Both main deltas are restricted to authorized deferred-signal lifecycle; no business callbacks or controller parameters changed.",
+    "Helper reuses rclpy global single-threaded executor, adds/removes the same node once, and checks requested flag between spin_once calls. No new process/thread/tick/control/launcher owner.",
+    "SIGINT and SIGTERM handlers only set a boolean; repeated signals are idempotent. Original handlers restore on normal/error exit and partial installation error.",
+    "Callback RuntimeError is not filtered by text or context state; ordinary callback errors remain raised even after stop was requested. Scene bounded evidence remains then bare re-raise.",
+    "Existing diagnostic close/destroy precede context shutdown; new nested finally also attempts context shutdown if destroy raises. Existing KeyboardInterrupt handling remains unchanged.",
+    "Single in-flight callback is allowed to finish as explicitly approved; timeout_sec=.1 bounds only idle waiting. Existing launcher SIGTERM/SIGKILL remains needed for blocked callbacks.",
+    "30 targeted and891 full regression results exist; this review does not turn them into real signal/physical acceptance.",
+    "Independently read all6 fixed installed main result JSON and parent exit-code manifest:4 signal cases return0 with one callback/context valid before destroy;2 ordinary errors after SIGINT raise RuntimeError/exit1;handlers restored/context shut down in all6."
+  ],
+  "recommended_additional_boundaries": [],
+  "documentation_followup": [
+    "Mark README preapproval/no-production-change paragraphs as historical and link approval/current validation; parent acknowledged."
+  ],
+  "limitations": [
+    "Original55/56 exact signal location not captured; deterministic installed-library reproduction proves mechanism, not every historical instance unique cause.",
+    "Actual LoadScene generation replacement/clean shutdown/archives and process absence remain required; installed conversion6-case validation independently read and passed within its fixture scope.",
+    "Original48–52 timing failures and S8 mixed aggregate false remain outside this fix."
+  ],
+  "reviewed_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/deferred_stop.py": "11110e2c5f940007b14c9d28cce80aa9fe2bb69e1f883ea414c0702e2ca361ba",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py": "58e9a1db9b6a49c9018d5c9a05d0742052c2d0f64dbfb75902e0b8def418f6ff",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": "2707471500edb41f5eab822708c676ff873696e33de127cdcc67c1c43e8b1a97",
+    "ws/src/carla_sim_adapter/test/test_deferred_stop.py": "3eecfecdfb9e5d0fac9f47ba7a8b907961c3cfa827fc1fb671df866158bba85f",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_events.py": "1c677f66de58857e1bf83d9b5392eeb395c29c053a8d7d887f0c7ef5bc493dac"
+  },
+  "recommended_additional_boundaries_completed": [
+    "Initialization raises: new4 parameterized boundaries confirm original error and restored handlers for both mains.",
+    "Stop requested during successful init: factory skipped and context shutdown attempted for both mains;34 targeted tests pass."
+  ]
+}

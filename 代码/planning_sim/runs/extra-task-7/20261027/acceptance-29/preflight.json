@@ -1,0 +1,34 @@
+{
+  "status": "PREFLIGHT_COMPLETE",
+  "date": "2026-10-27 Asia/Shanghai",
+  "root": "/home/leador/planning_sim",
+  "basis": "cwd and git top-level agree",
+  "head": "b56cee81cd639c2bc1e70269af873077cf66a551",
+  "contract": "CONFIRMED; ET7 design 2026-10-19 and lifecycle v4 2026-10-26 approved",
+  "previous_checkpoint": "runs/extra-task-7/20261026/continuation-01/checkpoint-28.json",
+  "preservation": "Existing dirty changes preserved; no production edits planned for lifecycle/UI evidence supplementation. Original raw logs append-only.",
+  "entrypoints": [
+    "start_simulation.sh",
+    "stop_simulation.sh",
+    "ws/colcon build --symlink-install"
+  ],
+  "evidence_roles": {
+    "docs": "control",
+    "log": "raw",
+    "runs": "acceptance",
+    "ws/log": "build internal"
+  },
+  "environment": {
+    "ROS": "Humble",
+    "gpu_host": "RTX A4000, driver595.99.02,44C",
+    "sandbox": "GPU unavailable in sandbox; host read-only escalation verified",
+    "disk_free": "785GiB",
+    "live_simulation": "none in host process scan; session state directory empty"
+  },
+  "user_instruction": "CARLA exit crash may remain if it does not affect simulation; do not undertake expensive CARLA source repair",
+  "next": [
+    "Recheck live run, archive, stop ordering and restart; preserve exit crash evidence",
+    "Fill installed UI evidence by starting a fresh bounded consumer per task",
+    "Continue complete ET7 coverage; preserve native failure separately; final numeric gates and visual acceptance require concrete review"
+  ]
+}

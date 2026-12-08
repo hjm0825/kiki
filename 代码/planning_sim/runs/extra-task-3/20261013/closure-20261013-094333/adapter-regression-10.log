@@ -1,0 +1,110 @@
+........................................................................ [ 28%]
+...........................FF........................................... [ 56%]
+........................................................................ [ 84%]
+............FFFF.........................                                [100%]
+=================================== FAILURES ===================================
+________ test_stationary_tangent_between_curvature_samples_is_rejected _________
+
+    def test_stationary_tangent_between_curvature_samples_is_rejected():
+        data=_feature_collection()
+        # Derivative x=(t-.123)*(t-2), y=0, with a root off the 1/32 sample grid.
+        v0=.246;v1=v0-2.123/2;v2=v0-2.123+1
+        xs=[0,v0/3,(v0+v1)/3,(v0+v1+v2)/3]
+        data['features'][1]['geometry']['coordinates']=[xs[-1],0]
+        data['features'][2]['geometry'].update(type='MultiPoint',coordinates=[[x,0] for x in xs])
+>       with pytest.raises(RoadConfigError) as error:build_road_world(data,0,0)
+E       Failed: DID NOT RAISE <class 'carla_sim_adapter.road_config.RoadConfigError'>
+
+ws/src/carla_sim_adapter/test/test_road_config.py:189: Failed
+_______ test_stationary_repeated_root_with_negative_roundoff_is_rejected _______
+
+    def test_stationary_repeated_root_with_negative_roundoff_is_rejected():
+        data=_feature_collection()
+        controls=[[0,0],[1.2e-05,0],[-0.001976,0],[0.32736933333333335,0]]
+        data['features'][1]['geometry']['coordinates']=controls[-1]
+        data['features'][2]['geometry'].update(type='MultiPoint',coordinates=controls)
+>       with pytest.raises(RoadConfigError) as error:build_road_world(data,0,0)
+E       Failed: DID NOT RAISE <class 'carla_sim_adapter.road_config.RoadConfigError'>
+
+ws/src/carla_sim_adapter/test/test_road_config.py:198: Failed
+_ test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.0-False] _
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26130940>
+cancel = False, newest_speed = 0.0
+
+    @pytest.mark.parametrize('cancel',[False,True])
+    @pytest.mark.parametrize('newest_speed',[0.0,0.1])
+    def test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel(node,cancel,newest_speed):
+        node.odom.pose.pose.position.x=9.9;node.stopped_since=8.0;node.cancel=cancel
+        future=copy.deepcopy(node.odom);future.header.stamp=Time(sec=10,nanosec=50000000)
+        future.pose.pose.position.x=12.0;future.twist.twist.linear.x=newest_speed
+        node.on_odom(future);node.tick()
+>       assert not node.feedback_pub.messages and not node.fault
+E       AssertionError: assert (not [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=2)])
+E        +  where [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=2)] = <test_tracker_ros_callbacks.Publisher object at 0x729f2610a7a0>.messages
+E        +    where <test_tracker_ros_callbacks.Publisher object at 0x729f2610a7a0> = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26130940>.feedback_pub
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:137: AssertionError
+_ test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.0-True] __
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26190940>
+cancel = True, newest_speed = 0.0
+
+    @pytest.mark.parametrize('cancel',[False,True])
+    @pytest.mark.parametrize('newest_speed',[0.0,0.1])
+    def test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel(node,cancel,newest_speed):
+        node.odom.pose.pose.position.x=9.9;node.stopped_since=8.0;node.cancel=cancel
+        future=copy.deepcopy(node.odom);future.header.stamp=Time(sec=10,nanosec=50000000)
+        future.pose.pose.position.x=12.0;future.twist.twist.linear.x=newest_speed
+        node.on_odom(future);node.tick()
+>       assert not node.feedback_pub.messages and not node.fault
+E       AssertionError: assert (not [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=9)])
+E        +  where [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=9)] = <test_tracker_ros_callbacks.Publisher object at 0x729f26110250>.messages
+E        +    where <test_tracker_ros_callbacks.Publisher object at 0x729f26110250> = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26190940>.feedback_pub
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:137: AssertionError
+_ test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.1-False] _
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26129a50>
+cancel = False, newest_speed = 0.1
+
+    @pytest.mark.parametrize('cancel',[False,True])
+    @pytest.mark.parametrize('newest_speed',[0.0,0.1])
+    def test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel(node,cancel,newest_speed):
+        node.odom.pose.pose.position.x=9.9;node.stopped_since=8.0;node.cancel=cancel
+        future=copy.deepcopy(node.odom);future.header.stamp=Time(sec=10,nanosec=50000000)
+        future.pose.pose.position.x=12.0;future.twist.twist.linear.x=newest_speed
+        node.on_odom(future);node.tick()
+>       assert not node.feedback_pub.messages and not node.fault
+E       AssertionError: assert (not [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=2)])
+E        +  where [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=2)] = <test_tracker_ros_callbacks.Publisher object at 0x729f261064a0>.messages
+E        +    where <test_tracker_ros_callbacks.Publisher object at 0x729f261064a0> = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26129a50>.feedback_pub
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:137: AssertionError
+_ test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.1-True] __
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26126f80>
+cancel = True, newest_speed = 0.1
+
+    @pytest.mark.parametrize('cancel',[False,True])
+    @pytest.mark.parametrize('newest_speed',[0.0,0.1])
+    def test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel(node,cancel,newest_speed):
+        node.odom.pose.pose.position.x=9.9;node.stopped_since=8.0;node.cancel=cancel
+        future=copy.deepcopy(node.odom);future.header.stamp=Time(sec=10,nanosec=50000000)
+        future.pose.pose.position.x=12.0;future.twist.twist.linear.x=newest_speed
+        node.on_odom(future);node.tick()
+>       assert not node.feedback_pub.messages and not node.fault
+E       AssertionError: assert (not [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=9)])
+E        +  where [ld_control_feedback_msgs.msg.ControlFeedback(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=10, nanosec=0), frame_id='map'), feedback=9)] = <test_tracker_ros_callbacks.Publisher object at 0x729f2614a6e0>.messages
+E        +    where <test_tracker_ros_callbacks.Publisher object at 0x729f2614a6e0> = <carla_sim_adapter.tracker_node.TrackerNode object at 0x729f26126f80>.feedback_pub
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:137: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261013/closure-20261013-094333/adapter-regression-10.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_config.py::test_stationary_tangent_between_curvature_samples_is_rejected
+FAILED ws/src/carla_sim_adapter/test/test_road_config.py::test_stationary_repeated_root_with_negative_roundoff_is_rejected
+FAILED ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py::test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.0-False]
+FAILED ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py::test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.0-True]
+FAILED ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py::test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.1-False]
+FAILED ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py::test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel[0.1-True]
+6 failed, 251 passed in 2.39s

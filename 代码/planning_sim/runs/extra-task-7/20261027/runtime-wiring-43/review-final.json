@@ -1,0 +1,29 @@
+{
+  "status": "PASS_METHOD_WIRING_SCOPE",
+  "reviewer": "independent agent /root/et7_acceptance_review",
+  "production_source_unchanged": true,
+  "source_tests": 14,
+  "installed_tests": 14,
+  "evidence": [
+    "plan.json",
+    "tests.xml",
+    "installed.xml",
+    "source-before.json",
+    "source-after.json",
+    "artifacts/",
+    "installed-artifacts/"
+  ],
+  "findings": [
+    "Six original rejection paths invoked through real CarlaRuntime._on_control and ControlGate with actual DiagnosticSource.",
+    "Rejected message preserves prior valid output, native timeout brakes, fresh accepted command still cannot bypass explicit control/fault gates.",
+    "Five truth failures originate in synthetic CARLA read/stamp boundary then real _publish_truth constructs and observes original messages.",
+    "Published messages compared before/after observation and against no-diagnostics method baseline.",
+    "Original publisher errors propagate without fabricated work completion; diagnostic report exception does not interrupt original publication."
+  ],
+  "limits": [
+    "No physical CARLA or DDS validation in43.",
+    "Runtime health OK is an explicitly synthetic fixture basis for the rejection ledger; does not prove real tick health.",
+    "Safety proof is unmodified fields and direct original ControlGate output; not vehicle braking in physics.",
+    "Recovery clock is controlled and real Source state machine is exercised; not a wall-clock runtime stability claim."
+  ]
+}

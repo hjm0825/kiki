@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-02",
+  "status": "APPROVED_WITH_REQUIRED_INTERCOMMIT_GAP_COVERAGE",
+  "reviewer": "native_attribution",
+  "proposal": "Bounded read-only MotionArchive writer timing, optional final manifest diagnostic, one <=180s needed public concurrent task, no ACK/deadline changes.",
+  "required_coverage": [
+    "Measure wall and thread CPU around dequeue/write/flush/decode/commit and bounded maxima; retain at most16 slow samples.",
+    "Also measure last-commit to current-commit interval with source stamps and queue depth; only get-after stage timings can miss scheduling stalls between iterations.",
+    "Distinguish normal empty queue wait from backlogged writer progress stall.",
+    "Publish diagnostics only after current real commit boundary; do not reorder operations to make ACK healthier.",
+    "Preserve failed finalization behavior and original manifest semantics; optional additive diagnostics field must not imply success.",
+    "At most one 180s sampling run; stop on useful fault evidence or deadline. Non-reproduction is not proof that old stall root cause was repaired."
+  ],
+  "tests_recommended": [
+    "Writer success commits only after successful write+flush.",
+    "Injected delayed writer retains stale ACK and invokes original safety response.",
+    "No queue drop/error/finalization semantics change; bounded samples cap at16."
+  ],
+  "not_authorized": "This review does not authorize changing safety thresholds, swapping persistence guarantee for enqueue ACK, or attributing a stage without observations."
+}

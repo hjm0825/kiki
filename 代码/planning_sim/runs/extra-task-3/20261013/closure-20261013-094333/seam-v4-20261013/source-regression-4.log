@@ -1,0 +1,111 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-6.2.5, py-1.10.0, pluggy-0.13.0
+rootdir: /home/leador/planning_sim/ws/src/carla_sim_adapter
+plugins: ament-lint-0.12.15, launch-testing-ros-0.19.14, ament-xmllint-0.12.15, ament-pep257-0.12.15, ament-copyright-0.12.15, ament-flake8-0.12.15, launch-testing-1.0.15, colcon-core-0.21.3, cov-3.0.0
+collected 283 items
+
+ws/src/carla_sim_adapter/test/test_adapter_core.py ................      [  5%]
+ws/src/carla_sim_adapter/test/test_coordinates.py ........               [  8%]
+ws/src/carla_sim_adapter/test/test_ground_builder.py .......             [ 10%]
+ws/src/carla_sim_adapter/test/test_map_bundle.py ...                     [ 12%]
+ws/src/carla_sim_adapter/test/test_map_import.py ........                [ 14%]
+ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py ............ [ 19%]
+...                                                                      [ 20%]
+ws/src/carla_sim_adapter/test/test_road_bundle.py ............           [ 24%]
+ws/src/carla_sim_adapter/test/test_road_config.py ...................... [ 32%]
+...............                                                          [ 37%]
+ws/src/carla_sim_adapter/test/test_road_seams.py ....................... [ 45%]
+F..                                                                      [ 46%]
+ws/src/carla_sim_adapter/test/test_road_services.py ......               [ 48%]
+ws/src/carla_sim_adapter/test/test_route_probe.py .                      [ 49%]
+ws/src/carla_sim_adapter/test/test_route_visualization.py .              [ 49%]
+ws/src/carla_sim_adapter/test/test_s7_launch_files.py ........           [ 52%]
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py ...........    [ 56%]
+ws/src/carla_sim_adapter/test/test_s8_contracts.py ....                  [ 57%]
+ws/src/carla_sim_adapter/test/test_s8_resource_monitor.py ...            [ 58%]
+ws/src/carla_sim_adapter/test/test_scene_core.py .....................   [ 66%]
+ws/src/carla_sim_adapter/test/test_scene_path_visualization.py ...       [ 67%]
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py ...........        [ 71%]
+ws/src/carla_sim_adapter/test/test_task_phase.py ..                      [ 71%]
+ws/src/carla_sim_adapter/test/test_task_phase_integration.py ........... [ 75%]
+........                                                                 [ 78%]
+ws/src/carla_sim_adapter/test/test_task_recording.py .......             [ 80%]
+ws/src/carla_sim_adapter/test/test_tracker_core.py ...................   [ 87%]
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py ............ [ 91%]
+..................                                                       [ 98%]
+ws/src/carla_sim_adapter/test/test_traffic_area_grant.py ...             [ 99%]
+ws/src/carla_sim_adapter/test/test_world_loader.py ..                    [100%]
+
+=================================== FAILURES ===================================
+___ test_shared_coordinate_alias_nodes_are_rejected_without_merging_topology ___
+
+    def test_shared_coordinate_alias_nodes_are_rejected_without_merging_topology():
+        data=chain();node=copy.deepcopy(data['features'][1]);node['properties']['id']='p_alias'
+        reverse=copy.deepcopy(data['features'][2]);reverse['properties'].update(id='l_3',startid='p_alias',endid='p_1')
+        reverse['geometry']['coordinates'].reverse();data['features'][4]['properties']['startid']='p_alias'
+        data['features'].extend((node,reverse));before=copy.deepcopy(data)
+        with pytest.raises(RoadConfigError,match='SHARED_ROAD_NODE_ALIAS'):
+>           build_road_world(data,0,0)
+
+ws/src/carla_sim_adapter/test/test_road_seams.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = {'features': [{'geometry': {'coordinates': [0.0, 0.0, 0.0], 'type': 'Point'}, 'properties': {'id': 'p_1', 'name': '', ...oint'}, 'properties': {'id': 'p_alias', 'name': '', 'yaw': 0.0}, 'type': 'Feature'}, ...], 'type': 'FeatureCollection'}
+origin_x = 0, origin_y = 0
+
+    def build_road_world(document, origin_x, origin_y):
+        """Build all edges with exact native extents and explicit risk diagnostics.
+    
+        This is a geometric candidate, not a physical acceptance result. Overlap,
+        junction and collision validation must precede activation eligibility.
+        """
+        if not all(math.isfinite(v) for v in (origin_x, origin_y)):
+            raise RoadConfigError("ORIGIN_INVALID", "origin must be finite")
+        edges, settings = normal_edges(document), read_settings(document)
+        root=ET.fromstring(build_flat_ground_xodr(1,1,name="planning_sim_native_roads"))
+        template=root.find("road");root.remove(template)
+        mapping=[]; risks=[]; groups={}; piece_count=0; connections=[];physical_length=0.0;ports=[]
+        nodes={f['properties']['id']:tuple(float(v) for v in f['geometry']['coordinates'][:2])
+               for f in document['features'] if f['geometry']['type']=='Point'}
+        all_points=[]
+        for edge_id in sorted(edges):
+            f=edges[edge_id]; kind=f['geometry']['type']
+            control=[tuple(float(v) for v in p[:2]) for p in f['geometry']['coordinates']]
+            if len(control)<2 or any(len(p)!=2 or not all(math.isfinite(v) for v in p) for p in control):
+                raise RoadConfigError("GEOMETRY_INVALID", edge_id)
+            cfg=settings[edge_id]
+            forward=(kind,tuple(control)); backward=(kind,tuple(reversed(control)))
+            key=min(forward,backward);reverse=forward!=key
+            oriented=cfg.reversed() if reverse else cfg
+            widths=(oriented.left_extent,oriented.right_extent)
+            node_ids=(f['properties']['startid'],f['properties']['endid'])
+            if reverse:
+                node_ids=tuple(reversed(node_ids))
+            if any(n not in nodes for n in node_ids):
+                raise RoadConfigError('END_NODE_MISSING',edge_id)
+            node_points=tuple(nodes[n] for n in node_ids)
+            if key in groups:
+                road_id,old_widths,old_nodes,old_node_ids=groups[key]
+                if old_widths!=widths:
+                    raise RoadConfigError("SHARED_ROAD_CONFIG_CONFLICT", edge_id)
+                if old_node_ids!=node_ids:
+>                   raise RoadConfigError('SHARED_ROAD_NODE_ALIAS',edge_id)
+E                   carla_sim_adapter.road_config.RoadConfigError: l_3
+
+ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py:296: RoadConfigError
+
+During handling of the above exception, another exception occurred:
+
+    def test_shared_coordinate_alias_nodes_are_rejected_without_merging_topology():
+        data=chain();node=copy.deepcopy(data['features'][1]);node['properties']['id']='p_alias'
+        reverse=copy.deepcopy(data['features'][2]);reverse['properties'].update(id='l_3',startid='p_alias',endid='p_1')
+        reverse['geometry']['coordinates'].reverse();data['features'][4]['properties']['startid']='p_alias'
+        data['features'].extend((node,reverse));before=copy.deepcopy(data)
+>       with pytest.raises(RoadConfigError,match='SHARED_ROAD_NODE_ALIAS'):
+E       AssertionError: Regex pattern 'SHARED_ROAD_NODE_ALIAS' does not match 'l_3'.
+
+ws/src/carla_sim_adapter/test/test_road_seams.py:156: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261013/closure-20261013-094333/seam-v4-20261013/source-regression-4.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_seams.py::test_shared_coordinate_alias_nodes_are_rejected_without_merging_topology
+======================== 1 failed, 282 passed in 2.42s =========================

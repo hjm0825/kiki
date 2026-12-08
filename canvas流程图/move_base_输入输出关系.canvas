@@ -1,0 +1,32 @@
+{
+	"nodes":[
+		{"id":"title","type":"text","x":0,"y":-800,"width":300,"height":60,"text":"# move_base 输入输出关系图"},
+		{"id":"movebase","type":"text","x":0,"y":-200,"width":300,"height":200,"text":"# MoveBase 核心节点\n\n## 主要功能\n- 路径规划与管理\n- 运动控制\n- 状态管理\n- 障碍物处理\n- 交通调度\n- 状态发布"},
+		{"id":"input_control","type":"text","x":-600,"y":-700,"width":280,"height":300,"text":"# 控制输入\n\n## /chassis/odom\nOdometry → 速度信息\n\n## /chassis/state\nUInt8MultiArray → 控制模式\n\n## /up_control\nPointStamped → 上位控制\n\n## /up_obs\nPointStamped → 障碍物信号\n\n## /nav/nav_pause\nPointStamped → 暂停信号\n\n## /nav/up_run_stste\nPointStamped → 运行状态"},
+		{"id":"input_ui","type":"text","x":-600,"y":-350,"width":280,"height":250,"text":"# UI输入\n\n## /ui/pause\nPointStamped → 暂停请求\n\n## /ui/continue\nPointStamped → 继续请求\n\n## /ui/goal_reached\nPointStamped → 手动确认到达\n\n## /ui/traffic_state\nPointStamped → 交通状态\n\n## /pause_point\nPointStamped → 暂停触发"},
+		{"id":"input_nav","type":"text","x":-600,"y":-50,"width":280,"height":250,"text":"# 导航输入\n\n## /json_route_map\nGeometryGraph → 路网地图\n\n## /respawn_path\nRoutePath → 重生路径\n\n## /nav/gps_info\nFloat64MultiArray → GPS信息\n\n## /set_replan_time\nUInt32 → 重规划时间\n\n## /reset_local_point\nPointStamped → 重置信号"},
+		{"id":"input_other","type":"text","x":-600,"y":250,"width":280,"height":180,"text":"# 其他输入\n\n## /locate_control\nPointStamped → 定位控制\n\n## /crosscheck_control\nPointStamped → 交叉口控制\n\n## /environment/static_obs/distance\nFloat64 → 静态障碍物距离"},
+		{"id":"output_control","type":"text","x":500,"y":-700,"width":300,"height":200,"text":"# 控制输出\n\n## cmd_vel\nTwist → 速度指令\n(linear.x, angular.z)\n\n## /move_base/vehiclecontrol\nVehicleControl → 车辆控制\n(steer, throttle, cmd_vel)"},
+		{"id":"output_status","type":"text","x":500,"y":-450,"width":300,"height":250,"text":"# 状态输出\n\n## /vehicle_state\nVehicleState → 车辆状态\n(位姿、速度、运行状态)\n\n## /task/realtime/info\nUInt8MultiArray → 任务信息\n(剩余距离、时间)\n\n## /nav/move_base/heartbeat\nBool → 心跳信号\n\n## /action_result\nPointStamped → Action结果"},
+		{"id":"output_path","type":"text","x":500,"y":-150,"width":300,"height":200,"text":"# 路径输出\n\n## /move_base/GlobalPlanner/plan\nPath → 全局路径可视化\n\n## /control_path\nPath → 控制路径可视化\n\n## /global_route_path\nRoutePath → 全局路由路径"},
+		{"id":"output_other","type":"text","x":500,"y":100,"width":300,"height":250,"text":"# 其他输出\n\n## /nav/current_limit\nNavLimit → 当前限制参数\n\n## /change_locate\nString → 定位切换指令\n\n## /ui/traffic_state/reply\nPointStamped → 交通回复\n\n## /obstime_count\nPointStamped → 障碍物等待计数\n\n## /decider_scene\nDeciderScene → 决策场景"},
+		{"id":"service_client","type":"text","x":-300,"y":480,"width":280,"height":150,"text":"# 服务客户端（请求）\n\n## /callroutepath\nGetRoutePath → 请求路网规划\n\n## /callfreepath\nGetRoutePath → 请求自由规划"},
+		{"id":"service_server","type":"text","x":200,"y":480,"width":280,"height":100,"text":"# 服务提供（响应）\n\n## /decider_scene_service\nGetDeciderSceneService"},
+		{"id":"action_server","type":"text","x":0,"y":-550,"width":300,"height":120,"text":"# Action Server\n\n## /move_base\n接收: MoveBaseGoal\n反馈: MoveBaseFeedback\n结果: MoveBaseResult"},
+		{"id":"tf","type":"text","x":-300,"y":-550,"width":200,"height":100,"text":"# TF变换\n\n## 订阅\nmap → base_link\n获取机器人位姿"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"input_control","toNode":"movebase","fromSide":"right","toSide":"left","label":"控制信号"},
+		{"id":"e2","fromNode":"input_ui","toNode":"movebase","fromSide":"right","toSide":"left","label":"UI信号"},
+		{"id":"e3","fromNode":"input_nav","toNode":"movebase","fromSide":"right","toSide":"left","label":"导航数据"},
+		{"id":"e4","fromNode":"input_other","toNode":"movebase","fromSide":"right","toSide":"left","label":"其他"},
+		{"id":"e5","fromNode":"movebase","toNode":"output_control","fromSide":"right","toSide":"left","label":"控制输出"},
+		{"id":"e6","fromNode":"movebase","toNode":"output_status","fromSide":"right","toSide":"left","label":"状态发布"},
+		{"id":"e7","fromNode":"movebase","toNode":"output_path","fromSide":"right","toSide":"left","label":"路径发布"},
+		{"id":"e8","fromNode":"movebase","toNode":"output_other","fromSide":"right","toSide":"left","label":"其他输出"},
+		{"id":"e9","fromNode":"action_server","toNode":"movebase","fromSide":"bottom","toSide":"top","label":"Action请求"},
+		{"id":"e10","fromNode":"tf","toNode":"movebase","fromSide":"bottom","toSide":"top","label":"位姿"},
+		{"id":"e11","fromNode":"movebase","toNode":"service_client","fromSide":"bottom","toSide":"top","label":"请求规划"},
+		{"id":"e12","fromNode":"movebase","toNode":"service_server","fromSide":"bottom","toSide":"top","label":"提供服务"}
+	]
+}

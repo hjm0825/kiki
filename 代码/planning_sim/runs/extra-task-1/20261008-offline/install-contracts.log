@@ -1,0 +1,97 @@
+uint8 EMPTY=0
+uint8 EDITABLE=1
+uint8 RUNNING=2
+uint8 STOPPING=3
+uint8 FAULT=4
+uint8 MAP_SWITCHING=5
+
+std_msgs/Header header
+	builtin_interfaces/Time stamp
+		int32 sec
+		uint32 nanosec
+	string frame_id
+uint64 scene_epoch
+string map_name
+string map_hash
+uint8 state
+bool carla_connected
+bool truth_ready
+bool map_ready
+bool algorithms_ready
+bool tracker_ready
+bool recording
+string run_id
+string fault_reason
+uint64 carla_frame
+float32 actual_speed_mps
+carla_sim_adapter carla-map-switch-supervisor
+Arguments (pass arguments as '<name>:=<value>'):
+
+    'map_file':
+        no description given
+        (default: PathJoinSubstitution('EnvVar('PLANNING_SIM_ROOT'), 'maps', 'imports', 'd6ec26c8798204ae', 'effective.json''))
+
+    'log_root':
+        no description given
+        (default: PathJoinSubstitution('EnvVar('PLANNING_SIM_ROOT'), 'runs', 's7', 'glog''))
+
+    'audit_file':
+        no description given
+        (default: PathJoinSubstitution('EnvVar('PLANNING_SIM_ROOT'), 'maps', 'imports', 'd6ec26c8798204ae', 'audit.json''))
+
+    'xodr_file':
+        no description given
+        (default: PathJoinSubstitution('EnvVar('PLANNING_SIM_ROOT'), 'maps', 'ground', 'business_374x675.xodr''))
+
+    'map_origin_x':
+        no description given
+        (default: '-17.386095144857876')
+
+    'map_origin_y':
+        no description given
+        (default: '-302.9793381615383')
+
+    'scene_epoch':
+        no description given
+        (default: '1')
+
+    'session_dir':
+        no description given
+        (default: PathJoinSubstitution('EnvVar('PLANNING_SIM_ROOT'), 'log', 'manual-session''))
+
+    'python_executable':
+        no description given
+        (default: '/home/leador/planning_sim/venv/bin/python')
+Arguments (pass arguments as '<name>:=<value>'):
+
+    'map_file':
+        no description given
+
+    'audit_file':
+        no description given
+
+    'map_origin_x':
+        no description given
+
+    'map_origin_y':
+        no description given
+
+    'scene_epoch':
+        no description given
+
+    'python_executable':
+        no description given
+
+    'session_dir':
+        no description given
+
+    'log_root':
+        no description given
+
+    'parameters':
+        no description given
+        (default: PathJoinSubstitution('FindPackageShare(pkg='carla_sim_adapter'), 'config', 's4_runtime.yaml''))
+
+    'task_id':
+        no description given
+        (default: 's6_acceptance')

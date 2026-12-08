@@ -1,0 +1,77 @@
+"""Candidate-only Source checks. Uses real ROS message types, fake node/publisher.
+No installed source mutation, ROS graph or CARLA input injection.
+"""
+import importlib.util,json,sys,threading,time
+from pathlib import Path
+from types import SimpleNamespace as NS
+import pytest
+base=Path(__file__).parent
+path=base/'candidate/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py'
+name='carla_sim_adapter._candidate_lease_source_21'
+spec=importlib.util.spec_from_file_location(name,path);candidate=importlib.util.module_from_spec(spec);sys.modules[name]=candidate;spec.loader.exec_module(candidate)
+class Node:
+ def create_publisher(self,*args):return NS(publish=lambda m:None)
+ def create_timer(self,*args,**kwargs):return args[1]
+def source(module='runtime'):
+ s=candidate.DiagnosticSource(Node(),module,stale_after={module:1.5,'truth':1.5,'motions':1.5});assert not s.error;return s
+def receipt(at=100,accepted=False,closed=False,epoch=1,task='actual'):
+ return dict(observed_monotonic_ns=at,actual_epoch=epoch,actual_task_id=task,
+  request=dict(scene_epoch=0,task_id='rejected-request',sequence=2,enabled=True,stamp_sec=1,stamp_nanosec=0),
+  receive_sim_seconds=1.,receive_wall_seconds=2.,accepted=accepted,original_reason='accepted' if accepted else 'context_mismatch',
+  gate_after_receive=dict(sequence=1,stamp=1.,wall=2.,started=True,enabled=not closed,closed=closed),
+  scope='historical receipt only; not current lease validity or control authorization')
+def snapshot(s):return next(m for m in s.snapshots(time.monotonic_ns()) if m.module_id==s.process_module)
+def evidence(m):return dict(zip(m.evidence_keys,map(json.loads,m.evidence_values)))
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_rejection_history_and_accepted_closed_receipt_do_not_invent_progress(module):
+ s=source(module);before=snapshot(s);r=receipt();s.lease_received(r);r['request']['task_id']='mutated-after-call'
+ s.lease_received(receipt(101,True,True,2,'new'))
+ m=snapshot(s);e=evidence(m)['lease_receipts_at_snapshot'];assert e['received']==2 and e['rejected']==1
+ assert e['latest_receipt']['accepted'] and e['latest_receipt']['gate_after_receive']['closed']
+ assert e['latest_receipt']['actual_epoch']==2 and e['latest_receipt']['actual_task_id']=='new'
+ assert m.work_completed_sequence==before.work_completed_sequence==0
+ assert len(m.issues)==1;issue=m.issues[0];assert not issue.active and issue.code_namespace=='LEASE_REJECT' and issue.code=='context_mismatch' and issue.severity==1
+ ev=dict(zip(issue.evidence_keys,map(json.loads,issue.evidence_values)));assert ev['request']['task_id']=='rejected-request' and ev['actual_task_id']=='actual' and issue.task_id=='actual'
+ assert not s.error
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_old_capture_does_not_replace_new_receipt_but_rejection_is_retained(module):
+ s=source(module);s.lease_received(receipt(200,True,True,2,'new'));s.lease_received(receipt(100))
+ m=snapshot(s);e=evidence(m)['lease_receipts_at_snapshot'];assert e['received']==2 and e['rejected']==1 and e['latest_receipt']['observed_monotonic_ns']==200
+ assert len(m.issues)==1 and m.issues[0].code=='context_mismatch'
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_history_overflow_is_unknown_and_does_not_fake_work(module):
+ s=source(module)
+ for i in range(257):s.lease_received(receipt(i))
+ m=snapshot(s);ev=evidence(m);assert m.health=='UNKNOWN' and ev['diagnostic_history_losses'][module+':completed_events']==1
+ assert len(m.issues)==256 and m.work_completed_sequence==0
+ assert ev['lease_receipts_at_snapshot']['received']==257 and not s.error
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_unknown_reason_is_observation_failure_not_invented_code(module):
+ s=source(module);r=receipt();r['original_reason']='not_registered';s.lease_received(r)
+ assert s.error and s.errors==1 and snapshot(s).health=='UNKNOWN' and not snapshot(s).issues
+@pytest.mark.parametrize('module',['runtime','tracker'])
+def test_rejection_json_construction_does_not_hold_observation_lock(module,monkeypatch):
+ s=source(module);entered=threading.Event();release=threading.Event();progressed=threading.Event()
+ original=candidate.json.dumps
+ def blocked(v,*args,**kwargs):
+  if isinstance(v,dict) and v.get('task_id')=='rejected-request':
+   entered.set();assert release.wait(3)
+  return original(v,*args,**kwargs)
+ monkeypatch.setattr(candidate.json,'dumps',blocked)
+ worker=threading.Thread(target=lambda:s.lease_received(receipt()));worker.start();business=None
+ try:
+  assert entered.wait(1)
+  def advance():
+   if module=='runtime':
+    control=NS(reason='control_not_allowed',accepted=False,source_sequence=0,throttle=0.,brake=1.,steer=0.)
+    s.runtime_tick(frame=1,sim_seconds=1.,duration=.01,epoch=1,task_id='actual',faulted=False,control=control)
+   else:s.tracker_received(wall=1.,sim=1.,stamp=1.,epoch=1,task='actual')
+   progressed.set()
+  business=threading.Thread(target=advance);business.start();assert progressed.wait(.5)
+ finally:
+  release.set();worker.join(1)
+  if business:business.join(1)
+ assert not worker.is_alive() and not s.error
+ assert s.lease_receipts==1
+ if module=='runtime':assert s.runtime_frame_sequence==1
+ else:assert s.tracker_receipt['count']==1

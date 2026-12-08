@@ -1,0 +1,175 @@
+{
+  "scope": "observer receipt window from first to last task-id context, includes accepted/preparation/terminal closure; whole-session native log counts separately",
+  "task_id": "s8-3-1794285148252-1",
+  "archive": "log/startup-20261110-123112/tasks/s8-3-1794285148252-1",
+  "window_seconds": 132.975494717,
+  "task_control_seconds": 130.91896382800041,
+  "calls": {
+    "/move_base/get_parameters": 1,
+    "/local_path_planner/get_parameters": 1,
+    "/local_decision_node/get_parameters": 1,
+    "/carla_scene_manager/get_parameters": 1,
+    "/map_switch_supervisor/get_parameters": 1,
+    "/sim/get_road_configuration": 1,
+    "/callroutemap": 1,
+    "/route_map_server/get_parameters": 1,
+    "/sim/load_scene": 2,
+    "/sim/upsert_obstacle": 6,
+    "/sim/save_scene": 1,
+    "/sim/start_task": 1,
+    "/sim/cancel_task": 1
+  },
+  "counts": {
+    "context": 276,
+    "operation": 5,
+    "decision": 1330,
+    "narrow_centerline": 745,
+    "health": 1590,
+    "lp_status": 2659,
+    "applied": 2660,
+    "prediction": 1330,
+    "motions": 2659,
+    "odom": 2659,
+    "obstacles": 2522,
+    "status": 266,
+    "global_path": 2,
+    "dynamic_trajectory": 2620,
+    "road_width": 1306,
+    "narrow_fused": 1,
+    "narrow_route": 1
+  },
+  "narrow": [
+    {
+      "is_narrow": false,
+      "passable": false,
+      "entry_valid": false,
+      "entry_ready": false,
+      "centerline_points": 0,
+      "count": 21
+    },
+    {
+      "is_narrow": false,
+      "passable": true,
+      "entry_valid": false,
+      "entry_ready": false,
+      "centerline_points": 0,
+      "count": 1309
+    }
+  ],
+  "behavior": [
+    {
+      "valid": false,
+      "type": 3,
+      "reason": "INPUT_NOT_READY: vehicle_state missing or stale",
+      "count": 21
+    },
+    {
+      "valid": true,
+      "type": 1,
+      "reason": "authoritative_dynamic:nominal",
+      "count": 1309
+    }
+  ],
+  "prediction": [
+    {
+      "objects": 6,
+      "all_valid": true,
+      "all_static": true,
+      "count": 1330
+    }
+  ],
+  "reference_topics": [
+    {
+      "kind": "narrow_centerline",
+      "nonempty": false,
+      "count": 745
+    },
+    {
+      "kind": "narrow_fused",
+      "nonempty": true,
+      "count": 1
+    },
+    {
+      "kind": "narrow_route",
+      "nonempty": true,
+      "count": 1
+    }
+  ],
+  "progress_m": [
+    0.0,
+    5.2172955140610595
+  ],
+  "phase_sequence": [
+    "IDLE",
+    "TASK_ACCEPTED",
+    "GLOBAL_PLANNING",
+    "WAITING_LOCAL_TRAJECTORY",
+    "CONTROLLER_ACTIVE",
+    "VEHICLE_MOVING",
+    "OBSTACLE_STOPPED",
+    "STOPPING",
+    "CANCELED"
+  ],
+  "matched_allow_sequences": 724,
+  "restore_error_m": 0.0,
+  "interpretation": "B05 failed within bounded observation: no narrow recognition/centerline/fusion or physical traversal; native KEEP permission is not an executable path. Cancellation is collector cleanup, not spontaneous FAILED.",
+  "frame_csv": {
+    "rows": 2613,
+    "duration_by_phase_s": {
+      "GLOBAL_PLANNING": 0.05000000000001137,
+      "CONTROLLER_ACTIVE": 3.7500000560000046,
+      "VEHICLE_MOVING": 9.550000141999988,
+      "OBSTACLE_STOPPED": 117.20000174700002,
+      "STOPPING": 0.05000000100000079
+    },
+    "max_actual_speed_mps": 1.564475377440375,
+    "max_target_speed_mps": 0.9848947468575678,
+    "first": {
+      "wall_monotonic": "10957.596473136",
+      "sim_time": "128.328498783",
+      "x": "382.9935146879043",
+      "y": "-228.32846370497185",
+      "yaw": "-3.138094857814083",
+      "speed_mps": "7.125594965661118e-09",
+      "phase_code": "2",
+      "phase": "GLOBAL_PLANNING",
+      "tracker_reason": "no_task_lease",
+      "target_speed_mps": "0.0",
+      "cross_track_error_m": "",
+      "control_sequence": "0",
+      "throttle": "0.0",
+      "brake": "1.0",
+      "steer": "0.0",
+      "control_accepted": "False",
+      "control_reason": "control_not_allowed"
+    },
+    "last": {
+      "wall_monotonic": "11088.198120484",
+      "sim_time": "258.928500729",
+      "x": "377.77625254819327",
+      "y": "-228.3471250709386",
+      "yaw": "-3.1405710649956387",
+      "speed_mps": "-2.2850097054981084e-12",
+      "phase_code": "7",
+      "phase": "STOPPING",
+      "tracker_reason": "canceled",
+      "target_speed_mps": "0.0",
+      "cross_track_error_m": "",
+      "control_sequence": "0",
+      "throttle": "0.0",
+      "brake": "1.0",
+      "steer": "-0.01693570241332054",
+      "control_accepted": "False",
+      "control_reason": "control_not_allowed"
+    }
+  },
+  "road_width_observations": [
+    {
+      "valid": true,
+      "matched_width": 18.0,
+      "available_width": 18.0,
+      "count": 1306
+    }
+  ],
+  "road_width_scope": "whole observer main session; includes any idle/closure frames"
+}

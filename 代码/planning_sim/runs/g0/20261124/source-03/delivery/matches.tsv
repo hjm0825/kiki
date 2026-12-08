@@ -1,0 +1,39 @@
+id	status	evidence	note
+D-01	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L1|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L2	实际去掉空白，非零命令传播退出码 1。
+D-02	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L3|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L4	已比较 abc 的 SHA256 及固定 package.xml 的名称、版本。
+D-03	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L5|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L6|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L7	合法包版本接受，大写包名和非数字开头版本分别拒绝。
+D-04	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L15|runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L16|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L10	含符号链接的发布祖先和清理目标都被拒；合法显式绝对路径成功。
+D-05	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L8	版本中含斜杠时拒绝构造。
+D-06	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L9	任意目录的源不指定输出根时出现明确异常。
+D-07	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L10|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L10	正式原用例比较默认两模式路径，本轮比较显式根下的两个发布目录。
+D-08	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L11|runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L15	源目录及包含其祖先都被拒绝。
+D-09	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L11	构造同名目录替代 DEB，检查到非普通文件。
+D-10	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L1|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L12|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L13	清理前拒绝，原输入字节仍在。
+D-11	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L8|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L14	显式输出内原文件保留，假标记得指定错误。
+D-12	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L2|runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L4	同路径重入及默认/显式重合均在清理前拒绝。
+D-13	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L12	六个旧工作子目录消失，无关 DEB 内容仍在。
+D-14	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L15|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L17	正式入口拒绝版本 999；同一打包脚本和只改身份的临时清单实际拒绝。
+D-15	实测	runs/g0/20261124/full-02/coverage-python/measure-02/packaging.log#L9|runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json|runs/g0/20261124/full-01/deployment/on-02/execution.json	非法模式拒绝；原生默认 OFF 和 ON 构建均有制品记录。
+D-16	部分实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L18|runs/g0/20261124/full-01/deployment/off-03/execution.json	非 Humble 已拒绝、amd64/Humble 实际成功。机器没有缺失系统 setup，也没有运行不支持的架构。
+D-17	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L19|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L20	依赖不存在时退出，没有创建输出根。
+D-18	部分实测	runs/g0/20261124/full-01/deployment/off-03/build.log|runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json	日志及制品确认两个包；九个环境变量逐个传入干扰值尚无专门断言。
+D-19	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L21|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L22|runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json	错误架构在提取前拒绝；all 夹具进入索引检查，原生依赖进入正式构建。
+D-20	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L22|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L23|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L24|runs/g0/20261124/full-01/deployment/off-03/duplicate-provider.log	缺索引、冒用 GP、清单身份错和重复提供者均已观察相应拒绝。
+D-21	部分实测	runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json|runs/g0/20261124/full-01/deployment/off-03/build.log	真实提取及 SHA 已记录，跨所有配置后缀逐字节替换选择未逐项测。
+D-22	部分实测	runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json|runs/g0/20261124/full-01/deployment/on-02/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json	两个制品的依赖提供者可查。系统归属歧义未在此主机制造。
+D-23	实测	runs/g0/20261124/full-01/deployment/off-03/build.log|runs/g0/20261124/full-01/deployment/on-02/build.log	两种模式的构建有实际日志、两个包与原生回执。
+D-24	部分实测	runs/g0/20261124/full-01/deployment/inspect-off-02/payload-list.txt	正式 payload 有内容，未制造两个 GP 安装树同路径异内容或源码维护脚本。
+D-25	部分实测	runs/g0/20261124/full-01/deployment/inspect-off-02/runtime.json|runs/g0/20261124/full-01/deployment/variants-01/installed-config.txt	实际索引和安装前缀有核验，索引多包/缺包拒绝没有回执。
+D-26	部分实测	runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json|runs/g0/20261124/full-01/deployment/inspect-off-02/ldd.txt	正常 amd64 ELF 和所需库可解析。未改变正式产物以制造错误 ELF、RPATH 或失联库。
+D-27	实测	runs/g0/20261124/full-01/deployment/inspect-off-02/control.txt|runs/g0/20261124/full-01/deployment/inspect-on-02/control.txt	两模式 control 原文给出取代关系且无 Depends。
+D-28	部分实测	runs/g0/20261124/full-01/deployment/inspect-off-02/runtime.json|runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json|runs/g0/20261124/source-03/delivery/python-03/package-check.json	原生 OFF 归档排除了已知 deb_tmp 标记，但 JSON 收录其 SHA；其他三个过滤名称未分别放入标记。
+D-29	部分实测	runs/g0/20261124/full-01/deployment/off-03/republication.json	重复发布及在重复提供者错误时保留旧包已有回执。三次替换之间发生错误的中间态仅源码。
+D-30	部分实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L15|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L18	普通异常打印前缀并返回 1；键盘中断单独入口未触发。
+D-31	实测	runs/g0/20261124/full-01/deployment/variants-01/invalid-env.log|runs/g0/20261124/full-01/deployment/variants-01/conflict.log|runs/g0/20261124/full-01/deployment/variants-01/installed-config.txt	裸 colcon、环境冲突、非法值分别有真实配置记录。
+D-32	实测	runs/g0/20261124/full-01/deployment/inspect-off-02/payload-list.txt|runs/g0/20261124/full-01/deployment/sdk-off-02/sdk-run.log|runs/g0/20261124/full-02/coverage-service/build-off-01/route_planner-compile_commands.json	正常消费者用安装态库链接并实际运行。
+D-33	实测	runs/g0/20261124/full-01/deployment/variants-01/installed-config.txt|runs/g0/20261124/full-01/deployment/on-02/execution.json|runs/g0/20261124/full-01/deployment/inspect-off-02/runtime.json	生成头、安装 manifest 与固定构建组合对照。
+D-34	实测	runs/g0/20261124/full-01/deployment/sdk-off-02/sdk-run.log|runs/g0/20261124/full-01/deployment/inspect-off-02/payload-list.txt|runs/g0/20261124/full-02/coverage-service/build-off-01/planning_fault-compile_commands.json	已安装库与公开头，外部消费程序实际链接运行。
+D-35	部分实测	runs/g0/20261124/full-02/coverage-python/measure-02/launch.log|runs/g0/20261124/full-01/deployment/variants-01/launch-show-args.log	产生一个真实 Node 对象；此例未用 launch 启动节点并逐项读回参数。
+D-36	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L15|runs/g0/20261124/full-01/deployment/off-03/execution.json	从其他工作目录转发实参，原生版本失败与成功均有观察。
+D-37	实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L16	从临时目录经 planning_fault 入口，收到相同版本拒绝和退出码。
+D-38	部分实测	runs/g0/20261124/source-03/delivery/observed-02.jsonl#L25|runs/g0/20261124/source-03/delivery/observed-02.jsonl#L26	显式发行版下缺库拒绝，提供夹具后成功复制。未改变主机发行版安装数。

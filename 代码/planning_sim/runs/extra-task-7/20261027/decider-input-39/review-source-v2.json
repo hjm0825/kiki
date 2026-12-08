@@ -1,0 +1,46 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:19:23.000034+08:00",
+  "status": "PRODUCTION_FIXES_ACCEPTED_STATIC_TEST_RECOVERY_CORRECTION_REQUESTED",
+  "previous_review": "review-source.json remains preserved as original CHANGES_REQUESTED; diagnostic_decider_input.initial.hpp preserves initial implementation.",
+  "resolved": [
+    {
+      "id": "R39-1",
+      "result": "Exact original four comparisons now select static branch. .35 routes; adjacent representable doubles stay static. Negative finite and -Inf match original first comparison; NaN/+Inf route fallback while finite diagnosis stays false. Original handlers untouched."
+    },
+    {
+      "id": "R39-2",
+      "result": "observeDeciderInputs checks metadata.captured before assessment, any condition update or clock read. Missing metadata completes current Work UNKNOWN/INPUT_OBSERVATION_UNAVAILABLE then returns empty evidence. Persistent recheck/frame issue is untouched. Production code still calls original SceneDeciderProcess afterward. Work.complete is idempotent, so later complete cannot turn that observation green or increase output count."
+    }
+  ],
+  "remaining_required_fixture_correction": [
+    {
+      "id": "R39-3",
+      "finding": "Final valid_same_input_recovers currently resets f=Fixture(), selecting GENERAL_ROUTE. It proves bypass frame requirement became inapplicable, not that same BYPASS input recovered after lost metadata.",
+      "minimal_change": "Use same bypass=true branch, restore metadata.captured=true and path_header.frame_id=map, then retain exact current source-snapshot 2s/4 recovery assertions. No production change needed."
+    }
+  ],
+  "tests_static_review": {
+    "method": "24 calls implied by source: original16 plus six .35/nextafter route-applicability boundaries and two frame-fault/missing-metadata cases. Each invokes actual SceneDeciderProcess in independently initialized baseline and observed objects; compares x/y/speed/emergency_brake/scene_type.",
+    "safe_boundary_tests": "Six .35 tests intentionally clear route. Exact .35 safely takes original GeneratePlanningTargetAndSpeed empty-route guard; adjacent values avoid route. No arbitrary out-of-range local index or short-velocity-array UB injected.",
+    "unknown_case": "Prior active frame condition expected retained; missing metadata requires UNKNOWN and INPUT_OBSERVATION_UNAVAILABLE; observed_outputs only increments when captured. It tests diagnostic call handling, not allocation-failure injection in actual MoveBase metadata copy.",
+    "recovery": "Uses published_monotonic_ns delta>=2e9 and snapshot_sequence delta>=3 from the first captured UNKNOWN to final OK. This establishes a source-clock span covering at least four emitted snapshots, not necessarily four independently archived receive records. Original Source resets recovery on bad health/gap; no new threshold introduced.",
+    "ui": "Nine new production Panel refresh checks: three DECIDER codes each DEGRADED text/gray, concurrent known FAULT/red, inactive history/green. Fixture host move_base and logical_id decider match real owner mapping. All old consumers remain same through default logical_id argument.",
+    "build_registration": "New executable linked to actual move_base_core and glog, registered with40s timeout. No ROS deployment or simulation launched by reviewer. Execution results not inferred from static code."
+  },
+  "limits": [
+    "Missing metadata early completion is an observation-abort point, before actual SceneDeciderProcess executes. That completed duration/sequence must not be represented as proof of that original algorithm call finishing or its full duration; normal metadata paths retain full observation. Existing outer CONTROL_CYCLE handles whole cycle independently.",
+    "Observation-side assessment/clock/allocation exceptions caught by Work.observe also end that diagnostic Work UNKNOWN; no original exception suppression or business recovery is introduced.",
+    "The helper does not validate all indexing/velocity-array shape, units magnitudes, message age/order, request pairing or physical feasibility. Selected whole-path finite integrity is broader than elements accessed in one decision.",
+    "Representative O(N) diagnostic overhead and live integration remain unmeasured for checkpoint39; build/test completion required before claims.",
+    "35/36 stalls, full H02/ET7 and final soak remain open."
+  ],
+  "sha256": {
+    "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp": "7aa8a45a2d017eff540112fb71f983d09c4b82d36594a1e64d609361334d740a",
+    "ws/src/move_base/src/move_base.cpp": "1beafa1a1b68ac071ec7d4444d28dbb733231c5ca790498de22fb749a9e79b98",
+    "ws/src/move_base/test/diagnostic_decider_input_test.cpp": "e9235ba3ce3b024cfb6ea2d697006485a5d1be5b3052c1500296410a0821580e",
+    "ws/src/move_base/CMakeLists.txt": "b6d48c0a6b96d78cb2a651080f8f6126e21ef26a6b80c4e7d50101727b2b9505",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "518ae38eaf5b9c6f7327c9dec9bb6909724975f55e2b653c2f4a09f4151671e3",
+    "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": "1dc27ae9434d83088c3a059e5f0515b747142ca510e911ba27e71e590e55f9a1"
+  }
+}

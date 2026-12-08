@@ -1,0 +1,155 @@
+.F.....FFF...........                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_runtime_set_pose_does_not_return_stale_pre_tick_pose ___________
+
+    def test_runtime_set_pose_does_not_return_stale_pre_tick_pose():
+        node = runtime_fixture()
+        previous_transform = node._ego.get_transform()
+        node._ego.set_transform = lambda transform: setattr(
+            node._ego, "pending_transform", transform
+        )
+        request = SetInitialPose.Request()
+        request.scene_epoch = 3
+        request.pose = stamped_pose(-70.0, -340.8655, -0.0247)
+    
+        pending = node._set_initial_pose(request, SetInitialPose.Response())
+        pending.send(None)
+        assert node._ego.get_transform() is previous_transform
+        assert node._ego.pending_transform is not previous_transform
+        assert not node._obstacle_edits.pending['future'].done()
+>       response = call(node, pending)
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:145: in call
+    coroutine.send(None)
+ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:595: in _set_initial_pose
+    return await future
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.task.Future object at 0x7145553e4970>
+
+    def __await__(self) -> Generator['Future', None, Optional[Any]]:
+        # Yield if the task is not finished
+        if self._pending():
+            # This tells the task to suspend until the future is done
+            yield self
+        if self._pending():
+>           raise RuntimeError('Future awaited a second time before it was done')
+E           RuntimeError: Future awaited a second time before it was done
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/task.py:67: RuntimeError
+______ test_runtime_obstacle_create_does_not_persist_pre_tick_actor_pose _______
+
+    def test_runtime_obstacle_create_does_not_persist_pre_tick_actor_pose():
+        node = runtime_fixture()
+        requested_transform = None
+    
+        def delayed_spawn(blueprint, transform):
+            nonlocal requested_transform
+            requested_transform = transform
+            actor = FakeActor(blueprint.id, Transform())
+            actor.pending_transform = transform
+            node._world.actors[actor.id] = actor
+            return actor
+    
+        node._world.try_spawn_actor = delayed_spawn
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-delayed-create"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45, -335, 0.2)
+        pending = node._upsert_obstacle(request, UpsertObstacle.Response())
+        pending.send(None)
+        assert requested_transform is not None
+        assert not node._obstacles_by_id
+        assert not node._obstacle_edits.pending['future'].done()
+>       created = call(node, pending)
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:343: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:145: in call
+    coroutine.send(None)
+ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:707: in _upsert_obstacle
+    return await future
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.task.Future object at 0x7145553fd270>
+
+    def __await__(self) -> Generator['Future', None, Optional[Any]]:
+        # Yield if the task is not finished
+        if self._pending():
+            # This tells the task to suspend until the future is done
+            yield self
+        if self._pending():
+>           raise RuntimeError('Future awaited a second time before it was done')
+E           RuntimeError: Future awaited a second time before it was done
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/task.py:67: RuntimeError
+_______ test_runtime_obstacle_move_does_not_persist_previous_frame_pose ________
+
+    def test_runtime_obstacle_move_does_not_persist_previous_frame_pose():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-delayed"
+        request.blueprint_id = "static.prop.trafficcone01"
+        request.pose = stamped_pose(-45, -335, 0.2)
+        created = call(node, node._upsert_obstacle(request, UpsertObstacle.Response()))
+        assert created.accepted
+    
+        actor = node._obstacles_by_id[request.obstacle_id]
+        previous_transform = actor.get_transform()
+    
+        # Synchronous CARLA exposes set_transform() on the following world tick.
+        # Model that delay: retain the old readback while recording the command.
+        actor.set_transform = lambda transform: setattr(actor, "pending_transform", transform)
+        request.pose = stamped_pose(-44, -334, -0.3)
+        pending = node._upsert_obstacle(request, UpsertObstacle.Response())
+        pending.send(None)
+        assert actor.get_transform() is previous_transform
+        assert actor.pending_transform is not previous_transform
+        assert not node._obstacle_edits.pending['future'].done()
+>       moved = call(node, pending)
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:145: in call
+    coroutine.send(None)
+ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:707: in _upsert_obstacle
+    return await future
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.task.Future object at 0x7145553f48b0>
+
+    def __await__(self) -> Generator['Future', None, Optional[Any]]:
+        # Yield if the task is not finished
+        if self._pending():
+            # This tells the task to suspend until the future is done
+            yield self
+        if self._pending():
+>           raise RuntimeError('Future awaited a second time before it was done')
+E           RuntimeError: Future awaited a second time before it was done
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/task.py:67: RuntimeError
+___________ test_runtime_rejects_unvalidated_blueprint_and_bad_frame ___________
+
+    def test_runtime_rejects_unvalidated_blueprint_and_bad_frame():
+        node = runtime_fixture()
+        request = UpsertObstacle.Request()
+        request.scene_epoch = 3
+        request.obstacle_id = "cone-1"
+        request.blueprint_id = "vehicle.tesla.model3"
+        request.pose = stamped_pose(0, 0, 0)
+>       assert call(node, node._upsert_obstacle(request, UpsertObstacle.Response())).error_code == "BLUEPRINT_NOT_ALLOWED"
+E       AssertionError: assert 'LEGACY_SHAPE_INVALID' == 'BLUEPRINT_NOT_ALLOWED'
+E         - BLUEPRINT_NOT_ALLOWED
+E         + LEGACY_SHAPE_INVALID
+
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py:385: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_set_pose_does_not_return_stale_pre_tick_pose
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_obstacle_create_does_not_persist_pre_tick_actor_pose
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_obstacle_move_does_not_persist_previous_frame_pose
+FAILED ws/src/carla_sim_adapter/test/test_s7_runtime_services.py::test_runtime_rejects_unvalidated_blueprint_and_bad_frame
+4 failed, 17 passed in 0.72s

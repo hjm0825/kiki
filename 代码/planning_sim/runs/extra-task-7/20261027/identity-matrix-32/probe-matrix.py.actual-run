@@ -1,0 +1,160 @@
+"""Public API geometry roundtrips and scene lifecycle; never patches production state."""
+from copy import deepcopy
+import hashlib,json,math,os,subprocess,time
+from pathlib import Path
+import rclpy
+from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
+from rosidl_runtime_py.convert import message_to_ordereddict as doc
+from nav_msgs.msg import Odometry
+from visualization_msgs.msg import MarkerArray
+from carla_sim_msgs.msg import SimStatus,OperationStatus,ModuleLaunchIdentityArray,ModuleHealth,ObstacleStateArray,MotionStateArray
+from carla_sim_msgs.srv import GetRoadConfiguration,PreviewRoadConfiguration,ApplyRoadConfiguration,SaveScene,LoadScene,ResetScene,SetInitialPose,SetGoal
+from carla_sim_adapter.diagnostic_identity import PROCESS_MODULES
+root=Path('/home/leador/planning_sim');out=Path(__file__).parent/'matrix';out.mkdir(exist_ok=False)
+state=root/'runs/.simulation-session';session=Path((state/'run_dir').read_text().strip())
+raw=(out/'events.jsonl').open('x');report={'status':'RUNNING','session':str(session),'checks':{},'snapshots':[],'transitions':[]}
+data={};ops={};healths={};received={};original=None;original_bundle=None
+rclpy.init();node=rclpy.create_node('et7_public_geometry_matrix')
+q=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+def receive(kind,m):
+ data[kind]=m;received[kind]=time.monotonic()
+ if kind=='operation':ops[m.operation_id]=m
+ if kind not in ('odom',):raw.write(json.dumps({'received_ns':time.monotonic_ns(),'kind':kind,'value':doc(m)},ensure_ascii=False)+'\n');raw.flush()
+def health(m):healths[m.module_id]=(m,time.monotonic())
+for typ,kind,topic in [(SimStatus,'status','/sim/status'),(ModuleLaunchIdentityArray,'bindings','/sim/module_launch_identities'),(OperationStatus,'operation','/sim/operation_status'),(ObstacleStateArray,'obstacles','/sim/obstacles'),(MotionStateArray,'motions','/sim/motions')]:
+ node.create_subscription(typ,topic,lambda m,k=kind:receive(k,m),50 if kind=='operation' else q)
+node.create_subscription(Odometry,'/chassis/odom',lambda m:receive('odom',m),20)
+node.create_subscription(ModuleHealth,'/sim/module_health',health,100)
+clients={n:node.create_client(t,'/sim/'+n) for n,t in [('get_road_configuration',GetRoadConfiguration),('preview_road_configuration',PreviewRoadConfiguration),('apply_road_configuration',ApplyRoadConfiguration),('save_scene',SaveScene),('load_scene',LoadScene),('reset_scene',ResetScene),('set_initial_pose',SetInitialPose),('set_goal',SetGoal)]}
+def checkpoint():
+ temp=out/'checkpoint.tmp';temp.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');temp.replace(out/'checkpoint.json')
+def wait(pred,seconds=40):
+ end=time.monotonic()+seconds
+ while time.monotonic()<end:
+  rclpy.spin_once(node,timeout_sec=.025)
+  if pred():return
+ raise TimeoutError('public matrix condition')
+def settle(seconds=1.3):
+ start=time.monotonic();wait(lambda:time.monotonic()-start>=seconds,seconds+2)
+def call(name,request):
+ c=clients[name]
+ if not c.wait_for_service(timeout_sec=4):raise RuntimeError(name+' unavailable')
+ f=c.call_async(request);wait(f.done,100);response=f.result()
+ with (out/'requests.jsonl').open('a') as h:h.write(json.dumps({'name':name,'request':doc(request),'response':doc(response)},ensure_ascii=False)+'\n')
+ return response
+def terminal(response,seconds=220):
+ if not response.accepted:raise RuntimeError(response.error_code+': '+response.message)
+ wait(lambda:response.operation_id in ops and ops[response.operation_id].state in (OperationStatus.SUCCEEDED,OperationStatus.FAILED),seconds)
+ return ops[response.operation_id]
+def bindings():return {b.module_id:b for b in data['bindings'].identities}
+def fp():return {k:(v.launch_id,v.process_id,v.process_start_ticks) for k,v in bindings().items()}
+def ready():
+ if not all(k in data for k in ('status','bindings','odom','obstacles','motions')):return False
+ st=data['status']
+ if st.state!=SimStatus.EDITABLE or not st.tracker_ready or len(bindings())!=8:return False
+ now=time.monotonic()
+ if now-received['status']>1.5 or now-received['bindings']>1.5:return False
+ for b in bindings().values():
+  if b.state!='VERIFIED' or b.scene_epoch!=st.scene_epoch:return False
+  for module in PROCESS_MODULES[b.module_id]:
+   if module not in healths:return False
+   m,t=healths[module]
+   if now-t>1.5 or any(getattr(m,k)!=getattr(b,k) for k in ('session_id','authority_instance','operation_id','launch_id','scene_epoch','source_instance_id')):return False
+ return True
+def config():
+ c=call('get_road_configuration',GetRoadConfiguration.Request())
+ if not c.success:raise RuntimeError(c.error_code)
+ return c
+def ui_and_markers(label):
+ folder=out/label;folder.mkdir()
+ marker=[];sub=node.create_subscription(MarkerArray,'/sim/route_markers',lambda m:marker.append(m),q)
+ try:wait(lambda:bool(marker),10)
+ finally:node.destroy_subscription(sub)
+ value=doc(marker[-1]);(folder/'late-markers.json').write_text(json.dumps(value,ensure_ascii=False)+'\n')
+ normalized=deepcopy(value)
+ for m in normalized['markers']:m['header']['stamp']={'sec':0,'nanosec':0}
+ digest=hashlib.sha256(json.dumps(normalized,sort_keys=True).encode()).hexdigest()
+ anchor_path=next(session.glob('authority-*.json'));anchor=json.loads(anchor_path.read_text())
+ ui_dir=folder/'ui';ui_dir.mkdir();env=dict(os.environ,QT_QPA_PLATFORM='offscreen',ET7_AUTHORITY_ANCHOR=str(anchor_path),ET7_SESSION=anchor['session_id'],ET7_AUTHORITY=anchor['authority_instance'])
+ with (ui_dir/'process.log').open('x') as h:
+  ui=subprocess.Popen([str(root/'ws/build/carla_sim_rviz_panel/scene_panel_probe'),str(ui_dir)],env=env,stdout=h,stderr=subprocess.STDOUT)
+  try:settle(5.5)
+  finally:
+   (ui_dir/'stop.request').touch();code=ui.wait(timeout=20)
+ if code:raise RuntimeError('UI consumer exit '+str(code))
+ clock=node.get_publishers_info_by_topic('/clock');control=node.get_publishers_info_by_topic('/sim/applied_control')
+ snapshot={'label':label,'monotonic_ns':time.monotonic_ns(),'status':doc(data['status']),'bindings':doc(data['bindings']),'healths':{k:doc(v[0]) for k,v in healths.items()},'marker_digest':digest,'marker_count':len(marker[-1].markers),'first_marker_action':marker[-1].markers[0].action if marker[-1].markers else None,'clock_publishers':[{'node':p.node_name,'gid':bytes(p.endpoint_gid).hex()} for p in clock],'applied_publishers':[{'node':p.node_name,'gid':bytes(p.endpoint_gid).hex()} for p in control]}
+ (folder/'snapshot.json').write_text(json.dumps(snapshot,ensure_ascii=False,indent=2)+'\n');report['snapshots'].append({k:snapshot[k] for k in ('label','monotonic_ns','marker_digest','marker_count','first_marker_action','clock_publishers','applied_publishers')});checkpoint()
+ if len(clock)!=1 or len(control)!=1:raise RuntimeError('nonunique settled clock/applied publisher')
+ if snapshot['first_marker_action']!=3 or snapshot['marker_count']<2:raise RuntimeError('late marker lacks atomic clear+replacement')
+ return snapshot
+
+def apply(edits,label,expected_bundle=None):
+ wait(ready,90);settle();before=fp();c=config()
+ preview=call('preview_road_configuration',PreviewRoadConfiguration.Request(expected_epoch=c.scene_epoch,expected_bundle_id=c.bundle_id,edits=edits))
+ if not preview.success or not preview.can_apply:raise RuntimeError('preview: '+preview.error_code)
+ if expected_bundle and preview.candidate_id!=expected_bundle:raise RuntimeError('restoration preview does not match original bundle; refuse apply')
+ response=call('apply_road_configuration',ApplyRoadConfiguration.Request(expected_epoch=c.scene_epoch,expected_bundle_id=c.bundle_id,candidate_id=preview.candidate_id))
+ end=terminal(response)
+ if end.state!=OperationStatus.SUCCEEDED:raise RuntimeError(end.error_code+': '+end.message)
+ new_epoch=c.scene_epoch+(preview.candidate_id!=c.bundle_id)
+ wait(lambda:ready() and data['status'].scene_epoch==new_epoch and data['status'].bundle_id==preview.candidate_id,90)
+ after=fp();changed=(preview.candidate_id!=c.bundle_id)
+ check=all(before[k]!=after[k] for k in before) if changed else before==after
+ report['checks'][label+'_launch_identity']=check
+ row={'label':label,'operation_id':response.operation_id,'before_epoch':c.scene_epoch,'after_epoch':new_epoch,'before_bundle':c.bundle_id,'after_bundle':preview.candidate_id,'before':before,'after':after,'changed':changed}
+ report['transitions'].append(row);checkpoint()
+ if not check:raise RuntimeError('launch identity transition mismatch')
+ return config()
+try:
+ wait(ready,100)
+ if data['obstacles'].obstacles or data['motions'].objects:raise RuntimeError('test requires empty owned scene')
+ original=config();original_bundle=original.bundle_id
+ (out/'original-road.json').write_text(json.dumps(doc(original),ensure_ascii=False,indent=2)+'\n')
+ original_setting=deepcopy(next(s for s in original.settings if s.edge_id=='l_48'))
+ changed_setting=deepcopy(original_setting);changed_setting.left_count+=1
+ first=ui_and_markers('initial')
+ for i in range(3):
+  altered=apply([changed_setting],f'round{i+1}-B')
+  report['checks'][f'round{i+1}_distinct_geometry']=altered.world_sha256!=original.world_sha256 and altered.effective_sha256!=original.effective_sha256
+  if not report['checks'][f'round{i+1}_distinct_geometry']:raise RuntimeError('candidate is not a genuinely different geometry')
+  b=ui_and_markers(f'round{i+1}-B')
+  restored=apply([original_setting],f'round{i+1}-A',original_bundle)
+  a=ui_and_markers(f'round{i+1}-A')
+  report['checks'][f'round{i+1}_late_marker_geometry']=b['marker_digest']!=first['marker_digest'] and a['marker_digest']==first['marker_digest']
+  report['checks'][f'round{i+1}_restored_map_world']=restored.effective_sha256==original.effective_sha256 and restored.world_sha256==original.world_sha256
+  checkpoint()
+ apply([], 'same-map-noop',original_bundle)
+ # Prepare a complete owned empty scene through the existing public selection APIs.
+ initial=deepcopy(data['odom'].pose.pose);epoch=data['status'].scene_epoch
+ pose=SetInitialPose.Request(scene_epoch=epoch);pose.pose.header.frame_id='map';pose.pose.pose=deepcopy(initial)
+ if terminal(call('set_initial_pose',pose)).state!=OperationStatus.SUCCEEDED:raise RuntimeError('set initial failed')
+ goal=SetGoal.Request(scene_epoch=epoch);goal.pose.header.frame_id='map';goal.pose.pose=deepcopy(initial)
+ yaw=2*math.atan2(initial.orientation.z,initial.orientation.w);goal.pose.pose.position.x+=10*math.cos(yaw);goal.pose.pose.position.y+=10*math.sin(yaw)
+ if terminal(call('set_goal',goal)).state!=OperationStatus.SUCCEEDED:raise RuntimeError('set goal failed')
+ saved=out/'empty-scene.json'
+ if terminal(call('save_scene',SaveScene.Request(scene_epoch=epoch,output_path=str(saved)))).state!=OperationStatus.SUCCEEDED:raise RuntimeError('scene save failed')
+ unchanged=fp();attempts=[]
+ for i in range(2):
+  settle();response=call('load_scene',LoadScene.Request(scene_path=str(out/'missing-scene.json')));end=terminal(response);attempts.append(response.operation_id)
+  wait(ready,30);report['checks'][f'invalid_restore{i+1}_keeps_identity']=end.state==OperationStatus.FAILED and fp()==unchanged
+ report['checks']['manual_reissue_new_operation']=attempts[0]!=attempts[1]
+ for name in ('load_scene','reset_scene'):
+  wait(ready);settle();before=fp();epoch=data['status'].scene_epoch
+  req=LoadScene.Request(scene_path=str(saved)) if name=='load_scene' else ResetScene.Request(scene_epoch=epoch,scene_path=str(saved))
+  response=call(name,req);end=terminal(response)
+  if end.state!=OperationStatus.SUCCEEDED:raise RuntimeError(name+': '+end.error_code)
+  wait(lambda:ready() and data['status'].scene_epoch==epoch+1,90)
+  report['checks'][name+'_new_identity']=all(before[k]!=fp()[k] for k in before)
+  report['checks'][name+'_empty_scene']=not data['obstacles'].obstacles and not data['motions'].objects
+  ui_and_markers(name)
+ report['status']='PASS_FINITE_PUBLIC_IDENTITY_GEOMETRY_CASES' if all(report['checks'].values()) else 'FAILED_CHECKS'
+except Exception as exc:report['status']='FAILED_OR_PARTIAL';report['error']=repr(exc)
+finally:
+ if original is not None:
+  try:
+   wait(ready,90);current=config()
+   if current.bundle_id!=original_bundle:current=apply([original_setting],'cleanup-original',original_bundle)
+   report['original_map_restored']=current.bundle_id==original.bundle_id and current.effective_sha256==original.effective_sha256 and current.world_sha256==original.world_sha256
+  except Exception as exc:report['restore_error']=repr(exc)
+ checkpoint();(out/'summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');raw.close();node.destroy_node();rclpy.try_shutdown();print(json.dumps({'status':report['status'],'error':report.get('error'),'checks':report['checks'],'original_map_restored':report.get('original_map_restored'),'restore_error':report.get('restore_error')},ensure_ascii=False),flush=True)

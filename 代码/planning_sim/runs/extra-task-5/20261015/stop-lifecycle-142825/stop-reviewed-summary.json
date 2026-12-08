@@ -1,0 +1,32 @@
+{
+  "status": "PASS_CAPTURED_PRESTOP_PROCESS_SET_AND_PORTS_SINGLE_OBSERVATION",
+  "raw_result": "normal-stop-result.json",
+  "samples": 74,
+  "captured_processes": 17,
+  "first_observed_carla_exit_s": 0.636361067998223,
+  "first_observed_ports_free_s": 0.636361067998223,
+  "first_observed_all_captured_non_zombie_exit_s": 0.636361067998223,
+  "observation_end_s": 40.53568550199998,
+  "extra_signal": false,
+  "prior_failure_not_resolved": true,
+  "source_findings": [
+    "CarlaUE4.sh does not exec Shipping; carla.pid is group/session leader shell.",
+    "Existing stop sends group TERM, so no evidence shell failed to forward TERM.",
+    "No wait for owned descendants or port release; cleanup gates group signal on leader alive then deletes state.",
+    "RPC probe failure does not distinguish occupied ports from absent server."
+  ],
+  "unproven": [
+    "Why earlier Shipping survived initial TERM; signal delivery and scheduling not measured.",
+    "Complete session process inventory; observer freezes pre-stop descendants, supplemental scan uses command patterns."
+  ],
+  "observer_review": [
+    "stop subprocess timeout/error can bypass timeline/results; did not occur here (returncode 0).",
+    "Frozen PID set can miss processes born after capture; no complete process-lifecycle PASS claim."
+  ],
+  "proposed_production_scope": [
+    "start_simulation.sh",
+    "stop_simulation.sh"
+  ],
+  "proposal_only": true,
+  "production_sources_unchanged": true
+}

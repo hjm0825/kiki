@@ -1,0 +1,70 @@
+{
+  "status": "FAIL",
+  "mode": "OFF",
+  "checks": [
+    {
+      "name": "normal",
+      "detail": {
+        "fault": 0,
+        "logger_count": 0
+      }
+    },
+    {
+      "name": "boundary_inside",
+      "detail": {
+        "fault": 0,
+        "logger_count": 0
+      }
+    },
+    {
+      "name": "start_outside",
+      "detail": {
+        "fault": 4001,
+        "logger_count": 1
+      }
+    },
+    {
+      "name": "same_fault_new_request",
+      "detail": {
+        "fault": 4001,
+        "logger_count": 2
+      }
+    },
+    {
+      "name": "heartbeat_no_logger_repeat",
+      "detail": null
+    },
+    {
+      "name": "goal_outside",
+      "detail": {
+        "fault": 4002,
+        "logger_count": 3
+      }
+    },
+    {
+      "name": "finite_end_no_extension",
+      "detail": {
+        "fault": 4001,
+        "logger_count": 4
+      }
+    },
+    {
+      "name": "invalid_width_entire_request",
+      "detail": {
+        "fault": 3015,
+        "logger_count": 5
+      }
+    },
+    {
+      "name": "recover_width",
+      "detail": {
+        "fault": 0,
+        "logger_count": 5
+      }
+    }
+  ],
+  "source_sha256": "dd5a152c828fc7839c4c17664b35751c4b7666d54ae784d05fffac9cf39ea2bb",
+  "binary_sha256": "77ad840a03696d54fb06a635fe33c9be0d7ef111060d52746559e7ab5e2621bf",
+  "error": "Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/r1/20261112/implementation-01/probe_r1.py\", line 105, in <module>\n    tr=GetTspPath.Request();tr.plantype=0;tr.points=[pose(0,0),pose(10,0)];invoke('tsp_success',tr,client=tsp)\n  File \"/home/leador/planning_sim-A/runs/r1/20261112/implementation-01/probe_r1.py\", line 73, in invoke\n    future=client.call_async(req);wait(future.done,label);res=future.result()\n  File \"/home/leador/planning_sim-A/runs/r1/20261112/implementation-01/probe_r1.py\", line 39, in wait\n    raise AssertionError('timeout '+label)\nAssertionError: timeout tsp_success\n",
+  "seconds": 14.591681813999458
+}

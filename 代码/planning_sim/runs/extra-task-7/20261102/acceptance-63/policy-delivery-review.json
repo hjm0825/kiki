@@ -1,0 +1,107 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-policy-and-delivery-independent-review",
+  "date": "2026-11-02",
+  "reviewer": "independent /root/diagnostic_review",
+  "status": "PASS_FINITE_POLICY_REVISION_AND_CURRENT_PROTOCOL_DELIVERY_NOT_ET7_FINAL_ACCEPTANCE",
+  "path_basis": "all paths relative to project root",
+  "policy_findings": [
+    "User approval in this thread follows explicit explanation of75ms lacking demonstrated functional/safety necessity. AGENTS new rule requires impact/rationale/classification and user confirmation for previously approved hard gates, preserves old raw outcome and prohibits core-defect exemption.",
+    "Contract and current budget change only completion-interval P95≤75ms from independent veto to performance observation. Single completion≤250ms stays; other approved gates/safety/algorithm stay. No arbitrary replacement number introduced.",
+    "63 reassessment uses the complete original fixed1800s window and original600s effective-activity requirement; it does not select a favorable subwindow or claim all native goal/dynamic stop success.",
+    "All other original fixed-window check values exactly match original audit and are true. Original completion_p95=false remains unchanged. Current numeric max completion105.346985ms <=250ms and tick max59.622918ms <=100ms inspected directly; no unexamined single-gap waiver is needed for this window.",
+    "Five referenced old audit hashes match both63 policy references and original62 evidence manifest. Old FAILED_OR_GAP and independent NOT_ACCEPTED remain in original files.",
+    "Current documents limit acceptance reuse to same production version and already audited raw window.63 baseline reuse records857 source and254 installation files unchanged; new tests do not alter production capability. This reviewer rehashed the857 source map earlier in diagnostic-final-review; did not rehash all installed binaries in this addendum.",
+    "Lease transition/idle gate closure is separated from requested-control latch; policy explicitly retains old60 platform lease failure and original canceled/native aggregate failures. No claim that P95 change fixes them."
+  ],
+  "reassessment_checks": {
+    "original_only_failed_gate": [
+      "completion_p95"
+    ],
+    "other_check_map_identical": true,
+    "all_other_checks_true": true,
+    "formal_duration_s": 1800.000118371,
+    "effective_activity_s": 601.2276955980005,
+    "frame_count": 36000,
+    "original_status": "FAILED_OR_GAP",
+    "completion_p95_ms": 80.426391,
+    "completion_max_ms": 105.346985,
+    "tick_max_ms": 59.622918000059144
+  },
+  "original_evidence_identity": [
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/fixed-window-audit.json",
+      "actual_sha256": "060a00f6e2197c534c9db03c18c94f2e88d88f7bc3b291d4a80559864e115f4a",
+      "matches_policy": true,
+      "matches_original_manifest": true
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/archive-activity-audit.json",
+      "actual_sha256": "cae1eda04061d6152decc9ee162c249b830a40ad141a5b8ea9ab4e963ca9d072",
+      "matches_policy": true,
+      "matches_original_manifest": true
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/final-review.json",
+      "actual_sha256": "1112a725d25b72a4158b50c8f297875f66990163c0de249e9936558e44988607",
+      "matches_policy": true,
+      "matches_original_manifest": true
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/lease-event-review.json",
+      "actual_sha256": "12f1d3b73a96e2a4dd250cb4f76926891f7fa85a2037b9c965a9747de3aa2c78",
+      "matches_policy": true,
+      "matches_original_manifest": true
+    },
+    {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/shutdown-audit.json",
+      "actual_sha256": "a38d9ac11f2324e874071e4034e44f5706f4664ebc51a8466ad1589fb80b672b",
+      "matches_policy": true,
+      "matches_original_manifest": true
+    }
+  ],
+  "new_test_layer_review": {
+    "14_case_source_file": "ws/src/carla_sim_adapter/test/test_et7_diagnostic_branch_wiring.py",
+    "14_case_evidence": "runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml",
+    "4_case_source_file": "runs/extra-task-7/20261102/acceptance-63/test_motion_diagnostic_wiring.py",
+    "4_case_evidence": "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml",
+    "accurate_claim": "Real original TrackerNode callbacks/gates→DiagnosticSource; actual ScenarioMotions before/after_tick and MotionProgress→real MotionStateArray publication→Source; actor hardware/transport and clock controlled. Scene/recorder tests execute Source on controlled producer-state inputs and do not claim real disk fault or actual SceneManager readiness producer.",
+    "non_compensation": "No production/source method replaced to force accepted result. Original fault strings/phase/brake are asserted; repaired inputs do not clear fault, original new-task entry governs tracker recovery; motion faulted state rejects direct restart. No physical CARLA, DDS delivery or user-visible GUI success claimed.",
+    "counts": [
+      14,
+      4
+    ],
+    "limitation": "Actual new fault-family tests cover stated original methods/branches only; not all GP/LP algorithm branches. Historical layered recovery and real53/54 apply only to their recorded scope."
+  },
+  "protocol_delivery": {
+    "path": "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md",
+    "backup": "runs/extra-task-7/20261102/acceptance-63/before/protocol-before-current-description-20261102.md",
+    "review": "Current section added above unchanged historical draft, exact message fields checked against.msg/.srv. Array owns declaration sequence/time; Issue array owns code/cause/action/recovery. Diagnostic launch generation and recorder generation explicitly separate.32-hex recorder generation/service path, request/response match and10s readiness described from current code. Public StartTask/CancelTask fields unchanged; no GP exact request pairing, auto retry, extra control owner or malicious-peer authentication claim. Old consumer/source compatibility limitations explicit; uniform source/message/native-library rebuild required, no cross-version ABI promise.",
+    "all_new_links_exist": true,
+    "missing_links": []
+  },
+  "one_click_recovery_review": {
+    "path": "docs/04_使用与维护/一键启动与停止使用说明.md",
+    "findings": [
+      "Current-root command paths replace old hardcoded root; active-map resolution matches current map portability implementation.",
+      "TaskArchive writes session/tasks/task_id as documented; bag/recording readiness is distinct from every-message persistence.",
+      "Cancel/stop/archive and explicit restart/load instructions match53/54/60/62 finite evidence; no forced session-registry deletion.",
+      "CARLA normal-stop Signal11 and active-goal move_base -6 described only within their proven cleanup/restart scope; no running-crash exemption.",
+      "Public task fields and old-source rejection wording match implemented identity and preparation contracts."
+    ]
+  },
+  "reviewed_files_sha256": {
+    "AGENTS.md": "5765182f429b475ebdd1908376d6bfff2f698251a40d358d37d1eeb02c2e144e",
+    "PROJECT_CONTRACT.md": "099ca319df707c8ef5b002a693157b00e0f40d8cef7ad37881ffd43d64845268",
+    "docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md": "d6a54ee219b61693b631554b1e07992635b7f50f345b43d85b1c67e6a742071c",
+    "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md": "73326834fde8f3d45e89dcadf01ef9cbb32b4ec200ddb65b442e8c9185de36a9",
+    "docs/04_使用与维护/一键启动与停止使用说明.md": "edc2437af02dcc4c4bc694d194e8670225e40490a98b9520bca5a718602b127b",
+    "runs/extra-task-7/20261102/acceptance-63/soak62-policy-reassessment.json": "b656fe18eb4f85f9f5661a4493f92ea8a7b50589cf899d09401f2c103d688cb1"
+  },
+  "remaining": [
+    "User onsite visual confirmation.",
+    "Root final road/dynamic/native attribution, cleanup and whole30-requirement/12-delivery matrix review.",
+    "This finite policy/protocol review is not independent verification of every raw message or fullET7 completion."
+  ],
+  "data_policy": "Small review retained with63, review2026-11-30 after ET7/rollback/dispute conditions; no archive/delete/commit/push."
+}

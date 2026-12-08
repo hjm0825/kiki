@@ -1,0 +1,53 @@
+{
+  "status": "KNOWN_SHUTDOWN_ONLY_NONBLOCKING_WITHIN_VERIFIED_SCOPE",
+  "fixed": false,
+  "authorization": "2026-10-27 用户：carla退出崩溃的问题如果不影响仿真运行就不修复，修复carla源码代价太大，推进ET7直到验收",
+  "supersedes": "P01 must be repaired / engine source access required before ET7 acceptance",
+  "reviewer": "et7_review independent read-only review",
+  "evidence": [
+    {
+      "path": "runs/extra-task-7/20261026/continuation-01/native-goal-25/result.json",
+      "session": "/home/leador/planning_sim/log/startup-20261026-175808",
+      "stop_exit_code": 0,
+      "state_released": true,
+      "launcher_exit_code": 130,
+      "carla_signal11": true
+    },
+    {
+      "path": "runs/extra-task-7/20261026/continuation-01/native-obstacle-26/result.json",
+      "session": "/home/leador/planning_sim/log/startup-20261026-181432",
+      "stop_exit_code": 0,
+      "state_released": true,
+      "launcher_exit_code": 130,
+      "carla_signal11": true
+    },
+    {
+      "path": "runs/extra-task-7/20261026/continuation-01/native-repeat-27/result.json",
+      "session": "/home/leador/planning_sim/log/startup-20261026-182223",
+      "stop_exit_code": 0,
+      "state_released": true,
+      "launcher_exit_code": 130,
+      "carla_signal11": true
+    },
+    {
+      "path": "runs/extra-task-7/20261026/continuation-01/native-obstacle-repeat-28/result.json",
+      "session": "/home/leador/planning_sim/log/startup-20261026-183451",
+      "stop_exit_code": 0,
+      "state_released": true,
+      "launcher_exit_code": 130,
+      "carla_signal11": true
+    }
+  ],
+  "conditions": [
+    "No Signal11 during active simulation",
+    "Task/motion archives complete and finalized before shutdown",
+    "ROS components and recorder exit before CARLA termination",
+    "Owned process/session state fully released",
+    "Next normal startup and simulation succeed"
+  ],
+  "limitations": [
+    "No claim engine crash is fixed",
+    "No exemption for runtime crash, data loss, leaked processes or restart failure",
+    "Native end-point failure and other ET7 gaps remain open"
+  ]
+}

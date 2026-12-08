@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.8)
+project(carla_sim_msgs)
+
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/ControlCommand.msg"
+  "msg/AppliedControl.msg"
+  "msg/ControlLease.msg"
+  "msg/VehicleGeometry.msg"
+  "msg/OperationStatus.msg"
+  "msg/SimStatus.msg"
+  "msg/TaskContext.msg"
+  "msg/ObstacleState.msg"
+  "msg/ObstacleStateArray.msg"
+  "srv/ImportMap.srv"
+  "srv/SetInitialPose.srv"
+  "srv/SetGoal.srv"
+  "srv/UpsertObstacle.srv"
+  "srv/DeleteObstacle.srv"
+  "srv/StartTask.srv"
+  "srv/CancelTask.srv"
+  "srv/ResetScene.srv"
+  "srv/SaveScene.srv"
+  "srv/LoadScene.srv"
+  DEPENDENCIES geometry_msgs std_msgs
+)
+
+ament_export_dependencies(rosidl_default_runtime)
+ament_package()

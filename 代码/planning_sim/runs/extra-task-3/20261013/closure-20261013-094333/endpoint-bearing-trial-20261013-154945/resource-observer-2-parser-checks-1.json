@@ -1,0 +1,64 @@
+{
+  "status": "PASS_PURE_PARSER_NEGATIVES",
+  "valid": {
+    "total_used_mib": 123.5,
+    "engine_gpu": [
+      {
+        "pid": 123,
+        "gpu_mib": 55
+      }
+    ],
+    "unavailable": []
+  },
+  "negative": [
+    {
+      "case": "N/A",
+      "result": {
+        "total_used_mib": null,
+        "engine_gpu": [
+          {
+            "pid": 123,
+            "gpu_mib": null
+          }
+        ],
+        "unavailable": [
+          "gpu_query: ValueError('memory.used unavailable: N/A')",
+          "engine_gpu unavailable for pid 123"
+        ]
+      }
+    },
+    {
+      "case": "timeout",
+      "result": {
+        "total_used_mib": null,
+        "engine_gpu": [
+          {
+            "pid": 123,
+            "gpu_mib": null
+          }
+        ],
+        "unavailable": [
+          "gpu_query: AssertionError('query command failed')",
+          "engine_gpu unavailable for pid 123"
+        ]
+      }
+    },
+    {
+      "case": "missing",
+      "result": {
+        "total_used_mib": null,
+        "engine_gpu": [
+          {
+            "pid": 123,
+            "gpu_mib": null
+          }
+        ],
+        "unavailable": [
+          "gpu_query: IndexError('list index out of range')",
+          "engine_gpu unavailable for pid 123"
+        ]
+      }
+    }
+  ],
+  "scope": "Exact pure parser only; not fresh live resource observer or future v6 series"
+}

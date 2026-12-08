@@ -1,0 +1,65 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T11:16:52.599120+08:00",
+  "status": "PASS_FINITE_INSTALLED_CURRENT_LEASE_OBSERVATION_NOT_FULL_ET7",
+  "session": "/home/leador/planning_sim/log/startup-20261027-110850",
+  "scope": "Read-only independent script/diff/raw observation review. New review JSON only; no source, raw logs or original audit result changed by reviewer.",
+  "evidence": {
+    "production_review": "review.json",
+    "independent_raw": "reviewer-raw-check-33-v2.json",
+    "lease_audit": "lease-live/lease-audit.json",
+    "run": "lease-live/result.json",
+    "observer": "runs/extra-task-7/20261026/continuation-01/live-observation-1793070563629434367",
+    "ui": "lease-live/ui/module-ui-events.jsonl",
+    "audit_corrections": "audit-corrections.json",
+    "generic": "lease-live/observation-audit.json",
+    "resources": "lease-live/resource-audit.json",
+    "physical": "lease-live/active/physical-trajectory-audit.json"
+  },
+  "current_lease_findings": [
+    "Both source modules have 198 actual installed DDS snapshots. Independent checks match declaration session/authority/operation/launch/epoch/PID/start_ticks/boot/source instance and actual received publisher GID in every sample.",
+    "Runtime sequence 25..222 and tracker26..223 are strictly increasing and contiguous within the observed snapshot window. Work completion counters increase; no diagnostic history losses. This does not claim every control tick was recorded.",
+    "Runtime source age max0.006117873s/work age max0.070259650s; tracker source age max0.003923821s/work age max0.057637026s. All inspected actual work snapshots satisfy original existing freshness bounds.",
+    "Each module has194 OK/4 initial recovery UNKNOWN snapshots. Normal expected-and-valid and no-longer-expected idle observed; runtime short-circuited false-expected evaluations have evaluated=false/result=null.",
+    "All four reviewed production files and the new19-test file match the frozen source fingerprints used in the actual run.",
+    "UI actual installed text captured176 current evaluations/module; one initial empty-task UI observation/module predates the DDS observer and is explicitly excluded from cross-checked positive counts. Final audited count175/module, with exact header launch/epoch and task/evaluation binding.",
+    "Two real LEASE_CURRENT/UNAVAILABLE startup-gap events lasted about0.266s runtime and0.301s tracker. DDS observer only received their inactive history. Original first evidence shows no receipt (sequence=-1, started/enabled/closed=false), so this is startup lease absence, not forced expiry or a diagnosed latch-cause failure.",
+    "UI line4 separately captured tracker snapshot25 with current DEGRADED, active LEASE_CURRENT/UNAVAILABLE, expected=true, valid=false and non-green lamp=unknown. The UI row was offscreen/visible=false. This is real negative source-rendering evidence, not a direct sample of a physical forced lease outage."
+  ],
+  "audit_script_review": {
+    "status": "ACCEPT_FOR_DECLARED_FINITE_SAMPLE_SCOPE",
+    "sha256": "42e6111c7027152ab2cbcd93d895f21c96c4c9da26cb5fd7416f9b6872dbed0a",
+    "corrections": "Added full per-sample source identity/GID/monotonic sequence and time checks, UI task/capture checks, then explicitly excluded only empty-task/expected=false UI rows strictly before each module first DDS receive. Existing failed audit and earlier script preserved. No raw inputs, production capability, original lease decision or numeric production gate changed.",
+    "preserved_failures": [
+      "lease-live/lease-audit.before-identity-review.json",
+      "lease-live/lease-audit.before-ui-window-fix.json",
+      "audit-current-lease.before-identity-review.py",
+      "reviewer-raw-check-33.json"
+    ],
+    "reviewer_correction": "Initial independent raw checker incorrectly asserted that every UI expected lease must be valid. One truthful DEGRADED negative sample invalidated that checker assumption; original FAILED artifact preserved and v2 asserts correct current issue/non-green rendering instead. Actual data unchanged.",
+    "limits": "source_samples_complete means the available sampled records passed the finite checks, not complete per-cycle coverage. The script uses3s receive/capture sanity bounds; independent review additionally establishes actual source/work ages far below existing1.5s/.5s bounds. General all-gap/overflow/malformed/negative-health robustness is not certified by this run."
+  },
+  "shutdown_and_resources": {
+    "stop_exit_code": 0,
+    "state_released": true,
+    "launcher_exit_code": 130,
+    "pre_stop_signal11": false,
+    "post_stop_signal11": true,
+    "source_changes_during_run": [],
+    "installed_changes_during_run": [],
+    "probe_changes_during_run": [],
+    "finding": "Normal workload/recording/cleanup completed before CARLA exit Signal11. This adds another shutdown-only finite observation; it neither repairs CARLA nor proves a restart after this exact session. Existing prior restart evidence remains separate.",
+    "resource_scope": "101 approximately1Hz samples, no reported read errors, no GPU thermal Active or CPU throttle counter increases. Existing generic/resource reports remain collected/calibration evidence; new approved numeric gates are not implemented by this lease increment and no30min final soak claimed."
+  },
+  "physical_boundary": "Physical-trajectory audit reports19 checks true,149 projection pairs and6 UI history samples, with status PHYSICAL_TRAJECTORY_CHECKS_PASS_PENDING_PLANNING_CAUSAL_REVIEW. Reviewed this limited status/claims, not independently rederived all geometry or native PlanningResult causality in this lease review.",
+  "identity32_post_run_guard": {
+    "status": "STATIC_CHECKED_NOT_REEXECUTED",
+    "actual_run_hash_matches": {
+      "probe-matrix.py": true,
+      "verify-matrix.py": true
+    },
+    "review": "Preserved *.actual-run files match recorded actual-run hashes. Later diff adds cooperative cancel, restoration-required probe status and cleanup/fingerprint/pointer completion guards. Syntax valid; no evidence or claim that the modified versions were executed. Original32 real result remains based on archived actual-run version and final-review-32.json.",
+    "limit": "Cooperative timeout cleanup is a future defensive path, not proven restoration under every subprocess hang. No33 lease result depends on running the revised32 scripts."
+  },
+  "remaining": "New current-validity observation now has source/callback tests and finite installed DDS/UI task+idle evidence. Forced live expiry/replay and physical worst-case behavior are not claimed. Complete approved budget implementation, required frozen-version regression/long-soak and remaining ET7 acceptance items separately; no full ET7 completion declaration."
+}

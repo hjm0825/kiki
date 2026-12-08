@@ -1,0 +1,51 @@
+--- runs/extra-task-9/20261109/b04-runtime-03/restore-b01.py
++++ runs/extra-task-9/20261110/b04-runtime-04/restore-b01.py
+@@ -1,4 +1,4 @@
+-"""D4-R04: separate zero-task B01 recovery after the single B04 attempt.
++"""D4-R06: separate zero-task B01 recovery after the single B04 attempt.
+ Production owns spawning and ticking. No task, control publisher or teleport.
+ Run flat once, inspect its stopped result, then run recovery once.
+ """
+@@ -49,9 +49,9 @@
+ phase_limit = 250
+ history=json.loads((batch/'preceding-budget.json').read_text())
+ sources = json.loads((batch / 'runtime-source.json').read_text())['files']
+-report = dict(date='2026-11-09', status='PREFLIGHT', errors=[], task_attempts=0,
+-              authorization='批准 D4-R04 补验', source_count=len(sources),
+-              scope='D4-R04 ' + phase + '; zero task; native map/scene services only',
++report = dict(date='2026-11-10', status='PREFLIGHT', errors=[], task_attempts=0,
++              authorization='批准 D4-R06 实施与整车验证', source_count=len(sources),
++              scope='D4-R06 ' + phase + '; zero task; native map/scene services only',
+               limits=dict(wall_seconds=phase_limit, observation_seconds=100,
+                           total_bytes=10 * 1024**3, observer_bytes=512 * 1024**2))
+ raw = (out / 'events.jsonl').open('x')
+@@ -124,7 +124,7 @@
+         size = sum(p.stat().st_size for tree in trees for p in tree.rglob('*')
+                    if p.is_file() and not p.is_symlink())
+         if size + prior['session_bytes'] + prior['observer_bytes'] + history['session_bytes'] + history['observer_bytes'] > report['limits']['total_bytes']:
+-            raise RuntimeError('D4-R02 combined evidence capacity reached')
++            raise RuntimeError('D4-R06 combined evidence capacity reached')
+     if now >= next_progress:
+         next_progress = now + 10
+         raw.flush()
+@@ -260,7 +260,7 @@
+     assert load_active_map(root) == activation
+     report['recovery_selection'] = json.loads(pointer.read_text())
+     rclpy.init()
+-    node = rclpy.create_node('et9_d4_r04_' + phase + '_observer')
++    node = rclpy.create_node('et9_d4_r06_' + phase + '_observer')
+     transient = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                            reliability=ReliabilityPolicy.RELIABLE)
+     for typ, kind, topic, qos in [
+@@ -375,8 +375,9 @@
+                 and report.get('stop_returncode') == 0 and not report['source_mismatches']
+                 and all(v == 111 for v in report['ports_after'].values())
+                 and not report.get('task_archive_directories') and report['duration_seconds'] <= phase_limit
+-                and report['duration_seconds'] + prior['duration_seconds'] + history['seconds'] <= 900
+-                and report['observer_bytes']+prior['observer_bytes']+history['observer_bytes'] <= 512*1024**2)
++                and report['duration_seconds'] + prior['duration_seconds'] + history['seconds'] <= 750
++                and report['observer_bytes']+prior['observer_bytes']+history['observer_bytes'] <= 512*1024**2
++                and report.get('session_bytes',0)+report['observer_bytes']+prior['session_bytes']+prior['observer_bytes']+history['session_bytes']+history['observer_bytes'] <= 10*1024**3)
+     report['status'] = 'B01_RESTORED_AND_STOPPED' if complete else 'FAILED_OR_PARTIAL'
+     save('result.json', report)
+     print(json.dumps(dict(status=report['status'], errors=report['errors'], duration=report['duration_seconds'])), flush=True)

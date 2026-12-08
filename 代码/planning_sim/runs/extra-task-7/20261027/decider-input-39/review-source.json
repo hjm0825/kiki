@@ -1,0 +1,114 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:16:55.577091+08:00",
+  "status": "CHANGES_REQUESTED_DIAGNOSTIC_APPLICABILITY_AND_MISSING_METADATA",
+  "scope": "Static review of checkpoint39 initial diagnostic production integration and currently prepared real-decider fixture; no production execution or modification by reviewer.",
+  "required_findings": [
+    {
+      "id": "R39-1",
+      "severity": "required",
+      "path": "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp",
+      "finding": "Narrow/Platform distance exactly 0.35 reaches the original final else and therefore GeneratePlanningTargetAndSpeed; initial diagnostic !(distance<=1.0) omits route, robot and nearest obstacle validation.",
+      "evidence": [
+        "ws/src/decider/src/narrow_scene_handler.cpp",
+        "ws/src/decider/src/platform_scene_handler.cpp"
+      ],
+      "minimal_fix": "Use the exact negation of the original four interval predicates for diagnostic applicability only. Preserve original .35 behavior; add .35 and adjacent representable values for both handlers to safe real-decider fixtures.",
+      "independent_comparison": [
+        {
+          "distance": "0.3499999999999999",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "0.35",
+          "original_route": true,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "0.35000000000000003",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "-1.0",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "0.05",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "0.5",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "1.0",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        },
+        {
+          "distance": "nan",
+          "original_route": true,
+          "initial_diagnostic_route": true
+        },
+        {
+          "distance": "inf",
+          "original_route": true,
+          "initial_diagnostic_route": true
+        },
+        {
+          "distance": "-inf",
+          "original_route": false,
+          "initial_diagnostic_route": false
+        }
+      ]
+    },
+    {
+      "id": "R39-2",
+      "severity": "required",
+      "path": "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp",
+      "finding": "Planning metadata copy failure is isolated by outer move_base Work.observe, but captured=false then skips bypass metadata validation, defaults frame=true and can clear an old frame problem while decider returns OK. Parent MB UNKNOWN does not prove the decider observation complete.",
+      "minimal_fix": "When metadata required by the selected path cannot be captured, make decider observation UNKNOWN without clearing its known active input conditions; original SceneDeciderProcess must still execute unchanged. Test a previous frame mismatch then missing metadata then valid metadata, with original output equality and recovery window."
+    }
+  ],
+  "accepted_static_findings": {
+    "business": "Diff adds diagnostic-only metadata/evidence blocks. CurrentCurveId and StaticObsDistance each keep exactly one original atomic load at the original setter position, now reuse that local scalar. Original setter order, SceneDeciderProcess invocation, business output construction/publish, original waits/returns and lock declarations remain unchanged.",
+    "metadata_lock": "Header/path_header/compute_sequence/result_stage capture occurs under existing planning_mutex after the original consumed payload; captured flag set last. String copies can throw inside Work.observe; no exception escapes into business.",
+    "references_and_races": "DeciderInputs references existing locals/global_route with synchronous lifetime under existing decider_mutex. New code does not copy route or local point vectors. GlobalRoute writes found in construction and serialized task reconfigure/same_mode paths; handle_accepted joins the prior execute thread. No new writer or new atomic read is introduced. This is source-level call-chain reasoning, not a TSAN proof of all preexisting MoveBase concurrency.",
+    "branch_priority": "Bypass > intersection > general > narrow > platform matches DecisionManager handler order and match predicates. Exception: exact .35 interval noted in R39-1.",
+    "guards": "Route missing/negative-or-outside curve/empty selected curve and bypass empty-path/status==-1/vehicle_index==-1 mirror original safe early guards. They do not solve all subsequent indexing or validate velocity-array length; not a proof inputs are safe for arbitrary indices.",
+    "finite_scope": "Checks selected path integrity across its xy and velocity entries, required pose xy, route resolution and relevant obstacle/static distance. This is deliberately broader than elements actually read on a particular emergency-stop branch; it must be described as whole selected path integrity. No quaternion, arbitrary unit range, message age or request pairing gate is introduced.",
+    "frames": "Explicit bypass PlanningResult/path/point frames are checked against global_frame_; empty remains implicit compatible. Original LP produces map. RoutePath frame carries same_mode sentinel and is correctly not made a coordinate gate. No transformation/rejection/repair occurs.",
+    "capacity": "21 helper evidence pairs +2 output pairs=23, below existing completed phase cap32. Fixed SCENE_DECIDER phase retained. Values do not include whole routes/paths, so evidence count independent of path size. Existing 8192-byte cap still applies to abnormal long frame strings; cannot claim unbounded evidence never drops.",
+    "cost": "Assessment scans all selected path points/velocities under existing decider_mutex and inside existing 0.5s decider budget; no new wait or lock, but added O(N) work and up to three diagnostic condition updates. Need measured representative overhead/normal integration, not an asserted zero cost.",
+    "ui": "Only three exact DECIDER namespace codes added to known-code set; lamp/state algorithm unchanged.",
+    "library": "No changes in ws/src/decider were reported by git status for this review. Decider algorithms remain original."
+  },
+  "fixture_review": {
+    "layer": "Prepared diagnostic_decider_input_test.cpp constructs two actual SceneDecider objects, applies identical inputs and compares original decision outputs before/after observation, then consumes real Source DDS snapshots. Not an actual MoveBase action or CARLA test.",
+    "safe_cases": "Prepared selected NaN velocity/point examples use original emergency-return branches, avoiding unsafe NaN-to-index conversion. Narrow NaN static safely routes through a valid route. Do not execute arbitrary invalid index or short velocity-array UB.",
+    "needed": [
+      "R39-1 boundary coverage",
+      "R39-2 UNKNOWN retention and later valid recovery",
+      "actual test/build evidence pending",
+      "UI three-code active/history/concurrent-fault cases pending"
+    ],
+    "claims_limit": "Output equality of two separately initialized deciders does not alone prove every input object unchanged or production integration wiring; combine with const-reference API/static diff and scoped fixture evidence. Synthetic ROS age is not physical/input freshness measurement."
+  },
+  "not_closed": [
+    "checkpoint35/36 runtime stall failures",
+    "message age policy not approved",
+    "full H02 and all ET7 acceptance",
+    "final representative soak"
+  ],
+  "reviewed_sha256": {
+    "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp": "922fa94f9459baa3eef09c0c52932a2bae1a53aa52edd4068dae71780c17213e",
+    "ws/src/move_base/src/move_base.cpp": "1beafa1a1b68ac071ec7d4444d28dbb733231c5ca790498de22fb749a9e79b98",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "518ae38eaf5b9c6f7327c9dec9bb6909724975f55e2b653c2f4a09f4151671e3",
+    "ws/src/move_base/test/diagnostic_decider_input_test.cpp": "65c9302a7a35b018595aa1e9941d5d5221e966415673665628cb5c1cd3cec4aa"
+  }
+}

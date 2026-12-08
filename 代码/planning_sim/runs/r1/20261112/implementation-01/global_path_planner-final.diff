@@ -1,0 +1,1135 @@
+diff --git a/planning_fault/include/planning_fault/plan_fault.h b/planning_fault/include/planning_fault/plan_fault.h
+index 2759270..a057ee1 100644
+--- a/planning_fault/include/planning_fault/plan_fault.h
++++ b/planning_fault/include/planning_fault/plan_fault.h
+@@ -41,6 +41,9 @@ enum class PlanErrorCode : int {
+   GP3013_TYPE3_TOO_FEW_PARAMS = 3013,
+   GP3014_TYPE3_INVALID_PARAM = 3014,
+ 
++  GP3015_INVALID_ROAD_WIDTH = 3015,
++  GP3016_DEGENERATE_ROAD_GEOMETRY = 3016,
++
+   GP4001_START_OFF_GRAPH = 4001,
+   GP4002_GOAL_OFF_GRAPH = 4002,
+   GP4003_WAYPOINT_OFF_GRAPH = 4003,
+diff --git a/planning_fault/src/plan_fault.cpp b/planning_fault/src/plan_fault.cpp
+index 28c3fa7..218848d 100644
+--- a/planning_fault/src/plan_fault.cpp
++++ b/planning_fault/src/plan_fault.cpp
+@@ -35,10 +35,12 @@ const char* planErrorReason(PlanErrorCode code) {
+     case PlanErrorCode::GP3012_TYPE2_ZERO_LENGTH: return "直线边的起点和终点重合";
+     case PlanErrorCode::GP3013_TYPE3_TOO_FEW_PARAMS: return "圆弧边参数数量不足";
+     case PlanErrorCode::GP3014_TYPE3_INVALID_PARAM: return "圆弧边参数包含非法数值";
+-    case PlanErrorCode::GP4001_START_OFF_GRAPH: return "起点距离可用路网过远，无法接入";
+-    case PlanErrorCode::GP4002_GOAL_OFF_GRAPH: return "终点距离可用路网过远，无法接入";
+-    case PlanErrorCode::GP4003_WAYPOINT_OFF_GRAPH: return "必经点距离可用路网过远，无法接入";
+-    case PlanErrorCode::GP4004_REPLAN_POSE_OFF_GRAPH: return "重规划时车辆当前位置无法接入旧路网";
++    case PlanErrorCode::GP3015_INVALID_ROAD_WIDTH: return "路网车道宽度无效";
++    case PlanErrorCode::GP3016_DEGENERATE_ROAD_GEOMETRY: return "路网道路几何退化，无法计算有效道路范围";
++    case PlanErrorCode::GP4001_START_OFF_GRAPH: return "起点不在可用道路范围内，无法接入";
++    case PlanErrorCode::GP4002_GOAL_OFF_GRAPH: return "终点不在可用道路范围内，无法接入";
++    case PlanErrorCode::GP4003_WAYPOINT_OFF_GRAPH: return "必经点不在可用道路范围内，无法接入";
++    case PlanErrorCode::GP4004_REPLAN_POSE_OFF_GRAPH: return "重规划时车辆当前位置无法接入本次路网";
+     case PlanErrorCode::GP5001_SOURCE_HAS_NO_OUT_EDGE: return "搜索起点没有可通行出边";
+     case PlanErrorCode::GP5002_TARGET_HAS_NO_IN_EDGE: return "搜索终点没有可通行入边";
+     case PlanErrorCode::GP5003_TOPOLOGY_UNREACHABLE: return "起点和终点之间路网拓扑不连通";
+diff --git a/route_planner/CHANGELOG.md b/route_planner/CHANGELOG.md
+index b05b157..00f18ee 100644
+--- a/route_planner/CHANGELOG.md
++++ b/route_planner/CHANGELOG.md
+@@ -1,6 +1,11 @@
+ # Change Log
+ 
+ route_planner
++### [3.0.3] - 2026-11-12
++1. 起点终点接入：按有限道路左右边界筛选候选，保持原评分选唯一边，采用连续几何投影及欧氏距离端点吸附，取消GP固定cte距离门。
++2. 重规划：使用本次地图服务返回的新图，两端拆分后按道路范围封闭命中的工作段；分段权重守恒、永久禁行继承，避免前次临时封边污染。
++3. 故障码发布：通过ld_logger_msgs/msg/MqttLogger向/system/logger发布故障编号和中文原因，每次故障事件一次，不随诊断心跳重复，关闭module_diagnostics仍可用。
++
+ ### [3.0.21]
+ 按标准消息文档重新定义服务话题名称
+ 
+diff --git a/route_planner/CMakeLists.txt b/route_planner/CMakeLists.txt
+index e8e07df..b7713cb 100644
+--- a/route_planner/CMakeLists.txt
++++ b/route_planner/CMakeLists.txt
+@@ -61,6 +61,7 @@ find_package(route_map_srvs REQUIRED)
+ 
+ # 统一心跳消息/发布器（leador communication_msgs deb 包）
+ find_package(communication_msgs REQUIRED)
++find_package(ld_logger_msgs REQUIRED)
+ 
+ # PCL
+ find_package(PCL REQUIRED COMPONENTS common io)
+@@ -98,6 +99,7 @@ endif()
+ # Library
+ # ------------------------------------------------------------------------------
+ add_library(${PROJECT_NAME}
++  src/road_geometry.cpp
+   src/plan_validation.cpp
+   src/route_planner_config.cpp
+   src/route_planner.cpp
+@@ -142,6 +144,7 @@ ament_target_dependencies(${PROJECT_NAME}
+   sta_nav_srvs
+   route_map_srvs
+   communication_msgs
++  ld_logger_msgs
+   pcl_ros
+   pcl_conversions
+   PCL
+@@ -177,6 +180,7 @@ ament_target_dependencies(${PROJECT_NAME}_node
+   rclcpp
+   ${_diagnostics_dependencies}
+   communication_msgs
++  ld_logger_msgs
+ )
+ 
+ target_link_libraries(${PROJECT_NAME}_node
+@@ -209,6 +213,8 @@ install(DIRECTORY launch config
+ # ------------------------------------------------------------------------------
+ if(BUILD_TESTING)
+   find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(road_geometry_test test/road_geometry_test.cpp)
++  target_link_libraries(road_geometry_test ${PROJECT_NAME})
+ 
+   ament_add_gtest(direct_decoder_test
+     test/direct_decoder_test.cpp
+@@ -261,6 +267,7 @@ ament_export_dependencies(
+   sta_nav_srvs
+   route_map_srvs
+   communication_msgs
++  ld_logger_msgs
+   pcl_ros
+   pcl_conversions
+   PCL
+diff --git a/route_planner/config/route_planner_params.yaml b/route_planner/config/route_planner_params.yaml
+index 2b7ce15..b8c2991 100644
+--- a/route_planner/config/route_planner_params.yaml
++++ b/route_planner/config/route_planner_params.yaml
+@@ -3,7 +3,6 @@
+     "route_planner.glog_dir": "/opt/leador/logs/"
+     "move_base.back_speed_limite": false
+     "move_base.vehicle.chassis_type": 20
+-    "move_base.control.cte_stop": 0.8
+     "route_planner.d_line": 1.0
+     "route_planner.update_edge_dis": 0.1
+     "route_planner.angle": 1.0
+diff --git a/route_planner/include/route_planner/diagnostic_classification.h b/route_planner/include/route_planner/diagnostic_classification.h
+index 70200e5..dbe6612 100644
+--- a/route_planner/include/route_planner/diagnostic_classification.h
++++ b/route_planner/include/route_planner/diagnostic_classification.h
+@@ -48,6 +48,8 @@ inline const char * diagnosticHealth(planning_fault::PlanErrorCode code) noexcep
+     case C::GP3012_TYPE2_ZERO_LENGTH:
+     case C::GP3013_TYPE3_TOO_FEW_PARAMS:
+     case C::GP3014_TYPE3_INVALID_PARAM:
++    case C::GP3015_INVALID_ROAD_WIDTH:
++    case C::GP3016_DEGENERATE_ROAD_GEOMETRY:
+     case C::GP7001_RULE_PATH_EDGE_MISSING:
+     case C::GP7002_RULE_ADD_NODE_MISSING: return "DEGRADED";
+     case C::GP5004_SEARCH_NOT_INITIALIZED:
+diff --git a/route_planner/include/route_planner/route_planner.h b/route_planner/include/route_planner/route_planner.h
+index b9f7a56..b97036e 100644
+--- a/route_planner/include/route_planner/route_planner.h
++++ b/route_planner/include/route_planner/route_planner.h
+@@ -77,6 +77,7 @@
+ #include "heart_beat_publisher.h"
+ 
+ #include <atomic>
++#include <ld_logger_msgs/msg/mqtt_logger.hpp>
+ 
+ namespace route_planner {
+ 
+@@ -141,7 +142,6 @@ public:
+     double d_line = 3.0;
+     double update_edge_dis = 0.1;
+     double angle = 1.0;
+-    double cte_stop = 0.8;
+     double curve_factor = 0.3;
+ 
+     // d_plan
+@@ -342,21 +342,6 @@ public:
+    */
+   void set_node_status(communication_msgs::NodeStatus status);
+ 
+-  /**************************************************************************
+-   * 函数名: breakedge
+-   * 功能: 打断路网边
+-   * 参数:
+-   *    @[out ] edge_a: 打断边
+-   *    @[out ] edge_b: 打断后多出的边
+-   *    @[in ] pt: 打断点
+-   * 返回值: void
+-   * 时间: 2024/02/21
+-   * 作者: zqy
+-   */
+-  void breakedge(sta_nav_msgs::msg::Edge& edge_a,
+-                 sta_nav_msgs::msg::Edge& edge_b,
+-                 geometry_msgs::msg::Point pt);
+-
+   /**************************************************************************
+    * 函数名: obsCB
+    * 功能: 障碍物点云回调
+@@ -442,6 +427,7 @@ private:
+   rclcpp::CallbackGroup::SharedPtr diagnostic_group_;
+   rclcpp::TimerBase::SharedPtr diagnostic_timer_;
+   std::mutex diagnostic_publish_mutex_;
++  rclcpp::Publisher<ld_logger_msgs::msg::MqttLogger>::SharedPtr logger_pub_;
+   // 统一参数读取接口
+   void load_parameters_();
+ 
+@@ -495,7 +481,6 @@ public:
+   rclcpp::CallbackGroup::SharedPtr planner_cb_group_; // 串行化规划服务和共享规划状态回调
+   rclcpp::CallbackGroup::SharedPtr client_cb_group_;  // 独立处理 service client 响应，避免同步等待死锁
+ 
+-  double node_check_dis_;  // 节点检测距离阈值
+   double planner_yaw_;     // 航向角检测阈值
+ 
+   double turn_angle_threshold_;  // 阿克曼连续边转角阈值
+diff --git a/route_planner/include/route_planner/route_planner_config.h b/route_planner/include/route_planner/route_planner_config.h
+index 91a281d..9a599b7 100644
+--- a/route_planner/include/route_planner/route_planner_config.h
++++ b/route_planner/include/route_planner/route_planner_config.h
+@@ -22,7 +22,6 @@ struct RoutePlannerConfig {
+   double update_edge_distance;
+   double start_yaw_threshold;
+   double turn_angle_threshold;
+-  double node_snap_distance;
+   double curve_factor;
+   double dynamic_plan_speed;
+   std::vector<std::string> replan_rule_texts;
+diff --git a/route_planner/package.xml b/route_planner/package.xml
+index 8d9bbd2..cea1a84 100644
+--- a/route_planner/package.xml
++++ b/route_planner/package.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0"?>
+ <package format="3">
+   <name>route_planner</name>
+-  <version>3.0.21</version>
++  <version>3.0.3</version>
+   <description>A path planner library and node.</description>
+ 
+   <maintainer email="whuzxy@foxmail.com">whuzxy</maintainer>
+@@ -32,6 +32,7 @@
+   <depend>route_map_srvs</depend>
+   <depend>visualization_msgs</depend>
+   <depend>communication_msgs</depend>
++  <depend>ld_logger_msgs</depend>
+ 
+ 
+   <!-- other deps -->
+diff --git a/route_planner/src/plan_validation.cpp b/route_planner/src/plan_validation.cpp
+index 84c749b..596d5f4 100644
+--- a/route_planner/src/plan_validation.cpp
++++ b/route_planner/src/plan_validation.cpp
+@@ -101,6 +101,12 @@ bool validateRouteMapImpl(const sta_nav_msgs::msg::GeometryGraph& route_map,
+       failure.put("weight", edge.weight);
+       return false;
+     }
++    if (!std::isfinite(edge.limit.lanewidth) || edge.limit.lanewidth <= 0.0) {
++      fail(failure, PlanErrorCode::GP3015_INVALID_ROAD_WIDTH, stage);
++      failure.put("edge_index", i); failure.put("edge_id", edge.id);
++      failure.put("lane_width", edge.limit.lanewidth);
++      return false;
++    }
+     if (!supportedDirect(edge.limit.direct)) {
+       fail(failure, PlanErrorCode::GP3007_INVALID_EDGE_DIRECT, stage);
+       failure.put("edge_index", i);
+@@ -142,6 +148,14 @@ bool validateRouteMapImpl(const sta_nav_msgs::msg::GeometryGraph& route_map,
+           return false;
+         }
+       }
++      double length = 0.0;
++      for (size_t j=1; j<edge.points.size(); ++j)
++        length += std::hypot(edge.points[j].x-edge.points[j-1].x,
++                             edge.points[j].y-edge.points[j-1].y);
++      if (!std::isfinite(length) || length <= 0.0) {
++        fail(failure, PlanErrorCode::GP3016_DEGENERATE_ROAD_GEOMETRY, stage);
++        failure.put("edge_id", edge.id); return false;
++      }
+     } else if (edge.type == 2) {
+       const geometry_msgs::msg::Point& p1 = route_map.nodes[start].point;
+       const geometry_msgs::msg::Point& p2 = route_map.nodes[end].point;
+@@ -162,7 +176,7 @@ bool validateRouteMapImpl(const sta_nav_msgs::msg::GeometryGraph& route_map,
+         return false;
+       }
+       if (!std::isfinite(edge.params[0]) || !std::isfinite(edge.params[1]) ||
+-          !std::isfinite(edge.params[2])) {
++          (!std::isfinite(edge.params[2]) || edge.params[2] == 0.0)) {
+         fail(failure, PlanErrorCode::GP3014_TYPE3_INVALID_PARAM, stage);
+         failure.put("edge_index", i);
+         failure.put("edge_id", edge.id);
+@@ -171,6 +185,13 @@ bool validateRouteMapImpl(const sta_nav_msgs::msg::GeometryGraph& route_map,
+         failure.put("radius", edge.params[2]);
+         return false;
+       }
++      const auto& a = route_map.nodes[start].point;
++      const auto& b = route_map.nodes[end].point;
++      if (std::atan2(a.y-edge.params[1], a.x-edge.params[0]) ==
++          std::atan2(b.y-edge.params[1], b.x-edge.params[0])) {
++        fail(failure, PlanErrorCode::GP3016_DEGENERATE_ROAD_GEOMETRY, stage);
++        failure.put("edge_id", edge.id); return false;
++      }
+     }
+   }
+ 
+diff --git a/route_planner/src/route_planner.cpp b/route_planner/src/route_planner.cpp
+index 4bec11d..6d24f98 100644
+--- a/route_planner/src/route_planner.cpp
++++ b/route_planner/src/route_planner.cpp
+@@ -36,6 +36,7 @@
+ *********************************************************************/
+ #include <route_planner/route_planner.h>
+ #include <route_planner/direct_decoder.h>
++#include <route_planner/road_geometry.h>
+ #include <route_planner/route_planner_config.h>
+ #include <route_planner/diagnostic_classification.h>
+ // #include <pluginlib/class_list_macros.hpp>
+@@ -124,6 +125,12 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 
+     void RoutePlanner::initializeDiagnostics()
+     {
++      try {
++        logger_pub_ = create_publisher<ld_logger_msgs::msg::MqttLogger>(
++            "/system/logger", rclcpp::QoS(10).reliable().transient_local());
++      } catch (const std::exception& e) {
++        RCLCPP_ERROR(get_logger(), "GP_LOGGER_INIT_ERROR: %s", e.what());
++      }
+ #if ROUTE_PLANNER_MODULE_DIAGNOSTICS
+       try {module_diagnostics_ = et7_diagnostics::Source::create(*this, "gp", {{"gp", 0.0}});} catch (...) {}
+ #endif
+@@ -174,9 +181,27 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 
+     void RoutePlanner::recordDiagnosticFailure(const planning_fault::PlanFault & original)
+     {
++        auto fault = original;
++        if (fault.ok()) fault.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE, "service_failure");
++        try {
++            if (logger_pub_) {
++                ld_logger_msgs::msg::MqttLogger message;
++                message.header.stamp = now();
++                message.level = ld_logger_msgs::msg::MqttLogger::LEVEL_ERROR;
++                message.from = "route_planner";
++                message.msg = "[" + fault.label() + "] " + fault.reason();
++                logger_pub_->publish(message);
++                LOG(INFO) << "GP_LOGGER_EVENT topic=/system/logger publish_returned=1 " << message.msg;
++            } else {
++                RCLCPP_ERROR(get_logger(), "GP_LOGGER_UNAVAILABLE: %s", fault.format().c_str());
++                LOG(ERROR) << "GP_LOGGER_UNAVAILABLE " << fault.format();
++            }
++        } catch (const std::exception& e) {
++            RCLCPP_ERROR(get_logger(), "GP_LOGGER_PUBLISH_ERROR: %s", e.what());
++            LOG(ERROR) << "GP_LOGGER_PUBLISH_ERROR " << e.what();
++        }
+         try {
+             if (!diagnostic_store_) {return;}
+-            auto fault = original;
+             if (fault.ok()) {
+                 fault.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE, "service_failure");
+             }
+@@ -472,7 +497,6 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+             update_edge_dis_ = config.update_edge_distance;
+             planner_yaw_ = config.start_yaw_threshold;
+             turn_angle_threshold_ = config.turn_angle_threshold;
+-            node_check_dis_ = config.node_snap_distance;
+             dynamic_bezier_factor_ = config.curve_factor;
+             d_plan_speed_ = config.dynamic_plan_speed;
+             replan_flag_ = false;
+@@ -485,8 +509,6 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 			d_plan_update_goal_ = false;
+ 
+ 			
+-			// node_check_dis_ = 2.95;
+-			// ROS_INFO("node_check_dis_node_check_dis_node_check_dis_: %.2f",node_check_dis_);
+ 			replanRulers_.clear();
+             for (size_t i = 0; i < config.replan_rule_texts.size(); ++i) {
+                 replanRuler rule;
+@@ -1452,6 +1474,11 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+             return false;
+         }
+ 
++        LOG(INFO) << "GP_MAP_SNAPSHOT plan_type=" << plan_type
++                  << " source=current_request nodes=" << route_map.nodes.size()
++                  << " edges=" << route_map.edges.size()
++                  << " frame=" << route_map.header.frame_id
++                  << " stamp=" << route_map.header.stamp.sec << "." << route_map.header.stamp.nanosec;
+ 		geometry_msgs::msg::Pose p_start, p_goal;
+ 		p_start = start;
+ 		p_goal = goal;
+@@ -1467,172 +1494,6 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 			return false;
+ 		}
+ 		robot_yaw_ = yawFromQuat(p_start.orientation);
+-		Geolib::Point geo_start(p_start.position.x, p_start.position.y);
+-		Geolib::Point geo_goal(p_goal.position.x, p_goal.position.y);
+-
+-		//计算起点是否在gps区域
+-		bool gps_mode = false;
+-		bool line_mode = false;
+-		bool gps_start = false, gps_goal = false;
+-
+-		if(gps_mode)
+-		{
+-			Geolib::Point dispoint;
+-			geometry_msgs::msg::Point gstart, gend;
+-			if(gps_start)
+-			{
+-				for(int j=0;j<route_map.nodes.size();j++)
+-				{
+-					if(fabs(route_map.nodes[j].point.x - geo_start.x) + fabs(route_map.nodes[j].point.x - geo_start.x) < node_check_dis_)
+-					{
+-						LOG(INFO) << "start in point";
+-						RCLCPP_INFO(this->get_logger(), "start in point");
+-						// return true;
+-						line_mode = false;
+-						break;
+-					}
+-				}
+-				for(int j=0;j<route_map.edges.size();j++)
+-				{
+-					gstart = route_map.nodes[route_map.edges[j].start_node_id].point;
+-					gend = route_map.nodes[route_map.edges[j].end_node_id].point;
+-					Geolib::Line l(Geolib::Point(gstart.x, gstart.y),Geolib::Point(gend.x, gend.y));
+-					if(disPoint2Line(l, geo_start, dispoint) < node_check_dis_)
+-					{
+-						LOG(INFO) << "start in line";
+-						RCLCPP_INFO(this->get_logger(), "start in line");
+-						line_mode = false;
+-						// return true;
+-						break;
+-					}
+-				}
+-				// line_mode = true;
+-			}
+-			if(gps_goal)
+-			{
+-				for(int j=0;j<route_map.nodes.size();j++)
+-				{
+-					if(fabs(route_map.nodes[j].point.x - geo_goal.x) + fabs(route_map.nodes[j].point.x - geo_goal.x) < node_check_dis_)
+-					{
+-						LOG(INFO) << "goal in point";
+-						RCLCPP_INFO(this->get_logger(), "goal in point");
+-						line_mode = false;
+-						// return true;
+-						break;
+-					}
+-				}
+-				for(int j=0;j<route_map.edges.size();j++)
+-				{
+-					gstart = route_map.nodes[route_map.edges[j].start_node_id].point;
+-					gend = route_map.nodes[route_map.edges[j].end_node_id].point;
+-					Geolib::Line l(Geolib::Point(gstart.x, gstart.y),Geolib::Point(gend.x, gend.y));
+-					if(disPoint2Line(l, geo_goal, dispoint) < node_check_dis_)
+-					{
+-						LOG(INFO) << "goal in line";
+-						RCLCPP_INFO(this->get_logger(), "goal in line");
+-						line_mode = false;
+-						// return true;
+-						break;
+-					}
+-				}
+-				// line_mode = true;
+-			}
+-		}
+-		if(line_mode)//req.goal.position.z == 1.111 )
+-		{
+-			LOG(INFO) << "new plan, no route map mode";
+-			RCLCPP_INFO(this->get_logger(), "[route_planner] : <1>new plan, no route map mode"); 
+-			sta_nav_msgs::msg::RoutePath plan;
+-			plan.curves.clear();
+-			plan.header.frame_id = "map";
+-			plan.header.stamp = this->now();
+-			double pathcost = 0;
+-			bool find_edge = false;
+-			sta_nav_msgs::msg::Edge edgetmp;
+-			sta_nav_msgs::msg::Curve curve;//Curve为路网中的一段
+-			for(int i=0;i<route_map.edges.size();i++)
+-			{
+-				if(route_map.edges[i].name == "simple")
+-				{
+-					edgetmp = route_map.edges[i];
+-					find_edge = true;
+-					//此处起点坐标和终点坐标由startnode和endnode记录，此处直接复制原有边的points（主要是为了记录预录点）
+-					curve.startnode = route_map.nodes[edgetmp.start_node_id];//当前路段的起点id
+-					curve.startnode.point = p_start.position;
+-					curve.endnode = route_map.nodes[edgetmp.end_node_id];//当前路段的尾点Id
+-					curve.endnode.point = p_goal.position;
+-					break;
+-				}
+-			}
+-			if(!find_edge)
+-			{
+-				current_fault_.trySet(PlanErrorCode::GP8003_PATH_EDGE_MISSING,
+-				               "direct_line_plan");
+-				current_fault_.put("start_x", p_start.position.x);
+-				current_fault_.put("start_y", p_start.position.y);
+-				current_fault_.put("goal_x", p_goal.position.x);
+-				current_fault_.put("goal_y", p_goal.position.y);
+-				current_fault_.put("edge_count", route_map.edges.size());
+-				LOG(INFO) << "no simple edge";
+-				RCLCPP_INFO(this->get_logger(), "[route_planner] : <1>no simple edge");
+-				return false;
+-			}
+-
+-			curve.type = 2;
+-			curve.resolution = 0.05;
+-			curve.limit.id = 255;
+-			if(edgetmp.limit.direct != 2) 
+-				edgetmp.limit.direct = 3;
+-			else
+-			{
+-				if(back_speed_limite_)
+-				{
+-					edgetmp.limit.maxspeed = 0.5;
+-					edgetmp.limit.minspeed = -0.5;
+-				}
+-			}				
+-			curve.type = edgetmp.type;//将边的信息放入curve中
+-			curve.limit = edgetmp.limit;
+-			curve.params = edgetmp.params;
+-			curve.name = edgetmp.name;
+-			curve.limit.name = edgetmp.name;
+-			double curve_len = sqrt((p_start.position.x - p_goal.position.x)*(p_start.position.x - p_goal.position.x) + 
+-			(p_start.position.y - p_goal.position.y)*(p_start.position.y - p_goal.position.y));
+-			pathcost = curve_len;
+-			int count_curve = int(curve_len/0.05);
+-			double curve_yaw = atan2(p_goal.position.y - p_start.position.y, p_goal.position.x - p_start.position.x );
+-			double dx = (p_goal.position.x - p_start.position.x)/ count_curve;
+-			double dy = (p_goal.position.y - p_start.position.y)/ count_curve;
+-			geometry_msgs::msg::Point pppt;
+-			for(int i=0;i<count_curve;i++)
+-			{
+-				pppt.x = p_start.position.x + i*dx;
+-				pppt.y = p_start.position.y + i*dy;
+-				curve.points.push_back(pppt);
+-				curve.orientations.push_back(quatFromYaw(curve_yaw));
+-			}
+-			curve.points.push_back(p_goal.position);
+-			curve.orientations.push_back(quatFromYaw(curve_yaw));	
+-			plan.curves.push_back(curve);//将当前路段的信息放入整体plan中
+-			//plan_pub_.publish(plan);
+-			//showPlan(plan);
+-			LOG(INFO) << "reconfigurePlan , path cost "<<pathcost;
+-			RCLCPP_INFO(this->get_logger(), "[route_planner] : <1>reconfigurePlan, path cost %.1f",pathcost);
+-			
+-			if(pathcost >= 10000000.0)
+-			{		
+-				current_fault_.trySet(PlanErrorCode::GP8004_PATH_CONTAINS_BLOCKED_EDGE,
+-				               "direct_line_plan");
+-				current_fault_.put("path_cost", pathcost);
+-				//route_map_ = route_map_ori_;
+-				LOG(INFO) << "no plan we restore the route_map ";
+-				plan.curves.clear();
+-				return false;	
+-				//return false;
+-			}
+-			// res.routepath = plan;
+-			return true;
+-		}
+ 		if(plan_type == 10)//new plan
+ 		{
+ 			LOG(INFO) << "new plan";
+@@ -1659,27 +1520,7 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+                 }
+                 return false;
+             }
+-            LOG(INFO) << "44444  ";
+-			// int tmpnode;
+-			// if(!updateGraph(route_map,p_start,tmpnode) )
+-			// {
+-			// 	LOG(INFO) << "replan updateGraph failed  start_node: "<<tmpnode;
+-			// 	ROS_INFO("[route_planner] : <1>replan updateGraph failed  start_node: %d ",tmpnode); 
+-			// 	return false;
+-			// }
+-			
+-			//if(!updateobstacle(old_route_map_, old_path_index_, p_start))
+-			if(!updatepointcloudobstacle(old_route_map_, old_path_index_, p_start))
+-			{
+-				return false;
+-			}	
+-			route_map = old_route_map_;
+-            const PlanFault replan_map_failure =
+-                validateRouteMap(route_map, "replan_map");
+-            if (!replan_map_failure.ok()) {
+-                current_fault_.adopt(replan_map_failure);
+-                return false;
+-            }
++
+ 		}
+ 		else if (plan_type == 12)//traffic plan 起点固定，终点为随机点
+ 		{
+@@ -1757,6 +1598,8 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 			RCLCPP_INFO(this->get_logger(), "[route_planner] : <1>updateGraph failed goal_node %d",goal_node); 
+ 			return false;
+ 		}
++        // Both endpoints are attached before closing this request's working segments.
++        if (plan_type == 11 && !updatepointcloudobstacle(route_map, {}, p_start)) return false;
+ 		LOG(INFO) << "goal_node "<<goal_node;
+ 		RCLCPP_INFO(this->get_logger(), "[route_planner] : goal_node %d",goal_node); 
+ 		if(start_node == goal_node)
+@@ -2673,7 +2516,6 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 		// 	ROS_INFO("[route_planner]: updateobstacle min dis to nodes is %.2f  nearby_id: %d (%.2f %.2f)",dis,nearby_id,route_map.nodes[nearby_id].point.x,route_map.nodes[nearby_id].point.y);
+ 		// 	LOG(INFO) << "updateobstacle min dis to nodes is "<<dis<<" nearby_id: "<<nearby_id << "  ("<<route_map.nodes[nearby_id].point.x<<" "<<route_map.nodes[nearby_id].point.y << ")";
+ 		
+-		// 	if(dis < node_check_dis_)//某一节点遇见障碍物，该节点和下一节点的边去除
+ 		// 	{	
+ 		// 		for(int i=0;i<route_map.edges.size();i++)
+ 		// 		{  
+@@ -2729,104 +2571,37 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 		// }
+ 		return true;
+ 	}
+-	bool RoutePlanner::updatepointcloudobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+-	{
+-		if(1)//isObstacle && route_path.size())
+-		{
+-			is_graph_change_ = true;
+-			double tx, ty;
+-			geometry_msgs::msg::Point start, end, pt, crosspoint, crosstmp;
+-			pt = posepoint.position;
+-			int nearby_id = 0;
+-			//recordlog("updateobstacle");
+-			isObstacle = false;
+-			RCLCPP_INFO(this->get_logger(), "[route_planner] : <2>Obst on node ; route_path: %d",  route_path.size());
+-
+-			int tmpnode = -1;
+-			// ROS_ERROR("route_map.edges.size() before :  %d ",route_map.edges.size());
+-				if(!updateGraph(route_map, posepoint, tmpnode, true,
+-				               PlanErrorCode::GP4004_REPLAN_POSE_OFF_GRAPH))
+-				{
+-					RCLCPP_INFO(this->get_logger(), "[route_planner] : updateobstacle failed");
+-					return false;
+-				}
+-			// ROS_ERROR("route_map.edges.size() after :  %d ",route_map.edges.size());
+-			for(int i=0;i<route_map.edges.size();i++)
+-			{
+-				// ROS_INFO("%d: %s   %d(%.2f %.2f)  %d(%.2f %.2f)",i,route_map.edges[i].id.c_str(),
+-				// route_map.edges[i].start_node_id,route_map.nodes[route_map.edges[i].start_node_id].point.x,route_map.nodes[route_map.edges[i].start_node_id].point.y,
+-				// route_map.edges[i].end_node_id,route_map.nodes[route_map.edges[i].end_node_id].point.x,route_map.nodes[route_map.edges[i].end_node_id].point.y);
+-				if(checkedgebypointcloud(route_map,route_map.edges[i]))
+-				{
+-					RCLCPP_ERROR(this->get_logger(), "[route_planner] : <2>replan close edge %s",route_map.edges[i].id.c_str());
+-					route_map.edges[i].weight = 10000000000000.0;
+-				}
+-			}
+-			return true;			
+-		}
+-		return true;
+-	}
+-	bool RoutePlanner::checkedgebypointcloud(const sta_nav_msgs::msg::GeometryGraph& route_map, sta_nav_msgs::msg::Edge edge)
+-	{
+-		//std::vector<Geolib::Point> edge_points;//obs_points_;
+-		// ROS_INFO("checkedgebypointcloud : %d  %d",edge.type,obs_points_.size());
+-		if(edge.type == 2)//边是线段
+-		{
+-			double dis;
+-			Geolib::Point dispoint;
+-			geometry_msgs::msg::Point start, end;
+-			start = route_map.nodes[edge.start_node_id].point;
+-			end = route_map.nodes[edge.end_node_id].point;
+-			Geolib::Line l(Geolib::Point(start.x, start.y),Geolib::Point(end.x, end.y));
+-			for(int i=0;i<obs_points_.size();i++)
+-			{
+-				// ROS_INFO("obs check %d %.2f %.2f  %.2f",i,obs_points_[i].x,obs_points_[i].y,disPoint2Line(l, obs_points_[i], dispoint));
+-				if(disPoint2Line(l, obs_points_[i], dispoint) < 0.5)
+-					return true;
+-			}
+-			return false;
+-		}
+-		if(edge.type == 3)//边是弧线
+-		{
+-			double dis;
+-			Geolib::Point dispoint;
+-			geometry_msgs::msg::Point start, end, center;
+-			start = route_map.nodes[edge.start_node_id].point;
+-			end = route_map.nodes[edge.end_node_id].point;
+-			center.x = edge.params[0];
+-			center.y = edge.params[1];
+-			Geolib::Arc arc(Geolib::Point(center.x,center.y),edge.params[2],Geolib::Point(start.x,start.y),Geolib::Point(end.x,end.y));
+-			//dis = disPoint2Arc(arc, Geolib::Point(pt.x,pt.y), dispoint);
+-			for(int i=0;i<obs_points_.size();i++)
+-			{
+-				if(disPoint2Arc(arc, obs_points_[i], dispoint) < 0.5)
+-					return true;
+-			}
+-			return false;
+-		}
+-		if(edge.limit.plan_type == 1)//自由规划
+-		{
+-			//此处用于自由规划，但是仍要考虑到线距离，避免出现和其他边混淆的情况
+-		}
+-		if(edge.type == 1)//多点组成的边
+-		{
+-			double mindis = 1000000.0;
+-			for(int i=0;i<edge.points.size();i++)
+-			{
+-				for(int j=0;j<obs_points_.size();j++)
+-				{
+-					double dis = sqrt((obs_points_[j].x - edge.points[i].x)*(obs_points_[j].x - edge.points[i].x) + 
+-					(obs_points_[j].y - edge.points[i].y)*(obs_points_[j].y - edge.points[i].y));
+-					if(dis < 0.5 )
+-					{
+-						return true;
+-						
+-					}
+-				}
+-			}
+-			return false;
+-		}
+-	}
++    bool RoutePlanner::updatepointcloudobstacle(sta_nav_msgs::msg::GeometryGraph& route_map,
++        std::vector<int>, const geometry_msgs::msg::Pose&)
++    {
++        is_graph_change_ = true;
++        isObstacle = false;
++        std::size_t closed=0;
++        for (auto& edge : route_map.edges) {
++            if (edge.weight < 10000000.0 && checkedgebypointcloud(route_map, edge)) {
++                const double previous_weight=edge.weight;
++                edge.weight = 10000000000000.0;
++                ++closed;
++                LOG(INFO) << "GP_REPLAN_CLOSE edge=" << edge.id
++                          << " start=" << edge.start_node_id << " end=" << edge.end_node_id
++                          << " previous_weight=" << previous_weight;
++                RCLCPP_INFO(get_logger(), "replan close edge %s", edge.id.c_str());
++            }
++        }
++        LOG(INFO) << "GP_REPLAN_SUMMARY map_source=current_request nodes=" << route_map.nodes.size()
++                  << " edges=" << route_map.edges.size() << " obstacle_points=" << obs_points_.size()
++                  << " newly_closed=" << closed;
++        return true;
++    }
++    bool RoutePlanner::checkedgebypointcloud(const sta_nav_msgs::msg::GeometryGraph& graph,
++                                             sta_nav_msgs::msg::Edge edge)
++    {
++        for (const auto& obstacle : obs_points_) {
++            geometry_msgs::msg::Point point; point.x=obstacle.x; point.y=obstacle.y;
++            if (projectRoad(graph, edge, point).valid) return true;
++        }
++        return false;
++    }
+ 	void RoutePlanner::getmindis2node(sta_nav_msgs::msg::GeometryGraph& route_map, const geometry_msgs::msg::Point& pt, geometry_msgs::msg::Point& nearpoint, double& mindis, int& index)
+ 	{
+ 		double dis1 = 10000000000000.0;
+@@ -2930,266 +2705,76 @@ constexpr char kPlanningObstacleCloudTopic[] = "/planning/obstacle_cloud";
+ 			return diffyaw2;
+ 		return diffyaw;
+ 	} 
+-	bool RoutePlanner::updateGraph(sta_nav_msgs::msg::GeometryGraph& route_map,
+-        const geometry_msgs::msg::Pose& posepoint, int& node_index, bool isStart,
++    bool RoutePlanner::updateGraph(sta_nav_msgs::msg::GeometryGraph& graph,
++        const geometry_msgs::msg::Pose& pose, int& node_index, bool is_start,
+         PlanErrorCode off_graph_code)
+-	{
+-		if(isStart)
+-			LOG(INFO) << "update start";
+-		else
+-			LOG(INFO) << "update goal";
+-		if(isStart)
+-			RCLCPP_INFO(this->get_logger(), "update start");
+-		else
+-			RCLCPP_INFO(this->get_logger(), "update goal");
+-		node_index = -1;
+-		geometry_msgs::msg::Point start, end, pt, crosspoint, crosstmp;
+-		pt = posepoint.position;
+-
+-		
+-		//判断点是否在路网点上
+-		double dis1 = 10000000000000.0;
+-		double dis = 10000000000000.0;
+-		int nearby_id = -1;
+-		current_edge_index_ = -1;
+-		update_start_id_ = -1;
+-		update_end_id_ = -1;
+-		// for(int i=0;i<route_map.nodes.size();i++)
+-		// {
+-		// 	double dist = sqrt((pt.x - route_map.nodes[i].point.x)*(pt.x - route_map.nodes[i].point.x)+(pt.y - route_map.nodes[i].point.y)*(pt.y - route_map.nodes[i].point.y));
+-		// 	if(dis1 > dist)
+-		// 	{
+-		// 		dis1 = dist;
+-		// 		nearby_id = i;
+-		// 	}
+-		// }
+-		getmindis2node(route_map,pt,crosstmp,dis1,nearby_id);
+-		if(nearby_id < 0)
+-		{
+-			RCLCPP_INFO(this->get_logger(), "getmindis2node error");
+-			LOG(INFO) << "getmindis2node error";
+-		}
+-		else
+-		{
+-			RCLCPP_INFO(this->get_logger(), "[route_planner]: min dis to nodes is %.2f  nearby_id: %d (%.2f %.2f)",dis1,nearby_id,route_map.nodes[nearby_id].point.x,route_map.nodes[nearby_id].point.y);
+-			LOG(INFO) << "min dis to nodes is "<<dis1<<" nearby_id: "<<nearby_id << "  ("<<route_map.nodes[nearby_id].point.x<<" "<<route_map.nodes[nearby_id].point.y << ")";
+-		}
+-		double min_yaw = 10000000000000.0;
+-		int updateedge = -1, startid, endid;
+-		pt = posepoint.position;
+-		for(int i=0;i< route_map.edges.size();i++)
+-		{
+-			start = route_map.nodes[route_map.edges[i].start_node_id].point;
+-			end = route_map.nodes[route_map.edges[i].end_node_id].point;
+-			//ROS_INFO("edge#%d: (%.2f %.2f) (%.2f %.2f)",i, start.x,start.y,end.x,end.y);
+-			std::vector<double> v_direct;
+-			double dis_c = getmindis2edge(route_map, route_map.edges[i],pt,crosstmp,v_direct);
+-			//
+-			// ROS_INFO("dis_c  :  %.3f  %s",dis_c, route_map.edges[i].name.c_str());
+-			// for(int j=0;j<v_direct.size();j++)
+-			// {
+-			// 	ROS_INFO("      #  :  %d   %.2f  %.2f",j,robot_yaw_,v_direct[j]);
+-			// }
+-			if(dis_c <= node_check_dis_)
+-			{
+-				// ROS_INFO("dis_c  :  %.3f  %s",dis_c, route_map.edges[i].id.c_str());
+-				for(int j=0;j<v_direct.size();j++)
+-				{
+-					// ROS_INFO("      #  :  %d   %.2f  %.2f",j,robot_yaw_,v_direct[j]);
+-				}
+-				if(chassistype_ == 20 && isStart)
+-				{
+-					//akeman评价指标  距离/0.5   +  角度/0.05
+-					//ROS_INFO("v_direct.size()  :  %d",v_direct.size());
+-					for(int j=0;j<v_direct.size();j++)
+-					{
+-						double disyaw_c = get_dyaw(robot_yaw_,v_direct[j]);
+-						// ROS_INFO("#####  :  %d   %.2f  %.2f   %.2f",i,robot_yaw_,v_direct[j],disyaw_c);
+-						double check_score = dis_c/0.5 + disyaw_c/0.05;
+-						if(min_yaw > check_score)
+-						{
+-							min_yaw = check_score;
+-							dis = dis_c;
+-							crosspoint = crosstmp;
+-							updateedge = i;
+-						}
+-					}
+-				}
+-				else
+-				{
+-					if(dis > dis_c)
+-					{
+-						dis = dis_c;
+-						crosspoint = crosstmp;
+-						updateedge = i;
+-					}
+-				}
+-			}		
+-			if(dis > dis_c && dis_c <= node_check_dis_)
+-			{
+-				if(chassistype_ == 20 && isStart)
+-				{
+-					//ROS_INFO("v_direct.size()  :  %d",v_direct.size());
+-					for(int j=0;j<v_direct.size();j++)
+-					{
+-						double disyaw_c = get_dyaw(robot_yaw_,v_direct[j]);
+-						// ROS_INFO("#  :  %d   %.2f  %.2f   %.2f",i,robot_yaw_,v_direct[j],disyaw_c);
+-						double check_score = dis_c/0.5 + disyaw_c/0.05;
+-						if(min_yaw > check_score)
+-						{
+-							min_yaw = check_score;
+-							dis = dis_c;
+-							crosspoint = crosstmp;
+-							updateedge = i;
+-						}
+-					}
+-				}
+-				else
+-				{
+-					dis = dis_c;
+-					crosspoint = crosstmp;
+-					updateedge = i;
+-				}
+-			}
+-		}
+-		if(updateedge < 0)
+-		{
+-			RCLCPP_INFO(this->get_logger(), "updateedge error");
+-			LOG(INFO) << "updateedge error";
+-		}
+-		else
+-		{
+-			LOG(INFO) << "min dis to edges is "<<dis<<"    "<<route_map.edges[updateedge].id.c_str();
+-			RCLCPP_INFO(this->get_logger(), "route planner : min dis to edges is  %.2f   %s",dis, route_map.edges[updateedge].id.c_str());
+-		}
+-		RCLCPP_ERROR(this->get_logger(), "dis1: %.2f  dis2: %.2f  thread: %.2f",dis1,dis,node_check_dis_);
+-		bool update_edge_flag = false;
+-		if(dis1 >= node_check_dis_ && dis >= node_check_dis_)
+-		{
+-            current_fault_.trySet(off_graph_code, "update_graph");
+-            current_fault_.put("point_x", posepoint.position.x);
+-            current_fault_.put("point_y", posepoint.position.y);
+-            current_fault_.put("nearest_node_distance", dis1);
+-            current_fault_.put("nearest_edge_distance", dis);
+-            current_fault_.put("snap_threshold", node_check_dis_);
+-            current_fault_.put("nearest_node_index", nearby_id);
+-            current_fault_.put("nearest_edge_index", updateedge);
+-            current_fault_.put("is_start", isStart);
+-			return false;
+-		}
+-		if(dis1 < node_check_dis_ && dis < node_check_dis_)
+-		{
+-			if(dis1 > (dis + 0.2*node_check_dis_))
+-			{
+-				update_edge_flag = true;
+-			}
+-		}
+-		else if(dis < node_check_dis_)
+-		{
+-			update_edge_flag = true;
+-		}
+-		if(update_edge_flag)
+-		{
+-			RCLCPP_INFO(this->get_logger(), "update_edge");//
+-			LOG(INFO) << "update_edge";
+-			//起点或者终点在路网线上，需要打断路网线，生成新的路网边
+-			startid = route_map.edges[updateedge].start_node_id;
+-			endid = route_map.edges[updateedge].end_node_id;
+-			if(fabs(route_map.nodes[endid].point.x - crosspoint.x)<update_edge_dis_ &&fabs(route_map.nodes[endid].point.y - crosspoint.y)<update_edge_dis_)
+-			{
+-				RCLCPP_INFO(this->get_logger(), "update point end");//
+-				LOG(INFO) << "update point end";
+-				node_index = endid;
+-				return true;
+-			}
+-			if(fabs(route_map.nodes[startid].point.x - crosspoint.x)<update_edge_dis_ &&fabs(route_map.nodes[startid].point.y - crosspoint.y)<update_edge_dis_)
+-			{
+-				RCLCPP_INFO(this->get_logger(), "update point start");//
+-				LOG(INFO) << "update point start";
+-				node_index = startid;
+-				return true;
+-			}
+-			current_edge_index_ = updateedge;
+-			update_start_id_ = startid;
+-			update_end_id_ = endid;
+-			int newnodeid = int(route_map.nodes.size());
+-			sta_nav_msgs::msg::Node node_tmp;
+-	        node_tmp.point = crosspoint;
+-			RCLCPP_INFO(this->get_logger(), "crosspoint:  %.2f  %.2f",crosspoint.x, crosspoint.y);
+-
+-			double yaw = atan2(route_map.nodes[endid].point.y - route_map.nodes[startid].point.y, route_map.nodes[endid].point.x - route_map.nodes[startid].point.x);
+-			node_tmp.orientation = quatFromYaw(yaw);;
+-			node_tmp.limit.id=0;
+-			node_tmp.limit.task_id=0;
+-			node_tmp.limit.direct_fix=false;
+-			node_tmp.limit.name="";
+-            node_tmp.limit.startdelay=0;
+-			node_tmp.limit.enddelay=0;
+- 			route_map.nodes.push_back(node_tmp);//加一个点
+-			 
+-			route_map.edges.push_back(route_map.edges[updateedge]);//加边
+-			route_map.edges[updateedge].start_node_id = startid;
+-			route_map.edges[updateedge].end_node_id = newnodeid;//原来边的中点为
+-			route_map.edges[route_map.edges.size()-1].start_node_id = newnodeid;
+-			route_map.edges[route_map.edges.size()-1].end_node_id = endid;
+-
+-			if(route_map.edges[updateedge].type == 1)
+-				breakedge(route_map.edges[updateedge], route_map.edges[route_map.edges.size()-1],crosspoint);
+-			else
+-			{
+-				double disedge1 = sqrt(
+-				(route_map.nodes[startid].point.x - crosspoint.x)*(route_map.nodes[startid].point.x - crosspoint.x) + 
+-				(route_map.nodes[startid].point.y - crosspoint.y)*(route_map.nodes[startid].point.y - crosspoint.y));
+-				double disedge2 = sqrt(
+-				(route_map.nodes[endid].point.x - crosspoint.x)*(route_map.nodes[endid].point.x - crosspoint.x) + 
+-				(route_map.nodes[endid].point.y - crosspoint.y)*(route_map.nodes[endid].point.y - crosspoint.y));
+-				double factor = disedge1/(disedge1 + disedge2);
+-				route_map.edges[updateedge].weight *= factor;
+-
+-				route_map.edges[route_map.edges.size()-1].weight *= (1-factor);//新边权值
+-			}
+-			
+-			
+-			nearby_id = newnodeid;
+-		}
+-		node_index = nearby_id;
+-		return true;
+-	}
+-
+-	void RoutePlanner::breakedge(sta_nav_msgs::msg::Edge& edge_a, sta_nav_msgs::msg::Edge& edge_b, geometry_msgs::msg::Point pt)//计算打断边后的权重和路线（主要是非标准路网曲线的情况）
+-	{
+-		if(edge_a.type == 1)//point
+-		{
+-			RCLCPP_INFO(this->get_logger(), "@@@@@@@@@@@@@@@");
+-			std::vector<geometry_msgs::msg::Point> points = edge_a.points;
+-			std::vector<geometry_msgs::msg::Quaternion> orientations = edge_a.orientations;
+-			edge_a.points.clear();
+-			edge_a.orientations.clear();
+-			edge_b.points.clear();
+-			edge_b.orientations.clear();
+-			double sum = edge_a.weight ;
+-			int index = int(sum)*0.5;
+-			for(int i=0;i<points.size();i++)
+-			{
+-				double dis = sqrt((pt.x - points[i].x)*(pt.x - points[i].x) + (pt.y - points[i].y)*(pt.y - points[i].y));
+-				edge_a.points.push_back(points[i]);
+-				edge_a.orientations.push_back(orientations[i]);
+-				if(dis < 0.07)
+-				{
+-					index = i;
+-					break;
+-				}
+-			}
+-			for(int i = index;i<points.size();i++)
+-			{
+-				edge_b.points.push_back(points[i]);
+-				edge_b.orientations.push_back(orientations[i]);
+-			}
+-			edge_a.weight = edge_a.points.size()*0.05;
+-			edge_b.weight = edge_b.points.size()*0.05;
+-		}
+-		
+-	}
+-
+-	
++    {
++        const auto began = std::chrono::steady_clock::now();
++        node_index = -1;
++        current_edge_index_ = update_start_id_ = update_end_id_ = -1;
++        const auto invalid = validateRouteMap(graph, "road_attachment");
++        if (!invalid.ok()) {
++            current_fault_.adopt(invalid);
++            LOG(ERROR) << "GP_ATTACH invalid_map " << invalid.format();
++            return false;
++        }
++        double best_score = std::numeric_limits<double>::infinity();
++        int selected = -1;
++        RoadProjection best;
++        std::size_t candidates=0, outside=0, direction_closed=0;
++        for (std::size_t i=0; i<graph.edges.size(); ++i) {
++            const auto projection = projectRoad(graph, graph.edges[i], pose.position);
++            if (!projection.valid) {++outside; continue;}
++            std::vector<double> headings;
++            check_route_direct(graph.edges[i].limit.direct, projection.yaw, headings);
++            if (headings.empty()) {++direction_closed; continue;}
++            ++candidates;
++            double score = projection.distance;
++            if (chassistype_ == 20 && is_start) {
++                score = std::numeric_limits<double>::infinity();
++                for (double heading : headings) {
++                    score = std::min(score, projection.distance/0.5 +
++                        get_dyaw(yawFromQuat(pose.orientation), heading)/0.05);
++                }
++            }
++            if (score < best_score) {best_score=score; selected=i; best=projection;}
++        }
++        if (selected < 0) {
++            current_fault_.trySet(off_graph_code, "road_attachment");
++            current_fault_.put("point_x", pose.position.x);
++            current_fault_.put("point_y", pose.position.y);
++            current_fault_.put("is_start", is_start);
++            LOG(WARNING) << "GP_ATTACH result=no_candidate role=" << (is_start?"start":"goal")
++                         << " edges=" << graph.edges.size() << " outside=" << outside
++                         << " direction_closed=" << direction_closed << " " << current_fault_.format();
++            return false;
++        }
++        const auto edge = graph.edges[selected];
++        try {node_index = attachRoad(graph, selected, best, update_edge_dis_);}
++        catch (const std::length_error&) {
++            current_fault_.trySet(PlanErrorCode::GP3003_TOO_MANY_MAP_NODES, "road_attachment");
++            return false;
++        }
++        if (node_index != edge.start_node_id && node_index != edge.end_node_id) {
++            current_edge_index_ = selected;
++            update_start_id_ = edge.start_node_id;
++            update_end_id_ = edge.end_node_id;
++            LOG(INFO) << "GP_SPLIT edge=" << edge.id << " fraction=" << best.fraction
++                      << " original_weight=" << edge.weight << " first_weight=" << graph.edges[selected].weight
++                      << " second_weight=" << graph.edges.back().weight
++                      << " permanent_closed=" << (edge.weight>=10000000.0);
++        }
++        const double elapsed_ms=std::chrono::duration<double,std::milli>(
++            std::chrono::steady_clock::now()-began).count();
++        LOG(INFO) << "GP_ATTACH result=accepted role=" << (is_start?"start":"goal")
++                  << " candidates=" << candidates << " outside=" << outside
++                  << " direction_closed=" << direction_closed << " edge=" << edge.id
++                  << " score=" << best_score << " distance=" << best.distance
++                  << " left=" << (edge.limit.left_lanenum+.5)*edge.limit.lanewidth
++                  << " right=" << (edge.limit.right_lanenum+.5)*edge.limit.lanewidth
++                  << " projection=(" << best.point.x << "," << best.point.y << ") node=" << node_index
++                  << " action=" << (current_edge_index_>=0?"split":"snap")
++                  << " elapsed_ms=" << elapsed_ms;
++        return true;
++    }
+ };
+diff --git a/route_planner/src/route_planner_config.cpp b/route_planner/src/route_planner_config.cpp
+index 19b494d..4493bc7 100644
+--- a/route_planner/src/route_planner_config.cpp
++++ b/route_planner/src/route_planner_config.cpp
+@@ -17,7 +17,6 @@ RoutePlannerConfig::RoutePlannerConfig()
+       update_edge_distance(0.1),
+       start_yaw_threshold(1.0),
+       turn_angle_threshold(1.57),
+-      node_snap_distance(0.75),
+       curve_factor(0.3),
+       dynamic_plan_speed(0.5) {}
+ 
+@@ -41,7 +40,6 @@ PlanFault RoutePlannerConfig::load(rclcpp::Node& node) {
+   PlanFault failure;
+   replan_rule_texts.clear();
+ 
+-  double raw_node_snap_distance = 0.8;
+   try {
+     back_speed_limit =
+         node.declare_parameter<bool>("move_base.back_speed_limite", false);
+@@ -55,8 +53,6 @@ PlanFault RoutePlannerConfig::load(rclcpp::Node& node) {
+         node.declare_parameter<double>("route_planner.angle", 1.0);
+     turn_angle_threshold =
+         node.declare_parameter<double>("route_planner.turn_angle_threshold", 1.57);
+-    raw_node_snap_distance =
+-        node.declare_parameter<double>("move_base.control.cte_stop", 0.8);
+     curve_factor =
+         node.declare_parameter<double>("route_planner.curve_factor", 0.3);
+     dynamic_plan_speed =
+@@ -78,7 +74,6 @@ PlanFault RoutePlannerConfig::load(rclcpp::Node& node) {
+     return failure;
+   }
+ 
+-  node_snap_distance = std::max(0.1, raw_node_snap_distance - 0.05);
+ 
+   if (chassis_type != 10 && chassis_type != 20) {
+     setFailure(failure,
+@@ -115,7 +110,6 @@ PlanFault RoutePlannerConfig::load(rclcpp::Node& node) {
+   const NumericParameter numeric_parameters[] = {
+       {"route_planner.d_line", dynamic_line_keep_distance, true},
+       {"route_planner.update_edge_dis", update_edge_distance, false},
+-      {"move_base.control.cte_stop", raw_node_snap_distance, false},
+       {"route_planner.curve_factor", curve_factor, true},
+       {"route_planner_node.d_plan_speed", dynamic_plan_speed, false}};
+ 
+@@ -142,7 +136,6 @@ std::string RoutePlannerConfig::summary() const {
+       << ", update_edge_dis=" << update_edge_distance
+       << ", start_yaw_threshold_rad=" << start_yaw_threshold
+       << ", turn_angle_threshold_rad=" << turn_angle_threshold
+-      << ", node_snap_distance=" << node_snap_distance
+       << ", curve_factor=" << curve_factor
+       << ", d_plan_speed=" << dynamic_plan_speed
+       << ", replan_rule_count=" << replan_rule_texts.size()
+diff --git a/route_planner/test/plan_validation_test.cpp b/route_planner/test/plan_validation_test.cpp
+index a034d23..f94eef3 100644
+--- a/route_planner/test/plan_validation_test.cpp
++++ b/route_planner/test/plan_validation_test.cpp
+@@ -31,6 +31,7 @@ sta_nav_msgs::msg::GeometryGraph makeValidGraph()
+   edge.type = 2;
+   edge.weight = 1.0;
+   edge.limit.direct = 3;
++  edge.limit.lanewidth = 3.0;
+   graph.edges.push_back(edge);
+   return graph;
+ }
+diff --git a/route_planner/test/route_planner_config_test.cpp b/route_planner/test/route_planner_config_test.cpp
+index 68a7096..55f31ec 100644
+--- a/route_planner/test/route_planner_config_test.cpp
++++ b/route_planner/test/route_planner_config_test.cpp
+@@ -44,6 +44,14 @@ TEST_F(RoutePlannerConfigTest, AcceptsDefaultConfiguration)
+   EXPECT_TRUE(fault.ok());
+ }
+ 
++TEST_F(RoutePlannerConfigTest, DoesNotConsumeControlCteParameter)
++{
++  route_planner::RoutePlannerConfig config;
++  auto node = makeNode("cte_independence", {rclcpp::Parameter("move_base.control.cte_stop", -1.0)});
++  EXPECT_TRUE(config.load(*node).ok());
++  EXPECT_FALSE(node->has_parameter("move_base.control.cte_stop"));
++}
++
+ TEST_F(RoutePlannerConfigTest, ReportsUnsupportedChassisType)
+ {
+   route_planner::RoutePlannerConfig config;

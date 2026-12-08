@@ -1,0 +1,548 @@
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -66,7 +66,7 @@
+     publishes that evidence and its age. Missing/uninstrumented observations
+     stay UNKNOWN; no heartbeat-only OK default is provided.
+     """
+-    def __init__(self, node, process_module, *, stale_after=None, background=False):
++    def __init__(self, node, process_module, *, stale_after=None, background=False, collect_resources=False):
+         self.node, self.process_module = node, process_module
+         self.observer_costs = {}
+         self.error = ''
+@@ -75,6 +75,16 @@
+         self.background = background
+         self.stop_event = threading.Event()
+         self.worker = None
++        self.resource_worker = None
++        self.resource_sampler = None
++        self.resource_shutdown_reported = False
++        self.collect_resources = collect_resources
++        self.resource_state = None
++        self.resource_events = []
++        self.resource_revision = 0
++        self.resource_exception = ''
++        self.resource_observation_losses = 0
++        self.resource_shutdown_clean = None
+         self.identity = {}
+         self.process = {'pid': os.getpid(), 'start_ticks': 0}
+         self.boot = ''
+@@ -122,6 +132,57 @@
+             self.timer = self.node.create_timer(.5, self.publish,
+                                           clock=Clock(clock_type=ClockType.STEADY_TIME),
+                                           callback_group=self.callback_group)
++
++        if self.collect_resources:
++            if self.process_module != 'runtime' or not self.background:
++                raise ValueError('resource sampling requires runtime background source')
++            self.resource_worker = threading.Thread(target=self._resource_loop, daemon=True,
++                                                     name='diagnostic-resources-runtime')
++            self.resource_worker.start()
++
++    def _resource_loop(self):
++        from .diagnostic_resources import ResourceSampler, ResourceEvaluator, ResourceStopped
++        sampler, evaluator = ResourceSampler(self.stop_event), ResourceEvaluator()
++        self.resource_sampler = sampler
++        while not self.stop_event.is_set():
++            started = time.monotonic()
++            try:
++                sample = sampler.sample()
++                if self.stop_event.is_set():
++                    break
++                evaluation = evaluator.evaluate(sample)
++                self.resource_observed(sample, evaluation)
++            except ResourceStopped:
++                break
++            except Exception as exc:
++                with self.lock:
++                    self.resource_exception = repr(exc)[:512]
++                    self.resource_observation_losses += 1
++                    self.resource_revision += 1
++                    self.recovery.pop('runtime', None)
++            self.stop_event.wait(max(0., 1. - (time.monotonic()-started)))
++
++    def resource_observed(self, sample, evaluation):
++        # Encoding and sensor IO are outside the shared business observation lock.
++        encoded = json.dumps(dict(sample=sample, assessment_errors=evaluation['errors'],
++            assessment=evaluation['health'], scope='host resources including unrelated workloads; not workload attribution',
++            numeric_limits='utilization/memory/temperature/growth limits not approved or evaluated'),
++            ensure_ascii=False, allow_nan=False)
++        if len(encoded.encode('utf-8')) > 131072:
++            raise ValueError('resource evidence exceeds bounded snapshot capability')
++        with self.lock:
++            if self.stop_event.is_set():
++                return
++            ledger = self.ledgers.setdefault('runtime:resources', IssueLedger())
++            for problem in evaluation['completed']:
++                ledger.completed(problem, sample['finished_ns'])
++            rows = ledger.update(evaluation['active'], sample['finished_ns'])
++            self.resource_events = [DiagnosticIssue(**row) for row in rows]
++            self.resource_state = dict(started_ns=sample['started_ns'], finished_ns=sample['finished_ns'], health=evaluation['health'], encoded=encoded)
++            self.resource_exception = ''
++            self.resource_revision += 1
++            if evaluation['health'] != 'OK':
++                self.recovery.pop('runtime', None)
+ 
+     def _heartbeat(self):
+         while not self.stop_event.wait(.5):
+@@ -499,6 +560,11 @@
+             completed_events = {module: [DiagnosticIssue(**row) for row in ledger.history]
+                 for key, ledger in self.ledgers.items() if key.endswith(':completed_events')
+                 for module in [key.split(':', 1)[0]]}
++            resource_state = self.resource_state
++            resource_events = list(self.resource_events)
++            resource_revision = self.resource_revision
++            resource_exception = self.resource_exception
++            resource_losses = self.resource_observation_losses
+             costs = dict(self.observer_costs)
+             runtime_frames = dict(capacity=self.runtime_frames.maxlen,
+                                   total_observed=self.runtime_frame_sequence,
+@@ -568,6 +634,34 @@
+                     evidence_value(runtime_frames), ensure_ascii=False, allow_nan=False)]
+                 msg.limitations = [*msg.limitations,
+                     '帧耗时为原tick计时至诊断入口；最近128次完成窗口，消费者须按源与序号核验覆盖']
++            if module == 'runtime' and self.collect_resources:
++                resource_unknown = (resource_state is None or resource_exception or resource_losses or
++                    now_ns < resource_state['finished_ns'] or
++                    resource_state['finished_ns'] < resource_state['started_ns'] or
++                    now_ns - resource_state['started_ns'] > 3_000_000_000)
++                msg.issues = [*msg.issues, *resource_events]
++                msg.evidence_keys = [*msg.evidence_keys, 'resource_observation_losses']
++                msg.evidence_values = [*msg.evidence_values, str(resource_losses)]
++                if resource_losses:
++                    msg.limitations = [*msg.limitations, '资源观测或提交曾失败，历史证据不完整；后续成功不消除损失，须重启建立新源']
++                if resource_state is not None:
++                    msg.evidence_keys = [*msg.evidence_keys, 'host_resource_observation']
++                    msg.evidence_values = [*msg.evidence_values, resource_state['encoded']]
++                msg.limitations = [*msg.limitations,
++                    '资源为全主机观测，不归因于CARLA；采样1秒/新鲜度3秒为候选，资源数值超限门尚未批准']
++                msg.capabilities = [*msg.capabilities, 'host_thermal_flags_and_counter_changes']
++                with self.lock:
++                    ledger = self.ledgers.setdefault('runtime:resource_timeout', IssueLedger())
++                    problems = [Problem('RESOURCE', 'OBSERVATION_UNAVAILABLE',
++                        '资源采样缺失/超出候选3秒新鲜度/历史损失或采样器异常: '+resource_exception,
++                        severity=1, scope='host/resources/stream')] if resource_unknown else []
++                    events = ledger.update(problems, now_ns)
++                msg.issues = [*msg.issues, *[DiagnosticIssue(**row) for row in events]]
++                if msg.health != 'FAULT':
++                    if resource_unknown or resource_state['health'] == 'UNKNOWN':
++                        msg.health = 'UNKNOWN'
++                    elif resource_state['health'] == 'DEGRADED' and msg.health == 'OK':
++                        msg.health = 'DEGRADED'
+             if module == 'tracker':
+                 # Independent input receipt must remain visible even if the
+                 # work callback stalls. It never advances work completion.
+@@ -589,7 +683,12 @@
+             msg.evidence_keys = [*msg.evidence_keys, 'diagnostic_history_losses', 'observer_method_cost_ns']
+             msg.evidence_values = [*msg.evidence_values, json.dumps(losses), json.dumps(costs)]
+             if any(losses.values()):
+-                msg.health = 'UNKNOWN'
++                # Resource-history loss cannot erase a separately observed
++                # original work/backend FAULT. Other loss semantics are unchanged.
++                other_loss = any(value for key,value in losses.items()
++                    if key not in ('runtime:resources','runtime:resource_timeout'))
++                if msg.health != 'FAULT' or other_loss:
++                    msg.health = 'UNKNOWN'
+                 msg.limitations = [*msg.limitations, '诊断历史发生丢弃；完整性不可确认']
+             if self.error:
+                 msg.health = 'UNKNOWN'
+@@ -602,6 +701,9 @@
+                     msg.issues = [*msg.issues, *control_events]
+                     if any(i.active for i in control_events) and msg.health == 'OK':
+                         msg.health = 'DEGRADED'
++                    if self.collect_resources and self.resource_revision != resource_revision and msg.health != 'FAULT':
++                        msg.health = 'UNKNOWN'
++                        msg.limitations = [*msg.limitations, '资源观测在快照生成期间变化；等待下一份一致观测']
+                     if self.control_revision != control_revision and msg.health != 'FAULT':
+                         msg.health = 'UNKNOWN'
+                         msg.limitations = [*msg.limitations, '控制输入在快照生成期间变化；等待下一份一致观测']
+@@ -623,8 +725,19 @@
+ 
+     @isolated
+     def close(self):
+-        self.stop_event.set()
++        with self.lock:
++            self.stop_event.set()
++        query_clean = self.resource_sampler.cancel() if self.resource_sampler is not None else True
+         if self.worker is not None and self.worker is not threading.current_thread():
+             self.worker.join(timeout=.3)
++        if self.resource_worker is not None and self.resource_worker is not threading.current_thread():
++            self.resource_worker.join(timeout=2.)
++            self.resource_shutdown_clean = query_clean and not self.resource_worker.is_alive()
++            if not self.resource_shutdown_clean:
++                self.error = 'RESOURCE_SHUTDOWN_INCOMPLETE: sampler thread or owned GPU query not stopped'
++                if not self.resource_shutdown_reported:
++                    self.resource_shutdown_reported = True
++                    import sys
++                    print(self.error, file=sys.stderr, flush=True)
+         if self.timer is not None:
+             self.node.destroy_timer(self.timer)
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -127,7 +127,7 @@
+         self._grid_spec.validate()
+         from .diagnostic_source import DiagnosticSource
+         self._module_diagnostics = DiagnosticSource(self, 'runtime',
+-            stale_after={'runtime': .5, 'truth': 1.0, 'motions': .5}, background=True)
++            stale_after={'runtime': .5, 'truth': 1.0, 'motions': .5}, background=True, collect_resources=True)
+         try:
+             self._connect_carla()
+             self._create_publishers()
+--- a/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ b/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -25,6 +25,7 @@
+ bool coded(const carla_sim_msgs::msg::DiagnosticIssue & issue) {
+   static const std::map<std::string, std::set<std::string>> catalog = {
+     {"HEALTH", {"WORK_PROGRESS_STALE", "WORK_BUDGET_EXCEEDED", "SOURCE_EXCEPTION"}},
++    {"RESOURCE", {"GPU_THERMAL_ACTIVE", "THERMAL_COUNTER_INCREASE", "OBSERVATION_UNAVAILABLE"}},
+     {"RUNTIME", {"FRAME_NOT_INCREASING", "SIM_TIME_NOT_INCREASING", "SAFETY_LOCK_ACTIVE"}},
+     {"CONTROL_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
+                         "future_stamp", "stale_on_arrival", "range_error"}},
+@@ -161,6 +162,29 @@
+         if (msg.evidence_keys[index] == "runtime_frame_window") {
+           details += QString("逐帧完成窗口：%1 字节；完整原始帧数据见本会话诊断日志（此处不展开）。\n")
+             .arg(msg.evidence_values[index].size());
++        } else if (msg.evidence_keys[index] == "host_resource_observation") {
++          const auto resource = QJsonDocument::fromJson(QByteArray::fromStdString(msg.evidence_values[index])).object();
++          const auto sample = resource["sample"].toObject();
++          const auto host = sample["host"].toObject();
++          const auto memory = host["memory_kib"].toObject();
++          const auto gpus = sample["gpus"].toObject();
++          details += QString("最近主机资源采样评估：%1；CPU %2%；内存可用 %3 MiB；GPU %4 台\n")
++            .arg(resource["assessment"].toString("UNKNOWN"))
++            .arg(host["cpu_busy_percent"].isDouble() ? QString::number(host["cpu_busy_percent"].toDouble(), 'f', 1) : "未知")
++            .arg(memory["MemAvailable"].isDouble() ? QString::number(memory["MemAvailable"].toDouble()/1024., 'f', 0) : "未知")
++            .arg(gpus.size());
++          const double resource_start = sample["started_ns"].toDouble(-1.);
++          details += QString("采样起始年龄：%1 秒；当前有效性以模块状态及资源异常为准。\n")
++            .arg(resource_start >= 0 && double(now) >= resource_start ?
++              QString::number((double(now)-resource_start)/1e9, 'f', 2) : "未知");
++          for (auto gpu = gpus.begin(); gpu != gpus.end(); ++gpu) {
++            const auto value = gpu.value().toObject();
++            details += QString("GPU %1：温度 %2°C；硬件热标志 %3；软件热标志 %4\n")
++              .arg(gpu.key()).arg(value["temperature.gpu"].toString("未知"))
++              .arg(value["clocks_event_reasons.hw_thermal_slowdown"].toString("未知"))
++              .arg(value["clocks_event_reasons.sw_thermal_slowdown"].toString("未知"));
++          }
++          details += "全主机数据包含其他负载；数值超限门待确认。完整资源证据见本会话诊断日志。\n";
+         } else {
+           details += QString::fromStdString(msg.evidence_keys[index] + " = " + msg.evidence_values[index]) + "\n";
+         }
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py
+@@ -0,0 +1,316 @@
++"""Read-only host resource evidence, owned by the existing runtime source.
++
++No business callback calls the sampler. Host measurements include other work.
++This detects explicit thermal evidence, not unapproved utilization limits.
++"""
++from __future__ import annotations
++
++import csv
++import io
++import json
++import math
++from pathlib import Path
++import re
++import subprocess
++import threading
++import time
++
++from .diagnostic_health import Problem
++
++
++GPU_FIELDS = ('uuid', 'driver_version', 'temperature.gpu', 'utilization.gpu',
++    'memory.used', 'memory.total', 'power.draw', 'clocks.current.graphics',
++    'clocks.current.memory', 'clocks_event_reasons.hw_thermal_slowdown',
++    'clocks_event_reasons.sw_thermal_slowdown',
++    'clocks_event_reasons_counters.hw_thermal_slowdown',
++    'clocks_event_reasons_counters.sw_thermal_slowdown')
++GPU_FLAGS = GPU_FIELDS[-4:-2]
++GPU_COUNTERS = GPU_FIELDS[-2:]
++
++
++def read_small(path, limit=65536):
++    with Path(path).open('r') as stream:
++        value = stream.read(limit + 1)
++    if len(value) > limit:
++        raise ValueError('resource file exceeds observation limit')
++    return value
++
++
++def integer(value):
++    if isinstance(value, bool):
++        raise ValueError('boolean is not a resource counter')
++    if isinstance(value, int) and value >= 0:
++        return value
++    if isinstance(value, str) and re.fullmatch(r'[0-9]+', value):
++        return int(value)
++    raise ValueError('resource counter unavailable or invalid')
++
++
++def parse_gpu(text):
++    if len(text) > 65536:
++        raise ValueError('GPU response exceeds observation limit')
++    rows = list(csv.reader(io.StringIO(text), skipinitialspace=True))
++    if not 2 <= len(rows) <= 9:
++        raise ValueError('GPU row count outside observation capability')
++    header = [re.sub(r'\s+\[[^]]+\]$', '', v.strip()) for v in rows[0]]
++    if len(header) != len(set(header)) or set(header) != set(GPU_FIELDS):
++        raise ValueError('GPU header mismatch')
++    result = {}
++    for values in rows[1:]:
++        if len(values) != len(header):
++            raise ValueError('GPU row width mismatch')
++        row = dict(zip(header, (v.strip() for v in values)))
++        identity = row['uuid']
++        if not identity.startswith('GPU-') or identity in result or len(identity) > 128:
++            raise ValueError('GPU identity missing, oversized or duplicated')
++        result[identity] = row
++    return result
++
++
++class ResourceStopped(Exception):
++    pass
++
++
++class ResourceSampler:
++    """IO runs only in the source-owned worker, never in its heartbeat."""
++    def __init__(self, stop_event=None):
++        self.sequence = 0
++        self.cpu_previous = None
++        self.stop_event = stop_event or threading.Event()
++        self.query_lock = threading.Lock()
++        self.query_process = None
++
++    def _check_stop(self):
++        if self.stop_event.is_set():
++            raise ResourceStopped()
++
++    def _read(self, path, limit=65536):
++        self._check_stop()
++        value = read_small(path,limit)
++        self._check_stop()
++        return value
++
++    def cancel(self):
++        # Serialize shutdown with Popen creation. Only this sampler's exact
++        # Popen handle is signalled; no process-name or group-wide cleanup.
++        self.stop_event.set()
++        with self.query_lock:
++            child = self.query_process
++            if child is not None and child.poll() is None:
++                child.kill()
++        if child is not None:
++            try:
++                child.wait(timeout=1.)
++            except subprocess.TimeoutExpired:
++                return False
++        return True
++
++    def _gpu_command(self):
++        with self.query_lock:
++            self._check_stop()
++            if self.query_process is not None and self.query_process.poll() is None:
++                raise RuntimeError('previous GPU query has not exited')
++            child = subprocess.Popen(['nvidia-smi','--query-gpu='+','.join(GPU_FIELDS),'--format=csv,nounits'],
++                stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
++            self.query_process = child
++        try:
++            try:
++                stdout,stderr = child.communicate(timeout=.8)
++            except subprocess.TimeoutExpired:
++                child.kill()
++                child.communicate(timeout=1.)
++                raise TimeoutError('GPU query exceeded .8s candidate IO budget')
++            self._check_stop()
++            return child.returncode,stdout,stderr
++        finally:
++            with self.query_lock:
++                if child.poll() is not None and self.query_process is child:
++                    self.query_process = None
++
++    def sample(self):
++        self._check_stop()
++        self.sequence += 1
++        sample = dict(sequence=self.sequence, started_ns=time.monotonic_ns(),
++                      errors={}, host={}, cpu_counters={}, cpu_frequency_khz={}, cpu_temperature_c={}, gpus={})
++        def collect(key, function):
++            try:
++                self._check_stop()
++                result = function()
++                self._check_stop()
++                return result
++            except ResourceStopped:
++                raise
++            except Exception as exc:
++                sample['errors'][key] = repr(exc)[:512]
++                return None
++        def host():
++            cpu = [integer(v) for v in self._read('/proc/stat').splitlines()[0].split()[1:9]]
++            if len(cpu) != 8:
++                raise ValueError('host CPU counters missing')
++            delta = [a-b for a,b in zip(cpu,self.cpu_previous)] if self.cpu_previous else []
++            self.cpu_previous = cpu
++            if delta and min(delta) < 0:
++                raise ValueError('host CPU counter regression')
++            busy = 100*(sum(delta)-delta[3]-delta[4])/sum(delta) if delta and sum(delta)>0 else None
++            memory = {line.split(':')[0]:integer(line.split()[1]) for line in self._read('/proc/meminfo').splitlines()
++                      if line.split(':')[0] in ('MemTotal','MemAvailable','SwapTotal','SwapFree')}
++            if set(memory) != {'MemTotal','MemAvailable','SwapTotal','SwapFree'}:
++                raise ValueError('host memory fields missing')
++            sample['host'] = dict(cpu_busy_percent=busy, memory_kib=memory)
++        collect('host', host)
++        cpu_root = Path('/sys/devices/system/cpu')
++        for key, pattern in [('cpu_counters','cpu[0-9]*/thermal_throttle/*throttle_count'),
++                             ('cpu_frequency_khz','cpu[0-9]*/cpufreq/scaling_cur_freq')]:
++            def cpu_values(key=key, pattern=pattern):
++                paths = sorted(cpu_root.glob(pattern))
++                if not 1 <= len(paths) <= 512:
++                    raise ValueError('CPU metric paths missing or beyond capability')
++                for path in paths:
++                    value = collect(str(path), lambda path=path: integer(self._read(path,128).strip()))
++                    if value is not None:
++                        sample[key][str(path)] = value
++            collect(key,cpu_values)
++        def temperatures():
++            paths = sorted(Path('/sys/class/hwmon').glob('hwmon*/temp*_input'))
++            if len(paths)>256:
++                raise ValueError('temperature path count beyond capability')
++            for path in paths:
++                if self._read(path.parent/'name',128).strip() != 'coretemp':
++                    continue
++                value = collect(str(path),lambda path=path: int(self._read(path,128).strip())/1000)
++                if value is not None:
++                    sample['cpu_temperature_c'][str(path)] = value
++            if not sample['cpu_temperature_c']:
++                raise ValueError('coretemp unavailable')
++        collect('cpu_temperature_c',temperatures)
++        query = dict(started_ns=time.monotonic_ns())
++        sample['gpu_query'] = query
++        def gpu():
++            returncode,stdout,stderr = self._gpu_command()
++            query['returncode'] = returncode
++            query['stdout'] = stdout[:65536]
++            query['stderr'] = stderr[:1024]
++            if returncode:
++                raise ValueError('nvidia-smi failed: '+query['stderr'])
++            sample['gpus'] = parse_gpu(stdout)
++        collect('gpu',gpu)
++        query['finished_ns'] = time.monotonic_ns()
++        sample['finished_ns'] = time.monotonic_ns()
++        return sample
++
++
++class ResourceEvaluator:
++    """One worker owns comparison baselines. Missing evidence never means zero."""
++    def __init__(self):
++        self.previous = {}
++        self.previous_sequence = 0
++        self.flags = {}
++        self.inventory = {}
++
++    def evaluate(self, sample):
++        errors = dict(sample['errors'])
++        started,finished = integer(sample['started_ns']),integer(sample['finished_ns'])
++        if finished < started or finished-started > 3_000_000_000:
++            errors['sample_span'] = 'sample interval invalid or exceeds candidate3s; early reads are stale'
++        try:
++            host = sample['host']
++            busy = host['cpu_busy_percent']
++            memory = host['memory_kib']
++            if busy is None or not math.isfinite(busy) or not 0 <= busy <= 100:
++                raise ValueError('host CPU interval unavailable')
++            total,available = integer(memory['MemTotal']),integer(memory['MemAvailable'])
++            swap,free = integer(memory['SwapTotal']),integer(memory['SwapFree'])
++            if total == 0 or available>total or free>swap:
++                raise ValueError('host memory values inconsistent')
++            if any(integer(v)==0 for v in sample['cpu_frequency_khz'].values()):
++                raise ValueError('CPU frequency unavailable')
++            if any(not math.isfinite(v) for v in sample['cpu_temperature_c'].values()):
++                raise ValueError('CPU temperature nonfinite')
++        except (ValueError,TypeError,KeyError) as exc:
++            errors['host_values'] = str(exc)
++        current = {}
++        completed = []
++        baseline_missing = False
++        def event(code, scope, reason, evidence):
++            return Problem('RESOURCE',code,reason,severity=1,scope='host/resources/'+scope,
++                recovery='仅表示资源观测；后续新鲜有效采样恢复，不解除后端安全锁',
++                evidence=tuple((k,json.dumps(v,ensure_ascii=False,allow_nan=False)) for k,v in evidence))
++        def counter(key,value):
++            nonlocal baseline_missing
++            try:
++                value = integer(value)
++                previous = self.previous.get(key)
++                bounds = (sample['started_ns'], sample['finished_ns'])
++                current[key] = (value,bounds)
++                before = previous[0] if previous is not None else None
++                if before is None:
++                    baseline_missing = True
++                elif value < before:
++                    errors[str(key)] = 'counter regression; interval unknown'
++                elif value > before:
++                    completed.append(event('THERMAL_COUNTER_INCREASE',str(key),
++                        '硬件报告的热计数在两次采样间增加；不证明当前仍降频或由本仿真导致',
++                        (('previous',before),('current',value),('delta',value-before),
++                         ('sample_sequence',str(sample['sequence'])),
++                         ('unit','count' if key[0]=='cpu' else 'microseconds'),
++                         ('previous_sample_bounds_ns',previous[1]),
++                         ('current_sample_bounds_ns',bounds))))
++            except ValueError as exc:
++                errors[str(key)] = str(exc)
++        for group in ('cpu_counters','cpu_frequency_khz','cpu_temperature_c','gpus'):
++            keys = frozenset(sample[group])
++            if keys and group not in self.inventory:
++                self.inventory[group] = keys
++            if not keys or keys != self.inventory.get(group):
++                errors[group] = 'resource source inventory missing or changed; restart needed for new inventory'
++        sequence = integer(sample['sequence'])
++        if sequence <= self.previous_sequence:
++            raise ValueError('resource sample sequence not increasing')
++        self.previous_sequence = sequence
++        for path,value in sample['cpu_counters'].items():
++            counter(('cpu',path),value)
++        if not sample['cpu_counters']:
++            errors['cpu_counters'] = 'no CPU thermal counter evidence'
++        for uuid,row in sample['gpus'].items():
++            for key in GPU_FLAGS:
++                identity=(uuid,key)
++                value=row[key]
++                if value == 'Active':
++                    self.flags[identity] = event('GPU_THERMAL_ACTIVE',uuid+'/'+key,
++                        '驱动报告GPU热降频标志Active；不是本模块损坏或负载归因',
++                        (('flag',value),('sample_sequence',str(sequence))))
++                elif value == 'Not Active':
++                    self.flags.pop(identity,None)
++                else:
++                    errors[uuid+'/'+key] = 'thermal flag unavailable'
++            for key in GPU_COUNTERS:
++                counter(('gpu',uuid,row['driver_version'],key),row[key])
++            for key in GPU_FIELDS[2:9]:
++                try:
++                    value=float(row[key])
++                    if not math.isfinite(value) or value<0:
++                        raise ValueError('nonfinite/negative')
++                except ValueError:
++                    errors[uuid+'/'+key]='numeric GPU observation unavailable'
++            try:
++                total,used=float(row['memory.total']),float(row['memory.used'])
++                if not total>0 or not 0<=used<=total or not 0<=float(row['utilization.gpu'])<=100:
++                    raise ValueError('GPU memory/utilization values inconsistent')
++            except ValueError as exc:
++                errors[uuid+'/ranges']=str(exc)
++        if not sample['gpus']:
++            errors['gpu']='GPU evidence unavailable'
++        if set(self.previous)-set(current):
++            errors['counter_sources']='counter source set changed or missing'
++        self.previous=current
++        if baseline_missing:
++            errors['counter_baseline']='first interval or changed source; no counter delta yet'
++        # Unknown devices/read failures retain known active flags until a fresh
++        # explicit Not Active for that device. No invented recovery on absence.
++        active=list(self.flags.values())
++        if errors:
++            active.append(event('OBSERVATION_UNAVAILABLE','coverage',
++                '资源必要观测或比较区间不完整，不能判断资源正常',
++                tuple((str(k),str(v)) for k,v in errors.items())))
++        health='UNKNOWN' if errors else ('DEGRADED' if active or completed else 'OK')
++        return dict(health=health,active=active,completed=completed,errors=errors)

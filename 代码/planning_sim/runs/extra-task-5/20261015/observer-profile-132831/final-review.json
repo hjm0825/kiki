@@ -1,0 +1,38 @@
+{
+  "status": "REVIEWED_FAILED_SERIES_ORIGINAL_STATE_RESTORED_ET5_OPEN",
+  "independent_reviewer": "review_dynamic",
+  "independent_evidence": "independent-dynamic-review.json",
+  "main_review": [
+    {
+      "file": "PROJECT_CONTRACT.md",
+      "append_only": true,
+      "added_lines": 6
+    },
+    {
+      "file": "docs/03_扩展任务/Extra-Task-5实施与验证记录.md",
+      "append_only": true,
+      "added_lines": 42
+    }
+  ],
+  "frozen_protocol_and_raw_hashes_unchanged": true,
+  "requirements_evidence": {
+    "same_route_revalidation": "dynamic-b191/protocol.json + series/result.json",
+    "observer_equivalence": "capture-equivalence.json + postprocess-tests.json",
+    "stop_first_failure": "one StartTask, one accepted CancelTask, no second trial",
+    "preserve_source": "protected-final.json:713 unchanged",
+    "restore_user_assets": "restore-original + final-continuous-readback.json + final-layout-readback.json",
+    "negative_evidence": "series FAILED + profile-failures.json + log-negative-scan.json",
+    "auto_scenario_boundary": "recorder obstacle_stop PASS not applicable to b191"
+  },
+  "remaining": [
+    "inter-sample gap cause unresolved",
+    "full dynamic curves/seams/fold coverage",
+    "performance/long duration",
+    "production fault-trigger cancel",
+    "V1 and later V2/V3"
+  ],
+  "production_changes": false,
+  "build": "not applicable; no production changes",
+  "final_session": "log/startup-20261015-134127/",
+  "independent_document_review": "PASS; wording narrowed: four stage_arrived observations, recorder archival self-check not DDS/full-frame proof"
+}

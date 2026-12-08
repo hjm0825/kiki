@@ -1,0 +1,17 @@
+--- before/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
++++ ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
+@@ -89,6 +89,13 @@
+             executable="carla-task-recorder",
+             name="carla_task_recorder",
+             output="screen",
+-            parameters=[{"use_sim_time": True, "session_dir": session_dir}],
++            parameters=[{
++                "use_sim_time": True,
++                "session_dir": session_dir,
++                "project_root": ParameterValue(project_root, value_type=str),
++                "vehicle_spec_path": ParameterValue(PathJoinSubstitution([
++                    FindPackageShare("carla_sim_adapter"), "config", "vehicle_spec.yaml",
++                ]), value_type=str),
++            }],
+         ),
+     ])

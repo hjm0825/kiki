@@ -1,0 +1,97 @@
+--- before-design
++++ docs/Extra-Task-2模块诊断来源审计与实施设计.md
+@@ -41,7 +41,7 @@
+ | 复用 ErrorState | 已有字段可发布码与原因，但需额外约定实例、最近故障与无记录语义 | 备选，需核实其他消费者是否受影响 |
+ | 新增一个 GP 最新故障快照消息 | GP 发布、RViz 消费，需重建消息依赖包；无需改变现有规划服务 | 推荐，字段和类型名仍待设计确认 |
+ 
+-预计实质修改 communication_msgs、route_planner、carla_sim_rviz_panel；如首因冻结需要补充库接口，再核实 planning_fault 的必要改动。move_base、sta_nav_srvs、TaskContext 和 action 定义不改；原 /callfreepath 服务类型也不受此次提案改变。新增消息仍是公共接口，不能将范围确认当成最终字段确认。
++预计实质修改 communication_msgs、route_planner、carla_sim_rviz_panel，以及 carla_sim_adapter 中两份启动配置传递已有 scene_epoch。planning_fault 复用已有读取接口，首批不改其业务行为或枚举。move_base、sta_nav_srvs、TaskContext 和 action 定义不改；原 /callfreepath 服务类型也不受此次提案改变。新增消息仍是公共接口，不能将范围确认当成最终字段确认。
+ 
+ ## 展示语义
+ 
+@@ -49,7 +49,7 @@
+ - 新源实例尚未报故障时显示“尚无故障记录”，没有消息时显示“未收到 GP 诊断”。两者都不证明模块正常。
+ - 最近一次故障在后续规划成功后继续显示。显示故障时间与消息新鲜度，明确“最近记录不代表故障仍在持续”；不构建任务级故障活动/恢复状态机。
+ - 任意 GP 调用者产生的新故障都可以成为最近一条；不区分自车、外部工具或未来动态车，不据此修改任务状态。
+-- 同一规划失败保留真实首因，连带日志不替换。PlanFault 的 addEvidence/adopt 可能修改证据或 caller stage，发布前应冻结首个有效故障内容，不能仅取最终泛化日志。
++- 同一规划失败保留真实首因，连带日志不替换。PlanFault 的 addEvidence/adopt 可能修改证据或 caller stage，展示阶段明确为报告时源状态；已有 failure_source_stage 证据原样保留，不宣称获取到了未记录的最初阶段。一次失败出口将原码、中文原因、阶段和证据复制为不可变最近故障快照，不能仅取最终泛化日志。
+ - 当前模块健康只按独立已接入证据展示；最近故障不能自动让模块变红，没有故障不能自动变绿。未证明的模块保持灰色。
+ 
+ ## 消息与源生命周期
+@@ -90,10 +90,73 @@
+ 
+ 主动证据进入 runs/extra-task-2/<日期>/，正式验收必须包含真实 GP→ROS→RViz 消费、安装态、相关回归及 fault/reject/drop/timeout/error。单元测试可使用受控消息验证排序；不能用合成消息替代真实故障发布验收。文档范围调整不等于实现或联机通过。
+ 
++## 最小接口实施提案
++
++以下是收窄范围后的具体提案，待用户确认后实施。主题固定 `/diagnostics/global_planner`，类型 `communication_msgs/msg/GlobalPlannerFault`；不修改 ErrorState 的原有语义。
++
++```text
++uint32 schema_version
++string source_instance_id
++uint64 scene_epoch
++string boot_id
++uint64 source_started_monotonic_ns
++uint64 snapshot_sequence
++uint64 published_monotonic_ns
++bool has_fault
++uint64 fault_sequence
++int32 fault_code
++string reason_cn
++string stage
++int64 fault_unix_ns
++int64 fault_ros_ns
++string[] evidence_keys
++string[] evidence_values
++```
++
++schema_version 首版为 1。has_fault=false 时故障序号、码和时间为 0，原因/阶段/证据为空；has_fault=true 时原码非零且 fault_sequence>0。snapshot_sequence 每次快照发布递增，fault_sequence 只在真实失败出口记录新故障时递增。相同故障在两次独立失败中发生，也算两次，不按内容去重。证据数组等长；未知码保留源值，RViz 显示“未映射”及源描述，不推断正常。UI 时间标签为“故障报告时间”，指失败出口采集时刻；前文“发生时间”按此精度展示，不声称捕获到了最初内部失败时刻。
++
++source_instance_id 为每个 GP 进程独立生成的随机身份；source_started_monotonic_ns 在该诊断设施建立时固定。boot_id 取本机 Linux boot ID，published_monotonic_ns 使用 CLOCK_MONOTONIC；只有 RViz 本机 boot ID 匹配才能跨进程比较。缺失/错误/跨机时钟域只显示记录及“新鲜度未知”，不能把接收时间代替源生成时间。fault_unix_ns 是失败出口报告时的系统时间，供人阅读；fault_ros_ns 仅保留当时仿真时间，暂停和回退不影响失联检测。
++
++scene_epoch 由既有 data_plane.launch.py → algorithm.launch.py → GP 的诊断参数传递。只是源启动归属，不改变业务地图输入；独立 algorithm.launch 默认 0，表示地图归属未知。不要从 UI 最新 epoch 给旧源补身份。两份启动配置及 GP 参数解析是新增源码修改范围；不新增消息字段到现有 SimStatus/TaskContext，不修改协调器事务算法。
++
++### 源头采集
++
++诊断 publisher 和独立回调组在初始化配置校验之前建立。首版明确覆盖现有初始化/配置失败和两类规划服务的 bool 失败出口；无任务也能发布。glog 初始化或进程构造失败在诊断设施建立之前发生时，仍只能显示未收到，不承诺捕获其内部原因。
++
++普通路线服务和 TSP 服务在外层回调统一记录一次失败；初始化失败在其真实失败分支记录。内部多条日志不各自增加 fault_sequence。PlanFault 首码及原因继续按原 trySet/adopt 规则确定，出口复制时冻结报告阶段与证据；定时器只读独立快照，不读规划过程中正在变化的 current_fault_。
++
++TSP 源码存在服务不可用、响应超时、有效点不足等只有日志的失败出口，也缺少自身的故障清理边界。仅为诊断在每次服务入口建立独立采集边界：wrapper 用 RAII 保存原 current_fault_，临时清理，在原有 bool 出口复制本次诊断，再在成功、失败和异常出口均恢复原 PlanFault。这样不会遗失初始化故障，也不会让 TSP 故障污染后续路线；边界本身不改变异常传播语义。在已经返回 false 的分支补充已有 GP1001/GP2008 等对应原码，已有 updateGraph 首因直接保留。未能证明具体原因的 bool 失败记录 GP8999，禁止沿用上次请求的 current_fault_。不增添输入拒绝条件，不修复 TSP 搜索/响应判据，不把空响应自动改判为失败；原代码返回 true 但结果异常的潜在缺口另行记录。
++
++定时器采用独立 callback group，短暂加锁复制最近快照后发布，避免原地图服务 1+5 s 等待阻塞诊断刷新。一次成功不清最近故障；不据此增加初始化、健康或恢复状态机。诊断异常不得改变原服务结果；发生发布异常时保留已有 ROS/glog 错误，不声称通路成功。
++
++### RViz 接纳与重启换图
++
++RViz 接收回调保存消息和实际 DDS 发布者 GID，由 Qt queued 更新。定期利用 get_publishers_info_by_topic 查询实际端点，核对 GID、消息类型及预期节点 `/route_planner_node`；图发现尚未收敛时暂存但不作可信当前源，多有效发布者时显示“GP 来源不唯一”。端点来源核验用于本机协作工程的旧源隔离，不宣称安全认证能力。相关 API 依据 [rclcpp Node](https://raw.githubusercontent.com/ros2/rclcpp/humble/rclcpp/include/rclcpp/node.hpp) 与 [MessageInfo](https://raw.githubusercontent.com/ros2/rclcpp/humble/rclcpp/include/rclcpp/message_info.hpp) 的 Humble 源码。
++
++同源快照序号严格递增，故障序号不得回退；周期发布不得更改冻结故障。旧/重复/非法消息不刷新年龄，记录 reject 计数。同 source/GID 的 epoch、boot ID 和源启动时刻固定；身份矛盾不当成合法重启。同 fault_sequence 的 has_fault、码、原因、stage、fault_unix_ns、fault_ros_ns 和证据均须一致；出现矛盾显示诊断协议异常，而非换成普通业务故障。
++
++已有 SimStatus 首次声明 MAP_SWITCHING 时，立即退休此前接纳的 GP 实例并暂停当前地图判定，原记录标为“切换前记录”，不能等接纳新实例后才拒绝旧源。提交/回滚回读后，只接纳匹配 scene_epoch、尚未退休的有效端点；即使回滚恢复同 epoch 也不能复活切换前实例。没有有效 SimStatus 或源 epoch 为 0 时，可展示来源明确的故障记录，但地图归属标“未知”。同 epoch 重启通过同 boot ID 内源启动单调时刻区分，接纳更新源后不恢复旧实例；多个同时活跃端点仍判不唯一，不能用启动时间替代唯一源验证。单独重启的新源 has_fault=false 时显示“新 GP 实例尚无故障记录”，旧记录只作为旧源留在显示日志。
++
++订阅建立、换图提交/回滚回读时记下本地单调时刻作为本次活跃源验证边界。晚到保留快照可以显示为“历史快照，等待源刷新”；只有同一时钟域的源生成时间越过该边界，且 GID/epoch/唯一端点核验成立，才认定当前观测有效。因此晚启动 RViz 不会仅凭已退出旧源的保留消息立即判为当前新鲜；等待下一次 1 Hz 源刷新，不以固定睡眠替代观察条件。
++
++这一最小接口没有事务 generation 或协调器给出的权威 GP 实例。冷启动 RViz 没有看到换图历史时，epoch 相同且当前仅发现一个活跃端点，仍只能证明该可见源正在发布，不能证明它属于最新回滚代次。UI 明示“事务代次未核验”，不据此判健康或控制就绪；图唯一性仅指当前已发现端点，不承诺全局发现已完成或绝对旧源隔离。若未来要消除这一边界，需要另行确认权威实例接口，不能在本批悄悄恢复八包关联方案。
++
++源与本地时钟可比时，源年龄为本地 CLOCK_MONOTONIC 减 published_monotonic_ns。初次收到旧保留样本不置零；未来时间/负年龄或身份字段不合法拒绝为协议问题。源突然退出而 ROS 图暂未更新时，仍依靠源年龄显示停更，不能因端点仍在图中保持新鲜。
++
++### 记录与验收参数
++
++首批不建立完整故障历史服务。每次采集真实失败时在已有 ROS/glog 写出固定诊断标识、源实例、fault_sequence、报告时间及原 PlanFault 格式，周期快照不重复写故障日志；保留原日志，不按 task 重新归档。联机主动测试另存完整收到的消息与 UI 观察证据，验证日志序号和消息一致。现有任务记录器不在本批新增修改范围，不声称现有 rosbag 已包含新主题。
++
++源变化立即发布，周期 1 Hz；RViz 检查 5 Hz。新鲜度探针初值 2.5 s 提示延迟、5 s 提示停更，作用于消息通路，不替代 GP 当前健康或任何安全门。正式阈值根据样本确认；测试至少覆盖普通路线与 TSP 的真实失败、成功后保留、同码连续两次失败、初始化失败、晚订阅、乱序/矛盾消息、停更、重启、换图回滚和多源。TSP 隔离还须覆盖“初始化故障→TSP失败→普通路线失败”及“上次路线故障→TSP updateGraph失败”，验证本次诊断正确且原 PlanFault 得到恢复。真实链路失败不能以合成消息替代，合成消息只用于协议边界测试。
++
++确认后先实施最小 GP 故障发布链，再完成既有四页/折叠及 11 行基础观测的 ET2 UI。两批分别留证，不将 GP 链接通称为整个 ET2 关闭。需构建新消息及其消费者；原规划服务类型未变，move_base 无实质改动，受影响依赖仍需安装态与回归核验。
++
+ ## 下一步设计门
+ 
+-1. 确定最小消息字段、源实例切换依据、时间与 QoS、必要记录路径，确认新增公共接口后编码。
+-2. 接通 GP 源头与 RViz；保持现有规划服务、move_base、任务消息及业务结果不变。
+-3. 完成构建、安装态、真实消费者和负向验收，再 review；必要证据不足时不关闭 ET2。
++1. 用户确认上述最小消息、四包修改范围与新鲜度探针初值；正式阈值实测后再固定。
++2. 实施 GP 源头与 RViz 消费，并核验消息包、启动配置、安装态与原业务请求结果。
++3. 完成首页其余布局、基础观测及完整 T2 验收，独立 review 后才判断 ET2 关闭。
+ 
+ 本次范围修订自审见 [修订报告](../runs/extra-task-2/20261010/gp-latest-fault-scope-20261010-135723/review.json)；旧方案独立 review 不覆盖本版。
++
++最小接口设计及独立审查见 [传输设计报告](../runs/extra-task-2/20261010/gp-transport-design-140806/review.json)，结论为设计收敛、待用户确认，不是实施或验收通过。

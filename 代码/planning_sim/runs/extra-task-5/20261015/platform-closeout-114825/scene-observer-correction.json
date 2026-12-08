@@ -1,0 +1,7 @@
+{
+  "original": "scene-workflow-service-node/result.json",
+  "original_status": "FAILED_IDLE_AUXILIARY_WORKFLOW",
+  "independent_fresh_evidence": "actor-cleanup-fresh-snapshot.json",
+  "finding": "Separate client after waiting for existing runtime tick confirms 50/51/74 absent, 24 actors remain. Original handle returned non-None; exact cache mechanism not established.",
+  "correction": "Read fresh existing runtime snapshot; require snapshot absence, full inventory absence, get_actor absence together. No world.tick, actor mutation or product change. Rerun independently; original FAIL retained."
+}

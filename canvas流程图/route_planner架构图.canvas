@@ -1,0 +1,26 @@
+{
+	"nodes":[
+		{"id":"group_core","type":"group","x":-50,"y":320,"width":500,"height":550,"color":"5","label":"核心规划模块"},
+		{"id":"group_algorithm","type":"group","x":900,"y":320,"width":520,"height":380,"color":"2","label":"算法模块"},
+		{"id":"group_legacy","type":"group","x":900,"y":940,"width":520,"height":160,"color":"1","label":"旧版/未使用模块"},
+		{"id":"group_config","type":"group","x":-50,"y":940,"width":500,"height":160,"color":"6","label":"配置与构建"},
+		{"id":"group_entry","type":"group","x":-50,"y":-80,"width":350,"height":220,"color":"4","label":"程序入口"},
+		{"id":"node_main","type":"text","text":"## route_planner_node.cpp\n\n**功能**: 程序主入口\n- 初始化ROS节点\n- 创建RoutePlanner实例\n- 启动ros::spin()事件循环","x":0,"y":-30,"width":280,"height":120,"color":"4"},
+		{"id":"node_cmake","type":"text","text":"## CMakeLists.txt\n\n**功能**: 构建配置\n编译route_planner库和节点","x":0,"y":990,"width":200,"height":80,"color":"6"},
+		{"id":"node_route_planner_h","type":"text","text":"## route_planner.h\n\n**类型**: 头文件\n定义RoutePlanner类接口","x":0,"y":370,"width":200,"height":100,"color":"5"},
+		{"id":"node_route_planner","type":"text","text":"## route_planner.cpp\n\n**核心类**: `RoutePlanner`\n\n**主要功能**:\n- `initialize()` 初始化节点和服务\n- `route_path_callback()` 路网规划服务回调\n- `tsp_path_callback()` TSP规划服务回调\n- `updateGraph()` 更新路网\n- `getRoutePlan()` 获取路径规划\n- 障碍物处理和点云处理","x":-10,"y":520,"width":420,"height":310,"color":"5"},
+		{"id":"node_launch","type":"text","text":"## launch/\n\n- RP_planner.launch\n- rp_planner.rviz\n启动配置和可视化","x":220,"y":990,"width":200,"height":80,"color":"6"},
+		{"id":"node_ros_services","type":"text","text":"## ROS服务接口\n\n- `/callroutepath` 路网规划服务\n- `/calltsppath` TSP规划服务\n- `/callroutemap` 路网地图客户端\n- `/callfreepath` 自由路径客户端","x":910,"y":-30,"width":280,"height":170,"color":"4"},
+		{"id":"node_dijkstra_old","type":"text","text":"## Dijkstra.h\n\n**状态**: 已注释/未使用\n旧版邻接矩阵Dijkstra","x":940,"y":990,"width":220,"height":80,"color":"1"},
+		{"id":"node_tsp_sa","type":"text","text":"## tsp_sa.h\n\n**状态**: 已注释/未使用\n旧版模拟退火TSP实现","x":1180,"y":990,"width":220,"height":80,"color":"1"},
+		{"id":"node_dji","type":"text","text":"## dji.cpp\n\n**核心类**: `Dijkstra`\n\n**主要功能**:\n- `setMap()` 设置路网地图\n- `findShortestPath()` 最短路径\n- `findShortestPathWithAngle()` 带角度约束规划\n- `findMulttPath()` 多条轨迹\n- `addedge()` 添加边","x":1050,"y":475,"width":220,"height":200,"color":"2"},
+		{"id":"node_dji_h","type":"text","text":"## dji.h\n\n**类型**: 头文件\n定义Dijkstra类接口","x":1060,"y":340,"width":200,"height":80,"color":"2"}
+	],
+	"edges":[
+		{"id":"edge_main_to_planner","fromNode":"node_main","fromSide":"bottom","toNode":"node_route_planner","toSide":"top","color":"4","label":"创建实例"},
+		{"id":"edge_h_to_cpp","fromNode":"node_route_planner_h","fromSide":"bottom","toNode":"node_route_planner","toSide":"top","label":"定义"},
+		{"id":"edge_planner_to_dji","fromNode":"node_route_planner","fromSide":"right","toNode":"node_dji","toSide":"left","color":"2","label":"调用dji计算最短路径"},
+		{"id":"edge_dji_h_to_cpp","fromNode":"node_dji_h","fromSide":"bottom","toNode":"node_dji","toSide":"top"},
+		{"id":"edge_main_to_ros","fromNode":"node_main","fromSide":"right","toNode":"node_ros_services","toSide":"left","label":"注册服务"}
+	]
+}

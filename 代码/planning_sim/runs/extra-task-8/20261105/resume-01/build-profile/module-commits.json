@@ -1,0 +1,55 @@
+{
+  "status": "LOCAL_MODULE_COMMITS_COMPLETE_NOT_PUSHED",
+  "modules": [
+    {
+      "name": "decider",
+      "commit": "c0d45ce037c355bd414c8985971691f4fa7a86fa",
+      "changed": false
+    },
+    {
+      "name": "move_base",
+      "branch": "move_base_sim_feature",
+      "before": "1cfd2e3364b56001ec652da60af6272d1eccdaf2",
+      "commit": "17c9978c2c0d66967314ef6bdbad445277d1d516",
+      "changed": true,
+      "files": 15,
+      "message": "修复任务终态与失败重规划状态，保留旧链诊断\n\n补齐成功/取消反馈，失败重规划保留原路径和执行进度。\n保留阶段诊断，默认关闭新决策链，并加入相关回归。\n"
+    },
+    {
+      "name": "global_path_planner",
+      "branch": "route_planner_sim_feature",
+      "before": "56f342ceb22eef7e5c7f0b3d6530a179b456247f",
+      "commit": "055796de3f685f647266f993880b68dfbf4e28b0",
+      "changed": true,
+      "files": 5,
+      "message": "补齐路径规划故障诊断与ROS2依赖\n\n记录路由、TSP及初始化故障，保留首因并在恢复后清除。\n接入共享诊断与必要构建依赖。\n"
+    },
+    {
+      "name": "local_path_planner",
+      "branch": "local_path_planner_sim_feature",
+      "before": "b3b20889666c0c47077cb7f0ac9bef4622385b17",
+      "commit": "a8966135ea3652eeae9f9b324754dbf164922b71",
+      "changed": true,
+      "files": 16,
+      "message": "修复绕障路径连接并优化碰撞计算\n\n用连续偏移连接和几何检查约束绕障及回归路径；缩小碰撞计算区域，保留原判据。\n补齐输入与诊断回归，默认Release构建并保留显式调试配置。\n"
+    },
+    {
+      "name": "decision_planning",
+      "branch": "decision_planning_sim_feature",
+      "before": "fc138d51edb017f13680fcbb05f002eb2fb4f78e",
+      "commit": "935f131ffbbef08ffb2b492d979755717eab6f01",
+      "changed": true,
+      "files": 2,
+      "message": "隔离ET8未启用的新决策与ROS1规划包\n\n为local_decision和mpc_planner-main加入COLCON_IGNORE，保持ET8旧链构建范围。\n"
+    },
+    {
+      "name": "messages",
+      "branch": "sim_feature",
+      "before": "ed67beb73b9b33ae9dbf324ff1784c731deae6d9",
+      "commit": "b7abf199543735e7fb6905026b535ef6a2c06bc8",
+      "changed": true,
+      "files": 79,
+      "message": "整合仿真消息与共享诊断，补齐ROS2构建\n\n纳入平台消息、服务、共享诊断和全局规划故障接口及测试。\n补齐消息包依赖与导出，保留既有接口和历史CMake备份。\n"
+    }
+  ]
+}

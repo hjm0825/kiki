@@ -1,0 +1,55 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:20:47.894334+08:00",
+  "status": "PASS_READ_ONLY_TIMING_IMPLEMENTATION_SCOPED_TESTS_LIVE_PENDING",
+  "ast_business_comparison": {
+    "method": "Compare before AST with current after removing only new diagnostic timer calls/variables/argument. Does not strip business operations or arbitrary expressions.",
+    "equivalent": {
+      "_tick": true,
+      "_publish_truth": true
+    }
+  },
+  "findings": [
+    "Timer performs only wall/threadCPU reads and fixed-capacity local numeric records; no CARLA operation, sleep, control decision or lease validity recheck. Original Tick and truth method ASTs are equivalent after removing specified observation-only additions.",
+    "Normal success path has11 segments; left/right wheel RPC remain exactly once and original AttributeError/RuntimeError fallback stays0. No added business exception catch or return. Timer start/mark/finish ordinary exceptions isolated for internally-created timer.",
+    "Finish closes local observer; later marks cannot mutate handed-off rows. Backward clock/over24 rows invalidates evidence. Source owns original128-frame window; slow retention selection duration>.1 is only evidence policy, not a watchdog/health/control threshold.",
+    "Existing methods still emit original .5s lease gate outcomes. No control, wait, CARLA engine/source/binary modification found."
+  ],
+  "timing_semantics": [
+    "BEFORE_TRUTH includes original preclock tick work; TRUTH_ACTOR_READS also includes pose/odom construction before odom publish, not pure CARLA getter timing. Other prepare/publish segment labels likewise include preparation and timer overhead.",
+    "Timer finish precedes final DiagnosticSource.runtime_tick and final budget warning; these are excluded from stage sum. tick_duration passed to runtime_tick includes finish overhead but excludes runtime_tick itself. Existing warning elapsed includes observer. Do not claim a full-end-to-end decomposition including final observer.",
+    "Original uncaught business exception aborts this tick without publishing completed timing. This is completed-tick timing only, not guaranteed exception/incomplete-tick telemetry.",
+    "Wall-vs-threadCPU distinguishes on-CPU from waiting/descheduling class; does not alone distinguish native RPC, GIL or host scheduling. No native TID stored; same-thread use is guaranteed by current original synchronous callback structure, not generic API enforcement."
+  ],
+  "capacity": {
+    "maximum_rows": 24,
+    "actual_success_rows": 11,
+    "runtime_window_frames": 128,
+    "rough_timing_json_bytes_per_frame": 1812,
+    "rough_128_timing_increment_bytes": 231936,
+    "estimate_basis": "Current fixed phase names, conservative numeric widths and300-character scope; additional existing frame fields and latest timing excluded. Estimate only, not measured real payload maximum.",
+    "risk": "Bounded but nonzero serialization/DDS overhead if128 frames are all slow. Inspect actual encoded payload sizes and existing observer timing during next run; do not assume free observation."
+  },
+  "validation": {
+    "affected-tests.log": "61 passed .57s",
+    "adapter-regression.log": "773 passed3.15s",
+    "build.log": "carla_sim_adapter build passed3.21s",
+    "test_boundary": "Actual _publish_truth called with fake CARLA/publisher objects; synthetic injected wheel cost is not measured real hardware/CARLA behavior."
+  },
+  "recommended_small_test_additions": [
+    "mark-time clock failure after successful start; current failure test only tests start failure",
+    "second-wheel original exception preserves both-call order and0 fallback",
+    "original publish exception still propagates and later original calls do not execute"
+  ],
+  "required_reporting_limits": [
+    "Do not declare checkpoint35 cause repaired or ET7 accepted. New explicit version may proceed to short normal-entry investigation after review/test completion.",
+    "Record completed-only timing scope and final observer exclusion in audit/report. No new gate introduced by100ms retention filter."
+  ],
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": "704d7c41717d0e1cc1a9847d1a9ba524913ea80f76ef061b5dfb16ff9ad73e6d",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "7abc33fa44124bfe084f3521277c91a4f238fcd7812752fa6c4afc1aa6125d04",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_timing.py": "25110deb8fa314508ab8732fb868f03f41d165bf4f419e7c2ccac21301c4adff",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_source.py": "5f8632bb5292e19ec1c0c913405dceb114fc5057b983313d067b47d1d46d3b91",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_timing.py": "2bbbc45f3038e132642cede0b5df1f51bff8273b32cbefd89afea531b75fa512"
+  }
+}

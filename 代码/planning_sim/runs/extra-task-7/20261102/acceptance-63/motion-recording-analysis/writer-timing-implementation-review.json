@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-02",
+  "status": "PASS_STATIC_REVIEW_WITH_DIAGNOSTIC_LIMITS",
+  "source": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py",
+  "source_sha256": "acf4e5b41d95fdcf5ed0e1c3164a7438f2a92789570fc7dd67b655f9ac2c377c",
+  "test": "ws/src/carla_sim_adapter/test/test_motion_writer_timing.py",
+  "test_sha256": "5098700a179920fa9888c48f65acaf3b3c888bab5335489794bc046b23169cd1",
+  "before": "runs/extra-task-7/20261102/acceptance-63/repair-before/task_recording.writer-observation-before.py",
+  "verified": [
+    "Existing committed assignment remains after successful write, flush and json.loads; no ACK or gate edit.",
+    "Only optional diagnostic_writer_timing manifest field added. Existing complete/error/drop conditions retained.",
+    "Constant-key maxima and recent16 slow samples bound memory growth.",
+    "inter_commit wall interval catches scheduling gaps between writer iterations. pending_before/pending_after and source stamps retain correlation.",
+    "Real blocked flush test checks committed remains None; flush-error test checks no false commit/incomplete manifest. Tests read, execution result owned by parent."
+  ],
+  "limits": [
+    "Stage diagnostics captured for state records only. A slow event write can appear as later inter_commit gap without attribution to event flush; do not infer scheduling from low next-state flush.",
+    "Latest16 retention may replace the largest timing sample; max retains magnitude only. Recommend preserving at least one worst interval/write sample within same16 budget.",
+    "Thread CPU covers dequeued-to-commit work, not inter-iteration gap; wall/CPU divergence is evidence of waiting but not proof of disk cause.",
+    "No final manifest on permanently hung writer under current architecture; this additive observation targets transient delay, not an independent recovery change."
+  ],
+  "business_invasion": "No blocking issue found in inspected diff. Observation adds constant small work to writer after real commit, without authorizing uncommitted data.",
+  "next_case_requirements": [
+    "Use original mode0 geometry and natural moving lead; exact public150m goal.",
+    "Keep active case for full180s after StartTask; first native stop may be recorded but must not trigger early cancellation.",
+    "Any motion FAULT, safety failure or terminal task before deadline must remain failed and archived; do not restart/clear to replace it.",
+    "Bounded probes must retain data up to failure and use owned public cancellation/stop cleanup.",
+    "New phase label is allowed from deployed production repair, not fabricated in probe.",
+    "Audit new writer diagnostic and original archive completeness independently; no claim old root cause repaired on mere non-reproduction."
+  ]
+}

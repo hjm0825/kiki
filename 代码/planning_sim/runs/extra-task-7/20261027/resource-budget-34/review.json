@@ -1,0 +1,102 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T11:34:24.338607+08:00",
+  "status": "PASS_APPROVED_RESOURCE_SOURCE_AND_PRODUCTION_FIXTURES_READY_FOR_FINITE_LIVE_OBSERVATION",
+  "scope": "Read-only independent production diff/test review. Reviewer wrote only new review/evidence artifacts and executed existing tests; no production edits or hardware pressure injection.",
+  "authorization": "runs/extra-task-7/20261027/budget-approval-33/approval.json; user approved document SHA256 e0726808509be1789fcf5b1402116cfd3d8d730787e536cda989572590cdb855. This review covers CPU/RAM/VRAM diagnostic pressure only, not remaining move_base budget implementation.",
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py": "45e0b01143b6b9002011fa70397ee8ed1d163adeb5d21b8f134b2543aa58d9f3",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "bc681d4c4e13f77fcbce0a9520a1756c5ce188bf27b70afa0fcfbe705407dd3d",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_resources.py": "f1dfac06b4ea2f755905c310c1924ff30ca77d0010e48e6a8e38ef8583274120",
+    "ws/src/carla_sim_adapter/test/test_resource_pressure.py": "0500a1d83df73a6dc072266b564a224a7b4de9ab7a4f24853601240c30d4bf13",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "ae2d06292983423c3874b54916300fc1fad802b3c26ff42829adb2d6b9b508e0",
+    "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": "cfcce2ad5b0460f27fd640f7bf3c6b465a72df09ec4609257a016398a5015e29",
+    "ws/src/carla_sim_rviz_panel/CMakeLists.txt": "cc3d26a1037e98082d55ee01ca674c007d8467dacf85e5184319cac0f33ca8fd"
+  },
+  "baseline": "before/ and incremental-final.patch",
+  "findings": [
+    {
+      "id": "R34-01",
+      "status": "PASS",
+      "finding": "CPU window covers the previous-start/current-start interval using its observed busy percent, clips oldest interval at30s and computes elapsed-time-weighted mean. Exact85/95 thresholds map to severity1/2 scopes. First valid sample has no interval; baseline errors and warmup cannot imply a complete window.512 interval capacity reports UNKNOWN rather than silently dropping valid coverage."
+    },
+    {
+      "id": "R34-02",
+      "status": "PASS",
+      "finding": "RAM=(MemTotal-MemAvailable)/MemTotal and per-GPU used/total;85/95 thresholds each require actual5s continuous high valid sample endpoints. One fresh valid below-threshold sample closes only its corresponding memory pressure. CPU clears only when a complete weighted window falls below its threshold. No control or backend safety state is changed."
+    },
+    {
+      "id": "R34-03",
+      "status": "PASS",
+      "finding": "Non-increasing/missing sequence, backwards or >1.5s start gap, missing/invalid fields, future/old evaluation, >3s sample span and capacity failures interrupt windows. Real production evaluation uses monotonic now; tests explicitly pass deterministic evaluation time. Known pressure survives unknown observations; no interval is bridged or interpolated."
+    },
+    {
+      "id": "R34-04",
+      "status": "FIXED_DURING_REVIEW",
+      "finding": "Old-driver pressure is not cleared by a different-driver low reading or treated as verified current FAULT. pressure_identity keeps UNKNOWN and old source-scoped active evidence until original identity validly returns or a new source starts. New device windows do not inherit previous5s. This also prevents unbounded accumulation of new active identities while old sources are unverified."
+    },
+    {
+      "id": "R34-05",
+      "status": "FIXED_DURING_REVIEW",
+      "finding": "Retained CPU pressure after a hole initially reasserted FAULT before30s rebuilt. Final evaluated_pressure_scopes distinguishes retained unresolved evidence from pressure proven in the current complete metric window. CPU rebuilding stays UNKNOWN; a separately complete fresh RAM/VRAM5s severe observation may report FAULT while CPU coverage remains explicitly incomplete. No green is produced from incomplete coverage."
+    },
+    {
+      "id": "R34-06",
+      "status": "FIXED_DURING_REVIEW",
+      "finding": "Source merges resource severity2 as FAULT. original_work_fault is captured before the resource merge, so resource history loss or concurrent resource revision returns UNKNOWN while retaining severe-pressure evidence. Independent original runtime work FAULT remains visible. Resource evaluation still never advances runtime work counters or alters business control."
+    },
+    {
+      "id": "R34-07",
+      "status": "PASS",
+      "finding": "UI exact catalog adds CPU_PRESSURE/RAM_PRESSURE/GPU_MEMORY_PRESSURE and LEASE_CURRENT/UNAVAILABLE; unknown-code guard unchanged. Actual production refresh object fixture exercises severe known codes, inactive history, simultaneous known lease, unknown codes and UNKNOWN retained pressure. Approved-version evidence drives new window display; missing implementation evidence does not claim approved normality."
+    },
+    {
+      "id": "R34-08",
+      "status": "PASS",
+      "finding": "Diff confined to source-owned resource evaluation, diagnostic snapshot merge/evidence/version labels, UI diagnostic rendering and tests/CMake test registration. No CARLA engine, control callbacks, waits, planner/tracker algorithm, public message schema, external service, process owner or original safety threshold changed."
+    }
+  ],
+  "validation": {
+    "independent_resource": "reviewer-resource-tests.log:55 passed in0.73s",
+    "full_adapter": "adapter-regression-final.log:766 passed in3.90s",
+    "ui_build": "ui-build-final.log plus ui-build-fixture-correction.log: existing carla_sim_rviz_panel target rebuilt",
+    "ui_ctest": "ui-ctest-final.log:5/5 registered tests passed",
+    "independent_production_render": "reviewer-ui-render-final.log:PASS_PRODUCTION_PANEL_SYNTHETIC_RENDER cases=9",
+    "layer": "Real resource evaluator/source snapshot and real production Panel rendering objects using synthetic sensor data/provenance/messages. The Panel fixture does not call ROS onInitialize or use actual DDS/CARLA messages."
+  },
+  "preserved_failures": {
+    "reviewer-counterexamples-initial.json": "CPU gap→first-valid-low reproduced prematureFAULT. GPU pressure_identity correction landed concurrently before this capture; its actual captured result was alreadyUNKNOWN, not a reproducedGPUFAULT.",
+    "resource-tests-1.log": "Old thermal test assumed no active problems during now-required CPU30s warmup; thermal delta checks retained while assertion updated to permit explicit observation-unavailable evidence.",
+    "ui-ctest.log": "First new fixture expected nonexistent diagnosticState=error; production usesfault.",
+    "reviewer-ui-render.log": "Independent first render run failed for the same fixture enum mismatch.",
+    "module_diagnostic_render_test.before-enum-fix.cpp": "Original erroneous fixture preserved.",
+    "render-fixture-correction.json": "Only expected test enum error→fault corrected; production lamp semantics and unknown guard unchanged."
+  },
+  "acceptance_boundaries": [
+    "No claim of physical high CPU/RAM/VRAM injection or actual installed DDS severe-pressure event. Synthetic negative evidence and real normal-source evidence are separate layers.",
+    "UI object fixture proves rendering logic/coded fault behavior, not on-site visual approval or real source-to-display timing.",
+    "CPU/RAM/VRAM scopes cover the whole host and cannot attribute load to CARLA/runtime thread. GPU compute utilization alone has no new overload gate.",
+    "New source resource budget version does not certify remaining move_base/watchdog paths, recorder thresholds, final performance/log/RSS/disk criteria or30min/600s-active soak.",
+    "Known retired GPU identity pressure deliberately requires original identity return or source restart; it is not silently recovered on a different device/driver."
+  ],
+  "next_required": "Freeze reviewed production/fixture hashes; normal installed task and resource observation can verify actual sampler windows/UI labels, initialization, run/stop behavior and unchanged assets. Preserve outcomes and complete remaining approved ET7 budgets and final acceptance separately.",
+  "pre_enum_root_manifest_matches": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": true,
+    "ws/src/carla_sim_adapter/test/test_diagnostic_resources.py": true,
+    "ws/src/carla_sim_adapter/test/test_resource_pressure.py": true,
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true,
+    "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": false,
+    "ws/src/carla_sim_rviz_panel/CMakeLists.txt": true
+  },
+  "actual_live_freeze_matches": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": true,
+    "ws/src/carla_sim_adapter/test/test_diagnostic_resources.py": true,
+    "ws/src/carla_sim_adapter/test/test_resource_pressure.py": true,
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true,
+    "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": true,
+    "ws/src/carla_sim_rviz_panel/CMakeLists.txt": true
+  },
+  "freeze_scope_note": "Root source-fingerprints.json predates the fixture error→fault enum correction; its one test-only mismatch is expected and retained. Actual resource-live/source-fingerprints.json contains the corrected tested fixture and matches all7 reviewed files. No production mismatch or in-run mutation inferred."
+}

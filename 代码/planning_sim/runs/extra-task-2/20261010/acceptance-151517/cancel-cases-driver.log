@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/leador/planning_sim/runs/extra-task-2/20261010/acceptance-151517/cancel_cases.py", line 154, in <module>
+    wait(lambda:latest['task'].task_id==current_task and latest['task'].phase_code==TaskContext.CANCELED and not latest['task'].control_allowed and latest['status'].state==SimStatus.EDITABLE and abs(latest['status'].speed_mps)<.05,'canceled and physically stopped',timeout=35)
+  File "/home/leador/planning_sim/runs/extra-task-2/20261010/acceptance-151517/cancel_cases.py", line 70, in wait
+    if condition(): return
+  File "/home/leador/planning_sim/runs/extra-task-2/20261010/acceptance-151517/cancel_cases.py", line 154, in <lambda>
+    wait(lambda:latest['task'].task_id==current_task and latest['task'].phase_code==TaskContext.CANCELED and not latest['task'].control_allowed and latest['status'].state==SimStatus.EDITABLE and abs(latest['status'].speed_mps)<.05,'canceled and physically stopped',timeout=35)
+AttributeError: 'SimStatus' object has no attribute 'speed_mps'

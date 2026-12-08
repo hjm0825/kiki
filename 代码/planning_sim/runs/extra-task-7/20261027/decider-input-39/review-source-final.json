@@ -1,0 +1,61 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:23:44.364583+08:00",
+  "status": "PASS_FINAL_SOURCE_AND_FINITE_TESTS_LIVE_PENDING",
+  "independent_errors": [],
+  "prior_reviews_preserved": [
+    "review-source.json",
+    "review-source-v2.json"
+  ],
+  "fixes": {
+    "R39-1": "Exact original static comparisons accepted; real-handler .35 and nextafter both sides for Narrow and Platform are registered safe cases.",
+    "R39-2": "Absent captured metadata ends diagnostic Work UNKNOWN before any conditions, old frame issue retained, real decision still runs.",
+    "R39-3": "Final recovery now explicitly sets bypass=true with valid map metadata. Same BYPASS branch rechecks actual valid frame; UNKNOWN then source monotonic >=2s and snapshot sequence span>=4 asserted."
+  },
+  "production_unchanged_since_v2": {
+    "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp": true,
+    "ws/src/move_base/src/move_base.cpp": true,
+    "ws/src/move_base/CMakeLists.txt": true,
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true
+  },
+  "verification": {
+    "build": "build.log: both move_base and carla_sim_rviz_panel finished; Summary 2 packages finished [36.3s]. Final test-only change rebuilt in rebuild-test.log.",
+    "decider": "decider-test.log: registered actual SceneDecider fixture 1/1 passed14.18s. Final source contains24 safe cases, baseline and observed actual methods compared. This archived log is CTest summary, not per-case raw output; its previous LastTest.log was overwritten by subsequent related tests.",
+    "ui": "ui-tests.log5/5 passed0.80s. Current LastTest.log explicitly prints PASS_PRODUCTION_PANEL_SYNTHETIC_RENDER cases=25;9 new checks are three codes x current degraded/concurrentfault/inactivehistory with logical decider hosted by move_base.",
+    "ui_raw_proof": {
+      "path": "ws/build/carla_sim_rviz_panel/Testing/Temporary/LastTest.log",
+      "sha256_at_review": "a2de9586cd4b6670a12f21229497819ad28f884e132033ae870863c5e4b113f7",
+      "line": "PASS_PRODUCTION_PANEL_SYNTHETIC_RENDER cases=25"
+    },
+    "mb_related": "mb-related-tests.log cycle timing and work budget 2/2 passed17.87s; this is selected affected regression, not full move_base CTest/lint."
+  },
+  "live_script_review": {
+    "path": "runs/extra-task-7/20261027/decider-input-39/verify-input-live.py",
+    "syntax": "AST parse passed, no execution by reviewer",
+    "guard_ast_equal_to_reviewed37": true,
+    "scope_delta": "Only scenario name/report scope and thread sampler startup/hash/cleanup/mandatory completion sections removed. No lingering thread_probe/profile/thread sampler references.",
+    "retained": "Existing original obstacle probe400s bound, PASS summary requirement, 100s total observation, original observer/resource/UI startup and cooperative stop, frozen hashes and normal stop_simulation.sh retained. Stop requires captured spawned PID/startticks/boot match current identity, live process and expected session.",
+    "limits": "Orchestrator status remains COLLECTED_PENDING_AUDIT, not acceptance. Cleanup errors/fingerprint drift must be evaluated from result. Collection/script exit0 alone is insufficient; evidence missing or abnormal task still fails independent audit. No host thread injection or production capability added."
+  },
+  "limits": [
+    "Synthetic messages/clock with actual SceneDecider methods and real Source DDS fixture, not actual MoveBase action wiring or CARLA maneuver.",
+    "Panel real rendering fixture is synthetic provenance; not installed decider->UI end-to-end proof.",
+    "Metadata unavailable ends diagnostic observation early; do not interpret that completion duration as later original algorithm completion.",
+    "O(N) selected path integrity overhead and actual nonempty-path evidence still require current live run audit; no new numerical age/order/units gate.",
+    "Unresolved35/36 stalls and finalET7/long soak unchanged."
+  ],
+  "reviewed_sha256": {
+    "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp": "7aa8a45a2d017eff540112fb71f983d09c4b82d36594a1e64d609361334d740a",
+    "ws/src/move_base/src/move_base.cpp": "1beafa1a1b68ac071ec7d4444d28dbb733231c5ca790498de22fb749a9e79b98",
+    "ws/src/move_base/test/diagnostic_decider_input_test.cpp": "a51233f9d972df11487e36bf2056ec02794e690481ecfb902dac36dd53d6bb40",
+    "ws/src/move_base/CMakeLists.txt": "b6d48c0a6b96d78cb2a651080f8f6126e21ef26a6b80c4e7d50101727b2b9505",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "518ae38eaf5b9c6f7327c9dec9bb6909724975f55e2b653c2f4a09f4151671e3",
+    "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": "1dc27ae9434d83088c3a059e5f0515b747142ca510e911ba27e71e590e55f9a1",
+    "runs/extra-task-7/20261027/decider-input-39/verify-input-live.py": "ca78c5634fca277b0ec049ed1316502378cdc490c246c811a2538df538aa7fb3",
+    "runs/extra-task-7/20261027/decider-input-39/build.log": "de42dfc8afa85d893a9127b0318762925ebcd1929d58de70016dd05fd4234306",
+    "runs/extra-task-7/20261027/decider-input-39/rebuild-test.log": "48879706097c9554db3485c837b72cb1cddaf353544998b54be441e6a073afd3",
+    "runs/extra-task-7/20261027/decider-input-39/decider-test.log": "b93924d6f80e1528ab66a7e5b14ff6c5b56a77746d66c290e4ce53070e450b86",
+    "runs/extra-task-7/20261027/decider-input-39/ui-tests.log": "1b61038d9dae0c63c3fcea88e80b539ba6b3551db23e39e31a343fd0571dad40",
+    "runs/extra-task-7/20261027/decider-input-39/mb-related-tests.log": "c17cafb0b54e7d8e67a52561afd2a68fe31e4ecbe52a458a9184e67f4ec3a73c"
+  }
+}

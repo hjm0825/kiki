@@ -1,0 +1,30 @@
+{
+  "reviewer": "independent review_shutdown57",
+  "date": "2026-10-29",
+  "status": "CONDITIONAL_MINIMAL_DESIGN_RECOMMENDATION_NOT_APPROVED_IMPLEMENTATION",
+  "recommended_shape": [
+    "Keep recorder as sole bag/ready producer and scene as sole task/action dispatcher; reuse existing scene timer/pending task state and recorder poll timer. No new daemon, retry loop or extra state owner.",
+    "Use current public task_id as one-use request correlation plus exact current session/epoch/recorder launch/source/PID/start_ticks. Bag attempt gets its own unique node name and process identity; readiness acknowledges that specific Popen generation.",
+    "Keep TASK_ACCEPTED/control forbidden while awaiting readiness. Before dispatch recheck original prerequisites and epoch/task pending identity; send_goal_async exactly once then reuse original goal-response path.",
+    "Recorder reports explicit STARTING/READY/FAILED readiness separate from UI recording Boolean. Existing recording_status transport may be extended only with versioned strict fields and a verified publisher binding; do not consume the current unverified JSON callback as a safety gate.",
+    "Ten-second monotonic timeout is a new approved budget, not yet an existing threshold; timeout/childexit/cancel/mapchange/identityloss terminates pending start without automatic retry or sending action. Known no-action-sent failure should release/retain scene lock according to explicit existing cancellation rules, not pretend an uncertain action outcome."
+  ],
+  "graph_only_boundary": [
+    "A live owned bag process plus unique --node-name and all predeclared required topic subscription endpoints supports subscriptions-created status; it does not prove DDS matching, actual reception or durable writes.",
+    "For each required endpoint verify actual topic/type, node namespace/name, absence of duplicate unexpected endpoints and QoS compatibility to intended original publishers. Do not reduce required set to currently discovered topics or treat optional topics as silently required.",
+    "If a required publisher exists only after task dispatch, graph-only readiness can deadlock; decide the required predispatch set and postdispatch completeness rule in advance.",
+    "TASK_ACCEPTED precedes bag readiness under this design: retain control-plane task_events from request acceptance and explicitly define bag coverage starts before first action/algorithm work. Do not keep claiming bag covers the already-emitted acceptance event without evidence.",
+    "Finite acceptance must compare original earliest post-dispatch consumer evidence/source messages with bag payloads, verify no startup prefix gap, and retain failures. Graph-ready alone cannot close59."
+  ],
+  "identity_requirements": [
+    "Use actual readiness publisher GID via the existing metadata bridge and bind it to the one expected current recorder transport endpoint; reject multiple/change/old GID within a launch, stale session/epoch/task/source, dead PID/start mismatch, duplicate/replayed ready after consumption.",
+    "Current recorder identity must come from existing trusted launcher/authority path, not readiness JSON self-claims or node-name graph alone. Readiness source identity and diagnostic source identity are different transport GIDs unless explicitly linked; never compare them as if equal.",
+    "If the existing authority cannot link readiness endpoint to recorder, first specify a narrow binding extension or request/response handshake; do not silently weaken prior identity isolation. Avoid using diagnostic health-green as readiness because diagnostics were defined as observational."
+  ],
+  "minimal_validation": [
+    "Delayed clock/discovery, absent/incorrect/ambiguous topic, QoS mismatch, child immediate exit, ready then child death before dispatch,10s boundary, cancellation during wait, shutdown during wait, map/epoch/recorder restart, stale/duplicate/conflicting ready, ordinary disabled-bag configuration.",
+    "Real original source first-message/consumer -> rosbag prefix correspondence after gate; valid short task and existing nonempty evidence checks; archive on no-action timeout explicitly incomplete/failed, not false complete.",
+    "No modification of original59/56 evidence or acceptance window. Build/installation/public consumers required after protocol change; user confirmation before implementation."
+  ],
+  "alternative_if_graph_cannot_meet_contract": "Do not add increasingly permissive graph heuristics. A separately reviewed in-process rosbag2 writer with already-created recorder-owned subscriptions could give direct writer/receive readiness, but that is a larger recorder implementation change and not covered by the proposed minimal patch."
+}

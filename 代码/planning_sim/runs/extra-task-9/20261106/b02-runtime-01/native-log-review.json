@@ -1,0 +1,118 @@
+{
+  "scope": "bounded diagnosis from native logs; no algorithm fix or replay with altered parameters",
+  "sources": [
+    {
+      "path": "log/startup-20261106-161952/glog/local_decision_20261106-162048.166081",
+      "sha256": "7c7612b52da4ada38f18d95188b28e4f57457e4fdbbf4ca325d89efade1c5f20",
+      "counts": {
+        "[NarrowInput]": 315,
+        "[FaceSupport]": 315,
+        "[BoundaryEvidence]": 1260,
+        "[Segment#0]": 315,
+        "[ProcessToContext] narrow_passage:": 314,
+        "[NARROW_STATE]": 0,
+        "[NARROW_STOP]": 0,
+        "dynamic_skipped_detected_narrow": 942
+      },
+      "examples": [
+        {
+          "line": 514,
+          "text": "I1106 16:21:09.028399 166081 narrow_passage_detector.cpp:1684] [NarrowInput] vehicle=(382.994,-228.328) yaw=-3.13809 vel=8.59238e-09 vwidth=2.16345 vlen=4.79178 | matched_s=0 lat_off=3.62434e-05 head_err=1.86495e-07 slices=101 s_range=[0,19.95] | roadL=9 roadR=-9 road_width=18 road_valid=1 matched_rw=18 | map_valid=1 regions=0 cells=442 has_valid_regions=0 discrete_obstacles=1 confirmed_narrow=0"
+        },
+        {
+          "line": 518,
+          "text": "I1106 16:21:09.028995 166081 narrow_passage_detector.cpp:2200] [FaceSupport] path=sparse slices=101 left_sup=4 right_sup=4 | left_face_l=[0.0249675,0.0249676] right_face_l=[-0.0250325,-0.0250323]"
+        },
+        {
+          "line": 521,
+          "text": "I1106 16:21:09.029072 166081 narrow_passage_detector.cpp:2489] [BoundaryEvidence] s=19.4 raw_left=0.0249675 raw_right=-0.0250325 physical_left=0.374968 physical_right=-0.375032 safe_left=0.124968 safe_right=-0.125032 buffer=0.2 left_source=3 right_source=3 road_boundary_trusted=0,0"
+        },
+        {
+          "line": 522,
+          "text": "I1106 16:21:09.029083 166081 narrow_passage_detector.cpp:2489] [BoundaryEvidence] s=19.6 raw_left=0.0249675 raw_right=-0.0250324 physical_left=0.324968 physical_right=-0.325032 safe_left=0.124968 safe_right=-0.125032 buffer=0.2 left_source=3 right_source=3 road_boundary_trusted=0,0"
+        },
+        {
+          "line": 527,
+          "text": "I1106 16:21:09.029145 166081 narrow_passage_detector.cpp:2738] [Segment#0] s=[19.4,19.95] len=0.55 min_avail=0.25 min_left=0.124968 min_right=0.125032 road_w=18 passable=0 has_obstacle=1 boundary_limited=0"
+        },
+        {
+          "line": 636,
+          "text": "I1106 16:21:09.029934 166081 local_decision_engine.cpp:404] [ProcessToContext] narrow_passage: is_narrow=1, passable=0, available_width=0.25, reason=3"
+        },
+        {
+          "line": 649,
+          "text": "I1106 16:21:09.030035 166081 local_decision_engine.cpp:585] [动态绕障] [最终融合] force_all_scenes=0 dynamic_skipped_detected_narrow dynamic_called=0 seq=0 raw_valid=0 raw_action=KEEP raw_reason= final_action=3 final_stop=1 final_reason=dynamic_skipped_detected_narrow"
+        },
+        {
+          "line": 650,
+          "text": "I1106 16:21:09.030043 166081 local_decision_engine.cpp:591] [ProcessToContext] === Pipeline Complete ===, confidence=0.9, reason=\"selected stop-capable behavior for current scene; dynamic_skipped_detected_narrow dynamic_called=0 seq=0 raw_valid=0 raw_action=KEEP raw_reason=; dynamic_skipped_detected_narrow\""
+        },
+        {
+          "line": 669,
+          "text": "I1106 16:21:09.129834 166154 narrow_passage_detector.cpp:1684] [NarrowInput] vehicle=(382.994,-228.328) yaw=-3.13809 vel=-7.40107e-09 vwidth=2.16345 vlen=4.79178 | matched_s=0 lat_off=3.62434e-05 head_err=1.86495e-07 slices=101 s_range=[0,19.95] | roadL=9 roadR=-9 road_width=18 road_valid=1 matched_rw=18 | map_valid=1 regions=0 cells=442 has_valid_regions=0 discrete_obstacles=1 confirmed_narrow=0"
+        },
+        {
+          "line": 673,
+          "text": "I1106 16:21:09.130879 166154 narrow_passage_detector.cpp:2200] [FaceSupport] path=sparse slices=101 left_sup=4 right_sup=4 | left_face_l=[0.0249675,0.0249676] right_face_l=[-0.0250325,-0.0250323]"
+        },
+        {
+          "line": 682,
+          "text": "I1106 16:21:09.131444 166154 narrow_passage_detector.cpp:2738] [Segment#0] s=[19.4,19.95] len=0.55 min_avail=0.25 min_left=0.124968 min_right=0.125032 road_w=18 passable=0 has_obstacle=1 boundary_limited=0"
+        },
+        {
+          "line": 791,
+          "text": "I1106 16:21:09.132984 166154 local_decision_engine.cpp:404] [ProcessToContext] narrow_passage: is_narrow=1, passable=0, available_width=0.25, reason=3"
+        }
+      ]
+    },
+    {
+      "path": "log/startup-20261106-161952/glog/20261106/local_path_planner/local_path_planner_20261106-162048.166079",
+      "sha256": "3810f0be581e8c7fa17d697d7b96270dae74017a95fd48aa5bff4b2e81d61ec7",
+      "counts": {
+        "[NarrowInput]": 0,
+        "[FaceSupport]": 0,
+        "[BoundaryEvidence]": 0,
+        "[Segment#0]": 0,
+        "[ProcessToContext] narrow_passage:": 0,
+        "[NARROW_STATE]": 1,
+        "[NARROW_STOP]": 180,
+        "dynamic_skipped_detected_narrow": 179
+      },
+      "examples": [
+        {
+          "line": 227,
+          "text": "I1106 16:21:09.069605 166185 local_path_planner.cpp:9100] [NARROW_STATE] NORMAL -> HOLD_STOP, reason=decision reports passage blocked, active=0, enter_count=0, exit_count=0"
+        },
+        {
+          "line": 228,
+          "text": "E1106 16:21:09.069614 166185 local_path_planner.cpp:10371] [NARROW_STOP] blocked: passage_id=obstacle_map_narrow_passage, passable=0, geometry=0, kinematic=1, need_stop=1, static_blocked=0, narrow_reason=3, geometry_failure_xy=(364.794,-228.392), kinematic_failure_xy=(0,0)"
+        },
+        {
+          "line": 229,
+          "text": "W1106 16:21:09.069895 166185 local_path_planner.cpp:10638] [NARROW_STOP] adapter rejected current frame, state=HOLD_STOP, request_stop=1, keep_last_safe_path=0"
+        },
+        {
+          "line": 287,
+          "text": "I1106 16:21:09.541124 166207 local_path_planner.cpp:9346] [DYNAMIC_DECISION_RX_INVALID] sequence=0, action=3, source_stamp=0, reason=dynamic_skipped_detected_narrow"
+        },
+        {
+          "line": 413,
+          "text": "I1106 16:21:10.537473 166190 local_path_planner.cpp:9346] [DYNAMIC_DECISION_RX_INVALID] sequence=0, action=3, source_stamp=0, reason=dynamic_skipped_detected_narrow"
+        }
+      ]
+    }
+  ],
+  "confirmed_chain": [
+    "actual road input 18m and one static 1m cube",
+    "detector selects s19.4..19.95, available_width about0.25, passable=false",
+    "engine skips dynamic evaluator when is_narrow_passage",
+    "LP narrow adapter enters HOLD_STOP and requests stop"
+  ],
+  "inference": "same centered obstacle occupancy is split across reference-line sides and treated as bilateral narrow support; exact corrective rule requires separate design and regression",
+  "code_locations": [
+    "local_decision/src/narrow_passage_detector.cpp:2160",
+    "local_decision/src/local_decision_engine.cpp:413",
+    "local_path_planner/src/local_path_planner.cpp:10371"
+  ],
+  "existing_replay_limit": "replay_narrow_frames hardcodes lateral_safety_buffer=0.05 and replay_narrow_bag may reconstruct route inputs; not executed as proof of identical production behavior"
+}

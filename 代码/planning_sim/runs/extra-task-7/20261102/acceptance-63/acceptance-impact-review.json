@@ -1,0 +1,117 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-acceptance-impact-policy-review",
+  "date": "2026-11-02",
+  "reviewer": "/root/diagnostic_review",
+  "status": "NO_PERMANENT_ROOT_CAUSE_GATE__CURRENT_RUNS_SEPARATE__KNOWN_INTERRUPTION_SCOPE_DECISION",
+  "scope": "Bounded read-only policy/requirement review using existing completed lightweight evidence; no new tests, large raw reread, runtime control or intermediate-soak verdict.",
+  "conclusion": "没有所有历史失败都必须根因修复才可结束ET7的条文。dynamic02该次自然场景必须保持失败；当前180秒及将来完整长稳须各按自身原判据审核。旧writer停顿不能无限期自动否决所有已通过项目，也不能被写成无影响性能观察。若全部当前批准验收项完成且无新实质故障，可将其作为已知的可用性限制提交最终接受决定，不再要求先查明内部根因或重复有利窗口。",
+  "clause_mapping": [
+    {
+      "source": "AGENTS.md §1 按影响验收",
+      "text": "不得仅凭可观察到的异常、孤立指标或理论可能性扩大排查；达到既定要求且必要验证通过后及时收尾。",
+      "interpretation": "禁止新增零历史失败、必须解释每个内部调度/IO机理的永久门。缺少新增定位收益时可停止深入并留下明确问题，停止排查不等于把原失败改通过。"
+    },
+    {
+      "source": "AGENTS.md §1 按影响验收",
+      "text": "对不违反明确要求、无实质风险证据的轻微体验或性能问题，做必要的有限核查后记录影响与适用边界，不默认阻塞当前任务。",
+      "interpretation": "本例实际motion被FAULT终止，超出轻微体验/单纯性能数值，不能直接套用这条自动视为无实质影响。严重度应按仿真可用性而非毫秒数或FAULT字样决定。"
+    },
+    {
+      "source": "20261019 user-design-approval.json",
+      "text": "完整诊断与平台综合验收；原生算法失败单列后续；平台恢复缺陷仍须解决",
+      "interpretation": "writer属于平台而非原生算法，不能移交成算法缺陷；但已观察到清理对象、复图和后续正常启动，不存在已证恢复能力缺口。不能把内部原因未明直接等同平台恢复缺陷。"
+    },
+    {
+      "source": "ET7 requirements §1",
+      "text": "不自动修复所有故障，不通过删除失败或放宽门槛完成阶段关闭。",
+      "interpretation": "不是保证任何历史环境/调度故障永不再现；原报告保留、当前测试判据不改是前提。该句也不授权隐瞒实际流程中断。"
+    },
+    {
+      "source": "ET7 requirements §3 正常验收门",
+      "text": "正常验收需无未解释安全fault、非忽略碰撞、越界和证据丢失；故障注入的预期拒绝/制动按用例匹配。",
+      "interpretation": "dynamic02非故障注入且发生未预期MOTION_RECORDING_LOST，因此该运行不能作为正常完整通过。触发链已解释为committed源stamp过期，writer内部为何延迟未解释；不能把它改成预期注入或成功。此条没有写所有历史异常永久否决之后独立固定验收窗。"
+    },
+    {
+      "source": "ET7 T7-04 独立动态生命周期",
+      "text": "任务前运动、自车取消/到点后继续、独立停止、操作门、全场安全故障停止",
+      "interpretation": "old场景预定动态连续运行实际被中断，故该用例连续性没有通过；安全故障停的动作本身正确。不能据一次故障推定所有独立生命周期行为未实现，已有53/54/56及当前180秒分项证据可保留。"
+    },
+    {
+      "source": "ET7 T7-06 晚订阅与重复运行",
+      "text": "无旧状态/actor/Marker/路径/控制复活，历史保留，任务/motion记录完整",
+      "interpretation": "oldwriter事件最终原档案complete、零drop且帧连续；没有已证档案丢失/旧状态复活。及时提交失败与最终完整记录是不同性质，不应继续把T7-06所有归档/重复运行能力写成失败。"
+    },
+    {
+      "source": "ET7 T7-07 资源长稳",
+      "text": "正式配置下CPU/RAM/GPU/显存、温度/降频、帧时间与日志增长持续记录，无未解释恶化",
+      "interpretation": "当前正式固定窗必须完成并审核。old一次非正式1800窗内的writer中断不能证明当前窗口存在资源持续恶化；当前窗口通过也不能证明old内部原因已修。"
+    },
+    {
+      "source": "ET7 T7-13 / H05",
+      "text": "健康恢复、诊断来源核验成功和GP成功均不越权解除控制禁止或后端锁存",
+      "interpretation": "原ACK进展门拒绝过期且保持motionFAULT符合此安全约束，未观察到禁控突破；有安全fault事件不等于安全控制失效。"
+    },
+    {
+      "source": "PROJECT_CONTRACT.md 2026-10-30用户确认",
+      "text": "偶发短时卡顿为非阻断观察项，继续记录延迟；造成任务失败、控制/安全异常、数据丢失或持续明显影响使用时才阻断，原历史失败与最终长稳要求保留",
+      "interpretation": "本次motion属于被要求的独立动态场景工作，真实FAULT使之不能继续，不宜把任务失败狭义限为ego action结果从而绕开影响。此授权不直接覆盖接受已知可能中断运动的风险；75ms授权更不覆盖。"
+    }
+  ],
+  "actual_impact": {
+    "severity": "中等仿真可用性/场景连续性风险；不是已证危险控制或原数据丢失，也不是纯显示/性能问题。",
+    "facts": [
+      "只在被审查dynamic02中确认一次committed源stamp停约0.75秒；原0.5秒门正确使motion进入FAULT并停止，无法按原计划继续。",
+      "同期ego有7条stale_trajectory随后恢复；没有证据已证明共同根因，不能强归因给writer。",
+      "原motion2427连续帧、archivecomplete/零drop/writer_error为空；后续drain保存原记录，不使已中断场景变成功。",
+      "已观察公开清理对象/恢复原图及后续新会话；精确同对象FAULT→reset→restart链未由这次审查单独重做，不承诺自动恢复。",
+      "当前180.002919秒3600motion帧RUNNING与3600ACK有限通过，源龄最大0.150秒；新计时未改原write/flush/decode提交顺序及安全门。"
+    ],
+    "unknown": [
+      "为什么旧writer进展停止的内部原因仍未知，不能声称磁盘/调度已锁定。",
+      "复发概率与更长并发运动可靠性未量化；一次未复现不能称消除。",
+      "新长稳尚未finalaudit，本review不采纳约22分钟中间运行状态作为通过。"
+    ],
+    "recovery_boundary": "发生同类故障应保留档案与错误，结束受影响任务、按原入口停止/删除或重置重配对象再新启动；不能刷新UI/重复旧ACK或直接start绕过FAULT锁。已观察清理复图成立，不是自动原motion续跑。"
+  },
+  "acceptance_options": {
+    "recommended": "先完成本次既定固定窗与收尾审核；所有当前要求通过后，将oldwriter列为KNOWN_AVAILABILITY_LIMITATION_UNRESOLVED，明确该次失败、实际中断、恢复操作和未知复发。只就是否接受此具体限制做一次最终范围决定；不要求先定位根因、不新加测试、不循环重跑。",
+    "confirmation_basis": "建议最后向用户确认的是“是否以此实际可用性限制完成阶段交付”，不是“是否允许留下未解释日志”。这是对未预期运动中断的实质能力边界接受；现有卡顿/P95授权只覆盖无实质失败的性能现象，未找到明确覆盖这项中断接受的授权。该需要是根据条文和影响作出的审查判断，不是假称AGENTS逐字要求所有历史缺陷都重新批准。",
+    "no_confirmation_needed_for": [
+      "停止没有明确新增收益的内部根因深挖，记录已知限制与未来复现入口。",
+      "按原判据记录当前180秒或完成后的新固定窗各自有限通过。",
+      "保持已证明的T7-06完整记录、T7-13安全门、恢复/清理与其他诊断分项结论，不让单个历史问题污染所有矩阵行。"
+    ],
+    "minimum_user_decision_after_all_current_checks": "本轮规定验收已通过；历史上曾有一次录制提交停顿，使动态对象安全停止并锁存，档案完整、清理恢复成功，但原因和复发概率未知。本轮180秒与最终固定窗未复现。是否按“保留该中断风险与明确恢复方法的有限平台范围”完成ET7验收？",
+    "if_no_or_no_decision": "报告当前规定测试通过、阶段保留该已知限制待接受，不宣称毫无保留的完整验收；无需为等待决定继续跑测试。",
+    "forbidden": [
+      "不将oldFAILED改PASS",
+      "不放松0.5秒门或提前ACK",
+      "不以current180/长稳成功称根因修复",
+      "不把每次历史失败永久绑定必须修复后才可提交接受决定"
+    ]
+  },
+  "matrix_recommendation": {
+    "historical_issue": "将current_blocker从必须修writer根因改为历史实际可用性问题的明确处置/范围接受；保留unknown和原失败定位。",
+    "T7_04": "当前有限生命周期实测支持；历史连续运行一次失败作为已知限制单列，不自动清除。",
+    "T7_06": "记录完整/无旧状态复活按证据可通过，不因ACKtimeliness事件无差别写归档不完整。",
+    "T7_07": "只等待当前固定窗最终原始审核，不因历史根因未解独立追加零历史异常门。",
+    "full_stage": "最终状态必须明确有无已接受限制，不能输出全历史全场景零缺陷PASS。"
+  },
+  "next_actions": [
+    "完成已运行的当前固定窗原计划及必要finalaudit/ownedshutdown，不追加测试。",
+    "若新窗口再现实质故障，按新证据回到对应要求失败，不能沿用本报告的条件性接受建议。",
+    "若当前全通过，汇总一项具体已知限制及上述最小决定；停止无收益重复深挖。"
+  ],
+  "evidence_sha256": {
+    "AGENTS.md": "5765182f429b475ebdd1908376d6bfff2f698251a40d358d37d1eeb02c2e144e",
+    "PROJECT_CONTRACT.md": "099ca319df707c8ef5b002a693157b00e0f40d8cef7ad37881ffd43d64845268",
+    "runs/extra-task-7/20261019/implementation/user-design-approval.json": "17036e78b4138f3de06392754c7ffc450a09781ed8c80d17c9698158d7ccdc58",
+    "docs/03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md": "5614ea6d2807f9b16164e0f4f6ce3bcf416fae870fa38df42d3912bf63b51cfe",
+    "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json": "9ba5b05096c53677076501bf2b083a8fb141a3e371bff290a2234a362a77140d",
+    "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json": "d1a4571949422b656ae83bb156f9bda0baa0f177656cfe08bbf7f25e0a52dfee",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json": "a0795c725755741cce871ac7814f73af99f0d770588646ad24290f007f7b34be",
+    "runs/extra-task-7/20261102/acceptance-63/writer180-disposition.json": "a7a10ab3e8c62b3f2576cc011e853657aecfc887a9b655ed67ed32688cd6ccad"
+  },
+  "preservation": "本报告只解释验收政策，不修改当前矩阵、原始失败、门槛、源码或正在运行计划；新增轻量报告随63保留。"
+}

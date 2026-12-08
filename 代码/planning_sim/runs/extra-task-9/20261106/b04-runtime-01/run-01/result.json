@@ -1,0 +1,234 @@
+{
+  "status": "FAILED_OR_PARTIAL",
+  "cases": [],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 297, in <module>\n    wait_stationary()\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 173, in wait_stationary\n    wait(stable,30,'original stationary readiness window')\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 130, in wait\n    raise TimeoutError(label)\nTimeoutError: original stationary readiness window\n",
+    "B01 restoration: Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 379, in <module>\n    service(LoadScene,'/sim/load_scene',LoadScene.Request(scene_path=str(base_scene)))\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 147, in service\n    if event.state!=OperationStatus.SUCCEEDED:raise RuntimeError(name+': '+event.error_code+': '+event.message)\nRuntimeError: /sim/load_scene: SCENE_WORLD_MISMATCH: select the exact saved road bundle before restoring\n"
+  ],
+  "scope": "ET9 B04 three native wide/narrow/wide road segments; native chain; no injection",
+  "limits": {
+    "wall_seconds": 900,
+    "total_bytes": 10737418240,
+    "observation_bytes": 536870912
+  },
+  "launcher_pid": 205722,
+  "session": "log/startup-20261106-182020",
+  "active_map": {
+    "bundle_id": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "committed_at": "2026-11-02T03:31:59.584063+00:00",
+    "manifest_path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+    "map_sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "schema_version": 1,
+    "xodr_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+  },
+  "actual_parameters": {
+    "/move_base": {
+      "local_decision_bridge.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "vehicle.chassis_length": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 4.79178,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "vehicle.chassis_width": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 2.16345,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      }
+    },
+    "/local_path_planner": {
+      "dynamic_decision_adapter.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "narrow_adapter.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      }
+    },
+    "/local_decision_node": {
+      "dynamic_decision.enabled": {
+        "type": 1,
+        "bool_value": true,
+        "integer_value": 0,
+        "double_value": 0.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "dynamic_decision.prediction.dt": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 0.1,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      },
+      "dynamic_decision.algorithm.horizon": {
+        "type": 3,
+        "bool_value": false,
+        "integer_value": 0,
+        "double_value": 10.0,
+        "string_value": "",
+        "byte_array_value": [],
+        "bool_array_value": [],
+        "integer_array_value": [],
+        "double_array_value": [],
+        "string_array_value": []
+      }
+    }
+  },
+  "scene_resource_binding": {
+    "project_root": "/home/leador/planning_sim-A",
+    "vehicle_spec_path": "/home/leador/planning_sim-A/ws/src/carla_sim_adapter/config/vehicle_spec.yaml",
+    "sha256": "a98bdc247e0cf0878d571ac2b99d4b51fae280fd8cc571c7b99a3b3b595023f8"
+  },
+  "stationary_seconds": 1.0,
+  "road_setting": {
+    "edge_id": "l_53",
+    "left_count": 6,
+    "right_count": 6,
+    "lane_width": 1.5,
+    "obstype": 1,
+    "maxspeed": 8.0,
+    "set_obstype": false,
+    "set_maxspeed": false
+  },
+  "actor_observations": [
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 0,
+      "actors": []
+    },
+    {
+      "frame": 13028,
+      "actors": [
+        {
+          "id": 25,
+          "type": "vehicle.tesla.model3",
+          "role": "planning_sim_ego"
+        }
+      ]
+    }
+  ],
+  "measured_geometry": {
+    "actor_id": 25,
+    "blueprint": "vehicle.tesla.model3",
+    "length": 4.791779518127441,
+    "width": 2.163450002670288,
+    "height": 1.4876600503921509,
+    "wheel_geometry": {
+      "header": {
+        "stamp": {
+          "sec": 0,
+          "nanosec": 0
+        },
+        "frame_id": ""
+      },
+      "wheelbase_m": 3.004647280196676,
+      "max_steer_rad": 1.2217303432379762,
+      "speed_kmh": [
+        0.0,
+        20.0,
+        60.0,
+        120.0
+      ],
+      "steer_fraction": [
+        1.0,
+        0.8999999761581421,
+        0.800000011920929,
+        0.699999988079071
+      ]
+    }
+  },
+  "status_before_restore": "FAILED_OR_PARTIAL",
+  "stop_returncode": 0,
+  "launcher_returncode": 130,
+  "registry_empty": true,
+  "source_unchanged": true,
+  "duration_seconds": 106.62475188600001,
+  "counts": {
+    "decision": 776,
+    "lp_status": 1528,
+    "health": 1828,
+    "context": 112,
+    "obstacles": 1013,
+    "geometry": 3,
+    "motions": 1206,
+    "odom": 1206,
+    "applied": 1206,
+    "prediction": 602,
+    "status": 111,
+    "operation": 11
+  }
+}

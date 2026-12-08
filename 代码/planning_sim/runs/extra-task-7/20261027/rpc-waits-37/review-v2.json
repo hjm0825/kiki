@@ -1,0 +1,30 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:39:41.297223+08:00",
+  "status": "PASS_V2_READ_ONLY_PROBE_AND_OWNED_STOP_GUARD_PENDING_LIVE",
+  "sha256": {
+    "sample-thread-waits-v2.py": "4027a4a4a40964ee0d3cd0b7ad87462f39db9d5a4614e1b1ed9fa43740f87720",
+    "verify-wait-live-v2.py": "1b37f6b6725be87dcbe7fcdf159669e6a04d92ceaef362ea50b78914cc5b4650"
+  },
+  "guard_fixture": {
+    "method": "Extracted actual owns_current_session AST; temporary state and mocked process_identity only. No subprocess, signal, simulation or production edit.",
+    "checks": {
+      "matching_owned": true,
+      "recorded_other_pid_rejected": true,
+      "replacement_session_rejected": true,
+      "live_pid_reuse_rejected": true,
+      "own_startup_failure_cleanup_allowed": true,
+      "unverified_spawn_rejected": true,
+      "missing_state_rejected": true
+    }
+  },
+  "review": [
+    "Actual python -m carla_sim_adapter.runtime_node argv is now recognized alongside console entry; still requires unique owned target rooted in live boot/PID/startticks and repeated process/thread identity checks.",
+    "SC_CLK_TCK recorded; per-thread timestamp begins before stat. Capture records sampler process CPU for sampling interval and previous JSON/write/flush wall cost, with final emit duration in result. Discovery and final report-writing costs are outside sampler_cpu_ns scope.",
+    "Named-thread cap explicitly per process; actual10ms cadence and per-target errors remain audit requirements, not assumed achieved.",
+    "Owned-stop guard compares saved spawned launcher identity with current state identity and live process. Expected session must match if readiness established; own startup failure remains cleanable. Unverifiable/replaced state skips normal stop and preserves evidence.",
+    "Profiler non-success/missing result forces FAILED_OBSERVATION_WITH_TASK_RESULT_PRESERVED even when process exits0; original scenario result preserved separately. PASSIVE_SAMPLES_COLLECTED_PENDING_AUDIT is only collection state; it still requires later valid target/time coverage audit."
+  ],
+  "first_run_boundary": "First run native scenario success is finite physical evidence; thread target discovery failed and late attachment safely failed after session end. It neither supplies thread samples nor erases checkpoint35/36 failures. No source, gate or CARLA modifications authorized by this probe review.",
+  "decision": "No remaining blocking finding for one new normal-entry session using frozen production version. Do not call root cause fixed from nonrecurrence."
+}

@@ -1,0 +1,127 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:32:13.118848+08:00",
+  "status": "PASS_LIMITED_INSTALLED_INPUT_OBSERVATION_AND_ORIGINAL_SHORT_TASK",
+  "independent_errors": [],
+  "session": "/home/leador/planning_sim/log/startup-20261027-132301",
+  "scope": "Checkpoint38/39 final frozen normal session only; actual source/cache/UI nonempty-path input evidence plus original short obstacle task. Not full ET7, final soak, algorithm arrival or fresh-message policy acceptance.",
+  "source_and_ui": {
+    "raw_check": "reviewer-live-raw-check.json",
+    "snapshots": {
+      "decider": 207,
+      "local_planner": 207
+    },
+    "sampled_completed_calls": {
+      "local_planner/PLANNING_INPUT": 117,
+      "decider/SCENE_DECIDER": 116,
+      "local_planner/CONTROL_COMPUTE": 116
+    },
+    "branches": {
+      "GENERAL_ROUTE": {
+        "sampled_calls": 106,
+        "local_path_count_range": [
+          3163,
+          3163
+        ]
+      },
+      "BYPASS": {
+        "sampled_calls": 10,
+        "local_path_count_range": [
+          3163,
+          3163
+        ]
+      }
+    },
+    "ui_bound": {
+      "local_planner": 175,
+      "decider": 174
+    },
+    "ui_exclusions": {
+      "local_planner/no sequence": 1,
+      "decider/no sequence": 1,
+      "local_planner/outside DDS observed sequence": 2,
+      "decider/outside DDS observed sequence": 2,
+      "decider/no completed input evidence yet": 1
+    },
+    "identity": "Compared raw LP/decider messages to VERIFIED declared owner identities and session authority anchor, including session/authority/boot/launch/operation/PID/start/source/epoch, publisher GID and owner. Exact successive source snapshot sequence and <=3s arrival age checked; maximum observed6.226ms.",
+    "data": "No duplicate evidence keys or completed-token conflicts/losses. Independently recomputed ROS-age arithmetic; source ages0..0.05s remain measurements only. All sampled LP input frames empty with existing implicit-map convention; both streams match phase. Decider all captured metadata, coordinate map;106 GENERAL_ROUTE and10 BYPASS, each with nonempty3163-point local-path input.",
+    "sampling_boundary": "117 planning,116 control,116 decider are unique completed-cache samples, not all production calls or worst-case duration. CONTROL_COMPUTE samples include109 successes and7 failures; all117 PLANNING_INPUT samples publish original results.",
+    "UI_boundary": "Bound current health/launch/epoch/source seq/capture age checked. Independently compared decider displayed branch/metadata/path counts/age to raw evidence. All excluded rows are missing initial sequence, outside observer captured sequence, or initial no input evidence; no mismatched/stale bound row found. Native source task_id does not provide exact request-output pairing. UI evidence is actual offscreen production Panel, not on-site visual acceptance."
+  },
+  "auditor_review": {
+    "accepted": "Explicit session observer selection, immutable per-token completed cache, required source phase data, fresh exact source identity/GID, finite age arithmetic, no-loss checks, current UI health and correct healthy lamp. Missing field/conversion errors do not silently produce accepted data.",
+    "initial_preserved": "audit-input-live.initial.py preserved; current version adds current-health equality and OK/success check, reducing accepted UI scope rather than altering source/raw data.",
+    "limits": "UI audit counts only its explicitly matched subset; it does not assert every capture matched. It records task outcome separately, so final acceptance additionally checks original result here. Source code confirms input finite/frame rules; live audit does not re-run algorithms from full original messages. Negative diagnosis readiness derives from finite fixtures, not a production injection in this session."
+  },
+  "negative_facts": {
+    "final_event_counts": {
+      "runtime/RESOURCE/OBSERVATION_UNAVAILABLE/False": 2,
+      "tracker/LEASE_CURRENT/UNAVAILABLE/False": 1,
+      "tracker/TRACKER/TRUTH_STALE/False": 2,
+      "scene/SCENE/TRACKER_DEPENDENCY_UNREADY/False": 1,
+      "runtime/LEASE_CURRENT/UNAVAILABLE/False": 1,
+      "local_planner/LP/4/False": 32
+    },
+    "final_active_events": [],
+    "actually_sampled_active": "Two event IDs sampled active: runtime RESOURCE/OBSERVATION_UNAVAILABLE during incomplete CPU/baseline coverage and tracker LEASE_CURRENT/UNAVAILABLE at new task entry. All final histories inactive. Other startup/recovery historical records do not prove observer sampled active transition.",
+    "LP": "32 distinct historical LP/4 original computation failure events retained;7 appear among sampled CONTROL_COMPUTE completion records. Do not replace these failures with all-green claims or equate sampled completion count with total failures.",
+    "new_input_codes": "No live DECIDER or LP input-frame/stamp/finite negative injection performed; their negative/recovery evidence is isolated installedLP/real-decider fixture and syntheticPanel layer."
+  },
+  "original_task": {
+    "status": "PASS_ORIGINAL_OBSTACLE_ARCHIVE_PENDING_CAUSAL_AUDIT",
+    "checks": 12,
+    "all_passed": true,
+    "active_seconds": 49.49849203799931,
+    "outcome": "CANCELED",
+    "meaning": "Original150m route with obstacle60m ahead, actual motion then observed obstacle-stop hold, cancel after observation to archive. Cancellation is expected terminal semantics, not destination arrival. Original12 checks pass; no new independent PlanningResult causal or physical-trajectory audit is claimed here.",
+    "stopped_clearance_m": 7.750968271089354,
+    "hold_sim_seconds": 3.000000044999993,
+    "no_collision_and_no_record_drops": true
+  },
+  "timing": {
+    "continuous_frames": 2157,
+    "original_tick_body_max_seconds": 0.0373647449996497,
+    "completion_gap_max_seconds": 0.08426475,
+    "sampled_detailed_timings": 207,
+    "slow_frames_over100ms": 0,
+    "meaning": "Current105s ready window did not reproduce35/36 stalls.100ms remains retention selector, not a new health gate. No claim old failures repaired. Source input-observation overhead not isolated by this run; sampled decider call max1.772571ms includes original work and observation, not observer-only cost."
+  },
+  "exception_scope_correction": {
+    "supersedes": "Any earlier suggestion that outer CONTROL_CYCLE remains a complete watchdog in the metadata-copy-exception case is withdrawn.",
+    "correct": "If metadata copying throws inside outer diagnostic_work.observe, that MB CONTROL_CYCLE Work completes UNKNOWN before business finishes. Then decider sees uncaptured metadata and also completes UNKNOWN before original SceneDeciderProcess. Thus BOTH diagnostic completions are observation-abort points, not business-return/full-duration proof. Parent TASK_EXECUTION remains its independent original work; it must not be conflated with a1.5s whole-cycle guarantee after this abort. Normal captured path retains complete cycle and decider timing.",
+    "business": "No original business exception handling or continuation was changed; original decision call continues. This run sampled captured=true, so it does not test allocation-failure path."
+  },
+  "cleanup": {
+    "normal_stop_exit_code": 0,
+    "launcher_exit_code": 130,
+    "ownership_guard": {
+      "owned": true,
+      "evidence": "/home/leador/planning_sim/log/startup-20261027-132301"
+    },
+    "checked_resource_owned_instances": 17,
+    "same_boot": true,
+    "remaining_same_instances": [],
+    "check_errors": [],
+    "state_files": [],
+    "source_install_probe_unchanged": true,
+    "carla_shutdown": "Signal11 absent in pre-stop log and present after orderly normal stop; preserved as shutdown-only observation in this session, no CARLA modification or repair claim."
+  },
+  "remaining": [
+    "Full ET7 module/identity matrix and final representative30min soak/onsite acceptance remain open.",
+    "35/36 runtime stop/lease-lock failures remain unresolved; finite successful runs do not erase them.",
+    "No approved LP/decider message-age gate introduced or invented from dependency/compute budgets."
+  ],
+  "sha256": {
+    "runs/extra-task-7/20261027/decider-input-39/audit-input-live.py": "a158b03ce14e55959de0e161a40e34e1d10e3e1843965ad78c08358b41fa176d",
+    "runs/extra-task-7/20261027/decider-input-39/audit-input-live.initial.py": "d960e4046d3614421d829acd6626607b45ffb3e58b68eb9be0d2b88e057a3844",
+    "runs/extra-task-7/20261027/decider-input-39/audit-tick-stages.py": "4695fc1c79daf89a52372d0f5a670c886be477f45179f436eb1099bd1faafb21",
+    "runs/extra-task-7/20261027/decider-input-39/input-live/result.json": "d350e787e456d0b9e56b2e5b84193a422eb9a571ff6d03c6928b4c6a65179dbc",
+    "runs/extra-task-7/20261027/decider-input-39/input-live/input-observation-audit.json": "0af8ffd608ed7d377c6322ccc241fc812fd715e56c4e78e62c57971965b50507",
+    "runs/extra-task-7/20261027/decider-input-39/input-live/tick-stage-audit.json": "4b0357a805edc21046609619a62f62a1a063619802d99a152b16597f0d5aa7bd",
+    "runs/extra-task-7/20261027/decider-input-39/reviewer-live-raw-check.json": "738f8eba19af125975bcfef675c655e21c79e3e7238069371c2d5c96ebcfd59b",
+    "runs/extra-task-7/20261027/decider-input-39/cleanup-host-check.json": "cca4ec687506e5d3e0a351ce6ca7b4d667a607e4da99827a4c20173c4123f34d",
+    "runs/extra-task-7/20261027/decider-input-39/input-live/resources/samples.jsonl": "c53e899c0c274f3e9e1ca4adc8ff65df9217932b09c6608ac148049e36c9e39b",
+    "runs/extra-task-7/20261027/decider-input-39/input-live/ui/module-ui-events.jsonl": "cab2976a2081ce75b7f3ba3d1f3182ea1ebec8854fea6d06f491868cd9c2cf2f",
+    "runs/extra-task-7/20261026/continuation-01/live-observation-1793078613367376739/observations.jsonl": "1c78a89e23b9d8615a584a6622326382b07d400c65afc0d5db737599c8c5f6f6"
+  }
+}

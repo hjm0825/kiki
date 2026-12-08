@@ -1,0 +1,27 @@
+{
+  "status": "FROZEN_PENDING_INDEPENDENT_PREFLIGHT",
+  "accepted_backup": "preflight-recheck/user-scene-before-reload-v4.json",
+  "initial_timeout": "save-scene-result.json retained; file content equals accepted retry; no proof of service receipt from file alone",
+  "layout": "Current RViz title is original user-layout-before.rviz without modified marker; copied exact file for restore",
+  "scope": "36 fixed target observations with healthy control between; zero task starts; real static vehicle weight with existing physics",
+  "stop": "Any physical/readback/timeout failure aborts matrix and requires normal restart original recovery",
+  "duration": "Each target 2 seconds and >=30 unique runtime frames, every observed frame wheel bottom abs<.05, road ray height abs<.05, actual speed<.05; max sample gap .3; raw collision must remain empty",
+  "limits": "No dynamic tire/whole-mesh/whole-road claim; geometry domains sampled, ray label NONE not source attribution",
+  "scripts": {
+    "prepare_cases.py": "81ae15ffd568c540b859ff00191b22bf592a07d4589e6642e6f9d25264b9b7cd",
+    "cases.json": "5282625c5e052cf1146bd46caeab63183f80d9b5271dbd0111abe7006e68c401",
+    "static_support_probe.py": "ec0cfced1f4f800baf385a8237ed27bd264202b4d17dc89f0df092f4149012b4",
+    "run_and_restore.py": "2bee758a7b8fabf94815824c98a9ba23cd4d7ed6c8c2c4225309a49e8a394a1f"
+  },
+  "representatives": [
+    "b285 geom1 max auxiliary-only risk",
+    "b191 geom5 median auxiliary-only risk",
+    "b147 geom7 max pre-existing-fold risk"
+  ],
+  "precheck": "Frozen predicted wheel XY must have real downward road support before placing vehicle; failure is a recorded fixed-case failure, never skip/relocate to get PASS.",
+  "repetition": "Healthy l104 actor-center control (1s) before every target; target hold2s, three independent reset/placement observations each; not three drive traversals",
+  "transient": "Sample all frames observed during public RPC and terminal wait; preserve raw collisions and physical failures from first post-switch baseline onward",
+  "sampling": "Unique runtime frames, physical RPC frame span <=1, sample gaps<=.3s, >=30 frames/2s; these observation completeness guards do not change production acceptance tolerances",
+  "restore_runner": "run_and_restore.py invokes original normal restoration in finally after pass/fail/timeout; not a same-world pose reset",
+  "transaction_status": "Only after own SetInitialPose call_async, within45s bounded window, allow normal STOPPING status; keep five-ready/IDLE/no-task/no-lease/physical checks. Hold and next placement require fresh EDITABLE status received after own successful terminal."
+}

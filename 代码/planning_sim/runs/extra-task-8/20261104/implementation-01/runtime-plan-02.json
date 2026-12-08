@@ -1,0 +1,31 @@
+{
+  "record_id": "ET8-RUNTIME-20261104-02",
+  "status": "PREPARED_NOT_EXECUTED",
+  "scope": [
+    "native static cube bypass on existing l_53",
+    "full-width 18m static barrier native stop then cancel",
+    "clear recovery with disabled local_decision injection"
+  ],
+  "scripts": {
+    "probe-static-01.py": "f1fbe998b51967d7f8ea2c8d9076cc0ac2d3ead8e8c4f3db1dbaa4b0b3a888f6",
+    "physical_clearance.py": "f49747d5c906a963fd1d08e73beb99efd3ca0c4bb5cf6945a74b387831d19ca6"
+  },
+  "budget": {
+    "total_observation_seconds": 900,
+    "per_case_seconds": 180,
+    "normal_stop_seconds": 150,
+    "observer_bytes": 536870912,
+    "total_evidence_bytes": 10737418240
+  },
+  "criteria": [
+    "native success for bypass/recovery; no substitute terminal",
+    "actual bbox projection disjoint and whole vehicle passes static obstacle; native is_bypass evidence",
+    "native OBSTACLE_STOPPED while control allowed and stationary for 1 simulated second; cancellation succeeds",
+    "original complete recording, no lost records/writer error or collision",
+    "disabled decision frames are actually published and recorded; runtime flags/endpoints remain disabled",
+    "source unchanged and owned session cleanly stopped"
+  ],
+  "interpretation": "Collector outcomes require native-chain causal review. Original aggregate can classify successful bypass as obstacle_stop; preserve original result and review separately. 0.05m/s and 1s are existing stopped observation convention, not a new algorithm performance threshold.",
+  "review": "Independent read-only review found side-face projection bug; now all eight vertices convex hull, missing actors abort, injection frames recorded and count asserted. Real CARLA BoundingBox independent geometry check passed.",
+  "retention": "Raw session/observer evidence remains local until acceptance/failed-case resolution and exact retention review; scripts, plan, report and necessary summaries carried with project; no automatic deletion."
+}

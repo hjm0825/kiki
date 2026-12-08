@@ -1,0 +1,140 @@
+id	source	entry	condition	state	output
+SVC-001	route_planner/src/route_planner.cpp:83	文件级状态	全进程加载	公共路线和TSP路线消息、历史图和历史索引在文件作用域构造；节点对象共用	后续服务可读取进程内的历史
+SVC-002	route_planner/src/route_planner.cpp:102	yawFromQuat	传入四元数	构造 tf2 四元数	返回 tf2::getYaw
+SVC-003	route_planner/src/route_planner.cpp:108	quatFromYaw	输入偏航角	设置 roll、pitch 为零	返回 Z 轴旋转四元数
+SVC-004	route_planner/src/route_planner.cpp:120	logCurrentFault	当前无故障	不修改故障	直接返回
+SVC-005	route_planner/src/route_planner.cpp:121	logCurrentFault	当前有故障	格式化故障	向 ROS ERROR 和 glog ERROR 各写一条
+SVC-006	route_planner/src/route_planner.cpp:129	initializeDiagnostics	两种构建均创建旧日志发布器	持有 reliable/transient_local、深度10发布器	/system/logger 可发送旧业务错误
+SVC-007	route_planner/src/route_planner.cpp:131	initializeDiagnostics	创建旧日志发布器抛标准异常	记录错误，继续构造	GP_LOGGER_INIT_ERROR
+SVC-008	route_planner/src/route_planner.cpp:135	initializeDiagnostics	ON 创建模块健康源；抛任意异常	异常被吞，仍尝试建快照	健康源可以缺失
+SVC-009	route_planner/src/route_planner.cpp:139	initializeDiagnostics	ON，scene_epoch>0 或非正	identity 保存正值，非正归零；设置schema 1、boot_id和单调起始时间	快照身份
+SVC-010	route_planner/src/route_planner.cpp:143	initializeDiagnostics	ON，从内核取进程实例 UUID；缺失	空值时回退 PID-单调开始时间	快照实例 ID
+SVC-011	route_planner/src/route_planner.cpp:149	initializeDiagnostics	ON，快照构造成功	创建存储与深度1可靠持久发布器，健康源存在则关联GID；独立互斥组1秒定时器	立即发一次快照并定期刷新
+SVC-012	route_planner/src/route_planner.cpp:157	initializeDiagnostics	ON，快照初始化抛标准异常	复位定时器、发布器及存储	GP_DIAGNOSTIC_INIT_ERROR，流程继续
+SVC-013	route_planner/src/route_planner.cpp:134	initializeDiagnostics	OFF 编译	无模块健康/快照分支	旧日志仍在
+SVC-014	route_planner/src/route_planner.cpp:172	publishDiagnostics	ON，发布定时器或业务调用	生成与发布共用一锁	以单调时钟生成并发布快照
+SVC-015	route_planner/src/route_planner.cpp:173	publishDiagnostics	ON，存储或发布器为空	无写入	直接返回
+SVC-016	route_planner/src/route_planner.cpp:176	publishDiagnostics	ON，快照发布抛标准异常	错误日志	不向外抛标准异常
+SVC-017	route_planner/src/route_planner.cpp:185	recordDiagnosticFailure	传入故障仍为OK	局部副本补GP8999；不改原始故障	以service_failure上报
+SVC-018	route_planner/src/route_planner.cpp:187	recordDiagnosticFailure	有旧发布器	写ROS时间、ERROR、route_planner与码/原因	公开主题旧错误消息
+SVC-019	route_planner/src/route_planner.cpp:195	recordDiagnosticFailure	旧发布器为空	ROS/glog各写不可用	继续ON诊断分支
+SVC-020	route_planner/src/route_planner.cpp:199	recordDiagnosticFailure	旧发布抛标准异常	ROS/glog各写异常	继续ON诊断分支
+SVC-021	route_planner/src/route_planner.cpp:205	recordDiagnosticFailure	ON，存储为空	不写快照	旧日志已处理后返回
+SVC-022	route_planner/src/route_planner.cpp:206	recordDiagnosticFailure	ON，局部错误仍为OK的二次兜底	尝试再次赋GP8999	前面185已处理该条件
+SVC-023	route_planner/src/route_planner.cpp:209	recordDiagnosticFailure	ON，存储可写	复制code/reason/stage、双时间及配对证据，fail递增状态	输出带实例与序列的故障日志，立即发快照
+SVC-024	route_planner/src/route_planner.cpp:230	recordDiagnosticFailure	ON，捕获故障快照时抛标准异常	记录诊断错误	返回
+SVC-025	route_planner/src/route_planner.cpp:240	recordDiagnosticSuccess	ON，存储为空	无清除	直接返回
+SVC-026	route_planner/src/route_planner.cpp:241	recordDiagnosticSuccess	ON，上次有活动故障	清除故障，记录实例和状态序列	立即刷新成功快照
+SVC-027	route_planner/src/route_planner.cpp:248	recordDiagnosticSuccess	ON，本就无活动故障	无清除日志，仍刷新快照	更新报告时间
+SVC-028	route_planner/src/route_planner.cpp:249	recordDiagnosticSuccess	ON，清除抛标准异常	记录诊断错误	返回
+SVC-029	route_planner/src/route_planner.cpp:238	recordDiagnosticSuccess	OFF，任何业务成功	无专有诊断操作	返回
+SVC-030	route_planner/src/route_planner.cpp:256	RoutePlanner()	默认构造	委托节点名route_planner	仅创建诊断
+SVC-031	route_planner/src/route_planner.cpp:261	RoutePlanner(node_name)	指定节点名、未传TF	初始化和图变化标记均false，创建诊断	等待后续initialize
+SVC-032	route_planner/src/route_planner.cpp:270	RoutePlanner(name,tf)	兼容构造传入TF	创建诊断后直接initialize	完成初始化或保留初始化失败状态
+SVC-033	route_planner/src/route_planner.cpp:280	~RoutePlanner	销毁节点	ON重置诊断定时器；两模式重置心跳定时器	释放定时器
+SVC-034	route_planner/src/route_planner.cpp:291	checkstring	没有 '-' 或 '+'	保留原输出字符串	false
+SVC-035	route_planner/src/route_planner.cpp:292	checkstring	两种符号都存在	以首次 '-'、'+' 位置切三段，不验证顺序、空值、尾缀	返回true，供相邻边规则使用
+SVC-036	route_planner/src/route_planner.cpp:313	checkpathstring	缺一种分隔符	保留原输出	false
+SVC-037	route_planner/src/route_planner.cpp:314	checkpathstring	两种分隔符都存在	三段各加p_前缀，首两段原样复制，第三段只取连续ASCII数字至首个非数字	返回true，包括空段和分隔符倒序
+SVC-038	route_planner/src/route_planner.cpp:339	initialize	首次进入	保存TF，创建互斥规划组、Route和TSP服务；另建互斥客户端组	配置失败前服务已创建
+SVC-039	route_planner/src/route_planner.cpp:377	initialize	初始化ROS客户端	建立/map/get_route_map及/planning/decision/free_path_request两个客户端	即使路径服务没有调用也持有客户端对象
+SVC-040	route_planner/src/route_planner.cpp:382	initialize	初始化点云接口	SensorDataQoS订阅与两个规划服务同组；变换后云发布器深度1	接收障碍云，可发布规划云
+SVC-041	route_planner/src/route_planner.cpp:396	initialize	初始化创建心跳	1秒墙钟定时，先于配置校验	规划初始化失败亦可运行定时器
+SVC-042	route_planner/src/route_planner.cpp:404	initialize	首个/后续心跳	原子序列递增，第一次interval_ms=-1，之后为steady间隔毫秒	记录状态、初始化及rclcpp_ok
+SVC-043	route_planner/src/route_planner.cpp:426	initialize	心跳单例为空	错误日志	本次不发送直接返回
+SVC-044	route_planner/src/route_planner.cpp:435	initialize	心跳单例未初始化	警告日志	本次不发送直接返回
+SVC-045	route_planner/src/route_planner.cpp:449	initialize	心跳已就绪	调用sendHeartBeat原子状态，测耗时	记录布尔返回与耗时
+SVC-046	route_planner/src/route_planner.cpp:464	initialize	心跳发送或取实例抛标准异常/未知异常	记录异常类型/序列	重新抛出
+SVC-047	route_planner/src/route_planner.cpp:490	initialize	配置load返回失败	当前故障adopt，初始化仍false，ON完成失败观测	保留故障并发旧日志
+SVC-048	route_planner/src/route_planner.cpp:500	initialize	配置成功	加载倒车限速、底盘、靠边和动态距离、首向/转角、贝塞尔因子和动态速度，重置重规划及两动态标识	写配置摘要
+SVC-049	route_planner/src/route_planner.cpp:518	initialize	相邻边规则列表	清空旧列表，按参数序逐条解析，存已成功前缀	成功时打印规则
+SVC-050	route_planner/src/route_planner.cpp:521	initialize	任一相邻规则缺符号	记录GP2011、索引、原文，余项不加载	初始化提前返回
+SVC-051	route_planner/src/route_planner.cpp:550	initialize	终点规则文件参数为空	先清空终点规则；跳过文件	继续初始化
+SVC-052	route_planner/src/route_planner.cpp:566	initialize	指定终点规则文件打不开	记GP1003、operation=open及路径	初始化返回
+SVC-053	route_planner/src/route_planner.cpp:584	initialize	终点规则逐行trim后空行或首字符#	跳过该行；物理行号仍增加	继续扫描
+SVC-054	route_planner/src/route_planner.cpp:587	initialize	文件规则缺分隔符	保留先前已解析条目，GP1003记录物理行、文本及parse	初始化返回
+SVC-055	route_planner/src/route_planner.cpp:601	initialize	文件规则解析成功	按文件顺序追加	打印每条解析后的三个节点ID
+SVC-056	route_planner/src/route_planner.cpp:610	initialize	所有配置和规则加载成功	initialized_=true，ON初始化健康OK	init over
+SVC-057	route_planner/src/route_planner.cpp:617	initialize	已initialized，再次调用	不重新加载或创建接口	警告并返回
+SVC-058	route_planner/src/route_planner.cpp:622	processPointcloud	每次进入即清空障碍坐标	之前 obs_points_ 被清空	随后等待TF
+SVC-059	route_planner/src/route_planner.cpp:641	processPointcloud	查询最新 map←base_link，与云头帧名和时间无关	失败每轮睡眠、递增，超过100退出	成功时得到3D旋转和平移
+SVC-060	route_planner/src/route_planner.cpp:684	processPointcloud	TF查询抛标准异常	日志、累计重试，超过100退出	余下重试循环继续
+SVC-061	route_planner/src/route_planner.cpp:696	processPointcloud	最终无可用变换，含shutdown提前终止	GP1002，记原云帧、目标帧、车体帧和次数	false，无转换点云发布
+SVC-062	route_planner/src/route_planner.cpp:705	processPointcloud	TF成功	PCL解析、调用removeNaN、变换XYZ；规划列表只保留XY	发布变换后的XYZ云、当时的ROS时间、map帧，true
+SVC-063	route_planner/src/route_planner.cpp:738	obsCB	收到任何点云	原子序列+1，以完整消息覆盖上一帧	5秒节流记录复制耗时及字节数；不在此处作规划
+SVC-064	route_planner/src/route_planner.cpp:756	dynamic_changemap	每次进入	两动态标志置false，读起末位姿	从当次图中查接驳
+SVC-065	route_planner/src/route_planner.cpp:767	dynamic_changemap	区域type=1且name=d_plan，终点在区内	在图节点顺序中选首个区内d_out并设置update_goal，然后取首个d_back但不置update_start	后续目标区域循环可提前结束
+SVC-066	route_planner/src/route_planner.cpp:814	dynamic_changemap	区域type=1且name=d_plan，起点在区内	先找区内d_back置update_start，再找区内d_out仅填索引	先前从终点找到的索引可被起点区覆盖
+SVC-067	route_planner/src/route_planner.cpp:864	dynamic_changemap	任一连接索引缺失	不添加节点和边	返回true原图继续
+SVC-068	route_planner/src/route_planner.cpp:871	dynamic_changemap	两索引齐全	d_out和d_back方向设为d_out指向d_back	用于后续控制点
+SVC-069	route_planner/src/route_planner.cpp:875	dynamic_changemap	起终均未请求更新	不改图	返回true
+SVC-070	route_planner/src/route_planner.cpp:884	dynamic_changemap	要更新终点且命中type=1、name=d_plan_re的区域	goal_dir_reserve置true	目标控制点切向以及新节点朝向改变
+SVC-071	route_planner/src/route_planner.cpp:905	dynamic_changemap	终点到任意原节点XY曼哈顿距离<0.4	取消更新终点，等于0.4不触发	保留原节点
+SVC-072	route_planner/src/route_planner.cpp:933	dynamic_changemap	起点到任意原节点XY曼哈顿距离<0.4	取消更新起点，等于0.4不触发	保留原节点
+SVC-073	route_planner/src/route_planner.cpp:958	dynamic_changemap	两端仍需更新	两标志仍false，未建连接	直接true
+SVC-074	route_planner/src/route_planner.cpp:963	dynamic_changemap	仅终点需接驳	插入目标空ID节点、写目标位置/yaw，保留区朝向加π；从d_out生成三次贝塞尔，步参0.05	新增type1边，true
+SVC-075	route_planner/src/route_planner.cpp:1010	dynamic_changemap	终点新增边以图第一边作模板	改类型、采样位置姿态、权重=点数×0.05、direct=110及maxspeed、起终索引；其余字段沿用	原路段标识/其他字段可出现在动态边
+SVC-076	route_planner/src/route_planner.cpp:1034	dynamic_changemap	仅起点需接驳	置start标志，插入空ID起点，以起点姿态接d_back	true，贝塞尔采样
+SVC-077	route_planner/src/route_planner.cpp:1066	dynamic_changemap	起点新增边以首边作模板	更改类型、样点、权重、方向、最高速度与端点索引，其他沿用	新起点至d_back的type1边
+SVC-078	route_planner/src/route_planner.cpp:1089	dynamic_changemap	近原节点后两端更新均取消	不新增节点或边	true
+SVC-079	route_planner/src/route_planner.cpp:1094	route_path_callback_impl	未初始化且有存量故障	保留已有故障并记录	失败
+SVC-080	route_planner/src/route_planner.cpp:1096	route_path_callback_impl	未初始化但故障为OK	设置GP2011 planner_not_initialized	失败
+SVC-081	route_planner/src/route_planner.cpp:1103	route_path_callback_impl	已初始化新Route请求	清除之前current_fault_	开始检查请求
+SVC-082	route_planner/src/route_planner.cpp:1104	route_path_callback_impl	起点非有限，优先于终点	设置GP2001与坐标、类型	未取图直接失败
+SVC-083	route_planner/src/route_planner.cpp:1112	route_path_callback_impl	起点有效、终点非有限	设置GP2002与坐标、类型	未取图直接失败
+SVC-084	route_planner/src/route_planner.cpp:1120	route_path_callback_impl	40中第一个非有限途经点；其他类型跳过这轮	设置GP2003与index/count	40未取图直接失败
+SVC-085	route_planner/src/route_planner.cpp:1142	route_path_callback_impl	图客户端空或1秒内未发现	GP1001，operation=wait_for_service	失败
+SVC-086	route_planner/src/route_planner.cpp:1156	route_path_callback_impl	5秒内未取得地图响应	GP1001，operation=wait_for_response	失败
+SVC-087	route_planner/src/route_planner.cpp:1174	route_path_callback_impl	取图成功	复制当前请求图，先过滤boundary边	用过滤后的图做输入校验
+SVC-088	route_planner/src/route_planner.cpp:1184	route_path_callback_impl	图校验失败	adopt原故障	失败
+SVC-089	route_planner/src/route_planner.cpp:1212	route_path_callback_impl	初算索引数不足3	不扫描相邻边规则	保留初算
+SVC-090	route_planner/src/route_planner.cpp:1223	route_path_callback_impl	检查连续边时第一条无法取到	GP7001，记录第一段位置及端点	停止规则处理并失败
+SVC-091	route_planner/src/route_planner.cpp:1236	route_path_callback_impl	检查连续边时第二条无法取到	GP7001，记录第二段位置及端点	停止规则处理并失败
+SVC-092	route_planner/src/route_planner.cpp:1250	route_path_callback_impl	相邻原边ID依次等于所配规则	按规则顺序与路线顺序，首个匹配查插入点	命中即终止本族其余扫描
+SVC-093	route_planner/src/route_planner.cpp:1263	route_path_callback_impl	相邻规则插入点不存在	GP7002 replan_rule_check	失败
+SVC-094	route_planner/src/route_planner.cpp:1281	route_path_callback_impl	相邻规则命中且有插点	舍弃请求原途经点，以req.start/插点/req.goal调用unStopPlan	结果替代初算
+SVC-095	route_planner/src/route_planner.cpp:1287	route_path_callback_impl	相邻规则重算失败	给原故障附trigger_rule_type=replan_rule	失败
+SVC-096	route_planner/src/route_planner.cpp:1293	route_path_callback_impl	相邻规则重算报告成功但索引空	设置GP8999 replan_rule_result	失败
+SVC-097	route_planner/src/route_planner.cpp:1305	route_path_callback_impl	经相邻规则处理后索引数大于2	在已改单上扫描终点规则	可接着命中第二族；否则略过
+SVC-098	route_planner/src/route_planner.cpp:1314	route_path_callback_impl	实际算得末节点ID不等规则goal	继续下一条规则	不看req.goal来判断命中
+SVC-099	route_planner/src/route_planner.cpp:1317	route_path_callback_impl	规则goal匹配	扫描含起点、不含末点的节点，取匹配的首条规则与首个插点	按图中节点ID查插入点
+SVC-100	route_planner/src/route_planner.cpp:1344	route_path_callback_impl	终点规则命中但插点不存在	GP7002 path_rule_check	失败
+SVC-101	route_planner/src/route_planner.cpp:1360	route_path_callback_impl	终点规则命中且有插点	重新建立req.start/插点/req.goal	由重算覆盖已有路线
+SVC-102	route_planner/src/route_planner.cpp:1366	route_path_callback_impl	终点规则重算失败	为原故障附trigger_rule_type=path_rule	失败
+SVC-103	route_planner/src/route_planner.cpp:1372	route_path_callback_impl	终点规则重算报告成功但索引空	设置GP8999 path_rule_result	失败
+SVC-104	route_planner/src/route_planner.cpp:1387	route_path_callback_impl	初算失败	已有故障沿用；无故障时补GP8999 get_route_plan	失败
+SVC-105	route_planner/src/route_planner.cpp:1393	route_path_callback_impl	恰好两个相同索引	仅写响应帧same_mode，不做组装	返回true
+SVC-106	route_planner/src/route_planner.cpp:1400	route_path_callback_impl	路线组装失败	有故障沿用，无故障补GP8999 reconfigure_plan	失败
+SVC-107	route_planner/src/route_planner.cpp:1407	route_path_callback_impl	组装成功	把全局已组装路线复制给响应	true
+SVC-108	route_planner/src/route_planner.cpp:1421	route_path_callback	对Route业务实现的布尔结果	true登记成功清除，false登记失败	失败时额外ROS错误日志；响应通过ROS返回
+SVC-109	route_planner/src/route_planner.cpp:1425	route_path_callback	ON观测Route调用	记录original_success和原阶段，例行业务失败health=OK时不使用planner_state键；其他使用该键	完成健康动作并区分REQUEST_SUCCEEDED/FAILED
+SVC-110	route_planner/src/route_planner.cpp:1444	getRoutePlan	每次进入	清空调用方输出及selected_segments_	开始二次校验
+SVC-111	route_planner/src/route_planner.cpp:1446	getRoutePlan	起点非法	设置GP2001 get_route_plan	false
+SVC-112	route_planner/src/route_planner.cpp:1450	getRoutePlan	终点非法	设置GP2002 get_route_plan	false
+SVC-113	route_planner/src/route_planner.cpp:1454	getRoutePlan	类型非10/11/12/40	GP2004记录类型与列表	false
+SVC-114	route_planner/src/route_planner.cpp:1460	getRoutePlan	底盘非10/20	GP2005	false
+SVC-115	route_planner/src/route_planner.cpp:1465	getRoutePlan	转角阈值非有限或不在[0,π]	GP2006	false
+SVC-116	route_planner/src/route_planner.cpp:1471	getRoutePlan	起始航向阈值非有限或不在[0,π]	GP2007	false
+SVC-117	route_planner/src/route_planner.cpp:1476	getRoutePlan	输入图不合法	adopt get_route_plan_input	false
+SVC-118	route_planner/src/route_planner.cpp:1491	getRoutePlan	dynamic_changemap报告false	GP8999 dynamic_changemap	false；当前函数只有true出口
+SVC-119	route_planner/src/route_planner.cpp:1496	getRoutePlan	动态化后的地图再校验失败	adopt after_dynamic_changemap	false
+SVC-120	route_planner/src/route_planner.cpp:1502	getRoutePlan	成功动态化及复检	写robot_yaw_为起始航向	继续类型分派
+SVC-121	route_planner/src/route_planner.cpp:1503	getRoutePlan	类型10	不作专门准备	进入普通接图/搜索
+SVC-122	route_planner/src/route_planner.cpp:1510	getRoutePlan	类型11且历史节点、边或路径缺失	GP2010与三项计数	false
+SVC-123	route_planner/src/route_planner.cpp:1520	getRoutePlan	类型11历史齐全	置replan_flag_=true，处理最近缓存点云	处理成功后用本次图，而非把历史图替换为本次图
+SVC-124	route_planner/src/route_planner.cpp:1522	getRoutePlan	类型11的云处理失败	带原故障返回，无原故障补GP7003	false；该处没有清除replan_flag_
+SVC-125	route_planner/src/route_planner.cpp:1538	getRoutePlan	类型12图节点名恰为park	收集其位置，空集GP2009	失败或进入选择
+SVC-126	route_planner/src/route_planner.cpp:1549	getRoutePlan	类型12有停车候选	用秒级time重设rand种子后抽一个索引，只替换p_goal.position	后续规划指向停车点
+SVC-127	route_planner/src/route_planner.cpp:1553	getRoutePlan	所选停车点与起点的x、y差分别严格小于0.1	向后顺移一个候选，末尾回到首个；没有循环跳过其他同起点候选	可能仍为同节点
+SVC-128	route_planner/src/route_planner.cpp:1565	getRoutePlan	类型40	按传入的points与首次起始航向调用unStopPlan	失败原样返回
+SVC-129	route_planner/src/route_planner.cpp:1569	getRoutePlan	类型40的规划返回成功但输出空	不写历史	false
+SVC-130	route_planner/src/route_planner.cpp:1575	getRoutePlan	类型40有非空有效索引	把当次图和索引写历史、输出索引，replan_flag_=false	true；先于回调层规则/组装
+SVC-131	route_planner/src/route_planner.cpp:1585	getRoutePlan	类型分派余支	前置白名单已拦截	false
+SVC-132	route_planner/src/route_planner.cpp:1592	getRoutePlan	非40起点不能接图	沿用updateGraph故障，默认错误为GP4001	false
+SVC-133	route_planner/src/route_planner.cpp:1601	getRoutePlan	非40终点不能接图	沿用updateGraph故障	false
+SVC-134	route_planner/src/route_planner.cpp:1608	getRoutePlan	类型11，接图后点云标障失败	沿用故障	false
+SVC-135	route_planner/src/route_planner.cpp:1611	getRoutePlan	起终接到相同节点	返回两个相同索引；不写旧图/索引，不复位replan_flag_	true，服务层可回same_mode
+SVC-136	route_planner/src/route_planner.cpp:1623	getRoutePlan	差分底盘搜索	普通最短路；失败adopt normal_route_search，成功取节点路径	失败false或继续写历史
+SVC-137	route_planner/src/route_planner.cpp:1633	getRoutePlan	阿克曼底盘搜索	带起向和阈值；失败adopt ackermann_route_search；成功同时保存选中段	失败false或继续写历史
+SVC-138	route_planner/src/route_planner.cpp:1647	getRoutePlan	底层搜索成功但路径空	不写历史	false
+SVC-139	route_planner/src/route_planner.cpp:1653	getRoutePlan	非40搜索成功且有路径	当次图、索引写入进程历史并返回索引，replan_flag_=false	true，写入先于业务规则与最终组装

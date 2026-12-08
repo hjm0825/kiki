@@ -1,0 +1,346 @@
+--- before/ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
+@@ -132,6 +132,10 @@
+   uint64_t request_sequence{0};
+   uint64_t epoch{0}; bool editable{false}; bool active{false}; bool creating{false};
+   bool pending{false}; bool have_cursor{false}; std::string operation; std::string selected;
++  enum PendingKind {Create,Edit,DeleteObject}; PendingKind pending_kind{Create};
++  std::optional<State> inflight;
++  std::optional<Operation> pending_result;
++  bool edit_gesture_allowed{false}; bool left_owned{false};
+   State candidate, start; std::optional<State> queued;
+   Ogre::Vector3 cursor, drag_origin;
+   QPointF drag_pixel; double drag_radius{1.};
+@@ -207,7 +211,7 @@
+       overlay->setGeometry(panel->rect());
+       overlay->setVisible(map_frame && active && panel->isVisible() && !panel->window()->isMinimized());
+       if(panel->window()->isActiveWindow()) overlay->raise();
+-      overlay->editing=active && (editable || pending) && states.count(selected);
++      overlay->editing=active && (editable || pending || (queued && edit_gesture_allowed)) && states.count(selected);
+       if(overlay->editing) {
+         const auto & s=states.at(selected); overlay->box=screenBox(s);
+         overlay->dimensions=QString("%1 × %2 × %3 m · %4 倍")
+@@ -228,48 +232,73 @@
+         if(s) {
+         status_received=std::chrono::steady_clock::now();
+         if(epoch!=s->scene_epoch) {epoch=s->scene_epoch;states.clear();visuals_dirty=true;selected.clear();creating=false;
+-          queued.reset();pending=false;operation.clear();terminal.clear();drag=None;}
++          queued.reset();pending=false;inflight.reset();pending_result.reset();operation.clear();terminal.clear();drag=None;}
+         editable=s->state==Status::EDITABLE && s->carla_connected && s->truth_ready && s->map_ready;
+-        if(!editable && !pending) {visuals_dirty=visuals_dirty || creating;creating=false;queued.reset();drag=None;}
++        edit_gesture_allowed=s->carla_connected && s->truth_ready && s->map_ready &&
++          (s->state==Status::EDITABLE || s->state==Status::STOPPING);
++        if(!edit_gesture_allowed || (!editable && !pending && !queued)) {
++          visuals_dirty=visuals_dirty || creating;creating=false;queued.reset();drag=None;
++        }
+         }
+       }
+       if(inbox->array) {
+         auto a=inbox->array;inbox->array.reset();
+-        if(a->scene_epoch==epoch) {visuals_dirty=true;states.clear();for(auto & s:a->obstacles) states[s.obstacle_id]=s;}
++        if(a->scene_epoch==epoch) {
++          visuals_dirty=true;states.clear();for(auto & s:a->obstacles) states[s.obstacle_id]=s;
++          if(queued && !states.count(queued->obstacle_id)) {queued.reset();drag=None;note="对象已移除，后续编辑已取消";}
++        }
+       }
+       while(!inbox->responses.empty()) {
+         auto response=inbox->responses.front();inbox->responses.pop_front();
+         if(pending && response.epoch==epoch && response.sequence==request_sequence) {
+           if(response.accepted) operation=response.value;
+-          else {pending=false;queued.reset();drag=None;note=QString::fromStdString(response.value);}
++          else {pending=false;inflight.reset();pending_result.reset();queued.reset();drag=None;note=QString::fromStdString(response.value);}
+         }
+       }
+       ops.swap(inbox->operations);
+     }
+     for(auto & op:ops) if(op.scene_epoch==epoch) terminal.remember(op);
+-    if(pending) if(auto completed=terminal.take(operation,epoch)) {
+-      const auto & op=*completed;
++    if(pending && !pending_result)pending_result=terminal.take(operation,epoch);
++    bool readback_matches=false;
++    if(pending && inflight) {
++      auto found=states.find(inflight->obstacle_id);
++      if(pending_kind==DeleteObject)readback_matches=found==states.end();
++      else if(found!=states.end()) {
++        const auto & actual=found->second;const auto & target=*inflight;
++        const auto & confirmed=pending_result?pending_result->effective_pose.pose:target.pose.pose;
++        readback_matches=actual.applied && actual.shape_type==target.shape_type &&
++          std::abs(actual.uniform_scale-target.uniform_scale)<1e-6 &&
++          std::hypot(actual.pose.pose.position.x-confirmed.position.x,
++                     actual.pose.pose.position.y-confirmed.position.y)<=1e-6 &&
++          std::abs(std::remainder(yaw(actual)-2*std::atan2(confirmed.orientation.z,confirmed.orientation.w),2*M_PI))<=1e-6;
++      }
++    }
++    if(pending && pending_result && (pending_result->state!=Operation::SUCCEEDED || readback_matches)) {
++      const auto op=*pending_result;pending_result.reset();
+       pending=false; operation.clear();
++      inflight.reset();
+       if(op.state!=Operation::SUCCEEDED) {queued.reset();drag=None;note=QString::fromStdString(op.error_code+": "+op.message);}
+       else note=creating?"左键连续摆放；右键退出候选":"拖动对象移动；拖角等比缩放；上方手柄旋转；× 删除";
+     }
+     auto now=std::chrono::steady_clock::now();
+-    if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
++    if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;edit_gesture_allowed=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
+     if(pending && now-sent>std::chrono::seconds(10)) {
+       // Do not submit another request after an uncertain result.
+-      queued.reset();drag=None;editable=false;visuals_dirty=visuals_dirty || creating;creating=false;note="操作结果未知，请等待后端回读或恢复场景";
++      queued.reset();drag=None;editable=false;edit_gesture_allowed=false;visuals_dirty=visuals_dirty || creating;creating=false;note="操作结果未知，请等待后端回读或恢复场景";
+     }
+     if(!pending && editable && queued) {auto s=*queued;queued.reset();send(s);}
+     redraw(false);
+   }
+-  void send(const State & s) {
++  void send(const State & s, bool is_creation=false) {
+     if(!editable || !upsert->service_is_ready()) {note="场景忙或障碍服务不可用";return;}
++    if(!is_creation && !states.count(s.obstacle_id)) {queued.reset();drag=None;note="对象已移除，后续编辑已取消";return;}
+     if(pending) {queued=s;return;}
+     auto request=std::make_shared<Upsert::Request>();
+     request->scene_epoch=epoch;request->obstacle_id=s.obstacle_id;request->shape_type=s.shape_type;
+     request->blueprint_id=s.shape_type.empty()?s.blueprint_id:"";request->uniform_scale=s.uniform_scale;
+     request->pose=s.pose;request->pose.header.frame_id="map";request->pose.header.stamp=node->now();
+     ++request_sequence;pending=true;sent=std::chrono::steady_clock::now();note="正在应用…";
++    pending_kind=is_creation?Create:Edit;inflight=s;pending_result.reset();
+     upsert->async_send_request(request,[box=inbox, epoch=epoch, sequence=request_sequence](rclcpp::Client<Upsert>::SharedFuture f){
+       auto r=f.get();std::lock_guard<std::mutex> lock(box->mutex);
+       box->responses.push_back(Inbox::Response{epoch,sequence,r->accepted,r->accepted?r->operation_id:r->error_code+": "+r->message});
+@@ -279,6 +308,7 @@
+     if(pending || !editable || !remove->service_is_ready()) return;
+     auto request=std::make_shared<Delete::Request>();request->scene_epoch=epoch;request->obstacle_id=selected;
+     ++request_sequence;pending=true;sent=std::chrono::steady_clock::now();queued.reset();drag=None;note="正在删除…";
++    pending_kind=DeleteObject;inflight=states.at(selected);pending_result.reset();
+     remove->async_send_request(request,[box=inbox, epoch=epoch, sequence=request_sequence](rclcpp::Client<Delete>::SharedFuture f){
+       auto r=f.get();std::lock_guard<std::mutex> lock(box->mutex);
+       box->responses.push_back(Inbox::Response{epoch,sequence,r->accepted,r->accepted?r->operation_id:r->error_code+": "+r->message});
+@@ -318,7 +348,7 @@
+ }
+ void ObstacleTool::create(const std::string & type) {
+   auto & i=*impl_;if(!i.editable || i.pending) {setStatus("场景忙，等待回读后再创建");return;}
+-  i.creating=true;i.selected.clear();i.drag=Impl::None;i.candidate=State();
++  i.creating=true;i.selected.clear();i.drag=Impl::None;i.queued.reset();i.candidate=State();
+   i.candidate.shape_type=type;i.candidate.uniform_scale=1.;i.candidate.pose.pose.orientation.w=1.;
+   i.candidate.dimensions.x=type=="cone"?.8825:type=="cuboid"?.6525:1.;
+   i.candidate.dimensions.y=i.candidate.dimensions.x;
+@@ -337,20 +367,46 @@
+   if(event.rightDown() && i.creating) {i.creating=false;i.have_cursor=false;i.queued.reset();i.note="已退出候选；点击已有障碍可编辑";i.redraw();return Render;}
+   if(context_->getFixedFrame()!="map") return Render;
+   Ogre::Vector3 point;bool hit=i.ground(event.x,event.y,point);
++  QPointF pixel(event.x,event.y);
++  if(event.leftDown())i.left_owned=false;
++  if(event.leftDown() && (i.pending || !i.editable)) {
++    // Only record intent for the same in-flight edit. World writes remain
++    // serialized behind its completion and the authoritative EDITABLE gate.
++    const auto intent=i.queued?i.queued:(i.pending && i.pending_kind==Impl::Edit?i.inflight:std::nullopt);
++    bool same_handle=false;
++    if(i.overlay->editing && intent && i.selected==intent->obstacle_id) {
++      for(auto corner:{i.overlay->box.topLeft(),i.overlay->box.topRight(),i.overlay->box.bottomLeft(),i.overlay->box.bottomRight()})
++        same_handle=same_handle || QLineF(pixel,corner).length()<12;
++      same_handle=same_handle || QLineF(pixel,i.overlay->rotation()).length()<12;
++    }
++    bool continue_edit=intent && (!i.pending || i.pending_kind==Impl::Edit) &&
++      i.edit_gesture_allowed && !i.creating && hit &&
++      (i.pick(event.x,event.y)==intent->obstacle_id || same_handle) &&
++      !i.overlay->remove().contains(pixel);
++    i.left_owned=true;
++    if(!continue_edit) {i.drag=Impl::None;i.note="场景忙，当前手势未受理；等待回读后重试";i.redraw();return Render;}
++  }
++  // Keep ownership until release even if a failure/epoch/status update aborts
++  // this gesture; never turn its remaining events into camera manipulation.
++  if(i.left_owned && i.drag==Impl::None && !event.leftDown()) {
++    if(event.leftUp())i.left_owned=false;
++    return Render;
++  }
+   if(i.creating && event.leftDown() && i.editable && !i.pending) {
+     auto picked=i.pick(event.x,event.y);
+     if(!picked.empty()) {i.creating=false;i.selected=picked;i.note="拖动对象移动；拖角整体缩放；× 删除";}
+   }
+   if(i.creating) {
++    if(event.leftDown())i.left_owned=true;
++    if(event.leftUp())i.left_owned=false;
+     if(hit) {i.cursor=point;i.have_cursor=true;i.candidate.pose.pose.position.x=point.x;i.candidate.pose.pose.position.y=point.y;}
+     if(event.leftDown() && hit && i.editable && !i.pending) {
+-      auto s=i.candidate;s.obstacle_id=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();i.send(s);
++      auto s=i.candidate;s.obstacle_id=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();i.send(s,true);
+     }
+     i.redraw();return Render;
+   }
+-  QPointF pixel(event.x,event.y);
+-  if(event.leftDown() && i.editable && !i.pending) {
+-    if(i.overlay->editing && i.overlay->remove().contains(pixel)) {i.erase();return Render;}
++  if(event.leftDown() && (i.editable || ((i.pending || i.queued) && i.edit_gesture_allowed))) {
++    if(!i.pending && i.overlay->editing && i.overlay->remove().contains(pixel)) {i.left_owned=true;i.erase();return Render;}
+     i.drag=Impl::None;
+     if(i.overlay->editing) {
+       auto box=i.overlay->box;
+@@ -362,7 +418,13 @@
+       auto best=i.pick(event.x,event.y);
+       i.selected=best;if(!best.empty()) i.drag=Impl::Move;
+     }
+-    if(i.drag!=Impl::None && hit && i.states.count(i.selected)) {i.start=i.states.at(i.selected);i.drag_origin=point;i.drag_pixel=pixel;}
++    if(i.drag!=Impl::None && hit && i.states.count(i.selected)) {
++      i.left_owned=true;
++      i.start=i.queued && i.queued->obstacle_id==i.selected?*i.queued:
++        i.pending && i.inflight && i.inflight->obstacle_id==i.selected?*i.inflight:i.states.at(i.selected);
++      if(i.drag==Impl::Scale)i.drag_radius=std::max(10.,QLineF(i.screenBox(i.start).center(),pixel).length());
++      i.drag_origin=point;i.drag_pixel=pixel;
++    }
+     else i.drag=Impl::None;
+     i.redraw();
+   }
+@@ -380,10 +442,11 @@
+       double angle=yaw(i.start)+a-b;s.pose.pose.orientation.z=std::sin(angle/2);s.pose.pose.orientation.w=std::cos(angle/2);
+     }
+     if(event.type==QEvent::MouseMove || event.leftUp()) {i.queued=s;if(!i.pending && i.editable){i.queued.reset();i.send(s);}}
+-    if(event.leftUp()) i.drag=Impl::None;
++    if(event.leftUp()) {i.drag=Impl::None;i.left_owned=false;}
+     return Render;
+   }
+   if(i.drag!=Impl::None) return Render;
++  if(i.left_owned) {if(event.leftUp())i.left_owned=false;return Render;}
+   if(event.panel->getViewController()) event.panel->getViewController()->handleMouseEvent(physical_event);
+   return Render;
+ }
+--- before/ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp
++++ after/ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp
+@@ -10,10 +10,12 @@
+ #include <QThread>
+ #include <QScreen>
+ #include <OgreCamera.h>
++#include <OgreRay.h>
+ #include "rviz_rendering/render_window.hpp"
+ #include <atomic>
+ #include <mutex>
+ #include <thread>
++#include <deque>
+ #include "rviz_common/render_panel.hpp"
+ #include "rviz_common/visualization_manager.hpp"
+ #include "rviz_common/view_manager.hpp"
+@@ -41,23 +43,45 @@
+   auto operation_pub=peer->create_publisher<Operation>("/sim/operation_status",rclcpp::QoS(50).reliable());
+   Array array;array.scene_epoch=1;array.header.frame_id="map";
+   std::atomic<int> requests{0},deletes{0};std::mutex mutex;double last_scale=1.;
++  std::atomic<bool> delayed{false};
++  std::atomic<bool> heartbeat_enabled{true},reject_next{false};std::atomic<uint64_t> peer_epoch{1};
++  std::atomic<bool> hold_status{false},hold_array{false},recording{false},long_delay{false};
++  std::atomic<bool> accepted_offset{false};
++  auto editable_after=std::chrono::steady_clock::now();
++  std::deque<std::pair<std::chrono::steady_clock::time_point,Array>> arrays;
++  std::deque<std::pair<std::chrono::steady_clock::time_point,Operation>> notifications;
+   auto service=peer->create_service<Upsert>("/sim/upsert_obstacle",[&](Upsert::Request::SharedPtr q,Upsert::Response::SharedPtr r){
+     std::lock_guard<std::mutex> lock(mutex);r->accepted=true;r->operation_id="gui-"+std::to_string(++requests);
++    bool reject=reject_next.exchange(false);
++    Array prior=array;
++    if(!reject) {
+     auto found=std::find_if(array.obstacles.begin(),array.obstacles.end(),[&](const auto & s){return s.obstacle_id==q->obstacle_id;});
+     if(found==array.obstacles.end()){array.obstacles.emplace_back();found=std::prev(array.obstacles.end());}
+     found->obstacle_id=q->obstacle_id;found->shape_type=q->shape_type;found->pose=q->pose;found->uniform_scale=q->uniform_scale;
++    if(accepted_offset)found->pose.pose.position.x+=.007;
+     found->dimensions.x=found->dimensions.y=found->dimensions.z=q->uniform_scale;found->applied=true;
+-    last_scale=q->uniform_scale;array_pub->publish(array);
+-    Operation op;op.scene_epoch=1;op.operation_id=r->operation_id;op.state=Operation::SUCCEEDED;operation_pub->publish(op);
++    last_scale=q->uniform_scale;
++    if(delayed && hold_array){arrays.emplace_back(std::chrono::steady_clock::now()+std::chrono::milliseconds(1100),array);array=prior;}
++    else array_pub->publish(array);
++    }
++    Operation op;op.scene_epoch=q->scene_epoch;op.operation_id=r->operation_id;op.state=reject?Operation::FAILED:Operation::SUCCEEDED;op.error_code=reject?"TEST_REJECT":"";
++    op.effective_pose=q->pose;if(accepted_offset)op.effective_pose.pose.position.x+=.007;
++    if(delayed)notifications.emplace_back(std::chrono::steady_clock::now()+std::chrono::milliseconds(long_delay?12000:700),op);
++    else operation_pub->publish(op);
+   });
+   auto delete_service=peer->create_service<Delete>("/sim/delete_obstacle",[&](Delete::Request::SharedPtr q,Delete::Response::SharedPtr r){
+     std::lock_guard<std::mutex> lock(mutex);r->accepted=true;r->operation_id="delete-"+std::to_string(++deletes);
+     array.obstacles.erase(std::remove_if(array.obstacles.begin(),array.obstacles.end(),[&](auto & s){return s.obstacle_id==q->obstacle_id;}),array.obstacles.end());
+-    array_pub->publish(array);Operation op;op.scene_epoch=1;op.operation_id=r->operation_id;op.state=Operation::SUCCEEDED;operation_pub->publish(op);
++    array_pub->publish(array);Operation op;op.scene_epoch=peer_epoch;op.operation_id=r->operation_id;op.state=Operation::SUCCEEDED;
++    if(delayed)notifications.emplace_back(std::chrono::steady_clock::now()+std::chrono::milliseconds(700),op);else operation_pub->publish(op);
+   });
+   auto heartbeat=peer->create_wall_timer(std::chrono::milliseconds(100),[&](){
+-    Status s;s.scene_epoch=1;s.state=Status::EDITABLE;s.carla_connected=s.truth_ready=s.map_ready=true;status_pub->publish(s);
+-    std::lock_guard<std::mutex> lock(mutex);array_pub->publish(array);
++    if(!heartbeat_enabled)return;
++    std::lock_guard<std::mutex> lock(mutex);
++    while(!notifications.empty() && notifications.front().first<=std::chrono::steady_clock::now()) {operation_pub->publish(notifications.front().second);notifications.pop_front();if(hold_status)editable_after=std::chrono::steady_clock::now()+std::chrono::milliseconds(600);}
++    while(!arrays.empty() && arrays.front().first<=std::chrono::steady_clock::now()){array=arrays.front().second;arrays.pop_front();}
++    Status s;s.scene_epoch=peer_epoch;s.state=notifications.empty()&&std::chrono::steady_clock::now()>=editable_after?Status::EDITABLE:Status::STOPPING;s.run_id=recording?"test-recording":"";s.carla_connected=s.truth_ready=s.map_ready=true;status_pub->publish(s);
++    array_pub->publish(array);
+   });
+   rclcpp::executors::SingleThreadedExecutor executor;executor.add_node(peer);
+   std::thread worker([&](){executor.spin();});int result=0;
+@@ -99,6 +123,78 @@
+     int before=requests;click(350,350);pump(300);
+     {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=2)throw std::runtime_error("candidate did not select existing object");}
+     panel.getRenderWindow()->captureScreenShot((out+"/selected.png").toStdString());
++    if(argc>2 && std::string(argv[2]).rfind("--busy-",0)==0) {
++      std::string mode=argv[2];report["case"]=QString::fromStdString(mode);
++      double baseline;{std::lock_guard<std::mutex> lock(mutex);baseline=array.obstacles.front().pose.pose.position.x;}
++      int start_x=350,step_x=16;
++      if(mode=="--busy-small-array") {view->subProp("Scale")->setValue(250.);view->subProp("X")->setValue(baseline);pump(300);start_x=450;step_x=2;}
++      double camera_before=view->subProp("X")->getValue().toDouble();
++      auto ground=[&](int x){auto ray=view->getCamera()->getCameraToViewportRay(float(x)/panel.width(),350.F/panel.height());return ray.getPoint(ray.intersects(Ogre::Plane(Ogre::Vector3::UNIT_Z,0)).second);};
++      double expected=ground(start_x+2*step_x).x-ground(start_x).x;delayed=true;
++      if(mode=="--busy-reject")reject_next=true;
++      hold_status=mode=="--busy-status-order" || mode=="--busy-removed" || mode=="--busy-status-scale";
++      hold_array=mode=="--busy-array-order" || mode=="--busy-move-scale" || mode=="--busy-small-array";recording=mode=="--busy-recording";long_delay=mode=="--busy-timeout";
++      accepted_offset=mode=="--busy-actual-offset";
++      int count_before=requests;
++      if(mode=="--busy-create" || mode=="--busy-delete") {
++        int deletes_before=deletes;
++        if(mode=="--busy-create") {tool->create("sphere");click(650,550);click(760,550);}
++        else {click(296,296);mouse(QEvent::MouseButtonPress,350,350,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);}
++        pump(1400);report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
++        if(std::abs(report["camera_x_delta"].toDouble())>.001 || requests!=count_before+(mode=="--busy-create"?1:0) || deletes!=deletes_before+(mode=="--busy-delete"?1:0))throw std::runtime_error("busy create/delete gesture leaked to camera or extra request");
++        report["status"]="PASS_BUSY_CREATE_DELETE_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++      }
++      mouse(QEvent::MouseButtonPress,start_x,350,Qt::LeftButton,Qt::LeftButton);
++      mouse(QEvent::MouseMove,start_x+step_x,350,Qt::NoButton,Qt::LeftButton);
++      if(mode=="--busy-stale" || mode=="--busy-epoch" || mode=="--busy-timeout") {
++        if(mode=="--busy-stale") {heartbeat_enabled=false;pump(2300);}
++        else if(mode=="--busy-epoch") {peer_epoch=2;{std::lock_guard<std::mutex> lock(mutex);array.scene_epoch=2;}pump(300);}
++        else pump(10400);
++        report["status_at_abort"]=report["last_tool_status"];
++        mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);
++        mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);pump(1000);
++        report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
++        report["requests_after_abort"]=requests.load()-count_before;
++        if(std::abs(report["camera_x_delta"].toDouble())>.001 || requests!=count_before+1)throw std::runtime_error("aborted gesture leaked to camera or resubmitted stale intent");
++        report["status"]="PASS_ABORT_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++      }
++      mouse(QEvent::MouseButtonRelease,start_x+step_x,350,Qt::LeftButton,Qt::NoButton);
++      if(hold_status || mode=="--busy-small-array")pump(600);
++      if(mode=="--busy-small-array") {report["requests_before_first_array"]=requests.load()-count_before;if(requests!=count_before+1)throw std::runtime_error("stale small-move array completed inflight request prematurely");}
++      if(mode=="--busy-removed") {
++        {std::lock_guard<std::mutex> lock(mutex);array.obstacles.erase(array.obstacles.begin());array_pub->publish(array);}
++        pump(100);mouse(QEvent::MouseButtonPress,366,350,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);pump(1700);
++        report["requests_after_removal"]=requests.load()-count_before;
++        if(requests!=count_before+1)throw std::runtime_error("removed object was recreated by stale queued intent");
++        {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=1)throw std::runtime_error("removed object resurrected");}
++        report["status"]="PASS_REMOVAL_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++      }
++      report["status_before_second_press"]=report["last_tool_status"];
++      int next=mode=="--busy-other"?570:start_x+step_x;
++      if(mode=="--busy-move-scale" || mode=="--busy-status-scale") {
++        int px=mode=="--busy-move-scale"?390:411,py=mode=="--busy-move-scale"?310:305;
++        int d=mode=="--busy-move-scale"?0:5;
++        mouse(QEvent::MouseButtonPress,px,py,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseMove,px+d,py-d,Qt::NoButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,px+d,py-d,Qt::LeftButton,Qt::NoButton);pump(2500);expected/=2;
++        double expected_scale=mode=="--busy-move-scale"?1.:50./45.;report["expected_scale"]=expected_scale;report["actual_scale"]=last_scale;
++        if(std::abs(last_scale-expected_scale)>.001)throw std::runtime_error("move-to-scale changed scale origin or lost queued handle");
++      } else {
++        mouse(QEvent::MouseButtonPress,next,350,Qt::LeftButton,Qt::LeftButton);
++        mouse(QEvent::MouseMove,next+step_x,350,Qt::NoButton,Qt::LeftButton);
++        mouse(QEvent::MouseButtonRelease,next+step_x,350,Qt::LeftButton,Qt::NoButton);pump(2200);
++      }
++      if(mode=="--busy-other")expected/=2;
++      if(mode=="--busy-reject")expected=0;
++      if(mode=="--busy-actual-offset")expected+=.007;
++      double actual;{std::lock_guard<std::mutex> lock(mutex);actual=array.obstacles.front().pose.pose.position.x;}
++      report["requested_x_delta"]=expected;report["actual_x_delta"]=actual-baseline;
++      report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
++      if(std::abs(report["camera_x_delta"].toDouble())>.001)throw std::runtime_error("busy object gesture leaked into camera control");
++      if(std::abs(actual-baseline-expected)>.005)throw std::runtime_error("busy same-object gesture lost latest target");
++      if(mode=="--busy-reject" && requests!=count_before+1)throw std::runtime_error("queued intent survived rejection");
++      report["status"]="PASS_BUSY_GESTURE_PROTOCOL_ONLY";
++      QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());
++      manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++    }
+     // In the top-down view a unit cube is 80 pixels wide. Drag its upper-right corner.
+     mouse(QEvent::MouseButtonPress,390,310,Qt::LeftButton,Qt::LeftButton);
+     mouse(QEvent::MouseMove,410,290,Qt::NoButton,Qt::LeftButton);

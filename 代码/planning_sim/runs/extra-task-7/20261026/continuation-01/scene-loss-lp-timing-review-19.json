@@ -1,0 +1,41 @@
+{
+  "status": "REVIEW_COMPLETE_FINITE_SCENE_LOSS_CASE_PASSED_LP_TIMING_LIVE_OPEN",
+  "reviewer": "/root/et7_review16",
+  "controls_unchanged": true,
+  "original_lp_budget_seconds": 0.5,
+  "python_tests": 662,
+  "native_gtests": {
+    "source": 13,
+    "history": 8,
+    "observer": 4,
+    "trajectory": 2
+  },
+  "build_packages": 28,
+  "review_findings": [
+    "MOTION code mapping/UI only; original safety path unchanged",
+    "LP retains original LOG and setGlobalLimit; 4 steady_clock reads, string building inside original observe exception isolation",
+    "Completed event copies same-call evidence with source/ prefix; later success cannot overwrite retained event",
+    "Original branch unit tests cover 1.5 sec boundary, actor/motion ownership and healthy status not unlocking"
+  ],
+  "limitations": [
+    "LP empty path early return has no new section evidence",
+    "Section timers exclude mutex wait, earlier logging, later compute and publish; whole Work duration still separate",
+    "256-event count retention is not byte or hard execution-time bound",
+    "Unit tests are not proof of physical stop"
+  ],
+  "live_plan": [
+    "Fresh unique session, first native moving task/cancel to verify installed timing",
+    "One native pedestrian actually moving with runtime/recorder OK",
+    "Verify source binding, authority anchor, ancestry, boot/start/executable; use pidfd STOP/CONT only on scene process",
+    "Observe T process state, pause 2.5 seconds, finally CONT exact pidfd before root stop",
+    "Original precise fault, actual stop, source identity, runtime lock, resumed fresh status without unlocking",
+    "Audit runtime/recorder continued during pause and preserve other negative events"
+  ],
+  "live_evidence": "scene-loss-live-19/audit.json",
+  "live_review_corrections": [
+    "First EDITABLE after resume is stale ~2.55s, not healthy fresh evidence; ten later FAULT statuses verified against simultaneous motion truth",
+    "Post-resume 101 distinct consecutive physical frames and increasing sim stamps, no merely duplicated sample count",
+    "Runtime lock remains true in ten actual subsequent snapshots; recorder actual work counters advance148..152",
+    "LP new timing fields absent from actual snapshots, prior root cause remains OPEN"
+  ]
+}

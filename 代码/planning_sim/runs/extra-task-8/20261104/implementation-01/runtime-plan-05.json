@@ -1,0 +1,18 @@
+{
+  "record_id": "ET8-RUNTIME-20261104-05",
+  "status": "PREPARED_NOT_EXECUTED",
+  "purpose": "same declared static scenarios on installed MB replan-state repair; previous physical attempts predate this repair",
+  "prior_plan": "runtime-plan-02.json",
+  "same_scenario_and_safety_gates": true,
+  "script_sha256": "a7313184b00ba507c72405e2f071787401a618dfb6ba18c751ac5a58367be406",
+  "production_repair": "replan-fix.diff",
+  "output": "static-04",
+  "budgets": {
+    "observation_seconds": 900,
+    "per_case_seconds": 180,
+    "evidence_bytes": 10737418240,
+    "observer_bytes": 536870912
+  },
+  "stop_rule": "retain any same lease failure, normal owned stop; no repeated identical reruns without a concrete disposition",
+  "limitations": "prior failures unresolved; no guarantee RPC pause fixed by unrelated MB repair"
+}

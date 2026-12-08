@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-09",
+  "status": "ROOT_CAUSE_CONFIRMED_REPAIR_NOT_IMPLEMENTED",
+  "parent_head": "9d3d3017be4bba45d726cfc48910604c64e4f35c",
+  "branch": "fearture",
+  "files": [
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+      "sha256": "af9ad159c34479b5122c03b16154ac194bfecad9dcbd75c62b6403debedecc3b",
+      "git_status": ""
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+      "sha256": "3bb8bfa98cf24504ce17aa233cd6af667f8d6110741f010766d98c1f49def5cf",
+      "git_status": "M ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py",
+      "sha256": "117cd121272d51ea42db615ce9a66e9fcc6a8669b1be896b59da3ae580a78022",
+      "git_status": ""
+    }
+  ],
+  "new_files_not_created": [
+    "ws/src/carla_sim_adapter/test/test_runtime_startup_map.py",
+    "runs/extra-task-9/20261109/flat-startup-01/probe-flat-startup.py"
+  ],
+  "observed_map_manifest": "maps/imports/1f7cbd9d70866d0f/map_manifest.json",
+  "manifest_sha256": "c92ddf433772068f7ea41dcd85965fb682c4fdd9cd4697bf42e69daeb9e57fb6",
+  "ground_height_m": 40.279880658359815,
+  "carla_y_bounds": [
+    -20.139940329179908,
+    20.139940329179908
+  ],
+  "configured_spawn_y": 38.26966183846173,
+  "outside_ground_m": 18.129721509281822,
+  "cause": [
+    "schema1 MapActivation.bundle_id为空，data_plane_command仅对非空bundle_id传road_manifest",
+    "runtime无road_manifest时没有地图相关出生点/物理支撑初始化，采用固定spawn配置",
+    "ground_builder生成以CARLA原点为中心的矩形，B04固定spawn.y在地面以外"
+  ],
+  "solution_scope": "管理入口对schema1/2/3均传同一活动manifest；runtime schema1使用矩形原点出生、验证世界指纹和沿既有物理支撑门；道路schema2/3行为及无manifest手工入口保持",
+  "unverified": [
+    "修复尚未实现",
+    "实际平地图物理支撑/切图后服务待新版本验证",
+    "B04原生窄道任务未运行"
+  ],
+  "prior_proof": "verification.json",
+  "current_source_proof": "../../20261109/rms-runtime-01/runtime-source.json",
+  "writes": "仅分析/方案/索引，无源码/测试/配置修改，无新运行"
+}

@@ -1,0 +1,76 @@
+{
+  "reviewer": "independent review_shutdown57",
+  "date": "2026-10-29",
+  "status": "PLAN_ACCEPTABLE_FOR_FINITE_HISTORICAL_AUDIT_WITH_CONSTRAINTS",
+  "scope": "59 read-only56 task bag+journal input-age/observed-nonempty consumer review; no new simulation or production changes",
+  "mandatory_checks": [
+    {
+      "id": "identity_and_version",
+      "checks": [
+        "Verify56 evidence-manifest critical SHA matches, task_id/scene_epoch/session anchor and current input bag+journal hashes.",
+        "Only authority-accepted source envelopes with consistent session/authority/boot/epoch/launch/source/process identity; retain rejected/ambiguous counts.",
+        "Compare relevant C++ observation source against56 source freeze; distinguish source equivalence from historical installed ELF identity. If no historical ELF hash/build lineage is available, state that limit and do not claim final current binary acceptance."
+      ]
+    },
+    {
+      "id": "task_window",
+      "checks": [
+        "Use original task lifecycle/TaskContext and task_events monotonic timestamps to define conservative active window; cross-check raw start/terminal identity and bag header-clock range. UTC wall time or bag receive timestamp alone is not comparable to steady_clock.",
+        "For each cached completed_phase record derive begin_ns=completed_monotonic_ns-work_duration_ns and require both begin/completed inside window; require nonnegative duration and source input_observed_monotonic_ns within call when present.",
+        "Do not attribute old completed_phase cache to task merely because later heartbeat snapshot was received while task active. Mark cross-boundary records excluded/ambiguous explicitly; do not erase them."
+      ]
+    },
+    {
+      "id": "dedup_and_completeness",
+      "checks": [
+        "Deduplicate by(session_id,launch_id/source_instance_id,module_id,phase,call_token), not header stamp, snapshot_sequence or compute_sequence alone.",
+        "All sightings of same completed record must have equal scoped completed/source fields; mismatches fail rather than last-wins overwrite.",
+        "Validate duplicate evidence keys/parallel key-value lengths before dict conversion; record sampling/phase-cache loss indicators and coverage counts. Zero drop does not prove every callback was observed: per-phase cache overwrites between heartbeat snapshots.",
+        "Report observed unique calls only; do not assert contiguous callback or all-input coverage from sampled snapshots."
+      ]
+    },
+    {
+      "id": "three_stream_integer_age",
+      "checks": [
+        "LP PLANNING_INPUT source.input_stream=planning_input; LP CONTROL_COMPUTE source.input_stream=decider_output; decider SCENE_DECIDER with input_metadata_captured=true. Do not mix top-level latest evidence and cached completed_phase source evidence.",
+        "Parse header sec/nanosec and receiver ROS ns as integers; nanosec must be0..999999999, sim clock active=true, receiver_ns>0. Missing metadata/inactive clock/invalid stamp remains UNASSESSED.",
+        "Compute stamp_ns=sec*1e9+nanosec; stale iff receiver_ns>stamp_ns+250000000; future iff receiver_ns<stamp_ns-100000000. Exact equality is allowed. Rounded input_ros_age_seconds is only a consistency display check, not threshold source.",
+        "Compare explicit freshness assessment and limits with approved42 definitions; keep source health/active historical issues distinct from per-input numeric assessment. Do not use one healthy stream to clear another missing/unknown stream.",
+        "ROS header-age does not establish wall-clock freshness during clock pause or each nested measurement age."
+      ]
+    },
+    {
+      "id": "nonempty_branch_and_bag_match",
+      "checks": [
+        "LP PLANNING_RESULT_PUBLISHED occurs after original global_plan_.empty early return and supports nonempty stored global plan at that execution; does not alone prove emitted local_path nonempty or this input carried an embedded curve.",
+        "LP decider_output nonempty control branch must be distinguished from EMPTY_PATH_WAITING/CONTROL_REACHED_IDLE; use actual request_result evidence.",
+        "Decider source.input_local_path_count>0 establishes copied input vector size; input_local_path_required may be false in GENERAL_ROUTE, so do not claim bypass handler actually used local path.",
+        "For planning_result bag candidates compare header sec/nanosec/frame, result_stage, compute_sequence, local_path.poses count and any other available copied metadata. Report zero/one/multiple candidate counts and ambiguity.",
+        "compute_sequence is control computation count; PLANNING_STAGE copies current count and may repeat it. Header equal stamps can be legal; bag headers contain no unique task/request ID. Candidate agreement is corroboration, not unique producer-consumer causal/request pairing.",
+        "Use receiver ROS/header timestamp to compare age, bag storage receive time only to locate bag records; do not subtract bag system timestamps from ROS sim timestamps."
+      ]
+    }
+  ],
+  "must_not_claim": [
+    "All input callbacks were covered.",
+    "Matched header/compute_sequence uniquely identifies a producer request.",
+    "PLANNING_RESULT_PUBLISHED proves nonempty published local_path without actual data.",
+    "Nonempty decider local_path proves BYPASS branch or all road branches.",
+    "This historical10m/one-task finite review closes final nonempty150m/30min/600s/current-version gates.",
+    "57/35–36/48–52 timing failure or56 original S8 aggregate=false resolved by59."
+  ],
+  "minimum_output": [
+    "Task/window definition and timestamps, source/bag identities and hashes.",
+    "Per stream observed unique call count, excluded/ambiguous count, assessed/unassessed/stale/future count and min/max integer age.",
+    "Nonempty branch counts and representative exact original bag candidate references, including duplicate-match multiplicity.",
+    "Source version/ELF lineage limits; unchanged original failures; evidence links suitable for current requirement matrix."
+  ],
+  "reviewed_source_sha256": {
+    "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp": "74ee0b55f67e347d58a522c8a6e7db79dcc4ca7f59d05e35145d5fba752a8954",
+    "ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_input_age.hpp": "0fa09a74358612e7b04a3d6955012ea797b68a8c788de350938bc9808b87f015",
+    "ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp": "f2f3ddeee8c9823e7b5a30b7aafddc52de1722b84ad71d0905f4115ef44481b1",
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp": "dd2d0b2f5a071b982d836c161b4642aa05a5c20860cd74440f001b14b139646a",
+    "ws/src/move_base/include/move_base/diagnostic_decider_input.hpp": "df8b8ce57aa6c1b854c675409196ec4eac29febb7dd65853792422e6c9c6bd7e",
+    "ws/src/move_base/src/move_base.cpp": "1beafa1a1b68ac071ec7d4444d28dbb733231c5ca790498de22fb749a9e79b98"
+  }
+}

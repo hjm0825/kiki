@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-02",
+  "reviewer": "native_attribution independent reviewer",
+  "status": "PASS_FINITE_180S_RECORDING_AND_LEASE_REVIEW__HISTORICAL_CAUSE_UNRESOLVED",
+  "source_session": "log/startup-20261102-112732",
+  "task_id": "s8-2-1793590115858-5",
+  "motion_id": "motion-f4e63d7288054b02bffafce1f4c966e9",
+  "evidence": [
+    "raw-audit.json",
+    "ack-all.json",
+    "startup-boundary.json",
+    "audit-writer180.py",
+    "audit.log"
+  ],
+  "checks": {
+    "full_observation_180_seconds": true,
+    "all3600_motion_running": true,
+    "motion_no_error_or_frame_gap": true,
+    "ack_correct_identity_and_success": true,
+    "ack_committed_source_age_below_original_gate": true,
+    "no_motion_recording_fault": true,
+    "archive_complete_zero_drop": true,
+    "no_lease_closed_expected": true,
+    "no_runtime_backend_lock": true,
+    "no_tracker_late_stale_or_fault": true
+  },
+  "measurements": {
+    "duration_seconds": 180.00291850300073,
+    "motion_frames": 3600,
+    "ack_messages": 3600,
+    "max_committed_source_age_at_bag_receipt_seconds": 0.15000000199999874,
+    "runtime_frames": 3600,
+    "runtime_max_tick_ms": 53.48256099932769,
+    "lease_snapshots": {
+      "tracker": 359,
+      "runtime": 357
+    },
+    "writer_max_write_to_commit_ms": 8.375338,
+    "writer_max_flush_ms": 8.327289
+  },
+  "startup_boundary": "Exactly one stale_trajectory tracker row at sim48.904318335, before any new-task trajectory, received_trajectory_stamp=None. Original frame_state proves GLOBAL_PLANNING, speed≈0, brake1, throttle0; first trajectory stamp48.954318335 then tracking. Preserve this row; no claim zero stale globally. No stale/FAULT occurs during established tracking or later180s.",
+  "slow_writer_samples": [
+    {
+      "committed_monotonic_ns": 6090405965829,
+      "pending_after": 1,
+      "pending_before": 0,
+      "previous_source_stamp": {
+        "nanosec": 4321033,
+        "sec": 230
+      },
+      "seconds": {
+        "decode": 5.4159e-05,
+        "dequeue": 0.074481655,
+        "flush": 0.000885183,
+        "inter_commit": 0.275657746,
+        "thread_cpu": 0.000102749,
+        "write": 4.071e-06,
+        "write_to_commit": 0.000945712
+      },
+      "source_stamp": {
+        "nanosec": 54321034,
+        "sec": 230
+      },
+      "in_observation": false,
+      "seconds_from_observation_start": 181.3822286730001,
+      "seconds_after_observation_end": 1.3793101699993713
+    },
+    {
+      "committed_monotonic_ns": 5909380966382,
+      "pending_after": 1,
+      "pending_before": 0,
+      "previous_source_stamp": {
+        "nanosec": 104318338,
+        "sec": 49
+      },
+      "seconds": {
+        "decode": 5.0582e-05,
+        "dequeue": 0.04108033,
+        "flush": 0.006383459,
+        "inter_commit": 0.152734304,
+        "thread_cpu": 0.000122823,
+        "write": 4.311e-06,
+        "write_to_commit": 0.006440899
+      },
+      "source_stamp": {
+        "nanosec": 154318338,
+        "sec": 49
+      },
+      "in_observation": true,
+      "seconds_from_observation_start": 0.357229226000527,
+      "seconds_after_observation_end": -179.6456892770002
+    }
+  ],
+  "timing_interpretation": "Only two inter-commit observations exceed0.1s. 0.152734304s is +0.357s after observation start (write_to_commit6.441ms, pending_before0); 0.275657746s is +1.379s after observation ended, in cleanup (write_to_commit0.946ms, pending_before0). These gaps exceed individual writer work and can include waiting/source delivery/scheduling. Neither exceeds original0.5s gate; neither reproduces old0.75s committed progress stall. No root-cause attribution beyond those measured stages.",
+  "historic_failure_disposition": {
+    "status": "UNRESOLVED_ACTUAL_MOTION_INTERRUPTION_RETAINED",
+    "reference": "../motion-recording-analysis/independent-heartbeat-review.json",
+    "actual_impact": "dynamic02 motion unexpectedly entered FAULT at sim306.950734 and remained stopped FAULT by307.950734; the intended moving-object scenario could not continue. Concurrent ego had7 stale-trajectory frames before fresh trajectories resumed. Earlier native obstacle stop remains valid only for its own interval.",
+    "safety_and_data": "Original recording deadline rejected stale committed acknowledgements and stopped the controlled motion; final archive complete/zero-drop means later drain preserved evidence, not that execution succeeded. No basis to relax either safety gate or erase task interruption.",
+    "recovery_evidence": "Old dynamic02 summary records owned dynamic object removed and original map restored after task cleanup. This proves controlled cleanup/recovery of the environment, not automatic resumption of interrupted motion.",
+    "restart_boundary": "Current MotionProgress.prepare_start rejects FAULT without reset. Operator must end/clean up affected task as required, reset or delete/reconfigure motion and start a new identity; exact fault-reset restart path was not separately exercised by this review.",
+    "new_run_effect": "Current180s success validates this bounded observed run and added timing diagnostics. No production change addressed the old writer stall mechanism, so do not describe its root cause as repaired.",
+    "next_disposition": "May continue independently authorized remaining new-version30min validation once other required reviews pass. Its success would not close this historical actual interruption. Do not repeat180s indefinitely or mine old missing stage timestamps. If this is the sole remaining issue, present concrete interruption/recovery/unknown recurrence impact for explicit user acceptance or defer acceptance; do not silently waive."
+  },
+  "raw_and_scope_limits": [
+    "Original bag decoded read-only immutable, no ROS node/control/test launched by this reviewer.",
+    "Bag timestamp is simulation time; ACK recipient wall clock is not persisted, so exact subscriber acceptance age cannot be reconstructed independently. Production motion remaining RUNNING and lease evidence supplement it.",
+    "Native planning-to-stop physical clearance causality is covered by the separate reviewer; this report focuses full-duration writer/ACK/phase/lease/stale boundaries.",
+    "No historical source/failed raw data was modified."
+  ]
+}

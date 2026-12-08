@@ -1,0 +1,960 @@
+"""Single-tick CARLA runtime and S4 ROS2 truth/input adapter."""
+
+from __future__ import annotations
+
+import math
+import struct
+import threading
+import time
+from typing import Optional
+
+import rclpy
+from builtin_interfaces.msg import Time
+from carla_sim_msgs.msg import (
+    AppliedControl, CollisionEvent, ControlCommand, ControlLease, TaskContext,
+    VehicleGeometry,
+)
+from carla_sim_msgs.srv import DeleteObstacle, SetInitialPose, UpsertObstacle
+from geometry_msgs.msg import PoseStamped, TransformStamped
+from location_msgs.msg import Location
+from nav_msgs.msg import OccupancyGrid, Odometry, Path as NavPath
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rosgraph_msgs.msg import Clock
+from sensor_msgs.msg import PointCloud2, PointField
+from std_msgs.msg import Header, UInt8, UInt8MultiArray, UInt16
+from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
+from vcu_msgs.msg import ChassisInfo
+
+from .adapter_core import (
+    ControlGate,
+    ControlRequest,
+    GridSpec,
+    carla_actor_pose_from_rear_axle,
+    box_corners_in_map,
+    carla_velocity_to_base,
+    map_to_base,
+    rasterize_polygons,
+    rear_axle_offset_from_world_wheels,
+    rear_axle_pose_from_carla,
+    sample_polygon_perimeter,
+)
+from .coordinates import BUSINESS_MAP_TRANSFORM
+from .tracker_core import LeaseGate
+
+
+def _stamp(seconds: float) -> Time:
+    whole = math.floor(seconds)
+    return Time(sec=int(whole), nanosec=int(round((seconds - whole) * 1e9)))
+
+
+def _quaternion_from_yaw(yaw: float):
+    half = 0.5 * yaw
+    return 0.0, 0.0, math.sin(half), math.cos(half)
+
+
+def _point_cloud(stamp: Time, points: list[tuple[float, float, float]]) -> PointCloud2:
+    message = PointCloud2()
+    message.header = Header(stamp=stamp, frame_id="base_link")
+    message.height = 1
+    message.width = len(points)
+    message.fields = [
+        PointField(name="x", offset=0, datatype=PointField.FLOAT32, count=1),
+        PointField(name="y", offset=4, datatype=PointField.FLOAT32, count=1),
+        PointField(name="z", offset=8, datatype=PointField.FLOAT32, count=1),
+    ]
+    message.is_bigendian = False
+    message.point_step = 12
+    message.row_step = 12 * len(points)
+    message.data = b"".join(struct.pack("<fff", *point) for point in points)
+    message.is_dense = True
+    return message
+
+
+class CarlaRuntime(Node):
+    """Own the CARLA synchronous tick and publish one coherent truth frame."""
+
+    def __init__(self) -> None:
+        super().__init__("carla_runtime")
+        self._declare_parameters()
+        self._lock = threading.Lock()
+        self._owned_actors = []
+        self._obstacles = []
+        self._obstacles_by_id = {}
+        self._operation_sequence = 0
+        self._faulted = False
+        self._ignored_ground_collisions = 0
+        self._last_control_signature = None
+        self._last_sim_seconds = 0.0
+        self._last_tick_monotonic: Optional[float] = None
+        self._actual_path = NavPath()
+        self._scene_epoch = self.get_parameter("scene_epoch").value
+        self._task_id = self.get_parameter("task_id").value
+        self._control_allowed = self.get_parameter("control_allowed").value
+        self._context_control_allowed = True
+        self._lease = LeaseGate(self._scene_epoch, self._task_id)
+        self._require_lease = self.get_parameter("require_control_lease").value
+        self._gate = ControlGate(self.get_parameter("control_timeout_seconds").value)
+        self._grid_spec = GridSpec(
+            resolution=self.get_parameter("grid.resolution").value,
+            width=self.get_parameter("grid.width").value,
+            height=self.get_parameter("grid.height").value,
+            origin_x=self.get_parameter("grid.origin_x").value,
+            origin_y=self.get_parameter("grid.origin_y").value,
+        )
+        self._grid_spec.validate()
+        try:
+            self._connect_carla()
+            self._create_publishers()
+            self._create_scene_services()
+            self._spawn_collision_sensor()
+            self._control_subscription = self.create_subscription(
+                ControlCommand,
+                "/sim/control_cmd",
+                self._on_control,
+                self._reliable(1),
+            )
+            self.create_subscription(
+                ControlLease, "/sim/control_lease", self._on_lease, self._reliable(1)
+            )
+            context_qos = self._reliable(1)
+            context_qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
+            self.create_subscription(
+                TaskContext, "/sim/task_context", self._on_task_context, context_qos
+            )
+            self._timer = self.create_timer(
+                self.get_parameter("fixed_delta_seconds").value, self._tick
+            )
+        except Exception:
+            self._cleanup_carla()
+            raise
+        self.get_logger().info(
+            "CARLA runtime ready: Python=%s CARLA=%s map=%s ego=%s "
+            "rear_axle_x=%.6f m wheelbase=%.6f m task_id=%s "
+            "scene_epoch=%d control_allowed=%s require_control_lease=%s"
+            % (
+                __import__("sys").executable,
+                self._client.get_server_version(),
+                self._map_name,
+                self._ego.type_id,
+                self._rear_axle_offset_x,
+                self._measured_wheelbase,
+                self._task_id,
+                self._scene_epoch,
+                self._control_allowed,
+                self._require_lease,
+            )
+        )
+
+    def _declare_parameters(self) -> None:
+        defaults = {
+            "host": "127.0.0.1",
+            "port": 2000,
+            "carla_timeout_seconds": 10.0,
+            "expected_map_suffix": "OpenDriveMap",
+            "fixed_delta_seconds": 0.05,
+            "ego_blueprint": "vehicle.tesla.model3",
+            "ego_role_name": "planning_sim_ego",
+            "spawn_ego": True,
+            "spawn.x": -37.088904855142125,
+            "spawn.y": 38.26966183846173,
+            "spawn.z": 1.0,
+            "spawn.yaw_degrees": 1.373720450951134,
+            "spawn_test_obstacles": False,
+            "obstacle_blueprint": "static.prop.trafficcone01",
+            "scene_epoch": 1,
+            "task_id": "s4_acceptance",
+            "control_allowed": False,
+            "require_control_lease": False,
+            "control_timeout_seconds": 0.5,
+            "point_spacing": 0.1,
+            "grid.resolution": 0.05,
+            "grid.width": 600,
+            "grid.height": 400,
+            "grid.origin_x": -5.0,
+            "grid.origin_y": -10.0,
+        }
+        for name, value in defaults.items():
+            self.declare_parameter(name, value)
+
+    @staticmethod
+    def _reliable(depth: int) -> QoSProfile:
+        return QoSProfile(
+            history=HistoryPolicy.KEEP_LAST,
+            depth=depth,
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.VOLATILE,
+        )
+
+    def _connect_carla(self) -> None:
+        import carla
+
+        self._carla = carla
+        self._client = carla.Client(
+            self.get_parameter("host").value, self.get_parameter("port").value
+        )
+        self._client.set_timeout(self.get_parameter("carla_timeout_seconds").value)
+        self._world = self._client.get_world()
+        self._original_settings = self._world.get_settings()
+        self._map_name = self._world.get_map().name
+        expected_map_suffix = self.get_parameter("expected_map_suffix").value
+        if expected_map_suffix and not self._map_name.endswith(
+            expected_map_suffix
+        ):
+            raise RuntimeError(
+                f"wrong CARLA map {self._map_name!r}; expected a map ending "
+                f"with {expected_map_suffix!r}. Load the validated business "
+                "OpenDRIVE ground before starting the S4 runtime."
+            )
+        settings = self._world.get_settings()
+        settings.synchronous_mode = True
+        settings.fixed_delta_seconds = self.get_parameter("fixed_delta_seconds").value
+        settings.substepping = True
+        settings.max_substep_delta_time = 0.01
+        settings.max_substeps = 10
+        self._world.apply_settings(settings)
+        self._ego = self._find_or_spawn_ego()
+        # A newly spawned actor can still expose its pre-first-tick transform
+        # while wheel positions already use Unreal world centimetres. Advance
+        # exactly one initialization frame before measuring their relationship.
+        initialization_frame = self._world.tick()
+        initialization_snapshot = self._world.get_snapshot()
+        if initialization_snapshot.frame != initialization_frame:
+            raise RuntimeError(
+                "initial tick/snapshot mismatch: "
+                f"tick={initialization_frame}, "
+                f"snapshot={initialization_snapshot.frame}"
+            )
+        physics = self._ego.get_physics_control()
+        self._steer_max = math.radians(min(
+            wheel.max_steer_angle for wheel in physics.wheels[:2]
+        ))
+        self._steer_curve = [(p.x, p.y) for p in physics.steering_curve]
+        wheel_positions = [wheel.position for wheel in physics.wheels]
+        actor_transform = self._ego.get_transform()
+        try:
+            (
+                self._rear_axle_offset_x,
+                self._measured_wheelbase,
+            ) = rear_axle_offset_from_world_wheels(
+                actor_transform.location.x,
+                actor_transform.location.y,
+                actor_transform.rotation.yaw,
+                [(position.x, position.y) for position in wheel_positions],
+            )
+        except ValueError as error:
+            raise RuntimeError(
+                "ego vehicle wheel geometry is unavailable"
+            ) from error
+        if not (
+            -3.0 < self._rear_axle_offset_x < -0.1
+            and 1.0 < self._measured_wheelbase < 5.0
+        ):
+            raise RuntimeError(
+                "implausible rear-axle measurement: "
+                f"offset={self._rear_axle_offset_x:.6f} m, "
+                f"wheelbase={self._measured_wheelbase:.6f} m, "
+                "actor="
+                f"({actor_transform.location.x:.6f},"
+                f"{actor_transform.location.y:.6f},"
+                f"{actor_transform.rotation.yaw:.6f}), "
+                "wheels_cm="
+                f"{[(position.x, position.y) for position in wheel_positions]}"
+            )
+        if self.get_parameter("spawn_test_obstacles").value:
+            self._spawn_test_obstacles()
+
+    def _find_or_spawn_ego(self):
+        role_name = self.get_parameter("ego_role_name").value
+        for actor in self._world.get_actors().filter("vehicle.*"):
+            if actor.attributes.get("role_name") == role_name:
+                return actor
+        if not self.get_parameter("spawn_ego").value:
+            raise RuntimeError(f"no existing ego actor has role_name={role_name!r}")
+        matches = self._world.get_blueprint_library().filter(
+            self.get_parameter("ego_blueprint").value
+        )
+        if not matches:
+            raise RuntimeError("configured ego blueprint is unavailable")
+        blueprint = matches[0]
+        if blueprint.has_attribute("role_name"):
+            blueprint.set_attribute("role_name", role_name)
+        actor = self._world.try_spawn_actor(
+            blueprint,
+            self._carla.Transform(
+                self._carla.Location(
+                    x=self.get_parameter("spawn.x").value,
+                    y=self.get_parameter("spawn.y").value,
+                    z=self.get_parameter("spawn.z").value,
+                ),
+                self._carla.Rotation(
+                    yaw=self.get_parameter("spawn.yaw_degrees").value
+                ),
+            ),
+        )
+        if actor is None:
+            raise RuntimeError("failed to spawn the configured ego vehicle")
+        actor.apply_control(self._carla.VehicleControl(brake=1.0))
+        self._owned_actors.append(actor)
+        return actor
+
+    def _spawn_test_obstacles(self) -> None:
+        matches = self._world.get_blueprint_library().filter(
+            self.get_parameter("obstacle_blueprint").value
+        )
+        if not matches:
+            raise RuntimeError("configured obstacle blueprint is unavailable")
+        ego_transform = self._ego.get_transform()
+        yaw = math.radians(ego_transform.rotation.yaw)
+        for forward, left in ((12.0, 0.0), (8.0, 4.0), (8.0, -4.0)):
+            carla_dx = math.cos(yaw) * forward + math.sin(yaw) * left
+            carla_dy = math.sin(yaw) * forward - math.cos(yaw) * left
+            actor = self._world.try_spawn_actor(
+                matches[0],
+                self._carla.Transform(
+                    self._carla.Location(
+                        x=ego_transform.location.x + carla_dx,
+                        y=ego_transform.location.y + carla_dy,
+                        z=0.0,
+                    ),
+                    self._carla.Rotation(yaw=ego_transform.rotation.yaw),
+                ),
+            )
+            if actor is None:
+                raise RuntimeError(
+                    f"failed to spawn test obstacle at base ({forward}, {left})"
+                )
+            self._owned_actors.append(actor)
+            self._obstacles.append(actor)
+
+    def _spawn_collision_sensor(self) -> None:
+        blueprint = self._world.get_blueprint_library().find("sensor.other.collision")
+        sensor = self._world.spawn_actor(
+            blueprint, self._carla.Transform(), attach_to=self._ego
+        )
+        sensor.listen(self._on_collision)
+        self._owned_actors.append(sensor)
+
+    def _on_collision(self, event) -> None:
+        impulse = event.normal_impulse
+        impulse_norm = math.sqrt(
+            impulse.x ** 2 + impulse.y ** 2 + impulse.z ** 2
+        )
+        other_type = event.other_actor.type_id
+        message = CollisionEvent()
+        message.header = Header(
+            stamp=_stamp(self._last_sim_seconds), frame_id="base_link"
+        )
+        message.scene_epoch = self._scene_epoch
+        message.task_id = self._task_id
+        message.carla_frame = event.frame
+        message.other_actor_type = other_type
+        message.normal_impulse.x = impulse.x
+        message.normal_impulse.y = impulse.y
+        message.normal_impulse.z = impulse.z
+        if event.other_actor.id == 0 and self._map_name.endswith("OpenDriveMap"):
+            message.ignored = True
+            message.reason = "OpenDRIVE carrier mesh"
+            self._collision_pub.publish(message)
+            self._ignored_ground_collisions += 1
+            if self._ignored_ground_collisions == 1:
+                self.get_logger().warning(
+                    "ignored OpenDRIVE carrier-mesh collision: "
+                    f"frame={event.frame} type={other_type} "
+                    f"actor={event.other_actor.id} "
+                    f"impulse={impulse_norm:.6f}"
+                )
+            return
+        message.ignored = False
+        message.reason = "vehicle collision"
+        self._collision_pub.publish(message)
+        self._faulted = True
+        self.get_logger().error(
+            f"collision at CARLA frame {event.frame} with {other_type} "
+            f"actor={event.other_actor.id} impulse={impulse_norm:.6f}"
+        )
+
+    def _create_publishers(self) -> None:
+        reliable = self._reliable(10)
+        self._clock_pub = self.create_publisher(Clock, "/clock", self._reliable(1))
+        self._odom_pub = self.create_publisher(Odometry, "/chassis/odom", reliable)
+        self._pose_pub = self.create_publisher(Location, "/pose", reliable)
+        self._chassis_pub = self.create_publisher(ChassisInfo, "/chassis_info", reliable)
+        self._grid_pub = self.create_publisher(OccupancyGrid, "/occupancy_grid", reliable)
+        self._cloud_pub = self.create_publisher(PointCloud2, "/segmented_cloud_pure", reliable)
+        self._locate_pub = self.create_publisher(UInt8, "/locate_type", reliable)
+        self._state_pub = self.create_publisher(UInt8MultiArray, "/chassis/state", reliable)
+        self._stop_pub = self.create_publisher(UInt8, "/up_control_stop", reliable)
+        self._stop_all_pub = self.create_publisher(UInt8, "/up_control_stop_all", reliable)
+        self._diagnose_pub = self.create_publisher(UInt16, "/trouble/diagnose", reliable)
+        self._applied_pub = self.create_publisher(
+            AppliedControl, "/sim/applied_control", self._reliable(1)
+        )
+        self._actual_path_pub = self.create_publisher(
+            NavPath, "/sim/actual_path", self._reliable(10)
+        )
+        geometry_qos = self._reliable(1)
+        geometry_qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
+        self._geometry_pub = self.create_publisher(
+            VehicleGeometry, "/sim/vehicle_geometry", geometry_qos
+        )
+        geometry = VehicleGeometry()
+        geometry.wheelbase_m = self._measured_wheelbase
+        geometry.max_steer_rad = self._steer_max
+        geometry.speed_kmh = [p[0] for p in self._steer_curve]
+        geometry.steer_fraction = [p[1] for p in self._steer_curve]
+        self._geometry_pub.publish(geometry)
+        self._tf_pub = TransformBroadcaster(self)
+        self._static_tf_pub = StaticTransformBroadcaster(self)
+        static = TransformStamped()
+        static.header.frame_id = "map"
+        static.child_frame_id = "odom"
+        static.transform.rotation.w = 1.0
+        self._static_tf_pub.sendTransform(static)
+
+    def _create_scene_services(self) -> None:
+        self.create_service(
+            SetInitialPose, "/sim/runtime/set_initial_pose",
+            self._set_initial_pose,
+        )
+        self.create_service(
+            UpsertObstacle, "/sim/runtime/upsert_obstacle",
+            self._upsert_obstacle,
+        )
+        self.create_service(
+            DeleteObstacle, "/sim/runtime/delete_obstacle",
+            self._delete_obstacle,
+        )
+
+    def _operation_id(self, operation: str) -> str:
+        self._operation_sequence += 1
+        return f"runtime-{operation}-{self._scene_epoch}-{self._operation_sequence}"
+
+    @staticmethod
+    def _pose_yaw(pose) -> float:
+        quaternion = pose.orientation
+        values = (
+            pose.position.x, pose.position.y, quaternion.x, quaternion.y,
+            quaternion.z, quaternion.w,
+        )
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("pose contains a non-finite value")
+        norm = sum(value * value for value in (
+            quaternion.x, quaternion.y, quaternion.z, quaternion.w
+        ))
+        if abs(norm - 1.0) > 0.01:
+            raise ValueError("pose quaternion is not normalized")
+        if abs(quaternion.x) > 1e-3 or abs(quaternion.y) > 1e-3:
+            raise ValueError("only planar yaw poses are supported")
+        return math.atan2(
+            2.0 * (quaternion.w * quaternion.z + quaternion.x * quaternion.y),
+            1.0 - 2.0 * (quaternion.y ** 2 + quaternion.z ** 2),
+        )
+
+    def _editing_error(self, scene_epoch: int) -> str:
+        if scene_epoch != self._scene_epoch:
+            return (
+                f"STALE_SCENE_EPOCH: request {scene_epoch} != "
+                f"runtime {self._scene_epoch}"
+            )
+        velocity = self._ego.get_velocity()
+        speed = math.sqrt(velocity.x ** 2 + velocity.y ** 2 + velocity.z ** 2)
+        if speed >= 0.05:
+            return f"VEHICLE_NOT_STOPPED: actual speed is {speed:.3f} m/s"
+        if self._faulted:
+            return "RUNTIME_FAULT: collision/runtime fault is active"
+        if self._require_lease and self._lease.valid(
+            self._last_sim_seconds, time.monotonic()
+        ):
+            return "TASK_RUNNING: control lease is active"
+        return ""
+
+    @staticmethod
+    def _reject(response, operation_id: str, error: Exception | str):
+        message = str(error)
+        response.accepted = False
+        response.operation_id = operation_id
+        response.error_code = message.split(":", 1)[0]
+        response.message = message
+        return response
+
+    @staticmethod
+    def _accept(response, operation_id: str, message: str):
+        response.accepted = True
+        response.operation_id = operation_id
+        response.error_code = ""
+        response.message = message
+        return response
+
+    def _set_initial_pose(self, request, response):
+        operation_id = self._operation_id("set-pose")
+        error = self._editing_error(request.scene_epoch)
+        if error:
+            return self._reject(response, operation_id, error)
+        if request.pose.header.frame_id != "map":
+            return self._reject(
+                response, operation_id,
+                "FRAME_INVALID: initial pose frame must be map",
+            )
+        try:
+            yaw = self._pose_yaw(request.pose.pose)
+            actor_x, actor_y, actor_yaw = carla_actor_pose_from_rear_axle(
+                BUSINESS_MAP_TRANSFORM,
+                request.pose.pose.position.x, request.pose.pose.position.y,
+                yaw, self._rear_axle_offset_x,
+            )
+            current = self._ego.get_transform()
+            self._ego.apply_control(self._carla.VehicleControl(brake=1.0))
+            self._ego.set_target_velocity(self._carla.Vector3D())
+            self._ego.set_target_angular_velocity(self._carla.Vector3D())
+            self._ego.set_transform(self._carla.Transform(
+                self._carla.Location(x=actor_x, y=actor_y, z=current.location.z),
+                self._carla.Rotation(yaw=actor_yaw),
+            ))
+            actual = self._ego.get_transform()
+            actual_pose = rear_axle_pose_from_carla(
+                BUSINESS_MAP_TRANSFORM, actual.location.x, actual.location.y,
+                actual.rotation.yaw, self._rear_axle_offset_x,
+            )
+            response.actual_pose = self._map_pose_message(
+                actual_pose.x, actual_pose.y, actual_pose.yaw
+            )
+        except (RuntimeError, ValueError) as exc:
+            return self._reject(response, operation_id, f"POSE_APPLY_FAILED: {exc}")
+        return self._accept(response, operation_id, "initial pose applied and read back")
+
+    def _map_pose_message(self, x_value: float, y_value: float, yaw: float):
+        result = PoseStamped()
+        result.header.stamp = _stamp(self._last_sim_seconds)
+        result.header.frame_id = "map"
+        result.pose.position.x = x_value
+        result.pose.position.y = y_value
+        result.pose.orientation.z = math.sin(0.5 * yaw)
+        result.pose.orientation.w = math.cos(0.5 * yaw)
+        return result
+
+    def _upsert_obstacle(self, request, response):
+        operation_id = self._operation_id("upsert-obstacle")
+        error = self._editing_error(request.scene_epoch)
+        if error:
+            return self._reject(response, operation_id, error)
+        if request.pose.header.frame_id != "map":
+            return self._reject(
+                response, operation_id,
+                "FRAME_INVALID: obstacle pose frame must be map",
+            )
+        if (not request.obstacle_id or any(
+            character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-"
+            for character in request.obstacle_id
+        )):
+            return self._reject(
+                response, operation_id,
+                "OBSTACLE_ID_INVALID: use letters, digits, dot, dash or underscore",
+            )
+        configured_blueprint = self.get_parameter("obstacle_blueprint").value
+        if request.blueprint_id != configured_blueprint:
+            return self._reject(
+                response, operation_id,
+                f"BLUEPRINT_NOT_ALLOWED: only {configured_blueprint} is validated",
+            )
+        try:
+            yaw = self._pose_yaw(request.pose.pose)
+            x_value, y_value = BUSINESS_MAP_TRANSFORM.map_to_carla(
+                request.pose.pose.position.x, request.pose.pose.position.y
+            )
+            transform = self._carla.Transform(
+                self._carla.Location(x=x_value, y=y_value, z=0.0),
+                self._carla.Rotation(
+                    yaw=BUSINESS_MAP_TRANSFORM.map_yaw_to_carla_degrees(yaw)
+                ),
+            )
+            actor = self._obstacles_by_id.get(request.obstacle_id)
+            moving_existing_actor = actor is not None and actor.is_alive
+            if moving_existing_actor:
+                if actor.type_id != request.blueprint_id:
+                    return self._reject(
+                        response, operation_id,
+                        "BLUEPRINT_CHANGE_UNSUPPORTED: delete then recreate obstacle",
+                    )
+                actor.set_transform(transform)
+            else:
+                matches = self._world.get_blueprint_library().filter(
+                    request.blueprint_id
+                )
+                if not matches:
+                    return self._reject(
+                        response, operation_id,
+                        "BLUEPRINT_UNAVAILABLE: CARLA blueprint was not found",
+                    )
+                actor = self._world.try_spawn_actor(matches[0], transform)
+                if actor is None:
+                    return self._reject(
+                        response, operation_id,
+                        "ACTOR_SPAWN_FAILED: requested pose is occupied or invalid",
+                    )
+                self._owned_actors.append(actor)
+                self._obstacles.append(actor)
+                self._obstacles_by_id[request.obstacle_id] = actor
+            # In synchronous CARLA worlds spawn/set_transform can become visible
+            # on the following simulation frame. An immediate get_transform()
+            # may therefore persist the previous pose. Report the validated
+            # transform submitted to CARLA; later truth/occupancy still comes
+            # from the actor after the runtime advances the world.
+            response.actual_pose = self._map_pose_message(
+                request.pose.pose.position.x,
+                request.pose.pose.position.y,
+                yaw,
+            )
+            response.actor_id = actor.id
+            response.dimensions.x = 2.0 * actor.bounding_box.extent.x
+            response.dimensions.y = 2.0 * actor.bounding_box.extent.y
+            response.dimensions.z = 2.0 * actor.bounding_box.extent.z
+        except (RuntimeError, ValueError) as exc:
+            return self._reject(
+                response, operation_id, f"OBSTACLE_APPLY_FAILED: {exc}"
+            )
+        return self._accept(response, operation_id, "obstacle transform submitted")
+
+    def _delete_obstacle(self, request, response):
+        operation_id = self._operation_id("delete-obstacle")
+        error = self._editing_error(request.scene_epoch)
+        if error:
+            return self._reject(response, operation_id, error)
+        actor = self._obstacles_by_id.get(request.obstacle_id)
+        if actor is None or not actor.is_alive:
+            return self._reject(
+                response, operation_id,
+                f"OBSTACLE_NOT_FOUND: {request.obstacle_id}",
+            )
+        try:
+            actor.destroy()
+        except RuntimeError as exc:
+            return self._reject(
+                response, operation_id, f"ACTOR_DESTROY_FAILED: {exc}"
+            )
+        del self._obstacles_by_id[request.obstacle_id]
+        self._obstacles = [item for item in self._obstacles if item.id != actor.id]
+        return self._accept(response, operation_id, "obstacle deleted")
+
+    def _on_task_context(self, message: TaskContext) -> None:
+        if message.scene_epoch < self._scene_epoch:
+            self.get_logger().warning(
+                f"ignored stale task context epoch {message.scene_epoch}"
+            )
+            return
+        changed = (
+            message.scene_epoch != self._scene_epoch
+            or message.task_id != self._task_id
+        )
+        if changed:
+            velocity = self._ego.get_velocity()
+            speed = math.sqrt(
+                velocity.x ** 2 + velocity.y ** 2 + velocity.z ** 2
+            )
+            if speed >= 0.05:
+                self._faulted = True
+                self.get_logger().error(
+                    "rejected task context change while vehicle moves at "
+                    f"{speed:.3f} m/s"
+                )
+                return
+            with self._lock:
+                self._scene_epoch = message.scene_epoch
+                self._task_id = message.task_id
+                self._gate.reset()
+                self._lease.reset(self._scene_epoch, self._task_id)
+                self._actual_path = NavPath()
+        self._context_control_allowed = message.control_allowed
+
+    def _on_lease(self, message: ControlLease) -> None:
+        stamp = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+        with self._lock:
+            self._lease.receive(
+                message.scene_epoch, message.task_id, message.sequence,
+                message.enabled, stamp, self._last_sim_seconds, time.monotonic(),
+            )
+
+    def _on_control(self, message: ControlCommand) -> None:
+        seconds = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+        command = ControlRequest(
+            scene_epoch=message.scene_epoch,
+            task_id=message.task_id,
+            sequence=message.sequence,
+            stamp_seconds=seconds,
+            throttle=message.throttle,
+            brake=message.brake,
+            steer=message.steer,
+        )
+        with self._lock:
+            accepted = self._gate.receive(
+                command,
+                scene_epoch=self._scene_epoch,
+                task_id=self._task_id,
+                now_sim=self._last_sim_seconds,
+                now_monotonic=time.monotonic(),
+            )
+        if not accepted:
+            self.get_logger().warning(f"rejected control sequence {message.sequence}")
+
+    def _tick(self) -> None:
+        started = time.monotonic()
+        with self._lock:
+            command = self._gate.output(
+                scene_epoch=self._scene_epoch,
+                task_id=self._task_id,
+                now_sim=self._last_sim_seconds,
+                now_monotonic=started,
+                control_allowed=(self._control_allowed
+                    and self._context_control_allowed and (
+                    not self._require_lease
+                    or self._lease.valid(self._last_sim_seconds, started)
+                )),
+                faulted=self._faulted,
+            )
+        requested_control = self._carla.VehicleControl(
+            throttle=command.throttle,
+            brake=command.brake,
+            steer=command.steer,
+            reverse=False,
+            hand_brake=False,
+            manual_gear_shift=False,
+        )
+        self._ego.apply_control(requested_control)
+        actual_control = self._ego.get_control()
+        signature = (
+            round(actual_control.throttle, 3),
+            round(actual_control.brake, 3),
+            round(actual_control.steer, 3),
+            command.reason,
+        )
+        if signature != self._last_control_signature:
+            self.get_logger().info(
+                "applied control: throttle=%.3f brake=%.3f steer=%.3f "
+                "accepted=%s reason=%s sequence=%d"
+                % (
+                    actual_control.throttle,
+                    actual_control.brake,
+                    actual_control.steer,
+                    command.accepted,
+                    command.reason,
+                    command.source_sequence,
+                )
+            )
+            self._last_control_signature = signature
+        frame = self._world.tick()
+        snapshot = self._world.get_snapshot()
+        if snapshot.frame != frame:
+            raise RuntimeError(
+                f"tick/snapshot mismatch: tick={frame}, snapshot={snapshot.frame}"
+            )
+        sim_seconds = snapshot.timestamp.elapsed_seconds
+        stamp = _stamp(sim_seconds)
+        self._last_sim_seconds = sim_seconds
+        self._publish_clock(stamp)
+        base_pose = self._publish_truth(stamp)
+        if frame % 4 == 0:
+            self._publish_actual_path(stamp, base_pose)
+        if frame % 2 == 0:
+            self._publish_obstacles(stamp, base_pose)
+        if frame % 20 == 0:
+            self._publish_compatibility()
+        self._publish_applied(stamp, frame, command, actual_control)
+        elapsed = time.monotonic() - started
+        self._last_tick_monotonic = started
+        period = self.get_parameter("fixed_delta_seconds").value
+        if elapsed > period * 1.5:
+            self.get_logger().warning(
+                f"CARLA tick/publish over budget: {elapsed:.4f}s > {period:.4f}s"
+            )
+
+    def _publish_clock(self, stamp: Time) -> None:
+        self._clock_pub.publish(Clock(clock=stamp))
+
+    def _publish_truth(self, stamp: Time):
+        actor_transform = self._ego.get_transform()
+        pose = rear_axle_pose_from_carla(
+            BUSINESS_MAP_TRANSFORM,
+            actor_transform.location.x,
+            actor_transform.location.y,
+            actor_transform.rotation.yaw,
+            self._rear_axle_offset_x,
+        )
+        velocity = self._ego.get_velocity()
+        base_velocity = carla_velocity_to_base(
+            velocity.x, velocity.y, velocity.z, pose.yaw
+        )
+        angular = self._ego.get_angular_velocity()
+        yaw_rate = -math.radians(angular.z)
+        quaternion = _quaternion_from_yaw(pose.yaw)
+
+        odom = Odometry()
+        odom.header = Header(stamp=stamp, frame_id="odom")
+        odom.child_frame_id = "base_link"
+        odom.pose.pose.position.x = pose.x
+        odom.pose.pose.position.y = pose.y
+        odom.pose.pose.position.z = actor_transform.location.z
+        (
+            odom.pose.pose.orientation.x,
+            odom.pose.pose.orientation.y,
+            odom.pose.pose.orientation.z,
+            odom.pose.pose.orientation.w,
+        ) = quaternion
+        (
+            odom.twist.twist.linear.x,
+            odom.twist.twist.linear.y,
+            odom.twist.twist.linear.z,
+        ) = base_velocity
+        odom.twist.twist.angular.z = yaw_rate
+        self._odom_pub.publish(odom)
+
+        location = Location()
+        location.header = Header(stamp=stamp, frame_id="map")
+        location.pose = odom.pose.pose
+        location.x_dev = 0.0
+        self._pose_pub.publish(location)
+
+        transform = TransformStamped()
+        transform.header = Header(stamp=stamp, frame_id="odom")
+        transform.child_frame_id = "base_link"
+        transform.transform.translation.x = pose.x
+        transform.transform.translation.y = pose.y
+        transform.transform.translation.z = actor_transform.location.z
+        transform.transform.rotation = odom.pose.pose.orientation
+        self._tf_pub.sendTransform(transform)
+
+        chassis = ChassisInfo()
+        chassis.header = Header(stamp=stamp, frame_id="base_link")
+        chassis.vcu_status = "SIMULATED_PARTIAL"
+        chassis.real_speed = float(base_velocity[0] * 3.6)
+        try:
+            left = self._ego.get_wheel_steer_angle(
+                self._carla.VehicleWheelLocation.FL_Wheel
+            )
+            right = self._ego.get_wheel_steer_angle(
+                self._carla.VehicleWheelLocation.FR_Wheel
+            )
+            chassis.real_angle = float(0.5 * (left + right))
+        except (AttributeError, RuntimeError):
+            chassis.real_angle = 0.0
+        chassis.left_wheel_speed = chassis.real_speed
+        chassis.right_wheel_speed = chassis.real_speed
+        self._chassis_pub.publish(chassis)
+        return pose
+
+    def _publish_actual_path(self, stamp: Time, base_pose) -> None:
+        pose = PoseStamped()
+        pose.header = Header(stamp=stamp, frame_id="map")
+        pose.pose.position.x = base_pose.x
+        pose.pose.position.y = base_pose.y
+        (
+            pose.pose.orientation.x, pose.pose.orientation.y,
+            pose.pose.orientation.z, pose.pose.orientation.w,
+        ) = _quaternion_from_yaw(base_pose.yaw)
+        self._actual_path.header = pose.header
+        self._actual_path.poses.append(pose)
+        if len(self._actual_path.poses) > 300:
+            del self._actual_path.poses[:-300]
+        self._actual_path_pub.publish(self._actual_path)
+
+    def _publish_obstacles(self, stamp: Time, base_pose) -> None:
+        polygons = []
+        points = []
+        for actor in self._obstacles:
+            if not actor.is_alive:
+                continue
+            transform = actor.get_transform()
+            box = actor.bounding_box
+            corners = box_corners_in_map(
+                BUSINESS_MAP_TRANSFORM,
+                transform.location.x,
+                transform.location.y,
+                transform.rotation.yaw,
+                box.location.x,
+                box.location.y,
+                box.rotation.yaw,
+                box.extent.x,
+                box.extent.y,
+            )
+            local_polygon = [map_to_base(point, base_pose) for point in corners]
+            polygons.append(local_polygon)
+            z_value = max(0.05, min(float(box.extent.z), 1.0))
+            points.extend(
+                (x_value, y_value, z_value)
+                for x_value, y_value in sample_polygon_perimeter(
+                    local_polygon, self.get_parameter("point_spacing").value
+                )
+            )
+        grid = OccupancyGrid()
+        grid.header = Header(stamp=stamp, frame_id="base_link")
+        grid.info.resolution = self._grid_spec.resolution
+        grid.info.width = self._grid_spec.width
+        grid.info.height = self._grid_spec.height
+        grid.info.origin.position.x = self._grid_spec.origin_x
+        grid.info.origin.position.y = self._grid_spec.origin_y
+        grid.info.origin.orientation.w = 1.0
+        grid.data = rasterize_polygons(polygons, self._grid_spec)
+        self._grid_pub.publish(grid)
+        self._cloud_pub.publish(_point_cloud(stamp, points))
+
+    def _publish_compatibility(self) -> None:
+        self._locate_pub.publish(UInt8(data=0))
+        self._state_pub.publish(UInt8MultiArray(data=[1]))
+        self._stop_pub.publish(UInt8(data=0))
+        self._stop_all_pub.publish(UInt8(data=0))
+        self._diagnose_pub.publish(UInt16(data=1 if self._faulted else 0))
+
+    def _publish_applied(
+        self, stamp: Time, frame: int, control, actual_control
+    ) -> None:
+        message = AppliedControl()
+        message.header = Header(stamp=stamp, frame_id="base_link")
+        message.scene_epoch = self._scene_epoch
+        message.task_id = self._task_id
+        message.source_sequence = control.source_sequence
+        message.applied_frame = frame
+        message.throttle = actual_control.throttle
+        message.brake = actual_control.brake
+        message.steer = actual_control.steer
+        message.accepted = control.accepted
+        message.reason = control.reason
+        self._applied_pub.publish(message)
+
+    def _cleanup_carla(self) -> None:
+        if self._ignored_ground_collisions:
+            self.get_logger().info(
+                "ignored %d OpenDRIVE carrier-mesh collision events"
+                % self._ignored_ground_collisions
+            )
+        if hasattr(self, "_ego") and self._ego.is_alive:
+            self._ego.apply_control(self._carla.VehicleControl(brake=1.0))
+        for actor in reversed(self._owned_actors):
+            if actor.is_alive:
+                actor.destroy()
+        self._owned_actors.clear()
+        if hasattr(self, "_world") and hasattr(self, "_original_settings"):
+            self._world.apply_settings(self._original_settings)
+
+    def destroy_node(self):
+        try:
+            self._cleanup_carla()
+        finally:
+            return super().destroy_node()
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node = None
+    try:
+        node = CarlaRuntime()
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,43 @@
+{
+  "status": "REVIEWED_FAILED_SERIES_ORIGINAL_STATE_RESTORED_ET5_OPEN",
+  "independent_reviewer": "review_dynamic",
+  "independent_recalculation": [
+    "237 total /108 start-cancel samples",
+    "1.439560281m displacement",
+    "single frame span violation index191:8678->8680",
+    "0 raw collisions / 0 observed missing wheel support",
+    "0.643021929m/s CARLA and odom horizontal peak",
+    "first 32 native points match prefix of167 GP; stage not arrived",
+    "CleanupGate replay agrees for all177 observations",
+    "restoration report and scene21 verified"
+  ],
+  "main_review": [
+    {
+      "file": "PROJECT_CONTRACT.md",
+      "added_lines": 6,
+      "append_only": true
+    },
+    {
+      "file": "docs/03_扩展任务/Extra-Task-5实施与验证记录.md",
+      "added_lines": 49,
+      "append_only": true
+    }
+  ],
+  "requirements_evidence": {
+    "continue_dynamic_validation": "entry-summary.json + dynamic-summary.json + raw series files",
+    "preserve_algorithms_and_tracker": "protected-final.json + restoration parameter readback",
+    "stop_on_first_failure": "one StartTask + one CancelTask, no second trial",
+    "preserve_scene_and_layout": "restore-original/ + final-continuous-readback.json + final-layout-readback.json",
+    "negative_evidence": "original result.json + observer-correction.json + series FAILED + task CANCELED report + log-negative-scan.json"
+  },
+  "remaining": [
+    "observer RPC/span timing cause not isolated",
+    "dynamic full curve/seams/fold-region coverage",
+    "performance/long duration",
+    "production fault-trigger cancel",
+    "remaining motion matrix and V1/V2/V3"
+  ],
+  "production_changes": false,
+  "build": "not run; no production source change",
+  "final_session": "log/startup-20261015-131512/"
+}

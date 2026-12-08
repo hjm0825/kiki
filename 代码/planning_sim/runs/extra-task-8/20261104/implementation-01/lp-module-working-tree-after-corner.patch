@@ -1,0 +1,1861 @@
+diff --git a/local_path_planner/CMakeLists.txt b/local_path_planner/CMakeLists.txt
+index d8665db..5f69b4f 100644
+--- a/local_path_planner/CMakeLists.txt
++++ b/local_path_planner/CMakeLists.txt
+@@ -1,6 +1,9 @@
+ cmake_minimum_required(VERSION 3.8)
+ project(local_path_planner)
+ 
++set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
++
+ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+   add_compile_options(-Wall -Wextra -Wpedantic)
+ endif()
+@@ -9,6 +12,7 @@ endif()
+ find_package(ament_cmake REQUIRED)
+ find_package(builtin_interfaces REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ find_package(geometry_msgs REQUIRED)  
+ find_package(tf2_geometry_msgs REQUIRED) 
+ find_package(tf2 REQUIRED) 
+@@ -59,6 +63,7 @@ add_executable(local_path_planner
+ 
+ ament_target_dependencies(local_path_planner 
+     PUBLIC
++  carla_sim_msgs
+     rclcpp
+     builtin_interfaces
+     geometry_msgs 
+@@ -106,11 +111,6 @@ target_include_directories(local_path_planner PUBLIC
+   $<INSTALL_INTERFACE:include>
+ )
+ 
+-# 手动添加 ld_planning_msgs include 路径（移至此处）
+-target_include_directories(local_path_planner PRIVATE 
+-  /opt/leador/hjm/src/corefunction/local_path_planner/install/ld_planning_msgs/include
+-)
+-
+ target_compile_features(local_path_planner PUBLIC c_std_99 cxx_std_17)
+ add_definitions(-DGLOG_USE_GLOG_EXPORT)
+ target_link_libraries(local_path_planner
+@@ -133,6 +133,24 @@ install(DIRECTORY launch
+   DESTINATION share/${PROJECT_NAME})
+ 
+ if(BUILD_TESTING)
++  # Compile the same production sources into the finite method fixture.
++  # The installed executable and its entry point remain unchanged.
++  get_target_property(candidate_test_sources local_path_planner SOURCES)
++  list(REMOVE_ITEM candidate_test_sources src/main.cpp)
++  add_executable(candidate_behavior_test test/candidate_behavior_test.cpp test/avoidance_connection_test.cpp ${candidate_test_sources})
++  target_include_directories(candidate_behavior_test PRIVATE $<TARGET_PROPERTY:local_path_planner,INCLUDE_DIRECTORIES>)
++  target_compile_definitions(candidate_behavior_test PRIVATE $<TARGET_PROPERTY:local_path_planner,COMPILE_DEFINITIONS>)
++  target_compile_features(candidate_behavior_test PRIVATE cxx_std_17)
++  target_link_libraries(candidate_behavior_test PRIVATE $<TARGET_PROPERTY:local_path_planner,LINK_LIBRARIES>)
++  add_test(NAME candidate_behavior_test COMMAND candidate_behavior_test)
++  set_tests_properties(candidate_behavior_test PROPERTIES TIMEOUT 45)
++  find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(diagnostic_trajectory_test test/diagnostic_trajectory_test.cpp TIMEOUT 30)
++  target_include_directories(diagnostic_trajectory_test PRIVATE include)
++  ament_target_dependencies(diagnostic_trajectory_test carla_sim_msgs ld_planning_msgs rclcpp)
++  ament_add_gtest(diagnostic_input_test test/diagnostic_input_test.cpp TIMEOUT 30)
++  target_include_directories(diagnostic_input_test PRIVATE include)
++  ament_target_dependencies(diagnostic_input_test carla_sim_msgs std_msgs rclcpp)
+   find_package(ament_lint_auto REQUIRED)
+   set(ament_cmake_copyright_FOUND TRUE)
+   set(ament_cmake_cpplint_FOUND TRUE)
+diff --git a/local_path_planner/include/local_path_planner/local_path_planner.h b/local_path_planner/include/local_path_planner/local_path_planner.h
+index 839fe3c..99e6b18 100644
+--- a/local_path_planner/include/local_path_planner/local_path_planner.h
++++ b/local_path_planner/include/local_path_planner/local_path_planner.h
+@@ -3,6 +3,7 @@
+ #define AUTO_PURE_PURSUIT_PLANNER_H
+ 
+ #include <cstdint>
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ #include <builtin_interfaces/msg/time.hpp>
+ 
+ // ================================
+@@ -299,6 +300,7 @@ class LocalPathPlanner
+   rclcpp::Time now() const { return clock_->now(); }
+   communication_msgs::NodeStatus getHeartbeatStatus() const;
+  private:
++  std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+   // ================================
+   // 第五部分：私有函数声明
+   // 修改消息类型和回调函数签名
+@@ -1032,6 +1034,14 @@ class LocalPathPlanner
+                      std::vector<double>& offset,
+                      std::vector<PoseStamped>& path, int start_index,
+                      int end_index);
++  bool checkAvoidanceConnection(const std::vector<PoseStamped>& reference,
++      const std::vector<double>& previous, double target, int preferred_start,
++      int end, std::vector<double>& offset, std::vector<PoseStamped>& path);
++  bool makeOffsetConnection(const std::vector<PoseStamped>& reference,
++      const std::vector<double>& previous, int begin, int end, double target,
++      std::vector<double>& offset) const;
++  bool checkOffsetGeometry(const std::vector<PoseStamped>& reference,
++      const std::vector<double>& offset) const;
+   bool check_line_ok_new(const std::vector<PoseStamped>& ori_path,
+                          std::vector<double>& offset,
+                          std::vector<PoseStamped>& path, int start_index,
+diff --git a/local_path_planner/package.xml b/local_path_planner/package.xml
+index 748aa80..4e77c97 100644
+--- a/local_path_planner/package.xml
++++ b/local_path_planner/package.xml
+@@ -2,17 +2,18 @@
+ <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+ <package format="3">
+   <name>local_path_planner</name>
+-  <version>1.9.02712</version>
++  <version>1.9.2712</version>
+   <description>TODO: Package description</description>
+   <maintainer email="tan@todo.todo">tan</maintainer>
+   <license>TODO: License declaration</license>
+ 
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+   <depend>geometry_msgs</depend>
+   <depend>tf2</depend>
+   <depend>nav_msgs</depend>
+-  <depend>glog</depend>
++  <depend>libgoogle-glog-dev</depend>
+   <depend>sta_common_msgs</depend>
+   <depend>ld_sensor_msgs</depend>
+   <depend>location_msgs</depend>
+@@ -21,11 +22,11 @@
+   <depend>sta_nav_msgs</depend>
+   <depend>vcu_msgs</depend>
+   <depend>geo_lib</depend>
+-  <depend>pcl</depend>
++  <depend>libpcl-all-dev</depend>
+ <depend>pcl_ros</depend>
+ <depend>tf2_ros</depend>
+ <depend>pcl_conversions</depend>
+-<depend>OpenCV</depend>
++<depend>libopencv-dev</depend>
+ <depend>cv_bridge</depend>
+ <depend>image_transport</depend>
+ <depend>sta_nav_srvs</depend>
+@@ -47,6 +48,7 @@
+ <depend>rosbag2_cpp</depend>
+ <depend>rosbag2_storage_default_plugins</depend>
+   <test_depend>ament_lint_auto</test_depend>
++  <test_depend>ament_cmake_gtest</test_depend>
+   <test_depend>ament_lint_common</test_depend>
+   <exec_depend>launch</exec_depend>
+   <exec_depend>launch_ros</exec_depend>
+diff --git a/local_path_planner/src/local_path_planner.cpp b/local_path_planner/src/local_path_planner.cpp
+index 6204cdb..a55968d 100644
+--- a/local_path_planner/src/local_path_planner.cpp
++++ b/local_path_planner/src/local_path_planner.cpp
+@@ -1,7 +1,10 @@
+ #include <local_path_planner/debug.h>          // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/hermite_curve.h>  // 注意：这个头文件需要是ROS2版本
++#include <local_path_planner/offset_transition.hpp>
+ #include <local_path_planner/local_path_planner.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/strategy.h>  // 注意：这个头文件需要是ROS2版本
++#include <local_path_planner/diagnostic_trajectory.hpp>
++#include <local_path_planner/diagnostic_input.hpp>
+ 
+ #include <ld_planning_msgs/msg/trajectory_infos.hpp>
+ #include <ld_planning_msgs/msg/trajectory_point.hpp>
+@@ -390,6 +393,7 @@ void LocalPathPlanner::initialize(
+   // 即使没有调用 setPlan 也会被访问，必须在此处显式初始化，否则
+   // 读取垃圾值或越界访问 global_plan_ 导致段错误。
+   // ============================================================
++  try {module_diagnostics_ = et7_diagnostics::Source::create(*node, "local_planner", {{"local_planner", 0.0}});} catch (...) {}
+   first_control_               = true;
+   robot_real_speed_            = 0.0;
+   robot_raw_speed_             = 0.0;
+@@ -1427,6 +1431,8 @@ void LocalPathPlanner::initialize(
+         std::bind(&LocalPathPlanner::simSensorTimer, this));
+ 	LOG(INFO) << "[DEBUG_ENABLE_2=1] 仿真传感器定时器已启动(50ms/20Hz)";
+   }
++  et7_diagnostics::Work initialized(module_diagnostics_, "local_planner", "INITIALIZATION", 0.0, false);
++  initialized.complete("OK", "INITIALIZED_IDLE");
+ }
+ void LocalPathPlanner::tele_typeCB(
+     const std_msgs::msg::UInt8MultiArray::SharedPtr
+@@ -1565,12 +1571,27 @@ void LocalPathPlanner::changeobsCB(
+ void LocalPathPlanner::cloudCB(const sensor_msgs::msg::PointCloud2::SharedPtr
+                                    point)  // 修改：消息类型和指针类型
+ {
++  // PCL 1.12 的 transformPointCloud() 无法安全处理 width=0、height=1
++  // 的合法空 PointCloud2，会在计算输出布局时触发 SIGFPE。空点云在无障碍
++  // 场景中是正常输入，直接清空障碍缓存即可。
++  if (point->width == 0 || point->height == 0 || point->data.empty()) {
++    obs_points_.clear();
++    LOG_EVERY_N(INFO, 500)
++        << "[INPUT /segmented_cloud_pure] empty cloud, obstacle cache cleared";
++    return;
++  }
++
+   pcl::PointCloud<pcl::PointXYZ> tmp;
+   pcl::fromROSMsg(*point, tmp);
+   std::vector<int> mapping;
+ 
+   pcl::removeNaNFromPointCloud(tmp, tmp, mapping);  // 必须要移除NAN点
+ 
++  if (tmp.empty()) {
++    obs_points_.clear();
++    return;
++  }
++
+   Eigen::Affine3f transform_1 = Eigen::Affine3f::Identity();
+   transform_1.translation() << lidar_x_, lidar_y_, lidar_z_;
+   transform_1.rotate(Eigen::AngleAxisf(lidar_yaw_, Eigen::Vector3f::UnitZ()));
+@@ -1663,13 +1684,13 @@ void LocalPathPlanner::odomCallback(
+ {
+   robot_raw_speed_ = msg->twist.twist.linear.x;
+   // imposible value
+-  if ((msg->twist.twist.linear.x > 2 * cfg_max_linear) ||
+-      (msg->twist.twist.linear.x < -2 * cfg_max_linear_back) ||
+-      (direct_ == 1 && msg->twist.twist.linear.x < 0) ||
+-      (direct_ == 2 && msg->twist.twist.linear.x > 0)) {
++  if ((robot_raw_speed_ > 2 * cfg_max_linear) ||
++      (robot_raw_speed_ < -2 * cfg_max_linear_back) ||
++      (direct_ == 1 && robot_raw_speed_ < 0) ||
++      (direct_ == 2 && robot_raw_speed_ > 0)) {
+     auto node = node_;
+     if (node)
+-		LOG(WARNING) << "ERRORCODE007 [输入异常] odom速度异常被过滤: raw_speed=" << std::fixed << std::setprecision(3) << msg->twist.twist.linear.x << ", cfg_max=" << cfg_max_linear << ", cfg_max_back=" << cfg_max_linear_back << ", direct=" << direct_;
++		LOG(WARNING) << "ERRORCODE007 [输入异常] odom速度异常被过滤: raw_speed=" << std::fixed << std::setprecision(3) << robot_raw_speed_ << ", cfg_max=" << cfg_max_linear << ", cfg_max_back=" << cfg_max_linear_back << ", direct=" << direct_;
+     return;
+   }
+   // robot_real_speed_ is not stable, do filter
+@@ -2773,7 +2794,11 @@ bool LocalPathPlanner::computeVelocityCommands(
+   transform_2.rotate(
+       Eigen::AngleAxisf(tf2::getYaw(current_pose_.orientation),
+                         Eigen::Vector3f::UnitZ()));  // 修改：使用tf2::getYaw
+-  pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  // 无障碍时缓存为空；PCL 1.12 的 assign 会对 width=0 做除法。
++  // tmp_points 是本周期新建的空云，仍需继续清空下面的全局障碍缓存。
++  if (!obs_points_.empty()) {
++    pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  }
+   global_obs_points_.clear();
+   for (pcl::PointCloud<pcl::PointXYZ>::const_iterator item = tmp_points.begin();
+        item != tmp_points.end(); item++) {
+@@ -4815,13 +4840,104 @@ Geolib::Point vehicle_move_point(geometry_msgs::msg::PoseStamped pose,
+   return pt.verticalPoint(dis);
+ }
+ 
++bool LocalPathPlanner::makeOffsetConnection(
++    const std::vector<PoseStamped>& reference,
++    const std::vector<double>& previous, int begin, int end, double target,
++    std::vector<double>& offset) const {
++  if (begin < 0 || end < 0 || reference.size() != previous.size()) return false;
++  std::vector<double> distance(reference.size(), 0.0);
++  for (size_t i = 1; i < reference.size(); ++i) {
++    const auto& a = reference[i - 1].pose.position;
++    const auto& b = reference[i].pose.position;
++    distance[i] = distance[i - 1] + std::hypot(b.x - a.x, b.y - a.y);
++  }
++  return connectOffset(distance, previous, static_cast<size_t>(begin),
++                       static_cast<size_t>(end), target, offset);
++}
++
++bool LocalPathPlanner::checkOffsetGeometry(
++    const std::vector<PoseStamped>& reference,
++    const std::vector<double>& offset) const {
++  if (reference.size() != offset.size() || offset.size() < 3) return false;
++  const double left = (0.5 + left_lane_num_) * lane_width_;
++  const double right = -(0.5 + right_lane_num_) * lane_width_;
++  std::vector<Geolib::Point> points;
++  // Check the real connection to the retained near-vehicle prefix. The far
++  // suffix is outside the rolling control window and is extended next cycle.
++  if (point_index_nearest < global_plan_.size()) {
++    const auto begin = point_index_nearest > 2 ? point_index_nearest - 2 : 0;
++    for (auto i = begin; i < point_index_nearest; ++i) {
++      const auto& p = global_plan_[i].pose.position;
++      points.emplace_back(p.x, p.y);
++    }
++  }
++  for (size_t i = 0; i < offset.size(); ++i) {
++    if (!std::isfinite(offset[i]) || offset[i] < right || offset[i] > left)
++      return false;
++    auto p = vehicle_move_point(reference[i], offset[i]);
++    if (!std::isfinite(p.x) || !std::isfinite(p.y)) return false;
++    points.push_back(p);
++  }
++  // Chassis 10 is differential drive; do not impose a car turning radius.
++  if (chassistype_ != 20) return true;
++  const double steering = is_with_trailer_static ?
++      std::min(cfg_max_steering, cfg_max_steering_with_trailer) : cfg_max_steering;
++  if (!std::isfinite(vehicle_length_) || vehicle_length_ <= 0 ||
++      !std::isfinite(steering) || steering <= 0 || steering >= M_PI / 2)
++    return false;
++  const double maximum = std::tan(steering) / vehicle_length_;
++  for (size_t i = 1; i + 1 < points.size(); ++i) {
++    const double ux = points[i].x - points[i - 1].x;
++    const double uy = points[i].y - points[i - 1].y;
++    const double vx = points[i + 1].x - points[i].x;
++    const double vy = points[i + 1].y - points[i].y;
++    const double denominator = std::hypot(ux, uy) * std::hypot(vx, vy) *
++        std::hypot(ux + vx, uy + vy);
++    if (!std::isfinite(denominator) || denominator <= 1e-12) return false;
++    const double curvature = 2 * std::abs(ux * vy - uy * vx) / denominator;
++    if (curvature > maximum + 1e-8) return false;
++  }
++  return true;
++}
++
++bool LocalPathPlanner::checkAvoidanceConnection(
++    const std::vector<PoseStamped>& reference,
++    const std::vector<double>& previous, double target, int preferred_start,
++    int end, std::vector<double>& offset, std::vector<PoseStamped>& path) {
++  if (preferred_start < 0 || end <= 0 ||
++      end >= static_cast<int>(previous.size())) return false;
++  preferred_start = std::min(preferred_start, end - 1);
++  int last_begin = -1;
++  // Six bounded lengths, from the old intersection to the full available
++  // approach. This is a search budget, not a relaxed geometry/safety limit.
++  for (int trial = 0; trial < 6; ++trial) {
++    const int begin = preferred_start * (5 - trial) / 5;
++    if (begin == last_begin) continue;
++    last_begin = begin;
++    std::vector<double> candidate;
++    std::vector<PoseStamped> candidate_path;
++    if (makeOffsetConnection(reference, previous, begin, end, target, candidate) &&
++        checkOffsetGeometry(reference, candidate) &&
++        check_line_ok(reference, candidate, candidate_path, end,
++                      static_cast<int>(reference.size()))) {
++      offset = std::move(candidate);
++      path = std::move(candidate_path);
++      return true;
++    }
++  }
++  return false;
++}
++
+ bool LocalPathPlanner::check_line_ok(
+     const std::vector<geometry_msgs::msg::PoseStamped>&
+         ori_path,  // 修改：消息类型
+     std::vector<double>& offset,
+     std::vector<geometry_msgs::msg::PoseStamped>& path,  // 修改：消息类型
+     int start_index, int end_index) {
+-  if (offset.empty()) return false;
++  if (offset.size() < 3 || ori_path.size() != offset.size() ||
++      start_index < 0 || end_index < 0 ||
++      end_index > static_cast<int>(offset.size()) ||
++      start_index > static_cast<int>(offset.size())) return false;
+   for (size_t i = 1; i < offset.size() - 2; i++)  // 修改：使用size_t
+   {
+     if (std::fabs(offset[i] - offset[i - 1]) > 0.5)  // 修改：使用std::fabs
+@@ -4834,16 +4950,8 @@ bool LocalPathPlanner::check_line_ok(
+   }
+   path.clear();
+ 
+-  for (size_t i = 2; i < offset.size() - 2; i++)  // 修改：使用size_t
+-  {
+-    double sum = offset[i - 2] + offset[i - 1] + offset[i] + offset[i + 1] +
+-                 offset[i + 2];
+-    offset[i - 2] = sum / 5.0;
+-    offset[i - 1] = sum / 5.0;
+-    offset[i] = sum / 5.0;
+-    offset[i + 1] = sum / 5.0;
+-    offset[i + 2] = sum / 5.0;
+-  }
++  // Candidate generation owns the connection. Do not average in place here:
++  // that moved retained points and destroyed the endpoint derivatives.
+ 
+   geometry_msgs::msg::PoseStamped pt;  // 修改：消息类型
+   pt.header.frame_id = "map";          // 修改：去掉斜杠
+@@ -5469,49 +5577,28 @@ int LocalPathPlanner::creatBackLine(
+   if (std::fabs(start_offset) < 0.05) return 0;  // 修改：使用std::fabs
+ 
+   LOG(INFO) << "[creatBackLine] 计算回退路径, start_offset=" << std::fixed << std::setprecision(2) << start_offset;
+-  double max_length =
+-      std::fabs(start_offset) / std::tan(min_change_angle_ * M_PI /
+-                                         180);  // 修改：使用std::fabs和std::tan
+-  double min_length =
+-      std::fabs(start_offset) / std::tan(max_change_angle_ * M_PI /
+-                                         180);  // 修改：使用std::fabs和std::tan
+-  double d_length = (max_length - min_length) * 0.2;
+-  for (double path_length = max_length; path_length > min_length;
+-       path_length -= d_length) {
+-    std::vector<double> tmp_offset = offset;
+-    int back_index =
+-        static_cast<int>(path_length / 0.05);  // 修改：使用static_cast
+-    double dd_dis = start_offset /
+-                    static_cast<double>(back_index);  // 修改：使用static_cast
+-    if ((keep_index + back_index) >=
+-        static_cast<int>(tmp_offset.size()))  // 修改：使用static_cast
+-      continue;
+-
+-    for (int i = keep_index, k = 0; i < keep_index + back_index; i++, k++) {
+-      if (i >= static_cast<int>(tmp_offset.size()))  // 修改：使用static_cast
+-      {
+-		  LOG(INFO) << "  wrong";
+-        return 2;
++  // Keep the existing obstacle-clearance distance. Extend the return segment
++  // within the available window instead of forcing a sharp linear ramp.
++  if (keep_index >= 0 && keep_index + 2 < offset_size) {
++    const int minimum_end = std::min(offset_size - 1, keep_index +
++        std::max(2, static_cast<int>(std::fabs(start_offset) /
++            std::tan(min_change_angle_ * M_PI / 180) / path_resolution_)));
++    int last_end = -1;
++    for (int trial = 0; trial < 6; ++trial) {
++      const int end = minimum_end + (offset_size - 1 - minimum_end) * trial / 5;
++      if (end == last_end) continue;
++      last_end = end;
++      std::vector<double> candidate;
++      std::vector<PoseStamped> candidate_path;
++      if (makeOffsetConnection(ori_path, offset, keep_index, end, 0.0, candidate) &&
++          checkOffsetGeometry(ori_path, candidate) &&
++          check_line_ok(ori_path, candidate, candidate_path, 0, 0)) {
++        offset = std::move(candidate);
++        path = std::move(candidate_path);
++        LOG(INFO) << "back line smooth connection keep_index=" << keep_index
++                  << " end=" << end;
++        return 1;
+       }
+-      tmp_offset[i] = start_offset -
+-                      dd_dis * static_cast<double>(k);  // 修改：使用static_cast
+-      if ((tmp_offset[i] * start_offset) <= 0) tmp_offset[i] = 0.0;
+-    }
+-    for (int i = keep_index + back_index;
+-         i < static_cast<int>(tmp_offset.size()); i++)  // 修改：使用static_cast
+-    {
+-      tmp_offset[i] = 0.0;
+-    }
+-    for (int i = 0; i < keep_index; i++) {
+-      tmp_offset[i] = start_offset;
+-    }
+-
+-    if (check_line_ok(ori_path, tmp_offset, path, 0, 0)) {
+-		LOG(INFO) << "back line  keep_index " << keep_index << "  back_index  " << back_index << "  offset.size:" << offset.size();
+-      offset = tmp_offset;
+-      return 1;
+-    } else {
+-      // 空语句
+     }
+   }
+   LOG(INFO) << "[creatBackLine] 回退路径生成失败, 无法找到合适路径";
+@@ -6699,10 +6786,9 @@ int LocalPathPlanner::searchObstacleInPath(
+ 
+           // 后方来车检测完成
+           if (!is_check_back_car &&
+-              check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++              checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -6827,10 +6913,9 @@ int LocalPathPlanner::searchObstacleInPath(
+ 
+           // 后方来车检测完成
+           if (!is_check_back_car &&
+-              check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++              checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -6941,10 +7026,9 @@ int LocalPathPlanner::searchObstacleInPath(
+             local_offset[i] = mergedis(local_offset[i], tmp_offset);
+           }
+ 
+-          if (check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++          if (checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -7031,10 +7115,9 @@ int LocalPathPlanner::searchObstacleInPath(
+             local_offset[i] = mergedis(local_offset[i], tmp_offset);
+           }
+ 
+-          if (check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++          if (checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -7777,7 +7860,11 @@ bool LocalPathPlanner::computeVelocityCommands(
+   transform_2.rotate(Eigen::AngleAxisf(
+       tf2::getYaw(current_pose_.orientation),  // 修改：使用tf2::getYaw
+       Eigen::Vector3f::UnitZ()));
+-  pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  // 无障碍时缓存为空；PCL 1.12 的 assign 会对 width=0 做除法。
++  // tmp_points 是本周期新建的空云，仍需继续清空下面的全局障碍缓存。
++  if (!obs_points_.empty()) {
++    pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  }
+   global_obs_points_.clear();
+   for (pcl::PointCloud<pcl::PointXYZ>::const_iterator item = tmp_points.begin();
+        item != tmp_points.end(); item++) {
+@@ -8676,6 +8763,33 @@ void LocalPathPlanner::controlFeedbackCallback(
+ // PlanningInput 话题回调
+ void LocalPathPlanner::onPlanningInput(
+ 	const ld_decider_msgs::msg::PlanningInput::SharedPtr msg) {
++  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "local_planner", "PLANNING_INPUT", 0.5);
++  local_path_planner_diagnostics::InputObservation diagnostic_input;
++  diagnostic_work.observe([&] {
++    diagnostic_input.capture(diagnostic_work, "planning_input", msg->header, node_->get_clock());
++  });
++  diagnostic_work.observe([&] {
++    // Observe the delivered payload only. Never filter, repair, or re-order it.
++    const auto & p = msg->robot_pose.position;
++    const auto & q = msg->robot_pose.orientation;
++    bool finite = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
++      std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w) &&
++      std::isfinite(msg->nav_limit.maxspeed);
++    if (msg->has_curve) {
++      for (const auto & point : msg->curve.points) {
++        finite = finite && std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z);
++      }
++      for (const auto & orientation : msg->curve.orientations) {
++        finite = finite && std::isfinite(orientation.x) && std::isfinite(orientation.y) &&
++          std::isfinite(orientation.z) && std::isfinite(orientation.w);
++      }
++    }
++    if (diagnostic_input.mayRecheck(finite)) diagnostic_work.condition("planning_input_finite", finite, "LP", "NON_FINITE_PLANNING_INPUT",
++      "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
++      {{"scope", "finite_geometry_and_speed_only; no_request_pairing_or_age_claim"},
++       {"source_stamp_sec", std::to_string(msg->header.stamp.sec)},
++       {"source_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)}});
++  });
+ 	std::lock_guard<std::mutex> lock(movebase_interface_mutex_);
+ 	// 处理用户任务类型
+ 	current_user_task_type_ = msg->user_task_type;
+@@ -8698,7 +8812,9 @@ void LocalPathPlanner::onPlanningInput(
+ 		task_pause_active_ = false;
+ 	}
+ 	// PAUSE 类型可按需求处理，这里暂不实现
++  const auto diagnostic_input_log_started = std::chrono::steady_clock::now();
+ 	LOG(INFO) << "[onPlanningInput] 收到规划输入: robot(" << std::fixed << std::setprecision(2) << msg->robot_pose.position.x << "," << msg->robot_pose.position.y << "), is_narrow=" << msg->is_narrow_channel << ", nav_limit(obstype=" << msg->nav_limit.obstype << ", direct=" << msg->nav_limit.direct << ", maxspeed=" << std::setprecision(2) << msg->nav_limit.maxspeed << ")";
++  const auto diagnostic_input_log_finished = std::chrono::steady_clock::now();
+ 
+ 	// 回放支持：如果携带了 curve 数据，先调用 setPlan 设入全局路径
+ 	if (msg->has_curve && !msg->curve.points.empty()) {
+@@ -8709,6 +8825,9 @@ void LocalPathPlanner::onPlanningInput(
+ 	// 检查global_plan是否为空
+ 	if (global_plan_.empty()) {
+ 		LOG(WARNING) << "[onPlanningInput] global_plan_为空! 可能还未收到全局路径(curve)";
++    diagnostic_work.observe([&] {
++      diagnostic_work.complete("OK", "EMPTY_PATH_WAITING", "", "", "", diagnostic_input.with());
++    });
+     return;   // 提前结束回调，避免后续操作访问空路径
+ 	}
+ 
+@@ -8723,7 +8842,9 @@ void LocalPathPlanner::onPlanningInput(
+ 	// ===============================================================
+ 
+ 	// 1. 设置全局限制
++  const auto diagnostic_global_limit_started = std::chrono::steady_clock::now();
+ 	setGlobalLimit(msg->nav_limit);
++  const auto diagnostic_global_limit_finished = std::chrono::steady_clock::now();
+ 
+ 	// 2. 执行路径决策和规划。手动模式及自动接管等待期间隔离规划层：
+ 	// 不运行绕障、不修改活动路径，也不生成虚假的障碍物结果。
+@@ -8925,6 +9046,22 @@ void LocalPathPlanner::onPlanningInput(
+ 	last_planning_result_ = result;
+ 	has_last_planning_result_ = true;
+ 	planning_result_pub_->publish(result);
++  diagnostic_work.observe([&] {
++    const bool valid = std::isfinite(result.plan_speed) && std::isfinite(result.obstacle_distance);
++    diagnostic_work.complete(valid ? "OK" : "FAULT", "PLANNING_RESULT_PUBLISHED", "LP",
++      valid ? "" : "NON_FINITE_OUTPUT", valid ? "" : "实际规划摘要含非有限数；原输出保持",
++      diagnostic_input.with({{"input_log_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_input_log_finished - diagnostic_input_log_started).count())},
++       {"input_log_to_global_limit_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_global_limit_started - diagnostic_input_log_finished).count())},
++       {"global_limit_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_global_limit_finished - diagnostic_global_limit_started).count())},
++       {"original_has_curve", msg->has_curve ? "true" : "false"},
++       {"original_error_code_snapshot", std::to_string(result.error_code)},
++       {"original_compute_sequence", std::to_string(result.compute_sequence)},
++       {"plan_status", std::to_string(result.plan_status)},
++       {"scope", "planning_summary_only; control_snapshot_is_not_new_computation"}}), true, "planning_output");
++  });
+ }
+ 
+ const char* LocalPathPlanner::narrowReferenceStateName(
+@@ -10376,6 +10513,25 @@ bool LocalPathPlanner::updateNarrowPassageReference(
+ // DeciderOutput 话题回调
+ void LocalPathPlanner::onDeciderOutput(
+     const ld_decider_msgs::msg::DeciderOutput::SharedPtr msg) {
++  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "local_planner", "CONTROL_COMPUTE", 0.5);
++  local_path_planner_diagnostics::InputObservation diagnostic_input;
++  diagnostic_work.observe([&] {
++    diagnostic_input.capture(diagnostic_work, "decider_output", msg->header, node_->get_clock());
++  });
++  diagnostic_work.observe([&] {
++    const auto & p = msg->robot_pose.position;
++    const auto & q = msg->robot_pose.orientation;
++    const auto & target = msg->target_pose.position;
++    const bool finite = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
++      std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w) &&
++      std::isfinite(target.x) && std::isfinite(target.y) && std::isfinite(target.z) &&
++      std::isfinite(msg->target_speed);
++    if (diagnostic_input.mayRecheck(finite)) diagnostic_work.condition("decider_input_finite", finite, "LP", "NON_FINITE_DECIDER_INPUT",
++      "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
++      {{"scope", "finite_geometry_and_speed_only; no_request_pairing_or_age_claim"},
++       {"source_stamp_sec", std::to_string(msg->header.stamp.sec)},
++       {"source_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)}});
++  });
+   std::lock_guard<std::mutex> lock(movebase_interface_mutex_);
+ 
+   // 快照到达标志（短临界区，避免与 controlFeedbackCallback 死锁）
+@@ -10391,6 +10547,9 @@ void LocalPathPlanner::onDeciderOutput(
+   if (ctrl_reached_snap) {
+ 	  LOG(INFO) << "[onDeciderOutput] control_reached_=true，跳过 computeVelocityCommands "
+ 		  << "与 publishTrajectoryInfos（控制模块已自行停车）";
++    diagnostic_work.observe([&] {
++      diagnostic_work.complete("OK", "CONTROL_REACHED_IDLE", "", "", "", diagnostic_input.with());
++    });
+     return;
+   }
+ 
+@@ -10403,6 +10562,9 @@ void LocalPathPlanner::onDeciderOutput(
+   // 检查global_plan是否为空
+   if (global_plan_.empty()) {
+ 	  LOG(WARNING) << "[onDeciderOutput] global_plan_为空! 跳过computeVelocityCommands";
++    diagnostic_work.observe([&] {
++      diagnostic_work.complete("OK", "EMPTY_PATH_WAITING", "", "", "", diagnostic_input.with());
++    });
+     return;
+   }
+ 
+@@ -10520,6 +10682,21 @@ void LocalPathPlanner::onDeciderOutput(
+       LOG(WARNING) << "[onDeciderOutput] computeVelocityCommands失败, 已发布零速轨迹: error_code=" << error_code_ << ", goal_reached=" << goal_reached_ << ", e_stop=" << e_stop_ << ", risk=" << risk_ << ", locate_state=" << locate_state_;
+   }
+   publishControlResult(compute_ok);
++  diagnostic_work.observe([&] {
++    const int code = ctrl_error_code_snapshot_;
++    const bool known = code == 0 || code == 3 || code == 4 || code == 5 || code == 6 ||
++      code == 7 || code == 8 || code == 12 || code == 14 || code == 18 || code == 100;
++    const char * health = !known ? "UNKNOWN" : (code == 100 ? "FAULT" :
++      ((code == 3 || code == 12 || code == 14) ? "DEGRADED" : "OK"));
++    diagnostic_work.complete(health, compute_ok ? "COMPUTE_SUCCEEDED" : "COMPUTE_FAILED",
++      "LP", code == 0 || !known ? "" : std::to_string(code),
++      code ? "原控制计算错误快照；停车/取消与模块异常分别记录" : "",
++      diagnostic_input.with({{"compute_sequence", std::to_string(ctrl_compute_sequence_)},
++       {"original_error_code", std::to_string(code)},
++       {"compute_success", compute_ok ? "true" : "false"},
++       {"cancel_active", task_cancel_active_ ? "true" : "false"},
++       {"pause_active", task_pause_active_ ? "true" : "false"}}), true, "control_result");
++  });
+ }
+ 
+ // ===========================================================================
+@@ -10736,6 +10913,7 @@ void LocalPathPlanner::publishTrajectoryInfos() {
+   traj_msg.task_type = task_type_msg;
+   // ========== 发布 ==========
+   trajectory_infos_pub_->publish(traj_msg);
++  local_path_planner_diagnostics::observePublishedTrajectory(module_diagnostics_, traj_msg);
+ }
+ 
+ void LocalPathPlanner::publishZeroVelocityTrajectory() {
+@@ -10803,6 +10981,7 @@ void LocalPathPlanner::publishZeroVelocityTrajectory() {
+ 	                     /*zero_velocity=*/true);
+ 
+ 	trajectory_infos_pub_->publish(traj_msg);
++	local_path_planner_diagnostics::observePublishedTrajectory(module_diagnostics_, traj_msg);
+ 	LOG(INFO) << "[publishZeroVelocityTrajectory] 已发布零速轨迹，on_extension="
+ 	          << on_extension << ", start_index=" << start_index
+ 	          << ", 点数=" << point_count;
+diff --git a/local_path_planner/src/main.cpp b/local_path_planner/src/main.cpp
+index c3ffe76..24b371b 100644
+--- a/local_path_planner/src/main.cpp
++++ b/local_path_planner/src/main.cpp
+@@ -1,5 +1,7 @@
+ #include <memory>
+ #include <string>
++#include <cstdlib>
++#include <filesystem>
+ #include <chrono>
+ #include <ctime>
+ #include <sstream>
+@@ -32,23 +34,22 @@ static std::string getCurrentDateStr()
+ 
+ static bool createDirectory(const std::string &dir_path)
+ {
+-	if (std::system(("mkdir -p " + dir_path).c_str()) != 0)
+-	{
+-		return false;
+-	}
+-	if (std::system(("chmod -R 777 " + dir_path).c_str()) != 0)
+-	{
+-		return false;
+-	}
+-	return true;
++	std::error_code error;
++	std::filesystem::create_directories(dir_path, error);
++	return !error;
+ }
+ 
+ int main(int argc, char** argv)
+ {
+ 	rclcpp::init(argc, argv);
+ 
+-	// ========== 原有日志目录创建和 glog 初始化 ==========
+-	std::string log_dir = std::string("/opt/leador/logs/") + getCurrentDateStr() + "/local_path_planner";
++	const char *ros_log_dir = std::getenv("ROS_LOG_DIR");
++	const std::filesystem::path log_root =
++		ros_log_dir && ros_log_dir[0] != '\0'
++		? std::filesystem::path(ros_log_dir)
++		: std::filesystem::path("/tmp/planning_sim_logs");
++	std::string log_dir =
++		(log_root / getCurrentDateStr() / "local_path_planner").string();
+ 	std::string log_file_prefix = log_dir + "/local_path_planner_";
+ 	if (!createDirectory(log_dir)) return 1;
+ 	FLAGS_max_log_size = 10;
+diff --git a/local_path_planner/include/local_path_planner/diagnostic_input.hpp b/local_path_planner/include/local_path_planner/diagnostic_input.hpp
+new file mode 100644
+index 0000000..ccad56c
+--- /dev/null
++++ b/local_path_planner/include/local_path_planner/diagnostic_input.hpp
+@@ -0,0 +1,66 @@
++#ifndef LOCAL_PATH_PLANNER_DIAGNOSTIC_INPUT_HPP
++#define LOCAL_PATH_PLANNER_DIAGNOSTIC_INPUT_HPP
++
++#include <carla_sim_msgs/diagnostic_input_age.hpp>
++#include <std_msgs/msg/header.hpp>
++#include <chrono>
++
++namespace local_path_planner_diagnostics {
++
++// Per-callback observation only. No remembered payload, message repair, gate,
++// extra business clock, or request pairing. Age gates are explicitly approved.
++class InputObservation {
++public:
++  void capture(et7_diagnostics::Work & work, const std::string & stream,
++      const std_msgs::msg::Header & header, const rclcpp::Clock::SharedPtr & clock) noexcept {
++    try {
++      const auto received = std::chrono::steady_clock::now().time_since_epoch();
++      const auto ros_now_ns = clock ? clock->now().nanoseconds() : 0;
++      const bool simulated = clock && clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
++      const bool stamp_valid = header.stamp.nanosec < 1000000000u;
++      age_ = et7_diagnostics::assessInputAge(header.stamp.sec, header.stamp.nanosec,
++        ros_now_ns, simulated);
++      const bool frame_valid = header.frame_id.empty() || header.frame_id == "map";
++      evidence_ = {
++        {"input_stream", stream},
++        {"input_frame_id", header.frame_id},
++        {"input_frame_contract", "map; empty_is_existing_implicit_map"},
++        {"input_units_contract", "positions_m; speed_m_per_s; pose_orientation_quaternion"},
++        {"input_units_assessment", "producer_consumer_convention; numeric_values_cannot_prove_units"},
++        {"input_stamp_sec", std::to_string(header.stamp.sec)},
++        {"input_stamp_nanosec", std::to_string(header.stamp.nanosec)},
++        {"input_observed_monotonic_ns", std::to_string(
++          std::chrono::duration_cast<std::chrono::nanoseconds>(received).count())},
++        {"input_receiver_ros_ns", std::to_string(ros_now_ns)},
++        {"input_receiver_sim_clock_active", simulated ? "true" : "false"},
++        {"input_order_assessment", "NO_SEQUENCE_OR_REQUEST_PAIRING; equal_stamp_can_be_legal"},
++        {"input_scope", "actual_callback_entry; before_original_mutex; target_orientation_not_used_as_validity_gate"}};
++      et7_diagnostics::appendInputAgeEvidence(evidence_, age_);
++      et7_diagnostics::observeInputAge(work, stream, "LP", age_, evidence_);
++      if (mayRecheck(frame_valid)) work.condition(stream + "_frame", frame_valid, "LP", "INPUT_FRAME_MISMATCH",
++        "实际LP输入声明的坐标系与既有map消费约定不符；不变换或拒绝原输入", evidence_);
++      if (mayRecheck(stamp_valid)) work.condition(stream + "_stamp", stamp_valid, "LP", "INPUT_STAMP_INVALID",
++        "实际LP输入时间戳nanosec不在ROS字段范围；不修复原输入", evidence_);
++    } catch (...) {
++      // An unrecordable observation cannot be repaired by another callback.
++      // Existing Source failure semantics retain UNKNOWN until restart.
++      work.observation_failed();
++    }
++  }
++
++  // Unknown age must not clear a prior input anomaly. New invalid evidence is
++  // still recorded; output checks remain independent and always run.
++  bool mayRecheck(bool valid) const noexcept {return age_.assessed || !valid;}
++
++  et7_diagnostics::Evidence with(et7_diagnostics::Evidence tail = {}) const {
++    auto result = evidence_;
++    result.insert(result.end(), tail.begin(), tail.end());
++    return result;
++  }
++
++private:
++  et7_diagnostics::InputAge age_;
++  et7_diagnostics::Evidence evidence_;
++};
++}  // namespace local_path_planner_diagnostics
++#endif
+diff --git a/local_path_planner/include/local_path_planner/diagnostic_trajectory.hpp b/local_path_planner/include/local_path_planner/diagnostic_trajectory.hpp
+new file mode 100644
+index 0000000..866317a
+--- /dev/null
++++ b/local_path_planner/include/local_path_planner/diagnostic_trajectory.hpp
+@@ -0,0 +1,47 @@
++#ifndef LOCAL_PATH_PLANNER_DIAGNOSTIC_TRAJECTORY_HPP
++#define LOCAL_PATH_PLANNER_DIAGNOSTIC_TRAJECTORY_HPP
++
++#include <carla_sim_msgs/diagnostic_source.hpp>
++#include <ld_planning_msgs/msg/trajectory_infos.hpp>
++#include <cmath>
++
++namespace local_path_planner_diagnostics {
++inline bool finitePose(const geometry_msgs::msg::Pose & pose) noexcept {
++  return std::isfinite(pose.position.x) && std::isfinite(pose.position.y) &&
++    std::isfinite(pose.position.z) && std::isfinite(pose.orientation.x) &&
++    std::isfinite(pose.orientation.y) && std::isfinite(pose.orientation.z) &&
++    std::isfinite(pose.orientation.w);
++}
++
++// Finite numeric fields only: this does not establish geometry, frame, quaternion
++// normalization, physical feasibility, or freshness of the trajectory.
++inline bool finiteTrajectory(const ld_planning_msgs::msg::TrajectoryInfos & message) noexcept {
++  if (!finitePose(message.destination_info.position) || !finitePose(message.rotate.rotate_center)) return false;
++  for (const auto & point : message.trajectory.points) {
++    if (!finitePose(point.pose) || !std::isfinite(point.kappa) ||
++        !std::isfinite(point.front_wheel_angle_rad) || !std::isfinite(point.rear_wheel_angle_rad) ||
++        !std::isfinite(point.heading_rate_rps) || !std::isfinite(point.longitudinal_velocity_mps) ||
++        !std::isfinite(point.lateral_velocity_mps) || !std::isfinite(point.longitudinal_acceleration_mps2) ||
++        !std::isfinite(point.lateral_acceleration_mps2) || !std::isfinite(point.longitudinal_jerk_mps3) ||
++        !std::isfinite(point.lateral_jerk_mps3)) return false;
++  }
++  for (const auto & point : message.rotate.rotate_points) {
++    if (!std::isfinite(point.rotate_angle_rad) || !std::isfinite(point.rotate_angle_rate_rps)) return false;
++  }
++  return true;
++}
++
++inline void observePublishedTrajectory(const std::shared_ptr<et7_diagnostics::Source> & source,
++    const ld_planning_msgs::msg::TrajectoryInfos & message) noexcept {
++  if (!source) return;
++  source->observe([&] {
++    source->condition("local_planner", "trajectory_output_finite", finiteTrajectory(message),
++      "LP", "NON_FINITE_TRAJECTORY_OUTPUT", "实际发布的TrajectoryInfos包含非有限数",
++      {{"point_count", std::to_string(message.trajectory.points.size())},
++       {"frame_id", message.header.frame_id},
++       {"stamp_sec", std::to_string(message.header.stamp.sec)},
++       {"stamp_nanosec", std::to_string(message.header.stamp.nanosec)}}, 2);
++  });
++}
++}
++#endif
+diff --git a/local_path_planner/include/local_path_planner/offset_transition.hpp b/local_path_planner/include/local_path_planner/offset_transition.hpp
+new file mode 100644
+index 0000000..59ebb6f
+--- /dev/null
++++ b/local_path_planner/include/local_path_planner/offset_transition.hpp
+@@ -0,0 +1,48 @@
++#pragma once
++
++#include <cmath>
++#include <cstddef>
++#include <utility>
++#include <vector>
++
++namespace local_path_planner {
++// Join an unchanged offset prefix to a constant-offset lane in reference arc
++// length. The old path supplies both derivatives at the connection; sampling
++// density is not assumed to be 5 cm. Collision and vehicle checks remain with
++// the caller, on the resulting Cartesian path.
++inline bool connectOffset(const std::vector<double>& distance,
++                          const std::vector<double>& previous,
++                          std::size_t begin, std::size_t end, double target,
++                          std::vector<double>& result) {
++  const auto size = previous.size();
++  if (size < 3 || distance.size() != size || begin >= end || end >= size ||
++      !std::isfinite(target)) return false;
++  for (std::size_t i = 0; i < size; ++i) {
++    if (!std::isfinite(previous[i]) || !std::isfinite(distance[i]) ||
++        (i && distance[i] - distance[i - 1] <= 1e-9)) return false;
++  }
++  const auto first = begin >= 2 ? begin - 2 : 0;
++  const double x0 = distance[first], x1 = distance[first + 1];
++  const double x2 = distance[first + 2], x = distance[begin];
++  const double slope = (previous[first + 1] - previous[first]) / (x1 - x0);
++  const double divided2 = ((previous[first + 2] - previous[first + 1]) /
++      (x2 - x1) - slope) / (x2 - x0);
++  const double length = distance[end] - x;
++  const double a0 = previous[begin];
++  const double a1 = (slope + divided2 * (2 * x - x0 - x1)) * length;
++  const double a2 = divided2 * length * length;
++  const double change = target - a0;
++  const double a3 = 10 * change - 6 * a1 - 3 * a2;
++  const double a4 = -15 * change + 8 * a1 + 3 * a2;
++  const double a5 = 6 * change - 3 * a1 - a2;
++  auto candidate = previous;
++  for (std::size_t i = begin + 1; i < end; ++i) {
++    const double t = (distance[i] - x) / length;
++    candidate[i] = a0 + t * (a1 + t * (a2 + t * (a3 + t * (a4 + t * a5))));
++    if (!std::isfinite(candidate[i])) return false;
++  }
++  for (std::size_t i = end; i < size; ++i) candidate[i] = target;
++  result = std::move(candidate);
++  return true;
++}
++}  // namespace local_path_planner
+diff --git a/local_path_planner/test/avoidance_connection_test.cpp b/local_path_planner/test/avoidance_connection_test.cpp
+new file mode 100644
+index 0000000..6306d86
+--- /dev/null
++++ b/local_path_planner/test/avoidance_connection_test.cpp
+@@ -0,0 +1,133 @@
++// Regression for native ET8 static-04 message7110. corner-input.csv contains
++// reference XY/yaw, reconstructed raw offsets, and original faulty output XY.
++// The retained prefix through index78 is the unchanged old path; the rest is
++// the old linear candidate. Only that retained prefix supplies derivatives.
++#include <cmath>
++#include <filesystem>
++#include <fstream>
++#include <iostream>
++#include <sstream>
++#include <stdexcept>
++#include "local_path_planner/local_path_planner.h"
++#include "local_path_planner/offset_transition.hpp"
++
++namespace {
++using LP=local_path_planner::LocalPathPlanner;
++using Poses=std::vector<geometry_msgs::msg::PoseStamped>;
++template<class Tag,auto Member> struct Access {friend auto access(Tag){return Member;}};
++#define MEMBER(Tag,Name) struct Tag {friend auto access(Tag);}; template struct Access<Tag,&LP::Name>
++MEMBER(Connect,checkAvoidanceConnection);
++MEMBER(Geometry,checkOffsetGeometry);
++MEMBER(Back,creatBackLine);
++MEMBER(Grid,gridmapCallback);
++MEMBER(Current,current_pose_);
++MEMBER(Active,global_plan_);
++MEMBER(Near,point_index_nearest);
++MEMBER(Chassis,chassistype_);
++struct Check {friend auto access(Check);};
++template struct Access<Check,static_cast<bool(LP::*)(const Poses&,std::vector<double>&,Poses&,int,int)>(&LP::check_line_ok)>;
++void require(bool value,const char*message){if(!value)throw std::runtime_error(message);}
++double maximumCurvature(const Poses&path){
++  double result=0;
++  for(size_t i=1;i+1<path.size();++i){
++    auto a=path[i-1].pose.position,b=path[i].pose.position,c=path[i+1].pose.position;
++    double ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;
++    double divisor=std::hypot(ux,uy)*std::hypot(vx,vy)*std::hypot(ux+vx,uy+vy);
++    require(divisor>1e-12,"degenerate output geometry");
++    result=std::max(result,2*std::abs(ux*vy-uy*vx)/divisor);
++  }
++  return result;
++}
++}  // namespace
++
++void runAvoidanceRegression(){
++  // Pure boundary contract: nonuniform samples and nonzero initial tangent.
++  std::vector<double> arc{0,0.03,0.1,0.2,0.5,1,2,3,5,8,10};
++  std::vector<double> old;for(double x:arc)old.push_back(0.2+0.1*x+0.02*x*x);
++  std::vector<double> connected;
++  require(local_path_planner::connectOffset(arc,old,3,9,2.4,connected),"valid polynomial rejected");
++  for(int i=0;i<=3;++i)require(connected[i]==old[i],"retained prefix changed");
++  require(connected[9]==2.4&&connected[10]==2.4,"constant tail not preserved");
++  auto saved=connected;auto invalid=arc;invalid[5]=invalid[4];
++  require(!local_path_planner::connectOffset(invalid,old,3,9,2.4,connected)&&connected==saved,
++    "invalid arc changed result");
++
++  Poses reference;std::vector<double> previous;
++  std::ifstream file(std::filesystem::path(__FILE__).parent_path()/"corner-input.csv");
++  require(bool(file),"recorded geometry fixture missing");std::string line;std::getline(file,line);
++  while(std::getline(file,line)){
++    for(auto&c:line) {
++      if(c==',') c=' ';
++    }
++    std::istringstream row(line);
++    double x,y,yaw,d,ex,ey;require(bool(row>>x>>y>>yaw>>d>>ex>>ey),"bad geometry fixture");
++    geometry_msgs::msg::PoseStamped p;p.pose.position.x=x;p.pose.position.y=y;
++    tf2::Quaternion q;q.setRPY(0,0,yaw);p.pose.orientation=tf2::toMsg(q);
++    reference.push_back(p);previous.push_back(d);
++  }
++  require(reference.size()==300,"fixture size changed");
++  rclcpp::NodeOptions options;
++  options.parameter_overrides({rclcpp::Parameter("dynamic_decision_adapter.enabled",false),
++    rclcpp::Parameter("narrow_adapter.enabled",false),rclcpp::Parameter("vehicle.chassis_type",20),
++    rclcpp::Parameter("vehicle.wheel_base",3.004646),rclcpp::Parameter("vehicle.vehicle_width",2.163450),
++    rclcpp::Parameter("vehicle.vehicle_length",4.791780),rclcpp::Parameter("vehicle.base_link2back",1.009484)});
++  auto node=std::make_shared<rclcpp::Node>("et8_avoidance_fixture",options);
++  auto tf=std::make_shared<tf2_ros::Buffer>(node->get_clock());LP planner;
++  planner.initialize("et8_avoidance_fixture",node,tf);
++  LP::Curve route;route.type=1;route.resolution=0.05;route.limit.direct=3;
++  route.limit.obstype=1;route.limit.maxspeed=0.5;route.limit.lanewidth=3.0;
++  route.limit.left_lanenum=2;route.limit.right_lanenum=2;
++  for(auto&p:reference){route.points.push_back(p.pose.position);route.orientations.push_back(p.pose.orientation);
++    route.curs.push_back(0);route.vels.push_back(0.5);route.llanenum.push_back(2);route.rlanenum.push_back(2);route.lanewidth.push_back(3);}
++  require(planner.setPlan(route),"recorded reference route rejected");
++  planner.*access(Current{})=reference.front().pose;planner.*access(Near{})=0;
++  auto grid=std::make_shared<nav_msgs::msg::OccupancyGrid>();grid->header.frame_id="base_link";
++  grid->info.width=800;grid->info.height=800;grid->info.resolution=0.1;
++  grid->info.origin.position.x=-40;grid->info.origin.position.y=-40;grid->info.origin.orientation.w=1;
++  grid->data.assign(640000,0);(planner.*access(Grid{}))(grid);
++  const double bound=std::tan(0.758)/3.004646;
++  Poses result;std::vector<double> offsets;
++  for(double sign:{1.0,-1.0}){
++    auto seed=previous;for(auto&d:seed)d*=sign;
++    require((planner.*access(Connect{}))(reference,seed,sign*2.4,78,180,offsets,result),
++      "recorded opposite-tangent candidate could not generate a feasible connection");
++    require(result.size()==300&&offsets.front()==seed.front()&&offsets[180]==sign*2.4,
++      "connection changed points/indices/endpoints");
++    require(maximumCurvature(result)<=bound+1e-8,"connection exceeds vehicle steering geometry");
++    std::cout<<"PASS native opposite-tangent connection sign="<<sign<<" max_curvature="<<maximumCurvature(result)<<std::endl;
++  }
++  // Collision check must still reject a real occupied cell at a generated pose.
++  const auto p=result[140].pose.position;const auto origin=reference.front().pose.position;
++  const double yaw=tf2::getYaw(reference.front().pose.orientation);
++  double dx=p.x-origin.x,dy=p.y-origin.y;
++  int cx=static_cast<int>((std::cos(yaw)*dx+std::sin(yaw)*dy+40)/0.1);
++  int cy=static_cast<int>((-std::sin(yaw)*dx+std::cos(yaw)*dy+40)/0.1);
++  require(cx>0&&cy>0&&cx<800&&cy<800,"collision fixture outside grid");
++  grid->data[cy*800+cx]=100;(planner.*access(Grid{}))(grid);
++  Poses rejected;auto copy=offsets;
++  require(!(planner.*access(Check{}))(reference,copy,rejected,180,300),"new path bypassed original collision check");
++  grid->data.assign(640000,100);(planner.*access(Grid{}))(grid);
++  auto saved_offsets=offsets;auto saved_path=result;
++  require(!(planner.*access(Connect{}))(reference,previous,2.4,78,180,offsets,result),"blocked candidate reported success");
++  require(offsets==saved_offsets&&result==saved_path,"failed connection overwrote prior result");
++  grid->data.assign(640000,0);(planner.*access(Grid{}))(grid);
++  require(!(planner.*access(Connect{}))(reference,previous,20,78,180,offsets,result),"lateral overshoot accepted");
++  require(!(planner.*access(Connect{}))(reference,previous,2.4,2,3,offsets,result),"too-short car transition accepted");
++  // Actual return generator must recover to zero while keeping its clearance prefix.
++  offsets.assign(300,2.4);
++  require((planner.*access(Back{}))(reference,offsets,result)==1,"native return did not generate a feasible path");
++  require(offsets.front()==2.4&&offsets.back()==0&&maximumCurvature(result)<=bound+1e-8,
++    "return endpoints or geometry invalid");
++  // Window slide on an already feasible constant-offset prefix: retain the
++  // previously driven point and extend the next window with a feasible route.
++  auto active=result;planner.*access(Active{})=active;planner.*access(Near{})=1;
++  Poses shifted(reference.begin()+1,reference.end());
++  auto last=reference.back();auto prev=reference[reference.size()-2];
++  last.pose.position.x+=last.pose.position.x-prev.pose.position.x;
++  last.pose.position.y+=last.pose.position.y-prev.pose.position.y;shifted.push_back(last);
++  std::vector<double> shifted_offset(offsets.begin()+1,offsets.end());shifted_offset.push_back(0);
++  require((planner.*access(Geometry{}))(shifted,shifted_offset),"sliding window lost prefix continuity");
++  planner.*access(Chassis{})=10;
++  require((planner.*access(Geometry{}))(reference,previous),"car radius incorrectly imposed on differential chassis");
++  std::cout<<"PASS native collision rejection, blocked result preservation, finite geometry, return and window-prefix checks"<<std::endl;
++}
+diff --git a/local_path_planner/test/candidate_behavior_test.cpp b/local_path_planner/test/candidate_behavior_test.cpp
+new file mode 100644
+index 0000000..3abbaf6
+--- /dev/null
++++ b/local_path_planner/test/candidate_behavior_test.cpp
+@@ -0,0 +1,207 @@
++// Finite tests of production LP callbacks and control entries; no CARLA claim.
++#include <cmath>
++#include <iostream>
++#include <limits>
++#include <stdexcept>
++#include <thread>
++#include <glog/logging.h>
++#include "local_path_planner/local_path_planner.h"
++
++using LP = local_path_planner::LocalPathPlanner;
++void runAvoidanceRegression();
++template<class Tag, auto Member> struct Access {
++  friend auto access(Tag) {return Member;}
++};
++#define MEMBER(Tag, Name) struct Tag {friend auto access(Tag);}; \
++  template struct Access<Tag, &LP::Name>
++MEMBER(Mode, tele_typeCB);
++MEMBER(Odom, odomCallback);
++MEMBER(Cloud, cloudCB);
++MEMBER(Grid, gridmapCallback);
++MEMBER(XY, XY2map);
++MEMBER(RawSpeed, robot_raw_speed_);
++MEMBER(RealSpeed, robot_real_speed_);
++MEMBER(Direct, direct_);
++MEMBER(Pending, auto_takeover_pending_);
++MEMBER(Stable, auto_takeover_stable_count_);
++MEMBER(StableRequired, cfg_auto_takeover_stable_cycles_);
++MEMBER(Obs, obs_points_);
++MEMBER(GlobalObs, global_obs_points_);
++MEMBER(CvMap, cv_map_);
++MEMBER(StaticPlan, static_global_plan_);
++MEMBER(ActivePlan, global_plan_);
++MEMBER(Near, point_index_nearest);
++MEMBER(PlanningReached, planning_reached_);
++MEMBER(Feedback, controlFeedbackCallback);
++#undef MEMBER
++
++static void require(bool value, const char * reason) {
++  if (!value) throw std::runtime_error(reason);
++}
++static void stopped(const LP::VehicleControl & command) {
++  require(command.cmd_vel.linear.x == 0.0 && command.throttle == 0.0 &&
++    command.brake == 1.0, "takeover guard did not hold stationary");
++}
++
++int main(int argc, char ** argv) {
++  rclcpp::init(argc, argv);
++  google::InitGoogleLogging(argv[0]);
++  FLAGS_logtostderr = true;
++  int result = 0;
++  try {
++    rclcpp::NodeOptions options;
++    options.parameter_overrides({rclcpp::Parameter("dynamic_decision_adapter.enabled", false),
++      rclcpp::Parameter("narrow_adapter.enabled", false),
++      rclcpp::Parameter("vehicle.chassis_type", 20)});
++    auto node = std::make_shared<rclcpp::Node>("et8_lp_behavior_fixture", options);
++    auto tf = std::make_shared<tf2_ros::Buffer>(node->get_clock());
++    LP planner;
++    planner.initialize("et8_lp_behavior_fixture", node, tf);
++    auto odom = std::make_shared<nav_msgs::msg::Odometry>();
++    for (const double input : {0.0, 0.00005, -0.00005, 0.2, -0.2}) {
++      planner.*access(Direct{}) = input < 0.0 ? 2 : 1;
++      planner.*access(RealSpeed{}) = 0.0;
++      odom->twist.twist.linear.x = input;
++      (planner.*access(Odom{}))(odom);
++      require(planner.*access(RawSpeed{}) == input, "raw odometry was changed");
++      require(std::abs(planner.*access(RealSpeed{})-0.7*input) < 1e-12,
++        "valid signed odometry filter changed");
++    }
++    std::cout << "PASS raw zero/tiny positive/tiny negative/forward/reverse odometry" << std::endl;
++
++    auto grid = std::make_shared<nav_msgs::msg::OccupancyGrid>();
++    grid->header.frame_id = "base_link";
++    grid->info.width = 20; grid->info.height = 12; grid->info.resolution = 0.5;
++    grid->info.origin.position.x = -2.0; grid->info.origin.position.y = -1.0;
++    grid->info.origin.orientation.w = 1.0;
++    grid->data.assign(240, 0); grid->data[6*20+6] = 100;
++    (planner.*access(Grid{}))(grid);
++    require((planner.*access(XY{}))(0,0,0,1,2) == cv::Point(6,6), "offset origin mapping wrong");
++    require((planner.*access(CvMap{})).at<uchar>(6,6) == 255, "occupied cell lost");
++    require((planner.*access(XY{}))(1,1,M_PI/2,1,0) == cv::Point(6,6), "rotated mapping wrong");
++    require((planner.*access(XY{}))(0,0,0,100,100) == cv::Point(19,11), "upper grid boundary wrong");
++    require((planner.*access(XY{}))(0,0,0,-100,-100) == cv::Point(0,0), "lower grid boundary wrong");
++    grid->data[6*20+6] = 0; (planner.*access(Grid{}))(grid);
++    require((planner.*access(CvMap{})).at<uchar>(6,6) == 0, "clear grid retained old obstacle");
++    std::cout << "PASS actual grid callback/offset origin/rotation/edge/clear cell" << std::endl;
++
++    auto cloud = std::make_shared<sensor_msgs::msg::PointCloud2>();
++    pcl::PointCloud<pcl::PointXYZ> points;
++    points.push_back(pcl::PointXYZ(2.0f,3.0f,1.0f));
++    pcl::toROSMsg(points, *cloud); (planner.*access(Cloud{}))(cloud);
++    require((planner.*access(Obs{})).size() == 1, "finite obstacle not loaded");
++    auto empty = std::make_shared<sensor_msgs::msg::PointCloud2>();
++    empty->height = 1; (planner.*access(Cloud{}))(empty);
++    require((planner.*access(Obs{})).empty(), "empty cloud retained obstacle");
++    (planner.*access(Cloud{}))(cloud);
++    require((planner.*access(Obs{})).size() == 1, "NaN case did not start with a real obstacle");
++    points[0].x = std::numeric_limits<float>::quiet_NaN(); points.is_dense = false;
++    pcl::toROSMsg(points, *cloud); (planner.*access(Cloud{}))(cloud);
++    require((planner.*access(Obs{})).empty(), "all-NaN cloud retained obstacle");
++    points[0].x = 2.0f; points.is_dense = true;
++    pcl::toROSMsg(points, *cloud); (planner.*access(Cloud{}))(cloud);
++    require((planner.*access(Obs{})).size() == 1, "finite cloud failed to recover");
++    (planner.*access(Cloud{}))(empty);
++    std::cout << "PASS finite/empty/all-NaN/finite cloud cache transitions" << std::endl;
++
++    LP::Curve curve;
++    curve.type = 1; curve.resolution = 0.05;
++    // Route/NavLimit forward encoding is 3; LP's internal forward state is 1.
++    curve.limit.direct = 3; curve.limit.maxspeed = 0.5;
++    for (int i = 0; i < 100; ++i) {
++      geometry_msgs::msg::Point point; point.x = i*0.05;
++      geometry_msgs::msg::Quaternion q; q.w = 1.0;
++      curve.points.push_back(point); curve.orientations.push_back(q);
++      curve.curs.push_back(0.0); curve.vels.push_back(0.5);
++      curve.llanenum.push_back(2); curve.rlanenum.push_back(2); curve.lanewidth.push_back(1.5);
++    }
++    require(planner.setPlan(curve), "real setPlan rejected valid route");
++    require(planner.*access(Direct{}) == 1, "route forward encoding did not select forward control");
++    auto mode = std::make_shared<std_msgs::msg::UInt8MultiArray>();
++    mode->data = {0}; (planner.*access(Mode{}))(mode);
++    mode->data = {1}; (planner.*access(Mode{}))(mode);
++    require(planner.*access(Pending{}), "manual-to-auto did not arm takeover gate");
++    LP::Pose pose; pose.orientation.w = 1.0;
++    LP::Pose target = pose; target.position.x = 1.0;
++    LP::VehicleControl command;
++    // Actual control entries must both honor the gate while moving.
++    odom->twist.twist.linear.x = 0.2; (planner.*access(Odom{}))(odom);
++    planner.computeVelocityCommands(command, pose); stopped(command);
++    planner.computeVelocityCommands(command, pose, target, 0.5, false); stopped(command);
++    require(planner.*access(Pending{}) && planner.*access(Stable{}) == 0,
++      "moving takeover unexpectedly released");
++    // Settle using real odometry callbacks, retaining candidate low-pass behavior.
++    odom->twist.twist.linear.x = 0.0;
++    for (int i = 0; i < 30; ++i) (planner.*access(Odom{}))(odom);
++    pose.position.y = 1.0;
++    planner.computeVelocityCommands(command, pose); stopped(command);
++    require(planner.*access(Pending{}) && planner.*access(Stable{}) == 0,
++      "off-path takeover unexpectedly released");
++    pose.position.y = 0.0;
++    const auto required = planner.*access(StableRequired{});
++    require(required == 5, "candidate default stability threshold changed");
++    for (unsigned i = 1; i < required; ++i) {
++      planner.computeVelocityCommands(command, pose); stopped(command);
++      require(planner.*access(Pending{}) && planner.*access(Stable{}) == i,
++        "takeover did not retain original consecutive-cycle requirement");
++    }
++    require(!planner.holdForAutoTakeover(command, "test_release"), "valid takeover did not release");
++    require(!(planner.*access(Pending{})) &&
++      (planner.*access(ActivePlan{})) == (planner.*access(StaticPlan{})),
++      "takeover did not resume static route");
++    std::cout << "PASS real mode callback, both guarded control entries, off-path hold and stable release" << std::endl;
++
++    for (const int entry : {2,5}) {
++      (planner.*access(GlobalObs{})).push_back(Geolib::Point(1,1));
++      (planner.*access(Grid{}))(grid);
++      if (entry == 2) planner.computeVelocityCommands(command, pose);
++      else planner.computeVelocityCommands(command, pose, target, 0.5, false);
++      require((planner.*access(GlobalObs{})).empty(), "control entry retained global empty-cloud obstacle");
++      require(std::isfinite(command.cmd_vel.linear.x), "control emitted nonfinite speed");
++    }
++    std::cout << "PASS both actual control entries clear empty global obstacle cache without PCL fault" << std::endl;
++    auto drive = [&](const LP::Pose & here, const LP::Pose & aim, double speed) {
++      for (int i = 0; i < 12; ++i) {
++        (planner.*access(Grid{}))(grid);
++        command = LP::VehicleControl{};
++        const bool computed = planner.computeVelocityCommands(command, here, aim, speed, false);
++        if (computed && std::abs(command.cmd_vel.linear.x) > 1e-6) return;
++        std::this_thread::sleep_for(std::chrono::milliseconds(10));
++      }
++      throw std::runtime_error("finite aligned control did not resume nonzero velocity");
++    };
++    drive(pose, target, 0.5);
++    require(command.cmd_vel.linear.x > 0, "forward recovery command has wrong sign");
++    std::cout << "PASS forward control resumes after takeover: " << command.cmd_vel.linear.x << std::endl;
++
++    // Same supported ackermann entry, reverse route and rearward target.
++    curve.limit.direct = 2;
++    for (auto & point : curve.points) point.x = -point.x;
++    require(planner.setPlan(curve), "reverse route rejected");
++    require(planner.*access(Direct{}) == 2, "reverse route did not select reverse control");
++    pose.position.x = 0.0; target.position.x = -1.0;
++    drive(pose, target, 0.2);
++    require(command.cmd_vel.linear.x < 0, "reverse command has wrong sign");
++    std::cout << "PASS native reverse control sign: " << command.cmd_vel.linear.x << std::endl;
++    // Independent near-end pose fixture, not a simulated physical traversal.
++    require(planner.setPlan(curve), "near-end reverse route rejected");
++    pose.position.x = -4.95; target.position.x = -4.98;
++    for (int i = 0; i < 20 && !(planner.*access(PlanningReached{})); ++i) {
++      (planner.*access(Grid{}))(grid);
++      planner.computeVelocityCommands(command, pose, target, 0.2, false);
++      std::this_thread::sleep_for(std::chrono::milliseconds(10));
++    }
++    require(planner.*access(PlanningReached{}), "near-end reverse controller did not reach planning stop");
++    stopped(command);
++    require(!planner.isGoalReached(), "planning stop falsely completed task without feedback");
++    auto feedback = std::make_shared<ld_control_feedback_msgs::msg::ControlFeedback>();
++    feedback->feedback = ld_control_feedback_msgs::msg::ControlFeedback::ARRIVE_DEST;
++    (planner.*access(Feedback{}))(feedback);
++    require(planner.isGoalReached(), "real arrival feedback did not complete LP task state");
++    std::cout << "PASS reverse near-end stop waits for actual feedback callback before goal reached" << std::endl;
++    runAvoidanceRegression();
++  } catch (const std::exception & error) {
++    std::cerr << "FAIL " << error.what() << std::endl; result = 1;
++  }
++  rclcpp::shutdown(); google::ShutdownGoogleLogging(); return result;
++}
+diff --git a/local_path_planner/test/corner-input.README.md b/local_path_planner/test/corner-input.README.md
+new file mode 100644
+index 0000000..1357563
+--- /dev/null
++++ b/local_path_planner/test/corner-input.README.md
+@@ -0,0 +1,27 @@
++# Native avoidance corner regression
++
++`corner-input.csv` is a 300-point geometry fixture from planning_sim record
++ET8-IMPLEMENTATION-20261104-01, static-04 (2026-11-04). The original native LP
++commit was b3b20889666c0c47077cb7f0ac9bef4622385b17 plus integration patches;
++the exact pre-repair local_path_planner.cpp SHA256 was
++`c52dcbf5b40d83d4a878dabf97c9e08634339b8a37f195f109bdf978246dbe38`.
++
++Columns: reference map x/y/yaw (metres/radians), original raw lateral offset
++(metres), and recorded faulty output map x/y. The reference was taken from
++native PlanningResult message40; the old candidate came from message7070,
++and the resulting corner appeared in message7110 at simulation time
++41.332854172 seconds. Native selected offset was +2.4m, obstacle start index
++180, local size300, old intersection index78. Prefix indices0..78 retain
++the old offset. Beyond78 the fixture contains the original linear candidate;
++the repaired connector obtains its starting derivatives only from the
++unchanged prefix. The recorded old output is provenance, not desired output.
++
++The original native method reproduced all300 output points exactly and
++accepted a24.876-degree corner (discrete curvature8.117762/m). This fixture
++and its mirror now test the real replacement connection and original
++collision checker on a declared finite grid. It is portable with this module
++and does not require pending or the original full recording.
++
++These are geometry/method regressions, not physical obstacle traversal or
++proof of rolling-horizon integration. The original recording and independent
++review remain indexed by the planning_sim record above.
+diff --git a/local_path_planner/test/corner-input.csv b/local_path_planner/test/corner-input.csv
+new file mode 100644
+index 0000000..c672060
+--- /dev/null
++++ b/local_path_planner/test/corner-input.csv
+@@ -0,0 +1,301 @@
++x,y,yaw,raw_offset,recorded_x,recorded_y
++374.33004855818103,-228.35880149172831,-3.1380950443090643,0.0,374.33004855818103,-228.35880149172831
++374.2800488640125,-228.3589763718358,-3.1380950443090643,0.0,374.2800589718255,-228.36186628061665
++374.23004916984394,-228.35915125194327,-3.1380950443090643,0.0,374.2300715795285,-228.36555836932075
++374.1800494756754,-228.35932613205074,-3.1380950443090643,0.0,374.18008644988186,-228.36989736878036
++374.13004978150684,-228.35950101215823,-3.1380950443090643,0.0,374.13010341686373,-228.3748358119816
++374.0800500873383,-228.3596758922657,-3.1380950443090643,0.014449632287290072,374.08012209752275,-228.38026420988714
++374.03005039316974,-228.35985077237316,-3.1380950443090643,0.020476077008581218,374.0301419310349,-228.38602221821606
++373.9800506990012,-228.36002565248066,-3.1380950443090643,0.027227880680968323,373.98016222820576,-228.39191279046386
++373.93005100483265,-228.36020053258812,-3.1380950443090643,0.034389262544713806,373.9301822233078,-228.39771699869763
++373.8800513106641,-228.36037541269562,-3.1380950443090643,0.0416026432817956,373.8802011227398,-228.4032079456529
++373.83005161649555,-228.36055029280308,-3.1380950443090643,0.04850425541115702,373.830218147159,-228.40816281065867
++373.780051922327,-228.36072517291055,-3.1380950443090643,0.054750241431321664,373.78023259515413,-228.4123810543668
++373.73005222815846,-228.36090005301804,-3.1380950443090643,0.06003414582135566,373.73024739120257,-228.41669880942445
++373.6800525339899,-228.3610749331255,-3.1380950443090643,0.0640971924071333,373.6802645933642,-228.42170449250006
++373.63005283982136,-228.361249813233,-3.1380950443090643,0.06673286562896752,373.63028558280627,-228.42779299092356
++373.5800531456528,-228.36142469334047,-3.1380950443090643,0.06782975074838746,373.58031122018735,-228.43521037419822
++373.53005345148426,-228.36159957344793,-3.1380950443090643,0.07237069887171758,373.53034197297336,-228.44409029479306
++373.4800537573157,-228.36177445355543,-3.1380950443090643,0.07995326029161755,373.4803780177761,-228.45448324750024
++373.43005406314717,-228.3619493336629,-3.1380950443090643,0.09019820266351644,373.4304193215862,-228.46637979466595
++373.3800543689787,-228.3621242137704,-3.1380950443090643,0.10275632204879982,373.3804657054293,-228.47972876598453
++373.3300546748101,-228.36229909387785,-3.1380950443090643,0.11731160084621604,373.3305168935697,-228.49445132635097
++373.2800549806416,-228.36247397398532,-3.1380950443090643,0.13358190141452114,373.28057255097247,-228.5104516864217
++373.23005528647303,-228.3626488540928,-3.1380950443090643,0.15131805479243773,373.2306323113307,-228.527625115977
++373.1800555923045,-228.36282373420028,-3.1380950443090643,0.17030195873237244,373.18069579759856,-228.54586381445554
++373.13005589813594,-228.36299861430777,-3.1380950443090643,0.19034411777340177,373.1307626366374,-228.56506109838818
++373.0800562039674,-228.36317349441524,-3.1380950443090643,0.211280924616457,373.0808324692935,-228.58511428265393
++373.03005650979884,-228.3633483745227,-3.1380950443090643,0.2329718846780814,373.0309049569761,-228.6059265613362
++372.9800568156303,-228.3635232546302,-3.1380950443090643,0.2552969152961404,372.9809797855961,-228.62740813373094
++372.93005712146174,-228.36369813473766,-3.1380950443090643,0.27815380074455137,372.9310566675471,-228.64947677072638
++372.8800574272932,-228.36387301484515,-3.1380950443090643,0.3014558487654757,372.88113534226613,-228.67205797517698
++372.83005773312465,-228.36404789495262,-3.1380950443090643,0.32512976981092523,372.83121557579284,-228.6950848558672
++372.7800580389561,-228.36422277506009,-3.1380950443090643,0.3491137836492618,372.7812971596489,-228.71849780709437
++372.73005834478755,-228.36439765516758,-3.1380950443090643,0.37335594722047993,372.731379909282,-228.74224406376703
++372.680058650619,-228.36457253527504,-3.1380950443090643,0.39781269097692024,372.6814636622569,-228.76627718431266
++372.63005895645045,-228.36474741538254,-3.1380950443090643,0.42244754720058664,372.63154827632906,-228.79055649981305
++372.5800592622819,-228.36492229549,-3.1380950443090643,0.44723005205337474,372.58163362749616,-228.81504655695676
++372.53005956811336,-228.36509717559747,-3.1380950443090643,0.4721348027336182,372.5317196080954,-228.83971657403433
++372.4800598739448,-228.36527205570496,-3.1380950443090643,0.4971406516152544,372.48178879023294,-228.85958376957444
++372.43006017977626,-228.36544693581243,-3.1380950443090643,0.5222300202895094,372.43184090206813,-228.87457042204744
++372.3800604856077,-228.3656218159199,-3.1380950443090643,0.5473883177830148,372.38187645243505,-228.88482201139703
++372.3300607914392,-228.3657966960274,-3.1380950443090643,0.5726034487201315,372.3318964294463,-228.89062104731218
++372.2800610972707,-228.36597157613485,-3.1380950443090643,0.5730844809452653,372.28190208842807,-228.89232643813105
++372.2300614031021,-228.36614645624235,-3.1380950443090643,0.5683740522304151,372.2318948055103,-228.8903316309941
++372.1800617089336,-228.3663213363498,-3.1380950443090643,0.5595104547635835,372.1818759790923,-228.8850364399893
++372.13006201476503,-228.36649621645728,-3.1380950443090643,0.5473243222951952,372.1318469658894,-228.8768287614878
++372.0800623205965,-228.36667109656477,-3.1380950443090643,0.5324801618255272,372.08180904167097,-228.8660733486669
++372.03006262642793,-228.36684597667224,-3.1380950443090643,0.5155095789548583,372.03176337937,-228.85310555293287
++371.9800629322594,-228.36702085677973,-3.1380950443090643,0.4968378581633718,371.98171103918685,-228.83822849450232
++371.93006323809084,-228.3671957368872,-3.1380950443090643,0.4768052270352367,371.93165296676506,-228.8217125408216
++371.8800635439223,-228.36737061699466,-3.1380950443090643,0.45568386763779406,371.8815899966061,-228.80379628286656
++371.83006384975374,-228.36754549710216,-3.1380950443090643,0.4336915256248715,371.83152285870034,-228.78468843103258
++371.7800641555852,-228.36772037720962,-3.1380950443090643,0.4110023975196102,371.78145218695147,-228.7645702237279
++371.73006446141665,-228.36789525731712,-3.1380950443090643,0.38775584054045537,371.73137852841165,-228.74359806775263
++371.6800647672481,-228.36807013742458,-3.1380950443090643,0.3640633404621687,371.68130235266585,-228.72190622140567
++371.63006507307955,-228.36824501753205,-3.1380950443090643,0.3400140859046104,371.6312240609367,-228.69960939761316
++371.580065378911,-228.36841989763954,-3.1380950443090643,0.31567942776362945,371.58114399464597,-228.6768052117457
++371.53006568474245,-228.368594777747,-3.1380950443090643,0.29111644675589315,371.5310624432862,-228.65357643212337
++371.4800659905739,-228.3687696578545,-3.1380950443090643,0.266370807454764,371.48097965153516,-228.62999301422133
++371.43006629640536,-228.36894453796197,-3.1380950443090643,0.24147904151889193,371.4308958256025,-228.60611391507481
++371.3800666022368,-228.36911941806943,-3.1380950443090643,0.21647037427527707,371.3808111388295,-228.58198869443615
++371.33006690806826,-228.36929429817692,-3.1380950443090643,0.19136818598543345,371.3307257365882,-228.55765891540656
++371.28006721389977,-228.3694691782844,-3.1380950443090643,0.1661911808585958,371.2806397405356,-228.53315936070638
++371.2300675197312,-228.36964405839188,-3.1380950443090643,0.14095432226219123,371.23055325228444,-228.50851908230354
++371.1800678255627,-228.36981893849935,-3.1380950443090643,0.11566958089014441,371.18046635655486,-228.48376230240555
++371.1300681313941,-228.36999381860682,-3.1380950443090643,0.09034653329755535,371.130379123867,-228.45890918328504
++371.0800684372256,-228.3701686987143,-3.1380950443090643,0.06499284072851565,371.0802916128319,-228.43397648236544
++371.03006874305703,-228.37034357882177,-3.1380950443090643,0.039614632178349395,371.0302038720947,-228.40897810766964
++370.9800690488885,-228.37051845892927,-3.1380950443090643,0.014216810843276197,370.98011594197624,-228.38392558728341
++370.93006935471993,-228.37069333903673,-3.1380950443090643,-0.01119670071972819,370.9300278558572,-228.35882846500917
++370.8800696605514,-228.3708682191442,-3.1380950443090643,-0.03662276446505487,370.87993964134114,-228.33369463295608
++370.83006996638284,-228.3710430992517,-3.1380950443090643,-0.062058869956279065,370.8298513212303,-228.3085306104651
++370.7800702722143,-228.37121797935916,-3.1380950443090643,-0.0875030088442098,370.7797629143419,-228.28334177753197
++370.73007057804574,-228.37139285946662,-3.1380950443090643,-0.1129535744494777,370.72967443619,-228.25813256977165
++370.6800708838772,-228.37156773957412,-3.1380950443090643,-0.13840928142864922,370.6795858995542,-228.23290664097087
++370.63007118970864,-228.37174261968158,-3.1380950443090643,-0.16386910150694917,370.62949731495274,-228.2076669983946
++370.5800714955401,-228.37191749978908,-3.1380950443090643,-0.18933221206449538,370.5794913062867,-228.20603651053213
++370.53007180137155,-228.37209237989654,-3.1380950443090643,-0.2147979550055122,370.52950438169324,-228.20986231959276
++370.480072107203,-228.372267260004,-3.1380950443090643,-0.24026580385323726,370.4795327243578,-228.21805316619194
++370.43007241303445,-228.3724421401115,-3.1380950443090643,-0.2657353374263975,370.42957328082883,-228.22973604282197
++370.3800727188659,-228.37261702021897,-3.1380950443090643,-0.1731035199468658,370.379623608345,-228.24421254347664
++370.33007302469736,-228.37279190032646,-3.1380950443090643,-0.14762724747214406,370.3296817526973,-228.26092394335103
++370.2800733305288,-228.37296678043393,-3.1380950443090643,-0.12215097499742278,370.2797461505185,-228.2794232626012
++370.23007363636026,-228.3731416605414,-3.1380950443090643,-0.09667470252270105,370.2298155511149,-228.29935291735197
++370.18007394219177,-228.3733165406489,-3.1380950443090643,-0.07119843004797977,370.17988895393137,-228.32042684050327
++370.1300742480232,-228.37349142075635,-3.1380950443090643,-0.04572215757325848,370.12996555852385,-228.34241617837498
++370.0800745538547,-228.37366630086385,-3.1380950443090643,-0.020245885098536753,370.08004472453723,-228.36513784802298
++370.0300748596861,-228.3738411809713,-3.1380950443090643,0.005230387376184531,370.0301259396873,-228.38844538309203
++369.9800751655176,-228.37401606107878,-3.1380950443090643,0.030706659850905815,369.98020879414673,-228.41222161049794
++369.930075471349,-228.37419094118627,-3.1380950443090643,0.056182932325627544,369.9302929600536,-228.43637279177335
++369.8800757771805,-228.37436582129374,-3.1380950443090643,0.08165920480034883,369.8803781751185,-228.4608239361443
++369.83007608301193,-228.37454070140123,-3.1380950443090643,0.10713547727507011,369.83046422950974,-228.48551505099175
++369.7800763888434,-228.3747155815087,-3.1380950443090643,0.13261174974979184,369.7805509553621,-228.51039814222034
++369.73007669467484,-228.37489046161616,-3.1380950443090643,0.15808802222451313,369.7306382183834,-228.53543481455387
++369.6800770005063,-228.37506534172365,-3.1380950443090643,0.1835642946992344,369.6807259111398,-228.56059435177139
++369.63007730633774,-228.37524022183112,-3.1380950443090643,0.20904056717395614,369.63081394768426,-228.585852180896
++369.5800776121692,-228.37541510193861,-3.1380950443090643,0.23451683964867742,369.5809022592592,-228.6111886435464
++369.53007791800064,-228.37558998204608,-3.1380950443090643,0.2599931121233987,369.5309907908585,-228.63658801301736
++369.4800782238321,-228.37576486215355,-3.1380950443090643,0.28546938459812043,369.4810794984773,-228.66203770794476
++369.43007852966355,-228.37593974226104,-3.1380950443090643,0.3109456570728417,369.4311683469117,-228.68752766323738
++369.380078835495,-228.3761146223685,-3.1380950443090643,0.33642192954756345,369.3812573079986,-228.7130498268221
++369.33007914132645,-228.37628950247597,-3.1380950443090643,0.36189820202228473,369.3313463592075,-228.73859775704054
++369.2800794471579,-228.37646438258346,-3.1380950443090643,0.387374474497006,369.281435482514,-228.764166300566
++369.23007975298935,-228.37663926269093,-3.1380950443090643,0.4128507469717275,369.23152466349853,-228.78975133473696
++369.1800800588208,-228.37681414279842,-3.1380950443090643,0.43832701944644903,369.1816138906255,-228.81534956142443
++369.13008036465226,-228.3769890229059,-3.1380950443090643,0.46380329192117054,369.13170315466647,-228.84095834212502
++369.08008067048377,-228.37716390301335,-3.1380950443090643,0.4892795643958918,369.0817924482387,-228.86657556603618
++369.0300809763152,-228.37733878312085,-3.1380950443090643,0.5147558368706133,369.03188176543574,-228.89219954451576
++368.98008128214667,-228.3775136632283,-3.1380950443090643,0.5402321093453348,368.9819711015328,-228.9178289266501
++368.9300815879781,-228.3776885433358,-3.1380950443090643,0.5657083818200561,368.93206045274974,-228.9434626317082
++368.8800818938096,-228.37786342344327,-3.1380950443090643,0.5911846542947776,368.8821498160627,-228.96909979510534
++368.830082199641,-228.37803830355074,-3.1380950443090643,0.6166609267694991,368.8322391890524,-228.9947397251737
++368.7800825054725,-228.37821318365823,-3.1380950443090643,0.6421371992442204,368.78232856978354,-229.02038186857908
++368.73008281130393,-228.3783880637657,-3.1380950443090643,0.6676134717189419,368.7324179567078,-229.04602578265403
++368.6800831171354,-228.3785629438732,-3.1380950443090643,0.6930897441936634,368.6825073485866,-229.07167111326464
++368.63008342296683,-228.37873782398066,-3.1380950443090643,0.7185660166683849,368.632596744429,-229.09731757710378
++368.5800837287983,-228.37891270408812,-3.1380950443090643,0.7440422891431062,368.5826861434423,-229.12296494752576
++368.53008403462974,-228.37908758419562,-3.1380950443090643,0.7695185616178277,368.5327755449923,-229.148613043214
++368.4800843404612,-228.37926246430308,-3.1380950443090643,0.7949948340925492,368.48286494857166,-229.17426171911524
++368.43008464629264,-228.37943734441058,-3.1380950443090643,0.8204711065672705,368.4329543537745,-229.19991085918693
++368.3800849521241,-228.37961222451804,-3.1380950443090643,0.845947379041992,368.3830437602761,-229.2255603705949
++368.33008525795555,-228.3797871046255,-3.1380950443090643,0.8714236515167135,368.3331331678168,-229.25121017907193
++368.280085563787,-228.379961984733,-3.1380950443090643,0.896899923991435,368.28322257618873,-229.27686022520425
++368.23008586961845,-228.38013686484047,-3.1380950443090643,0.9223761964661563,368.2333119852256,-229.3025104614607
++368.1800861754499,-228.38031174494796,-3.1380950443090643,0.9478524689408778,368.1834013947945,-229.32816084981658
++368.13008648128135,-228.38048662505543,-3.1380950443090643,0.9733287414155993,368.13349080478895,-229.3538113598519
++368.0800867871128,-228.3806615051629,-3.1380950443090643,0.9988050138903206,368.0835802151239,-229.37946196723084
++368.0300870929443,-228.38083638527038,-3.1380950443090643,1.0242812863650421,368.03366962573125,-229.40511265248466
++367.98008739877577,-228.38101126537785,-3.1380950443090643,1.0497575588397636,367.9837590365565,-229.43076340003833
++367.9300877046072,-228.38118614548534,-3.1380950443090643,1.075233831314485,367.933848447556,-229.45641419743197
++367.88008801043867,-228.3813610255928,-3.1380950443090643,1.1007101037892064,367.883937858695,-229.4820650346975
++367.8300883162701,-228.38153590570028,-3.1380950443090643,1.126186376263928,367.8340272699456,-229.5077159038606
++367.7800886221016,-228.38171078580777,-3.1380950443090643,1.1516626487386494,367.78411668128535,-229.53336679854175
++367.730088927933,-228.38188566591523,-3.1380950443090643,1.1771389212133707,367.7342060926966,-229.5590177136373
++367.6800892337645,-228.3820605460227,-3.1380950443090643,1.2026151936880922,367.68429550416494,-229.5846686450644
++367.63008953959593,-228.3822354261302,-3.1380950443090643,1.2280914661628137,367.63438491567894,-229.61031958955678
++367.5800898454274,-228.38241030623766,-3.1380950443090643,1.253567738637535,367.58447432722954,-229.6359705445013
++367.53009015125883,-228.38258518634515,-3.1380950443090643,1.2790440111122565,367.53456373880937,-229.6616215078076
++367.4800904570903,-228.38276006645262,-3.1380950443090643,1.304520283586978,367.4846531504126,-229.68727247780328
++367.43009076292174,-228.38293494656008,-3.1380950443090643,1.3299965560616993,367.43474256203456,-229.71292345315047
++367.3800910687532,-228.38310982666758,-3.1380950443090643,1.3554728285364208,367.3848319736715,-229.7385744327789
++367.33009137458464,-228.38328470677504,-3.1380950443090643,1.3809491010111423,367.3349213853204,-229.7642254158323
++367.2800916804161,-228.38345958688254,-3.1380950443090643,1.4064253734858636,367.2850107969789,-229.7898764016257
++367.23009198624754,-228.38363446699,-3.1380950443090643,1.4319016459605853,367.23510020864506,-229.81552738961102
++367.180092292079,-228.38380934709747,-3.1380950443090643,1.4573779184353066,367.1851896203173,-229.84117837934997
++367.13009259791045,-228.38398422720496,-3.1380950443090643,1.482854190910028,367.1352790319945,-229.86682937049179
++367.0800929037419,-228.38415910731243,-3.1380950443090643,1.5083304633847496,367.08536844367563,-229.8924803627559
++367.03009320957335,-228.38433398741992,-3.1380950443090643,1.533806735859471,367.0354578553599,-229.91813135591784
++366.98009351540486,-228.3845088675274,-3.1380950443090643,1.5592830083341924,366.98554726704674,-229.94378234979806
++366.93009382123626,-228.38468374763485,-3.1380950443090643,1.584759280808914,366.9356366787355,-229.96943334425288
++366.88009412706776,-228.38485862774235,-3.1380950443090643,1.6102355532836352,366.8857260904259,-229.9950843391674
++366.8300944328992,-228.3850335078498,-3.1380950443090643,1.6357118257583567,366.8358155021176,-230.02073533444965
++366.78009473873067,-228.3852083879573,-3.1380950443090643,1.6611880982330782,366.78590491381027,-230.04638633002617
++366.7300950445621,-228.38538326806477,-3.1380950443090643,1.6866643707077995,366.73599432550384,-230.07203732583798
++366.6800953503936,-228.38555814817224,-3.1380950443090643,1.712140643182521,366.68608373719803,-230.09768832183812
++366.630095656225,-228.38573302827973,-3.1380950443090643,1.7376169156572425,366.63617314889274,-230.1233393179889
++366.5800959620565,-228.3859079083872,-3.1380950443090643,1.7630931881319638,366.58626256058784,-230.14899031426015
++366.5300962678879,-228.3860827884947,-3.1380950443090643,1.7885694606066853,366.53635197228334,-230.17464131062783
++366.4800965737194,-228.38625766860216,-3.1380950443090643,1.8140457330814068,366.48644138397907,-230.2002923070726
++366.43009687955083,-228.38643254870962,-3.1380950443090643,1.839522005556128,366.436530795675,-230.2259433035791
++366.3800971853823,-228.38660742881711,-3.1380950443090643,1.8649982780308496,366.38662020737115,-230.25159430013497
++366.33009749121373,-228.38678230892458,-3.1380950443090643,1.8904745505055711,366.33670961906745,-230.27724529673029
++366.2800977970452,-228.38695718903207,-3.1380950443090643,1.9159508229802926,366.2867990307638,-230.30289629335724
++366.23009810287664,-228.38713206913954,-3.1380950443090643,1.941427095455014,366.23688844246027,-230.32854729000942
++366.1800984087081,-228.387306949247,-3.1380950443090643,1.9669033679297354,366.1869778541568,-230.35419828668182
++366.13009871453954,-228.3874818293545,-3.1380950443090643,1.992379640404457,366.13706726585343,-230.37984928337045
++366.080099020371,-228.38765670946196,-3.1380950443090643,2.0178559128791784,366.08715667755007,-230.40550028007198
++366.03009932620245,-228.38783158956943,-3.1380950443090643,2.0433321853538997,366.0372460892467,-230.43115127678382
++365.9800996320339,-228.38800646967692,-3.1380950443090643,2.068808457828621,365.98733550094346,-230.45680227350402
++365.93009993786535,-228.3881813497844,-3.1380950443090643,2.0942847303033427,365.93742491264015,-230.4824532702308
++365.8801002436968,-228.38835622989188,-3.1380950443090643,2.119761002778064,365.8875143243369,-230.5081042669629
++365.8301005495283,-228.38853110999935,-3.1380950443090643,2.1452372752527857,365.8376037360337,-230.53375526369922
++365.78010085535976,-228.3887059901068,-3.1380950443090643,2.170713547727507,365.7876931477305,-230.55940626043892
++365.7301011611912,-228.3888808702143,-3.1380950443090643,2.1961898202022283,365.7377825594273,-230.58505725718138
++365.68010146702267,-228.38905575032177,-3.1380950443090643,2.22166609267695,365.6878719711241,-230.61070825392596
++365.6301017728541,-228.38923063042927,-3.1380950443090643,2.2471423651516713,365.6379613828209,-230.63635925067234
++365.58010207868557,-228.38940551053673,-3.1380950443090643,2.2726186376263926,365.5880507945177,-230.66201024742006
++365.530102384517,-228.3895803906442,-3.1380950443090643,2.2980949101011143,365.5381402062145,-230.68766124416888
++365.4801026903485,-228.3897552707517,-3.1380950443090643,2.3235711825758356,365.4882117967382,-230.70821701758948
++365.4301029961799,-228.38993015085916,-3.1380950443090643,2.349047455050557,365.4382691303235,-230.7246966123474
++365.3801033020114,-228.39010503096665,-3.1380950443090643,2.3745237275252786,365.388315058358,-230.73791526417529
++365.33010360784283,-228.39027991107412,-3.1380950443090643,2.4,365.33835186195194,-230.74852516165905
++365.2801039136743,-228.39045479118158,-3.1380950443090643,2.4,365.2883813659933,-230.75704805566755
++365.23010421950573,-228.39062967128908,-3.1380950443090643,2.4,365.23840503039276,-230.7639013468959
++365.1801045253372,-228.39080455139654,-3.1380950443090643,2.4,365.1884240230786,-230.76941895590002
++365.13010483116864,-228.39097943150404,-3.1380950443090643,2.4,365.13843927839355,-230.77386801912485
++365.0801051370001,-228.3911543116115,-3.1380950443090643,2.4,365.08845154381174,-230.77746224572618
++365.03010544283154,-228.39132919171897,-3.1380950443090643,2.4,365.03846141731265,-230.78037260302875
++364.980105748663,-228.39150407182646,-3.1380950443090643,2.4,364.98846937727967,-230.78273586489232
++364.93010605449444,-228.39167895193393,-3.1380950443090643,2.4,364.93847580641955,-230.78466145040463
++364.8801063603259,-228.39185383204142,-3.1380950443090643,2.4,364.88848101089775,-230.786236894836
++364.83010666615735,-228.39202871214889,-3.1380950443090643,2.4,364.8384852356466,-230.7875322264026
++364.78010697198886,-228.39220359225635,-3.1380950443090643,2.4,364.7884886766121,-230.78860346767735
++364.7301072778203,-228.39237847236384,-3.1380950443090643,2.4,364.73849149055064,-230.78949543671868
++364.68010758365176,-228.3925533524713,-3.1380950443090643,2.4,364.6884938028678,-230.7902439879732
++364.6301078894832,-228.3927282325788,-3.1380950443090643,2.4,364.63849571388783,-230.79087780499836
++364.58010819531466,-228.39290311268627,-3.1380950443090643,2.4,364.5884973038701,-230.79141983463992
++364.5301085011461,-228.39307799279374,-3.1380950443090643,2.4,364.53849863702226,-230.7918884343747
++364.48010880697757,-228.39325287290123,-3.1380950443090643,2.4,364.48849976471024,-230.79229829018402
++364.430109112809,-228.3934277530087,-3.1380950443090643,2.4,364.43850072802695,-230.79266115085295
++364.3801094186405,-228.39360263311616,-3.1380950443090643,2.4,364.3885015598466,-230.79298641540962
++364.3301097244719,-228.39377751322365,-3.1380950443090643,2.4,364.3385022864686,-230.79328160307645
++364.2801100303034,-228.39395239333112,-3.1380950443090643,2.4,364.2885029289325,-230.79355272923138
++364.2301103361348,-228.3941272734386,-3.1380950443090643,2.4,364.2385035040699,-230.79380460617685
++364.1801106419663,-228.39430215354608,-3.1380950443090643,2.4,364.1885040253461,-230.7940410837547
++364.13011094779773,-228.39447703365354,-3.1380950443090643,2.4,364.1385045035334,-230.79426524183847
++364.0801112536292,-228.39465191376104,-3.1380950443090643,2.4,364.0885049472495,-230.794479544327
++364.03011155946064,-228.3948267938685,-3.1380950443090643,2.4,364.03850536338865,-230.79468596233932
++363.9801118652921,-228.395001673976,-3.1380950443090643,2.4,363.98850575746627,-230.79488607277068
++363.93011217112354,-228.39517655408346,-3.1380950443090643,2.4,363.93850613389463,-230.79508113713723
++363.880112476955,-228.39535143419093,-3.1380950443090643,2.4,363.88850649620366,-230.79527216465198
++363.83011278278644,-228.39552631429842,-3.1380950443090643,2.4,363.83850684721716,-230.7954599626853
++363.7801130886179,-228.3957011944059,-3.1380950443090643,2.4,363.78850718919426,-230.79564517713342
++363.7301133944494,-228.39587607451338,-3.1380950443090643,2.4,363.73850752394225,-230.79582832471343
++363.68011370028086,-228.39605095462085,-3.1380950443090643,2.4,363.6885078529069,-230.79600981879892
++363.6301140061123,-228.3962258347283,-3.1380950443090643,2.4,363.63850817724494,-230.7961899900888
++363.58011431194376,-228.3964007148358,-3.1380950443090643,2.4,363.58850849788166,-230.7963691031422
++363.5301146177752,-228.39657559494327,-3.1380950443090643,2.4,363.5385088155573,-230.79654736960643
++363.48011492360666,-228.39675047505077,-3.1380950443090643,2.4,363.4885091308641,-230.79672495879933
++363.4301152294381,-228.39692535515823,-3.1380950443090643,2.4,363.43850944427584,-230.79690200617512
++363.38011553526957,-228.3971002352657,-3.1380950443090643,2.4,363.3885097561715,-230.79707862009724
++363.330115841101,-228.3972751153732,-3.1380950443090643,2.4,363.3385100668544,-230.79725488725646
++363.28011614693247,-228.39744999548066,-3.1380950443090643,2.4,363.28851037656693,-230.7974308770053
++363.2301164527639,-228.39762487558815,-3.1380950443090643,2.4,363.23851068550323,-230.7976066448259
++363.1801167585954,-228.39779975569562,-3.1380950443090643,2.4,363.1885109938186,-230.79778223510382
++363.1301170644268,-228.39797463580308,-3.1380950443090643,2.4,363.1385113016372,-230.79795768334768
++363.0801173702583,-228.39814951591057,-3.1380950443090643,2.4,363.08851160905834,-230.7981330179643
++363.03011767608973,-228.39832439601804,-3.1380950443090643,2.4,363.03851191616155,-230.79830826167904
++362.9801179819212,-228.39849927612553,-3.1380950443090643,2.4,362.98851222301045,-230.79848343267236
++362.93011828775263,-228.398674156233,-3.1380950443090643,2.4,362.9385125296558,-230.7986585454885
++362.8801185935841,-228.39884903634047,-3.1380950443090643,2.4,362.8885128361384,-230.7988336117629
++362.83011889941554,-228.39902391644796,-3.1380950443090643,2.4,362.83851314249074,-230.79900864080392
++362.780119205247,-228.39919879655542,-3.1380950443090643,2.4,362.78851344873897,-230.79918364005823
++362.73011951107844,-228.3993736766629,-3.1380950443090643,2.4,362.7385137549038,-230.79935861548316
++362.6801198169099,-228.39954855677038,-3.1380950443090643,2.4,362.68851406100197,-230.79953357184462
++362.63012012274135,-228.39972343687785,-3.1380950443090643,2.4,362.63851436704675,-230.79970851295528
++362.58012042857285,-228.39989831698534,-3.1380950443090643,2.4,362.58851467304896,-230.79988344186532
++362.5301207344043,-228.4000731970928,-3.1380950443090643,2.4,362.53851497901695,-230.8000583610148
++362.48012104023576,-228.40024807720027,-3.1380950443090643,2.4,362.48851528495766,-230.8002332723559
++362.4301213460672,-228.40042295730777,-3.1380950443090643,2.4,362.43851559087653,-230.8004081774503
++362.38012165189866,-228.40059783741523,-3.1380950443090643,2.4,362.3885158967779,-230.8005830775473
++362.3301219577301,-228.40077271752273,-3.1380950443090643,2.4,362.3385162026653,-230.8007579736464
++362.28012226356157,-228.4009475976302,-3.1380950443090643,2.4,362.2885165085415,-230.80093286654716
++362.230122569393,-228.40112247773766,-3.1380950443090643,2.4,362.2385168144087,-230.80110775688928
++362.18012287522447,-228.40129735784515,-3.1380950443090643,2.4,362.1885171202688,-230.80128264518447
++362.1301231810559,-228.40147223795262,-3.1380950443090643,2.4,362.13851742612314,-230.8014575318421
++362.0801234868874,-228.4016471180601,-3.1380950443090643,2.4,362.08851773197296,-230.80163241718972
++362.0301237927188,-228.40182199816758,-3.1380950443090643,2.4,362.0385180378191,-230.8018073014893
++361.9801240985503,-228.40199687827504,-3.1380950443090643,2.4,361.98851834366224,-230.80198218495045
++361.93012440438173,-228.40217175838254,-3.1380950443090643,2.4,361.93851864950307,-230.8021570677409
++361.8801247102132,-228.40234663849,-3.1380950443090643,2.4,361.888518955342,-230.8023319499947
++361.83012501604463,-228.4025215185975,-3.1380950443090643,2.4,361.8385192611795,-230.8025068318193
++361.7801253218761,-228.40269639870496,-3.1380950443090643,2.4,361.7885195670157,-230.80268171330044
++361.73012562770754,-228.40287127881243,-3.1380950443090643,2.4,361.73851987285104,-230.80285659450684
++361.680125933539,-228.40304615891992,-3.1380950443090643,2.4,361.68852017868556,-230.80303147549347
++361.63012623937044,-228.4032210390274,-3.1380950443090643,2.4,361.63852048451946,-230.80320635630426
++361.5801265452019,-228.40339591913488,-3.1380950443090643,2.4,361.5885207903529,-230.80338123697442
++361.5301268510334,-228.40357079924235,-3.1380950443090643,2.4,361.538521096186,-230.803556117532
++361.48012715686485,-228.4037456793498,-3.1380950443090643,2.4,361.4885214020187,-230.80373099799957
++361.4301274626963,-228.4039205594573,-3.1380950443090643,2.4,361.4385217078512,-230.80390587839514
++361.38012776852776,-228.40409543956477,-3.1380950443090643,2.4,361.3885220136834,-230.80408075873305
++361.3301280743592,-228.40427031967224,-3.1380950443090643,2.4,361.3385223195155,-230.8042556390249
++361.28012838019066,-228.40444519977973,-3.1380950443090643,2.4,361.28852262534747,-230.8044305192799
++361.2301286860221,-228.4046200798872,-3.1380950443090643,2.4,361.2385229311793,-230.80460539950536
++361.18012899185356,-228.4047949599947,-3.1380950443090643,2.4,361.1885232370111,-230.80478027970724
++361.130129297685,-228.40496984010215,-3.1380950443090643,2.4,361.13852354284285,-230.80495515989023
++361.08012960351647,-228.40514472020962,-3.1380950443090643,2.4,361.0885238486745,-230.80513004005812
++361.0301299093479,-228.4053196003171,-3.1380950443090643,2.4,361.03852415450615,-230.80530492021393
++360.9801302151794,-228.40549448042458,-3.1380950443090643,2.4,360.9885244603377,-230.80547980036008
++360.9301305210108,-228.40566936053207,-3.1380950443090643,2.4,360.9385247661693,-230.8056546804985
++360.8801308268423,-228.40584424063954,-3.1380950443090643,2.4,360.8885250720008,-230.8058295606307
++360.8301311326737,-228.406019120747,-3.1380950443090643,2.4,360.83852537783235,-230.80600444075796
++360.7801314385052,-228.4061940008545,-3.1380950443090643,2.4,360.78852568366386,-230.80617932088128
++360.73013174433663,-228.40636888096196,-3.1380950443090643,2.4,360.7385259894953,-230.80635420100143
++360.6801320501681,-228.40654376106946,-3.1380950443090643,2.4,360.6885262953268,-230.80652908111907
++360.63013235599954,-228.40671864117692,-3.1380950443090643,2.4,360.6385266011583,-230.80670396123463
++360.580132661831,-228.4068935212844,-3.1380950443090643,2.4,360.5885269069898,-230.80687884134858
++360.53013296766244,-228.40706840139188,-3.1380950443090643,2.4,360.53852721282124,-230.80705372146127
++360.48013327349395,-228.40724328149935,-3.1380950443090643,2.4,360.48852751865275,-230.8072286015729
++360.4301335793254,-228.40741816160684,-3.1380950443090643,2.4,360.43852782448425,-230.8074034816837
++360.38013388515685,-228.4075930417143,-3.1380950443090643,2.4,360.3885281303157,-230.80757836179382
++360.3301341909883,-228.40776792182177,-3.1380950443090643,2.4,360.33852843614716,-230.8077532419034
++360.28013449681976,-228.40794280192927,-3.1380950443090643,2.4,360.2885287419786,-230.8079281220126
++360.2301348026512,-228.40811768203673,-3.1380950443090643,2.4,360.23852904781006,-230.80810300212144
++360.18013510848266,-228.40829256214423,-3.1380950443090643,2.4,360.1885293536415,-230.80827788223002
++360.1301354143141,-228.4084674422517,-3.1380950443090643,2.4,360.13852965947297,-230.80845276233836
++360.08013572014556,-228.40864232235916,-3.1380950443090643,2.4,360.0885299653044,-230.8086276424465
++360.030136025977,-228.40881720246665,-3.1380950443090643,2.4,360.03853027113587,-230.80880252255457
++359.98013633180847,-228.40899208257412,-3.1380950443090643,2.4,359.9885305769673,-230.8089774026625
++359.9301366376399,-228.4091669626816,-3.1380950443090643,2.4,359.9385308827988,-230.80915228277033
++359.88013694347137,-228.40934184278908,-3.1380950443090643,2.4,359.8885311886302,-230.80932716287808
++359.8301372493028,-228.40951672289654,-3.1380950443090643,2.4,359.8385314944617,-230.80950204298577
++359.7801375551343,-228.40969160300403,-3.1380950443090643,2.4,359.78853180029313,-230.80967692309346
++359.7301378609657,-228.4098664831115,-3.1380950443090643,2.4,359.7385321061246,-230.80985180320107
++359.6801381667972,-228.41004136321897,-3.1380950443090643,2.4,359.68853241195603,-230.81002668330865
++359.63013847262863,-228.41021624332646,-3.1380950443090643,2.4,359.6385327177875,-230.81020156341623
++359.5801387784601,-228.41039112343393,-3.1380950443090643,2.4,359.58853302361894,-230.81037644352378
++359.53013908429153,-228.41056600354142,-3.1380950443090643,2.4,359.5385333294504,-230.81055132363127
++359.480139390123,-228.41074088364888,-3.1380950443090643,2.4,359.48853363528184,-230.81072620373874
++359.4301396959545,-228.41091576375635,-3.1380950443090643,2.4,359.43853394111335,-230.8109010838462
++359.3801400017859,-228.41109064386384,-3.1380950443090643,2.4,359.38853424694474,-230.8110759639537
+diff --git a/local_path_planner/test/diagnostic_input_test.cpp b/local_path_planner/test/diagnostic_input_test.cpp
+new file mode 100644
+index 0000000..c4f29d2
+--- /dev/null
++++ b/local_path_planner/test/diagnostic_input_test.cpp
+@@ -0,0 +1,151 @@
++#include <local_path_planner/diagnostic_input.hpp>
++#include <carla_sim_msgs/msg/module_health.hpp>
++#include <gtest/gtest.h>
++#include <rcl/time.h>
++#include <algorithm>
++#include <thread>
++#include <limits>
++
++using namespace std::chrono_literals;
++using Health = carla_sim_msgs::msg::ModuleHealth;
++using local_path_planner_diagnostics::InputObservation;
++
++TEST(InputObservation, IndependentStreamChecksRecoveryAndMeasuredClockScope) {
++  if (!rclcpp::ok()) rclcpp::init(0, nullptr);
++  // Each fixture observes its own real Source, even under parallel CTest.
++  rclcpp::NodeOptions options;
++  options.arguments({"--ros-args", "-r", "/sim/module_health:=/test/lp_input/module_health"});
++  auto node = std::make_shared<rclcpp::Node>("et7_lp_input_observation_test", options);
++  auto clock = std::make_shared<rclcpp::Clock>(RCL_ROS_TIME);
++  ASSERT_EQ(rcl_enable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 12000000000LL), RCL_RET_OK);
++  Health latest;
++  auto sub = node->create_subscription<Health>("/sim/module_health", 100,
++    [&](Health::ConstSharedPtr msg) {latest = *msg;});
++  rclcpp::executors::SingleThreadedExecutor executor;
++  executor.add_node(node);
++  auto source = et7_diagnostics::Source::create(*node, "local_planner", {{"local_planner", 0.}});
++  ASSERT_TRUE(source);
++  auto await = [&](auto predicate) {
++    const auto end = std::chrono::steady_clock::now() + 6s;
++    while (std::chrono::steady_clock::now() < end) {
++      executor.spin_some();
++      if (predicate()) return true;
++      std::this_thread::sleep_for(5ms);
++    }
++    return false;
++  };
++  auto evidence = [&](const std::string & key) {
++    auto it = std::find(latest.evidence_keys.begin(), latest.evidence_keys.end(), key);
++    return it == latest.evidence_keys.end() ? std::string() :
++      latest.evidence_values[it - latest.evidence_keys.begin()];
++  };
++  auto active = [&](const std::string & code) {
++    return std::count_if(latest.issues.begin(), latest.issues.end(),
++      [&](const auto & i) {return i.active && i.code == code;});
++  };
++  uint64_t calls = 0;
++  auto observe = [&](const std::string & stream, const std_msgs::msg::Header & header) {
++    const auto original = header;
++    et7_diagnostics::Work work(source, "local_planner", "INPUT", .5);
++    InputObservation input;
++    input.capture(work, stream, header, clock);
++    work.observe([&] {work.complete("OK", "EMPTY_PATH_WAITING", "", "", "", input.with());});
++    EXPECT_EQ(header, original);
++    ++calls;
++    EXPECT_TRUE(await([&] {return latest.work_completed_sequence == calls;}));
++    EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "0");
++  };
++  std_msgs::msg::Header header;
++  header.stamp.sec = 12;
++  observe("planning_input", header);
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "0.000000");
++  EXPECT_EQ(evidence("input_freshness_assessment"), "ASSESSED_ROS_HEADER_AGE");
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
++  header.frame_id = "base_link";
++  header.stamp.nanosec = 1000000000u;
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 1);
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "UNASSESSED");
++  // A valid independent stream cannot recover a different stream's issue.
++  header.frame_id = "map"; header.stamp.nanosec = 0;
++  observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 1);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  EXPECT_GE(std::count_if(latest.issues.begin(), latest.issues.end(), [](const auto & i) {
++    return !i.active && (i.code == "INPUT_FRAME_MISMATCH" || i.code == "INPUT_STAMP_INVALID");
++  }), 2);
++  // Approved future threshold; repeated equal stamp is not a replay gate.
++  header.stamp.sec = 13;
++  observe("decider_output", header);
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "-1.000000");
++  observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 1);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
++  ASSERT_EQ(rcl_disable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
++  observe("planning_input", header);
++  EXPECT_EQ(evidence("input_receiver_sim_clock_active"), "false");
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "UNASSESSED");
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 1);
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"), 1);
++  ASSERT_EQ(rcl_enable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 12000000000LL), RCL_RET_OK);
++  header.stamp.sec = 12;
++  observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 0);
++  // Successful other-stream work cannot hide planning_input's unavailable age.
++  const auto unknown_since = latest.published_monotonic_ns;
++  ASSERT_TRUE(await([&] {return latest.published_monotonic_ns - unknown_since >= 2200000000ULL;}));
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"), 1);
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"), 0);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  // A stopped clock at zero is unavailable. Reset does not clear old anomalies.
++  header.frame_id = "odom";
++  observe("planning_input", header);
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 0), RCL_RET_OK);
++  header.frame_id = "map";
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 1000000000LL), RCL_RET_OK);
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 1);
++  header.stamp.sec = 1;
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 0);
++  source.reset();
++  executor.remove_node(node);
++}
++
++TEST(InputAge, ApprovedNanosecondEdgesAndClockPrerequisites) {
++  using et7_diagnostics::assessInputAge;
++  struct Case {int64_t receiver; bool stale; bool future;};
++  for (const auto & c : {Case{10249999999LL,false,false}, Case{10250000000LL,false,false},
++      Case{10250000001LL,true,false}, Case{9900000001LL,false,false},
++      Case{9900000000LL,false,false}, Case{9899999999LL,false,true},
++      Case{10000000000LL,false,false}}) {
++    const auto age = assessInputAge(10,0,c.receiver,true);
++    EXPECT_TRUE(age.assessed); EXPECT_EQ(age.stale,c.stale); EXPECT_EQ(age.future,c.future);
++  }
++  EXPECT_FALSE(assessInputAge(10,0,10000000000LL,false).assessed);
++  EXPECT_FALSE(assessInputAge(10,0,10000000000LL,true,false).assessed);
++  EXPECT_FALSE(assessInputAge(10,1000000000u,10000000000LL,true).assessed);
++  EXPECT_FALSE(assessInputAge(0,0,0,true).assessed);
++  EXPECT_FALSE(assessInputAge(0,0,-1,true).assessed);
++  // Field extremes exercise overflow-safe comparisons, not rounded seconds.
++  EXPECT_TRUE(assessInputAge(std::numeric_limits<int32_t>::min(),0,
++    std::numeric_limits<int64_t>::max(),true).stale);
++  EXPECT_TRUE(assessInputAge(std::numeric_limits<int32_t>::max(),999999999u,1,true).future);
++}
+diff --git a/local_path_planner/test/diagnostic_trajectory_test.cpp b/local_path_planner/test/diagnostic_trajectory_test.cpp
+new file mode 100644
+index 0000000..d5be27e
+--- /dev/null
++++ b/local_path_planner/test/diagnostic_trajectory_test.cpp
+@@ -0,0 +1,104 @@
++#include <local_path_planner/diagnostic_trajectory.hpp>
++#include <carla_sim_msgs/msg/module_health.hpp>
++#include <gtest/gtest.h>
++#include <limits>
++#include <chrono>
++#include <thread>
++
++using ld_planning_msgs::msg::TrajectoryInfos;
++using local_path_planner_diagnostics::finiteTrajectory;
++using local_path_planner_diagnostics::observePublishedTrajectory;
++
++TEST(TrajectoryFinite, EveryPoseFieldAndTrajectoryScalarIsChecked) {
++  TrajectoryInfos message;
++  message.trajectory.points.resize(2);
++  message.rotate.rotate_points.resize(2);
++  ASSERT_TRUE(finiteTrajectory(message));
++  for (auto * pose : {&message.trajectory.points.back().pose,
++       &message.destination_info.position, &message.rotate.rotate_center}) {
++    for (double * field : {&pose->position.x, &pose->position.y, &pose->position.z,
++         &pose->orientation.x, &pose->orientation.y, &pose->orientation.z, &pose->orientation.w}) {
++      for (double invalid : {std::numeric_limits<double>::quiet_NaN(),
++           std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()}) {
++        *field = invalid;
++        EXPECT_FALSE(finiteTrajectory(message));
++      }
++      *field = 0.;
++      EXPECT_TRUE(finiteTrajectory(message));
++    }
++  }
++  auto & point = message.trajectory.points.back();
++  auto & rotation = message.rotate.rotate_points.back();
++  for (float * field : {&point.kappa, &point.front_wheel_angle_rad, &point.rear_wheel_angle_rad,
++       &point.heading_rate_rps, &point.longitudinal_velocity_mps, &point.lateral_velocity_mps,
++       &point.longitudinal_acceleration_mps2, &point.lateral_acceleration_mps2,
++       &point.longitudinal_jerk_mps3, &point.lateral_jerk_mps3,
++       &rotation.rotate_angle_rad, &rotation.rotate_angle_rate_rps}) {
++    for (float invalid : {std::numeric_limits<float>::quiet_NaN(),
++         std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()}) {
++      *field = invalid;
++      EXPECT_FALSE(finiteTrajectory(message));
++    }
++    *field = 0.;
++    EXPECT_TRUE(finiteTrajectory(message));
++  }
++}
++
++// This is the real observer/helper with a controlled message, not a claim that
++// the installed planner produced an invalid trajectory in a physical scenario.
++TEST(TrajectoryFinite, OutputFaultSurvivesOtherWorkAndRecoversOnlyOnValidOutput) {
++  if (!rclcpp::ok()) rclcpp::init(0, nullptr);
++  // Each fixture observes its own real Source, even under parallel CTest.
++  rclcpp::NodeOptions options;
++  options.arguments({"--ros-args", "-r", "/sim/module_health:=/test/lp_trajectory/module_health"});
++  auto node = std::make_shared<rclcpp::Node>("et7_trajectory_observer_test", options);
++  carla_sim_msgs::msg::ModuleHealth latest;
++  auto subscription = node->create_subscription<carla_sim_msgs::msg::ModuleHealth>(
++    "/sim/module_health", 100, [&](carla_sim_msgs::msg::ModuleHealth::ConstSharedPtr message) {latest = *message;});
++  rclcpp::executors::SingleThreadedExecutor executor;
++  executor.add_node(node);
++  auto source = et7_diagnostics::Source::create(*node, "local_planner", {{"local_planner", 0.}});
++  ASSERT_TRUE(source);
++  const auto await = [&](const std::function<bool()> & predicate) {
++    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(6);
++    while (std::chrono::steady_clock::now() < end) {
++      executor.spin_some();
++      if (predicate()) return true;
++      std::this_thread::sleep_for(std::chrono::milliseconds(5));
++    }
++    return false;
++  };
++  const auto active = [&] {
++    for (const auto & issue : latest.issues)
++      if (issue.active && issue.code == "NON_FINITE_TRAJECTORY_OUTPUT") return true;
++    return false;
++  };
++  auto token = source->begin("local_planner", "INITIALIZATION", 0., false);
++  source->finish("local_planner", token, "OK", "INITIALIZED");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  TrajectoryInfos message;
++  message.trajectory.points.resize(1);
++  message.trajectory.points[0].longitudinal_velocity_mps = std::numeric_limits<float>::quiet_NaN();
++  observePublishedTrajectory(source, message);
++  ASSERT_TRUE(await([&] {return active() && latest.health == "FAULT";}));
++  EXPECT_EQ(latest.work_started_sequence, 1u);
++  EXPECT_EQ(latest.work_completed_sequence, 1u);
++  EXPECT_EQ(latest.output_sequence, 0u);
++  token = source->begin("local_planner", "CONTROL_REQUEST", .5);
++  source->finish("local_planner", token, "OK", "NORMAL_RETURN");
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 2;}));
++  EXPECT_TRUE(active());
++  EXPECT_EQ(latest.health, "FAULT");
++  message.trajectory.points[0].longitudinal_velocity_mps = 0.;
++  observePublishedTrajectory(source, message);
++  ASSERT_TRUE(await([&] {return !active();}));
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  EXPECT_EQ(latest.work_completed_sequence, 2u);
++  bool history = false;
++  for (const auto & issue : latest.issues)
++    if (!issue.active && issue.code == "NON_FINITE_TRAJECTORY_OUTPUT") history = true;
++  EXPECT_TRUE(history);
++  source.reset();
++  executor.remove_node(node);
++}

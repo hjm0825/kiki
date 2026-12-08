@@ -1,0 +1,205 @@
+--- before/accepted-limit-20261102/0-PROJECT_CONTRACT.md
++++ PROJECT_CONTRACT.md
+@@ -1,4 +1,6 @@
+ # Planning Simulation A 项目契约
++
++2026-11-02最终验收决定：用户明确回复“接受已知限制，完成 ET7 验收（建议）”。ET7状态为ACCEPTED_WITH_KNOWN_LIMITATION：30项要求/12交付门在声明范围验证完成，用户接受历史一次录制提交停顿导致motion安全停止并锁存的可用性风险；原因及复发概率未知，原失败、完整档案与恢复说明保留，不宣称根因已修复。75ms完成间隔P95沿已批准观察口径，原0.5秒录制及其他安全门不变。权威记录：[用户接受](runs/extra-task-7/20261102/acceptance-63/user-final-acceptance.json)、[最终矩阵](runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json)。此决定仅关闭本次ET7范围，不自动豁免未来实质故障；下文是历史授权/状态。修改前副本见[恢复清单](runs/extra-task-7/20261102/acceptance-63/before/accepted-limit-20261102/manifest.json)。
+ 
+ 2026-11-02最新授权与验收口径：用户明确要求按AGENTS实际影响原则复核验收线、补充规则并继续推进ET7直到验收，解除62结束后不再测试的旧边界。根据前轮已说明的依据不足及本次确认，将同runtime完成间隔P95≤75ms改为性能观察项，不单独否决；不改原始62 FAIL或虚构根因修复。任务失败、控制/安全、证据丢失、恢复异常及持续实质使用影响仍需处理，其他批准门保持。当前入口`runs/extra-task-7/20261102/acceptance-63/README.md`；正式ET7范围与现场验收保持。修改前控制面副本在该批before/。后文旧授权/状态按历史理解。
+ 
+--- before/accepted-limit-20261102/1-README.md
++++ README.md
+@@ -31,7 +31,7 @@
+ 
+ ## 当前开发入口与状态
+ 
+-2026-11-02：ET7完整诊断与综合验收正在续推，当前记录见[检查点63](runs/extra-task-7/20261102/acceptance-63/README.md)，逐项状态见[验收覆盖与待办](docs/03_扩展任务/Extra-Task-7验收覆盖与待办.md)。完成间隔75ms按用户确认改为性能观察项，历史失败保留；不等于ET7已通过。[启动、停止与故障恢复说明](docs/04_使用与维护/一键启动与停止使用说明.md)按当前工程根使用。
++2026-11-02：ET7已由用户接受已知可用性限制并完成验收，当前记录见[检查点63](runs/extra-task-7/20261102/acceptance-63/README.md)，逐项状态见[验收覆盖与待办](docs/03_扩展任务/Extra-Task-7验收覆盖与待办.md)。完成间隔75ms按用户确认改为性能观察项，历史失败及一次录制停顿导致运动安全停止的已知风险保留，原因未明；当前状态为ACCEPTED_WITH_KNOWN_LIMITATION。[启动、停止与故障恢复说明](docs/04_使用与维护/一键启动与停止使用说明.md)按当前工程根使用。
+ 
+ 仓库根目录即当前工程根目录；以实际 checkout/worktree 及本机已确认契约为准，不固定为某个工作区路径。
+ 在 Codex 中打开仓库根目录，依次读取 `AGENTS.md`、本机 `PROJECT_CONTRACT.md` 和
+--- before/accepted-limit-20261102/2-README.md
++++ docs/README.md
+@@ -1,6 +1,6 @@
+ # docs 文档导航
+ 
+-2026-11-02：[ET7续推63](../runs/extra-task-7/20261102/acceptance-63/README.md)，按用户确认以实际影响确定验收线，75ms P95改观察项，保留原62失败；继续完整ET7剩余验收，旧暂停解除。
++2026-11-02：[ET7续推63](../runs/extra-task-7/20261102/acceptance-63/README.md)，按用户确认以实际影响确定验收线，75ms P95改观察项，保留原62失败；30项要求/12交付门已验证，用户明确接受历史运动中断限制，ET7为ACCEPTED_WITH_KNOWN_LIMITATION；旧检查点未验收文字保留其历史范围。
+ 
+ 2026-10-31检查点62：按用户“当前测试完成就结束”收尾，ET7仍未验收。28包构建、928适配器、17功能CTest通过；当前1800秒长稳/601秒有效活动与档案核验完成，但帧完成间隔P95=80.426ms超过原75ms门，保留FAIL，不重测/改门。全部自有ROS进程已退出；未运行新道路/动态停车组合。 [本轮报告](../runs/extra-task-7/20261031/acceptance-62/README.md)。
+ 
+--- before/accepted-limit-20261102/3-GIT_EVIDENCE_SCOPE.md
++++ runs/GIT_EVIDENCE_SCOPE.md
+@@ -1,6 +1,6 @@
+ # Git 仓库中的验收证据范围
+ 
+-2026-11-02：[ET7续推63](extra-task-7/20261102/acceptance-63/README.md)，规则/口径修订、剩余组合与最终映射入口；62原始证据不改写，新资料独立保存。
++2026-11-02：[ET7续推63](extra-task-7/20261102/acceptance-63/README.md)，规则/口径、最终验证与用户已知限制接受入口；ET7已带已知限制验收。62及本批原始失败不改写，新资料独立保存，详见[最终证据清单](extra-task-7/20261102/acceptance-63/evidence-manifest.json)。
+ 
+ 2026-10-31：[ET7验收续推62](extra-task-7/20261031/acceptance-62/README.md)，当前测试结束并停机，P95门FAIL、ET7未验收；10任务/4运动档案及原始流保留，新组合未运行。
+ 
+--- before/accepted-limit-20261102/4-Extra-Task-7验收覆盖与待办.md
++++ docs/03_扩展任务/Extra-Task-7验收覆盖与待办.md
+@@ -1,6 +1,6 @@
+ # ET7验收覆盖与待办
+ 
+-2026-11-02 当前收尾：180秒新版本动态停车/phase/录制/租约已有限通过，完整诊断证据与用户视觉已归并；当前固定1800.001230秒长稳、601.451885秒有效活动及完整审计已通过，30项要求/12交付门按声明有限范围VERIFIED。旧writer中断原因仍未决，唯一阶段剩余是用户是否接受该已知限制，状态READY_PENDING_KNOWN_LIMIT_ACCEPTANCE，尚未完整验收。当前状态与版本以[30项/12门矩阵](../../runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json)、[交付前导航审查](../../runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json)为准。下方旧检查点待办保留其当时范围，不重复当作本轮未执行。
++2026-11-02 当前收尾：180秒新版本动态停车/phase/录制/租约已有限通过，完整诊断证据与用户视觉已归并；当前固定1800.001230秒长稳、601.451885秒有效活动及完整审计已通过，30项要求/12交付门按声明有限范围VERIFIED。旧writer中断原因仍未决，用户已明确接受该已知限制，阶段状态ACCEPTED_WITH_KNOWN_LIMITATION，ET7验收完成；接受不等于根因修复，后续复发按实际影响再处置。当前状态与版本以[30项/12门矩阵](../../runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json)、[交付前导航审查](../../runs/extra-task-7/20261102/acceptance-63/final-delivery-preclose-review.json)为准。下方旧检查点待办保留其当时范围，不重复当作本轮未执行。
+ 
+ 2026-11-02用户批准继续至验收：P95≤75ms改为性能观察项，原62测量/FAIL不改写，当前不再单独作为否决。AGENTS补充验收线依据与分级规则；道路/动态因果、诊断证据与交付/现场剩余要求继续推进。当前权威续推入口：[63](../../runs/extra-task-7/20261102/acceptance-63/README.md)。下方同日状态核对为批准前结论。
+ 
+--- before/accepted-limit-20261102/5-Extra-Task-7实施与验证记录.md
++++ docs/03_扩展任务/Extra-Task-7实施与验证记录.md
+@@ -1,6 +1,6 @@
+ # ET7 实施与验证记录
+ 
+-2026-11-02 当前入口：[检查点63](../../runs/extra-task-7/20261102/acceptance-63/README.md)。30项要求/12交付门/12模块声明范围已归并；1004适配器回归及全28包构建通过，当前动态180秒/phase/录制与租约有限通过。最终版本固定1800.001230秒长稳、601.451885秒有效活动及独立档案/安全/退出审计已通过；30项要求/12交付门按声明有限范围VERIFIED。旧writer实际运动中断原因仍未决，阶段为READY_PENDING_KNOWN_LIMIT_ACCEPTANCE，尚未完整验收。后文按原日期保留各检查点当时状态；以[当前矩阵](../../runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json)为准。
++2026-11-02 当前入口：[检查点63](../../runs/extra-task-7/20261102/acceptance-63/README.md)。30项要求/12交付门/12模块声明范围已归并；1004适配器回归及全28包构建通过，当前动态180秒/phase/录制与租约有限通过。最终版本固定1800.001230秒长稳、601.451885秒有效活动及独立档案/安全/退出审计已通过；30项要求/12交付门按声明有限范围VERIFIED。旧writer实际运动中断原因仍未决，用户明确接受该已知可用性限制，阶段为ACCEPTED_WITH_KNOWN_LIMITATION，ET7验收完成；原失败及未知复发风险保留。后文按原日期保留各检查点当时状态；以[当前矩阵](../../runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json)为准。
+ 
+ 2026-10-30录包准备实施结果：2包构建、最终921项适配器测试通过；真实任务约1.595秒完成36话题准备，TASK_ACCEPTED及三流首20条共61条payload全部匹配原始bag。原任务未到点、探针容量中止及停机异常保留，不称整场通过；完整ET7仍OPEN。详见[60实施结果/证据/剩余边界](../../runs/extra-task-7/20261029/recorder-readiness-60/README.md)。偶发短时卡顿按已批准的实际影响口径处理，原业务安全门不变。
+ 
+--- before/accepted-limit-20261102/6-Extra-Task-7故障与健康目录.md
++++ docs/03_扩展任务/Extra-Task-7故障与健康目录.md
+@@ -2,7 +2,7 @@
+ 
+ ## 2026-11-02 当前模块与诊断证据归并（检查点63）
+ 
+-本节为当前导航，后文18～61的源码行号/候选预算/未接入描述保留历史适用范围。63最初复用阶段曾核对62冻结清单857份源码无变化，并新增真实方法接线14项及运动原分支接线4项通过。随后动态用例发现平台phase漏判与真实motion提交停滞：当前仅scene phase已最小修复，writer新增有界计时用于定位，不能称根因已修；1004项adapter回归、全28包构建和新180.002919秒安装态动态phase/录制/租约双独立审查已通过；旧writer停滞原因仍未决；当前最终1800.001230秒/601.451885秒活动及资源、档案、健康/租约/退出全部审计通过，阶段仅待接受已知中断限制。证据：[独立审查及17项需求映射](../../runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json)、[新增原始XML](../../runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml)、[新增测试](../../ws/src/carla_sim_adapter/test/test_et7_diagnostic_branch_wiring.py)。本节合并目录交付，不把静态声明改为逐码运行PASS；[用户现场视觉已确认](../../runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json)；当前12行模块范围及真正未决项见[最终矩阵独立review](../../runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json)，完整ET7尚未验收。
++本节为当前导航，后文18～61的源码行号/候选预算/未接入描述保留历史适用范围。63最初复用阶段曾核对62冻结清单857份源码无变化，并新增真实方法接线14项及运动原分支接线4项通过。随后动态用例发现平台phase漏判与真实motion提交停滞：当前仅scene phase已最小修复，writer新增有界计时用于定位，不能称根因已修；1004项adapter回归、全28包构建和新180.002919秒安装态动态phase/录制/租约双独立审查已通过；旧writer停滞原因仍未决；当前最终1800.001230秒/601.451885秒活动及资源、档案、健康/租约/退出全部审计通过，用户已明确接受已知中断限制，阶段ACCEPTED_WITH_KNOWN_LIMITATION；原失败和原因未知仍保留。证据：[独立审查及17项需求映射](../../runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json)、[新增原始XML](../../runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml)、[新增测试](../../ws/src/carla_sim_adapter/test/test_et7_diagnostic_branch_wiring.py)。本节合并目录交付，不把静态声明改为逐码运行PASS；[用户现场视觉已确认](../../runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json)；当前12行模块范围及真正未决项见[最终矩阵独立review](../../runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json)，当前ET7已带已知限制验收，最终决定见[用户接受记录](../../runs/extra-task-7/20261102/acceptance-63/user-final-acceptance.json)。
+ 
+ ### 当前阶段—输入—工作—输出—恢复矩阵
+ 
+--- before/accepted-limit-20261102/7-Extra-Task-7模块审计与实施方案.md
++++ docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md
+@@ -2,7 +2,7 @@
+ 
+ ## 2026-11-02 当前已实施的启动归属协议与兼容边界
+ 
+-本节为检查点63当前交付说明；后文第5节“草案/均未实施”和第6节“候选预算”保留提出时历史状态，不能覆盖本节、[当前故障健康目录](Extra-Task-7故障与健康目录.md)和[已批准预算及修订](Extra-Task-7最终诊断与长稳预算建议.md)。实现依据为以下真实消息/源码；45/46/47联机、62功能回归及63接线测试支持有限已证范围，63用户现场视觉已确认；当前scene phase修复及writer观测不改变本节身份协议，新安装态动态180秒已双独立审查有限通过；旧writer停滞原因仍未决；当前改变版本固定长稳与完整收尾审计已通过，阶段仅待接受已知中断限制。当前边界见[最终矩阵review](../../runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json)。
++本节为检查点63当前交付说明；后文第5节“草案/均未实施”和第6节“候选预算”保留提出时历史状态，不能覆盖本节、[当前故障健康目录](Extra-Task-7故障与健康目录.md)和[已批准预算及修订](Extra-Task-7最终诊断与长稳预算建议.md)。实现依据为以下真实消息/源码；45/46/47联机、62功能回归及63接线测试支持有限已证范围，63用户现场视觉已确认；当前scene phase修复及writer观测不改变本节身份协议，新安装态动态180秒已双独立审查有限通过；旧writer停滞原因仍未决；当前改变版本固定长稳与完整收尾审计已通过，用户已明确接受已知中断限制，阶段ACCEPTED_WITH_KNOWN_LIMITATION；原失败和原因未知仍保留。当前边界见[最终矩阵review](../../runs/extra-task-7/20261102/acceptance-63/final-matrix-review.json)。
+ 
+ ### 消息与身份字段
+ 
+--- before/accepted-limit-20261102/8-README.md
++++ runs/extra-task-7/20261102/acceptance-63/README.md
+@@ -4,11 +4,11 @@
+ 
+ ## 当前收尾导航（最终固定窗审核后）
+ 
+-当前完整180.002919秒安装态动态停车、phase、原aggregate、motion/ACK/租约均有限通过；全28包构建和1004项适配器回归通过。旧dynamic02真实运动中断仍保留，writer机制仅增加计时，原因未解决。`soak-final-01/`（会话`log/startup-20261102-113643/`，相对工程根）已完成1800.001230秒固定窗、36000连续帧、601.451885秒有效活动；资源/档案/健康/租约/拥有者退出各独立审计通过。30项要求/12交付门在声明有限范围VERIFIED；阶段为`READY_PENDING_KNOWN_LIMIT_ACCEPTANCE`，唯一剩余是接受旧writer中断的已知可用性限制，不称根因修复或完整验收。此处覆盖后文阶段记录当时的“待验/下一次”状态，旧记录与冻结预声明原文不改。
++当前完整180.002919秒安装态动态停车、phase、原aggregate、motion/ACK/租约均有限通过；全28包构建和1004项适配器回归通过。旧dynamic02真实运动中断仍保留，writer机制仅增加计时，原因未解决。`soak-final-01/`（会话`log/startup-20261102-113643/`，相对工程根）已完成1800.001230秒固定窗、36000连续帧、601.451885秒有效活动；资源/档案/健康/租约/拥有者退出各独立审计通过。30项要求/12交付门在声明有限范围VERIFIED；阶段为`ACCEPTED_WITH_KNOWN_LIMITATION`：用户已明确接受旧writer中断的已知可用性限制，ET7验收完成；原因及复发概率未知，不称根因修复。此处覆盖后文阶段记录当时的“待验/下一次”状态，旧记录与冻结预声明原文不改。
+ 
+ | 内容 | 权威入口与边界 |
+ | --- | --- |
+-| 当前需求、版本与真正未决项 | [最终矩阵](final-acceptance-matrix.json)、[本次导航与交付前审查](final-delivery-preclose-review.json)；全ET7未验收 |
++| 当前需求、版本与真正未决项 | [最终矩阵](final-acceptance-matrix.json)、[本次导航与交付前审查](final-delivery-preclose-review.json)；ET7带已知限制验收通过 |
+ | 12模块声明、18项新增接线与身份/控制边界 | [诊断review](diagnostic-final-review.json)、[综合证据join](integration-evidence-review.json)、[矩阵review历史快照](final-matrix-review.json)；GP/LP静态与有限执行边界不扩大 |
+ | 当前动态180秒与旧失败处置 | [180秒处置](writer180-disposition.json)、[录制/ACK/租约独立终审](writer180-analysis/independent-final-review.json)、[物理与phase审查](analysis/writer180-physical-review.json)、[旧中断原始归因](motion-recording-analysis/independent-heartbeat-review.json) |
+ | 道路、到点与反向字段 | [road02](analysis/road02-independent-review.json)、[10m/150m endpoint](endpoint-analysis/independent-final-review.json)、[reverse字段](analysis/reverse01-independent-review.json)；各自有限适用，不等于任意道路/反向物理任务全通过 |
+@@ -65,6 +65,12 @@
+ 
+ 最终soak-final-01已完成1800.001230秒并正常停机，采集源码/安装/脚本冻结通过。fixed-window-audit.json及archive-activity-audit.json各自全部checks满足；诊断/租约/退出及原始资产独立终审均已完成，最终join见final-acceptance-matrix.json；阶段只待已知中断限制的接受。首次离线档案审计遇ROS沙箱读取PermissionError，宿主只读执行成功，见soak-final-analysis/audit-execution-note.json，非产品失败或仿真重跑。
+ 
+-具体阶段交付提案：[closeout-proposal.json](closeout-proposal.json)。全部已执行检查按自身范围归并，最终独立报告汇合后只剩旧运动中断已知限制是否接受这一范围决定；不新增“所有历史失败必须根因修复”的门，不把原FAILED改PASS。依据[实际影响复核](acceptance-impact-review.json)。
++具体阶段交付提案：[closeout-proposal.json](closeout-proposal.json)。全部已执行检查按自身范围归并，最终独立报告及用户已知限制接受决定已完成；不新增“所有历史失败必须根因修复”的门，不把原FAILED改PASS。依据[实际影响复核](acceptance-impact-review.json)。
+ 
+-本批最终文件分类/轻量校验与原始会话位置：[evidence-manifest.json](evidence-manifest.json)。当前30项要求和12项交付门在声明范围内均VERIFIED，阶段READY_PENDING_KNOWN_LIMIT_ACCEPTANCE；仅待closeout-proposal所列已知可用性限制的接受决定。所有自有会话已停止，无进一步测试计划。
++本批最终文件分类/轻量校验与原始会话位置：[evidence-manifest.json](evidence-manifest.json)。当前30项要求和12项交付门在声明范围内均VERIFIED，用户已接受closeout-proposal所列已知可用性限制，阶段ACCEPTED_WITH_KNOWN_LIMITATION。所有自有会话已停止，无进一步测试计划。
++
++## 用户最终接受（2026-11-02）
++
++用户明确回复“接受已知限制，完成 ET7 验收（建议）”，见[接受记录](user-final-acceptance.json)。[最终矩阵](final-acceptance-matrix.json)无剩余验收阻塞，[交付记录](closeout-proposal.json)已转为接受状态；原始失败/未知复发概率/人工恢复边界继续保留。当前已停止所有自有会话；不再追加测试。控制面修改前副本见before/accepted-limit-20261102/manifest.json。
++
++最终完成核对：[completion-audit.json](completion-audit.json)，本次仅接受决定与状态变更的[审阅差异](acceptance-decision.diff)。最终[evidence-manifest.json](evidence-manifest.json)登记小型校验与本机原始资料位置，未自动归档、删除或提交。
+--- before/accepted-limit-20261102/9-final-acceptance-matrix.json
++++ runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json
+@@ -2,7 +2,7 @@
+   "project": "planning_sim",
+   "record": "ET7-63-final-acceptance-matrix",
+   "date": "2026-11-02",
+-  "status": "READY_PENDING_KNOWN_LIMIT_ACCEPTANCE",
++  "status": "ACCEPTED_WITH_KNOWN_LIMITATION",
+   "approved_scope": "完整诊断与平台综合验收；原生算法失败独立留证移交，不由外围补偿；平台安全/恢复/数据缺陷不豁免",
+   "scope_authority": "runs/extra-task-7/20261019/implementation/user-design-approval.json",
+   "current_policy": "2026-11-02用户确认75ms P95改性能观察，旧原始结果不变，其余门保持",
+@@ -919,21 +919,7 @@
+     }
+   ],
+   "manual_visual": "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json",
+-  "completion_requires": "全部30要求与12交付门已按声明有限范围VERIFIED；阶段尚需用户接受唯一已知motion中断限制。未经该决定不写完整ET7验收通过；原失败与范围边界长期保留。",
+-  "current_blockers": [
+-    {
+-      "id": "known-motion-interruption-acceptance",
+-      "state": "USER_SCOPE_ACCEPTANCE_PENDING_NOT_REQUIRED_ROOT_CAUSE_REPAIR",
+-      "evidence": "runs/extra-task-7/20261102/acceptance-63/acceptance-impact-review.json",
+-      "failed_evidence": "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+-      "current_success_evidence": [
+-        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
+-        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
+-      ],
+-      "impact": "曾一次committed进展停顿触发motionFAULT并中断场景；原门安全停止，档案完整/清理复图成功，原因及复发概率未明。当前180秒和固定窗通过不证明旧根因修复。",
+-      "decision": "是否按保留该实际可用性限制与明确恢复方式的有限平台范围完成ET7验收；无需再跑测试或先查清所有历史根因。"
+-    }
+-  ],
++  "completion_requires": "已完成：30项要求/12交付门在声明范围VERIFIED，用户2026-11-02明确接受唯一历史motion中断可用性限制。ET7带已知限制验收通过；原失败/未知根因/恢复及其他适用边界保留。",
+   "current_module_scope": {
+     "count": 12,
+     "meaning": "11 logical diagnostic sources on8hosts plus authority/RViz consumer row; not12independent ROS processes",
+@@ -1201,5 +1187,22 @@
+       "policy": "User-approved2026-11-02; no independent veto; actual safety/task/data/recovery impact remains blocking"
+     },
+     "limits": "Canceled10tasks are activity/cancel evidence, not arrival. Fourmotion short route completion not30min continuous dynamic; separate180s verifies concurrency. Original failed reports remain failed."
+-  }
++  },
++  "accepted_known_limitations": [
++    {
++      "id": "known-motion-interruption-acceptance",
++      "state": "USER_ACCEPTED_KNOWN_AVAILABILITY_LIMITATION",
++      "evidence": "runs/extra-task-7/20261102/acceptance-63/acceptance-impact-review.json",
++      "failed_evidence": "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
++      "current_success_evidence": [
++        "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json",
++        "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json"
++      ],
++      "impact": "曾一次committed进展停顿触发motionFAULT并中断场景；原门安全停止，档案完整/清理复图成功，原因及复发概率未明。当前180秒和固定窗通过不证明旧根因修复。",
++      "decision": "接受已知限制，完成 ET7 验收（建议）",
++      "acceptance_record": "runs/extra-task-7/20261102/acceptance-63/user-final-acceptance.json"
++    }
++  ],
++  "current_blockers": [],
++  "user_final_acceptance": "runs/extra-task-7/20261102/acceptance-63/user-final-acceptance.json"
+ }
+--- before/accepted-limit-20261102/10-closeout-proposal.json
++++ runs/extra-task-7/20261102/acceptance-63/closeout-proposal.json
+@@ -2,7 +2,7 @@
+   "project": "planning_sim",
+   "record": "ET7-63-closeout-proposal",
+   "date": "2026-11-02",
+-  "status": "READY_PENDING_KNOWN_LIMIT_ACCEPTANCE",
++  "status": "ACCEPTED_WITH_KNOWN_LIMITATION",
+   "verified": {
+     "build": {
+       "packages": 28,
+@@ -55,7 +55,9 @@
+     "unknown": "internal delay cause and recurrence probability; cannot claim repaired by diagnostics or later passing tests",
+     "recovery": "retain failed archive, end affected work, use original stop/delete/reset-and-reconfigure or restart/load recovery; no automatic resume/no bypass of latchedFAULT; exact same-object fault-reset-restart not newly retested",
+     "current_scope": "new180concurrent and newfixed30min passed their declared checks; do not erase originalFAILED",
+-    "policy_review": "acceptance-impact-review.json"
++    "policy_review": "acceptance-impact-review.json",
++    "decision": "接受已知限制，完成 ET7 验收（建议）",
++    "accepted_date": "2026-11-02"
+   },
+   "other_boundaries": [
+     "Historical6lint failures retained;17native functional targets apply to unchanged sources",
+@@ -64,8 +66,7 @@
+     "Historical native algorithm failures retain original attribution and approved separate scope",
+     "No new tests planned without new evidence or user direction; no raw deletion/archive/Git commit/push"
+   ],
+-  "remaining": [
+-    "One explicit user decision accepting known actual interruption scope"
+-  ],
+-  "retention": "README and future evidence-manifest.json; local raw evidence is not copied by Git indices"
++  "remaining": [],
++  "retention": "README and future evidence-manifest.json; local raw evidence is not copied by Git indices",
++  "user_final_acceptance": "user-final-acceptance.json"
+ }

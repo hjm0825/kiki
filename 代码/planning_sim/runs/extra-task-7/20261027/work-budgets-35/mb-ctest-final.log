@@ -1,0 +1,645 @@
+Internal ctest changing into directory: /home/leador/planning_sim/ws/build/move_base
+Test project /home/leador/planning_sim/ws/build/move_base
+      Start  1: diagnostic_cycle_timing_test
+ 1/10 Test  #1: diagnostic_cycle_timing_test .....   Passed    0.02 sec
+      Start  2: diagnostic_work_budget_test
+ 2/10 Test  #2: diagnostic_work_budget_test ......   Passed   17.83 sec
+      Start  3: copyright
+ 3/10 Test  #3: copyright ........................***Failed    0.28 sec
+-- run_test.py: invoking following command in '/home/leador/planning_sim/ws/src/move_base':
+ - /opt/ros/humble/bin/ament_copyright --xunit-file /home/leador/planning_sim/ws/build/move_base/test_results/move_base/copyright.xunit.xml
+include/move_base/diagnostic_cycle_timing.hpp: could not find copyright notice
+include/move_base/diagnostic_work_budget.hpp: could not find copyright notice
+include/move_base/move_base.h: could not find copyright notice
+launch/move_base.launch.py: could not find copyright notice
+src/move_base.cpp: could not find copyright notice
+src/move_base_node.cpp: could not find copyright notice
+test/diagnostic_cycle_timing_test.cpp: could not find copyright notice
+test/diagnostic_work_budget_test.cpp: could not find copyright notice
+test/move_base_test.cpp: could not find copyright notice
+test/move_base_test_check_interrupts.cpp: could not find copyright notice
+test/move_base_test_gtest.cpp: could not find copyright notice
+test/move_base_test_simple.cpp: could not find copyright notice
+12 errors, checked 12 files
+-- run_test.py: return code 1
+-- run_test.py: verify result file '/home/leador/planning_sim/ws/build/move_base/test_results/move_base/copyright.xunit.xml'
+
+      Start  4: cppcheck
+ 4/10 Test  #4: cppcheck .........................   Passed    0.22 sec
+      Start  5: cpplint
+ 5/10 Test  #5: cpplint ..........................***Failed    1.27 sec
+-- run_test.py: invoking following command in '/home/leador/planning_sim/ws/src/move_base':
+ - /opt/ros/humble/bin/ament_cpplint --xunit-file /home/leador/planning_sim/ws/build/move_base/test_results/move_base/cpplint.xunit.xml
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp:1:  #ifndef header guard has wrong style, please use: MOVE_BASE__DIAGNOSTIC_CYCLE_TIMING_HPP_  [build/header_guard] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp:49:  #endif line should be "#endif  // MOVE_BASE__DIAGNOSTIC_CYCLE_TIMING_HPP_"  [build/header_guard] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp:42:  "private:" should be preceded by a blank line  [whitespace/blank_line] [3]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp:1:  #ifndef header guard has wrong style, please use: MOVE_BASE__DIAGNOSTIC_WORK_BUDGET_HPP_  [build/header_guard] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp:30:  #endif line should be "#endif  // MOVE_BASE__DIAGNOSTIC_WORK_BUDGET_HPP_"  [build/header_guard] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp:29:  Namespace should be terminated with "// namespace move_base_diagnostics"  [readability/namespace] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:37:  #ifndef header guard has wrong style, please use: MOVE_BASE__MOVE_BASE_H_  [build/header_guard] [5]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:87:  Include the directory when naming .h files  [build/include_subdir] [4]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:88:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:90:  Include the directory when naming .h files  [build/include_subdir] [4]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:91:  "rclcpp/rclcpp.hpp" already included at /home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:48  [build/include] [4]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:248:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:270:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:277:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:285:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:286:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:350:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:43:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:44:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:45:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:46:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:47:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:48:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:50:  Found C++ system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:56:  Found C system header after other header. Should be: move_base.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:65:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:67:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:69:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:142:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:207:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:227:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:254:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:257:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:260:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:263:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:266:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:269:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:272:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:275:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:278:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:281:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:284:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:287:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:290:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:293:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:296:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:299:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:301:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:306:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:307:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:308:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:309:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:311:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:312:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:314:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:326:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:395:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:396:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:523:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:701:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:716:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:721:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:729:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:730:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:732:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:741:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:760:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:802:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:819:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:834:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:855:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:859:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:860:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:878:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:879:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:891:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:897:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:898:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:916:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:920:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:931:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:932:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:934:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:937:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:947:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:950:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:951:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:953:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:955:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:958:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:966:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:969:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:971:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:979:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:980:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:984:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:986:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:986:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:993:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:994:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:996:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:999:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1001:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1001:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1008:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1009:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1011:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1014:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1016:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1016:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1023:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1024:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1026:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1029:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1031:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1031:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1034:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1035:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1035:  An else should appear on the same line as the preceding }  [whitespace/newline] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1037:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1039:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1042:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1044:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1044:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1051:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1058:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1085:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1088:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1098:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1102:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1105:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1112:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1117:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1124:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1130:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1135:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1144:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1148:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1149:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1157:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1164:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1165:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1170:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1172:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1182:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1187:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1220:  Use int16/int64/etc, rather than the C type long  [runtime/int] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1222:  Use int16/int64/etc, rather than the C type long  [runtime/int] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1224:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1261:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1265:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1268:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1272:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1280:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1285:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1288:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1291:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1295:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1301:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1304:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1309:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1313:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1319:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1322:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1329:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1336:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1342:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1351:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1352:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1360:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1364:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1368:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1374:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1379:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1382:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1384:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1391:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1392:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1393:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1407:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1416:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1417:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1419:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1422:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1427:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1429:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1444:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1453:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1459:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1475:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1477:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1481:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1497:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1499:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1502:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1508:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1531:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1562:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1566:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1569:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1572:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1581:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1600:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1606:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1615:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1619:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1623:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1633:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1635:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1639:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1644:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1651:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1660:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1673:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1693:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1699:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1701:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1706:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1708:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1717:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1721:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1731:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1733:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1737:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1742:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1749:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1756:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1774:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1780:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1782:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1787:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1789:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1802:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1805:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1811:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1814:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1821:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1829:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1833:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1836:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1839:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1845:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1851:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1870:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1876:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1898:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1903:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1953:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1959:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1969:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1976:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1978:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1981:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1985:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1989:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2005:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2010:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2010:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2014:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2027:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2034:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2035:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2037:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2040:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2043:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2046:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2053:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2075:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2105:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2136:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2143:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2151:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2169:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2175:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2178:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2179:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2188:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2192:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2197:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2201:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2202:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2208:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2211:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2214:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2215:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2220:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2222:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2257:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2261:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2264:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2274:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2277:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2278:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2283:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2285:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2303:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2338:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2349:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2359:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2362:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2366:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2372:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2379:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2390:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2398:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2490:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2512:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2530:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2531:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2533:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2567:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2634:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2640:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2643:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2648:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2663:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2677:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2688:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2689:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2719:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2739:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2759:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2760:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2761:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2767:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2825:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2826:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2886:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2946:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2947:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2948:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2948:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2950:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2950:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2951:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2952:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2953:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2969:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2970:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2971:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2977:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2981:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2985:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3036:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3044:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3109:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3129:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3171:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3172:  Should have a space between // and comment  [whitespace/comments] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3178:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3210:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3211:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3212:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3242:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3280:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3282:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3283:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3324:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3329:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3335:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3339:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3346:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3353:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3356:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3357:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3362:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3364:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3367:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3381:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3406:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3428:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3438:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3463:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3474:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3497:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3501:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3520:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3554:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3567:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3579:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3580:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3593:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3594:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3597:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3599:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3624:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3627:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3633:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3635:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3673:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3709:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3716:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3731:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp:34:  Found C system header after C++ system header. Should be: move_base_node.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp:39:  Found C system header after other header. Should be: move_base_node.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp:40:  Found C++ system header after other header. Should be: move_base_node.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp:41:  Found C++ system header after other header. Should be: move_base_node.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp:42:  Found C++ system header after other header. Should be: move_base_node.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp:87:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_cycle_timing_test.cpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_cycle_timing_test.cpp:20:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_cycle_timing_test.cpp:26:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:4:  Found C++ system header after other header. Should be: diagnostic_work_budget_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:5:  Found C++ system header after other header. Should be: diagnostic_work_budget_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:6:  Found C++ system header after other header. Should be: diagnostic_work_budget_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:7:  Found C++ system header after other header. Should be: diagnostic_work_budget_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:8:  Found C++ system header after other header. Should be: diagnostic_work_budget_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:10:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:12:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:13:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:14:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:15:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:16:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:20:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:20:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:22:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:22:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:23:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:25:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:25:  Using deprecated casting style.  Use static_cast<bool>(...) instead  [readability/casting] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:26:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:27:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:28:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:30:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:31:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:32:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:32:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:34:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:36:  Missing spaces around ==  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:36:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:37:  Missing spaces around >=  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:37:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:39:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:40:  Missing space around colon in range-based for loop  [whitespace/forcolon] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:41:  Missing spaces around <  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:42:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:42:  Missing spaces around ==  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:43:  Missing space around colon in range-based for loop  [whitespace/forcolon] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:44:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:44:  Missing spaces around !=  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:44:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:46:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:48:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:53:  Missing spaces around ==  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:53:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:55:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:56:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:57:  Missing spaces around <  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:60:  Missing spaces around =  [whitespace/operators] [4]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:61:  Missing spaces around <  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:62:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:62:  Missing spaces around ==  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:66:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:68:  Missing spaces around <  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:69:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:69:  Missing spaces around <  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:69:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:72:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:73:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:75:  Missing space around colon in range-based for loop  [whitespace/forcolon] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:76:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:76:  Missing spaces around !=  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:76:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:77:  Missing spaces around ==  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:77:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:79:  Missing spaces around ==  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:79:  Missing space after ,  [whitespace/comma] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:80:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:80:  Missing spaces around <<  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:82:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp:82:  Missing spaces around <<  [whitespace/operators] [3]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp:19:  Found C system header after other header. Should be: move_base_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp:20:  Found C system header after other header. Should be: move_base_test.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp:217:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:29:  Found C system header after other header. Should be: move_base_test_check_interrupts.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:31:  Found C system header after other header. Should be: move_base_test_check_interrupts.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:32:  Found C system header after other header. Should be: move_base_test_check_interrupts.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:62:  Include the directory when naming .h files  [build/include_subdir] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:143:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:153:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:156:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:160:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:175:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:180:  Namespace should be terminated with "// namespace move_base_ros2_test"  [readability/namespace] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:213:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:218:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:265:  Namespace should be terminated with "// namespace move_base_ros2_test_check_interrupts"  [readability/namespace] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:306:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp:367:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp:24:  Found C system header after other header. Should be: move_base_test_gtest.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp:48:  Failed to find complete declaration of namespace move_base_test  [build/namespaces] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:0:  No copyright message found.  You should have a line: "Copyright [year] <Copyright Owner>"  [legal/copyright] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:29:  Found C system header after other header. Should be: move_base_test_simple.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:31:  Found C system header after other header. Should be: move_base_test_simple.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:32:  Found C system header after other header. Should be: move_base_test_simple.h, c system, c++ system, other.  [build/include_order] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:62:  Include the directory when naming .h files  [build/include_subdir] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:138:  Namespace should be terminated with "// namespace move_base_test"  [readability/namespace] [5]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:180:  Use int16/int64/etc, rather than the C type long  [runtime/int] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:181:  Use int16/int64/etc, rather than the C type long  [runtime/int] [4]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:199:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp:601:  Lines should be <= 100 characters long  [whitespace/line_length] [2]
+Category 'build/header_guard' errors found: 5
+Category 'build/include' errors found: 1
+Category 'build/include_order' errors found: 27
+Category 'build/include_subdir' errors found: 4
+Category 'build/namespaces' errors found: 1
+Category 'legal/copyright' errors found: 8
+Category 'readability/casting' errors found: 1
+Category 'readability/namespace' errors found: 4
+Category 'runtime/int' errors found: 4
+Category 'whitespace/blank_line' errors found: 1
+Category 'whitespace/comma' errors found: 28
+Category 'whitespace/comments' errors found: 23
+Category 'whitespace/end_of_line' errors found: 243
+Category 'whitespace/forcolon' errors found: 3
+Category 'whitespace/line_length' errors found: 124
+Category 'whitespace/newline' errors found: 1
+Category 'whitespace/operators' errors found: 29
+Total errors found: 507
+Using '--root=/home/leador/planning_sim/ws/src/move_base/include' argument
+
+Done processing /home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h
+
+Using '--root=/home/leador/planning_sim/ws/src/move_base/src' argument
+
+Done processing /home/leador/planning_sim/ws/src/move_base/src/move_base.cpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp
+
+Using '--root=/home/leador/planning_sim/ws/src/move_base/test' argument
+
+Done processing /home/leador/planning_sim/ws/src/move_base/test/diagnostic_cycle_timing_test.cpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp
+
+Done processing /home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp
+
+-- run_test.py: return code 1
+-- run_test.py: verify result file '/home/leador/planning_sim/ws/build/move_base/test_results/move_base/cpplint.xunit.xml'
+
+      Start  6: flake8
+ 6/10 Test  #6: flake8 ...........................   Passed    0.28 sec
+      Start  7: lint_cmake
+ 7/10 Test  #7: lint_cmake .......................   Passed    0.21 sec
+      Start  8: pep257
+ 8/10 Test  #8: pep257 ...........................   Passed    0.22 sec
+      Start  9: uncrustify
+ 9/10 Test  #9: uncrustify .......................***Failed    1.40 sec
+-- run_test.py: invoking following command in '/home/leador/planning_sim/ws/src/move_base':
+ - /opt/ros/humble/bin/ament_uncrustify --xunit-file /home/leador/planning_sim/ws/build/move_base/test_results/move_base/uncrustify.xunit.xml
+/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg:66: option 'sp_cpp_lambda_paren' is deprecated; use 'sp_cpp_lambda_square_paren' instead
+/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg:519: option 'sp_word_brace' is deprecated; did you want to use 'sp_type_brace_init_lst' instead?
+Output prefix: /tmp/uncrustify_vvuy9o51/
+Output suffix: .uncrustify
+Parsing: /home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/src/move_base.cpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/test/diagnostic_cycle_timing_test.cpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp as language CPP
+Parsing: /home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp as language CPP
+indent_text(3862): size is 2
+indent_text(3864): File: /home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp, open_line is 48, parent is NONE: Unmatched BRACE_OPEN
+indent_text(3862): size is 2
+indent_text(3864): File: /home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp, open_line is 48, parent is NONE: Unmatched BRACE_OPEN
+Parsing: /home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp as language CPP
+
+The invocation of 'uncrustify' failed with error code 1: Command '['/usr/bin/uncrustify', '-c', '/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg', '-l', 'CPP', '--prefix', '/tmp/uncrustify_vvuy9o51', '--suffix', '.uncrustify', '/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp', '/home/leador/planning_sim/ws/src/move_base/include/move_base/diagnostic_work_budget.hpp', '/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp', '/home/leador/planning_sim/ws/src/move_base/src/move_base_node.cpp', '/home/leador/planning_sim/ws/src/move_base/test/diagnostic_cycle_timing_test.cpp', '/home/leador/planning_sim/ws/src/move_base/test/diagnostic_work_budget_test.cpp', '/home/leador/planning_sim/ws/src/move_base/test/move_base_test.cpp', '/home/leador/planning_sim/ws/src/move_base/test/move_base_test_check_interrupts.cpp', '/home/leador/planning_sim/ws/src/move_base/test/move_base_test_gtest.cpp', '/home/leador/planning_sim/ws/src/move_base/test/move_base_test_simple.cpp']' returned non-zero exit status 1.
+-- run_test.py: return code 1
+-- run_test.py: generate result file '/home/leador/planning_sim/ws/build/move_base/test_results/move_base/uncrustify.xunit.xml' with failed test
+-- run_test.py: verify result file '/home/leador/planning_sim/ws/build/move_base/test_results/move_base/uncrustify.xunit.xml'
+
+      Start 10: xmllint
+10/10 Test #10: xmllint ..........................   Passed    0.20 sec
+
+70% tests passed, 3 tests failed out of 10
+
+Label Time Summary:
+copyright     =   0.28 sec*proc (1 test)
+cppcheck      =   0.22 sec*proc (1 test)
+cpplint       =   1.27 sec*proc (1 test)
+flake8        =   0.28 sec*proc (1 test)
+lint_cmake    =   0.21 sec*proc (1 test)
+linter        =   4.07 sec*proc (8 tests)
+pep257        =   0.22 sec*proc (1 test)
+uncrustify    =   1.40 sec*proc (1 test)
+xmllint       =   0.20 sec*proc (1 test)
+
+Total Test time (real) =  21.94 sec
+
+The following tests FAILED:
+	  3 - copyright (Failed)
+	  5 - cpplint (Failed)
+	  9 - uncrustify (Failed)
+Errors while running CTest

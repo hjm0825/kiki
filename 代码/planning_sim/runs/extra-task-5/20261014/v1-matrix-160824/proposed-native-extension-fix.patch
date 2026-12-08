@@ -1,0 +1,25 @@
+--- a/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ b/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -8099,6 +8099,22 @@
+     if (!zero_velocity) {
+       if (i < global_velocity.getSize()) {
+         planned_velocity = global_velocity.getVelocity(i);
++      } else if (has_extended_segment_ && i >= extended_begin_index_) {
++        // Extension belongs to the terminal stage; current vehicle speed may
++        // still refer to an upstream, faster edge. Preserve lower planned limits.
++        const size_t velocity_size = global_velocity.getSize();
++        const auto& raw_velocities = global_velocity.raw_velocity_plan_.vels;
++        if (velocity_size == extended_begin_index_ && velocity_size > 0 &&
++            raw_velocities.size() == velocity_size) {
++          const double tail_velocity = global_velocity.getVelocity(velocity_size - 1);
++          const double tail_limit = raw_velocities.back();
++          if (std::isfinite(last_speed_set) && std::isfinite(tail_velocity) &&
++              std::isfinite(tail_limit)) {
++            planned_velocity = std::fmin(std::fabs(last_speed_set),
++                std::fmin(std::fabs(tail_velocity), std::fabs(tail_limit)));
++          }
++        }
++        // Missing/non-finite terminal data leaves the extension at zero speed.
+       } else {
+         planned_velocity = last_speed_set;
+       }

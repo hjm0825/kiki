@@ -1,0 +1,9 @@
+string region_id
+PolygonMsg boundary
+PoseMsg center
+float64 length
+float64 width
+float64 occupancy_probability
+bool occupied
+bool dynamic
+bool virtual_boundary

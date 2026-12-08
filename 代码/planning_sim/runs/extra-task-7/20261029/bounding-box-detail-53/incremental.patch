@@ -1,0 +1,19 @@
+--- before/motion_runtime.py
++++ after/motion_runtime.py
+@@ -329,14 +329,14 @@
+             state.actual_speed_mps=speed;state.reference_speed_mps=item['reference']
+             state.next_waypoint=progress.next_index;state.stopped=progress.stopped and not editing
+             state.error=progress.error;state.carla_frame=snapshot.frame
++            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/BOUNDING_BOX_READ')
+             box=actor.bounding_box
++            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/FOOTPRINT_CONTROL_FIELDS')
+             state.dimensions.x=2*box.extent.x;state.dimensions.y=2*box.extent.y;state.dimensions.z=2*box.extent.z
+             footprint=box_corners_in_map(r._map_transform,transform.location.x,transform.location.y,
+                 transform.rotation.yaw,box.location.x,box.location.y,box.rotation.yaw,box.extent.x,box.extent.y)
+             state.footprint=[RosPoint(x=float(px),y=float(py)) for px,py in footprint]
+-            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/CONTROL_READ')
+             control=actor.get_control()
+-            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/CONTROL_FIELDS')
+             if definition.kind=='vehicle':
+                 state.throttle=control.throttle;state.brake=control.brake;state.steer=control.steer
+             else:

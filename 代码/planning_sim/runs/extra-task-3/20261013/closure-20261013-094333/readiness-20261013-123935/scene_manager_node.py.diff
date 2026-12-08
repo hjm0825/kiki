@@ -1,0 +1,109 @@
+--- runs/extra-task-3/20261013/closure-20261013-094333/readiness-20261013-123935/before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py	2026-10-13 10:03:13.189421232 +0800
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py	2026-10-13 12:47:17.813511235 +0800
+@@ -32,6 +32,7 @@
+ from .map_import import audit_map, write_evidence_bundle
+ from .route_visualization import build_route_markers
+ from .task_phase import PhaseCode, TaskPhaseClock
++from .tracker_core import fresh
+ from .scene_core import (
+     MapRecord, ObstacleRecord, Pose2D, SceneDocument, SceneError,
+     SceneMode, SceneState, SceneStore, RouteCandidate,
+@@ -120,6 +121,36 @@
+     return int(match.group(1)) if match else int(fallback)
+ 
+ 
++def tracker_status_ready(status, *, epoch, task_id, sim, wall, received_wall):
++    """Derive readiness from the current tracker snapshot, never heartbeat alone."""
++    if (not isinstance(status, dict) or
++        type(status.get('scene_epoch')) is not int or status['scene_epoch'] != epoch or
++        not isinstance(status.get('task_id'), str) or status['task_id'] != task_id or
++        status.get('geometry_ready') is not True or status.get('fault') != '' or
++        not isinstance(status.get('reason'), str) or
++        status['reason'] not in (
++            'canceled', 'no_task_lease', 'stale_trajectory',
++            'waiting_stage_trajectory', 'waiting_stage_state', 'planner_stop',
++            'empty_trajectory', 'stage_arrived', 'tracking', 'trajectory_stop')):
++        return False
++    stamps = [status.get(name) for name in
++              ('sim_time', 'odom_stamp', 'received_odom_stamp')]
++    try:
++        if any(type(value) not in (int, float) or not math.isfinite(value)
++               for value in (*stamps, sim, wall, received_wall)):
++            return False
++    except OverflowError:
++        return False
++    if not 0 <= wall - received_wall < 1.0:
++        return False
++    snapshot_sim, consumed, received = stamps
++    # A healthy snapshot cannot prove wall-time input freshness indefinitely.
++    # Use the unchanged tracker timeout, in both its own and the current clock.
++    return (fresh(snapshot_sim, received_wall, sim, wall) and
++            all(fresh(stamp, received_wall, clock, wall)
++                for stamp in (consumed, received) for clock in (snapshot_sim, sim)))
++
++
+ class SceneManager(Node):
+     """Own S7 scene truth and asynchronously forward actor mutations."""
+ 
+@@ -137,6 +168,7 @@
+         self._odom_wall = -math.inf
+         self._applied_wall = -math.inf
+         self._tracker_wall = -math.inf
++        self._tracker_status = None
+         self._map_wall = -math.inf
+         self._local_path_wall = -math.inf
+         self._phase_clock = TaskPhaseClock()
+@@ -869,7 +901,7 @@
+                 missing.append("CARLA control runtime")
+             if now - self._map_wall >= 2.0:
+                 missing.append("route map")
+-            if now - self._tracker_wall >= 1.0:
++            if not self._tracker_is_ready(now):
+                 missing.append("tracker")
+             if missing:
+                 raise SceneError(
+@@ -1160,17 +1192,31 @@
+         self._local_path_pub.publish(path)
+         self._local_path_wall = -math.inf
+ 
++    def _tracker_is_ready(self, wall=None):
++        return tracker_status_ready(
++            self._tracker_status, epoch=self._state.scene_epoch,
++            task_id=self._reported_task_id,
++            sim=self.get_clock().now().nanoseconds * 1e-9,
++            wall=time.monotonic() if wall is None else wall,
++            received_wall=self._tracker_wall,
++        )
++
+     def _on_tracker(self, _message):
+-        self._tracker_wall = time.monotonic()
+         try:
+             status = json.loads(_message.data)
+-        except (TypeError, ValueError, json.JSONDecodeError):
++        except (TypeError, ValueError, RecursionError):
+             return
+         if not isinstance(status, dict):
+             return
+-        task_id = str(status.get("task_id", ""))
+-        if task_id and task_id != self._reported_task_id:
++        task_id = status.get("task_id")
++        if (type(status.get("scene_epoch")) is not int or
++            status['scene_epoch'] != self._state.scene_epoch or
++            not isinstance(task_id, str) or task_id != self._reported_task_id):
+             return
++        # A new current-identity fault/unhealthy snapshot replaces healthy state
++        # immediately. Malformed JSON and foreign identities cannot renew it.
++        self._tracker_status = status
++        self._tracker_wall = time.monotonic()
+         reason = str(status.get("reason", "unknown"))
+         self._tracker_reason = reason
+         if self._state.mode != SceneMode.RUNNING:
+@@ -1431,7 +1477,7 @@
+         if self._state.map_record is not None and self._state.map_record.bundle_id and not message.bundle_id:
+             message.map_ready = False
+         message.algorithms_ready = self._action.server_is_ready()
+-        message.tracker_ready = now - self._tracker_wall < 1.0
++        message.tracker_ready = self._tracker_is_ready(now)
+         message.recording = self._recording
+         message.run_id = self._recording_run_id
+         message.fault_reason = self._state.fault_reason

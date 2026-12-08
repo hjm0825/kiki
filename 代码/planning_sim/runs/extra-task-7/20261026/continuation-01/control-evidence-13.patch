@@ -1,0 +1,204 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py
+@@ -17,6 +17,9 @@
+     motion_id: str = ''
+     actor_id: int = 0
+     cause_event_id: str = ''
++    occurrence_key: str = ''
++    # Already JSON-encoded source evidence, immutable for the first occurrence.
++    evidence: tuple = ()
+ 
+ 
+ class IssueLedger:
+@@ -34,20 +37,22 @@
+         current = {}
+         for problem in problems:
+             key = (problem.namespace, problem.code, problem.scope, problem.task_id,
+-                   problem.motion_id, problem.actor_id)
++                   problem.motion_id, problem.actor_id, problem.occurrence_key)
+             event = dict(self.active.get(key) or dict(
+                 event_id=uuid.uuid4().hex, code_namespace=problem.namespace,
+                 code=problem.code, detected_monotonic_ns=now_ns,
+                 scope=problem.scope, task_id=problem.task_id, motion_id=problem.motion_id,
+                 actor_id=problem.actor_id, cause_event_id=problem.cause_event_id,
+-                evidence_keys=[], evidence_values=[]))
++                evidence_keys=[k for k, _ in problem.evidence],
++                evidence_values=[v for _, v in problem.evidence]))
+             event.update(reason=problem.reason, severity=problem.severity, active=True,
+                          safety_action=problem.safety_action, recovery_condition=problem.recovery)
+             current[key] = event
+         for key, event in self.active.items():
+             if key not in current:
+                 recovered = dict(event, active=False,
+-                                 evidence_keys=['recovered_monotonic_ns'], evidence_values=[str(now_ns)])
++                    evidence_keys=[*event['evidence_keys'], 'recovered_monotonic_ns'],
++                    evidence_values=[*event['evidence_values'], str(now_ns)])
+                 if len(self.history) == self.history.maxlen:
+                     self.history_dropped += 1
+                 self.history.append(recovered)
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -117,6 +117,10 @@
+                 rejection=rejection, actual_epoch=actual_epoch, actual_task=actual_task,
+                 received_monotonic_ns=time.monotonic_ns()))
+             ledger = self.ledgers.setdefault('runtime:control_receive', IssueLedger())
++            if not accepted or self.control_problems:
++                # A reject followed by a valid input between publications must
++                # still restart the continuous recovery window.
++                self.recovery.pop('runtime', None)
+             if accepted:
+                 self.control_problems.clear()
+             elif len(self.control_problems) >= 256:
+@@ -125,6 +129,9 @@
+                 self.control_problems[(rejection, command.task_id, command.scene_epoch)] = Problem('CONTROL_REJECT', rejection,
+                 '原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效',
+                 severity=1, scope='runtime/control', task_id=command.task_id,
++                occurrence_key=str(command.scene_epoch),
++                evidence=(('first_rejected_receipt', json.dumps(self.last_control_receipt,
++                    ensure_ascii=False, allow_nan=False)),),
+                 safety_action='原控制门忽略此输入；沿用既有输出与超时制动逻辑',
+                 recovery='控制输入流出现后续合法输入；原拒绝请求不会被重新执行')
+             self.control_events = [DiagnosticIssue(**row) for row in ledger.update(
+@@ -380,7 +387,6 @@
+             self.sequence += 1
+             sequence = self.sequence
+             observations = dict(self.observations)
+-            control_events = list(self.control_events)
+             costs = dict(self.observer_costs)
+         result = []
+         for module in PROCESS_MODULES[self.process_module]:
+@@ -429,8 +435,6 @@
+                 elif now_ns - obs['observed'] > int(stale * 1e9):
+                     msg.health = 'FAULT'
+                     msg.limitations = [*msg.limitations, '工作观测停更；新快照不代表工作线程前进']
+-            if module == 'runtime':
+-                msg.issues = [*msg.issues, *control_events]
+             # Source heartbeat can outlive its work callback. The timeout is
+             # a coded observation, never a safety action or work completion.
+             overdue = obs is not None and '工作观测停更；新快照不代表工作线程前进' in msg.limitations
+@@ -453,8 +457,12 @@
+             if msg.health == 'FAULT' and not any(i.active and i.code for i in msg.issues):
+                 msg.health = 'UNKNOWN'
+                 msg.limitations = [*msg.limitations, '异常缺少可追溯活动故障码']
+-            candidate = msg.health
+             with self.lock:
++                if module == 'runtime':
++                    msg.issues = [*msg.issues, *self.control_events]
++                    if self.control_problems and msg.health == 'OK':
++                        msg.health = 'DEGRADED'
++                candidate = msg.health
+                 gate = self.recovery.setdefault(module, RecoveryWindow())
+                 msg.health = gate.evaluate(candidate, context=(msg.launch_id, msg.scene_epoch, msg.task_id),
+                                            sequence=sequence, now_ns=now_ns)
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_health.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_health.py
+@@ -55,3 +55,18 @@
+     for sequence, seconds in enumerate((0, .5, 1., 30.), 1):
+         assert gate.evaluate('OK', context='same', sequence=sequence,
+                              now_ns=int(seconds * 1e9)) == 'UNKNOWN'
++
++
++def test_history_preserves_first_evidence_and_distinct_occurrences():
++    ledger = IssueLedger()
++    first = Problem('REQUEST', 'REJECT', 'first', occurrence_key='epoch1',
++                    evidence=(('request', '{"sequence":1}'),))
++    second = Problem('REQUEST', 'REJECT', 'second', occurrence_key='epoch2',
++                     evidence=(('request', '{"sequence":2}'),))
++    events = ledger.update([first, second], 10)
++    assert len(events) == 2 and len({e['event_id'] for e in events}) == 2
++    recovered = ledger.update([], 20)
++    assert [dict(zip(e['evidence_keys'], e['evidence_values'])) for e in recovered] == [
++        {'request': '{"sequence":1}', 'recovered_monotonic_ns': '20'},
++        {'request': '{"sequence":2}', 'recovered_monotonic_ns': '20'}]
++    assert all(e['active'] for e in events)  # Returned snapshots are not mutated.
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
+@@ -393,3 +393,77 @@
+         release.set()
+         worker.join(timeout=1)
+     assert source.errors == 0
++
++
++def test_all_native_control_rejections_preserve_input_and_recovery(monkeypatch):
++    from dataclasses import replace
++    from carla_sim_adapter.adapter_core import ControlGate, ControlRequest
++    clock = [10_000_000_000]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.time.monotonic_ns', lambda: clock[0])
++    good = ControlRequest(1, 'task', 1, 1., .2, 0., 0.)
++    cases = {
++        'non_finite': dict(sequence=2, throttle=float('nan')),
++        'context_mismatch': dict(sequence=2, scene_epoch=2),
++        'sequence_not_increasing': dict(sequence=1),
++        'future_stamp': dict(sequence=2, stamp_seconds=2.),
++        'stale_on_arrival': dict(sequence=2, stamp_seconds=0.),
++        'range_error': dict(sequence=2, throttle=2.),
++    }
++    for reason, changes in cases.items():
++        gate = ControlGate()
++        assert gate.receive(good, scene_epoch=1, task_id='task', now_sim=1., now_monotonic=1.)
++        source = DiagnosticSource(Node(), 'runtime', stale_after={'runtime': 1.5})
++        def snapshot():
++            source.observe('runtime', phase='TICK', health='OK', actual_epoch=1, task_id='task')
++            return next(m for m in source.snapshots(clock[0]) if m.module_id == 'runtime')
++        for _ in range(5):
++            message = snapshot()
++            clock[0] += 500_000_000
++        assert message.health == 'OK'
++        bad = replace(good, **changes)
++        accepted = gate.receive(bad, scene_epoch=1, task_id='task', now_sim=1., now_monotonic=1.)
++        assert not accepted and gate._rejection == reason
++        source.control_received(bad, accepted, gate._rejection, 1, 'task')
++        assert snapshot().health == 'DEGRADED'
++        valid = replace(good, sequence=3)
++        assert gate.receive(valid, scene_epoch=1, task_id='task', now_sim=1., now_monotonic=1.)
++        source.control_received(valid, True, '', 1, 'task')
++        message = snapshot()
++        assert message.health == 'UNKNOWN'
++        event = next(i for i in message.issues if i.code == reason)
++        evidence = dict(zip(event.evidence_keys, map(json.loads, event.evidence_values)))
++        assert not event.active and 'recovered_monotonic_ns' in evidence
++        assert evidence['first_rejected_receipt']['sequence'] == bad.sequence
++        assert evidence['first_rejected_receipt']['actual_epoch'] == 1
++        assert evidence['first_rejected_receipt']['rejection'] == reason
++        assert source.errors == 0
++
++
++def test_control_reject_and_valid_between_snapshots_reset_recovery(monkeypatch):
++    from carla_sim_adapter.adapter_core import ControlRequest
++    clock = [0]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.time.monotonic_ns', lambda: clock[0])
++    source = DiagnosticSource(Node(), 'runtime', stale_after={'runtime': 1.5})
++    def snapshot(health='OK'):
++        source.observe('runtime', phase='TICK', health=health, actual_epoch=1, task_id='task')
++        return next(m for m in source.snapshots(clock[0]) if m.module_id == 'runtime')
++    for _ in range(5):
++        msg = snapshot()
++        clock[0] += 500_000_000
++    assert msg.health == 'OK'
++    command = ControlRequest(1, 'task', 1, 1., 0., 1., 0.)
++    source.control_received(command, False, 'stale_on_arrival', 1, 'task')
++    source.control_received(command, True, '', 1, 'task')
++    assert snapshot().health == 'UNKNOWN'
++    assert len(source.control_events) == 1 and not source.control_events[0].active
++    for _ in range(4):
++        clock[0] += 500_000_000
++        msg = snapshot()
++    assert msg.health == 'OK'
++    source.control_received(command, False, 'stale_on_arrival', 1, 'task')
++    assert snapshot('UNKNOWN').health == 'UNKNOWN'
++    from carla_sim_adapter.diagnostic_health import Problem
++    source.report('runtime', phase='FAULT', health='FAULT', actual_epoch=1,
++                  problems=[Problem('RUNTIME', 'FRAME_NOT_INCREASING', 'bad frame')])
++    msg = next(m for m in source.snapshots(clock[0]) if m.module_id == 'runtime')
++    assert msg.health == 'FAULT'
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -26,6 +26,8 @@
+   static const std::map<std::string, std::set<std::string>> catalog = {
+     {"HEALTH", {"WORK_PROGRESS_STALE", "WORK_BUDGET_EXCEEDED", "SOURCE_EXCEPTION"}},
+     {"RUNTIME", {"FRAME_NOT_INCREASING", "SIM_TIME_NOT_INCREASING", "SAFETY_LOCK_ACTIVE"}},
++    {"CONTROL_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
++                        "future_stamp", "stale_on_arrival", "range_error"}},
+     {"TRUTH", {"NON_FINITE_OUTPUT", "INVALID_QUATERNION", "FRAME_CONTRACT_MISMATCH",
+                "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT"}},
+     {"LP", {"NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",

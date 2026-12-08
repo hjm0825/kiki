@@ -1,0 +1,193 @@
+--- 62/run-final-soak.py
++++ 63/soak-final-plan/run-final-soak.py
+@@ -1,9 +1,13 @@
+ """Bounded owned final acceptance session; no simulation control outside public probes."""
+ import hashlib,json,os,subprocess,time,traceback
+ from pathlib import Path
+-root=Path(__file__).resolve().parents[4];base=Path(__file__).parent;out=base/'soak-01';out.mkdir(exist_ok=False)
++root=next(p for p in Path(__file__).resolve().parents if (p/'start_simulation.sh').is_file() and (p/'ws/src').is_dir());base=Path(__file__).parent;out=base.parent/'soak-final-01';out.mkdir(exist_ok=False)
+ state=root/'runs/.simulation-session'
+ assert not list(state.iterdir()), 'active session exists'
++import socket
++with socket.socket() as sock:
++ sock.settimeout(2)
++ assert sock.connect_ex(('127.0.0.1',2000))!=0, 'existing CARLA; refuse reuse'
+ assert os.environ['ROS_DOMAIN_ID']=='173' and os.environ['ROS_LOCALHOST_ONLY']=='1'
+ report={'status':'RUNNING','cases':{},'capacity_limit_bytes':32*1024**3};handles=[];children={};launcher=None
+ 
+@@ -77,16 +81,35 @@
+    except subprocess.TimeoutExpired:report[name+'_cleanup_error']='did not finish'
+  if launcher is not None:
+   with (out/'stop.log').open('x') as log:
+-   try:report['stop_exit_code']=subprocess.run(['/bin/bash',str(root/'stop_simulation.sh')],cwd=root,stdout=log,stderr=subprocess.STDOUT,timeout=150).returncode
++   try:
++    owner_file=state/'launcher.pid'
++    if owner_file.exists() and owner_file.read_text().strip()==str(launcher.pid):
++     report['stop_exit_code']=subprocess.run(['/bin/bash',str(root/'stop_simulation.sh')],cwd=root,stdout=log,stderr=subprocess.STDOUT,timeout=150).returncode
++    elif not list(state.iterdir()) and launcher.poll() is not None:
++     report['stop_exit_code']=0
++     report['stop_scope']='owned launcher already exited and registry empty'
++    else:
++     raise RuntimeError('launcher ownership mismatch: refuse to stop another session')
+    except Exception:report['stop_error']=traceback.format_exc()
+   try:report['launcher_exit_code']=launcher.wait(timeout=15)
+   except subprocess.TimeoutExpired:report['launcher_error']='did not finish'
++ # Reap every owned probe after owner stop; never leave a client retrying a retired session.
++ for name,child in children.items():
++  if child.poll() is None:
++   try:child.wait(timeout=15)
++   except subprocess.TimeoutExpired:
++    report[name+'_forced_cleanup']=True
++    child.terminate()
++    try:child.wait(timeout=10)
++    except subprocess.TimeoutExpired:child.kill();child.wait(timeout=10)
++  report[name+'_final_exit_code']=child.returncode
+  report['registry_empty']=not list(state.iterdir());report['source_unchanged']=before==fingerprint()
+  report['installed_changes']=[p for p,h in installed_before.items() if not (root/p).is_file() or hashlib.sha256((root/p).read_bytes()).hexdigest()!=h]
+  report['probe_changes']=[p for p,h in probe_before.items() if not (base/p).is_file() or hashlib.sha256((base/p).read_bytes()).hexdigest()!=h]
+  if (not report['registry_empty'] or not report['source_unchanged'] or report['installed_changes'] or report['probe_changes']
+      or report.get('stop_exit_code')!=0 or report.get('launcher_exit_code') not in (0,130)
+-     or any(report.get(n+'_exit_code')!=0 for n in ('observer','resources'))):
++     or any(report.get(n+'_exit_code')!=0 for n in ('observer','resources'))
++     or any(k.endswith('_forced_cleanup') for k in report)):
+   report['status']='FAILED_OR_PARTIAL'
+  report['duration_seconds']=time.monotonic()-started
+  for h in handles:h.close()
+--- 62/probe-final-soak.py
++++ 63/soak-final-plan/probe-final-soak.py
+@@ -10,7 +10,7 @@
+ from carla_sim_msgs.msg import SimStatus,TaskContext,OperationStatus,AppliedControl,MotionStateArray
+ from carla_sim_msgs.srv import SetInitialPose,SetGoal,StartTask,CancelTask,ConfigureMotion,ControlMotion
+ from geometry_msgs.msg import Point
+-root=Path(__file__).resolve().parents[4]
++root=next(p for p in Path(__file__).resolve().parents if (p/'start_simulation.sh').is_file() and (p/'ws/src').is_dir())
+ p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args();out=Path(a.output);out.mkdir(exist_ok=False)
+ rclpy.init();node=rclpy.create_node('et7_active_calibration_probe');q=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+ data={};received={};operations={};task='';task_epoch=None;active=0.;previous_odom=None;raw=(out/'events.jsonl').open('x');cycles=[]
+@@ -80,6 +80,10 @@
+   report['phase']=phase
+   (out/'checkpoint.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+  def states(): return {m.object_id:m for m in data['motions'].objects}
++ def motion_health():
++  for obj in states().values():
++   if obj.phase=='FAULT' or obj.error:raise RuntimeError('original motion fault: '+obj.object_id+': '+obj.error)
++  return True
+  ids=['soak-car-1','soak-car-2','soak-ped-1','soak-ped-2']
+  def point(distance):
+   return Point(x=initial.position.x+distance*math.cos(yaw)-3.*math.sin(yaw),
+@@ -108,6 +112,7 @@
+   goal.pose.pose.position.x+=150*math.cos(yaw);goal.pose.pose.position.y+=150*math.sin(yaw);call('set_goal',goal)
+   active=0.;previous_odom=None;started=time.monotonic();response=call('start_task',StartTask.Request(scene_epoch=epoch));task=response.task_id
+   def enough():
++   motion_health()
+    if data['status'].fault_reason:raise RuntimeError('original scene fault: '+data['status'].fault_reason)
+    c=data.get('context')
+    if c and c.task_id==task and c.phase_code in (TaskContext.FAILED,TaskContext.SUCCEEDED,TaskContext.CANCELED):raise RuntimeError('native terminal before required interval: '+c.phase)
+@@ -127,13 +132,14 @@
+ 
+  for identity in ids:
+   call('control_motion',ControlMotion.Request(scene_epoch=epoch,object_id=identity,command='start'))
+- wait(lambda:all(x.phase=='FINISHED' and x.stopped for x in states().values()),90)
++ wait(lambda:motion_health() and set(states())==set(ids) and all(x.phase=='FINISHED' and x.stopped for x in states().values()),90)
+  assert {k:v.actor_id for k,v in states().items()}==actor_ids, 'object instance changed'
+  report['representative_objects_final']=doc(data['motions'])
+  report['final_idle_start_ns']=time.monotonic_ns()
+  assert report['final_idle_start_ns'] <= report['formal_start_ns']+1740_000_000_000, 'less than final60s idle'
+  save_phase('formal_idle_until_fixed_1800s')
+  def finished_window():
++  motion_health()
+   assert data['status'].scene_epoch==epoch and not data['status'].fault_reason
+   assert speed(data['odom'])<.05 and not data['context'].control_allowed
+   assert {k:v.actor_id for k,v in states().items()}==actor_ids and all(x.stopped for x in states().values())
+--- 62/audit-soak.py
++++ 63/soak-final-plan/audit-soak.py
+@@ -1,7 +1,7 @@
+ """Read-only fixed-window audit. No repair, interpolation, gate changes, or success from exit code."""
+ import argparse,collections,hashlib,json,math,statistics
+ from pathlib import Path
+-p=argparse.ArgumentParser();p.add_argument('--run',type=Path,required=True);a=p.parse_args();run=a.run.resolve();root=Path(__file__).resolve().parents[4]
++p=argparse.ArgumentParser();p.add_argument('--run',type=Path,required=True);a=p.parse_args();run=a.run.resolve();root=next(p for p in Path(__file__).resolve().parents if (p/'start_simulation.sh').is_file() and (p/'ws/src').is_dir())
+ result=json.loads((run/'result.json').read_text());scenario=json.loads((run/'scenario/summary.json').read_text());begin=scenario['formal_start_ns'];end=scenario['formal_end_ns'];duration=(end-begin)/1e9
+ checks={};notes=[]
+ def stat(v):
+@@ -83,6 +83,7 @@
+ def stable_procs(window):
+  return {tuple(sorted((p['pid'],p['start_ticks']) for p in r['owned_processes'])) for r in window}
+ checks['same_idle_process_composition']=len(stable_procs(first))==len(stable_procs(last))==1 and stable_procs(first)==stable_procs(last)
++checks['representative_two_vehicles_two_pedestrians']=all(collections.Counter(x['kind'] for x in scenario[k]['objects'])=={'vehicle':2,'pedestrian':2} and len({x['actor_id'] for x in scenario[k]['objects']})==4 for k in ['representative_objects_initial','representative_objects_final'])
+ checks['same_idle_actor_composition']={x['object_id']:x['actor_id'] for x in scenario['representative_objects_initial']['objects']}=={x['object_id']:x['actor_id'] for x in scenario['representative_objects_final']['objects']}
+ checks['disk_free']=all(r['disk']['free']>=30*1024**3 for r in rs)
+ log_sizes=[r['session_log_bytes'] for r in rows if r.get('session_log_bytes') is not None and r['monotonic_ns']<=end]
+@@ -118,12 +119,13 @@
+ checks['continuous_frames']=bool(fs) and not frame_errors and len({k[0] for k in frames})==1 and all(b['sequence']==a['sequence']+1 and b['frame']==a['frame']+1 and b['sim_seconds']>a['sim_seconds'] for a,b in zip(fs,fs[1:]))
+ checks['frames_cover_window']=bool(fs) and fs[0]['observed_monotonic_ns']-begin<=.25e9 and end-fs[-1]['observed_monotonic_ns']<=.25e9
+ checks['tick_p95']=stat(ticks).get('p95',float('inf'))<=.05
+-checks['completion_p95']=stat(periods).get('p95',float('inf'))<=.075
++completion_observation={'kind':'performance_observation','threshold_seconds_original':.075,'original_threshold_met':stat(periods).get('p95',float('inf'))<=.075,'policy':'User-approved2026-11-02; no independent veto; actual safety/task/data/recovery impact remains blocking'}
+ checks['no_backend_safety_lock']=not any(v['backend_safety_lock'] for v in fs)
+ # Maximum short stalls are observations under the explicit2026-10-30 decision.
+ report={'status':'PENDING_EVENT_ARCHIVE_AUDIT','formal_duration_seconds':duration,'checks':checks,'active_seconds':scenario['active_seconds'],
+  'resources':{'samples':len(rs),'intervals':stat(gaps),'cpu':stat(cpu),'cpu30s':stat(weighted),'ram_percent':stat(ram),'vram_percent':stat(vram),'gpu_utilization':stat(gpu_util),'gpu_temperature':stat(temps),'rss':stat(rss),'rss_growth_bytes':rss_growth,'post_stop_session_bytes':post_stop_session_bytes,'log_bytes_per_s_upper':log_rate_upper,'thermal_events':thermal,'counter_resets':resets},
+  'runtime':{'frames':len(fs),'tick_seconds':stat(ticks),'completion_seconds':stat(periods),'ticks_over100ms':sum(x>.1 for x in ticks),'completion_over250ms':sum(x>.25 for x in periods),'errors':frame_errors},
++ 'completion_p95_observation':completion_observation,
+  'health_counts':{str(k):v for k,v in health_counts.items()},'active_issue_events':list(issue_events.values()),'notes':notes,
+  'limits':'Resources/frames/identity audit only. Task/motion bag integrity, safety issues and native causal evidence require separate audit; canceled tasks are not arrival successes.'}
+ if not all(checks.values()):report['status']='FAILED_OR_GAP'
+--- 62/audit-soak-archives.py
++++ 63/soak-final-plan/audit-soak-archives.py
+@@ -3,7 +3,7 @@
+ from pathlib import Path
+ from rclpy.serialization import deserialize_message
+ from rosidl_runtime_py.utilities import get_message
+-p=argparse.ArgumentParser();p.add_argument('--run',type=Path,required=True);a=p.parse_args();run=a.run.resolve();root=Path(__file__).resolve().parents[4]
++p=argparse.ArgumentParser();p.add_argument('--run',type=Path,required=True);a=p.parse_args();run=a.run.resolve();root=next(p for p in Path(__file__).resolve().parents if (p/'start_simulation.sh').is_file() and (p/'ws/src').is_dir())
+ result=json.loads((run/'result.json').read_text());summary=json.loads((run/'scenario/summary.json').read_text());session=root/result['session'];begin=summary['formal_start_ns']/1e9;end=summary['formal_end_ns']/1e9
+ task_ids={r['task_id'] for r in summary['cycles']};data={};received={};previous=None;totals=collections.Counter();disallowed=[];samples=0
+ for line in (run/'scenario/events.jsonl').open():
+@@ -33,20 +33,20 @@
+    msg=deserialize_message(b,cls)
+    if name=='/sim/task_context' and msg.task_id==task:contexts.append({'timestamp':ts,'phase':msg.phase,'control_allowed':msg.control_allowed})
+    elif name=='/sim/collision_event':collisions.append({'timestamp':ts,'ignored':msg.ignored,'reason':msg.reason})
+- checks={'manifest_complete':m['complete'],'outcome_canceled':m['outcome']=='CANCELED','no_record_loss':v['queue_dropped_records']==0 and not v['writer_error'],'sqlite_readable':integrity==[('ok',)],'pre_execution_ready':prep['ready'] and prep['execution_started'] and not prep['error'] and prep['ready_monotonic_ns']<prep['accepted_monotonic_ns']<=prep['deadline_monotonic_ns'],'declared_topics_present':set(prep['topics'])<=set(topics),'accepted_and_terminal_in_bag':any(c['phase']=='TASK_ACCEPTED' for c in contexts) and any(c['phase']=='CANCELED' and not c['control_allowed'] for c in contexts),'algorithm_streams_nonempty':all(topics[t][2]>0 for t in ['/local_planner/planning_input','/local_planner/planning_result','/local_planner/decider_output','/trajectory_infos']),'no_nonignored_collision':all(c['ignored'] for c in collisions)}
++ checks={'manifest_complete':m['complete'],'outcome_canceled':m['outcome']=='CANCELED','no_record_loss':v['queue_dropped_records']==0 and not v['writer_error'],'bag_clean_exit':bag.get('return_code')==0,'sqlite_readable':integrity==[('ok',)],'pre_execution_ready':prep['ready'] and prep['execution_started'] and not prep['error'] and prep['ready_monotonic_ns']<prep['accepted_monotonic_ns']<=prep['deadline_monotonic_ns'],'declared_topics_present':set(prep['topics'])<=set(topics),'accepted_and_terminal_in_bag':any(c['phase']=='TASK_ACCEPTED' for c in contexts) and any(c['phase']=='CANCELED' and not c['control_allowed'] for c in contexts),'algorithm_streams_nonempty':all(topics[t][2]>0 for t in ['/local_planner/planning_input','/local_planner/planning_result','/local_planner/decider_output','/trajectory_infos']),'no_nonignored_collision':all(c['ignored'] for c in collisions)}
+  for rel,h in m['source_hashes'].items():
+   if hashlib.sha256((root/rel).read_bytes()).hexdigest()!=h:errors.append({'task':task,'source_mismatch':rel})
+  archives.append({'task':task,'checks':checks,'independent_active_seconds':totals[task],'original_acceptance':v.get('acceptance'),'rosbag':bag,'collisions':collisions,'topic_counts':{k:x[2] for k,x in topics.items()},'context_phases':dict(collections.Counter(c['phase'] for c in contexts))})
+  con.close()
+ motions=[]
+ for path in session.glob('motions/*/manifest.json'):
+- m=json.loads(path.read_text());frames=[json.loads(l) for l in path.with_name('frames.jsonl').open()];states=[r['state'] for r in frames]
++ m=json.loads(path.read_text());frames=[json.loads(l) for l in path.with_name('frames.jsonl').open()];states=[r['state'] for r in frames if 'state' in r]
+  good_identity=all(s['motion_id']==m['motion_id'] and s['actor_id']==m['actor_id'] and s['object_id']==m['configuration']['object_id'] and s['scene_epoch']==m['scene_epoch'] for s in states)
+- checks={'manifest_complete':m['complete'],'outcome_finished':m['outcome']=='FINISHED','no_record_loss':m['dropped_records']==0 and not m['writer_error'],'record_count':len(frames)==m['records'],'identity_stable':good_identity,'no_state_error':all(not s['error'] for s in states),'physical_motion_observed':any(s['actual_speed_mps']>.05 for s in states),'final_stopped':bool(states) and states[-1]['phase']=='FINISHED' and states[-1]['stopped'] and states[-1]['actual_speed_mps']<.05}
++ checks={'manifest_complete':m['complete'],'outcome_finished':m['outcome']=='FINISHED','no_record_loss':m['dropped_records']==0 and not m['writer_error'],'record_count':len(frames)==m['records'],'identity_stable':bool(states) and good_identity,'physical_frames_contiguous':bool(states) and all(b['carla_frame']==a['carla_frame']+1 and (b['header']['stamp']['sec'],b['header']['stamp']['nanosec'])>(a['header']['stamp']['sec'],a['header']['stamp']['nanosec']) for a,b in zip(states,states[1:])),'no_state_error':all(not s['error'] for s in states),'physical_motion_observed':any(s['actual_speed_mps']>.05 for s in states),'final_stopped':bool(states) and states[-1]['phase']=='FINISHED' and states[-1]['stopped'] and states[-1]['actual_speed_mps']<.05}
+  for rel,h in m['source_hashes'].items():
+   if hashlib.sha256((root/rel).read_bytes()).hexdigest()!=h:errors.append({'motion':m['motion_id'],'source_mismatch':rel})
+  final=states[-1]['actual_pose']['pose']['position'];target=m['configuration']['route_map_xy'][-1]
+- motions.append({'relative_path':str(path.relative_to(root)),'motion_id':m['motion_id'],'object_id':m['configuration']['object_id'],'checks':checks,'frames':len(frames),'final_position_error_m':math.hypot(final['x']-target[0],final['y']-target[1]),'max_actual_speed_mps':max(s['actual_speed_mps'] for s in states)})
++ motions.append({'relative_path':str(path.relative_to(root)),'motion_id':m['motion_id'],'object_id':m['configuration']['object_id'],'checks':checks,'frames':len(frames),'diagnostic_writer_timing':m.get('diagnostic_writer_timing'),'final_position_error_m':math.hypot(final['x']-target[0],final['y']-target[1]),'max_actual_speed_mps':max(s['actual_speed_mps'] for s in states)})
+ report={'status':'PENDING_MOTION_AND_SAFETY_REVIEW','scope':'Raw-message effective activity recomputation plus original task bags; no replay or control writes','checks':{'effective_activity_at_least600s':sum(totals.values())>=600,'exact_ten_tasks':len(task_ids)==10 and len(archives)==10,'all_task_checks':all(all(r['checks'].values()) for r in archives),'source_hashes_match':not errors,'four_motion_archives_complete':len(motions)==4 and all(all(m['checks'].values()) for m in motions)},'observed_odom_samples':samples,'independent_active_seconds':sum(totals.values()),'per_task':archives,'motion_archives':motions,'errors':errors,'limits':'Original aggregate acceptance retained per task. CANCELED is not destination success. Motion/safety failure disposition must be reviewed; topic existence does not prove every-message delivery.'}
+ if not all(report['checks'].values()):report['status']='FAILED_OR_GAP'
+ with (run/'archive-activity-audit.json').open('x') as f:json.dump(report,f,ensure_ascii=False,indent=2);f.write('\n')
+--- 62/observe_live.py
++++ 63/soak-final-plan/observe_live.py
+@@ -21,7 +21,7 @@
+ args = parser.parse_args()
+ assert os.environ['ROS_DOMAIN_ID'] == '173'
+ assert os.environ['ROS_LOCALHOST_ONLY'] == '1'
+-root = Path(__file__).resolve().parents[4]
++root = next(p for p in Path(__file__).resolve().parents if (p/'start_simulation.sh').is_file() and (p/'ws/src').is_dir())
+ session = Path((root/'runs/.simulation-session/run_dir').read_text().strip())
+ out = args.output
+ out.mkdir()
+--- 62/sample-resources-23.py
++++ 63/soak-final-plan/sample-resources-23.py
+@@ -6,7 +6,7 @@
+ _gpu=importlib.util.module_from_spec(_gpu_spec);_gpu_spec.loader.exec_module(_gpu)
+ p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--session',required=True);p.add_argument('--stop-file',required=True);p.add_argument('--max-samples',type=int);p.add_argument('--include-aux-temperatures',action='store_true');args=p.parse_args()
+ out=Path(args.output);out.mkdir(exist_ok=False);session=Path(args.session);stop=Path(args.stop_file)
+-root=Path(__file__).resolve().parents[4];state=root/'runs/.simulation-session'
++root=next(p for p in Path(__file__).resolve().parents if (p/'start_simulation.sh').is_file() and (p/'ws/src').is_dir());state=root/'runs/.simulation-session'
+ identities=[json.loads(f.read_text()) for f in state.glob('*.identity.json')]
+ (out/'scope.json').write_text(json.dumps({'roots':identities,'interval_seconds':1,'process_scope':'actual saved launcher/ROS/CARLA root start identities and descendants/groups/sessions; RSS sum double-counts shared pages','system_metrics':'host CPU/memory/GPU include other workloads; coretemp CPU channels plus nvidia-smi GPU temperature; auxiliary sensors only if explicitly selected','include_aux_temperatures':args.include_aux_temperatures,'log_size_semantics':'logical file sizes deduplicated by device/inode; not allocated disk blocks','cpu_frequency_semantics':'raw scaling_cur_freq kHz; frequency changes alone are not proof of thermal throttling','cpu_throttle_semantics':'raw per-CPU sysfs counters; package counters can be shared, do not sum across CPUs','limits':'calibration samples, no production over-limit detection and no final numeric acceptance gates'},indent=2))
+ cpu_root=Path('/sys/devices/system/cpu')

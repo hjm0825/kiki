@@ -1,0 +1,10 @@
+{
+  "status": "FAILED_CHECK_EXPECTATION",
+  "reason": "The first restore check compared actual filesystem permissions with Git normalized file mode 100644/100755. Git does not encode group-write permission. This was a check expectation error, not an archive content or permission change.",
+  "path": "runs/extra-task-2/20261010/acceptance-151517/pixel-cases-2/clear-0.png",
+  "source_actual_mode": "0o664",
+  "restored_actual_mode": "0o664",
+  "incorrect_expected_mode": "0o644",
+  "source_and_restored_bytes": 134300,
+  "correction": "Compare restored permissions with the still-present original filesystem permissions, and check the executable bit separately against Git mode. Original files and archives remain unchanged."
+}

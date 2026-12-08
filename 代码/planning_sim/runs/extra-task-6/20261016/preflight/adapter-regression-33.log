@@ -1,0 +1,112 @@
+........................................................................ [ 12%]
+......................................................................F. [ 25%]
+............................FFF......................................... [ 38%]
+........................................................................ [ 50%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 89%]
+..............................................................           [100%]
+=================================== FAILURES ===================================
+__ test_production_operation_callback_records_without_ego_and_keeps_identity ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7abf6186d480>
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-24/test_production_operation_call0')
+
+    def test_production_operation_callback_records_without_ego_and_keeps_identity(monkeypatch,tmp_path):
+>       from carla_sim_adapter.task_recorder_node import TaskRecorder
+E       ImportError: cannot import name 'TaskRecorder' from 'carla_sim_adapter.task_recorder_node' (/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py)
+
+ws/src/carla_sim_adapter/test/test_motion_recorder_callbacks.py:193: ImportError
+_ test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop[stop-STOPPED-new-motion] _
+
+command = 'stop', phase = 'STOPPED', motion_id = 'new-motion'
+
+    @pytest.mark.parametrize('command,phase,motion_id',[
+        ('start','STOPPED','new-motion'),('start','FINISHED','new-motion'),
+        ('stop','STOPPED','new-motion'),('stop','IDLE',''),('reset','IDLE','')])
+    def test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop(command,phase,motion_id):
+        events=[]
+        motions=SceneMotions.__new__(SceneMotions)
+        motions.node=NS(_state=NS(scene_epoch=2),_publish_operation=lambda *a,**kw:events.append(kw))
+        motions.pending={'op'};motions.deadlines={'op':10.};motions.starting=set();motions.start_deadlines={}
+        motions.latest=NS(scene_epoch=2,objects=[NS(object_id='car',actor_id=42,motion_id=motion_id,phase=phase)])
+        motions.all_stopped=lambda:False
+        result=NS(accepted=True,actor_id=42,motion_id=motion_id,message='applied')
+        motions._finish('op',NS(scene_epoch=2,object_id='car',command=command),None,False,NS(result=lambda:result))
+>       assert events==[dict(message='motion start: applied',object_id='car',actor_id=42,motion_id=motion_id)]
+E       AssertionError: assert [{'actor_id':...t_id': 'car'}] == [{'actor_id':...t_id': 'car'}]
+E         At index 0 diff: {'message': 'motion stop: applied', 'object_id': 'car', 'actor_id': 42, 'motion_id': 'new-motion'} != {'message': 'motion start: applied', 'object_id': 'car', 'actor_id': 42, 'motion_id': 'new-motion'}
+E         Full diff:
+E           [
+E            {'actor_id': 42,
+E         -   'message': 'motion start: applied',
+E         ?                        ^^^
+E         +   'message': 'motion stop: applied',...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+ws/src/carla_sim_adapter/test/test_motion_scene.py:59: AssertionError
+_ test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop[stop-IDLE-] _
+
+command = 'stop', phase = 'IDLE', motion_id = ''
+
+    @pytest.mark.parametrize('command,phase,motion_id',[
+        ('start','STOPPED','new-motion'),('start','FINISHED','new-motion'),
+        ('stop','STOPPED','new-motion'),('stop','IDLE',''),('reset','IDLE','')])
+    def test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop(command,phase,motion_id):
+        events=[]
+        motions=SceneMotions.__new__(SceneMotions)
+        motions.node=NS(_state=NS(scene_epoch=2),_publish_operation=lambda *a,**kw:events.append(kw))
+        motions.pending={'op'};motions.deadlines={'op':10.};motions.starting=set();motions.start_deadlines={}
+        motions.latest=NS(scene_epoch=2,objects=[NS(object_id='car',actor_id=42,motion_id=motion_id,phase=phase)])
+        motions.all_stopped=lambda:False
+        result=NS(accepted=True,actor_id=42,motion_id=motion_id,message='applied')
+        motions._finish('op',NS(scene_epoch=2,object_id='car',command=command),None,False,NS(result=lambda:result))
+>       assert events==[dict(message='motion start: applied',object_id='car',actor_id=42,motion_id=motion_id)]
+E       AssertionError: assert [{'actor_id':...t_id': 'car'}] == [{'actor_id':...t_id': 'car'}]
+E         At index 0 diff: {'message': 'motion stop: applied', 'object_id': 'car', 'actor_id': 42, 'motion_id': ''} != {'message': 'motion start: applied', 'object_id': 'car', 'actor_id': 42, 'motion_id': ''}
+E         Full diff:
+E           [
+E            {'actor_id': 42,
+E         -   'message': 'motion start: applied',
+E         ?                        ^^^
+E         +   'message': 'motion stop: applied',...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+ws/src/carla_sim_adapter/test/test_motion_scene.py:59: AssertionError
+_ test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop[reset-IDLE-] _
+
+command = 'reset', phase = 'IDLE', motion_id = ''
+
+    @pytest.mark.parametrize('command,phase,motion_id',[
+        ('start','STOPPED','new-motion'),('start','FINISHED','new-motion'),
+        ('stop','STOPPED','new-motion'),('stop','IDLE',''),('reset','IDLE','')])
+    def test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop(command,phase,motion_id):
+        events=[]
+        motions=SceneMotions.__new__(SceneMotions)
+        motions.node=NS(_state=NS(scene_epoch=2),_publish_operation=lambda *a,**kw:events.append(kw))
+        motions.pending={'op'};motions.deadlines={'op':10.};motions.starting=set();motions.start_deadlines={}
+        motions.latest=NS(scene_epoch=2,objects=[NS(object_id='car',actor_id=42,motion_id=motion_id,phase=phase)])
+        motions.all_stopped=lambda:False
+        result=NS(accepted=True,actor_id=42,motion_id=motion_id,message='applied')
+        motions._finish('op',NS(scene_epoch=2,object_id='car',command=command),None,False,NS(result=lambda:result))
+>       assert events==[dict(message='motion start: applied',object_id='car',actor_id=42,motion_id=motion_id)]
+E       AssertionError: assert [{'actor_id':...t_id': 'car'}] == [{'actor_id':...t_id': 'car'}]
+E         At index 0 diff: {'message': 'motion reset: applied', 'object_id': 'car', 'actor_id': 42, 'motion_id': ''} != {'message': 'motion start: applied', 'object_id': 'car', 'actor_id': 42, 'motion_id': ''}
+E         Full diff:
+E           [
+E            {'actor_id': 42,
+E         -   'message': 'motion start: applied',
+E         ?                       ^^^
+E         +   'message': 'motion reset: applied',...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+ws/src/carla_sim_adapter/test/test_motion_scene.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_motion_recorder_callbacks.py::test_production_operation_callback_records_without_ego_and_keeps_identity
+FAILED ws/src/carla_sim_adapter/test/test_motion_scene.py::test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop[stop-STOPPED-new-motion]
+FAILED ws/src/carla_sim_adapter/test/test_motion_scene.py::test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop[stop-IDLE-]
+FAILED ws/src/carla_sim_adapter/test/test_motion_scene.py::test_runtime_identity_is_forwarded_even_when_start_reply_arrives_after_stop[reset-IDLE-]
+4 failed, 562 passed in 2.35s

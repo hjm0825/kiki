@@ -1,0 +1,126 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-native-attribution-review",
+  "date": "2026-11-02 Asia/Shanghai",
+  "reviewer": "native_attribution independent agent",
+  "status": "BOUNDED_ATTRIBUTION_REVIEW_COMPLETE_CURRENT_ENDPOINT_EVIDENCE_PENDING",
+  "scope": "Read existing reports, selected original active-stop log, current production call chains and source fingerprints. No simulation or production changes. Endpoint script prepared only after parent request; not executed.",
+  "path_basis": "project root",
+  "evidence": {
+    "failure27": {
+      "path": "runs/extra-task-7/20261026/continuation-01/native-repeat-27/failure-audit.json",
+      "sha256": "dc9611849e2a30f405e0de1d03a67df90e1e9dc707600838a6faad31304ee802"
+    },
+    "independent27": {
+      "path": "runs/extra-task-7/20261026/continuation-01/native-repeat-27/independent-failure-review.json",
+      "sha256": "e6b70c2ae714333b4f01e4eba6751502b6a8f7e056ef4b39749cfbbc51134ebc"
+    },
+    "native60": {
+      "path": "runs/extra-task-7/20261031/acceptance-62/native-endpoint-audit.json",
+      "sha256": "d8f9069b6a28c4f228f48f02ca5ee2120272693de8abebc1d0d29f98c5807934"
+    },
+    "mixed60": {
+      "path": "runs/extra-task-7/20261031/acceptance-62/native-endpoint-attribution-correction.json",
+      "sha256": "b113bc80462fc6af3bb9b137cc57fc4819052606b8ba333ebdb5a820f7a370bb"
+    },
+    "active_stop62": {
+      "path": "runs/extra-task-7/20261031/acceptance-62/active-stop-audit.json",
+      "sha256": "db28a5cbd41b7be7d396f87c96d652f1e024341bac46be27420a2d2717d94f3a"
+    },
+    "active_stop_log62": {
+      "path": "log/startup-20261031-154203/one-click-launch.log",
+      "sha256": "def6294e10d4ca2a795c618d116dab51604bed1f84806b0ff5938e8b00a37b2d"
+    },
+    "soak_final62": {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/final-review.json",
+      "sha256": "1112a725d25b72a4158b50c8f297875f66990163c0de249e9936558e44988607"
+    },
+    "lease_review62": {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/lease-event-review.json",
+      "sha256": "12f1d3b73a96e2a4dd250cb4f76926891f7fa85a2037b9c965a9747de3aa2c78"
+    },
+    "stop62": {
+      "path": "runs/extra-task-7/20261031/acceptance-62/soak-01/shutdown-audit.json",
+      "sha256": "a38d9ac11f2324e874071e4034e44f5706f4664ebc51a8466ad1589fb80b672b"
+    },
+    "tracker": {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py",
+      "sha256": "58e9a1db9b6a49c9018d5c9a05d0742052c2d0f64dbfb75902e0b8def418f6ff"
+    },
+    "lease": {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py",
+      "sha256": "e1ff9f3d624bdfb402a202a56a618be8935e1b26bf259e68ccaa89eb688a38c2"
+    },
+    "decider": {
+      "path": "ws/src/decider/src/common_decider.cpp",
+      "sha256": "76820ad233b55f2ba0a8e35b5c49b0383d76dbedd43be7a5cb4557651d739ba3"
+    },
+    "move_base": {
+      "path": "ws/src/move_base/src/move_base.cpp",
+      "sha256": "1beafa1a1b68ac071ec7d4444d28dbb733231c5ca790498de22fb749a9e79b98"
+    }
+  },
+  "current_production_matches62": {
+    "tracker": true,
+    "lease": true,
+    "decider": true,
+    "move_base": true
+  },
+  "cases": [
+    {
+      "id": "27-empty-goal",
+      "classification": "ORIGINAL_TRACKER_TERMINAL_FAILURE_MECHANISM_CONFIRMED_CONTRIBUTIONS_NOT_UNIQUELY_CLOSED",
+      "facts": [
+        "150m empty-goal baseline across25/27 has2SUCCEEDED/1FAILED; failed stage distance0.150511716m exceeds original0.15m by0.000511716m, along=-0.150457502m, original trajectory all zero, stopped, task FAILED.",
+        "Current tracker_node.py near/overshoot branches and tracker_core.py original thresholds remain the same recorded mechanism; stage goal and requested final goal differ by0.030007263m, not an evidence-based mapping defect.",
+        "Original archive complete/no collision/final stop and numeric final-error gate passed; terminal_semantics failed. Cannot promote it to goal success."
+      ],
+      "remaining": "Finite direct mechanism is sufficient to record original execution failure; unknown scheduling contribution remains a limitation, not proof of an independent defect. Do not claim pure algorithm causality or zero observation overhead.",
+      "disposition": "Retain original failed task and capability row; no tolerance relaxation or algorithm compensation. Current150m endpoint observation supplements final-version T7-01; it cannot rewrite27."
+    },
+    {
+      "id": "60-10m-endpoint",
+      "classification": "MIXED_NATIVE_ZERO_TARGET_AND_PLATFORM_LEASE_LATCH",
+      "facts": [
+        "Original10m task ended FAILED after bounded probe stop,4.801699m from target.",
+        "Original no-obstacle decider preview branch index104+preview200 exceeds final201 of202 points at0.05m, produces target_speed0; recorded source hashes confirm branch.",
+        "Before final observations original runtime lease actually closed while control expected: first lease wall age about0.610s, original0.5s freshness gate. TaskContext control_allowed cannot override actual AppliedControl control_not_allowed.",
+        "62formal30min has7169 lease snapshots,0 unexpected closed gates;4358 closed snapshots are expected cancel/idle disabled gates. This supports a nonrecurring current-window result, not root-cause repair60."
+      ],
+      "remaining": "Cannot hand off entire60 failure as native algorithm or exempt its actual task/control impact under75ms policy. Need final-version bounded same10m endpoint evidence with source-level lease/actual control and native output chain.",
+      "disposition": "One same public10m observation180s; if original zero target persists while valid control/lease remains, classify current native outcome separately. If unexpected latch recurs, real platform blocker remains and must be scoped/fixed; no repeated favorable runs."
+    },
+    {
+      "id": "62-active-goal-shutdown",
+      "classification": "KNOWN_NATIVE_ACTION_TEARDOWN_EXCEPTION_FINITE_PLATFORM_EFFECTS_VERIFIED",
+      "facts": [
+        "Original log immediately after SIGINT shows std::runtime_error Asked to publish result for goal that does not exist then SIGABRT exit-6.",
+        "Current move_base::execute_cb lines3223/3330-3333 exits loop when rclcpp::ok false, then invokes goal_handle->abort absent cancellation; uncaught action result failure is consistent with raw stack ServerGoalHandle::abort and execute_cb. No assertion of debugger-level unique proof.",
+        "Same active-stop task FAILED archive complete=true, zero dropped/writer error, recorder clean exit, no Python traceback, registry released.",
+        "Subsequent normal startup and formal30min10tasks/4motions complete; normal cancel/idle stop has10ROS children clean, no owned residual or2000port."
+      ],
+      "remaining": "Do not claim active-goal shutdown all-process clean or delivered action result; original -6 retained. Current tested safety/archive/restart scope has no unresolved recovery failure evidenced by this exception alone.",
+      "disposition": "Under actual-impact principle document finite known teardown issue and preferred public cancel/close then normal stop. No additional active-stop repetition required just to reproduce known log; any running crash/archive loss/residual/restart failure remains blocking. Not automatic waiver of broader T7-11."
+    }
+  ],
+  "recommended_next": "Run prepared10m/150m public endpoint plan once after current combination ends and parent review. No source modifications based solely on historical isolated symptoms. Final capability table retains native failures and platform interventions separately.",
+  "endpoint_plan": {
+    "path": "runs/extra-task-7/20261102/acceptance-63/endpoint-plan/probe-endpoints.py",
+    "sha256": "35e14ce081f36be1523bb01d397689d02b5d1181e04ab4da2eadc450a6715f9f",
+    "syntax": "AST_PARSE_PASS",
+    "runtime": "NOT_RUN",
+    "duration_limits_s": {
+      "10m": 180,
+      "150m": 240,
+      "total": 900,
+      "normal_stop": 150
+    },
+    "capacity_bytes": 10737418240
+  },
+  "limitations": [
+    "Historical27rawbag was not re-extracted from external archives; historical audited readbacks are cited, not a new full replay.",
+    "Selected original62shutdown log was read directly and hashed; current production four relevant hashes match62freeze.",
+    "This review does not close wholeET7, acceptance UI, roads, dynamic stopping or all diagnostic branches."
+  ],
+  "retention": "Small review/plan follows63; no deletion/archive/commit. Review2026-11-30 after acceptance/rollback/dispute conditions."
+}

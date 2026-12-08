@@ -1,0 +1,65 @@
+move_base:
+  ros__parameters:
+    # 基本参数
+    robot_base_frame: "base_link"
+    global_frame: "map"
+    just_for_plan: false
+
+    # 导航参数
+    obs_time: 5000.0
+    plan_retry_time: 0
+    wait_point_time: 3.0
+    goal_dis_check: 0.1
+    need_locate_stop: false
+    pause_check_stop_speed: 1.0
+    point_check_dis: 1.0
+    path_ignore_dis: 0.04
+
+    # 坐标原点参数
+    local_lat: 30.440149999
+    local_lon: 114.39096000
+    local_yaw: 0.0
+
+    # 控制参数
+    control:
+      max_linear_drive: 1.0
+
+    # 决策参数
+    decider_param:
+      pre_distance: 10.0
+      intersection_speed: 0.5
+      narrow_channel_speed: 0.2
+      platform_speed: 0.2
+      bypass_speed: 0.5
+      min_safe_dis: 1.0
+      dis_100_speed: 0.5
+      dis_50_speed: 0.3
+      dis_35_speed: 0.1
+      dis_5_speed: 0.0
+
+    # 路网默认边属性
+    route_map_server:
+      edge:
+        plan_type: 0
+        control_type: 3
+        direct: 1
+        chassistype: 10
+        obstype: 0
+        maxspeed: 0.2
+        minspeed: -0.2
+        maxtheta: 0.2
+        mintheta: -0.2
+        rotatevel: 0.2
+        xy_tolerance: 0.2
+        theta_tolerance: 0.1
+        slowdis: 1.0
+        followdis: 1.0
+        obstime: 2.0
+        replantime: 3.0
+        obscost: 200.0
+        pathfile: ""
+      point:
+        direct_fix: false
+        startdelay: 0.0
+        enddelay: 0.0
+        task_id: 0

@@ -1,0 +1,124 @@
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/ui-provenance-before/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
++++ ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+@@ -110,6 +110,8 @@
+   std::map<std::string, std::vector<geometry_msgs::msg::Point>> road_points_;
+   std::map<std::string, QString> road_directions_;
+   std::string road_bundle_id_;
++  std::string road_source_sha256_;
++  bool road_initialized_{false};
+   std::string road_candidate_id_;
+   uint64_t road_epoch_{0};
+   uint64_t road_revision_{0};
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/ui-provenance-before/ws/src/carla_sim_rviz_panel/src/road_editor.cpp
++++ ws/src/carla_sim_rviz_panel/src/road_editor.cpp
+@@ -138,6 +138,7 @@
+         road_populating_ = true;
+         road_settings_.clear(); road_edits_.clear(); road_points_.clear(); road_directions_.clear(); road_edge_->clear();
+         road_bundle_id_ = response->bundle_id; road_epoch_ = response->scene_epoch;
++        road_source_sha256_ = response->source_sha256; road_initialized_ = response->initialized;
+         road_initialize_->setChecked(false); road_initialize_->setEnabled(!response->initialized);
+         for (const auto & value : response->settings) {road_settings_[value.edge_id] = value;}
+         const auto document = QJsonDocument::fromJson(QByteArray::fromStdString(response->effective_map_json));
+@@ -190,10 +191,21 @@
+   road_width_->setText(QString::number(value.lane_width, 'g', 17));
+   road_populating_ = false;
+   const double left = (value.left_count+.5)*value.lane_width, right = (value.right_count+.5)*value.lane_width;
++  const QString current_source = road_initialized_ ?
++    "后台回读的已生效道路配置 / 有效图原生字段" :
++    "后台回读的当前导入图原生字段（道路配置尚未初始化）";
++  const QString candidate_source = road_edits_.count(id) ? "本地未提交编辑" :
++    (road_initialize_->isChecked() ? "全图缺省：左 1 / 右 1 / 共用 1.5 m" : "当前回读值");
+   road_info_->setText(QString::fromStdString(id) + " | " + road_directions_[id] +
+     QString("\n当前：左 %1 / 右 %2 / 共用 %3 m\n候选：左侧 %4 m，右侧 %5 m，总宽 %6 m\n黄色边界为当前编辑预览；通行由原生算法决定。")
+     .arg(old.left_count).arg(old.right_count).arg(old.lane_width, 0, 'g', 8)
+-    .arg(left, 0, 'g', 8).arg(right, 0, 'g', 8).arg(left+right, 0, 'g', 8));
++    .arg(left, 0, 'g', 8).arg(right, 0, 'g', 8).arg(left+right, 0, 'g', 8) +
++    QString("\n当前值来源：%1\n源图 %2 | 版本 %3 | epoch %4\n候选值来源：%5")
++    .arg(current_source).arg(QString::fromStdString(road_source_sha256_).left(12))
++    .arg(QString::fromStdString(road_bundle_id_).left(12)).arg(road_epoch_).arg(candidate_source));
++  road_info_->setToolTip(QString("源图 SHA256：%1\n道路版本：%2\n场景 epoch：%3")
++    .arg(QString::fromStdString(road_source_sha256_))
++    .arg(QString::fromStdString(road_bundle_id_)).arg(road_epoch_));
+   refreshRoadMarkers();
+ }
+ 
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/ui-provenance-before/ws/src/carla_sim_rviz_panel/test/road_editor_probe.cpp
++++ ws/src/carla_sim_rviz_panel/test/road_editor_probe.cpp
+@@ -23,14 +23,17 @@
+   static bool ready(ScenePanel & p) {return p.scene_epoch_>0 && p.road_get_client_->service_is_ready();}
+   static bool loaded(ScenePanel & p) {return !p.road_bundle_id_.empty();}
+   static void read(ScenePanel & p) {p.readRoads();}
+-  static void select(ScenePanel & p) {p.road_edge_->setCurrentIndex(p.road_edge_->findData("l_53"));}
+-  static bool selected(ScenePanel & p) {return p.road_left_->value()==2 && p.road_right_->value()==1 && p.road_width_->text().toDouble()==1.5;}
++  static void select(ScenePanel & p, const QString & edge) {p.road_edge_->setCurrentIndex(p.road_edge_->findData(edge));}
++  static bool selected(ScenePanel & p, int left, int right, double width) {return p.road_left_->value()==left && p.road_right_->value()==right && p.road_width_->text().toDouble()==width;}
++  static void editLeft(ScenePanel & p, int left) {p.road_left_->setValue(left);}
++  static void zero(ScenePanel & p) {p.road_left_->setValue(0);p.road_right_->setValue(0);}
+   static void preview(ScenePanel & p) {p.previewRoads();}
+   static bool candidate(ScenePanel & p) {return !p.road_candidate_id_.empty() && p.road_apply_->isEnabled();}
+   static void invalid(ScenePanel & p) {p.road_width_->setText("nan");p.editRoad();p.previewRoads();}
+   static bool invalidated(ScenePanel & p) {return p.road_candidate_id_.empty() && !p.road_apply_->isEnabled();}
+-  static bool discarded(ScenePanel & p) {return p.road_width_->text().toDouble()==1.5 && p.road_edits_.empty() && p.road_candidate_id_.empty();}
++  static bool discarded(ScenePanel & p, const QString & edge, int left, int right, double width) {select(p,edge);return selected(p,left,right,width) && p.road_edits_.empty() && p.road_candidate_id_.empty();}
+   static QString info(ScenePanel & p) {return p.road_info_->text();}
++  static QString tooltip(ScenePanel & p) {return p.road_info_->toolTip();}
+ };
+ }
+ 
+@@ -39,6 +42,10 @@
+   if (argc<2) {return 2;}
+   QApplication app(argc,argv);rclcpp::init(argc,argv);
+   const QString output=QString::fromLocal8Bit(argv[1]);QDir().mkpath(output);
++  const QString edge=argc>2 ? QString::fromLocal8Bit(argv[2]) : "l_53";
++  const int expected_left=argc>3 ? std::stoi(argv[3]) : 2;
++  const int expected_right=argc>4 ? std::stoi(argv[4]) : 1;
++  const double expected_width=argc>5 ? std::stod(argv[5]) : 1.5;
+   auto node=std::make_shared<rclcpp::Node>("et3_road_editor_probe");
+   rclcpp::executors::MultiThreadedExecutor executor;executor.add_node(node);
+   std::thread worker([&](){executor.spin();});int result=0;
+@@ -56,9 +63,28 @@
+     };
+     wait([&](){return Access::ready(panel);},"backend readiness timeout");
+     Access::read(panel);wait([&](){return Access::loaded(panel);},"configuration read timeout");
+-    Access::select(panel);if(!Access::selected(panel)){throw std::runtime_error("native selected values mismatch");}
++    Access::select(panel,edge);if(!Access::selected(panel,expected_left,expected_right,expected_width)){throw std::runtime_error("native selected values mismatch");}
++    auto client=node->create_client<carla_sim_msgs::srv::GetRoadConfiguration>("/sim/get_road_configuration");
++    auto future=client->async_send_request(std::make_shared<carla_sim_msgs::srv::GetRoadConfiguration::Request>());
++    if (future.wait_for(std::chrono::seconds(10))!=std::future_status::ready) {throw std::runtime_error("independent provenance read timeout");}
++    const auto actual=future.get();
++    if (!actual->success || !actual->initialized ||
++        !Access::info(panel).contains("后台回读的已生效道路配置") ||
++        !Access::info(panel).contains(QString::fromStdString(actual->source_sha256).left(12)) ||
++        !Access::info(panel).contains(QString::fromStdString(actual->bundle_id).left(12)) ||
++        !Access::tooltip(panel).contains(QString::fromStdString(actual->source_sha256)) ||
++        !Access::tooltip(panel).contains(QString::fromStdString(actual->bundle_id))) {
++      throw std::runtime_error("selected provenance does not match independent backend read");
++    }
+     auto * tabs=panel.findChild<QTabWidget *>();tabs->setCurrentIndex(1);app.processEvents();
+     report["selected_text"]=Access::info(panel);
++    report["full_identity_tooltip"]=Access::tooltip(panel);
++    report["source_sha256"]=QString::fromStdString(actual->source_sha256);
++    report["bundle_id"]=QString::fromStdString(actual->bundle_id);
++    report["scene_epoch"]=static_cast<qint64>(actual->scene_epoch);
++    Access::editLeft(panel,expected_left==2 ? 3 : 2);app.processEvents();
++    if (!Access::info(panel).contains("候选值来源：本地未提交编辑")) {throw std::runtime_error("local edit provenance missing");}
++    report["edited_text"]=Access::info(panel);
+     Access::preview(panel);wait([&](){return Access::candidate(panel);},"preview readiness timeout");
+     app.processEvents();QCoreApplication::sendPostedEvents(nullptr,QEvent::LayoutRequest);
+     panel.grab().save(output+"/road-preview.png");
+@@ -66,9 +92,13 @@
+     Access::invalid(panel);app.processEvents();
+     if(!Access::invalidated(panel)){throw std::runtime_error("invalid width did not revoke candidate");}
+     report["invalid_input_revokes_candidate"]=true;
+-    Access::read(panel);wait([&](){return Access::discarded(panel);},"discard reload timeout");
++    Access::read(panel);wait([&](){return Access::discarded(panel,edge,expected_left,expected_right,expected_width);},"discard reload timeout");
+     report["discard_reloaded_active_values"]=true;
+-    report["status"]="PASS_READ_PREVIEW_INVALIDATE_ONLY";
++    Access::zero(panel);app.processEvents();
++    if (!Access::selected(panel,0,0,expected_width) || !Access::info(panel).contains(QString("总宽 %1 m").arg(expected_width,0,'g',8))) {throw std::runtime_error("zero count formula display mismatch");}
++    report["zero_count_text"]=Access::info(panel);
++    Access::read(panel);wait([&](){return Access::discarded(panel,edge,expected_left,expected_right,expected_width);},"zero edit discard timeout");
++    report["status"]="PASS_CURRENT_PROVENANCE_READ_EDIT_PREVIEW_ZERO_DISCARD_ONLY";
+   } catch(const std::exception & e) {report["status"]="FAILED";report["error"]=e.what();result=1;}
+   QFile file(output+"/result.json");file.open(QIODevice::WriteOnly);file.write(QJsonDocument(report).toJson());
+   executor.cancel();worker.join();executor.remove_node(node);rclcpp::shutdown();return result;

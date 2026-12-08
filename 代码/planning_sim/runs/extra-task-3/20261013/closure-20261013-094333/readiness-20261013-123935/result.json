@@ -1,0 +1,91 @@
+{
+  "stage": "ET3",
+  "status": "OPEN_HEALTH_GATE_IMPLEMENTED_DELIVERY_DELAY_AND_SPECIAL_GEOMETRY_PENDING",
+  "version": "SceneManager09c1e... + tracker diag2 RELIABLE962b46..., before separately approved BEST_EFFORT trial",
+  "approval": "approval.json",
+  "regression": {
+    "source": 347,
+    "installed": 347,
+    "hash_matches": 28,
+    "xml": [
+      "source-diagnostic-tests-3.xml",
+      "installed-diagnostic-tests-2.xml"
+    ],
+    "hashes": "installed-diagnostic-source-hashes-2.json"
+  },
+  "functional_checks": {
+    "frozen_clock_real_start": "frozen-clock-real-start-diagnostic-2/result.json",
+    "real_stale_reject": "live-stale-reject-2/result.json",
+    "actual180srollback": "rollback-health-final-1/result.json"
+  },
+  "three_cycles": {
+    "status": "FAILED_TWO_OF_THREE",
+    "apply_pass": 3,
+    "native_motion_pass": 2,
+    "failure": "final-cycle-3-drive/result.json",
+    "error": "PLATFORM_NOT_READY missing tracker, empty task; no native motion commenced",
+    "positive": [
+      "final-cycle-1-drive/result.json",
+      "final-cycle-2-drive/result.json"
+    ]
+  },
+  "diag2_reproduction": {
+    "status": "FAILED_FIRST_CYCLE_START_REJECT",
+    "apply": "diagnostic-cycle-1-apply/result.json",
+    "drive": "diagnostic-cycle-1-drive/result.json",
+    "aligned_timing": "tracker-diagnostic-aligned-window-2.json",
+    "actual_callback_timing": "tracker-diagnostic-failed-cycle-summary-2.json",
+    "claim": "Actual entry stale while independent receiver fresh; sparse logging <2ms; natural recovery later, no unique middleware cause proven"
+  },
+  "two_maps_v4": {
+    "status": "PASS_LIMITED_SINGLE_ROUNDTRIP_DEFAULT_TRANSACTIONS",
+    "evidence": [
+      "original-v4-roundtrip-4/result.json",
+      "dual-v4-roundtrip-1/result.json"
+    ],
+    "boundary": "diag2 normal startup after prior failures; finite monotonic clock/identity/once ready, no continuous health or 3-cycle stability claim"
+  },
+  "original_geometry": {
+    "ordinary_boundary": "original-v4-boundary-1/result.json",
+    "ordinary_samples": 1207,
+    "surface": "original-v4-surface-1/result.json",
+    "rays": 20907,
+    "missing": 0,
+    "dynamic": "original-v4-acute-drive-1/result.json",
+    "dynamic_status": "FAILED_BODY_CORNERS",
+    "samples": 72,
+    "unsupported_body_samples": 13,
+    "wheel_missing_samples": 0,
+    "raw_collisions": 0,
+    "original_formula_diagnostic": "original-v4-body-formula-1.json",
+    "body_corners_outside_formula_sampled": 13,
+    "largest_sampled_margin_m": 0.61967725935849
+  },
+  "asymmetric_reverse": "asymmetric-reverse-final-1/result.json",
+  "default_delivery": {
+    "restore": "restore-default-diagnostic-2/result.json",
+    "state": "final-default-state-diagnostic-2/result.json",
+    "bundle": "fca807e057d6b8ff756b9a113537f2e8bc9f1d0ed6ed6976fe6aadd214c580a6",
+    "world": "2e69094922cc6d46e008abb80be79ce3b396fe57a09a9c1e7926fb5c1297ab53",
+    "epoch": 6,
+    "boundary": "instant idle/brake and ready; dynamics on other configuration do not transfer"
+  },
+  "invalid_observers": [
+    "misbound-tests-3.json",
+    "live-stale-reject-1-invalid.json",
+    "original-v4-roundtrip-2-invalid.json"
+  ],
+  "valid_rejects": [
+    "original-v4-roundtrip-1/result.json",
+    "original-v4-roundtrip-3/result.json"
+  ],
+  "remaining": [
+    "Consumer delivery delay, approved single-subscription trial separately in progress",
+    "dual l183 exact endpoint4 missing remains FAILED",
+    "original b170 formula/swept-body deficiency",
+    "special junction/fold/overlap full acceptance",
+    "onsite GUI appearance/edit interaction"
+  ],
+  "next_approved_trial": "../input-delivery-trial-20261013-134929/approved-proposal.md",
+  "failure_policy": "raw FAIL/INVALID preserved and source versions independent"
+}

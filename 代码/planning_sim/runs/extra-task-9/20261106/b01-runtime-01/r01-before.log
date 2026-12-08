@@ -1,0 +1,35 @@
+EE                                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_scene_launch_resource_binding_survives_relocation[True] _
+
+self = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           self._accessor.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before'
+
+/usr/lib/python3.10/pathlib.py:1175: FileNotFoundError
+_ ERROR at setup of test_scene_launch_resource_binding_survives_relocation[False] _
+
+self = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           self._accessor.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/tmp/r01-before'
+
+/usr/lib/python3.10/pathlib.py:1175: FileNotFoundError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-9/20261106/b01-runtime-01/r01-before.xml -
+=========================== short test summary info ============================
+ERROR ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py::test_scene_launch_resource_binding_survives_relocation[True]
+ERROR ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py::test_scene_launch_resource_binding_survives_relocation[False]
+3 deselected, 2 errors in 0.24s

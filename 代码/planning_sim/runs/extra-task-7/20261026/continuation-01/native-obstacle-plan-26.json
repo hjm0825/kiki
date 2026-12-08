@@ -1,0 +1,14 @@
+{
+  "scenario": "Public static cube2m at60m ahead; original150m route; initial pose same as successful25",
+  "public_edit_rule": "SceneManager._upsert_obstacle requires EDITABLE; setup before task, no runtime bypass",
+  "no_controls_or_ticks": "probe only original services and readonly subscriptions",
+  "required_causal_audit": "Before actual deceleration, original LP obstacle decision/zero-speed trajectory; exclude tracker stage-goal/terminal/safety stop. Original archive PASS alone insufficient.",
+  "fixed_thresholds": "Original .5m clearance, .05m/s stopped,1simsec hold; probe observes3simsec before original cancel archive",
+  "cleanup": "original cancel if needed, original delete owned obstacle, sole root launcher stop",
+  "not_closed": [
+    "three repeats",
+    "moving obstacle",
+    "fullET7",
+    "P01"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "status": "PASS_REAL_RESOURCE_OBSERVATION_FINITE_SCOPE",
+  "checks": {
+    "actual_runtime_source": true,
+    "source_and_sample_consistency": true,
+    "resource_progress": true,
+    "retained_observed_resource_sequences_no_gaps": true,
+    "original_work_continued": true,
+    "installed_ui_summary": true,
+    "all_source_bindings": true,
+    "observer_no_errors": true,
+    "original_motion": true,
+    "frame_coverage": true,
+    "external_resource_coverage": true,
+    "external_gpu_query_coverage": true,
+    "unchanged_source_install_probes": true,
+    "normal_cleanup": true
+  },
+  "errors": [],
+  "runtime_snapshots": 202,
+  "runtime_health_counts": {
+    "UNKNOWN": 3,
+    "OK": 199
+  },
+  "unique_resource_samples": 102,
+  "sample_sequence_range": [
+    6,
+    107
+  ],
+  "sample_sequence_gaps": [],
+  "max_sample_start_interval_seconds": 1.001259681,
+  "max_sample_duration_seconds": 0.09880333,
+  "thermal_active_flags": [],
+  "thermal_counter_increases": [],
+  "resource_events": [
+    {
+      "event_id": "5f8e284dfe144f7cb3903aa26f3a0826",
+      "code_namespace": "RESOURCE",
+      "code": "OBSERVATION_UNAVAILABLE",
+      "reason": "资源必要观测或比较区间不完整，不能判断资源正常",
+      "severity": 1,
+      "scope": "host/resources/coverage",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 518869727763880,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "仅表示资源观测；后续新鲜有效采样恢复，不解除后端安全锁",
+      "evidence_keys": [
+        "host_values",
+        "counter_baseline",
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "\"host CPU interval unavailable\"",
+        "\"first interval or changed source; no counter delta yet\"",
+        "518877595758339"
+      ]
+    },
+    {
+      "event_id": "8b06bbb681c1450bbbbfef3e8a90fbaf",
+      "code_namespace": "RESOURCE",
+      "code": "OBSERVATION_UNAVAILABLE",
+      "reason": "资源采样缺失/超出候选3秒新鲜度/历史损失或采样器异常: ",
+      "severity": 1,
+      "scope": "host/resources/stream",
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 518873141561319,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+      "evidence_keys": [
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "518877695386425"
+      ]
+    }
+  ],
+  "ui_summary_rows": 176,
+  "shutdown_warnings": [],
+  "carla_signal11": true,
+  "limits": [
+    "Checks prove finite real observation/source/consumer/cleanup only; no approved resource performance gates.",
+    "No thermal or invalid sensor input injected into real production; candidate/unit negatives remain separately scoped.",
+    "Only resource sequence range actually received after observer startup is checked; not full startup telemetry.",
+    "Normal root cleanup proves owned processes exited; no assertion every sysfs IO has a hard time bound.",
+    "CANCELED native task and offscreen UI are not arrival or user visual acceptance."
+  ]
+}

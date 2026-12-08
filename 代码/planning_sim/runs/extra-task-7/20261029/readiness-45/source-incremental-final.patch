@@ -1,0 +1,368 @@
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py
+@@ -94,15 +94,35 @@
+     os.replace(temporary, path)
+ 
+ 
++def resolve_reference(value: str, base: Path) -> Path:
++    """Resolve a persisted reference against its declared containing directory.
++
++    Legacy absolute references retain their exact meaning; never guess an old
++    project root or silently substitute a same-named local asset.
++    """
++    if not isinstance(value, str) or not value:
++        raise MapBundleError("MAP_MANIFEST_INVALID", "empty or non-string file reference")
++    path = Path(value)
++    return (path if path.is_absolute() else base / path).resolve()
++
++
++def manifest_file(manifest: dict[str, Any], key: str, manifest_path: Path) -> Path:
++    return resolve_reference(manifest["files"][key], manifest_path.resolve().parent)
++
++
++def relative_reference(path: Path, base: Path) -> str:
++    """Persist a path with an explicit base, independently of the caller cwd."""
++    return os.path.relpath(path.resolve(), base.resolve())
++
++
+ def _activation_from_manifest(path: Path, manifest: dict[str, Any]) -> MapActivation:
+-    files = manifest["files"]
+     transform = manifest["transform"]
+     audit = manifest["audit"]
+     result = MapActivation(
+         manifest_path=path.resolve(),
+-        effective_path=Path(files["effective_path"]).resolve(),
+-        audit_path=Path(files["audit_path"]).resolve(),
+-        xodr_path=Path(files["xodr_path"]).resolve(),
++        effective_path=manifest_file(manifest, "effective_path", path),
++        audit_path=manifest_file(manifest, "audit_path", path),
++        xodr_path=manifest_file(manifest, "xodr_path", path),
+         map_sha256=str(manifest["map_sha256"]),
+         xodr_sha256=str(manifest["xodr_sha256"]),
+         display_name=str(manifest["display_name"]),
+@@ -141,7 +161,7 @@
+     if activation.bundle_id:
+         from .road_bundle import verify_road_manifest
+         manifest = json.loads(activation.manifest_path.read_text(encoding="utf-8"))
+-        verify_road_manifest(manifest)
++        verify_road_manifest(manifest, activation.manifest_path)
+         if manifest["bundle_id"] != activation.bundle_id:
+             raise MapBundleError("ROAD_BUNDLE_ID_MISMATCH", "activation identity changed")
+     for label, path in (
+@@ -232,10 +252,10 @@
+             "size_bytes": report["source"]["size_bytes"],
+         },
+         "files": {
+-            "source_path": str((bundle / "source.json").resolve()),
+-            "effective_path": str((bundle / "effective.json").resolve()),
+-            "audit_path": str((bundle / "audit.json").resolve()),
+-            "xodr_path": str(xodr.resolve()),
++            "source_path": "source.json",
++            "effective_path": "effective.json",
++            "audit_path": "audit.json",
++            "xodr_path": relative_reference(xodr, bundle),
+         },
+         "transform": {
+             "coordinate_system": coordinate_system,
+@@ -296,9 +316,9 @@
+         "created_at": datetime.now(timezone.utc).isoformat(),
+         "source": {"original_path": report["source"].get("path", str(map_path))},
+         "files": {
+-            "effective_path": str(map_path),
+-            "audit_path": str(audit_path),
+-            "xodr_path": str(xodr_path),
++            "effective_path": relative_reference(map_path, manifest_path.parent),
++            "audit_path": relative_reference(audit_path, manifest_path.parent),
++            "xodr_path": relative_reference(xodr_path, manifest_path.parent),
+         },
+         "transform": {
+             "coordinate_system": report.get("summary", {}).get(
+@@ -330,7 +350,7 @@
+     pointer = project_root.resolve() / "maps" / "active_map.json"
+     _atomic_json(pointer, {
+         "schema_version": 1,
+-        "manifest_path": str(activation.manifest_path.resolve()),
++        "manifest_path": relative_reference(activation.manifest_path, project_root),
+         "map_sha256": activation.map_sha256,
+         "bundle_id": activation.identity,
+         "xodr_sha256": activation.xodr_sha256,
+@@ -345,7 +365,7 @@
+         return None
+     try:
+         value = json.loads(pointer.read_text(encoding="utf-8"))
+-        activation = load_activation(Path(value["manifest_path"]))
++        activation = load_activation(resolve_reference(value["manifest_path"], project_root.resolve()))
+         for key, expected in (("bundle_id", activation.identity),
+                               ("map_sha256", activation.map_sha256),
+                               ("xodr_sha256", activation.xodr_sha256)):
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py
+@@ -9,7 +9,7 @@
+ from xml.etree import ElementTree as ET
+ 
+ from .map_bundle import (COORDINATE_SYSTEM, LINEAR_UNIT, MapBundleError,
+-                         load_activation, sha256_file, verify_activation)
++                         load_activation, sha256_file, verify_activation, manifest_file)
+ from .map_import import audit_map
+ from .road_config import canonical_bytes, content_hash, derive_configuration
+ from .road_geometry import build_road_world
+@@ -24,9 +24,9 @@
+     return content_hash(identity)
+ 
+ 
+-def verify_road_manifest(manifest):
++def verify_road_manifest(manifest, manifest_path):
+     """Verify every identity-bearing artifact, including source/config provenance."""
+-    files=manifest['files']
++    files={key: manifest_file(manifest, key, manifest_path) for key in manifest['files']}
+     for label, hash_key, file_key in (
+         ('source','source_sha256','source_path'),('configuration','config_sha256','config_path'),
+         ('geometry','geometry_sha256','geometry_path')):
+@@ -67,7 +67,8 @@
+     old=json.loads(active.manifest_path.read_text())
+     if initialize_defaults and old['schema_version'] in (2, 3):
+         raise MapBundleError('ROAD_ALREADY_INITIALIZED', 'initial defaults cannot replace an existing ET3 configuration')
+-    source_path=Path(old['files'].get('source_path',old['files']['effective_path']))
++    source_key = 'source_path' if 'source_path' in old['files'] else 'effective_path'
++    source_path=manifest_file(old, source_key, active.manifest_path)
+     source=source_path.read_bytes()
+     expected_source = old.get('source_sha256', active.map_sha256)
+     if hashlib.sha256(source).hexdigest() != expected_source:
+@@ -76,7 +77,7 @@
+     effective,settings,preview=derive_configuration(current,edits,initialize_defaults=initialize_defaults)
+     inherited_mesh = None
+     if auxiliary_surface is None and old['schema_version'] in (2, 3):
+-        prior_geometry = json.loads(Path(old['files']['geometry_path']).read_text())
++        prior_geometry = json.loads(manifest_file(old, 'geometry_path', active.manifest_path).read_text())
+         auxiliary_surface = prior_geometry.get('auxiliary_surface')
+         if auxiliary_surface is not None:
+             inherited_mesh = old['mesh_parameters']
+@@ -95,7 +96,7 @@
+     destination=parent/('et3-'+manifest['bundle_id'])
+     names=dict(source_path='source.json',effective_path='effective.json',config_path='road_config.json',
+                xodr_path='roads.xodr',geometry_path='geometry.json',audit_path='audit.json')
+-    manifest['files']={k:str(destination/v) for k,v in names.items()}
++    manifest['files']=names
+     if destination.exists():
+         return load_activation(destination/'map_manifest.json'),preview,geometry
+     # Owned temporary directory only. No cleanup operation targets an existing bundle.
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -240,7 +240,7 @@
+         self._road_display_next = 0.0
+         road_manifest = self.get_parameter("road_manifest").value
+         if road_manifest:
+-            from .map_bundle import load_activation
++            from .map_bundle import load_activation, manifest_file
+             from .road_config import normal_edges
+             self._road_activation = load_activation(Path(road_manifest))
+             actual = hashlib.sha256(self._world.get_map().to_opendrive().encode()).hexdigest()
+@@ -252,7 +252,8 @@
+             from .road_visualization import centerline_segments
+             self._road_display_segments = centerline_segments(document, self._map_transform)
+             manifest = json.loads(self._road_activation.manifest_path.read_text())
+-            geometry = json.loads(Path(manifest['files']['geometry_path']).read_text())
++            geometry = json.loads(manifest_file(
++                manifest, 'geometry_path', self._road_activation.manifest_path).read_text())
+             if geometry.get('auxiliary_surface') is not None:
+                 from .surface_display import build_surface_display
+                 self._auxiliary_display_segments = build_surface_display(
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py
+@@ -146,11 +146,11 @@
+             result.markers.append(node)
+     manifest_path = path.parent/'map_manifest.json'
+     if manifest_path.is_file():
+-        from .map_bundle import load_activation
++        from .map_bundle import load_activation, manifest_file
+         activation = load_activation(manifest_path)
+         if activation.bundle_id:
+             manifest = json.loads(manifest_path.read_text())
+-            geometry = json.loads(Path(manifest['files']['geometry_path']).read_text())
++            geometry = json.loads(manifest_file(manifest, 'geometry_path', manifest_path).read_text())
+             if geometry.get('auxiliary_surface') is not None:
+                 from .surface_display import build_surface_display
+                 from .coordinates import MapCarlaTransform
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -401,7 +401,7 @@
+         manifest_path = effective.parent / "map_manifest.json"
+         road = None
+         if manifest_path.is_file():
+-            from .map_bundle import load_activation
++            from .map_bundle import load_activation, manifest_file
+             road = load_activation(manifest_path)
+         manifest = json.loads(manifest_path.read_text()) if road and road.bundle_id else {}
+         if road and road.bundle_id:
+@@ -410,7 +410,8 @@
+         else:
+             self._expected_road_settings = {}
+         return MapRecord(
+-            original_path=manifest.get('files', {}).get('source_path', source["path"]),
++            original_path=(str(manifest_file(manifest, 'source_path', manifest_path))
++                           if 'source_path' in manifest.get('files', {}) else source["path"]),
+             original_sha256=manifest.get('source_sha256', source["sha256"]),
+             effective_path=str(effective.resolve()),
+             effective_sha256=source["sha256"],
+--- a/ws/src/carla_sim_adapter/launch/simulation.launch.py
++++ b/ws/src/carla_sim_adapter/launch/simulation.launch.py
+@@ -9,9 +9,9 @@
+ 
+ 
+ def generate_launch_description():
+-    project_root = EnvironmentVariable(
+-        "PLANNING_SIM_ROOT", default_value="/home/leador/planning_sim"
+-    )
++    # start_simulation.sh supplies the root. Direct launch callers must set it
++    # explicitly rather than silently borrowing another checkout's assets.
++    project_root = EnvironmentVariable("PLANNING_SIM_ROOT")
+     map_file = LaunchConfiguration("map_file")
+     log_root = LaunchConfiguration("log_root")
+     session_dir = LaunchConfiguration("session_dir")
+@@ -58,7 +58,7 @@
+         ),
+         DeclareLaunchArgument(
+             "python_executable",
+-            default_value="/home/leador/planning_sim/venv/bin/python",
++            default_value=PathJoinSubstitution([project_root, "venv", "bin", "python"]),
+         ),
+         ExecuteProcess(
+             sigterm_timeout="55", sigkill_timeout="15",
+--- a/ws/src/carla_sim_adapter/launch/algorithm.launch.py
++++ b/ws/src/carla_sim_adapter/launch/algorithm.launch.py
+@@ -14,9 +14,7 @@
+ 
+ 
+ def generate_launch_description():
+-    project_root = EnvironmentVariable(
+-        "PLANNING_SIM_ROOT", default_value="/home/leador/planning_sim"
+-    )
++    project_root = EnvironmentVariable("PLANNING_SIM_ROOT")
+     map_file = LaunchConfiguration("map_file")
+     log_root = LaunchConfiguration("log_root")
+     scene_epoch = LaunchConfiguration("scene_epoch")
+--- a/ws/src/carla_sim_adapter/launch/infrastructure.launch.py
++++ b/ws/src/carla_sim_adapter/launch/infrastructure.launch.py
+@@ -2,12 +2,13 @@
+ 
+ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument, ExecuteProcess
+-from launch.substitutions import LaunchConfiguration
++from launch.substitutions import EnvironmentVariable, LaunchConfiguration
+ from launch_ros.substitutions import FindPackageShare
+ from launch.substitutions import PathJoinSubstitution
+ 
+ 
+ def generate_launch_description():
++    project_root = EnvironmentVariable("PLANNING_SIM_ROOT")
+     python_executable = LaunchConfiguration("python_executable")
+     parameters = LaunchConfiguration("parameters")
+     control_allowed = LaunchConfiguration("control_allowed")
+@@ -15,7 +16,7 @@
+     return LaunchDescription([
+         DeclareLaunchArgument(
+             "python_executable",
+-            default_value="/home/leador/planning_sim/venv/bin/python",
++            default_value=PathJoinSubstitution([project_root, "venv", "bin", "python"]),
+             description="Interpreter containing both CARLA and rclpy",
+         ),
+         DeclareLaunchArgument(
+--- a/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
++++ b/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
+@@ -2,13 +2,14 @@
+ 
+ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument, ExecuteProcess
+-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
++from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
+ from carla_sim_adapter.diagnostic_launch import managed_node, managed_process
+ from launch_ros.parameter_descriptions import ParameterValue
+ from launch_ros.substitutions import FindPackageShare
+ 
+ 
+ def generate_launch_description():
++    project_root = EnvironmentVariable("PLANNING_SIM_ROOT")
+     python_executable = LaunchConfiguration("python_executable")
+     parameters = LaunchConfiguration("parameters")
+     scene_epoch = LaunchConfiguration("scene_epoch")
+@@ -21,7 +22,7 @@
+     return LaunchDescription([
+         DeclareLaunchArgument(
+             "python_executable",
+-            default_value="/home/leador/planning_sim/venv/bin/python",
++            default_value=PathJoinSubstitution([project_root, "venv", "bin", "python"]),
+             description="Interpreter containing both CARLA and rclpy",
+         ),
+         DeclareLaunchArgument(
+@@ -37,17 +38,19 @@
+         DeclareLaunchArgument("clock_offset_seconds", default_value="0.0"),
+         DeclareLaunchArgument(
+             "map_file",
+-            default_value="/home/leador/planning_sim/maps/imports/d6ec26c8798204ae/effective.json",
++            default_value=PathJoinSubstitution([
++                project_root, "maps", "imports", "d6ec26c8798204ae", "effective.json"]),
+         ),
+         DeclareLaunchArgument(
+             "audit_file",
+-            default_value="/home/leador/planning_sim/maps/imports/d6ec26c8798204ae/audit.json",
++            default_value=PathJoinSubstitution([
++                project_root, "maps", "imports", "d6ec26c8798204ae", "audit.json"]),
+         ),
+         DeclareLaunchArgument("map_origin_x", default_value="-17.386095144857876"),
+         DeclareLaunchArgument("map_origin_y", default_value="-302.9793381615383"),
+         DeclareLaunchArgument(
+             "session_dir",
+-            default_value="/home/leador/planning_sim/log/manual-session",
++            default_value=PathJoinSubstitution([project_root, "log", "manual-session"]),
+         ),
+         managed_process("runtime",
+             cmd=[
+--- a/ws/src/carla_sim_adapter/test/test_road_bundle.py
++++ b/ws/src/carla_sim_adapter/test/test_road_bundle.py
+@@ -3,7 +3,7 @@
+ 
+ import pytest
+ 
+-from carla_sim_adapter.map_bundle import MapBundleError, prepare_map_bundle, load_activation
++from carla_sim_adapter.map_bundle import MapBundleError, prepare_map_bundle, load_activation, manifest_file
+ from carla_sim_adapter.road_bundle import prepare_road_bundle
+ from carla_sim_adapter.road_config import RoadSetting
+ from carla_sim_adapter.scene_core import SceneStore, SceneError
+@@ -112,7 +112,7 @@
+     from carla_sim_adapter.road_config import canonical_bytes, content_hash
+     _,_,road=candidate(tmp_path)
+     manifest=json.loads(road.manifest_path.read_text())
+-    config=Path(manifest['files']['config_path'])
++    config=manifest_file(manifest, 'config_path', road.manifest_path)
+     values=json.loads(config.read_text())
+     for v in values:
+         del v['obstype'];del v['maxspeed']
+@@ -140,7 +140,7 @@
+     from carla_sim_adapter.road_bundle import bundle_identity
+     from carla_sim_adapter.road_config import canonical_bytes, content_hash
+     _,_,road=candidate(tmp_path)
+-    manifest=json.loads(road.manifest_path.read_text());config=Path(manifest['files']['config_path'])
++    manifest=json.loads(road.manifest_path.read_text());config=manifest_file(manifest, 'config_path', road.manifest_path)
+     values=json.loads(config.read_text());del values[0]['maxspeed']
+     config.write_bytes(canonical_bytes(values));manifest['config_sha256']=content_hash(values)
+     manifest['bundle_id']=bundle_identity(manifest);road.manifest_path.write_bytes(canonical_bytes(manifest))
+--- a/ws/src/carla_sim_adapter/test/test_auxiliary_surface.py
++++ b/ws/src/carla_sim_adapter/test/test_auxiliary_surface.py
+@@ -6,7 +6,7 @@
+ import pytest
+ 
+ from carla_sim_adapter.auxiliary_surface import PROFILE, verify_environment, validate_profile
+-from carla_sim_adapter.map_bundle import load_activation, MapBundleError
++from carla_sim_adapter.map_bundle import load_activation, MapBundleError, manifest_file
+ from carla_sim_adapter.road_bundle import prepare_road_bundle, bundle_identity
+ from carla_sim_adapter.road_config import RoadSetting, canonical_bytes, content_hash
+ from carla_sim_adapter.road_geometry import build_road_world
+@@ -64,7 +64,7 @@
+     _, _, original = candidate(tmp_path)
+     new, _, _ = prepare_road_bundle(original, [], tmp_path/'project', auxiliary_surface=PROFILE)
+     manifest = json.loads(new.manifest_path.read_text())
+-    path = Path(manifest['files']['geometry_path'])
++    path = manifest_file(manifest, 'geometry_path', new.manifest_path)
+     geometry = json.loads(path.read_text()); geometry['auxiliary_surface']['width_m'] = 30.
+     path.write_bytes(canonical_bytes(geometry))
+     manifest['geometry_sha256'] = content_hash(geometry)

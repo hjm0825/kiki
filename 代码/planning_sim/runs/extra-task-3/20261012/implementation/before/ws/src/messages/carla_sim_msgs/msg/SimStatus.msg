@@ -1,0 +1,22 @@
+uint8 EMPTY=0
+uint8 EDITABLE=1
+uint8 RUNNING=2
+uint8 STOPPING=3
+uint8 FAULT=4
+uint8 MAP_SWITCHING=5
+
+std_msgs/Header header
+uint64 scene_epoch
+string map_name
+string map_hash
+uint8 state
+bool carla_connected
+bool truth_ready
+bool map_ready
+bool algorithms_ready
+bool tracker_ready
+bool recording
+string run_id
+string fault_reason
+uint64 carla_frame
+float32 actual_speed_mps

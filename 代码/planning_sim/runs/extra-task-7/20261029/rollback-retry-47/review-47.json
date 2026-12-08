@@ -1,0 +1,48 @@
+{
+  "reviewer": "independent et7_review",
+  "status": "PASS_ROLLBACK_RETRY_TRANSITION_SCOPE_ONLY",
+  "blocking_findings": [],
+  "independent_checks": {
+    "raw_terminal_operations_and_four_declarations_match_report": true,
+    "exact_old_apply_rejected_without_intervening_preview_or_new_operation": true,
+    "explicit_preview_then_same_request_new_operation_success": true,
+    "journal_generations": 5,
+    "journal_hosts_started_and_exited_per_generation": 8,
+    "all_80_host_events_accepted_and_pid_launch_pairs_match": true,
+    "clock_and_applied_global_strictly_increasing_across_4_active_publishers": true,
+    "four_late_panels_each_verify_11_sources_against_current_8_bindings": true,
+    "four_late_marker_snapshots_each_deleteall_then_add": {
+      "deleteall": 1,
+      "add": 873
+    },
+    "original_manifest_plus_six_assets_hash_unchanged": true,
+    "active_pointer_only_changed_key": "committed_at",
+    "stop_log_confirms_ordered_exit": true,
+    "launcher_returncode": 130
+  },
+  "audit_review": {
+    "blocking_errors": [],
+    "supplemented_gaps": [
+      "Primary audit only checks per-GID counters; independent review checked global counters across successor GIDs.",
+      "Primary audit checks runtime launch events; independent review checked all eight hosts in all five generations.",
+      "Primary audit trusts restoration booleans; independent review rehashed all seven assets and compared actual active pointer.",
+      "Primary audit consumes report terminal/snapshot objects; independent review matched them to raw messages and examined exact request ordering."
+    ]
+  },
+  "scope_limits": [
+    "Empty scene, no dynamic multi-object, native planning or physical stop acceptance.",
+    "Old business request coverage is finite ApplyRoadConfiguration stale-candidate behavior, not all business interfaces.",
+    "Four active clock/applied publishers; failed candidate was interrupted before ready, and is separately represented by real journal start/exit events.",
+    "Transitions include observed stop/start gaps; global monotonic counters and nonoverlapping sampled/source windows do not prove uninterrupted publishing or every unsampled instant.",
+    "Late Panel verifies actual widget fields; snapshots are offscreen and do not replace human visual/latency acceptance.",
+    "Marker snapshots prove late retained clear-plus-replacement receipt; no unrelated route geometry change was requested.",
+    "Source freeze and complete post-stop process registry verification separately performed by primary reviewer."
+  ],
+  "evidence": {
+    "journal": "log/startup-20261029-115404/diagnostics-8cf8df7b740249989fa07cf17342794e.jsonl",
+    "journal_sha256": "1055ae4622c264ceee973653be72d891d4b294bf9c94e2a733eb5f753e3c2752",
+    "observations_sha256": "dffa93699e75f01284ee3a47d74a97fc2959ed811448ae0bc0d0726ff926b9c7",
+    "transaction_events_sha256": "9baf234a54ecf72e06a2d9e504d14811016d2dbad616483fd8e1ffbd9b4c2613",
+    "requests_sha256": "59bd55fef34b9e088b575fb9501fc7bbd7797816fbe537dc2bb65c4569ec595e"
+  }
+}

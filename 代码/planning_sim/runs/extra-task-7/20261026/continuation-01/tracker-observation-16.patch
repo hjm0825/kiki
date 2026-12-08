@@ -1,0 +1,316 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -79,6 +79,9 @@
+         self.control_revision = 0
+         self.last_control_receipt = {}
+         self.previous_runtime = None
++        self.tracker_receipt = None
++        self.tracker_worst_receive_gap = None
++        self.tracker_worst_tick_gap = None
+         self.recorder_failures = {}
+         self.recorder_pending = {}
+         self.stale_after = stale_after or {}
+@@ -257,11 +260,43 @@
+             capabilities=('actual_actor_frame', 'per_actor_original_fault', 'empty_scene_idle'))
+ 
+     @isolated
+-    def tracker_status(self, status):
++    def tracker_received(self, *, wall, sim, stamp, epoch, task):
++        # Fixed-size source evidence. Never log, serialize or publish in the
++        # odometry callback; dictionaries handed to snapshots are never mutated.
++        with self.lock:
++            previous = self.tracker_receipt
++            receipt = dict(wall=wall, sim_time=sim, stamp=stamp, sim_age=sim-stamp,
++                scene_epoch=epoch, task_id=task,
++                count=1 if previous is None else previous['count']+1,
++                callback_gap=None if previous is None else wall-previous['wall'],
++                stamp_delta=None if previous is None else stamp-previous['stamp'],
++                previous_scene_epoch=None if previous is None else previous['scene_epoch'],
++                previous_task_id=None if previous is None else previous['task_id'])
++            self.tracker_receipt = receipt
++            if previous is not None and (self.tracker_worst_receive_gap is None
++                    or receipt['callback_gap'] > self.tracker_worst_receive_gap['callback_gap']):
++                self.tracker_worst_receive_gap = receipt
++
++    @isolated
++    def tracker_status(self, status, *, timing=None):
+         health, problems = tracker_health(status)
++        evidence = dict(status)
++        if timing is not None:
++            tick = dict(timing, scene_epoch=status['scene_epoch'],
++                        task_id=status['task_id'], sequence=status['sequence'],
++                        reason=status['reason'])
++            with self.lock:
++                if (self.tracker_worst_tick_gap is None
++                        or tick['tick_gap'] > self.tracker_worst_tick_gap['tick_gap']):
++                    self.tracker_worst_tick_gap = tick
++                evidence['callback_timing'] = dict(
++                    latest_tick=tick, receive_at_tick=self.tracker_receipt,
++                    max_receive_gap=self.tracker_worst_receive_gap,
++                    max_tick_gap=self.tracker_worst_tick_gap,
++                    scope='process lifetime maxima; latest snapshots, not a per-callback archive')
+         self.report('tracker', phase=status['reason'], health=health, result=status['reason'],
+                     problems=problems, task_id=status['task_id'], actual_epoch=status['scene_epoch'],
+-                    evidence=status, capabilities=('work_cycle_progress', 'native_tracker_status',
++                    evidence=evidence, capabilities=('work_cycle_progress', 'native_tracker_status',
+                     'original_input_gate_results', 'coded_source_faults'),
+                     limitations=('工作与输入健康不等于控制授权；规划请求精确配对能力未改变',))
+ 
+@@ -423,6 +458,8 @@
+                 for key, ledger in self.ledgers.items() if key.endswith(':completed_events')
+                 for module in [key.split(':', 1)[0]]}
+             costs = dict(self.observer_costs)
++            tracker_input = dict(latest_receive=self.tracker_receipt,
++                                 max_receive_gap=self.tracker_worst_receive_gap)
+         result = []
+         for module in PROCESS_MODULES[self.process_module]:
+             obs = observations.get(module)
+@@ -470,6 +507,12 @@
+                 elif now_ns - obs['observed'] > int(stale * 1e9):
+                     msg.health = 'FAULT'
+                     msg.limitations = [*msg.limitations, '工作观测停更；新快照不代表工作线程前进']
++            if module == 'tracker':
++                # Independent input receipt must remain visible even if the
++                # work callback stalls. It never advances work completion.
++                msg.evidence_keys = [*msg.evidence_keys, 'tracker_input_at_snapshot']
++                msg.evidence_values = [*msg.evidence_values, json.dumps(
++                    evidence_value(tracker_input), ensure_ascii=False, allow_nan=False)]
+             # Source heartbeat can outlive its work callback. The timeout is
+             # a coded observation, never a safety action or work completion.
+             overdue = obs is not None and '工作观测停更；新快照不代表工作线程前进' in msg.limitations
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -2,7 +2,6 @@
+ 
+ import json
+ import math
+-import os
+ import time
+ 
+ import rclpy
+@@ -71,13 +70,6 @@
+         self.fault = ''
+         self.last_reason = ''
+         self.last_wall = time.monotonic()
+-        self._diagnostic_receive_count = 0
+-        self._diagnostic_previous_receive = None
+-        self._diagnostic_receive_log_wall = -math.inf
+-        self._diagnostic_tick_log_wall = -math.inf
+-        self._diagnostic_receive_write_duration = 0.0
+-        self._diagnostic_tick_write_duration = 0.0
+-        self._diagnostic_receive_duration = 0.0
+         self.command_pub = self.create_publisher(ControlCommand, '/sim/control_cmd', 1)
+         self.feedback_pub = self.create_publisher(ControlFeedback, '/control_feedback', 10)
+         self.status_pub = self.create_publisher(String, '/sim/tracker_status', 10)
+@@ -145,25 +137,11 @@
+     def on_odom(self, msg):
+         self.previous_odom, self.previous_odom_wall = self.odom, self.odom_wall
+         self.odom, self.odom_wall = msg, time.monotonic()
+-        # Observe the actual consumer; never drain, skip or replace inputs.
+-        wall, sim, stamp = self.odom_wall, self.now(), seconds(msg.header.stamp)
+-        self._diagnostic_receive_count += 1
+-        previous = self._diagnostic_previous_receive
+-        self._diagnostic_previous_receive = (wall, stamp)
+-        if wall - self._diagnostic_receive_log_wall >= 1.0:
+-            self._diagnostic_receive_log_wall = wall
+-            write_start = time.monotonic()
+-            self.get_logger().info('TRACKER_RECEIVE ' + json.dumps(dict(
+-                pid=os.getpid(), scene_epoch=self.epoch, task_id=self.task,
+-                wall=wall, sim_time=sim, stamp=stamp, sim_age=sim-stamp,
+-                count=self._diagnostic_receive_count,
+-                callback_gap=None if previous is None else wall-previous[0],
+-                stamp_delta=None if previous is None else stamp-previous[1],
+-                previous_write_duration=self._diagnostic_receive_write_duration,
+-                previous_callback_duration=self._diagnostic_receive_duration,
+-            )))
+-            self._diagnostic_receive_write_duration = time.monotonic()-write_start
+-        self._diagnostic_receive_duration = time.monotonic()-wall
++        # No synchronous console/file output on the control executor.
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.tracker_received(
++                wall=self.odom_wall, sim=self.now(), stamp=seconds(msg.header.stamp),
++                epoch=self.epoch, task=self.task)
+ 
+     def on_traj(self, msg):
+         self.previous_traj, self.previous_traj_wall = self.traj, self.traj_wall
+@@ -338,29 +316,14 @@
+                       received_trajectory_stamp=seconds(self.traj.header.stamp) if self.traj is not None else None)
+         self.status_pub.publish(String(data=json.dumps(status)))
+         if getattr(self, '_module_diagnostics', None) is not None:
+-            self._module_diagnostics.tracker_status(status)
+-        if reason != self.last_reason:
+-            self.get_logger().info(f'tracker: {reason}')
+-            self.last_reason = reason
+-        finished = time.monotonic()
+-        if finished-self._diagnostic_tick_log_wall >= 1.0:
+-            self._diagnostic_tick_log_wall = finished
+-            write_start = time.monotonic()
+-            self.get_logger().info('TRACKER_TIMING ' + json.dumps(dict(
+-                pid=os.getpid(), scene_epoch=self.epoch, task_id=self.task,
+-                sequence=self.sequence, wall=wall, sim_time=sim, reason=reason,
+-                tick_gap=diagnostic_tick_gap, tick_duration_before_diagnostic=finished-wall,
+-                previous_write_duration=self._diagnostic_tick_write_duration,
+-                latest_receive_callback_duration=self._diagnostic_receive_duration,
+-                latest_receive_write_duration=self._diagnostic_receive_write_duration,
+-                odom_receive_count=self._diagnostic_receive_count,
+-                received_stamp=status['received_odom_stamp'],
+-                consumed_stamp=status['odom_stamp'],
++            self._module_diagnostics.tracker_status(status, timing=dict(
++                wall=wall, tick_gap=diagnostic_tick_gap,
++                tick_duration_before_observer=time.monotonic()-wall,
+                 received_wall_age=wall-self.odom_wall if math.isfinite(self.odom_wall) else None,
+                 consumed_wall_age=wall-odom_wall if math.isfinite(odom_wall) else None,
+                 trajectory_points=len(traj.trajectory.points) if traj is not None else 0,
+-            )))
+-            self._diagnostic_tick_write_duration = time.monotonic()-write_start
++            ))
++        self.last_reason = reason
+ 
+     def destroy_node(self):
+         if getattr(self, '_module_diagnostics', None) is not None:
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
+@@ -538,3 +538,70 @@
+     assert any(i.code == 'stale_on_arrival' and i.active for i in following.issues)
+     assert all(i.detected_monotonic_ns <= following.published_monotonic_ns for i in following.issues)
+     assert source.errors == 0
++
++
++def test_tracker_timing_maxima_are_bounded_immutable_and_keep_original_context():
++    source = DiagnosticSource(Node(), 'tracker', stale_after={'tracker': .5})
++    def receipt(wall, epoch=1, task='first'):
++        source.tracker_received(wall=wall, sim=wall, stamp=wall,
++                                epoch=epoch, task=task)
++    def tick(gap, epoch=1, task='first'):
++        source.tracker_status(dict(reason='no_task_lease', fault='', scene_epoch=epoch,
++            task_id=task, sequence=1), timing=dict(wall=20., tick_gap=gap))
++    receipt(10.)
++    receipt(12.)
++    tick(2.)
++    original = source.observations['tracker']['evidence']['callback_timing']
++    receipt(12.05, 2, 'second')
++    tick(.05, 2, 'second')
++    current = source.observations['tracker']['evidence']['callback_timing']
++    assert original['receive_at_tick']['count'] == 2
++    assert original['latest_tick']['scene_epoch'] == 1
++    assert current['receive_at_tick']['count'] == 3
++    assert current['receive_at_tick']['previous_scene_epoch'] == 1
++    assert current['latest_tick']['scene_epoch'] == 2
++    assert current['max_receive_gap']['callback_gap'] == 2.
++    assert current['max_receive_gap']['scene_epoch'] == 1
++    assert current['max_tick_gap']['tick_gap'] == 2.
++    assert current['max_tick_gap']['task_id'] == 'first'
++    assert source.observations['tracker']['count'] == 2  # receipt is not work
++    assert not source.errors
++    row = source.snapshots(__import__('time').monotonic_ns())[0]
++    evidence = dict(zip(row.evidence_keys, map(json.loads, row.evidence_values)))
++    assert evidence['callback_timing'] == current
++
++
++def test_tracker_observation_error_is_explicit_and_does_not_unwind_callback():
++    source = DiagnosticSource(Node(), 'tracker', stale_after={'tracker': .5})
++    source.tracker_received(wall=10., sim=10., stamp=10., epoch=1, task='test')
++    source.tracker_received(wall=11., sim=11., stamp=None, epoch=1, task='test')
++    assert source.errors == 1 and 'tracker_received' in source.error
++    source.tracker_status(dict(reason='no_task_lease', fault='', scene_epoch=1,
++        task_id='test', sequence=1), timing=dict(wall=11., tick_gap=.05))
++    row = source.snapshots(__import__('time').monotonic_ns())[0]
++    assert row.health == 'UNKNOWN'
++    assert any('tracker_received' in item for item in row.limitations)
++    assert source.tracker_receipt['count'] == 1
++
++
++def test_tracker_input_keeps_progressing_without_faking_stalled_work(monkeypatch):
++    now = [10_000_000_000]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.time.monotonic_ns', lambda: now[0])
++    source = DiagnosticSource(Node(), 'tracker', stale_after={'tracker': .5})
++    source.tracker_received(wall=10., sim=10., stamp=10., epoch=1, task='test')
++    initial = source.snapshots(now[0])[0]
++    assert initial.health == 'UNKNOWN' and initial.work_completed_sequence == 0
++    source.tracker_status(dict(reason='no_task_lease', fault='', scene_epoch=1,
++        task_id='test', sequence=1), timing=dict(wall=10., tick_gap=.05))
++    completed = source.snapshots(now[0])[0].work_completed_monotonic_ns
++    now[0] += 1_000_000_000
++    source.tracker_received(wall=11., sim=11., stamp=11., epoch=1, task='test')
++    stalled = source.snapshots(now[0])[0]
++    evidence = dict(zip(stalled.evidence_keys, map(json.loads, stalled.evidence_values)))
++    assert evidence['tracker_input_at_snapshot']['latest_receive']['count'] == 2
++    assert evidence['tracker_input_at_snapshot']['latest_receive']['wall'] == 11.
++    assert evidence['callback_timing']['receive_at_tick']['count'] == 1
++    assert stalled.work_completed_sequence == 1
++    assert stalled.work_completed_monotonic_ns == completed
++    assert stalled.health == 'FAULT'
++    assert any(i.code == 'WORK_PROGRESS_STALE' and i.active for i in stalled.issues)
+--- before/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
++++ after/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
+@@ -59,13 +59,6 @@
+     obj.geometry.speed_kmh = [0.0, 20.0]
+     obj.geometry.steer_fraction = [1.0, 0.5]
+     obj.odom_wall = obj.traj_wall = obj.last_wall = time.monotonic()
+-    obj._diagnostic_receive_count = 0
+-    obj._diagnostic_previous_receive = None
+-    obj._diagnostic_receive_log_wall = -math.inf
+-    obj._diagnostic_tick_log_wall = -math.inf
+-    obj._diagnostic_receive_write_duration = 0.0
+-    obj._diagnostic_tick_write_duration = 0.0
+-    obj._diagnostic_receive_duration = 0.0
+     obj.previous_odom = obj.previous_traj = None
+     obj.previous_odom_wall = obj.previous_traj_wall = -math.inf
+     obj.sequence = 0
+@@ -410,3 +403,56 @@
+     node.tick()
+     assert not node.feedback_pub.messages and not node.fault
+     assert reason(node)=='tracking' and node.command_pub.messages[-1].throttle>0
++
++
++def test_blocked_diagnostic_publisher_cannot_block_tracker_callbacks(node):
++    """Exercise real callbacks while the actual source publish sink is stuck."""
++    import threading
++    from carla_sim_adapter.diagnostic_source import DiagnosticSource
++    entered, release, progressed = threading.Event(), threading.Event(), threading.Event()
++    errors = []
++
++    def blocked_publish(message):
++        entered.set()
++        if not release.wait(3):
++            raise RuntimeError('test sink release timed out')
++
++    source_node = SimpleNamespace(
++        create_publisher=lambda *a: SimpleNamespace(publish=blocked_publish),
++        create_timer=lambda *a, **kw: a[1])
++    source = DiagnosticSource(source_node, 'tracker', stale_after={'tracker': .5})
++    node._module_diagnostics = source
++
++    def forbidden_logger():
++        raise AssertionError('synchronous logger reached control callback')
++    node.get_logger = forbidden_logger
++    node.on_odom(copy.deepcopy(node.odom))
++    node.tick()
++    publisher = threading.Thread(target=source.publish)
++    publisher.start()
++    business = None
++    try:
++        assert entered.wait(1)
++        def run_callbacks():
++            try:
++                for _ in range(20):
++                    node.on_odom(copy.deepcopy(node.odom))
++                    node.tick()
++                progressed.set()
++            except Exception as exc:
++                errors.append(exc)
++        business = threading.Thread(target=run_callbacks)
++        business.start()
++        assert progressed.wait(.5), errors
++        assert node.sequence == 21
++        assert source.tracker_receipt['count'] == 21
++        assert len(node.command_pub.messages) == 21
++        assert source.observations['tracker']['count'] == 21
++        assert not source.errors
++    finally:
++        release.set()
++        publisher.join(1)
++        if business is not None:
++            business.join(1)
++    assert not publisher.is_alive()
++    assert not errors

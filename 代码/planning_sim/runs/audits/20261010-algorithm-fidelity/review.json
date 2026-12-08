@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-10",
+  "scope": "Read-only historical audit and documentation correction; no implementation or functional rerun",
+  "verification": {
+    "baseline_archives_sha256_verified": {
+      "move_base": "31911f506fd75424e69345282fa259ce2970ade7aa882bf1a61819a185d7f341",
+      "route_map_server": "09a660fd70847e1985590e0c1721f280de271d3ca7037aff4d0d51f52b012fbb",
+      "local_path_planner": "924939f8f69dda1504c19c670b33328b69c5054d3c83b8c869f884a8ff78061b",
+      "global_path_planner": "de6d45b987b863968b13a3e51b9c699dfc0eab0a02be6b8516a90dc8c2f5dbb7",
+      "decider": "1890152588e756673b2d978d6320ce5b7700d8a7c52ef7c87ad5fa9aaaa9431d",
+      "geo_lib": "c613d00fd9e174cea9055deac43335d59630c5a3e190a5b4ede933e1bd645cd5",
+      "messages": "0a7a98c4a327f620226ace8557a6bf355bf58a0f8559b37b03de4c6c571acdf2"
+    },
+    "baseline_files_compared": 617,
+    "existing_baseline_files_changed": 20,
+    "missing_baseline_files": 0,
+    "current_source_files_checked_unchanged": 799,
+    "changed_existing_docs": [
+      "docs/Extra-Task-2至7阶段需求基线与决定记录.md",
+      "docs/算法真实性与仿真适配边界.md",
+      "docs/S8障碍停车重复运行与交付验收记录.md",
+      "docs/S0-S8工程任务复盘.md",
+      "docs/Extra-Task-2及后续阶段需求讨论稿.md"
+    ],
+    "new_doc": "docs/S0-S8及ET1算法真实性追溯审计.md",
+    "local_links_checked": 63,
+    "missing_links": [],
+    "unexpected_source_or_document_changes": [],
+    "four_s8_tasks_first_and_second_stage_evidence_assertions_passed": true,
+    "carla_ros_runtime_mutations": false,
+    "functional_tests_or_reacceptance_executed": false,
+    "documentation_review_passed": true
+  },
+  "findings": {
+    "F01": "Initial tracker stage-goal stops misclassified as algorithm obstacle stop; retrospective false-positive attribution confirmed",
+    "F02": "Subsequent native obstacle plan_status=1, plan_speed=0, error=4 and all-zero trajectory confirmed in all four bags; ego had already stopped, cannot prove obstacle-induced moving-to-stop transition",
+    "F03": "Static cone scenario did not verify moving obstacles despite historical dynamic label",
+    "F04": "Core odom abs(speed)<1e-4 normalization differs from original snapshot; historical explanation and authorization provenance not established",
+    "F05": "Authorized new tracker and disclosed ET1 execution cap contribute to physical outcome; simulated traffic grants are external stimuli",
+    "F06": "Historical task hashes omit core algorithm, tracker_core/config and complete installed version; current snapshot diff cannot reconstruct every historical runtime"
+  },
+  "retained_and_reopened": {
+    "retained": "Physical movement/clearance/recording/resource facts, later native fixed-obstacle hold, authorized execution integration, scoped map switching and empty-obstacle ET1 gap passage",
+    "reopened": "S8 moving ego obstacle-caused deceleration to standstill; moving obstacle capability remains unverified",
+    "not_claimed": "All historical stages fake, unauthorized modification proven, algorithm has no stopping ability, all historical binaries reconstructed"
+  },
+  "evidence": {
+    "initial_stop": "s8-stop-causal-traces-destination.json",
+    "second_stage": "s8-second-stage-stop-causal-traces.json",
+    "combined_summary": "s8-phase-attribution-summary.json",
+    "route_goals": "first-route-stages.json",
+    "source_diff": "source-baseline.diff",
+    "doc_diff": "documentation.diff",
+    "scripts": "analyze_*.py offline standard ROS deserialization only",
+    "internal_debug_injection_disabled": "s8-real-input-debug-flags.json"
+  },
+  "artifacts_sha256": {
+    "docs/S8障碍停车重复运行与交付验收记录.md": "de596343fdb0193071ab4cd7dcc98f4188686aaa4007f88ba74b03d4020cf32f",
+    "docs/S0-S8工程任务复盘.md": "ba03a41d6218bb69389e37b556bbdc427e3f8ca5faf9d25f95fff94969118cc8",
+    "docs/Extra-Task-2至7阶段需求基线与决定记录.md": "3cb1af432e3555eabb4d42d90e9a52a967e2019140066b19516a2bcf0eafab89",
+    "docs/算法真实性与仿真适配边界.md": "c831e766cfef1b4ff216690b8189d04b50c008a4b6fef777df20789863a56663",
+    "docs/Extra-Task-2及后续阶段需求讨论稿.md": "fa6195942b97cafd32d369e9367a68e5eb31bf4953f04e1f14225b62f9d84915",
+    "docs/S0-S8及ET1算法真实性追溯审计.md": "71e3c68544681d50be22f1617fd32b343a8605fd8987782ba352523a30a718c6"
+  },
+  "analysis_artifacts_sha256": {
+    "runs/audits/20261010-algorithm-fidelity/analyze_s8_bags.py": "099caf1faada1a8676d75a51e7e7913dded62136b13ec004c57fb8b6795d391a",
+    "runs/audits/20261010-algorithm-fidelity/before.json": "4ea795a7b1466d5fa003ac60e5aaf4157051da06805407a9cf53525fd31e6e50",
+    "runs/audits/20261010-algorithm-fidelity/s8-second-stage-stop-causal-traces.json": "0a9fe4802eea43533c954f9973a25b4daeb17fcaa5c693bb81f63b49073aa450",
+    "runs/audits/20261010-algorithm-fidelity/analyze_s8_second_stage.py": "baf73f15975f2a554810020f1a0722e369cf56fcc858ade317897330ef5aecd7",
+    "runs/audits/20261010-algorithm-fidelity/first-route-stages.json": "755b6f4f0c6ec6fac1396608186bee9414b2ad4eb6f4584f22f0570cc0b5467e",
+    "runs/audits/20261010-algorithm-fidelity/s8-real-input-debug-flags.json": "327f5f431f1bb62f5206f72df4feefdc8fe7c9005c59e46783604a34f1fba1f4",
+    "runs/audits/20261010-algorithm-fidelity/s8-stop-causal-traces-window.json": "8fec20d215493d931d6853baa618424829e31bf669e7ef7038e0bc34bbba33e1",
+    "runs/audits/20261010-algorithm-fidelity/s8-phase-attribution-summary.json": "d65bfc058e06a5885c18fec9e1d478537ae17dbc4d8bb655597facd169d5b57c",
+    "runs/audits/20261010-algorithm-fidelity/source-baseline.diff": "9f1d26dbf8fae3add5afa6b02e6e4ad76298644b618b4287b67446faeb76d79e",
+    "runs/audits/20261010-algorithm-fidelity/source-baseline-comparison.json": "628470872e1ed06d0020b70a1616478f60766ff67eeb6a4a0812579c249d105a",
+    "runs/audits/20261010-algorithm-fidelity/analyze_route_stages.py": "44773e883e00e733c1a85cc0b858a399891252adf9a51987cb2ee52b3bc9f049",
+    "runs/audits/20261010-algorithm-fidelity/analyze_s8_bags_window.py": "1adf58e17e7fd560efd880d70ce8b810ecc3fd0b60b0adb492b72761ed699404",
+    "runs/audits/20261010-algorithm-fidelity/analyze_s8_destinations.py": "b295da6d07c20b54fcb8602bb3d01eb4e00bedcae2ebd72ca5fc2c72649c3aee",
+    "runs/audits/20261010-algorithm-fidelity/s8-stop-causal-traces.json": "8fec20d215493d931d6853baa618424829e31bf669e7ef7038e0bc34bbba33e1",
+    "runs/audits/20261010-algorithm-fidelity/baseline-counts.json": "f8689d6186447fdd18a47b8f744b996ad14c5c035a9932a2dc05173afaa9f9a0",
+    "runs/audits/20261010-algorithm-fidelity/s8-stop-causal-traces-destination.json": "ac0b58384f73ddd485081ed228b0311a9cffdbdc621af4a50d92332385440761",
+    "runs/audits/20261010-algorithm-fidelity/documentation.diff": "1480c81efad01ba8a37cd04173c26ff02075673a12b540cccf4977c990832588",
+    "runs/audits/20261010-algorithm-fidelity/s8-goal-stop-attribution.json": "a9b0e7c425df9d82f855d6a89d4f33c7cb06de708d3581f300588713ceb134d3"
+  },
+  "review": {
+    "primary": "Checked phase causality, negative evidence, preserved original evidence and scope limits",
+    "independent": {
+      "reviewer": "requirements_review",
+      "result": "no blocking findings",
+      "confirmed": "Two distinct stops, native hold retained, moving-to-stop item reopening justified, historical authorization/version caveats appropriate",
+      "nonblocking_suggestion": "Old shorthand in discussion table corrected; historical/current statuses made explicit"
+    }
+  }
+}

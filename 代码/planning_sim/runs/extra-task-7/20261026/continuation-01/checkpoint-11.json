@@ -1,0 +1,43 @@
+{
+  "status": "IMPLEMENTING_NOT_ACCEPTABLE",
+  "goal_status": "active",
+  "production_session": "log/startup-20261026-125843",
+  "user_engine_information": "没有现成源码或构建环境",
+  "source_fingerprint": "source-fingerprints-11.json",
+  "installed_elf_fingerprint": "installed-elf-fingerprints-11.json",
+  "completed_this_iteration": [
+    "scene tracker/action dependency gates",
+    "GP actual initialization four failure branches",
+    "LP actual output finite numeric observation",
+    "read-only source observation exception isolation"
+  ],
+  "verification": {
+    "python": "regression-11.xml:640",
+    "native_source": "native-source-tests-11.xml:12",
+    "lp_output": "lp-trajectory-tests-11.xml:2 (controlled messages, real helper/DDS; not actual algorithm invalid-output scenario)",
+    "gp_initialization": "gp-initialization-11/result.json:5 actual installed source cases",
+    "build": "build-full-11.log:28 packages + build-lp-tests-11.log",
+    "review": "coverage-review-11.json"
+  },
+  "known_failures": [
+    "P01 original CARLA Vulkan shutdown Signal11; no matching engine source/build available",
+    "historical failures retained in checkpoint-10 and earlier"
+  ],
+  "remaining": [
+    "30min representative calibration with >=600s active motion",
+    "D04 production resource-over-limit detection and calibrated approved thresholds",
+    "remaining transaction/fault/multi-run matrix",
+    "native capability attribution",
+    "visible UI and latency",
+    "P01 repair feasibility separately approved",
+    "final independent review"
+  ],
+  "next": "Monitor calibration-11/checkpoint.json, active/checkpoint.json and resources; orchestrator exec session 1758. Do not edit frozen production sources. Normal root stop in orchestrator finally. After completion audit all raw data; no PASS until >=30min and >=600s actual qualified motion and no unexplained failure.",
+  "calibration_status": "RUNNING; see calibration-11/checkpoint.json and active/checkpoint.json",
+  "calibration_limitations": [
+    "Observed resource interval peak ~2.05s; sampling deviations retained",
+    "Active cases record per-frame odometry/control; idle uses periodic source snapshots, not full per-frame timing",
+    "First calibration only, no complete long-soak acceptance claim"
+  ],
+  "user_engine_access": "GitHub account exists; installation was downloaded CARLA release; Epic-linked source access unconfirmed"
+}

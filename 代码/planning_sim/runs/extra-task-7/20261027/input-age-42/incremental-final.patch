@@ -1,0 +1,623 @@
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -385,9 +385,9 @@
+                 transform.child_frame_id], chassis_speed_kmh=chassis.real_speed,
+                 chassis_steering_degrees=chassis.real_angle)
+             if (not all(math.isfinite(v) for v in quaternion) or
+-                    not math.isclose(sum(v*v for v in quaternion), 1., abs_tol=1e-6)):
++                    not math.isclose(sum(v*v for v in quaternion), 1., rel_tol=1e-9, abs_tol=1e-6)):
+                 problems.append(Problem('TRUTH', 'INVALID_QUATERNION',
+-                    '实际odom四元数非有限或模平方偏离1（候选容差1e-6）', scope='truth', task_id=task_id))
++                    '实际odom四元数非有限或模平方偏离1（已批准模平方容差abs1e-6/rel1e-9）', scope='truth', task_id=task_id))
+             if (frames != ['odom', 'map', 'odom', 'base_link'] or
+                     odom.child_frame_id != 'base_link' or transform.child_frame_id != 'base_link'):
+                 problems.append(Problem('TRUTH', 'FRAME_CONTRACT_MISMATCH',
+@@ -406,7 +406,7 @@
+             capabilities=('actual_odom_pose_chassis_publish_completion', 'finite_sample_check') +
+                 (('actual_frame_stamp_quaternion_units',) if published is not None else ()),
+             limitations=('底盘兼容字段仍为SIMULATED_PARTIAL，不证明真实底盘全部能力',
+-                         '该样本观测不涵盖障碍点云/栅格的完整语义；四元数与单位容差仍待标定确认'))
++                         '该样本观测不涵盖障碍点云/栅格的完整语义；四元数模平方abs1e-6/rel1e-9及速度换算abs/rel1e-6已批准；仅数值表示一致性'))
+ 
+     @isolated
+     def motion_frame(self, message):
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
++++ ws/src/carla_sim_adapter/test/test_diagnostic_source.py
+@@ -710,3 +710,39 @@
+     assert source.runtime_frames[0]['slow_tick_stage_timing'] is None
+     assert source.runtime_frames[1]['slow_tick_stage_timing'] == timing
+     assert not source.errors
++
++
++def test_approved_truth_tolerance_adjacent_representable_edges_preserve_packet():
++    import math
++    from copy import deepcopy
++    source = DiagnosticSource(Node(), 'runtime', stale_after={'truth': 1})
++    packet = truth_packet()
++    def sample(expected):
++        before = deepcopy(packet)
++        source.truth_sample(epoch=1, task_id='tolerance', sim_seconds=1,
++            pose=SimpleNamespace(x=0., y=0., yaw=0.), velocity=(0., 0., 0.),
++            yaw_rate=0., published=packet)
++        assert packet == before
++        assert {item['code'] for item in source.ledgers['truth'].active.values()} == expected
++        assert not source.error
++    near = math.sqrt(1. + 1e-6)
++    inside = math.nextafter(near, 1.) if abs(near*near-1.) > 1e-6 else near
++    outside = math.nextafter(inside, math.inf)
++    assert abs(inside*inside-1.) <= 1e-6 < abs(outside*outside-1.)
++    packet[0].pose.pose.orientation.w = inside
++    sample(set())
++    packet[0].pose.pose.orientation.w = outside
++    sample({'INVALID_QUATERNION'})
++    packet[0].pose.pose.orientation.w = 1.
++    packet[3].real_speed = 1e-6
++    sample(set())
++    packet[3].real_speed = math.nextafter(1e-6, math.inf)
++    sample({'CHASSIS_OUTPUT_INVALID'})
++    packet[3].real_speed = -1e-6
++    sample(set())
++    packet[3].real_speed = math.nextafter(-1e-6, -math.inf)
++    sample({'CHASSIS_OUTPUT_INVALID'})
++    packet[3].real_speed = 0.
++    sample(set())
++    assert {item['code'] for item in source.ledgers['truth'].history} == {
++        'INVALID_QUATERNION', 'CHASSIS_OUTPUT_INVALID'}
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -24,7 +24,7 @@
+ }
+ bool coded(const carla_sim_msgs::msg::DiagnosticIssue & issue) {
+   static const std::map<std::string, std::set<std::string>> catalog = {
+-    {"HEALTH", {"WORK_PROGRESS_STALE", "WORK_BUDGET_EXCEEDED", "SOURCE_EXCEPTION"}},
++    {"HEALTH", {"WORK_PROGRESS_STALE", "WORK_BUDGET_EXCEEDED", "SOURCE_EXCEPTION", "INPUT_OBSERVATION_UNAVAILABLE"}},
+     {"RESOURCE", {"GPU_THERMAL_ACTIVE", "THERMAL_COUNTER_INCREASE", "OBSERVATION_UNAVAILABLE",
+                   "CPU_PRESSURE", "RAM_PRESSURE", "GPU_MEMORY_PRESSURE"}},
+     {"LEASE_CURRENT", {"UNAVAILABLE"}},
+@@ -34,8 +34,8 @@
+     {"LEASE_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
+                       "future_stamp", "stale_on_arrival"}},
+     {"TRUTH", {"NON_FINITE_OUTPUT", "INVALID_QUATERNION", "FRAME_CONTRACT_MISMATCH",
+-               "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT", "NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH"}},
+-    {"LP", {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
++               "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT", "NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "INPUT_STALE", "INPUT_FUTURE_STAMP"}},
++    {"LP", {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "INPUT_STALE", "INPUT_FUTURE_STAMP", "NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
+             "3", "4", "5", "6", "7", "8", "12", "14", "18", "100"}},
+     {"MB", {"9", "TF_UNAVAILABLE"}},
+     {"TRACKER", {"SOURCE_FAULT", "TRUTH_STALE", "GEOMETRY_MISSING", "TRAJECTORY_STALE"}},
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
++++ ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
+@@ -84,7 +84,7 @@
+     if (Access::render({pressure,tf},"FAULT").first!="fault")
+       throw std::runtime_error("known task TF dependency hides concurrent fault");
+     ++cases;
+-    for (const auto & code : {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID"}) {
++    for (const auto & code : {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "INPUT_STALE", "INPUT_FUTURE_STAMP"}) {
+       auto p=issue("LP",code,1);
+       auto rendered=Access::render({p},"DEGRADED","local_planner","局部规划");
+       if (rendered.first!="unknown" || !rendered.second.contains("健康=DEGRADED") ||
+@@ -99,7 +99,7 @@
+         throw std::runtime_error("LP recovered history remains active");
+       ++cases;
+     }
+-    for (const auto & code : {"NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH"}) {
++    for (const auto & code : {"NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "INPUT_STALE", "INPUT_FUTURE_STAMP"}) {
+       auto p=issue("DECIDER",code,1);
+       auto rendered=Access::render({p},"DEGRADED","move_base","decider","decider");
+       if (rendered.first!="unknown" || !rendered.second.contains("健康=DEGRADED") ||
+@@ -114,6 +114,13 @@
+         throw std::runtime_error("decider recovered history remains active");
+       ++cases;
+     }
++    auto unavailable=issue("HEALTH","INPUT_OBSERVATION_UNAVAILABLE",1);
++    if (Access::render({unavailable},"UNKNOWN","local_planner","局部规划").first!="unknown")
++      throw std::runtime_error("unassessed input became green");
++    ++cases;
++    if (Access::render({pressure,unavailable},"FAULT","local_planner","局部规划").first!="fault")
++      throw std::runtime_error("unassessed input hides known fault");
++    ++cases;
+     auto delayed=issue("RECORDER","WRITE_PROGRESS_DELAYED",1);
+     auto rendered=Access::render({delayed},"DEGRADED","recorder","记录器");
+     if (rendered.first!="unknown" || !rendered.second.contains("健康=DEGRADED") ||
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp
++++ ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp
+@@ -1,24 +1,25 @@
+ #ifndef LOCAL_PATH_PLANNER_DIAGNOSTIC_INPUT_HPP
+ #define LOCAL_PATH_PLANNER_DIAGNOSTIC_INPUT_HPP
+ 
+-#include <carla_sim_msgs/diagnostic_source.hpp>
++#include <carla_sim_msgs/diagnostic_input_age.hpp>
+ #include <std_msgs/msg/header.hpp>
+ #include <chrono>
+ 
+ namespace local_path_planner_diagnostics {
+ 
+ // Per-callback observation only. No remembered payload, message repair, gate,
+-// extra business clock, request pairing, or implicit freshness threshold.
++// extra business clock, or request pairing. Age gates are explicitly approved.
+ class InputObservation {
+ public:
+   void capture(et7_diagnostics::Work & work, const std::string & stream,
+       const std_msgs::msg::Header & header, const rclcpp::Clock::SharedPtr & clock) noexcept {
+-    work.observe([&] {
++    try {
+       const auto received = std::chrono::steady_clock::now().time_since_epoch();
+-      const auto ros_now = clock->now();
+-      const bool simulated = clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
++      const auto ros_now_ns = clock ? clock->now().nanoseconds() : 0;
++      const bool simulated = clock && clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
+       const bool stamp_valid = header.stamp.nanosec < 1000000000u;
+-      const int64_t stamp_ns = int64_t(header.stamp.sec) * 1000000000LL + header.stamp.nanosec;
++      age_ = et7_diagnostics::assessInputAge(header.stamp.sec, header.stamp.nanosec,
++        ros_now_ns, simulated);
+       const bool frame_valid = header.frame_id.empty() || header.frame_id == "map";
+       evidence_ = {
+         {"input_stream", stream},
+@@ -30,19 +31,26 @@
+         {"input_stamp_nanosec", std::to_string(header.stamp.nanosec)},
+         {"input_observed_monotonic_ns", std::to_string(
+           std::chrono::duration_cast<std::chrono::nanoseconds>(received).count())},
+-        {"input_receiver_ros_ns", std::to_string(ros_now.nanoseconds())},
++        {"input_receiver_ros_ns", std::to_string(ros_now_ns)},
+         {"input_receiver_sim_clock_active", simulated ? "true" : "false"},
+-        {"input_ros_age_seconds", simulated && stamp_valid ? std::to_string(
+-          static_cast<double>((static_cast<long double>(ros_now.nanoseconds()) - stamp_ns) / 1e9L)) : "UNASSESSED"},
+-        {"input_freshness_assessment", "UNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET"},
+         {"input_order_assessment", "NO_SEQUENCE_OR_REQUEST_PAIRING; equal_stamp_can_be_legal"},
+         {"input_scope", "actual_callback_entry; before_original_mutex; target_orientation_not_used_as_validity_gate"}};
+-      work.condition(stream + "_frame", frame_valid, "LP", "INPUT_FRAME_MISMATCH",
++      et7_diagnostics::appendInputAgeEvidence(evidence_, age_);
++      et7_diagnostics::observeInputAge(work, stream, "LP", age_, evidence_);
++      if (mayRecheck(frame_valid)) work.condition(stream + "_frame", frame_valid, "LP", "INPUT_FRAME_MISMATCH",
+         "实际LP输入声明的坐标系与既有map消费约定不符；不变换或拒绝原输入", evidence_);
+-      work.condition(stream + "_stamp", stamp_valid, "LP", "INPUT_STAMP_INVALID",
++      if (mayRecheck(stamp_valid)) work.condition(stream + "_stamp", stamp_valid, "LP", "INPUT_STAMP_INVALID",
+         "实际LP输入时间戳nanosec不在ROS字段范围；不修复原输入", evidence_);
+-    });
++    } catch (...) {
++      // An unrecordable observation cannot be repaired by another callback.
++      // Existing Source failure semantics retain UNKNOWN until restart.
++      work.observation_failed();
++    }
+   }
++
++  // Unknown age must not clear a prior input anomaly. New invalid evidence is
++  // still recorded; output checks remain independent and always run.
++  bool mayRecheck(bool valid) const noexcept {return age_.assessed || !valid;}
+ 
+   et7_diagnostics::Evidence with(et7_diagnostics::Evidence tail = {}) const {
+     auto result = evidence_;
+@@ -51,6 +59,7 @@
+   }
+ 
+ private:
++  et7_diagnostics::InputAge age_;
+   et7_diagnostics::Evidence evidence_;
+ };
+ }  // namespace local_path_planner_diagnostics
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -7815,7 +7815,7 @@
+           std::isfinite(orientation.z) && std::isfinite(orientation.w);
+       }
+     }
+-    diagnostic_work.condition("planning_input_finite", finite, "LP", "NON_FINITE_PLANNING_INPUT",
++    if (diagnostic_input.mayRecheck(finite)) diagnostic_work.condition("planning_input_finite", finite, "LP", "NON_FINITE_PLANNING_INPUT",
+       "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
+       {{"scope", "finite_geometry_and_speed_only; no_request_pairing_or_age_claim"},
+        {"source_stamp_sec", std::to_string(msg->header.stamp.sec)},
+@@ -7972,7 +7972,7 @@
+       std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w) &&
+       std::isfinite(target.x) && std::isfinite(target.y) && std::isfinite(target.z) &&
+       std::isfinite(msg->target_speed);
+-    diagnostic_work.condition("decider_input_finite", finite, "LP", "NON_FINITE_DECIDER_INPUT",
++    if (diagnostic_input.mayRecheck(finite)) diagnostic_work.condition("decider_input_finite", finite, "LP", "NON_FINITE_DECIDER_INPUT",
+       "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
+       {{"scope", "finite_geometry_and_speed_only; no_request_pairing_or_age_claim"},
+        {"source_stamp_sec", std::to_string(msg->header.stamp.sec)},
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/local_path_planner/local_path_planner/test/diagnostic_input_test.cpp
++++ ws/src/local_path_planner/local_path_planner/test/diagnostic_input_test.cpp
+@@ -4,6 +4,7 @@
+ #include <rcl/time.h>
+ #include <algorithm>
+ #include <thread>
++#include <limits>
+ 
+ using namespace std::chrono_literals;
+ using Health = carla_sim_msgs::msg::ModuleHealth;
+@@ -53,10 +54,10 @@
+     EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "0");
+   };
+   std_msgs::msg::Header header;
+-  header.stamp.sec = 10;
++  header.stamp.sec = 12;
+   observe("planning_input", header);
+-  EXPECT_EQ(evidence("input_ros_age_seconds"), "2.000000");
+-  EXPECT_EQ(evidence("input_freshness_assessment"), "UNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET");
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "0.000000");
++  EXPECT_EQ(evidence("input_freshness_assessment"), "ASSESSED_ROS_HEADER_AGE");
+   EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
+   EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
+   header.frame_id = "base_link";
+@@ -70,7 +71,7 @@
+   observe("decider_output", header);
+   EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
+   EXPECT_EQ(active("INPUT_STAMP_INVALID"), 1);
+-  EXPECT_EQ(latest.health, "DEGRADED");
++  EXPECT_EQ(latest.health, "UNKNOWN");
+   observe("planning_input", header);
+   EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
+   EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
+@@ -79,16 +80,69 @@
+   EXPECT_GE(std::count_if(latest.issues.begin(), latest.issues.end(), [](const auto & i) {
+     return !i.active && (i.code == "INPUT_FRAME_MISMATCH" || i.code == "INPUT_STAMP_INVALID");
+   }), 2);
+-  // Future and equal stamps are measurements, never a borrowed .5s gate.
++  // Approved future threshold; repeated equal stamp is not a replay gate.
+   header.stamp.sec = 13;
+   observe("decider_output", header);
+   EXPECT_EQ(evidence("input_ros_age_seconds"), "-1.000000");
+   observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 1);
+   EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
+   ASSERT_EQ(rcl_disable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
+   observe("planning_input", header);
+   EXPECT_EQ(evidence("input_receiver_sim_clock_active"), "false");
+   EXPECT_EQ(evidence("input_ros_age_seconds"), "UNASSESSED");
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 1);
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"), 1);
++  ASSERT_EQ(rcl_enable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 12000000000LL), RCL_RET_OK);
++  header.stamp.sec = 12;
++  observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 0);
++  // Successful other-stream work cannot hide planning_input's unavailable age.
++  const auto unknown_since = latest.published_monotonic_ns;
++  ASSERT_TRUE(await([&] {return latest.published_monotonic_ns - unknown_since >= 2200000000ULL;}));
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"), 1);
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"), 0);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  // A stopped clock at zero is unavailable. Reset does not clear old anomalies.
++  header.frame_id = "odom";
++  observe("planning_input", header);
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 0), RCL_RET_OK);
++  header.frame_id = "map";
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 1000000000LL), RCL_RET_OK);
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 1);
++  header.stamp.sec = 1;
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
++  EXPECT_EQ(active("INPUT_FUTURE_STAMP"), 0);
+   source.reset();
+   executor.remove_node(node);
+ }
++
++TEST(InputAge, ApprovedNanosecondEdgesAndClockPrerequisites) {
++  using et7_diagnostics::assessInputAge;
++  struct Case {int64_t receiver; bool stale; bool future;};
++  for (const auto & c : {Case{10249999999LL,false,false}, Case{10250000000LL,false,false},
++      Case{10250000001LL,true,false}, Case{9900000001LL,false,false},
++      Case{9900000000LL,false,false}, Case{9899999999LL,false,true},
++      Case{10000000000LL,false,false}}) {
++    const auto age = assessInputAge(10,0,c.receiver,true);
++    EXPECT_TRUE(age.assessed); EXPECT_EQ(age.stale,c.stale); EXPECT_EQ(age.future,c.future);
++  }
++  EXPECT_FALSE(assessInputAge(10,0,10000000000LL,false).assessed);
++  EXPECT_FALSE(assessInputAge(10,0,10000000000LL,true,false).assessed);
++  EXPECT_FALSE(assessInputAge(10,1000000000u,10000000000LL,true).assessed);
++  EXPECT_FALSE(assessInputAge(0,0,0,true).assessed);
++  EXPECT_FALSE(assessInputAge(0,0,-1,true).assessed);
++  // Field extremes exercise overflow-safe comparisons, not rounded seconds.
++  EXPECT_TRUE(assessInputAge(std::numeric_limits<int32_t>::min(),0,
++    std::numeric_limits<int64_t>::max(),true).stale);
++  EXPECT_TRUE(assessInputAge(std::numeric_limits<int32_t>::max(),999999999u,1,true).future);
++}
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
++++ ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
+@@ -146,10 +146,17 @@
+     set_issue(state, m, "progress", "HEALTH", timeout ? "WORK_PROGRESS_STALE" : "",
+               "真实调用/周期工作超过声明预算；心跳不证明计算进展", now);
+     if (timeout) {health = "FAULT";}
++    bool input_unassessed = false;
+     for (const auto & issue : m.active) {
++      input_unassessed = input_unassessed ||
++        (issue.second.code_namespace == "HEALTH" &&
++         issue.second.code == "INPUT_OBSERVATION_UNAVAILABLE");
+       if (issue.second.severity >= 2) {health = "FAULT";}
+       else if (health == "OK") {health = "DEGRADED";}
+     }
++    // Persistent per-stream coverage cannot be overwritten by another stream's
++    // successful completion. Known active faults retain precedence.
++    if (input_unassessed && health != "FAULT") {health = "UNKNOWN";}
+     if (state.broken || m.losses || m.completed_evidence_losses) {health = "UNKNOWN";}
+     if (health != "OK" || (m.last_snapshot && now - m.last_snapshot > 1500000000ULL)) {
+       m.recovery_since = 0; m.good_snapshots = 0;
+@@ -459,6 +466,9 @@
+                     exception ? "原工作异常继续传播；诊断不吞异常" : "返回分支尚未建立判定");
+   }
+ }
++void Work::observation_failed() noexcept {
++  if (source_) {source_->observation_failed();}
++}
+ void Work::phase(const std::string & phase, double budget) noexcept {
+   if (!completed_ && source_ && token_) {source_->phase(module_, token_, phase, budget);}
+ }
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp
++++ ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp
+@@ -56,6 +56,9 @@
+ // return is UNKNOWN; an exception is observed and continues unwinding unchanged.
+ class Work {
+ public:
++  // Fail closed when input observation itself cannot be recorded. Does not
++  // finish business work early or allocate on an exception path.
++  void observation_failed() noexcept;
+   Work(std::shared_ptr<Source> source, const std::string & module,
+        const std::string & phase, double budget_seconds, bool input = true) noexcept;
+   Work(std::shared_ptr<Source> source, const std::string & module,
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
++++ ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
+@@ -530,6 +530,33 @@
+   ASSERT_TRUE(await([&] {return active("TF_UNAVAILABLE")==0;}));
+ }
+ 
++TEST_F(SourceTest, InputCoverageCannotHideFaultOrPreventActualOutputRecovery) {
++  et7_diagnostics::Work first(source,"gp","PLANNING",1.);
++  first.condition("planning_age",false,"HEALTH","INPUT_OBSERVATION_UNAVAILABLE","no comparable clock");
++  first.complete("FAULT","RETURNED","LP","NON_FINITE_OUTPUT","actual bad output",{},true,"finite_output");
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence==1;}));
++  EXPECT_EQ(latest.health,"FAULT");
++  et7_diagnostics::Work second(source,"gp","PLANNING",1.);
++  second.complete("OK","RETURNED","LP","","",{},true,"finite_output");
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence==2;}));
++  EXPECT_EQ(active("NON_FINITE_OUTPUT"),0u);
++  EXPECT_EQ(active("INPUT_OBSERVATION_UNAVAILABLE"),1u);
++  EXPECT_EQ(latest.health,"UNKNOWN");
++  et7_diagnostics::Work missing(source,"gp","PLANNING",1.);
++  missing.observation_failed();
++  // Failure recording itself must not end or shorten original work.
++  EXPECT_EQ(latest.work_completed_sequence,2u);
++  missing.complete("OK","ACTUAL_END", "", "", "", {}, true);
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence==3;}));
++  EXPECT_EQ(latest.output_sequence,3u);
++  source->condition("gp","planning_age",true,"HEALTH","INPUT_OBSERVATION_UNAVAILABLE","clock restored");
++  const auto stamp=latest.published_monotonic_ns;
++  ASSERT_TRUE(await([&] {return latest.published_monotonic_ns-stamp>=2200000000ULL;}));
++  EXPECT_EQ(latest.health,"UNKNOWN");
++  EXPECT_NE(std::find(latest.limitations.begin(),latest.limitations.end(),
++    "诊断内部异常；重启前UNKNOWN"),latest.limitations.end());
++}
++
+ int main(int argc, char ** argv) {
+   ::testing::InitGoogleTest(&argc, argv);
+   rclcpp::init(argc, argv);
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/move_base/include/move_base/diagnostic_decider_input.hpp
++++ ws/src/move_base/include/move_base/diagnostic_decider_input.hpp
+@@ -1,7 +1,7 @@
+ #ifndef MOVE_BASE_DIAGNOSTIC_DECIDER_INPUT_HPP
+ #define MOVE_BASE_DIAGNOSTIC_DECIDER_INPUT_HPP
+ 
+-#include <carla_sim_msgs/diagnostic_source.hpp>
++#include <carla_sim_msgs/diagnostic_input_age.hpp>
+ #include <geometry_msgs/msg/pose_stamped.hpp>
+ #include <sta_nav_msgs/msg/route_path.hpp>
+ #include <std_msgs/msg/header.hpp>
+@@ -114,17 +114,22 @@
+ 
+ inline et7_diagnostics::Evidence observeDeciderInputs(et7_diagnostics::Work & work,
+     const DeciderInputs & in, const PlanningInputEvidence & metadata,
+-    const rclcpp::Clock::SharedPtr & clock) {
++    const rclcpp::Clock::SharedPtr & clock) noexcept {
++  try {
+   if (!metadata.captured) {
+-    // No successful recheck when the actual consumed metadata was not captured.
+-    // Original business processing still proceeds; this call remains UNKNOWN.
+-    work.complete("UNKNOWN", "INPUT_OBSERVATION_UNAVAILABLE");
+-    return {};
++    // Do not end the Work before the original decision actually completes.
++    // Coverage stays in Source; known inputs are not cleared by missing data.
++    const et7_diagnostics::InputAge age;
++    et7_diagnostics::Evidence evidence{{"input_metadata_captured", "false"}};
++    et7_diagnostics::appendInputAgeEvidence(evidence, age);
++    et7_diagnostics::observeInputAge(work, "planning_result", "DECIDER", age, evidence);
++    return evidence;
+   }
+   const auto assessment = assessDeciderInputs(in, metadata);
+-  const auto now = clock->now();
+-  const bool simulated = clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
+-  const int64_t stamp_ns = int64_t(metadata.header.stamp.sec) * 1000000000LL + metadata.header.stamp.nanosec;
++  const auto now_ns = clock ? clock->now().nanoseconds() : 0;
++  const bool simulated = clock && clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
++  const auto age = et7_diagnostics::assessInputAge(metadata.header.stamp.sec,
++    metadata.header.stamp.nanosec, now_ns, simulated);
+   et7_diagnostics::Evidence evidence{
+     {"input_branch", assessment.branch},
+     {"input_route_required", assessment.route_required ? "true" : "false"},
+@@ -142,20 +147,25 @@
+     {"input_planning_stamp_nanosec", std::to_string(metadata.header.stamp.nanosec)},
+     {"input_planning_result_stage", std::to_string(metadata.result_stage)},
+     {"input_original_compute_sequence", std::to_string(metadata.compute_sequence)},
+-    {"input_receiver_ros_ns", std::to_string(now.nanoseconds())},
++    {"input_receiver_ros_ns", std::to_string(now_ns)},
+     {"input_receiver_sim_clock_active", simulated ? "true" : "false"},
+-    {"input_ros_age_seconds", metadata.captured && simulated && metadata.header.stamp.nanosec < 1000000000u ?
+-      std::to_string(static_cast<double>((static_cast<long double>(now.nanoseconds()) - stamp_ns) / 1e9L)) : "UNASSESSED"},
+-    {"input_freshness_assessment", "UNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET; static_distance_has_no_header"},
+-    {"input_scope", "supplied_values_for_current_handler; no_index_solver_or_physical_feasibility_or_exact_request_pairing; units_are_conventions"}
++    {"input_scope", "supplied_values_for_current_handler; static_distance_has_no_header; no_index_solver_or_physical_feasibility_or_exact_request_pairing; units_are_conventions"}
+   };
+-  work.condition("input_finite", assessment.finite, "DECIDER", "NON_FINITE_INPUT",
++  et7_diagnostics::appendInputAgeEvidence(evidence, age);
++  et7_diagnostics::observeInputAge(work, "planning_result", "DECIDER", age, evidence);
++  if (age.assessed || !age.stamp_valid) work.condition("input_stamp", age.stamp_valid,
++    "DECIDER", "INPUT_STAMP_INVALID", "实际消费PlanningResult时间戳nanosec不在ROS字段范围；不修复输入", evidence);
++  if (age.assessed || !assessment.finite) work.condition("input_finite", assessment.finite, "DECIDER", "NON_FINITE_INPUT",
+     "当前决策分支的输入数值含非有限数；原输入和调用保持", evidence);
+-  work.condition("input_available", assessment.available, "DECIDER", "INPUT_UNAVAILABLE",
++  if (age.assessed || !assessment.available) work.condition("input_available", assessment.available, "DECIDER", "INPUT_UNAVAILABLE",
+     "当前决策分支命中原输入缺失/无效索引前置条件；原停车/返回保持", evidence);
+-  work.condition("input_frame", assessment.frame, "DECIDER", "INPUT_FRAME_MISMATCH",
++  if (age.assessed || !assessment.frame) work.condition("input_frame", assessment.frame, "DECIDER", "INPUT_FRAME_MISMATCH",
+     "当前绕障输入声明坐标系与当前机器人坐标系不一致；不变换或拒绝输入", evidence);
+   return evidence;
++  } catch (...) {
++    work.observation_failed();
++    return {};
++  }
+ }
+ }  // namespace move_base_diagnostics
+ #endif
+--- runs/extra-task-7/20261027/input-age-42/before/ws/src/move_base/test/diagnostic_decider_input_test.cpp
++++ ws/src/move_base/test/diagnostic_decider_input_test.cpp
+@@ -35,7 +35,7 @@
+       pose.header.frame_id = "map"; local.push_back(pose);
+     }
+     metadata.header.frame_id = "map"; metadata.path_header.frame_id = "map";
+-    metadata.header.stamp.sec = 10; metadata.captured = true;
++    metadata.header.stamp.sec = 12; metadata.captured = true;
+   }
+   diag::DeciderInputs input() const {
+     return {robot, route, curve, local, status, vehicle, obstacle, distance,
+@@ -100,19 +100,19 @@
+           "original decision result", fields, true, "finite_output");
+       });
+       ++calls;
+-      if (fixture.metadata.captured) ++observed_outputs;
++      ++observed_outputs;
+       require(await([&] {return latest.work_completed_sequence == calls;}), "callback snapshot timeout");
+       std::set<std::string> active;
+       for (const auto & issue : latest.issues) if (issue.active) active.insert(issue.code);
+       require(active == expected, "actual input issue set mismatch");
+       require(evidence("completed_phase_evidence_dropped") == "0", "completed evidence lost");
+       require(evidence("diagnostic_history_dropped") == "0", "history lost");
+-      if (fixture.metadata.captured) {
+-        require(evidence("input_ros_age_seconds") == "2.000000", "actual copied stamp measurement wrong");
+-      } else {
+-        require(latest.request_result == "INPUT_OBSERVATION_UNAVAILABLE" && latest.health == "UNKNOWN",
+-          "missing observation became assessed or healthy");
++      if (!fixture.metadata.captured) {
++        require(evidence("input_freshness_assessment") == "UNASSESSED_METADATA" &&
++          latest.request_result == "RETURNED" && latest.health == "UNKNOWN",
++          "missing observation became assessed or completed work early");
+       }
++      require(fields.size() <= 32, "completion evidence capacity exceeded");
+       require(latest.output_sequence == observed_outputs, "extra output or call");
+       if (!expected.empty()) require(latest.health != "OK", "invalid inputs falsely green");
+       std::cout << "CASE " << name << " branch=" << evidence("input_branch") << " health=" << latest.health << std::endl;
+@@ -156,7 +156,7 @@
+     f = Fixture(); f.bypass = true; f.metadata.path_header.frame_id = "odom";
+     run("frame_fault_before_observation_loss", f, {"INPUT_FRAME_MISMATCH"});
+     f.metadata.captured = false;
+-    run("uncaptured_metadata_does_not_recover_old_frame", f, {"INPUT_FRAME_MISMATCH"});
++    run("uncaptured_metadata_does_not_recover_old_frame", f, {"INPUT_FRAME_MISMATCH", "INPUT_OBSERVATION_UNAVAILABLE"});
+     f = Fixture(); f.bypass = true; run("valid_same_input_recovers", f, {});
+     require(latest.health == "UNKNOWN", "recovery bypassed stable window");
+     const auto recovery_started = latest.published_monotonic_ns;
+@@ -168,6 +168,36 @@
+     for (const auto & issue : latest.issues) if (!issue.active) history.insert(issue.code);
+     for (const auto & code : {"NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH"})
+       require(history.count(code), "diagnostic history missing");
++    // Header-age boundaries at the actual decision call, baseline output held.
++    f = Fixture(); f.metadata.header.stamp.sec = 11; f.metadata.header.stamp.nanosec = 750000000u;
++    run("age_exact_250ms", f, {});
++    --f.metadata.header.stamp.nanosec;
++    run("age_250ms_plus_1ns", f, {"INPUT_STALE"});
++    f.metadata.captured = false;
++    run("metadata_loss_preserves_stale", f, {"INPUT_STALE", "INPUT_OBSERVATION_UNAVAILABLE"});
++    f = Fixture(); f.metadata.header.stamp.nanosec = 100000000u;
++    run("future_exact_100ms", f, {});
++    ++f.metadata.header.stamp.nanosec;
++    run("future_100ms_plus_1ns", f, {"INPUT_FUTURE_STAMP"});
++    run("equal_stamp_no_sequence_rule", f, {"INPUT_FUTURE_STAMP"});
++    f.metadata.header.stamp.nanosec = 1000000000u;
++    run("malformed_stamp_preserves_future", f,
++      {"INPUT_FUTURE_STAMP", "INPUT_STAMP_INVALID", "INPUT_OBSERVATION_UNAVAILABLE"});
++    f = Fixture();
++    require(rcl_set_ros_time_override(clock->get_clock_handle(),0)==RCL_RET_OK,"zero clock");
++    run("zero_clock_cannot_clear_anomalies", f,
++      {"INPUT_FUTURE_STAMP", "INPUT_STAMP_INVALID", "INPUT_OBSERVATION_UNAVAILABLE"});
++    require(rcl_set_ros_time_override(clock->get_clock_handle(),1000000000LL)==RCL_RET_OK,"reset clock");
++    run("reset_compares_current_input_only", f, {"INPUT_FUTURE_STAMP"});
++    f.metadata.header.stamp.sec=1;
++    run("reset_new_input_recovers", f, {});
++    require(rcl_disable_ros_time_override(clock->get_clock_handle())==RCL_RET_OK,"deactivate clock");
++    run("inactive_clock_unassessed", f, {"INPUT_OBSERVATION_UNAVAILABLE"});
++    require(rcl_enable_ros_time_override(clock->get_clock_handle())==RCL_RET_OK,"reactivate clock");
++    require(rcl_set_ros_time_override(clock->get_clock_handle(),1000000000LL)==RCL_RET_OK,"reactivate time");
++    run("reactivated_new_consumption", f, {});
++    require(latest.health=="UNKNOWN","input age recovery skipped stable window");
++    require(await([&] {return latest.health=="OK";}),"input age stable recovery failed");
+     std::cout << "PASS_ACTUAL_DECIDER_INPUT_BOUNDARIES cases=" << calls << " baseline_equal=" << calls << std::endl;
+     source.reset(); executor.remove_node(node); rclcpp::shutdown(); return 0;
+   } catch (const std::exception & e) {
+--- /dev/null
++++ ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_input_age.hpp
+@@ -0,0 +1,62 @@
++#ifndef CARLA_SIM_MSGS_DIAGNOSTIC_INPUT_AGE_HPP
++#define CARLA_SIM_MSGS_DIAGNOSTIC_INPUT_AGE_HPP
++
++#include <carla_sim_msgs/diagnostic_source.hpp>
++
++namespace et7_diagnostics {
++
++// Approved 2026-10-27 header-age observation. No wall-clock freshness claim,
++// request matching, input repair, business gate, or persistent state here.
++struct InputAge {
++  bool stamp_valid = false;
++  bool assessed = false;
++  bool stale = false;
++  bool future = false;
++  int64_t stamp_ns = 0;
++  int64_t receiver_ns = 0;
++  const char * assessment = "UNASSESSED_METADATA";
++};
++
++inline InputAge assessInputAge(int32_t sec, uint32_t nanosec,
++    int64_t receiver_ns, bool simulated, bool captured = true) noexcept {
++  InputAge age;
++  age.stamp_valid = nanosec < 1000000000u;
++  age.stamp_ns = int64_t(sec) * 1000000000LL + nanosec;
++  age.receiver_ns = receiver_ns;
++  if (!captured) return age;
++  if (!age.stamp_valid) {age.assessment = "UNASSESSED_INVALID_STAMP"; return age;}
++  if (!simulated) {age.assessment = "UNASSESSED_INACTIVE_SIM_CLOCK"; return age;}
++  if (receiver_ns <= 0) {age.assessment = "UNASSESSED_NONPOSITIVE_SIM_CLOCK"; return age;}
++  age.assessed = true;
++  age.assessment = "ASSESSED_ROS_HEADER_AGE";
++  // Compare integer timestamps, not rounded seconds. Header.sec is int32,
++  // so these additions cannot overflow int64 even at its field boundaries.
++  // Subtracting an arbitrary int64 receiver from the header could overflow.
++  age.stale = receiver_ns > age.stamp_ns + 250000000LL;
++  age.future = receiver_ns < age.stamp_ns - 100000000LL;
++  return age;
++}
++
++inline void appendInputAgeEvidence(Evidence & evidence, const InputAge & age) {
++  evidence.emplace_back("input_ros_age_seconds", age.assessed ? std::to_string(
++    static_cast<double>((static_cast<long double>(age.receiver_ns) - age.stamp_ns) / 1e9L)) : "UNASSESSED");
++  evidence.emplace_back("input_freshness_assessment", age.assessment);
++  evidence.emplace_back("input_age_limit_ns", "250000000; strict_greater_than");
++  evidence.emplace_back("input_future_limit_ns", "100000000; strict_greater_than");
++}
++
++inline void observeInputAge(Work & work, const std::string & stream,
++    const std::string & space, const InputAge & age, const Evidence & evidence) {
++  // This persistent condition belongs to the existing Source, independently
++  // keyed per actual input stream. Another callback cannot clear its UNKNOWN.
++  work.condition(stream + "_age_assessment", age.assessed,
++    "HEALTH", "INPUT_OBSERVATION_UNAVAILABLE",
++    "当前实际输入缺少可比较的模拟时钟/合法时间戳/元数据；仅同流新消费可恢复", evidence);
++  if (!age.assessed) return;
++  work.condition(stream + "_age_stale", !age.stale, space, "INPUT_STALE",
++    "实际消费header的ROS年龄严格超过0.25秒；仅观测，不修改或拒绝输入", evidence);
++  work.condition(stream + "_age_future", !age.future, space, "INPUT_FUTURE_STAMP",
++    "实际消费header超前接收ROS时间严格超过0.10秒；不推断唯一根因", evidence);
++}
++}  // namespace et7_diagnostics
++#endif

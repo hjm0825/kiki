@@ -1,0 +1,342 @@
+{
+  "status": "PASS_ISOLATED_SOURCE_FINITE_CHECKS",
+  "scope": "ISOLATED_INSTALLED_PRODUCTION_SOURCE_REAL_FILE_IO",
+  "checks": {
+    "heartbeat_continues_while_actual_load_blocks": true,
+    "actual_source_pid_matches": true,
+    "same_process_recovered_with_failure_history": true,
+    "candidate_recovery_window_observed": true,
+    "original_map_unchanged": true
+  },
+  "binary_sha256": "feeda1619894b64069ae0af9bd93eceb03f5da731838458f683911421f686f56",
+  "original_map_sha256": "d6ec26c8798204ae3c519ac254af06a8096ff62484f696425d78f7a61b3e1f32",
+  "pid": 2665401,
+  "blocked_fault": {
+    "schema_version": 1,
+    "session_id": "27e4247bed6a46f8a8ee3f81b57aecb2",
+    "authority_instance": "isolated-probe-no-authority-binding",
+    "operation_id": "map-file-stall",
+    "launch_id": "d136816cf1224cee879c9875a90aacd9",
+    "process_module": "map_server",
+    "module_id": "map_server",
+    "scene_epoch": 1,
+    "process_id": 2665401,
+    "process_start_ticks": 49956161,
+    "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+    "source_instance_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94",
+    "snapshot_sequence": 4,
+    "published_monotonic_ns": 499563699167889,
+    "work_phase": "LOAD_MAP",
+    "health": "FAULT",
+    "request_result": "",
+    "input_sequence": 0,
+    "work_started_sequence": 1,
+    "work_completed_sequence": 0,
+    "work_started_monotonic_ns": 499561697678416,
+    "work_completed_monotonic_ns": 0,
+    "output_sequence": 0,
+    "task_id": "",
+    "motion_id": "",
+    "actor_id": 0,
+    "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+    "capabilities": [
+      "actual_callback_entry_exit",
+      "independent_heartbeat",
+      "processing_progress"
+    ],
+    "limitations": [
+      "业务请求精确配对能力未扩展；启动epoch来自实际launch配置"
+    ],
+    "evidence_keys": [
+      "diagnostic_history_dropped",
+      "in_flight_calls",
+      "call/1/phase",
+      "call/1/task_started_ns",
+      "call/1/stage_progressed_ns",
+      "call/1/progress_sequence",
+      "call/1/stage_budget_ns"
+    ],
+    "evidence_values": [
+      "0",
+      "1",
+      "LOAD_MAP",
+      "499561697678416",
+      "499561697678416",
+      "1",
+      "2000000000"
+    ],
+    "issues": [
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:1",
+        "code_namespace": "HEALTH",
+        "code": "WORK_PROGRESS_STALE",
+        "reason": "真实调用超过处理预算",
+        "severity": 2,
+        "scope": "map_server/call/1",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 499563699167889,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [],
+        "evidence_values": []
+      }
+    ],
+    "related_publisher_gid": ""
+  },
+  "failed_load": {
+    "schema_version": 1,
+    "session_id": "27e4247bed6a46f8a8ee3f81b57aecb2",
+    "authority_instance": "isolated-probe-no-authority-binding",
+    "operation_id": "map-file-stall",
+    "launch_id": "d136816cf1224cee879c9875a90aacd9",
+    "process_module": "map_server",
+    "module_id": "map_server",
+    "scene_epoch": 1,
+    "process_id": 2665401,
+    "process_start_ticks": 49956161,
+    "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+    "source_instance_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94",
+    "snapshot_sequence": 7,
+    "published_monotonic_ns": 499565200450575,
+    "work_phase": "IDLE",
+    "health": "FAULT",
+    "request_result": "INITIALIZED",
+    "input_sequence": 0,
+    "work_started_sequence": 1,
+    "work_completed_sequence": 1,
+    "work_started_monotonic_ns": 499561697678416,
+    "work_completed_monotonic_ns": 499564706957917,
+    "output_sequence": 0,
+    "task_id": "",
+    "motion_id": "",
+    "actor_id": 0,
+    "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+    "capabilities": [
+      "actual_callback_entry_exit",
+      "independent_heartbeat",
+      "processing_progress"
+    ],
+    "limitations": [
+      "业务请求精确配对能力未扩展；启动epoch来自实际launch配置"
+    ],
+    "evidence_keys": [
+      "last_work_duration_ns",
+      "last_stage_duration_ns",
+      "stage_progress_sequence",
+      "diagnostic_history_dropped",
+      "in_flight_calls"
+    ],
+    "evidence_values": [
+      "3009279501",
+      "3009279501",
+      "1",
+      "0",
+      "0"
+    ],
+    "issues": [
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:3",
+        "code_namespace": "MAP",
+        "code": "MAP_LOAD_FAILED",
+        "reason": "[route_map_server]: 地图文件 json 格式异常: /home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/map-work-stall-01/private-map.json",
+        "severity": 2,
+        "scope": "map_server/map_availability",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 499564706957917,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [],
+        "evidence_values": []
+      },
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:2",
+        "code_namespace": "HEALTH",
+        "code": "WORK_BUDGET_EXCEEDED",
+        "reason": "结束点确认本次真实阶段超过预算",
+        "severity": 2,
+        "scope": "map_server/LOAD_MAP/1",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499564706957917,
+        "safety_action": "仅观测；保留原请求结果",
+        "recovery_condition": "独立调用结果不由其他请求恢复",
+        "evidence_keys": [
+          "event_kind",
+          "request_result",
+          "call_token",
+          "work_duration_ns"
+        ],
+        "evidence_values": [
+          "COMPLETED_CALL",
+          "INITIALIZED",
+          "1",
+          "3009279501"
+        ]
+      },
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:1",
+        "code_namespace": "HEALTH",
+        "code": "WORK_PROGRESS_STALE",
+        "reason": "真实调用超过处理预算",
+        "severity": 2,
+        "scope": "map_server/call/1",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499563699167889,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "499564706957917"
+        ]
+      }
+    ],
+    "related_publisher_gid": ""
+  },
+  "recovered": {
+    "schema_version": 1,
+    "session_id": "27e4247bed6a46f8a8ee3f81b57aecb2",
+    "authority_instance": "isolated-probe-no-authority-binding",
+    "operation_id": "map-file-stall",
+    "launch_id": "d136816cf1224cee879c9875a90aacd9",
+    "process_module": "map_server",
+    "module_id": "map_server",
+    "scene_epoch": 1,
+    "process_id": 2665401,
+    "process_start_ticks": 49956161,
+    "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+    "source_instance_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94",
+    "snapshot_sequence": 13,
+    "published_monotonic_ns": 499568202417275,
+    "work_phase": "IDLE",
+    "health": "OK",
+    "request_result": "MAP_POLL_COMPLETE",
+    "input_sequence": 0,
+    "work_started_sequence": 4,
+    "work_completed_sequence": 4,
+    "work_started_monotonic_ns": 499567707129865,
+    "work_completed_monotonic_ns": 499567709771120,
+    "output_sequence": 3,
+    "task_id": "",
+    "motion_id": "",
+    "actor_id": 0,
+    "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+    "capabilities": [
+      "actual_callback_entry_exit",
+      "independent_heartbeat",
+      "processing_progress"
+    ],
+    "limitations": [
+      "业务请求精确配对能力未扩展；启动epoch来自实际launch配置"
+    ],
+    "evidence_keys": [
+      "last_work_duration_ns",
+      "last_stage_duration_ns",
+      "stage_progress_sequence",
+      "continuous_publish",
+      "diagnostic_history_dropped",
+      "in_flight_calls"
+    ],
+    "evidence_values": [
+      "2641255",
+      "2641255",
+      "1",
+      "true",
+      "0",
+      "0"
+    ],
+    "issues": [
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:2",
+        "code_namespace": "HEALTH",
+        "code": "WORK_BUDGET_EXCEEDED",
+        "reason": "结束点确认本次真实阶段超过预算",
+        "severity": 2,
+        "scope": "map_server/LOAD_MAP/1",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499564706957917,
+        "safety_action": "仅观测；保留原请求结果",
+        "recovery_condition": "独立调用结果不由其他请求恢复",
+        "evidence_keys": [
+          "event_kind",
+          "request_result",
+          "call_token",
+          "work_duration_ns"
+        ],
+        "evidence_values": [
+          "COMPLETED_CALL",
+          "INITIALIZED",
+          "1",
+          "3009279501"
+        ]
+      },
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:1",
+        "code_namespace": "HEALTH",
+        "code": "WORK_PROGRESS_STALE",
+        "reason": "真实调用超过处理预算",
+        "severity": 2,
+        "scope": "map_server/call/1",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499563699167889,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "499564706957917"
+        ]
+      },
+      {
+        "event_id": "d66a28a4-9c5b-4552-88a6-4339edf2cc94:3",
+        "code_namespace": "MAP",
+        "code": "MAP_LOAD_FAILED",
+        "reason": "[route_map_server]: 地图文件 json 格式异常: /home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/map-work-stall-01/private-map.json",
+        "severity": 2,
+        "scope": "map_server/map_availability",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499564706957917,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "499565782901536"
+        ]
+      }
+    ],
+    "related_publisher_gid": ""
+  },
+  "repair_to_ok_seconds": 3.000746536,
+  "exit_code": 0
+}

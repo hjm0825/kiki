@@ -1,0 +1,470 @@
+{
+  "reviewer": "/root/et7_review",
+  "date": "2026-10-27 Asia/Shanghai",
+  "status": "INDEPENDENT_COVERAGE_REVIEW_FULL_ET7_OPEN",
+  "production_modified": false,
+  "scope": "11 logical sources; evidence level retained. No new simulation or tests run for this matrix. Existing regression24 XML read:718testcases,0failure,0error; not final current-version full regression.",
+  "modules": [
+    {
+      "module": "runtime",
+      "process_host": "carla_runtime",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/operation-events-14/probe/result.json",
+          "proves": "Original stale-epoch refusal and event history"
+        },
+        {
+          "level": "PRODUCTION_CALLBACK_FIXTURE_DDS",
+          "path": "runs/extra-task-7/20261026/continuation-01/lease-dds-22/result.json",
+          "proves": "Installed CarlaRuntime._on_lease on minimal Node/gate; real DDS but not complete runtime"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/scene-loss-live-19/audit.json",
+          "proves": "Runtime continues, original safety lock retained after scene communication resumes"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Old-epoch refusal finite case",
+        "Scene-loss safety response without automatic unlock"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Current lease validity/expiry is not proven by historical receipt",
+        "Resource numeric overload policy/detection incomplete; thermal flags/counters already implemented",
+        "Tick-work/input/dependency applicability and final budgets incomplete"
+      ],
+      "minimal_remaining_tests": [
+        "Shared runtime-host loss/restart, check runtime/truth/motions separately",
+        "Original callback lease expiry and control rejection/recovery fixture",
+        "Safe numeric sensor boundary fixtures after gates approved"
+      ]
+    },
+    {
+      "module": "truth",
+      "process_host": "carla_runtime",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "SOURCE_OBSERVER_UNIT",
+          "path": "ws/src/carla_sim_adapter/test/test_diagnostic_source.py",
+          "proves": "Finite/frame/stamp/quaternion/units packet checks with fake Node"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/resource-live-24/production-resource-audit.json",
+          "proves": "Normal physical source continuity, not corrupt truth injection"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Normal producer packet observation and unit validation"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Candidate quaternion/units tolerances need final gate table",
+        "Producer validity and consumer input freshness must be distinguished",
+        "Necessary point-cloud/grid contract not fully mapped; do not invent arbitrary sensor semantic validator"
+      ],
+      "minimal_remaining_tests": [
+        "Reuse runtime-host loss/recovery",
+        "Exercise real producer/validation in bounded fixture for malformed packet, explicitly nonphysical"
+      ]
+    },
+    {
+      "module": "map_server",
+      "process_host": "route_map_server",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "INSTALLED_NODE_REAL_IO",
+          "path": "runs/extra-task-7/20261026/continuation-01/map-work-stall-01/result.json",
+          "proves": "FIFO open blocks actual load with heartbeat alive; repaired private input recovers same PID/source and retains history"
+        },
+        {
+          "level": "CARLA_REAL_TRANSACTION",
+          "path": "runs/extra-task-7/20261026/continuation-01/map-identities-10/matrix/summary.json",
+          "proves": "No-op/validation-before-stop identity preservation and actual failed-start rollback"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "T7-05 map real work stall and same-process recovery",
+        "Finite no-op/validation/rollback cases"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "isLoaded not all map semantics; map parser branches to existing tests",
+        "Final budget approval"
+      ],
+      "minimal_remaining_tests": [
+        "Two-map round trip with late Marker/version/single clock checks",
+        "Only missing parser negative categories need tests; no second parser"
+      ]
+    },
+    {
+      "module": "gp",
+      "process_host": "route_planner_node",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "INSTALLED_NODE",
+          "path": "runs/extra-task-7/20261026/continuation-01/gp-initialization-11/result.json",
+          "proves": "Five real initialization cases: bad chassis, inline rule, missing/bad rule file and defaults; defaults in separate process"
+        },
+        {
+          "level": "COMMON_SOURCE_MECHANISM_DDS",
+          "path": "ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp",
+          "proves": "Generic history/progress/recovery mechanisms, not planner business branches"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Five installed initialization cases",
+        "Original GP namespace and request-result separation"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "52-code branch/test/recovery mapping incomplete; reuse unchanged ET2 evidence",
+        "Applicable input/dependency/phase mapping and final budgets"
+      ],
+      "minimal_remaining_tests": [
+        "Actual installed planning refusal then valid request/health recovery",
+        "Dependency loss/recovery in same node or documented restart recovery",
+        "Do not introduce exact GP task/request association"
+      ]
+    },
+    {
+      "module": "move_base",
+      "process_host": "move_base",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "COMMON_SOURCE_MECHANISM_DDS",
+          "path": "ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp",
+          "proves": "Budget0 unknown, generic heartbeat/work separation"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261027/cycle-observation-30/final-review-30.json",
+          "proves": "13 regions,117 sampled cycles,174 plugin texts; no actual work stall test"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Finite normal cycle stage observation"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Whole-cycle/TASK_EXECUTION unknown periods do not detect arbitrary work stall",
+        "Original2s/10s/500ms dependency waits are not whole-cycle/task limits",
+        "Cancel/finalization/input applicability incomplete"
+      ],
+      "minimal_remaining_tests": [
+        "Actual original500ms dependency timeout remains MB9/DEGRADED then recovery",
+        "Actual worker stalled while own heartbeat continues",
+        "Legal long pause/retry stays distinct from dead worker"
+      ]
+    },
+    {
+      "module": "decider",
+      "process_host": "move_base embedded library",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "COMMON_SOURCE_MECHANISM_DDS",
+          "path": "ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp",
+          "proves": "Common source progress/exception mechanisms"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/phase-evidence-live-20/phase-evidence-audit.json",
+          "proves": "Actual SCENE_DECIDER normal invocation observations"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Embedded host identity and real normal call/output instrumentation"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Necessary input finite/frame/time/unit/dependency semantics not all observed",
+        "0.5s existing diagnostic gate is candidate; pre-call lock and setters distinct"
+      ],
+      "minimal_remaining_tests": [
+        "Share move_base process loss, verify decider row independently",
+        "Existing real SceneDeciderProcess boundary fixture and valid recovery; no synthetic health success",
+        "No invented standalone decider process"
+      ]
+    },
+    {
+      "module": "local_planner",
+      "process_host": "local_path_planner",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "INSTALLED_NODE_DDS",
+          "path": "runs/extra-task-7/20261026/continuation-01/lp-inputs-01/result.json",
+          "proves": "Both actual callbacks NaN/Inf; valid independent recheck and stable recovery; original empty-path behavior preserved"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/native-obstacle-repeat-28/independent-repeat-review.json",
+          "proves": "LP4 controlled request failure/history and physical static stops"
+        },
+        {
+          "level": "CARLA_REAL_UI",
+          "path": "runs/extra-task-7/20261027/acceptance-29/audit-script-independent-review.json",
+          "proves": "Later fresh-task UI supplemented; original28UI gap retained"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "T7-05 LP actual input negative/recovery finite case",
+        "LP4 request-result vs health separation",
+        "Three original finite static physical chains"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Applicable input age/order/frame contract not evaluated merely by saving stamps",
+        "Output validity scope should be finite/frame/time/units relevant to consumers, not new dynamic-feasibility solver",
+        "Old0.979s stall retained; final work gate and representative final window required"
+      ],
+      "minimal_remaining_tests": [
+        "Source-only actual input contract negative/recovery after specifying producer contract",
+        "No new precise request-response interface without separate decision",
+        "Targeted regression sufficient; do not repeat static physical3times just for observational timing change"
+      ]
+    },
+    {
+      "module": "tracker",
+      "process_host": "carla-lightweight-tracker",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "INSTALLED_FULL_NODE_DDS",
+          "path": "runs/extra-task-7/20261026/continuation-01/lease-dds-22/result.json",
+          "proves": "Context/replay/future/stale receipt rejection,disable and accepted-closed gate; not all physical cases"
+        },
+        {
+          "level": "SOURCE_OBSERVER_UNIT",
+          "path": "ws/src/carla_sim_adapter/test/test_diagnostic_source.py",
+          "proves": "Input progress cannot fake stalled work; bounded timing and observer isolation"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/native-repeat-27/independent-failure-review.json",
+          "proves": "Original stage0.15m boundary triggers SOURCE_FAULT/FAILED with complete archive; no reset recovery"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/lease-live-22/lease-audit.json",
+          "proves": "Normal leases/UI; zero actual physical rejection"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Installed lease receipt negative semantics",
+        "Original failed arrival boundary honestly recorded"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Current expiry/absence diagnosis distinct from receive history",
+        "Original SOURCE_FAULT strings need recovery map",
+        "Original empty-goal failure not proven pure planner defect; timing influence not excluded"
+      ],
+      "minimal_remaining_tests": [
+        "Safe lease expiry/rejection actual consumer and explicit reset",
+        "Original fault recovery through existing reset, never tolerance relaxation",
+        "Read-only successful/failed approach comparison"
+      ]
+    },
+    {
+      "module": "scene",
+      "process_host": "carla-scene-manager",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/operation-events-14/probe/result.json",
+          "proves": "Original staleepoch service refusal/history"
+        },
+        {
+          "level": "CARLA_REAL_UI",
+          "path": "runs/extra-task-7/20261026/continuation-01/authority-ui-15/result.json",
+          "proves": "Actual plugin refusal history, reopen, source retirement and all-gray after exit"
+        },
+        {
+          "level": "SOURCE_OBSERVER_UNIT",
+          "path": "ws/src/carla_sim_adapter/test/test_diagnostic_source.py",
+          "proves": "Tracker/action dependency failures/recovery independently checked"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/scene-loss-live-19/audit.json",
+          "proves": "Scene pause/resume with runtime/recorder live; communication recovery does not unlock"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Real refusal and UI history",
+        "Scene communication recovery/no-unlock case"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Async terminal/error-code/recovery mapping not complete",
+        "Original dependency predicates need documentation; no arbitrary second readiness system"
+      ],
+      "minimal_remaining_tests": [
+        "Existing failed edit/load/reset transaction and recovery",
+        "Backend reset route showing UI read/GP success do not clear lock"
+      ]
+    },
+    {
+      "module": "motions",
+      "process_host": "carla_runtime",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/scene-loss-live-19/audit.json",
+          "proves": "Moving pedestrian faults/stops on authority loss; original code, records and UI; no resume on reconnect"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/mixed-ego-07/mixed/summary.json",
+          "proves": "2vehicles2pedestrians public lifecycle andv5restore"
+        },
+        {
+          "level": "LEGACY_CARLA_PHYSICAL",
+          "path": "runs/extra-task-6/20261016/physical-recording-loss-2/recording-audit.json",
+          "proves": "Vehicle recording loss physical stop/incomplete archive; old pre-ET7 diagnostic version"
+        },
+        {
+          "level": "PRODUCTION_LOGIC_FIXTURE",
+          "path": "ws/src/carla_sim_adapter/test/test_motion_safety.py",
+          "proves": "Original motion safety methods with test backend"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "One actual physical motion fault and retained lock",
+        "Finite mixed independent lifecycle"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Per-actor error/cause/recovery catalog incomplete",
+        "Cleanup unknown/failure result mapping incomplete"
+      ],
+      "minimal_remaining_tests": [
+        "Current unified event link for recording-loss negative using owned recorder input",
+        "Explicit existing reset/new motion identity, old fault remains history",
+        "Ego-arrival continuity on known successful finite scenario; do not repair algorithm to manufacture result"
+      ]
+    },
+    {
+      "module": "recorder",
+      "process_host": "carla-task-recorder",
+      "status": "PARTIAL_FINITE_COVERAGE",
+      "evidence": [
+        {
+          "level": "SOURCE_OBSERVER_UNIT",
+          "path": "ws/src/carla_sim_adapter/test/test_diagnostic_source.py",
+          "proves": "Fake queue/state/poll fields distinguish writer/drop,bagexit,stalledflush; not actual writer failure"
+        },
+        {
+          "level": "REAL_ARCHIVE_LIBRARY_UNIT",
+          "path": "ws/src/carla_sim_adapter/test/test_motion_recording.py",
+          "proves": "Actual temporary archive late collision/finalization incompleteness"
+        },
+        {
+          "level": "CARLA_REAL",
+          "path": "runs/extra-task-7/20261026/continuation-01/scene-loss-live-19/audit.json",
+          "proves": "Persists physical fault while scene paused"
+        }
+      ],
+      "finite_items_ready_to_close": [
+        "Normal and physical-fault archive persistence",
+        "Unit-level distinct writer/drop/bag states"
+      ],
+      "real_remaining_code_or_contract_gaps": [
+        "Current unified recorder has not shown real writer/queue/bag failure, only observer-state fixtures",
+        "Backlog3s and freshness candidate gates unapproved",
+        "New archive success must not clear previous incomplete archive"
+      ],
+      "minimal_remaining_tests": [
+        "Actual TaskArchive/recorder against bounded test-owned failing output or queue",
+        "Owned short rosbag early exit and new-task recovery",
+        "No full disk fill, system permission changes or fabricated writer_error"
+      ]
+    }
+  ],
+  "cross_cutting": {
+    "identity": {
+      "supported": [
+        "Actual launch/PID/startticks/GID protocol including conflict and rollback",
+        "Real same-map and validation-before-stop preservation",
+        "Actual UI reopen/authority exit in authority-ui15",
+        "Repeated root startup/cleanup in29"
+      ],
+      "remaining": [
+        "Consolidated two-map/reset/manual-retry/cross-session old-payload and original-delayed-publisher matrix",
+        "Representative actual plugin missing/conflicting/expired declaration case; reuse pure protocol boundary tests"
+      ],
+      "evidence": [
+        "runs/extra-task-7/20261019/implementation/identity-live-1792397704208869375/result.json",
+        "runs/extra-task-7/20261026/continuation-01/map-identities-10/matrix/summary.json",
+        "runs/extra-task-7/20261026/continuation-01/authority-ui-15/result.json",
+        "ws/src/carla_sim_adapter/test/test_diagnostic_identity.py"
+      ]
+    },
+    "resources": {
+      "supported": "Production thermal flags/counters/unavailable cases,26unit tests, actual startup slow sample UNKNOWN and normal physical sensor samples",
+      "remaining": "Approved numeric policy and source detector where D04 requires it; final frozen30minute/10minuteactive soak",
+      "not_required": "No deliberate overheating, exhausting host RAM/disk, or destructive sensor injection. Bounded sensor fixtures remain valid explicit evidence layer."
+    },
+    "safety": {
+      "supported": "Generic history/concurrent fault/recovery and actual scene-loss retained safety lock; LP4 controlled stop UI",
+      "remaining": "Applicable module-specific map, final budgets and representative explicit reset consumer evidence"
+    }
+  },
+  "scope_controls": [
+    "D02 does not require133separateCARLAphysical injections. Every declared code needs source/trigger/recovery and meaningful branch/test mapping; T7-05 requires each module at least one relevant real boundary, with unavailable destructive injection explicitly layered.",
+    "11 sources are not11processes. runtime/truth/motions share host; move_base/decider share host. One host exit test may cover these rows only when each logical result separately verified.",
+    "Exact GP task/request association was explicitly withdrawn; LP exact association is not automatically authorized. Do not add business interfaces to close a self-created requirement.",
+    "Output-validity coverage does not implicitly require a new full physical-feasibility algorithm or arbitrary terrain validator.",
+    "No new dashboards/profiler overhaul/endless positive repeats needed. Existing immutable failures stay failures.",
+    "P01 exit-only exception is conditional; runtime crashes, archive loss, residual processes and restart failure remain nonexempt."
+  ],
+  "document_staleness": [
+    "I01 approval pending wording is stale:20261019design approved and production binding exists. Architecture existence can close after final diff review; all behavioral subcases remain separate.",
+    "I05 reopen pending wording overlooks authority-ui15 actual reopen/history checks.",
+    "T7-08 old28UI miss should remain history but29fresh-event supplement must be reflected.",
+    "Catalog frozen17/124code header needs consolidation with133code increments without rewriting original snapshot."
+  ],
+  "historical_anomaly_ruling": {
+    "original_requirement": "T7-07: 正式配置下CPU/RAM/GPU/显存、温度/降频、帧时间与日志增长持续记录，无未解释恶化。",
+    "approved_scope": "20261019 design direction: final representative30minute with at least10minuteactual activity; final numeric gates require confirmation.",
+    "interpretation": "No explicit requirement that every anomaly in every historical source version receive a unique root-cause repair before finite final-version acceptance. The final frozen version/window/configuration is the evaluated object. Preserve historical facts and distinguish unresolved from fixed.",
+    "acceptable_conditions": [
+      "Final version/configuration/source+installed fingerprints declared in advance and unchanged during run",
+      "Final agreed measurement and acceptance rules fixed before final run; no retrospective relaxed thresholds",
+      "Coverage, missing samples, exclusions, startup and negative events explicitly audited; no unexplained deterioration in evaluated window",
+      "Historical LP0.979s/GPUActive retained with source-version/sampling differences and unresolved attribution; no claim of repair/nonexistence",
+      "If old anomaly recurs in final window, or evidence shows continuing safety/recording impact, it cannot be dismissed as old history",
+      "Final pass limited to measured load/configuration/duration; not guarantee of no rare recurrence"
+    ],
+    "specific_cases": {
+      "old_lp_stall": "Retain old real0.979s delay, improved current observation and any final absence of recurrence. Root cause remains unresolved; no mandatory speculative algorithm repair solely to erase historical label.",
+      "old_gpu_active": "Retain one actual Active sample and lack historical counter baseline. Current sensor identity/counters/coverage can support final-window assessment; no dangerous thermal injection required and no claim old flag false.",
+      "empty_goal_failure": "Different: actual original-chain failure on current behavior. Do not relabel pure native issue before checking platform contribution. Failed scenario remains failed even if final soak avoids/repeats it successfully; platform regression concerns need bounded evidence/explicit disposition."
+    }
+  },
+  "proposed_watchdog_review": {
+    "status": "CANDIDATE_REQUIRES_USER_CONFIRMATION_NOT_APPROVED",
+    "cycle1_5s": "Defensible conservative execution-progress watchdog proposal built from up to0.5s successful dependency wait +0.5s decider candidate +0.5s scheduling/other-execution allowance. This is a rationale, not measured worst-case guarantee, safety deadline or output freshness gate.",
+    "service2_5_10_5s": "May bound a single actual service-discovery/response execution region including0.5s post-wait scheduling margin. Existing2/10s wait result stays request/dependency failure; watchdog means source has failed to advance beyond its declared execution window, not proof remote service is damaged.",
+    "mandatory_conditions": [
+      "Keep original control/truth/lease safety0.5s and existing dependency2/10/.5s behavior unchanged",
+      "Global planning sequence may contain multiple waits/retries; never apply2.5/10.5 blanket to entire sequence",
+      "Outer task work must enter correct service phase budget; parent1.5cycle bound must not remain active while legitimately waiting up to10s in another phase",
+      "No generic severity2 WORK_PROGRESS_STALE at original dependency deadline; only use separate execution allowance if real stage failed to progress",
+      "Only actual execution thread advances phase; heartbeat cannot reset progress",
+      "Legal pause/retry loop may run indefinitely with actual per-loop progress; no fixed total task duration invented",
+      "Final gate table must distinguish candidate diagnostic watchdog from user-facing performance criterion and source original safety gate",
+      "Need boundaries: ordinary dependency timeout retainsMB9/DEGRADED, return within allowance not worker fault, blocked execution beyondwatchdog detected with heartbeat alive, recovery history retained"
+    ],
+    "remaining_uncertainty": "0.5s scheduling margin is engineering choice requiring approval and representative measurement, not derived from latest117sampled cycles alone. Stage30max55.155ms does not prove all-call/loaded worst case."
+  },
+  "minimal_finish_batches": [
+    "1 Correct applicability/code-to-test matrix and stale current statuses; submit one concrete final budget proposal.",
+    "2 Implement only real gaps: current lease validity, required LP/decider input contract, move_base real progress budgets, required numeric resource conditions; preserve business behavior.",
+    "3 Safe isolated real production negative/recovery batch for recorder/move_base/decider/truth/runtime; reuse existing installedLP/map/GP/ET2 tests when source mapping remains valid.",
+    "4 One consolidated public CARLA transaction/identity/dynamic-safety session and plugin event/history test; share host tests.",
+    "5 Freeze final source, required final full regression/build,30minute representative soak, independent review and on-site UI acceptance."
+  ],
+  "no_full_requirement_pass_inferred": true
+}

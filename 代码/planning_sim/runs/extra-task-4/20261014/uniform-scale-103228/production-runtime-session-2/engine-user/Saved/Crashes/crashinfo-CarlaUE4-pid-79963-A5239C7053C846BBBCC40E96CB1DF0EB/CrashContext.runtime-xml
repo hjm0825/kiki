@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FGenericCrashContext>
+<RuntimeProperties>
+<CrashVersion>3</CrashVersion>
+<ExecutionGuid>48D9B249CF0B452EAFC284625B70C623</ExecutionGuid>
+<CrashGUID>UE4CC-Linux-BCAAB366A698410BB418DF67B563A7ED_0001</CrashGUID>
+<IsEnsure>false</IsEnsure>
+<IsAssert>true</IsAssert>
+<CrashType>Assert</CrashType>
+<ErrorMessage>LowLevelFatalError [File:Unknown] [Line: 136] 
+Exception thrown: set_option: Bad file descriptor [system:9 at /__w/carla/carla/Build/boost-1.84.0-c10-install/include/boost/asio/detail/reactive_socket_service.hpp:174:33 in function &apos;set_option&apos;]
+0x0000000006100b36 CarlaUE4-Linux-Shipping!boost::throw_exception(std::exception const&amp;)(+0x5)
+0x0000000006100b46 CarlaUE4-Linux-Shipping!boost::throw_exception(std::exception const&amp;, boost::source_location const&amp;)(+0x5)
+0x00000000061146a8 CarlaUE4-Linux-Shipping!void boost::asio::basic_socket&lt;boost::asio::ip::tcp, boost::asio::any_io_executor&gt;::set_option&lt;boost::asio::detail::socket_option::boolean&lt;6, 1&gt; &gt;(boost::asio::detail::socket_option::boolean&lt;6, 1&gt; const&amp;)(+0x157)
+0x000000000610c6dd CarlaUE4-Linux-Shipping!carla::multigpu::Primary::Open(std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;)&gt;, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;)&gt;, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;, carla::Buffer)&gt;)(+0x2c)
+0x000000000611bc51 CarlaUE4-Linux-Shipping!boost::asio::detail::binder0&lt;carla::multigpu::Listener::OpenSession(carla::time_duration, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;)&gt;, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;)&gt;, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;, carla::Buffer)&gt;)::$_1::operator()(boost::system::error_code) const::&apos;lambda&apos;()&gt;::operator()()()
+0x000000000611bf58 CarlaUE4-Linux-Shipping!boost::asio::detail::executor_op&lt;boost::asio::detail::binder0&lt;carla::multigpu::Listener::OpenSession(carla::time_duration, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;)&gt;, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;)&gt;, std::__1::function&lt;void (std::__1::shared_ptr&lt;carla::multigpu::Primary&gt;, carla::Buffer)&gt;)::$_1::operator()(boost::system::error_code) const::&apos;lambda&apos;()&gt;, std::__1::allocator&lt;void&gt;, boost::asio::detail::scheduler_operation&gt;::do_complete(void*, boost::asio::detail::scheduler_operation*, boost::system::error_code const&amp;, unsigned long)()
+0x0000000002bc5c04 CarlaUE4-Linux-Shipping!boost::asio::detail::scheduler::do_run_one(boost::asio::detail::conditionally_enabled_mutex::scoped_lock&amp;, boost::asio::detail::scheduler_thread_info&amp;, boost::system::error_code const&amp;) [/__w/carla/carla/Unreal/CarlaUE4/Plugins/Carla/CarlaDependencies/include/boost/asio/detail/impl/scheduler.ipp:493]
+0x0000000002bc5761 CarlaUE4-Linux-Shipping!boost::asio::detail::scheduler::run(boost::system::error_code&amp;) [/__w/carla/carla/Unreal/CarlaUE4/Plugins/Carla/CarlaDependencies/include/boost/asio/detail/impl/scheduler.ipp:210]
+0x0000000002bc5571 CarlaUE4-Linux-Shipping!boost::asio::io_context::run() [/__w/carla/carla/Unreal/CarlaUE4/Plugins/Carla/CarlaDependencies/include/boost/asio/impl/io_context.ipp:64]
+0x0000000002bc54d7 CarlaUE4-Linux-Shipping!void* std::__1::__thread_proxy&lt;std::__1::tuple&lt;std::__1::unique_ptr&lt;std::__1::__thread_struct, std::__1::default_delete&lt;std::__1::__thread_struct&gt; &gt;, carla::ThreadPool::AsyncRun(unsigned long)::&apos;lambda&apos;()&gt; &gt;(void*) [/unreal-engine/Engine/Source/ThirdParty/Linux/LibCxx/include/c++/v1/thread:284]
+0x0000780cd3494a83 libc.so.6!UnknownFunction(0x94a82)
+0x0000780cd35268e0 libc.so.6!UnknownFunction(0x1268df)
+
+
+
+</ErrorMessage>
+<CrashReporterMessage></CrashReporterMessage>
+<ProcessId>79963</ProcessId>
+<SecondsSinceStart>14</SecondsSinceStart>
+<IsInternalBuild>false</IsInternalBuild>
+<IsPerforceBuild>false</IsPerforceBuild>
+<IsSourceDistribution>false</IsSourceDistribution>
+<GameName>UE4-CarlaUE4</GameName>
+<ExecutableName>CarlaUE4-Linux-Shipping</ExecutableName>
+<BuildConfiguration>Shipping</BuildConfiguration>
+<GameSessionID></GameSessionID>
+<Symbols>**UE4*Release-4.26-CL-0-Linux-Shipping</Symbols>
+<PlatformName>LinuxNoEditor</PlatformName>
+<PlatformNameIni>Linux</PlatformNameIni>
+<EngineMode>Game</EngineMode>
+<EngineModeEx>Unset</EngineModeEx>
+<DeploymentName></DeploymentName>
+<EngineVersion>4.26.2-0+++UE4+Release-4.26</EngineVersion>
+<CommandLine> CarlaUE4 -carla-rpc-port=2100 -carla-streaming-port=2101 -carla-secondary-port=2102 -RenderOffScreen -quality-level=Low -nosound -ResX=640 -ResY=480 -abslog=/home/leador/planning_sim/runs/extra-task-4/20261014/uniform-scale-103228/production-runtime-session-2/engine.log -UserDir=/home/leador/planning_sim/runs/extra-task-4/20261014/uniform-scale-103228/production-runtime-session-2/engine-user</CommandLine>
+<LanguageLCID>0</LanguageLCID>
+<AppDefaultLocale>en_US_POSIX</AppDefaultLocale>
+<BuildVersion>++UE4+Release-4.26-CL-0</BuildVersion>
+<IsUE4Release>true</IsUE4Release>
+<IsRequestingExit>true</IsRequestingExit>
+<UserName></UserName>
+<BaseDir>/home/leador/planning_sim/vendor/carla-0.9.16/CarlaUE4/Binaries/Linux/</BaseDir>
+<RootDir>/home/leador/planning_sim/vendor/carla-0.9.16/</RootDir>
+<MachineId>F5861440A0B34DFC99C48CD0D848F1E9-000003E8</MachineId>
+<LoginId>f5861440a0b34dfc99c48cd0d848f1e9-000003e8</LoginId>
+<EpicAccountId></EpicAccountId>
+<SourceContext></SourceContext>
+<UserDescription></UserDescription>
+<UserActivityHint></UserActivityHint>
+<CrashDumpMode>0</CrashDumpMode>
+<GameStateName></GameStateName>
+<Misc.NumberOfCores>12</Misc.NumberOfCores>
+<Misc.NumberOfCoresIncludingHyperthreads>24</Misc.NumberOfCoresIncludingHyperthreads>
+<Misc.Is64bitOperatingSystem>1</Misc.Is64bitOperatingSystem>
+<Misc.CPUVendor>GenuineIntel</Misc.CPUVendor>
+<Misc.CPUBrand>Intel(R) Xeon(R) w5-2455X</Misc.CPUBrand>
+<Misc.PrimaryGPUBrand>GenericGPUBrand</Misc.PrimaryGPUBrand>
+<Misc.OSVersionMajor>GenericOSVersionLabel</Misc.OSVersionMajor>
+<Misc.OSVersionMinor>GenericOSSubVersionLabel</Misc.OSVersionMinor>
+<MemoryStats.TotalPhysical>134497230848</MemoryStats.TotalPhysical>
+<MemoryStats.TotalVirtual>2147479552</MemoryStats.TotalVirtual>
+<MemoryStats.PageSize>4096</MemoryStats.PageSize>
+<MemoryStats.TotalPhysicalGB>126</MemoryStats.TotalPhysicalGB>
+<MemoryStats.AvailablePhysical>118661804032</MemoryStats.AvailablePhysical>
+<MemoryStats.AvailableVirtual>2147479552</MemoryStats.AvailableVirtual>
+<MemoryStats.UsedPhysical>3982393344</MemoryStats.UsedPhysical>
+<MemoryStats.PeakUsedPhysical>12091985920</MemoryStats.PeakUsedPhysical>
+<MemoryStats.UsedVirtual>7424122880</MemoryStats.UsedVirtual>
+<MemoryStats.PeakUsedVirtual>11334168576</MemoryStats.PeakUsedVirtual>
+<MemoryStats.bIsOOM>0</MemoryStats.bIsOOM>
+<MemoryStats.OOMAllocationSize>0</MemoryStats.OOMAllocationSize>
+<MemoryStats.OOMAllocationAlignment>0</MemoryStats.OOMAllocationAlignment>
+<NumMinidumpFramesToIgnore>0</NumMinidumpFramesToIgnore>
+<CallStack></CallStack>
+<PCallStack>
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 32f941e         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 34018db         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 2810b38         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 5f00b36         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 5f00b46         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 5f146a8         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 5f0c6dd         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 5f1bc51         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 5f1bf58         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 29c5c04         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 29c5761         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 29c5571         
+ CarlaUE4-Linux-Shipping 0x0000000000200000 + 29c54d7         
+                 libc.so 0x0000780cd3400000 + 94a83           
+                 libc.so 0x0000780cd3400000 + 1268e0          
+</PCallStack>
+<PCallStackHash>890AA2F0650875C526C1224294C1E26E267500DE</PCallStackHash>
+</RuntimeProperties>
+<PlatformProperties>
+<CrashSignal>11</CrashSignal>
+<CrashSignalName>Segmentation fault</CrashSignalName>
+<PlatformCallbackResult>0</PlatformCallbackResult>
+</PlatformProperties>
+<EngineData>
+<RHI.RHIName>Vulkan</RHI.RHIName>
+<RHI.AdapterName>NVIDIA RTX A4000</RHI.AdapterName>
+<RHI.UserDriverVersion>595.99</RHI.UserDriverVersion>
+<RHI.FeatureLevel>SM5</RHI.FeatureLevel>
+</EngineData>
+<GameData>
+</GameData>
+</FGenericCrashContext>

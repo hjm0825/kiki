@@ -1,0 +1,111 @@
+[
+  {
+    "outer": "新进程第一次普通规划在组装阶段报 GP8004，随后发同节点请求，再发类型 11，仍然搜索成功。即使前一笔没有给任务端返回路线，搜索阶段也可能已经写入有效历史。",
+    "evidence": [
+      "runs/g0/20261124/full-02/history/off-02/history/trace.jsonl#L44",
+      "runs/g0/20261124/full-02/history/on-02/history/trace.jsonl#L50"
+    ]
+  },
+  {
+    "inner": "诊断开启时要分别看本次故障快照与周期健康。空 TSP 在无活动问题时上报 GP2008，健康仍为 OK；先触发 Route 的 GP3002 再发空 TSP 时，本次故障快照为 GP2008，模块健康仍为 DEGRADED，活动问题是 3002。",
+    "outer": "诊断开启时，空 TSP 的本次故障为 GP2008。如果此前模块正常，健康仍为 OK；如果此前 Route 已有 GP3002，最新故障快照会显示 GP2008，健康仍为 DEGRADED，活动问题仍是 3002。",
+    "evidence": [
+      "runs/g0/20261124/full-02/audit/诊断逐例报告.md#L25",
+      "runs/g0/20261124/full-02/audit/streams.json"
+    ]
+  },
+  {
+    "inner": "在两个不相交的 d_plan 区域各设 d_out/d_back，终点需新增接驳，起点恰在原节点。只设终区时末段从终区 p_2 接入；增加起区后，相同起终坐标的末段改从起区 p_0 接入。起区扫描先覆盖出口索引，之后才取消起点接驳。",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/off-01/dynamic/trace.jsonl",
+      "runs/g0/20261124/source-03/service/on-01/dynamic/trace.jsonl"
+    ],
+    "outer": "起终点分属两个动态接驳区时，终点的接入路段可能从起点区域出发。实测起终坐标相同，仅增加起点区域，末段起点就从终区的 p_2 改为起区的 p_0。"
+  },
+  {
+    "inner": "SDK 连续调用中，已有历史时类型 11 在同节点成功后，replan_flag_ 仍为 true；再发普通同节点仍为 true，普通跨节点成功后才复位。类型 11 起点脱图失败也留下 true。",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/sdk-off-01/step-2.log",
+      "runs/g0/20261124/source-03/service/sdk-on-01/step-2.log"
+    ],
+    "outer": "遇障请求返回同节点成功，或因起点脱图失败时，公开重规划标志仍可能为 true。本例再发普通同节点请求标志仍在，随后普通跨节点成功才清除。"
+  },
+  {
+    "inner": "终点规则文本 2-1+3anything-+5 实际解析为 p_2、p_1、p_3 并触发绕行。2-1+wrong 初始化也通过，插点为 p_，命中才报 GP7002。",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/grammar/gp.log",
+      "runs/g0/20261124/source-03/service/on-01/blank-add/gp.log"
+    ],
+    "outer": "规则文件能加载，并不保证插入点有效。实测 2-1+wrong 启动通过，实际命中终点规则时才报 GP7002；2-1+3 后附文字仍可能按插点 p_3 执行。"
+  },
+  {
+    "inner": "诊断开启时 scene_epoch 填 -3，故障快照实际为 0；填字符串使扩展故障发布器初始化失败，正常 Route 仍可返回 SA、AB，旧日志仍可上报 GP2004。",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/observations.json"
+    ],
+    "outer": "scene_epoch 的参数类型错误会使扩展故障快照缺失。本例普通规划仍返回两段路线，类型 201 的旧业务日志仍记录 GP2004。"
+  },
+  {
+    "inner": "地图校验允许本例弧端距弧心与声明半径不一致。道路投影采用声明半径求坐标，因而验图通过与按端点连出的几何可有差异。",
+    "evidence": [
+      "runs/g0/20261124/source-03/core/gcov-off-03/cases.jsonl#L35",
+      "runs/g0/20261124/source-03/core/gcov-on-03/cases.jsonl#L35"
+    ],
+    "outer": "圆弧地图通过校验时，端点距弧心仍可能和声明半径不一致；本例投影结果按声明半径计算。"
+  },
+  {
+    "inner": "SDK 对同一 ROS 节点第二次调用配置加载，先清规则数组，重复声明参数时报 GP2011；此前的规则文件路径仍保留。",
+    "evidence": [
+      "runs/g0/20261124/source-03/core/gcov-off-03/cases.jsonl#L54",
+      "runs/g0/20261124/source-03/core/gcov-on-03/cases.jsonl#L54"
+    ],
+    "outer": "对同一个节点再次加载配置，本例返回 GP2011。规则数组已清空，前次文件路径仍保留。"
+  },
+  {
+    "inner": "半程拆边时，原权重 9,999,999 分为两条 4,999,999.5；原权重恰为 10,000,000 时，两条子边分别保留 10,000,000。吸附半径为 0.5 时距离恰等于半径复用端点，下一个更大可表示数已触发拆边。",
+    "evidence": [
+      "runs/g0/20261124/source-03/core/edges-off-01/cases.jsonl",
+      "runs/g0/20261124/source-03/core/edges-on-01/cases.jsonl"
+    ],
+    "outer": "中点拆边时，普通边的权重按比例分摊；达到禁行门槛 10,000,000 的边拆开后，两条子边都保留原禁行权重。"
+  },
+  {
+    "inner": "直接复用一个 tsp 库对象时，已有展开结果后再给单点，可以返回新的单点序列而保留前次展开数组；双点分支先于模式检查且可保留原代价矩阵。连续求解还会沿用已下降的温度。ROS TSP 回调按请求构造求解对象，此观察限定在直接复用 SDK 对象时。",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-off-01/trace.jsonl",
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl"
+    ],
+    "outer": "直接复用同一个 TSP 库对象，单点调用可返回新点序，同时保留前一笔的展开数组。ROS 服务逐笔创建求解对象；该复用现象在直接库调用中测得。"
+  },
+  {
+    "inner": "PlanFault.trySet(OK) 在本例返回 true，ok() 仍为 true，后续真实故障仍能写入。",
+    "evidence": [
+      "runs/g0/20261124/source-03/core/gcov-off-03/cases.jsonl#L76",
+      "runs/g0/20261124/source-03/core/gcov-on-03/cases.jsonl#L77"
+    ]
+  },
+  {
+    "inner": "在固定源码副本的 deb_tmp 放入已知内容后真实构建原生 OFF 包，源码压缩包排除该文件，制品 JSON 的 source_files 保留了它的 SHA。",
+    "evidence": [
+      "runs/g0/20261124/source-03/delivery/python-03/package-check.json"
+    ],
+    "outer": "打包回执中的源码指纹清单和源码压缩包可包含不同文件。本次测试中，临时 deb_tmp 文件被排除在源码包外，但其指纹仍在 JSON 中。"
+  },
+  {
+    "inner": "直接调用有序规划 unStopPlan，首段成功而第二段断路时，两种底盘均返回 false、GP5003 和空输出索引，故障段号为 1。此时阿克曼对象仍保留首段的一条内部选边，差分对象为零条。",
+    "outer": "有序规划首段成功、第二段断路的 SDK 对照中，两种底盘最终均返回空路径和 GP5003。阿克曼对象内部仍保留已选中的首段，不能把这条内部记录当作本次成功返回的路线。",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/gcov-off-02/trace.jsonl",
+      "runs/g0/20261124/source-03/library/gcov-on-02/trace.jsonl"
+    ]
+  },
+  {
+    "inner": "第三层保留其余逐项发现和缺少的运行证据。按编号可查入口、条件、状态变化、输出、原始回执及重跑入口。",
+    "outer": "第三层保留其余逐项发现和缺少的运行证据。按编号可查入口、条件、状态变化、输出、原始回执及重跑入口。",
+    "status": "索引",
+    "evidence": [
+      "runs/g0/20261124/source-03/inventory.md",
+      "runs/g0/20261124/source-03/README.md"
+    ]
+  }
+]

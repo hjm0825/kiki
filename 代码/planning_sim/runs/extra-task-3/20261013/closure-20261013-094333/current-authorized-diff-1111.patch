@@ -1,0 +1,1164 @@
+--- before/PROJECT_CONTRACT.md
++++ PROJECT_CONTRACT.md
+@@ -213,3 +213,16 @@
+ 2026-10-12 ET3实施更新：配置编辑／预览／事务应用、不可变道路bundle、场景v3世界绑定、标准物理道路与显式端点连接段已实现。206项Python回归、实际宽度消费、代表直／弯／跨缝／断口各3次通行、实际承载失败回滚、v3恢复及两图往返已验证。原生算法及原图字节保持。16条急弯边界折返风险、完整复杂几何／反向动态／现场视觉仍待验收；ET3未关闭。见[实施记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md)，旧未实施段落仅作历史记录。
+ 
+ 2026-10-12 ET3用户显示反馈后：已增加RViz全图／所选路段定位、缩放可读中心线及CARLA启动观察视角、独立业务中心线显示层，物理道路和算法不变。最终会话startup-20261012-174629，默认双流4.5米、epoch1、EDITABLE/IDLE、实际制动；用户布局另存并恢复。b_278实测停在终点附近但未反馈成功，取消前LP仍输出0.1m/s，现有tracker越界停车条件与到点条件不一致；原失败保留，不改阈值或伪报通过。ET3仍开放，详见实施记录。
++
++
++## 2026-10-13 ET3验收门及修复授权
++
++用户授权继续处理剩余问题，并明确批准仿真跟踪器校准及终点异常反馈：成功条件仍为距离≤0.15m、方向误差≤8°、连续实际停稳1秒；越过终点保护或近点制动却不满足成功条件时明确FAILED/FAULT并制动，不补原生规划能力。原生算法和原始地图保持。
++
++用户已正式采用普通路段生成中心线相对原始业务中心线、实际边界相对原公式边界的平面偏差≤0.05m；路口、端点连接及急弯折返区域单列几何和动态验收。这不是车辆跟踪误差门槛。
++
++用户确认候选预算：包含连接段的几何片段≤2000、物理道路总长≤20km、含道路宽度的任一轴跨度≤4096m、UTF-8 XODR≤4MiB。超限在准备/应用前拒绝，不改变活动world。这是保守候选规模限制，不承诺上限处性能或任意高阶控制点的CPU工作有界。
++
++用户确认修订ET3A 11.3的可应用语义：已知无效几何和超预算拒绝；静态审计通过后可试用重建，明确“物理验收待完成”。can_apply不表示物理验收通过，应用完成也不等于ET3关闭；承载/版本回读失败继续使用原事务回滚。不可变bundle保留PENDING，独立物理报告按bundle/world/hash关联，不回写旧证据。
++
++批准、修改前备份、各轮失败/回归/真实事务证据：`runs/extra-task-3/20261013/closure-20261013-094333/`。本轮仍在验证，ET3保持开放。
+--- before/ws/src/carla_sim_adapter/config/s6_tracker.yaml
++++ ws/src/carla_sim_adapter/config/s6_tracker.yaml
+@@ -1,7 +1,9 @@
+ /carla_lightweight_tracker:
+   ros__parameters:
+     use_sim_time: true
+-    lookahead_base: 1.0
++    # ET3 execution calibration candidate: reduce b_278 corner tracking error.
++    # Arrival tolerances, native trajectories and the speed budget are unchanged.
++    lookahead_base: 0.5
+     lookahead_time: 0.8
+     lookahead_max: 2.5
+     speed_kp: 0.55
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
+@@ -12,11 +12,27 @@
+ from .ground_builder import build_flat_ground_xodr
+ from .road_config import RoadConfigError, normal_edges, read_settings
+ 
+-GENERATOR_VERSION = "native-lanes-cubic-v2-endpoint-bridges"
++GENERATOR_VERSION = "native-lanes-cubic-v3-independent-endpoint-bridges"
+ POSITION_TOLERANCE_M = .005
+ MESH_PARAMETERS = dict(vertex_distance=.25, max_road_length=10.0, wall_height=0.0,
+                        additional_width=0.0, smooth_junctions=False,
+                        enable_mesh_visibility=True, enable_pedestrian_navigation=False)
++RESOURCE_LIMITS = dict(geometry_pieces=2000, total_road_length_m=20000.0,
++                       maximum_axis_span_m=4096.0, xodr_bytes=4*1024*1024)
++
++
++def check_resource_budget(metrics):
++    """Reject candidates before persistence or any active-world mutation."""
++    for name, limit in RESOURCE_LIMITS.items():
++        value = metrics[name]
++        if not math.isfinite(value) or value > limit:
++            raise RoadConfigError('ROAD_RESOURCE_BUDGET',
++                                  f'{name}={value} exceeds approved limit {limit}')
++
++
++def axis_span(points, maximum_extent):
++    return max(max(p[j] for p in points)-min(p[j] for p in points)
++               for j in (0,1))+2*maximum_extent
+ 
+ 
+ def point(control, t):
+@@ -41,15 +57,20 @@
+                                 for j in (0,1)) for i in range(1,n)] + [control[-1]]
+ 
+ 
+-def cubic_pieces(control, tolerance=POSITION_TOLERANCE_M, depth=0):
++def cubic_pieces(control, tolerance=POSITION_TOLERANCE_M, depth=0, *, piece_budget=None):
+     """Return (cubic, proven position bound) pairs; preserve endpoint tangents."""
+     n = len(control)-1
++    if piece_budget is None:
++        piece_budget = [RESOURCE_LIMITS['geometry_pieces']]
++    if piece_budget[0] <= 0:
++        raise RoadConfigError('ROAD_RESOURCE_BUDGET', 'more than 2000 geometry pieces')
+     if n < 1:
+         raise RoadConfigError("GEOMETRY_INVALID", "curve needs at least two points")
+     if n <= 3:
+         cubic = list(control)
+         while len(cubic) < 4:
+             cubic = elevate(cubic)
++        piece_budget[0] -= 1
+         return [(cubic, 0.0)]
+     cubic = [control[0], tuple(control[0][i]+n/3*(control[1][i]-control[0][i]) for i in (0,1)),
+              tuple(control[-1][i]-n/3*(control[-1][i]-control[-2][i]) for i in (0,1)), control[-1]]
+@@ -58,11 +79,13 @@
+         elevated = elevate(elevated)
+     error = max(math.dist(a,b) for a,b in zip(control,elevated))
+     if error <= tolerance:
++        piece_budget[0] -= 1
+         return [(cubic, error)]
+     if depth >= 20:
+         raise RoadConfigError("GEOMETRY_BUDGET", "Bezier subdivision did not converge")
+     left,right = split(control)
+-    return cubic_pieces(left,tolerance,depth+1)+cubic_pieces(right,tolerance,depth+1)
++    return (cubic_pieces(left,tolerance,depth+1,piece_budget=piece_budget)+
++            cubic_pieces(right,tolerance,depth+1,piece_budget=piece_budget))
+ 
+ 
+ def cubic_length(cubic):
+@@ -80,6 +103,26 @@
+     return integrate(0,1,a,m,b,(a+4*m+b)/6,1e-7,18)
+ 
+ 
++def has_stationary_tangent(cubic):
++    """Check all cubic derivative roots, including those between mesh samples."""
++    derivative=[tuple(3*(b[j]-a[j]) for j in (0,1)) for a,b in zip(cubic,cubic[1:])]
++    candidates=[0.0,1.0]
++    for j in (0,1):
++        c=derivative[0][j];b=2*(derivative[1][j]-c)
++        a=derivative[2][j]-2*derivative[1][j]+c
++        if abs(a)<1e-14:
++            if abs(b)>1e-14:candidates.append(-c/b)
++        else:
++            # A repeated root may round to a slightly negative discriminant.
++            # The vertex still identifies it; validate the full vector below.
++            candidates.append(-b/(2*a))
++            discriminant=b*b-4*a*c
++            if discriminant>=0:
++                root=math.sqrt(discriminant)
++                candidates.extend(((-b-root)/(2*a),(-b+root)/(2*a)))
++    return any(0<=t<=1 and math.hypot(*point(derivative,t))<1e-9 for t in candidates)
++
++
+ def number(value):
+     return format(value, ".17g")
+ 
+@@ -95,7 +138,7 @@
+     edges, settings = normal_edges(document), read_settings(document)
+     root=ET.fromstring(build_flat_ground_xodr(1,1,name="planning_sim_native_roads"))
+     template=root.find("road");root.remove(template)
+-    mapping=[]; risks=[]; groups={}; piece_count=0; connections=[]
++    mapping=[]; risks=[]; groups={}; piece_count=0; connections=[];physical_length=0.0
+     nodes={f['properties']['id']:tuple(float(v) for v in f['geometry']['coordinates'][:2])
+            for f in document['features'] if f['geometry']['type']=='Point'}
+     all_points=[]
+@@ -125,8 +168,6 @@
+             continue
+         road_id=len(groups)+1;groups[key]=(road_id,widths,node_points)
+         control=list(key[1]);all_points.extend(control)
+-        pieces=(cubic_pieces(control) if kind=='MultiPoint' else
+-                [(cubic_pieces([a,b])[0][0],0.0) for a,b in zip(control,control[1:])])
+         # Add explicit physical connection pieces; original business control
+         # points and JSON topology remain byte-for-byte/structurally intact.
+         # A bounded ET1 endpoint discrepancy is not silently snapped away.
+@@ -136,20 +177,36 @@
+             if distance>.5:
+                 raise RoadConfigError('ENDPOINT_GAP_TOO_LARGE',edge_id)
+             if distance>1e-7:
+-                bridge=cubic_pieces([node,endpoint] if side=='start' else [endpoint,node])
+-                pieces=bridge+pieces if side=='start' else pieces+bridge
++                # Keep the original road's endpoint tangent. A sub-centimetre
++                # bridge inside its planView changes CARLA's end strip orientation
++                # and can remove interior support near a geometry boundary.
+                 all_points.append(node)
++                physical_length+=distance
+                 connections.append(dict(edge_id=edge_id,road_id=road_id,side=side,node_id=nid,
+                     node_xy=node,original_endpoint_xy=endpoint,length_m=distance,
+-                    left_extent_m=widths[0],right_extent_m=widths[1],type='endpoint_bridge'))
++                    left_extent_m=widths[0],right_extent_m=widths[1],type='endpoint_bridge',bridge_road_id=1000000+len(connections)))
++        if axis_span(all_points,max(max(w) for _,w,_ in groups.values()))>RESOURCE_LIMITS['maximum_axis_span_m']:
++            raise RoadConfigError('ROAD_RESOURCE_BUDGET','maximum_axis_span_m exceeds 4096 including road widths')
++        budget=[RESOURCE_LIMITS['geometry_pieces']-piece_count-len(connections)]
++        if kind!='MultiPoint' and len(control)-1>budget[0]:
++            raise RoadConfigError('ROAD_RESOURCE_BUDGET', 'more than 2000 geometry pieces including endpoint bridges')
++        pieces=(cubic_pieces(control,piece_budget=budget) if kind=='MultiPoint' else
++                [(cubic_pieces([a,b],piece_budget=budget)[0][0],0.0) for a,b in zip(control,control[1:])])
++        # Bound the actual fitted curves, which may extend beyond the source hull.
++        all_points.extend(p for cubic,_ in pieces for p in cubic)
+         piece_count+=len(pieces)
+-        if piece_count>100000:
+-            raise RoadConfigError("GEOMETRY_BUDGET", "more than 100000 cubic pieces")
++        if piece_count+len(connections)>RESOURCE_LIMITS['geometry_pieces']:
++            raise RoadConfigError("ROAD_RESOURCE_BUDGET", "more than 2000 geometry pieces including endpoint bridges")
+         road=ET.SubElement(root,'road',dict(name=edge_id,length='0',id=str(road_id),junction='-1'))
+         ET.SubElement(road,'link')
+         plan=ET.SubElement(road,'planView');s=0.0;max_error=0.0
+         for cubic,error in pieces:
++            if has_stationary_tangent(cubic):
++                raise RoadConfigError('STATIONARY_TANGENT',f'{edge_id}: generated curve has an undefined tangent')
+             length=cubic_length(cubic)
++            physical_length+=length
++            if physical_length>RESOURCE_LIMITS['total_road_length_m']:
++                raise RoadConfigError('ROAD_RESOURCE_BUDGET','total_road_length_m exceeds 20000')
+             if length<1e-8:
+                 raise RoadConfigError("DEGENERATE_GEOMETRY", edge_id)
+             tangent=(cubic[1][0]-cubic[0][0],cubic[1][1]-cubic[0][1])
+@@ -171,7 +228,7 @@
+                 dd=point([tuple(6*(cubic[i+2][j]-2*cubic[i+1][j]+cubic[i][j]) for j in (0,1)) for i in (0,1)],t)
+                 speed=math.hypot(*d)
+                 if speed<1e-9:
+-                    risks.append(dict(edge_id=edge_id,code='STATIONARY_TANGENT'));break
++                    raise RoadConfigError('STATIONARY_TANGENT',f'{edge_id}: generated curve has an undefined tangent')
+                 k=(d[0]*dd[1]-d[1]*dd[0])/speed**3
+                 if k*widths[0]>=1 or -k*widths[1]>=1:
+                     risks.append(dict(edge_id=edge_id,code='OFFSET_FOLD',curvature=k));break
+@@ -187,12 +244,49 @@
+             ET.SubElement(lane,'roadMark',dict(sOffset='0',type='solid',weight='standard',color='white' if lane_id else 'yellow',width='.1',laneChange='both'))
+         mapping.append(dict(edge_id=edge_id,road_id=road_id,reversed=reverse,shared=False,
+                             length_m=s,position_error_bound_m=max_error))
++    # Physical endpoint bridges are independent coplanar strips. Their IDs and
++    # provenance are explicit; navigation edges/control points are unchanged.
++    for connection in connections:
++        a,b=connection['node_xy'],connection['original_endpoint_xy']
++        dx,dy=b[0]-a[0],b[1]-a[1]
++        road=ET.SubElement(root,'road',dict(name=connection['edge_id']+'_'+connection['side']+'_bridge',
++            length=number(connection['length_m']),id=str(connection['bridge_road_id']),junction='-1'))
++        ET.SubElement(road,'link')
++        geom=ET.SubElement(ET.SubElement(road,'planView'),'geometry',dict(s='0',
++            x=number(a[0]-origin_x),y=number(a[1]-origin_y),hdg=number(math.atan2(dy,dx)),
++            length=number(connection['length_m'])))
++        ET.SubElement(geom,'line')
++        ET.SubElement(ET.SubElement(road,'elevationProfile'),'elevation',dict(s='0',a='0',b='0',c='0',d='0'))
++        ET.SubElement(road,'lateralProfile')
++        section=ET.SubElement(ET.SubElement(road,'lanes'),'laneSection',dict(s='0'))
++        # Align the bridge to the original road's canonical travel direction.
++        left,right=connection['left_extent_m'],connection['right_extent_m']
++        if connection['side']=='end':left,right=right,left
++        for side,lane_id,width in [('left',1,left),('center',0,0),('right',-1,right)]:
++            lane=ET.SubElement(ET.SubElement(section,side),'lane',dict(id=str(lane_id),
++                type='driving' if lane_id else 'none',level='false'))
++            ET.SubElement(lane,'link')
++            if lane_id:ET.SubElement(lane,'width',dict(sOffset='0',a=number(width),b='0',c='0',d='0'))
++            ET.SubElement(lane,'roadMark',dict(sOffset='0',type='none',weight='standard',color='white',width='0',laneChange='both'))
++    piece_count+=len(connections)
++    if piece_count>RESOURCE_LIMITS['geometry_pieces']:
++        raise RoadConfigError('ROAD_RESOURCE_BUDGET','more than 2000 geometry pieces including endpoint bridges')
+     header=root.find('header')
+     for key,values,fun,origin in [('west',[p[0] for p in all_points],min,origin_x),('east',[p[0] for p in all_points],max,origin_x),
+                                   ('south',[p[1] for p in all_points],min,origin_y),('north',[p[1] for p in all_points],max,origin_y)]:
+         header.set(key,number(fun(values)-origin))
+     ET.indent(root,space='  ')
+-    return ET.tostring(root,encoding='unicode',xml_declaration=True)+'\n',dict(
++    xml=ET.tostring(root,encoding='unicode',xml_declaration=True)+'\n'
++    # A Bezier lies in its control-point hull. Expanding both axes by the
++    # largest side extent conservatively includes every strip and bridge.
++    maximum_extent=max(max(widths) for _,widths,_ in groups.values())
++    metrics=dict(geometry_pieces=piece_count,
++                 total_road_length_m=sum(float(road.get('length')) for road in root.findall('road')),
++                 maximum_axis_span_m=axis_span(all_points,maximum_extent),
++                 xodr_bytes=len(xml.encode('utf-8')))
++    check_resource_budget(metrics)
++    return xml,dict(
+         generator=GENERATOR_VERSION,mesh_parameters=MESH_PARAMETERS,edge_mapping=mapping,
+-        risks=risks,geometry_pieces=piece_count,physical_validation='PENDING',
++        risks=risks,geometry_pieces=piece_count,static_validation='PASS_GENERATED_GEOMETRY',physical_validation='PENDING',
++        resource_budget=dict(limits=RESOURCE_LIMITS.copy(),measured=metrics,status='PASS_STATIC_BUDGET'),
+         derived_connections=connections,connections='EXPLICIT_ENDPOINT_BRIDGES_JUNCTION_COVERAGE_PENDING')
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
+@@ -6,6 +6,22 @@
+ 
+ def wrap(value):
+     return math.atan2(math.sin(value), math.cos(value))
++
++
++ARRIVAL_DISTANCE_M = 0.15
++ARRIVAL_YAW_RAD = math.radians(8)
++DESTINATION_STOP_DISTANCE_M = 0.12
++OVERSHOOT_DISTANCE_M = 0.08
++
++
++def destination_errors(state, goal):
++    dx, dy = goal[0] - state.x, goal[1] - state.y
++    return (math.hypot(dx, dy), abs(wrap(state.yaw - goal[2])),
++            dx * math.cos(goal[2]) + dy * math.sin(goal[2]))
++
++
++def destination_overshot(distance, along):
++    return along < -OVERSHOOT_DISTANCE_M and distance < 1.0
+ 
+ 
+ def fresh(stamp, received, sim, wall, timeout=0.5):
+@@ -103,11 +119,14 @@
+         self.config.validate()
+         self.integral = 0.0
+         self.steer = 0.0
++        self.stop_reason = ''
+ 
+     def reset(self):
+         self.integral = self.steer = 0.0
++        self.stop_reason = ''
+ 
+     def step(self, points, state, goal, wheelbase, max_steer, dt=0.05):
++        self.stop_reason = ''
+         values = [state.x, state.y, state.yaw, state.speed, *goal,
+                   wheelbase, max_steer, dt]
+         values.extend(v for p in points for v in (p.x, p.y, p.speed))
+@@ -147,14 +166,18 @@
+             target = min(target, math.sqrt(p.speed*p.speed + 2*cfg.braking_deceleration*distance))
+             if j+1 < len(points):
+                 distance += math.hypot(points[j+1].x-p.x, points[j+1].y-p.y)
+-        goal_distance = math.hypot(goal[0]-state.x, goal[1]-state.y)
+-        along_goal = ((goal[0]-state.x)*math.cos(goal[2])
+-                      + (goal[1]-state.y)*math.sin(goal[2]))
++        goal_distance, _, along_goal = destination_errors(state, goal)
+         target = min(cfg.speed_limit_mps, target,
+-                     math.sqrt(2*cfg.braking_deceleration*max(0.0, goal_distance-0.08)))
+-        if goal_distance <= 0.12 or (along_goal < -0.08 and goal_distance < 1.0):
++                     math.sqrt(2*cfg.braking_deceleration*max(0.0, goal_distance-OVERSHOOT_DISTANCE_M)))
++        if goal_distance <= DESTINATION_STOP_DISTANCE_M:
+             target = 0.0
++            self.stop_reason = 'destination_distance_stop'
++        elif destination_overshot(goal_distance, along_goal):
++            target = 0.0
++            self.stop_reason = 'destination_overshoot_stop'
+         if target < 0.015:
++            if not self.stop_reason:
++                self.stop_reason = 'trajectory_zero_speed'
+             self.integral = 0.0
+             return 0.0, 1.0, self.steer, target, cte
+         error = target - state.speed
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -981,7 +981,12 @@
+             self._last_task_result = (
+                 f"status={wrapped.status} finsh={wrapped.result.finsh}"
+             )
+-            if self._cancel_requested or wrapped.status == GoalStatus.STATUS_CANCELED:
++            if (self._terminal_outcome is not None
++                    and self._terminal_outcome[0] == PhaseCode.FAILED):
++                # A native cancellation after an execution failure is cleanup,
++                # not a user cancellation or a successful task.
++                pass
++            elif self._cancel_requested or wrapped.status == GoalStatus.STATUS_CANCELED:
+                 self._terminal_outcome = (
+                     PhaseCode.CANCELED, f"task canceled; {self._last_task_result}"
+                 )
+@@ -993,8 +998,16 @@
+                 self._terminal_outcome = (PhaseCode.FAILED, self._last_task_result)
+         except Exception as exc:
+             self._last_task_result = f"result error: {exc}"
+-            self._terminal_outcome = (PhaseCode.FAILED, self._last_task_result)
++            if self._terminal_outcome is None or self._terminal_outcome[0] != PhaseCode.FAILED:
++                self._terminal_outcome = (PhaseCode.FAILED, self._last_task_result)
+         self._action_done = True
++        if self._state.mode == SceneMode.FAULT:
++            # Fault recovery requires an explicit restart. Late native cleanup
++            # cannot restore an execution-failed scene or grant control.
++            self._finish_after_stop = False
++            self._phase_clock.transition(PhaseCode.FAILED, self._terminal_outcome[1])
++            self._publish_context(control_allowed=False)
++            return
+         self._finish_after_stop = True
+         if self._state.mode == SceneMode.RUNNING:
+             self._state.begin_cancel(
+@@ -1042,6 +1055,22 @@
+                 operation_id, OperationStatus.FAILED,
+                 error_code=code, message=str(exc),
+             )
++
++    def _tracker_failure_cancel_response(self, operation_id, future):
++        try:
++            result = future.result()
++            if not result.goals_canceling:
++                raise SceneError("CANCEL_REJECTED", "failed tracker task cancellation was rejected")
++            self._publish_operation(operation_id, OperationStatus.SUCCEEDED,
++                                    message="failed tracker task cancellation accepted; scene remains FAULT")
++        except Exception as exc:
++            detail = self._terminal_outcome[1] + f"; native cancellation failed: {exc}"
++            self._terminal_outcome = (PhaseCode.FAILED, detail)
++            self._state.fault(detail)
++            self._phase_clock.transition(PhaseCode.FAILED, detail)
++            self._publish_context(control_allowed=False)
++            self._publish_operation(operation_id, OperationStatus.FAILED,
++                                    error_code="TRACKER_FAILURE_CANCEL_FAILED", message=detail)
+ 
+     def _on_odom(self, message):
+         self._odom = message
+@@ -1145,6 +1174,36 @@
+         reason = str(status.get("reason", "unknown"))
+         self._tracker_reason = reason
+         if self._state.mode != SceneMode.RUNNING:
++            return
++        if (
++            status.get("fault") in (
++                "destination_overshoot_outside_arrival_tolerance",
++                "destination_heading_outside_arrival_tolerance",
++            )
++            and task_id == self._reported_task_id and task_id
++            and status.get("scene_epoch") == self._state.scene_epoch
++        ):
++            detail = f"tracker failure: {status['fault']}"
++            self._terminal_outcome = (PhaseCode.FAILED, detail)
++            self._state.fault(detail)
++            self._finish_after_stop = False
++            self._stopped_since = None
++            self._phase_clock.transition(PhaseCode.FAILED, detail)
++            self._publish_context(control_allowed=False)
++            operation_id = self._operation_id("tracker-failure")
++            try:
++                if self._goal_handle is None:
++                    raise SceneError("ACTION_UNAVAILABLE", "failed tracker task has no action handle")
++                future = self._goal_handle.cancel_goal_async()
++                future.add_done_callback(lambda result: self._tracker_failure_cancel_response(operation_id, result))
++            except Exception as exc:
++                detail += f"; cancellation failed: {exc}"
++                self._terminal_outcome = (PhaseCode.FAILED, detail)
++                self._state.fault(detail)
++                self._phase_clock.transition(PhaseCode.FAILED, detail)
++                self._publish_context(control_allowed=False)
++                self._publish_operation(operation_id, OperationStatus.FAILED,
++                                        error_code="TRACKER_FAILURE_CANCEL_FAILED", message=str(exc))
+             return
+         changed = False
+         if reason == "tracking":
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -17,7 +17,11 @@
+ from nav_msgs.msg import Odometry
+ from std_msgs.msg import String
+ 
+-from .tracker_core import LeaseGate, Point, State, Tracker, TrackerConfig, fresh, wrap
++from .tracker_core import (
++    ARRIVAL_DISTANCE_M, ARRIVAL_YAW_RAD, DESTINATION_STOP_DISTANCE_M,
++    LeaseGate, Point, State, Tracker,
++    TrackerConfig, destination_errors, destination_overshot, fresh,
++)
+ 
+ 
+ def seconds(stamp):
+@@ -51,6 +55,8 @@
+         }))
+         self.odom = self.traj = self.geometry = None
+         self.odom_wall = self.traj_wall = -math.inf
++        self.previous_odom = self.previous_traj = None
++        self.previous_odom_wall = self.previous_traj_wall = -math.inf
+         self.sequence = 0
+         self.stage = None
+         self.stage_stamp = -math.inf
+@@ -94,6 +100,8 @@
+             self.stage = None
+             self.stage_stamp = -math.inf
+             self.traj = None
++            self.previous_traj = None
++            self.previous_traj_wall = -math.inf
+             self.sent = False
+             self.cancel = False
+             self.cancel_sent = False
+@@ -123,9 +131,11 @@
+         self.geometry = msg
+ 
+     def on_odom(self, msg):
++        self.previous_odom, self.previous_odom_wall = self.odom, self.odom_wall
+         self.odom, self.odom_wall = msg, time.monotonic()
+ 
+     def on_traj(self, msg):
++        self.previous_traj, self.previous_traj_wall = self.traj, self.traj_wall
+         self.traj, self.traj_wall = msg, time.monotonic()
+         if msg.task_type.command == 9 and not self.context_seen:
+             self.cancel = True
+@@ -168,26 +178,47 @@
+         self.last_wall = wall
+         throttle, brake, steer = 0.0, 1.0, 0.0
+         target, cte = 0.0, None
++        distance = yaw_error = along = None
++        stop_reason = ''
+         reason = 'waiting'
+         permitted = self.lease.valid(sim, wall)
++        # DDS orders messages within one topic, not across /clock and inputs.
++        # If the newest input is ahead of our clock, retain the preceding frame
++        # only while it still satisfies the unchanged freshness and stage gates.
++        odom, odom_wall = self.odom, self.odom_wall
++        traj, traj_wall = self.traj, self.traj_wall
++        if odom is not None and seconds(odom.header.stamp) > sim+1e-6:
++            odom, odom_wall = self.previous_odom, self.previous_odom_wall
++        if traj is not None and seconds(traj.header.stamp) > sim+1e-6:
++            if traj.estop_command.command != 0 or traj.task_type.command != 0:
++                # A received stop is never deferred behind a preceding moving frame.
++                traj, traj_wall = None, -math.inf
++            else:
++                traj, traj_wall = self.previous_traj, self.previous_traj_wall
+         try:
+-            state_valid = (self.odom is not None and fresh(
+-                seconds(self.odom.header.stamp), self.odom_wall, sim, wall))
++            state_valid = (odom is not None and fresh(
++                seconds(odom.header.stamp), odom_wall, sim, wall))
+             if not state_valid:
+                 reason = 'stale_state'
+                 self.stopped_since = None
+             else:
+-                if self.odom.header.frame_id != 'odom' or self.odom.child_frame_id != 'base_link':
++                if odom.header.frame_id != 'odom' or odom.child_frame_id != 'base_link':
+                     raise ValueError('unexpected odometry frame')
+-                state = State(*pose_tuple(self.odom.pose.pose), self.odom.twist.twist.linear.x)
++                state = State(*pose_tuple(odom.pose.pose), odom.twist.twist.linear.x)
+                 if not math.isfinite(state.speed):
+                     raise ValueError('non-finite speed')
+-                if abs(state.speed) <= 0.005:
++                latest_stationary = (odom is self.odom or (
++                    math.isfinite(self.odom.twist.twist.linear.x)
++                    and abs(self.odom.twist.twist.linear.x) <= 0.005))
++                if abs(state.speed) <= 0.005 and latest_stationary:
+                     if self.stopped_since is None:
+                         self.stopped_since = sim
+                 else:
+                     self.stopped_since = None
+-                stopped = self.stopped_since is not None and sim-self.stopped_since >= 1.0
++                # A preceding frame can support tracking, never terminal proof
++                # while a newer truth frame awaits its clock.
++                stopped = (odom is self.odom and self.stopped_since is not None
++                           and sim-self.stopped_since >= 1.0)
+                 if self.cancel:
+                     reason = 'canceled'
+                     if stopped and not self.cancel_sent:
+@@ -199,13 +230,19 @@
+                     reason = 'no_task_lease'
+                 elif self.geometry is None:
+                     reason = 'no_vehicle_geometry'
+-                elif self.traj is None or not fresh(
+-                        seconds(self.traj.header.stamp), self.traj_wall, sim, wall):
++                elif traj is None or not fresh(
++                        seconds(traj.header.stamp), traj_wall, sim, wall):
+                     reason = 'stale_trajectory'
+-                elif self.stage is None or seconds(self.traj.header.stamp) < self.stage_stamp:
++                elif self.stage is None or seconds(traj.header.stamp) < self.stage_stamp:
+                     reason = 'waiting_stage_trajectory'
++                elif seconds(odom.header.stamp) < self.stage_stamp:
++                    # Teleport/start callbacks and truth arrive on different
++                    # topics. Never evaluate a new stage against queued truth
++                    # from before that stage, even inside the freshness window.
++                    reason = 'waiting_stage_state'
++                    self.stopped_since = None
+                 else:
+-                    msg = self.traj
++                    msg = traj
+                     if (msg.header.frame_id != 'map' or msg.chassis_type.type != 0
+                             or msg.run_direction_type.type != 0):
+                         raise ValueError('unsupported trajectory frame/chassis/direction')
+@@ -219,8 +256,8 @@
+                            or p.speed < 0 for p in points):
+                         raise ValueError('invalid trajectory points')
+                     goal = pose_tuple(msg.destination_info.position)
+-                    near = (math.hypot(state.x-goal[0], state.y-goal[1]) <= 0.15
+-                            and abs(wrap(state.yaw-goal[2])) <= math.radians(8))
++                    distance, yaw_error, along = destination_errors(state, goal)
++                    near = distance <= ARRIVAL_DISTANCE_M and yaw_error <= ARRIVAL_YAW_RAD
+                     if msg.estop_command.command != 0 or msg.task_type.command != 0:
+                         reason = 'planner_stop'
+                     elif len(points) < 2:
+@@ -231,11 +268,16 @@
+                         self.feedback(2)
+                         self.sent = True
+                         reason = 'stage_arrived'
++                    elif stopped and destination_overshot(distance, along):
++                        raise ValueError('destination_overshoot_outside_arrival_tolerance')
++                    elif stopped and distance <= DESTINATION_STOP_DISTANCE_M:
++                        raise ValueError('destination_heading_outside_arrival_tolerance')
+                     else:
+                         throttle, brake, steer, target, cte = self.core.step(
+                             points, state, goal, self.geometry.wheelbase_m,
+                             self.steering_limit(state.speed), dt)
+                         reason = 'tracking' if target > 0 else 'trajectory_stop'
++                        stop_reason = self.core.stop_reason
+         except (ValueError, OverflowError) as error:
+             self.fault = str(error)
+             reason = self.fault
+@@ -252,7 +294,14 @@
+                       target_speed=target, cross_track_error=cte,
+                       stage_arrived=self.sent, cancel_feedback=self.cancel_sent,
+                       sim_time=sim, geometry_ready=self.geometry is not None,
+-                      task_id=self.task, scene_epoch=self.epoch)
++                      task_id=self.task, scene_epoch=self.epoch,
++                      destination_distance_m=distance, destination_yaw_error_rad=yaw_error,
++                      along_destination_m=along, stop_reason=stop_reason,
++                      odom_stamp=seconds(odom.header.stamp) if odom is not None else None,
++                      stage_stamp=self.stage_stamp if math.isfinite(self.stage_stamp) else None,
++                      trajectory_stamp=seconds(traj.header.stamp) if traj is not None else None,
++                      received_odom_stamp=seconds(self.odom.header.stamp) if self.odom is not None else None,
++                      received_trajectory_stamp=seconds(self.traj.header.stamp) if self.traj is not None else None)
+         self.status_pub.publish(String(data=json.dumps(status)))
+         if reason != self.last_reason:
+             self.get_logger().info(f'tracker: {reason}')
+--- before/ws/src/carla_sim_adapter/test/test_road_config.py
++++ ws/src/carla_sim_adapter/test/test_road_config.py
+@@ -7,7 +7,9 @@
+ from carla_sim_adapter.road_config import (
+     RoadConfigError, RoadSetting, canonical_bytes, derive_configuration,
+ )
+-from carla_sim_adapter.road_geometry import build_road_world, cubic_pieces, point
++from carla_sim_adapter.road_geometry import (
++    RESOURCE_LIMITS, build_road_world, check_resource_budget, cubic_pieces, point,
++)
+ from test_map_import import _feature_collection
+ 
+ 
+@@ -68,6 +70,70 @@
+     assert report['physical_validation']=='PENDING'
+ 
+ 
++@pytest.mark.parametrize('dimension', list(RESOURCE_LIMITS))
++def test_resource_limit_is_inclusive_and_rejects_over_budget(dimension):
++    check_resource_budget(RESOURCE_LIMITS.copy())
++    metrics=RESOURCE_LIMITS.copy();metrics[dimension]+=1
++    with pytest.raises(RoadConfigError) as error:
++        check_resource_budget(metrics)
++    assert error.value.code=='ROAD_RESOURCE_BUDGET'
++    assert dimension in str(error.value)
++
++
++def test_width_included_in_candidate_span_and_rejects_before_return():
++    data,_,_=derive_configuration(_feature_collection(),[RoadSetting('l_1',255,255,10)])
++    before=canonical_bytes(data)
++    with pytest.raises(RoadConfigError,match='maximum_axis_span_m'):
++        build_road_world(data,0,0)
++    assert canonical_bytes(data)==before
++
++
++def test_too_many_line_pieces_reject_without_mutating_map():
++    data=_feature_collection()
++    data['features'][1]['geometry']['coordinates']=[2001,0]
++    data['features'][2]['geometry']['coordinates']=[[i,0] for i in range(2002)]
++    before=canonical_bytes(data)
++    with pytest.raises(RoadConfigError,match='2000 geometry pieces'):
++        build_road_world(data,0,0)
++    assert canonical_bytes(data)==before
++
++
++def test_total_physical_length_is_bounded_even_inside_span_budget():
++    data=_feature_collection()
++    coordinates=[[i%2*1000,i] for i in range(31)]
++    data['features'][1]['geometry']['coordinates']=coordinates[-1]
++    data['features'][2]['geometry']['coordinates']=coordinates
++    with pytest.raises(RoadConfigError,match='total_road_length_m'):
++        build_road_world(data,0,0)
++
++
++def test_serialized_budget_is_measured_in_utf8_bytes():
++    data=_feature_collection();long_id='道路'*800000
++    data['features'][2]['properties']['id']=long_id
++    with pytest.raises(RoadConfigError,match='xodr_bytes'):
++        build_road_world(data,0,0)
++
++
++def test_fitted_cubic_hull_cannot_exceed_span_at_original_hull_boundary():
++    data,_,_=derive_configuration(_feature_collection(),[RoadSetting('l_1',1,1,1.5)])
++    curve=copy.deepcopy(data['features'][2]);curve['properties'].update(id='b_1',startid='p_3',endid='p_4')
++    control=[[i/5,4091.499 if i in (0,5) else 4091.5] for i in range(6)]
++    curve['geometry'].update(type='MultiPoint',coordinates=control)
++    for name,coordinates in [('p_3',control[0]),('p_4',control[-1])]:
++        node=copy.deepcopy(data['features'][0]);node['properties']['id']=name
++        node['geometry']['coordinates']=coordinates;data['features'].append(node)
++    data['features'].append(curve)
++    with pytest.raises(RoadConfigError,match='maximum_axis_span_m'):
++        build_road_world(data,0,0)
++
++
++def test_subdivision_exhaustion_stops_before_materializing_all_leaves():
++    budget=[2]
++    with pytest.raises(RoadConfigError,match='2000 geometry pieces'):
++        cubic_pieces([(0,0),(1,10),(2,-5),(3,6),(5,0),(6,1)],piece_budget=budget)
++    assert budget[0]==0
++
++
+ def test_reverse_duplicate_shares_surface_but_conflict_rejects():
+     data,_,_=derive_configuration(_feature_collection(),[RoadSetting('l_1',2,1,1.5)])
+     reverse=copy.deepcopy(data['features'][2]);p=reverse['properties']
+@@ -106,6 +172,33 @@
+     with pytest.raises(RoadConfigError,match='l_1'):build_road_world(data,0,0)
+ 
+ 
++def test_stationary_interior_tangent_is_not_an_applicable_trial():
++    data=_feature_collection();data['features'][1]['geometry']['coordinates']=[0,0]
++    data['features'][2]['geometry'].update(type='MultiPoint',coordinates=[[0,0],[1,0],[1,0],[0,0]])
++    with pytest.raises(RoadConfigError) as error:build_road_world(data,0,0)
++    assert error.value.code=='STATIONARY_TANGENT'
++
++
++def test_stationary_tangent_between_curvature_samples_is_rejected():
++    data=_feature_collection()
++    # Derivative x=(t-.123)*(t-2), y=0, with a root off the 1/32 sample grid.
++    v0=.246;v1=v0-2.123/2;v2=v0-2.123+1
++    xs=[0,v0/3,(v0+v1)/3,(v0+v1+v2)/3]
++    data['features'][1]['geometry']['coordinates']=[xs[-1],0]
++    data['features'][2]['geometry'].update(type='MultiPoint',coordinates=[[x,0] for x in xs])
++    with pytest.raises(RoadConfigError) as error:build_road_world(data,0,0)
++    assert error.value.code=='STATIONARY_TANGENT'
++
++
++def test_stationary_repeated_root_with_negative_roundoff_is_rejected():
++    data=_feature_collection()
++    controls=[[0,0],[1.2e-05,0],[-0.001976,0],[0.32736933333333335,0]]
++    data['features'][1]['geometry']['coordinates']=controls[-1]
++    data['features'][2]['geometry'].update(type='MultiPoint',coordinates=controls)
++    with pytest.raises(RoadConfigError) as error:build_road_world(data,0,0)
++    assert error.value.code=='STATIONARY_TANGENT'
++
++
+ def test_endpoint_bridge_is_explicit_and_original_geometry_does_not_move():
+     data=_feature_collection()
+     data['features'][2]['geometry']['coordinates'][0]=[.3,0]
+@@ -116,7 +209,46 @@
+     bridge=report['derived_connections'][0]
+     assert bridge['length_m']==pytest.approx(.3)
+     assert bridge['node_xy']==(0,0) and bridge['original_endpoint_xy']==(.3,0)
+-    geometries=ET.fromstring(xml).findall('.//geometry')
+-    assert len(geometries)==2
+-    assert float(geometries[0].get('length'))==pytest.approx(.3)
+-    assert float(geometries[1].get('x'))==pytest.approx(.3)
++    root=ET.fromstring(xml)
++    main=root.find("road[@id='1']")
++    connector=root.find(f"road[@id='{bridge['bridge_road_id']}']")
++    assert len(main.findall('./planView/geometry'))==1
++    assert float(main.find('./planView/geometry').get('x'))==pytest.approx(.3)
++    assert float(main.get('length'))==pytest.approx(1.7)
++    assert float(connector.get('length'))==pytest.approx(.3)
++    assert connector.find('./planView/geometry/line') is not None
++
++
++@pytest.mark.parametrize('gap', [.00001, .303, .5])
++def test_independent_bridges_preserve_asymmetric_main_and_shared_reverse(gap):
++    data,_,_=derive_configuration(_feature_collection(),[RoadSetting('l_1',2,1,1.5)])
++    data['features'][2]['geometry']['coordinates']=[[gap,0],[2-gap,0]]
++    reverse=copy.deepcopy(data['features'][2])
++    reverse['properties'].update(id='l_2',startid='p_2',endid='p_1',leftlanenum=1,rightlanenum=2)
++    reverse['geometry']['coordinates'].reverse()
++    data['features'].append(reverse)
++    before=copy.deepcopy(data)
++    xml,report=build_road_world(data,0,0)
++    assert data==before
++    root=ET.fromstring(xml)
++    assert len(root.findall('road'))==3
++    assert len({r.get('id') for r in root.findall('road')})==3
++    assert report['edge_mapping'][1]['shared']
++    assert report['edge_mapping'][1]['road_id']==report['edge_mapping'][0]['road_id']
++    main=root.find("road[@id='1']")
++    assert float(main.get('length'))==pytest.approx(2-2*gap)
++    assert float(main.find('.//left/lane/width').get('a'))==3.75
++    for connection in report['derived_connections']:
++        road=root.find(f"road[@id='{connection['bridge_road_id']}']")
++        expected=(3.75,2.25) if connection['side']=='start' else (2.25,3.75)
++        assert tuple(float(road.find(f'.//{side}/lane/width').get('a')) for side in ('left','right'))==expected
++        assert float(road.get('length'))==pytest.approx(gap)
++    data['features'].reverse()
++    assert build_road_world(data,0,0)[0]==xml
++
++
++def test_endpoint_gap_over_limit_is_rejected():
++    data=_feature_collection()
++    data['features'][2]['geometry']['coordinates'][0]=[.500001,0]
++    with pytest.raises(RoadConfigError,match='l_1'):
++        build_road_world(data,0,0)
+--- before/ws/src/carla_sim_adapter/test/test_tracker_core.py
++++ ws/src/carla_sim_adapter/test/test_tracker_core.py
+@@ -28,6 +28,15 @@
+     assert tracker.integral == 0
+     out = tracker.step(line(), State(9.9, 0, 0, 0), (10, 0, 0), 3, 1)
+     assert out[:2] == (0, 1)  # Path continues to x=18, parking goal is x=10.
++    assert tracker.stop_reason == 'destination_distance_stop'
++
++
++def test_overshoot_guard_brakes_without_loosening_arrival_tolerance():
++    tracker = Tracker()
++    output = tracker.step(line(), State(10.0816, .1537, 0, 0), (10, 0, 0), 3, 1)
++    assert output[:2] == (0, 1)
++    assert tracker.stop_reason == 'destination_overshoot_stop'
++    assert math.hypot(.0816, .1537) > .15
+ 
+ 
+ def test_configured_speed_limit_caps_planner_trajectory_speed():
+--- before/ws/src/carla_sim_adapter/test/test_task_phase_integration.py
++++ ws/src/carla_sim_adapter/test/test_task_phase_integration.py
+@@ -1,4 +1,11 @@
+ from types import SimpleNamespace
++from concurrent.futures import Future
++import json
++import time
++
++import pytest
++from action_msgs.msg import GoalStatus
++from std_msgs.msg import String
+ 
+ from geometry_msgs.msg import PoseStamped
+ from ld_planning_msgs.msg import TrajectoryInfos, TrajectoryPoint
+@@ -50,3 +57,97 @@
+         PhaseCode.WAITING_LOCAL_TRAJECTORY,
+         PhaseCode.CONTROLLER_ACTIVE,
+     ]
++
++
++def tracker_failure_node():
++    node=SceneManager.__new__(SceneManager)
++    node._state=SimpleNamespace(mode=SceneMode.RUNNING,scene_epoch=4,task_id='task-4',obstacles=[])
++    node._state.begin_cancel=lambda *args: setattr(node._state,'mode',SceneMode.STOPPING)
++    node._state.fault=lambda reason: setattr(node._state,'mode',SceneMode.FAULT)
++    node._reported_task_id='task-4'
++    node._phase_clock=TaskPhaseClock()
++    node._terminal_outcome=None
++    node._cancel_requested=False
++    node._last_speed=0.
++    node._tracker_reason=''
++    node._ever_moved=False
++    node._action_done=False
++    node._finish_after_stop=False
++    node._stopped_since=time.monotonic()-2
++    node.contexts=[]
++    node._publish_context=lambda **kwargs: node.contexts.append(kwargs)
++    node._operation_id=lambda *args: 'failure-operation'
++    node.operations=[]
++    node._publish_operation=lambda *args,**kwargs: node.operations.append((args,kwargs))
++    node.cancel_future=Future()
++    node.cancel_calls=[]
++    node._goal_handle=SimpleNamespace(cancel_goal_async=lambda: node.cancel_calls.append(True) or node.cancel_future)
++    return node
++
++
++@pytest.mark.parametrize('task,epoch,fault', [
++    ('old-task',4,'destination_overshoot_outside_arrival_tolerance'),
++    ('task-4',3,'destination_overshoot_outside_arrival_tolerance'),
++    ('',4,'destination_overshoot_outside_arrival_tolerance'),
++    ('task-4',4,''),
++])
++def test_stale_or_unmatched_tracker_failure_cannot_cancel_task(task,epoch,fault):
++    node=tracker_failure_node()
++    node._on_tracker(String(data=json.dumps(dict(task_id=task,scene_epoch=epoch,
++        reason='trajectory_stop',fault=fault))))
++    assert not node.cancel_calls
++    assert node._state.mode==SceneMode.RUNNING
++
++
++@pytest.mark.parametrize('result_status',[GoalStatus.STATUS_CANCELED,GoalStatus.STATUS_SUCCEEDED])
++def test_tracker_failure_revokes_lease_and_remains_failed_after_native_cleanup(result_status):
++    node=tracker_failure_node()
++    message=String(data=json.dumps(dict(task_id='task-4',scene_epoch=4,
++        reason='destination_overshoot_outside_arrival_tolerance',
++        fault='destination_overshoot_outside_arrival_tolerance')))
++    node._on_tracker(message)
++    node._on_tracker(message)
++    assert node.cancel_calls==[True]
++    assert node._state.mode==SceneMode.FAULT
++    assert node.contexts[-1]=={'control_allowed':False}
++    assert node._terminal_outcome[0]==PhaseCode.FAILED
++    node.cancel_future.set_result(SimpleNamespace(goals_canceling=[True]))
++    future=Future()
++    future.set_result(SimpleNamespace(status=result_status,result=SimpleNamespace(finsh=True)))
++    node._task_result(future)
++    assert node._terminal_outcome[0]==PhaseCode.FAILED
++    assert 'tracker failure:' in node._terminal_outcome[1]
++    assert node._action_done and not node._finish_after_stop
++    assert node._state.mode==SceneMode.FAULT
++    assert node._phase_clock.code==PhaseCode.FAILED
++
++
++@pytest.mark.parametrize('cancel_response',['rejected','exception','missing_handle','no_result'])
++@pytest.mark.parametrize('late_result',['canceled','succeeded','exception'])
++def test_tracker_failure_cleanup_cannot_hide_fault_or_rearm(cancel_response,late_result):
++    node=tracker_failure_node()
++    if cancel_response=='missing_handle':node._goal_handle=None
++    node._on_tracker(String(data=json.dumps(dict(task_id='task-4',scene_epoch=4,
++        reason='destination_overshoot_outside_arrival_tolerance',
++        fault='destination_overshoot_outside_arrival_tolerance'))))
++    assert node._state.mode==SceneMode.FAULT
++    assert node._phase_clock.code==PhaseCode.FAILED
++    assert not node._finish_after_stop
++    if cancel_response=='rejected':node.cancel_future.set_result(SimpleNamespace(goals_canceling=[]))
++    elif cancel_response=='exception':node.cancel_future.set_exception(RuntimeError('native cancel transport error'))
++    elif cancel_response=='no_result':node.cancel_future.set_result(SimpleNamespace(goals_canceling=[True]))
++    assert node._state.mode==SceneMode.FAULT
++    assert node._terminal_outcome[0]==PhaseCode.FAILED
++    assert node.contexts[-1]=={'control_allowed':False}
++    if cancel_response in ('rejected','exception','missing_handle'):
++        assert node.operations[-1][1]['error_code']=='TRACKER_FAILURE_CANCEL_FAILED'
++    future=Future()
++    if late_result=='exception':future.set_exception(RuntimeError('native result transport error'))
++    else:
++        result_status=GoalStatus.STATUS_SUCCEEDED if late_result=='succeeded' else GoalStatus.STATUS_CANCELED
++        future.set_result(SimpleNamespace(status=result_status,result=SimpleNamespace(finsh=True)))
++    node._task_result(future)
++    assert node._state.mode==SceneMode.FAULT
++    assert node._phase_clock.code==PhaseCode.FAILED
++    assert not node._finish_after_stop
++    assert node.contexts[-1]=={'control_allowed':False}
+--- before/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
++++ ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
+@@ -1,5 +1,7 @@
+ """Real ROS message callback tests, without starting DDS or moving a vehicle."""
+ import json
++import copy
++import math
+ import time
+ from types import SimpleNamespace
+ 
+@@ -57,6 +59,8 @@
+     obj.geometry.speed_kmh = [0.0, 20.0]
+     obj.geometry.steer_fraction = [1.0, 0.5]
+     obj.odom_wall = obj.traj_wall = obj.last_wall = time.monotonic()
++    obj.previous_odom = obj.previous_traj = None
++    obj.previous_odom_wall = obj.previous_traj_wall = -math.inf
+     obj.sequence = 0
+     obj.stage = ((0.0, 0.0), (10.0, 0.0))
+     obj.stage_stamp = 9.0
+@@ -84,6 +88,88 @@
+     assert node.steering_limit(20/3.6) == pytest.approx(0.5)
+ 
+ 
++@pytest.mark.parametrize('kind',['odom','traj'])
++def test_future_input_waits_for_clock_using_only_fresh_previous_frame(node,kind):
++    old=getattr(node,kind)
++    future=copy.deepcopy(old);future.header.stamp=Time(sec=10,nanosec=50000000)
++    if kind=='odom':node.on_odom(future)
++    else:node.on_traj(future)
++    node.tick()
++    assert reason(node)=='tracking' and not node.fault
++    snapshot=json.loads(node.status_pub.messages[-1].data)
++    assert snapshot['odom_stamp' if kind=='odom' else 'trajectory_stamp']==10.0
++    # A future frame must never revive an expired preceding frame.
++    setattr(node,'previous_'+kind+'_wall',time.monotonic()-1)
++    node.tick()
++    assert reason(node)==('stale_state' if kind=='odom' else 'stale_trajectory')
++    assert node.command_pub.messages[-1].brake==1
++
++
++def test_future_only_state_and_pre_stage_fallback_cannot_actuate(node):
++    future=copy.deepcopy(node.odom);future.header.stamp=Time(sec=10,nanosec=50000000)
++    node.odom=future
++    node.tick()
++    assert reason(node)=='stale_state' and node.command_pub.messages[-1].brake==1
++    node.previous_odom=copy.deepcopy(future);node.previous_odom.header.stamp=Time(sec=9,nanosec=950000000)
++    node.previous_odom_wall=time.monotonic();node.stage_stamp=10.0
++    node.tick()
++    assert reason(node)=='waiting_stage_state' and not node.fault
++    assert node.command_pub.messages[-1].brake==1
++
++
++@pytest.mark.parametrize('field',['estop_command','task_type'])
++def test_received_future_stop_cannot_reuse_a_preceding_moving_trajectory(node,field):
++    future=copy.deepcopy(node.traj);future.header.stamp=Time(sec=10,nanosec=50000000)
++    getattr(future,field).command=1 if field=='estop_command' else 9
++    node.on_traj(future);node.tick()
++    assert node.command_pub.messages[-1].throttle==0
++    assert node.command_pub.messages[-1].brake==1
++    assert not node.feedback_pub.messages
++
++
++@pytest.mark.parametrize('cancel',[False,True])
++@pytest.mark.parametrize('newest_speed',[0.0,0.1])
++def test_future_truth_cannot_use_old_frame_to_prove_arrival_or_cancel(node,cancel,newest_speed):
++    node.odom.pose.pose.position.x=9.9;node.stopped_since=8.0;node.cancel=cancel
++    future=copy.deepcopy(node.odom);future.header.stamp=Time(sec=10,nanosec=50000000)
++    future.pose.pose.position.x=12.0;future.twist.twist.linear.x=newest_speed
++    node.on_odom(future);node.tick()
++    assert not node.feedback_pub.messages and not node.fault
++    if newest_speed:assert node.stopped_since is None
++
++
++def test_new_stage_cannot_use_queued_pre_stage_truth(node):
++    node.stage_stamp=10.0
++    node.odom.header.stamp=Time(sec=9,nanosec=950000000)
++    node.odom.pose.pose.position.y=500.0
++    node.tick()
++    assert reason(node)=='waiting_stage_state' and not node.fault
++    assert node.command_pub.messages[-1].brake==1
++    assert not node.feedback_pub.messages
++    node.odom.header.stamp=Time(sec=10)
++    node.odom.pose.pose.position.y=0.0
++    node.tick()
++    assert reason(node)=='tracking' and not node.fault
++    # A delayed older message arriving after current truth cannot actuate or latch.
++    node.odom.header.stamp=Time(sec=9,nanosec=950000000)
++    node.odom.pose.pose.position.y=500.0
++    node.tick()
++    assert reason(node)=='waiting_stage_state' and not node.fault
++    assert node.command_pub.messages[-1].brake==1
++
++
++def test_waiting_for_stage_truth_does_not_count_as_arrival_stability(node):
++    node.stage_stamp=10.0
++    node.odom.header.stamp=Time(sec=9,nanosec=950000000)
++    node.odom.pose.pose.position.x=9.9
++    node.stopped_since=8.0
++    node.tick()
++    assert node.stopped_since is None and not node.feedback_pub.messages
++    node.odom.header.stamp=Time(sec=10)
++    node.tick()
++    assert node.stopped_since==10.0 and not node.feedback_pub.messages
++
++
+ @pytest.mark.parametrize('condition,expected', [
+     ('state', 'stale_state'), ('trajectory', 'stale_trajectory'),
+     ('lease', 'no_task_lease'), ('empty', 'empty_trajectory'),
+@@ -153,6 +239,38 @@
+     node.traj.estop_command.command = 1
+     node.tick()
+     assert not node.feedback_pub.messages
++
++
++@pytest.mark.parametrize('x,y,yaw,expected', [
++    (10.0816, .1537, 0, 'destination_overshoot_outside_arrival_tolerance'),
++    (9.9, 0.0, .15, 'destination_heading_outside_arrival_tolerance'),
++])
++def test_destination_guard_failure_latches_without_false_arrival(node, x, y, yaw, expected):
++    import math
++    pose=node.odom.pose.pose
++    pose.position.x,pose.position.y=x,y
++    pose.orientation.z,pose.orientation.w=math.sin(yaw/2),math.cos(yaw/2)
++    node.stopped_since=8.9
++    node.tick()
++    assert node.fault==expected and reason(node)==expected
++    assert not node.feedback_pub.messages
++    assert node.command_pub.messages[-1].throttle==0
++    assert node.command_pub.messages[-1].brake==1
++    pose.position.x,pose.position.y=9.9,0.0
++    pose.orientation.z,pose.orientation.w=0.,1.
++    node.tick()
++    assert node.fault==expected and not node.feedback_pub.messages
++
++
++def test_overshoot_does_not_fail_before_verified_stop(node):
++    node.odom.pose.pose.position.x=10.0816
++    node.odom.pose.pose.position.y=.1537
++    node.odom.twist.twist.linear.x=.01
++    node.stopped_since=8.9
++    node.tick()
++    assert not node.fault and not node.feedback_pub.messages
++    assert reason(node)=='trajectory_stop'
++    assert node.command_pub.messages[-1].brake==1
+ 
+ 
+ def test_invalid_pose_and_reverse_latch_fault(node):
+--- before/docs/03_扩展任务/Extra-Task-3实施与验证记录.md
++++ docs/03_扩展任务/Extra-Task-3实施与验证记录.md
+@@ -79,3 +79,51 @@
+ ### 用户现场确认（2026-10-12）
+ 
+ 用户针对修订后实际窗口回复：“CARLA 看清了，RViz 也能切换”。据此记录CARLA车辆／路面可辨认、RViz「地图/道路」页切换通过。该确认不扩展为全部道路编辑交互、复杂几何或动态任务通过；急弯到点反馈及上述专项验收仍未关闭，ET3状态保持开放。
++
++
++## 2026-10-13 关闭验收进行中（ET3仍开放）
++
++证据根：`runs/extra-task-3/20261013/closure-20261013-094333/`。用户已确认跟踪器修复、新版重验、普通路段几何偏差≤0.05m、四项候选预算，以及静态通过后可试用/物理验收PENDING语义，批准见`approval.json`及项目契约。当前不得把试用应用成功当ET3通过。
++
++### 已实施与检查
++
++生成器v3把原先插入主路planView的短连接改成独立同平面派生道路，保持原业务控制点和端点切线。预算包含连接段、拟合控制点的含宽跨度及实际UTF-8字节；超限明确拒绝。切线解析检查与33点曲率采样并用；独立审查发现微负判别式重根遗漏，已增加导数顶点候选并按完整向量范数复核，反例成为回归。
++
++跟踪器成功仍需≤0.15m、≤8°、实际速度≤0.005m/s连续1秒；越界/近点制动而不满足成功时明确FAILED/FAULT。前一帧只用于严格时序/新鲜度门内跟踪，不能独立证明到点或取消；未来停止帧立即制动，最新移动证据清停稳计时。SceneManager拒绝迟到任务结果改写已有失败/自动恢复控制。lookahead降至0.5m，不改原生算法。
++
++界面使用“试用应用道路”，说明物理验收待完成；`road-ui-probe-1`验证读取、预览、非法编辑使候选失效、撤销及实际离屏呈现，未替代全部实际鼠标选边/路口消歧验收。
++
++### 安装态纠正（必须按版本归属）
++
++`adapter-regression-9`的256项是在源码优先路径运行；此前安装为复制副本，最近前帧终态安全修复和切线解析拒绝未装入旧真实会话。`adapter-regression-10`明确从旧安装导入得到6失败，原失败保留。`build-final-2`重新构建适配器后，`installed-source-hashes-final-2.json`核对全部28个Python实现源/安装字节一致；`adapter-installed-regression-11`真实安装态257项通过。正常入口重启至`log/startup-20261013-110039/`后独立物理重验。旧探针记录的源码hash不是进程加载指纹，不能用来宣称最终代码已联机验收。
++
++### 物理结果与未通过项
++
++旧v2全图37476个射线中87未命中；v3相同矩阵仍有5个精确端面未命中，全部在0.1mm向内有路面支持。`surface-matrix-2`仍是FAILED，不篡改为零缺面；`endpoint-precision-2`只证明有限端面数值边界。`geometry-boundary-1`普通区1312个实际边界样本在±0.05m内通过；折返、节点和重叠区域事先单列，未证明连续全图边界。
++
++`acute-calibration-4`急弯三次、`asymmetric-reverse-drive-2`已允许双向的l_104非对称反向三次原生任务成功，归属于旧安装版本，最终安全版本须单独重验。原l_53不允许所试反向，GP6004真实拒绝；未改方向或用测试补规划能力。另一宽度过渡路由经过原生反向车行路径，前向执行器不支持，失败保留。
++
++`transition-drive-2`原生任务成功但观察器仅取has_curve=True漏掉后续NavLimit，报告保留失败；修正为所有NavLimit更新后`transition-drive-3`宽度链与原生到点成功，身体角点路面缺失使物理失败。只读`seam-grid-1`1616个射线40未命中，b_26/l_47共节点附近约1–9mm空隙可复现。`transition-ray-diagnostic-1`由旧轮位置重建yaw，明确不是原角点精确重放；新探针记录角点XY/hits/frame。
++
++独立审查发现承载探针只按z计命中可能把车辆自身误作道路；新版明确只接受已确认生成路面NONE/Road标签，排除Car并保留原始命中。旧布尔承载证据不能代替排除车辆命中的重验。轮位置减名义半径是高度代理，不是直接接触力/轮胎悬空状态；CARLA 0.9.16源码GetVehiclePhysicsControl返回wheel Location与Radius，未提供该API的接触力判据。不能单凭这些代理宣称连续轮胎接触已证明。
++
++新接缝连接几何方案见`junction-seam-repair-proposal.md`，已按AGENTS第5节提交用户确认，未确认前不实施。两图完整复杂几何、专项动态/三次接缝重验、现场交互和最终交付负向/身份回读仍待完成；ET3保持开放。
++
++
++### 最终安装版追加实测
++
++`acute-final-installed-1`三次原生急弯SUCCEEDED，182个任务内物理采样均有排除车辆命中的四轮/四角路面；轮底名义代理最大绝对值≤0.000425m，原始碰撞0。该报告绑定双流非对称l_46活动world 99f60f...及已核对安装版本；不是旧默认world的整图复验。
++
++`original-map-apply-final-1`另一原图111边由正式导入/候选应用完成，原生图及配置一致、clock单调。`original-surface-final-1`20907个实际路面射线0缺面，含全部10条OFFSET_FOLD边1%步长采样；`original-boundary-final-1`普通区1207个±0.05m边界样本0失败。有限采样不证明连续全域，也不替代该图动态承载。
++
++`junction-endplanes-1.json`从transition实际bundle的OpenDRIVE末/首piece解析两路端面：40/40缺面点均在b_26/l_47横向原范围内并位于两开放端面之间，支持楔形接缝归因。端面四角/切线完整保存，未改活动地图。
++
++`final-resources-30s.json`31个代表运行资源样本：项目进程RSS峰值约13.24GiB，A4000显存峰值8003MiB/16376MiB、利用率峰值99%、温度58°C，无采样错误或热降速。仅30秒代表采样，不是长稳、上限容量、实时tick或所有道路版本性能通过；监控器原S8 passed标签不作为ET3完成判定。
++
++原图哈希仍分别为9bfbf4...与d6ec26...，112项前轮源码基线中当前12项变化均属于本轮适配器/面板/回归范围，原生算法未变化，见`source-hashes-current-1102.json`。完整最终差异/交付清理待本轮所有动作结束后记录。
++
++
++`original-acute-final-1`原图b_170首次原生任务SUCCEEDED；73个任务采样四轮下方均有非Car生成路面，名义轮底最大0.000406m，原始碰撞0、无掉落。21个采样至少一个身体角点下方无路面，严格扫掠探针FAILED，停止后续重复，保留原始角点/命中/frame。待对照原公式包络区分真实道路缺面与原生路线/长车体越界；不自动加宽、不修改算法、不把原生到点直接当全面物理验收通过。
++
++
++`body-formula-diagnostic-1`是未裁剪端点近距诊断，可能将已超端面的点算入道路，不能用于分类通过；第二轮按采样弦段投影裁剪，21个角点中17个在所有有垂足邻近道路的原侧宽之外，另4个无有效段内垂足，均不能当承载成功。该有限近似支持车体扫掠越过原几何范围，需要更严格包络审核；不把道路生成器自动加宽作为补偿。本体四轮仍有真实生成路面、零碰撞/掉落，与整车扫掠判定分别报告。
+--- before/docs/03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md
++++ docs/03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md
+@@ -1,6 +1,6 @@
+ # Extra Task 3 路段配置与物理道路需求与验收标准
+ 
+-建立日期：2026-10-10；修订日期：2026-10-12  
++建立日期：2026-10-10；修订日期：2026-10-13  
+ 任务：ET3，分A契约/可行性与B实施/物理验收  
+ 状态：**范围已确认；2026-10-12按用户澄清改为复用原生左右数量、共用宽度与原公式，不修改原生消息/规划算法；ET3B仿真侧实现及主要联机验证完成；复杂几何与现场视觉验收待完成，尚未关闭**  
+ 控制面：[阶段基线](../01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)。前置：ET2。
+@@ -53,7 +53,7 @@
+ 
+ ## 5 事务与操作门
+ 
+-复用ET1唯一协调器的准备、停稳、数据面/world切换、回读、提交、回滚。候选通过审计和资源检查后才能动活动状态；失败保留旧配置与world；回滚失败明确FAULT。
++复用ET1唯一协调器的准备、停稳、数据面/world切换、回读、提交、回滚。2026-10-13用户明确：已知无效几何或超预算拒绝；静态审计通过的候选可试用重建，界面标注物理验收待完成，can_apply/应用成功均不代表物理验收或ET3通过。候选通过静态审计和资源检查后才能动活动状态；失败保留旧配置与world；回滚失败明确FAULT。
+ 
+ ET3-T01：自车无活动任务/lease、现有停稳条件成立、无恢复事务时可申请应用。ET6加入动态车后还需全部动态车确认停稳；独立运动不能绕过此门。
+ 
+@@ -75,6 +75,6 @@
+ | T3-06 原图保护/恢复 | 原图hash不变，配置保存/恢复正确，错误地图拒绝 |
+ | T3-07 ET1回归 | 原图与双流往返切换、晚订阅Marker、clock与既有闭环继续成立 |
+ 
+-建议非连接派生区的中心线最大平面偏差≤0.05m、非路口宽度偏差≤0.05m；路口/断口派生区单列几何与可通行实测，不能掩盖偏差。曲率、网格精度、边界余量和全图资源预算在ET3A后固定。关键场景至少重复3次，正常运行非忽略碰撞与掉落为0。
++2026-10-13用户正式采用：普通路段生成中心线相对原始中心线的最大平面偏差≤0.05m、实际路面边界相对原公式边界的偏差≤0.05m（不是车辆跟踪误差）；路口/断口派生区单列几何与可通行实测，不能掩盖偏差。已确认候选资源预算：含连接段几何片段≤2000、物理道路总长≤20km、含道路宽度的任一轴跨度≤4096m、UTF-8 XODR≤4MiB；超限拒绝且活动world不变，不承诺上限性能或任意高阶CPU有界。关键场景至少重复3次，正常运行非忽略碰撞与掉落为0。
+ 
+ 计划证据：`runs/extra-task-3/<日期>/`中的几何/映射报告、配置及hash、实体承载/路线真值、事务与失败日志、构建和资源采样。完成跨包构建、安装态消费者、真实道路联机及原阶段相关回归后关闭；未支持几何或性能边界必须明示。
+--- before/maps/active_map.json
++++ maps/active_map.json
+@@ -1,8 +1,8 @@
+ {
+-  "bundle_id": "e98dec7b2f68f7f87d31c937d5ecd59a71ebb5440e39418431653e28454aa09d",
+-  "committed_at": "2026-10-12T09:05:37.206888+00:00",
+-  "manifest_path": "/home/leador/planning_sim/maps/imports/et3-e98dec7b2f68f7f87d31c937d5ecd59a71ebb5440e39418431653e28454aa09d/map_manifest.json",
++  "bundle_id": "ca6c44a744a1e980c21cb22f807681711484459115863206e912b1473752d610",
++  "committed_at": "2026-10-13T03:09:59.159579+00:00",
++  "manifest_path": "/home/leador/planning_sim/maps/imports/et3-ca6c44a744a1e980c21cb22f807681711484459115863206e912b1473752d610/map_manifest.json",
+   "map_sha256": "036ce25acf191cff23b54a7ed436d2cf3978b6fe2d0fac25f0309d6d1174e0c3",
+   "schema_version": 1,
+-  "xodr_sha256": "e1fceec3d4e7eb27d40d13616604686079eee56ee4aea6ff6e13a1b921b257c6"
++  "xodr_sha256": "49df540e874eb75d854725a424e1ab6657333cf7f2acf16d74c19669f83573e0"
+ }
+--- before/road_editor.cpp-before-trial-label
++++ ws/src/carla_sim_rviz_panel/src/road_editor.cpp
+@@ -56,7 +56,8 @@
+   form->addRow(road_info_);
+   auto * buttons = new QHBoxLayout();
+   road_preview_ = new QPushButton("预览候选", box);
+-  road_apply_ = new QPushButton("应用道路", box); road_apply_->setEnabled(false);
++  road_apply_ = new QPushButton("试用应用道路", box); road_apply_->setEnabled(false);
++  road_apply_->setToolTip("静态审计通过后可试用重建；物理验收待完成。应用成功不代表验收通过。");
+   buttons->addWidget(road_preview_); buttons->addWidget(road_apply_); form->addRow(buttons);
+   layout->addWidget(box);
+   connect(read, &QPushButton::clicked, this, &ScenePanel::readRoads);
+@@ -233,7 +234,7 @@
+         road_candidate_id_ = response->can_apply ? response->candidate_id : std::string{};
+         road_apply_->setEnabled(response->can_apply && editable_ && !map_switch_active_);
+         const auto report = QJsonDocument::fromJson(QByteArray::fromStdString(response->geometry_report_json)).object();
+-        road_info_->setText(road_info_->text() + QString("\n后端预览已准备：%1 条边；%2 项几何风险记录。尚未生效。")
++        road_info_->setText(road_info_->text() + QString("\n静态审计通过，可试用重建：%1 条边；%2 项几何风险记录。\n物理验收待完成；尚未生效。")
+           .arg(response->candidate.size()).arg(report["risks"].toArray().size()));
+         appendLog("候选报告：" + QString::fromStdString(response->report_path));
+       }, Qt::QueuedConnection);
+@@ -252,7 +253,7 @@
+       const auto response = future.get();
+       QMetaObject::invokeMethod(this, [this, response]() {
+         appendLog(responseText(response->accepted, response->error_code, response->message));
+-        if (response->accepted) {road_info_->setText("道路应用已受理，等待真实加载与回读；尚未提交。");}
++        if (response->accepted) {road_info_->setText("道路试用应用已受理，等待真实加载与回读；尚未提交。物理验收待完成。");}
+       }, Qt::QueuedConnection);
+     });
+ }
+--- before/map_switch_supervisor.py-before-trial-label
++++ ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+@@ -390,12 +390,15 @@
+                 self._road_candidate = (request.expected_epoch, active.identity, candidate)
+             response.success = True
+             response.candidate_id = candidate.identity
++            # Approved ET3 trial gate: static validity/resource checks precede
++            # preparation; runtime reconstruction/readback is still transactional.
++            # This flag never certifies physical geometry or driving acceptance.
+             response.can_apply = True
+             response.report_path = str(candidate.manifest_path)
+             response.geometry_report_json = json.dumps(geometry, ensure_ascii=False)
+             response.before = [self._road_message(RoadSetting(**v['before'])) for v in preview]
+             response.candidate = [self._road_message(RoadSetting(**v['candidate'])) for v in preview]
+-            response.message = "candidate prepared; geometric risks are reported, physical acceptance is separate"
++            response.message = "static audit passed; eligible for trial reconstruction; physical acceptance pending"
+         except Exception as exc:
+             response.success = False
+             response.can_apply = False

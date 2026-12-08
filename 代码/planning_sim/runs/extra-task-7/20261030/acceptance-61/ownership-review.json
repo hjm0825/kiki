@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-30",
+  "reviewer": "primary agent self-review",
+  "status": "CURRENT_IMPLEMENTATION_BOUNDARY_REVIEW_COMPLETE_FINAL_FREEZE_PENDING",
+  "requirements": [
+    "ET7-D03",
+    "ET7-H04",
+    "ET7-I06",
+    "T7-13"
+  ],
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py": "a58f2525eca83643a2a2dff5daac005c67ab4d11b73b01c260b5514fd6d5cf38",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py": "9611df76382b7572e025f17a329ab858d5beb11c93e8ae8959353cff80f5d97e",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_launch.py": "c1693722c36fc2bddf5554fc937b7b1af4ced18cbd5749924d3091ee1fdec8b2",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_executor.py": "ca63b4decd1fa4ed7748a5b68e9fc02d1b6d7e0748a15dbc666c7db0bf324c2e",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py": "40b41047d1596390db2ea6be7d6452fdab6045fa4ac987897032089f3a9a43b3",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py": "d1d79d87025bb5ac2e0756a72bb649a05cd633585c59096ba507cd729e17bf18",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "8e1143fba1e461056aae853abc0526da5e093e82eae30e7d6fb8b49f8fe6da3a",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": "5cf4f7a9fc23124e33df7e96cd7e77f344e522cfba647ec65373eef039a483b6",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py": "af9ad159c34479b5122c03b16154ac194bfecad9dcbd75c62b6403debedecc3b",
+    "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp": "74ee0b55f67e347d58a522c8a6e7db79dcc4ca7f59d05e35145d5fba752a8954",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "9f8e9e5c613df5d244c47aeb36368aece48a12882eeeee1b0ee25015ae870d6b"
+  },
+  "findings": [
+    {
+      "requirement": "ET7-I06",
+      "scope": "diagnostic launch/identity integration",
+      "finding": "DiagnosticAuthority creates launch-identity publisher, health subscriber and observation timer; prepare_start returns environment/pipe/generation. Supervisor _start_data_plane owns the single Popen and existing shutdown escalation. observed_launch registers evidence callbacks without respawn/retry actions. Identity recovery changes registry validity only.",
+      "sites": [
+        "diagnostic_authority.py::_initialize/_prepare_start/started/_publish",
+        "diagnostic_launch.py::managed_node/observed_launch",
+        "map_switch_supervisor.py::_start_data_plane/_stop_data_plane",
+        "diagnostic_identity.py::reconcile_sources"
+      ],
+      "test_evidence": [
+        "diagnostic-regression.xml:test.test_diagnostic_isolation",
+        "safety-regression.xml:test.test_diagnostic_identity"
+      ],
+      "conclusion": "No additional task retry, task association, world tick, or control owner in reviewed identity integration; finalize against frozen implementation."
+    },
+    {
+      "requirement": "ET7-H04",
+      "scope": "request-result/health presentation and control separation",
+      "finding": "Panel renders health and request_result separately. Verified coded active FAULT is required for red; unmapped issues prevent green. Source preserves UNKNOWN for insufficient evidence and independent recovery windows. Runtime control is computed from existing control/context/lease gates and faulted state before diagnostic observation.",
+      "sites": [
+        "module_diagnostics.cpp::ScenePanel::refreshModuleDiagnostics",
+        "diagnostic_health.py::tracker_health/RecoveryWindow",
+        "diagnostic_source.py::snapshots",
+        "runtime_node.py::_tick"
+      ],
+      "test_evidence": [
+        "safety-regression.xml:test.test_diagnostic_health",
+        "safety-regression.xml:test.test_runtime_diagnostic_wiring",
+        "safety-regression.xml:test.test_current_lease_diagnostics",
+        "diagnostic-regression.xml:test.test_diagnostic_source",
+        "carla_sim_rviz_panel-ctest.xml:module_diagnostic_render_test"
+      ],
+      "conclusion": "Current implementation and layered tests support separation. Final integration/user visual acceptance still pending."
+    },
+    {
+      "requirement": "ET7-D03 / T7-13",
+      "scope": "observation failure and original behavior",
+      "finding": "DiagnosticMetadataExecutor changes only explicitly tagged diagnostic subscriptions; business receive/execute use upstream path. Python/C++ Source publish ModuleHealth only. Diagnostic callback wrappers preserve original result/errors. Health/identity success is not read by the runtime control gate as authorization.",
+      "sites": [
+        "diagnostic_executor.py::DiagnosticMetadataExecutor",
+        "diagnostic_events.py::_failure/_emit/observe_service",
+        "diagnostic_source.py::publish",
+        "diagnostic_source.cpp:ModuleHealth publisher",
+        "runtime_node.py::_tick"
+      ],
+      "test_evidence": [
+        "diagnostic-regression.xml:test.test_diagnostic_isolation",
+        "safety-regression.xml:test.test_runtime_diagnostic_wiring",
+        "safety-regression.xml:test.test_current_lease_diagnostics"
+      ],
+      "conclusion": "Reviewed diagnostic path preserves safety ownership; not a proof of every runtime/scene control branch."
+    }
+  ],
+  "limits": [
+    "No new tests or CARLA execution in this review; prior checkpoint61 raw results reused.",
+    "Not an independent reviewer, formal proof, or complete ET7 acceptance.",
+    "Checkpoint60 is unapproved and unimplemented; reevaluate affected invariants after authorized implementation."
+  ]
+}

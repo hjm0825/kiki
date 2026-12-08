@@ -1,0 +1,214 @@
+--- runs/extra-task-4/20261014/edit-stall-125237/before/obstacle_tool.cpp
++++ ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
+@@ -1,4 +1,5 @@
+ #include "carla_sim_rviz_panel/obstacle_tool.hpp"
++#include "carla_sim_rviz_panel/obstacle_operation_results.hpp"
+ #include <algorithm>
+ #include <cmath>
+ #include <map>
+@@ -137,7 +138,7 @@
+   enum Drag {None,Move,Scale,Rotate}; Drag drag{None};
+   std::chrono::steady_clock::time_point sent, status_received;
+   QString note;
+-  std::map<std::string,Operation> terminal;
++  ObstacleOperationResults terminal;
+ 
+   bool ground(int x,int y,Ogre::Vector3 & out) const {
+     if (!panel || panel->width()==0 || panel->height()==0) return false;
+@@ -227,7 +228,7 @@
+         if(s) {
+         status_received=std::chrono::steady_clock::now();
+         if(epoch!=s->scene_epoch) {epoch=s->scene_epoch;states.clear();visuals_dirty=true;selected.clear();creating=false;
+-          queued.reset();pending=false;operation.clear();drag=None;}
++          queued.reset();pending=false;operation.clear();terminal.clear();drag=None;}
+         editable=s->state==Status::EDITABLE && s->carla_connected && s->truth_ready && s->map_ready;
+         if(!editable && !pending) {visuals_dirty=visuals_dirty || creating;creating=false;queued.reset();drag=None;}
+         }
+@@ -245,14 +246,12 @@
+       }
+       ops.swap(inbox->operations);
+     }
+-    for(auto & op:ops) if(op.state==Operation::SUCCEEDED || op.state==Operation::FAILED) terminal[op.operation_id]=op;
+-    while(terminal.size()>100) terminal.erase(terminal.begin());
+-    for(auto & entry:terminal) {auto & op=entry.second; if(pending && op.scene_epoch==epoch && op.operation_id==operation &&
+-        (op.state==Operation::SUCCEEDED || op.state==Operation::FAILED)) {
++    for(auto & op:ops) if(op.scene_epoch==epoch) terminal.remember(op);
++    if(pending) if(auto completed=terminal.take(operation,epoch)) {
++      const auto & op=*completed;
+       pending=false; operation.clear();
+       if(op.state!=Operation::SUCCEEDED) {queued.reset();drag=None;note=QString::fromStdString(op.error_code+": "+op.message);}
+       else note=creating?"左键连续摆放；右键退出候选":"拖动对象移动；拖角等比缩放；上方手柄旋转；× 删除";
+-    }
+     }
+     auto now=std::chrono::steady_clock::now();
+     if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
+--- /dev/null
++++ ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/obstacle_operation_results.hpp
+@@ -0,0 +1,44 @@
++#pragma once
++
++#include <algorithm>
++#include <deque>
++#include <optional>
++#include <string>
++#include "carla_sim_msgs/msg/operation_status.hpp"
++
++namespace carla_sim_rviz_panel {
++
++// Terminal notifications can precede the service response that supplies its ID.
++// Keep recent arrivals, never lexical ID order: IDs are opaque identities.
++class ObstacleOperationResults {
++public:
++  using Operation = carla_sim_msgs::msg::OperationStatus;
++  static constexpr std::size_t capacity = 100;
++
++  void remember(const Operation & operation) {
++    if (operation.state != Operation::SUCCEEDED && operation.state != Operation::FAILED) return;
++    auto duplicate = std::find_if(results_.begin(), results_.end(), [&](const auto & item) {
++      return item.scene_epoch == operation.scene_epoch && item.operation_id == operation.operation_id;
++    });
++    if (duplicate != results_.end()) results_.erase(duplicate);
++    results_.push_back(operation);
++    if (results_.size() > capacity) results_.pop_front();
++  }
++
++  std::optional<Operation> take(const std::string & id, uint64_t epoch) {
++    auto found = std::find_if(results_.begin(), results_.end(), [&](const auto & item) {
++      return item.scene_epoch == epoch && item.operation_id == id;
++    });
++    if (found == results_.end()) return std::nullopt;
++    auto result = *found;
++    results_.erase(found);
++    return result;
++  }
++
++  void clear() {results_.clear();}
++  std::size_t size() const {return results_.size();}
++
++private:
++  std::deque<Operation> results_;
++};
++}  // namespace carla_sim_rviz_panel
+--- /dev/null
++++ ws/src/carla_sim_rviz_panel/test/obstacle_operation_results_test.cpp
+@@ -0,0 +1,60 @@
++#include <gtest/gtest.h>
++#include "carla_sim_rviz_panel/obstacle_operation_results.hpp"
++
++using Results = carla_sim_rviz_panel::ObstacleOperationResults;
++using Operation = Results::Operation;
++
++static Operation terminal(std::string id, uint64_t epoch = 2) {
++  Operation result;
++  result.operation_id = std::move(id);
++  result.scene_epoch = epoch;
++  result.state = Operation::SUCCEEDED;
++  return result;
++}
++
++TEST(ObstacleOperationResults, FullCacheRetainsLexicallyEarlierNewCompletion) {
++  Results results;
++  for (int n = 20; n < 140; ++n) results.remember(terminal("s7-upsert-obstacle-2-"+std::to_string(n)));
++  results.remember(terminal("s7-delete-obstacle-2-167"));
++  // The service response arrives after the terminal notification.
++  auto done = results.take("s7-delete-obstacle-2-167", 2);
++  ASSERT_TRUE(done);
++  EXPECT_EQ(done->state, Operation::SUCCEEDED);
++  EXPECT_FALSE(results.take("s7-delete-obstacle-2-167", 2));
++  EXPECT_LE(results.size(), Results::capacity);
++}
++
++TEST(ObstacleOperationResults, NumericRolloverAndLongSessionsDoNotDropNewest) {
++  Results results;
++  for (int n = 1; n <= 1500; ++n) {
++    results.remember(terminal("unrelated-"+std::to_string(n)));
++    auto id = "s7-upsert-obstacle-2-"+std::to_string(n);
++    results.remember(terminal(id));
++    EXPECT_TRUE(results.take(id, 2)) << n;
++    EXPECT_LE(results.size(), Results::capacity);
++  }
++}
++
++TEST(ObstacleOperationResults, IgnoresNonterminalAndRejectsWrongEpoch) {
++  Results results;
++  auto value = terminal("operation");
++  value.state = Operation::APPLYING;results.remember(value);
++  EXPECT_FALSE(results.take("operation", 2));
++  value.state = Operation::FAILED;value.error_code = "OBSTACLE_OVERLAPS_EGO";
++  results.remember(value);
++  EXPECT_FALSE(results.take("operation", 3));
++  auto done=results.take("operation", 2);
++  ASSERT_TRUE(done);EXPECT_EQ(done->state,Operation::FAILED);
++  EXPECT_EQ(done->error_code,"OBSTACLE_OVERLAPS_EGO");
++  results.remember(value);results.clear();EXPECT_EQ(results.size(),0u);
++}
++
++TEST(ObstacleOperationResults, DuplicatesRefreshOneEntryAndEvictOldestArrival) {
++  Results results;
++  for(int n=0;n<100;++n)results.remember(terminal(std::to_string(n)));
++  results.remember(terminal("0"));results.remember(terminal("new"));
++  EXPECT_EQ(results.size(),100u);
++  EXPECT_FALSE(results.take("1",2));
++  EXPECT_TRUE(results.take("0",2));
++  EXPECT_TRUE(results.take("new",2));
++}
+--- runs/extra-task-4/20261014/edit-stall-125237/before/obstacle_tool_probe.cpp
++++ ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp
+@@ -63,8 +63,13 @@
+   std::thread worker([&](){executor.spin();});int result=0;
+   try {
+     auto abstraction=std::make_shared<rviz_common::ros_integration::RosNodeAbstraction>("et4_gui_rviz_probe");
++    int history_received=0;
++    auto history_observer=abstraction->get_raw_node()->create_subscription<Operation>("/sim/operation_status",rclcpp::QoS(50).reliable(),[&](Operation::ConstSharedPtr op){
++      if(op->operation_id.rfind("s7-upsert-obstacle-1-",0)==0)++history_received;
++    });
+     rviz_common::RenderPanel panel;panel.resize(900,700);panel.show();panel.getRenderWindow()->initialize();
+     rviz_common::VisualizationManager manager(&panel,abstraction,nullptr,abstraction->get_raw_node()->get_clock());
++    QObject::connect(&manager,&rviz_common::VisualizationManager::statusUpdate,[&](const QString & text){report["last_tool_status"]=text;});
+     panel.initialize(&manager);manager.initialize();manager.setFixedFrame("map");manager.startUpdate();
+     manager.getViewManager()->setCurrentViewControllerType("rviz_default_plugins/TopDownOrtho");
+     auto * view=manager.getViewManager()->getCurrent();view->subProp("Scale")->setValue(80.);
+@@ -75,9 +80,21 @@
+     auto mouse=[&](QEvent::Type type,int x,int y,Qt::MouseButton button,Qt::MouseButtons down){
+       QMouseEvent q(type,QPointF(x,y),button,down,Qt::NoModifier);rviz_common::ViewportMouseEvent event(&panel,&q,x,y);tool->processMouseEvent(event);pump(130);};
+     auto click=[&](int x,int y){mouse(QEvent::MouseButtonPress,x,y,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,x,y,Qt::LeftButton,Qt::NoButton);};
+-    pump(1800);tool->create("cube");pump(100);panel.getRenderWindow()->captureScreenShot((out+"/candidate.png").toStdString());
++    pump(1800);
++    if(argc>2 && std::string(argv[2])=="--terminal-churn") {
++      // More than the old cache limit, with IDs sorting after the next request.
++      // Old std::map eviction dropped the newest "gui-*" result immediately.
++      for(int n=20;n<140;++n) {
++        Operation op;op.scene_epoch=1;op.operation_id="s7-upsert-obstacle-1-"+std::to_string(n);
++        op.state=Operation::SUCCEEDED;operation_pub->publish(op);pump(60);
++      }
++      pump(1000);
++      report["history_received_by_rviz_node"]=history_received;
++      if(history_received!=120)throw std::runtime_error("history precondition incomplete");
++    }
++    tool->create("cube");pump(100);panel.getRenderWindow()->captureScreenShot((out+"/candidate.png").toStdString());
+     click(350,350);pump(300);click(570,350);pump(300);
+-    {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=2)throw std::runtime_error("continuous placement failed");}
++    {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=2)throw std::runtime_error("continuous placement failed: count="+std::to_string(array.obstacles.size()));}
+     // While still placing, click a previously placed object; must select, not create a third.
+     int before=requests;click(350,350);pump(300);
+     {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=2)throw std::runtime_error("candidate did not select existing object");}
+@@ -101,6 +118,7 @@
+     report["scale"]=scaled;report["scope"]="synthetic service peer; no CARLA or stage acceptance";
+     manager.stopUpdate();
+   } catch(const std::exception & e){report["status"]="FAILED";report["error"]=e.what();result=1;}
++  report["observed_requests"]=requests.load();report["observed_deletes"]=deletes.load();
+   QFile file(out+"/result.json");file.open(QIODevice::WriteOnly);file.write(QJsonDocument(report).toJson());
+   executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return result;
+ }
+--- runs/extra-task-4/20261014/edit-stall-125237/before/CMakeLists.txt
++++ ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -60,6 +60,9 @@
+ 
+ if(BUILD_TESTING)
+   find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(obstacle_operation_results_test test/obstacle_operation_results_test.cpp)
++  target_include_directories(obstacle_operation_results_test PRIVATE include)
++  ament_target_dependencies(obstacle_operation_results_test carla_sim_msgs)
+   ament_add_gtest(gp_fault_observer_test test/gp_fault_observer_test.cpp)
+   target_include_directories(gp_fault_observer_test PRIVATE include)
+   ament_target_dependencies(gp_fault_observer_test communication_msgs)

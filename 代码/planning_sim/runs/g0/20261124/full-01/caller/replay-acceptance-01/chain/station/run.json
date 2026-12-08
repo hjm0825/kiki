@@ -1,0 +1,95 @@
+{
+  "map": "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/chain/station/station-map.json",
+  "sha256": "af04526b0540cced30088665eec775c9fefec817b79ea7418d02eaf91ce9e512",
+  "start": {
+    "x": 191.006,
+    "y": -229,
+    "yaw": 0.0
+  },
+  "goal": {
+    "x": 342.9937446651642,
+    "y": -228.46840408598138,
+    "yaw": -3.138095044309064
+  },
+  "commands": [
+    {
+      "name": "map",
+      "cmd": [
+        "/tmp/g0-caller-ykb1lr1g/route_map_server/route_map_server",
+        "--ros-args",
+        "-p",
+        "map_file:=/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/chain/station/station-map.json"
+      ],
+      "pid": 3
+    },
+    {
+      "name": "gp",
+      "cmd": [
+        "/tmp/g0-install-on-7d78_t54/opt/ros/humble/lib/route_planner/route_planner_node",
+        "--ros-args",
+        "-p",
+        "move_base.vehicle.chassis_type:=10",
+        "-p",
+        "route_planner.glog_dir:=/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/chain/station/glog",
+        "-r",
+        "/map/get_route_map:=/callroutemap"
+      ],
+      "pid": 4
+    },
+    {
+      "name": "move_base",
+      "cmd": [
+        "/tmp/g0-caller-ykb1lr1g/move_base/move_base"
+      ],
+      "pid": 5
+    },
+    {
+      "name": "observer",
+      "cmd": [
+        "/tmp/g0-cxx-observer-trfoaumd/observer",
+        "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/chain/station",
+        "191.006",
+        "-229",
+        "0.0",
+        "342.9937446651642",
+        "-228.46840408598138",
+        "-3.138095044309064",
+        "station"
+      ],
+      "pid": 6
+    }
+  ],
+  "observer_status": 0,
+  "exit": {
+    "observer": 0,
+    "move_base": 0,
+    "gp": 0,
+    "map": 0
+  },
+  "resource_before_stop": {
+    "move_base": {
+      "VmHWM": "42788 kB",
+      "VmRSS": "42788 kB",
+      "Threads": "16",
+      "user_ticks": 5,
+      "system_ticks": 13,
+      "ticks_per_second": 100
+    },
+    "gp": {
+      "VmHWM": "40804 kB",
+      "VmRSS": "40804 kB",
+      "Threads": "37",
+      "user_ticks": 3,
+      "system_ticks": 4,
+      "ticks_per_second": 100
+    },
+    "map": {
+      "VmHWM": "34856 kB",
+      "VmRSS": "34856 kB",
+      "Threads": "36",
+      "user_ticks": 10,
+      "system_ticks": 12,
+      "ticks_per_second": 100
+    }
+  }
+}

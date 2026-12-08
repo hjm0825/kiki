@@ -1,0 +1,34 @@
+{
+  "record_id": "ET8-RUNTIME-20261104-01",
+  "status": "PREPARED_NOT_EXECUTED",
+  "scope": "one 10m clear-path startup/task/end-state/recording/owned-stop smoke; does not prove static avoidance",
+  "source_script": "runs/extra-task-7/20261102/acceptance-63/endpoint-plan/probe-endpoints.py",
+  "source_sha256": "35e14ce081f36be1523bb01d397689d02b5d1181e04ab4da2eadc450a6715f9f",
+  "adapted_script": "probe-endpoint-01.py",
+  "adapted_sha256": "25c7a9db3b8f0747e6c5e642f4be9da2a6802cd81739417d95ad4f93dfa7efe1",
+  "budget": {
+    "total_observation_seconds": 900,
+    "task_seconds": 180,
+    "owned_stop_seconds": 150,
+    "max_evidence_bytes": 10737418240,
+    "max_observer_bytes": 536870912
+  },
+  "authority": "user authorizes ET8 through acceptance; only A owned session and public scene/task services",
+  "guards": [
+    "no existing A session",
+    "CARLA port free",
+    "no pre-existing obstacles/motions",
+    "source frozen during run",
+    "no trajectory/control or safety compensation",
+    "actual requested goal; do not report canceled timeout as success",
+    "only stop matching owned launcher",
+    "retain original aggregate/failed evidence"
+  ],
+  "pending_required_cases": [
+    "static obstacle native bypass and blocked native stop",
+    "cancellation/recovery",
+    "candidate changed branches",
+    "platform regression",
+    "fresh clone/final commit recovery"
+  ]
+}

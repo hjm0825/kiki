@@ -1,0 +1,32 @@
+[0.697s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:
+	'local_path_planner' is in: /home/leador/planning_sim/ws/install/local_path_planner
+	'move_base' is in: /home/leador/planning_sim/ws/install/move_base
+	'carla_sim_msgs' is in: /home/leador/planning_sim/ws/install/carla_sim_msgs
+If a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.
+If the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.
+
+If you understand the risks and want to override a package anyways, add the following to the command line:
+	--allow-overriding carla_sim_msgs local_path_planner move_base
+
+This may be promoted to an error in a future release of colcon-override-check.
+Starting >>> carla_sim_msgs
+Finished <<< carla_sim_msgs [15.7s]
+Starting >>> local_path_planner
+Starting >>> move_base
+--- stderr: local_path_planner
+** WARNING ** io features related to pcap will be disabled
+CMake Error at /opt/ros/humble/share/ament_cmake_target_dependencies/cmake/ament_target_dependencies.cmake:66 (message):
+  ament_target_dependencies() PUBLIC keyword is only allowed before the
+  package names
+Call Stack (most recent call first):
+  CMakeLists.txt:63 (ament_target_dependencies)
+
+
+---
+Failed   <<< local_path_planner [3.81s, exited with code 1]
+Aborted  <<< move_base [33.7s]
+
+Summary: 1 package finished [50.0s]
+  1 package failed: local_path_planner
+  1 package aborted: move_base
+  2 packages had stderr output: local_path_planner move_base

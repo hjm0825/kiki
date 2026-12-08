@@ -1,0 +1,104 @@
+{
+  "source_task": "/home/leador/planning_sim/log/startup-20260928-171430/tasks/s8-1-1790587011948-5",
+  "samples": 1708,
+  "sample_coverage": 1.0,
+  "minimum_m": 4.689956050820388,
+  "first_stop_m": 4.689997991647199,
+  "stopped_min_m": 4.689956050820388,
+  "final_m": 4.689956050820388,
+  "stop_duration_sim_seconds": 58.15000086600003,
+  "nearest_obstacle": "s8-cone-1",
+  "threshold_m": 0.5,
+  "threshold_met": true,
+  "frame_timing": {
+    "samples": 1708,
+    "wall_span_seconds": 85.35041576300046,
+    "simulation_span_seconds": 85.35000127100001,
+    "realtime_factor": 0.9999951436440381,
+    "truth_rate_hz": 19.999902575049756,
+    "wall_period_seconds": {
+      "mean": 0.05000024356356207,
+      "p95": 0.05142482500014012,
+      "max": 0.06561896899984276,
+      "over_75ms_intervals": 0
+    },
+    "sim_time_regressions": 0,
+    "nonpositive_wall_intervals": 0
+  },
+  "acceptance": {
+    "schema_version": 1,
+    "scenario": "obstacle_stop",
+    "passed": true,
+    "first_failure": "",
+    "checks": [
+      {
+        "name": "structured_evidence_complete",
+        "passed": true,
+        "detail": "writer_error='', dropped=0"
+      },
+      {
+        "name": "rosbag_complete",
+        "passed": true,
+        "detail": "{\"duration_wall_seconds\": 85.35313756999949, \"enabled\": true, \"return_code\": 0, \"started\": true}"
+      },
+      {
+        "name": "no_collision",
+        "passed": true,
+        "detail": "non_ignored=0"
+      },
+      {
+        "name": "cross_track_error",
+        "passed": true,
+        "detail": "max=0.18430043008248992, limit=0.5"
+      },
+      {
+        "name": "final_stop",
+        "passed": true,
+        "detail": "speed=1.2358005320145694e-10, limit=0.05"
+      },
+      {
+        "name": "sim_time_monotonic",
+        "passed": true,
+        "detail": "sim_regressions=0, nonpositive_wall=0"
+      },
+      {
+        "name": "terminal_semantics",
+        "passed": true,
+        "detail": "outcome=CANCELED; obstacle wait is archived by cancel"
+      },
+      {
+        "name": "vehicle_moved",
+        "passed": true,
+        "detail": "max_speed=0.7923639986898229"
+      },
+      {
+        "name": "algorithm_obstacle_stop",
+        "passed": true,
+        "detail": "observed=True"
+      },
+      {
+        "name": "obstacle_clearance_valid",
+        "passed": true,
+        "detail": "samples=1708, invalid=0, missing_obstacle_frames=0, error=''"
+      },
+      {
+        "name": "obstacle_clearance_threshold",
+        "passed": true,
+        "detail": "stopped_min=4.689956050820388, limit=0.5"
+      },
+      {
+        "name": "obstacle_stop_hold",
+        "passed": true,
+        "detail": "sim_duration=58.15000086600003, limit=1.0"
+      }
+    ],
+    "thresholds": {
+      "final_position_m": 0.3,
+      "final_heading_rad": 0.17453292519943295,
+      "stopped_speed_mps": 0.05,
+      "stopped_hold_seconds": 1.0,
+      "cross_track_error_max_m": 0.5,
+      "obstacle_clearance_m": 0.5
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-02",
+  "reviewer": "native_attribution independent reviewer",
+  "status": "PASS_STATIC_PLAN_REVIEW__NOT_EXECUTED",
+  "scope": "Only writer180-plan scripts changed; production and old failed evidence unchanged.",
+  "fixes": [
+    "MotionState definition has string error, no error_code. Replaced property and retain exact motion interruption snapshot and elapsed time.",
+    "Before normal stop, require own launcher.pid or already-exited empty registry. Refuse to stop mismatched session."
+  ],
+  "verified": [
+    "Observation timer begins only after StartTask operation succeeded. Thus full180s is at least180s after request, not shortened by operation wait.",
+    "First native stop records one qualifying interval but does not return; loop completes only at>=180s after observation start.",
+    "Task FAILED/CANCELED/SUCCEEDED, scene fault, or motion not RUNNING/nonempty error fail the run immediately, preserving failure. No reset/retry/replacement window.",
+    "Original public150m goal, lead20m ahead,0.2m/s route and l_53 obstype0 unchanged. Native stop still requires OBSTACLE_STOPPED, control allowed, speed<0.05, prior active>1s, lead RUNNING/moving and1s consecutive qualifying sim interval.",
+    "Public task cancellation occurs only after full observation or failure cleanup. Own motion stop/delete and map restore occur after task cleanup.",
+    "Single dynamic case, empty registry and CARLA port check. Existing 1200s/12GiB bounds; one observer/resource set.",
+    "Source, installed executables and all plan Python scripts frozen with hashes; observer/resource termination and process cleanup checked.",
+    "All Python scripts AST parse successfully; no simulation or tests launched by reviewer."
+  ],
+  "limits": [
+    "Plan reports collected pending independent raw causal/archive audit, never full acceptance from probe exit alone.",
+    "180-second non-reproduction does not resolve the old writer internal stall cause.",
+    "Runtime/recorder/trajectory gates remain production-owned. Raw review must check all180s, including trajectory stale and leases, beyond current probe stop labels.",
+    "Resource sampling and existing independent observer add measured observation overhead, retained in raw evidence."
+  ],
+  "artifacts": [
+    "independent-review-fixes.patch",
+    "provenance.json"
+  ],
+  "plan_sha256": {
+    "gpu-observation-23.py": "82c2c74355f31c30b45213525e379e356e74e3dac6881968b43dcb598d9008fe",
+    "sample-resources-23.py": "bdba390c0be48436c41576bc45d09f6e89459f0d5b7cd21774f6b9c4662beb6e",
+    "observe_live.py": "16bc34bfad365df1db0302f2b654b2f14148046ca800c85d2117384e1640e88b",
+    "run-combined.py": "712812221e1b392203f76b9a576878cb024a23d8cd54e1021b5e4dd38b252f42",
+    "probe-dynamic-native.py": "490f720a6ec66a8e1828bbc8025bd42252b0b4653749a44eb4cdea74cd448dfd"
+  }
+}

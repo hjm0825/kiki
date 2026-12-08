@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "real_timeout_case": {
+    "pid": 4,
+    "pgid": 4,
+    "isolated_validation_group": true,
+    "timeout": true,
+    "group_before_term": [
+      {
+        "pid": 4,
+        "pgid": 4,
+        "sid": 4,
+        "start_ticks": 2136326,
+        "cmd": "/home/leador/planning_sim/venv/bin/python -c import subprocess,sys,time; from pathlib import Path; child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(60)']); outside=subprocess.Popen([sys.executable,'-c','import time; time.sleep(60)'],start_new_session=True); Path(sys.argv[1]).write_text(str(outside.pid)); time.sleep(60) /home/leador/planning_sim/runs/extra-task-5/20261015/witness-physical-151349/group-fixture-av1z_vji/outside.pid "
+      },
+      {
+        "pid": 5,
+        "pgid": 4,
+        "sid": 4,
+        "start_ticks": 2136329,
+        "cmd": "/home/leador/planning_sim/venv/bin/python -c import time; time.sleep(60) "
+      }
+    ],
+    "validation_group_signal": "SIGTERM",
+    "group_after_term": [],
+    "clients_confirmed_exited": true,
+    "separate_session_dummy_untouched": true
+  },
+  "fail_closed_error_cases": [
+    {
+      "name": "timeout_scan_error",
+      "status": "PASS",
+      "record": {
+        "pid": 99990000,
+        "pgid": 99990000,
+        "isolated_validation_group": true,
+        "timeout": true,
+        "exit_confirmation_error": "PermissionError('fixture scan')",
+        "clients_confirmed_exited": false
+      }
+    },
+    {
+      "name": "timeout_signal_error",
+      "status": "PASS",
+      "record": {
+        "pid": 99990000,
+        "pgid": 99990000,
+        "isolated_validation_group": true,
+        "timeout": true,
+        "group_before_term": [],
+        "exit_confirmation_error": "PermissionError('fixture signal')",
+        "clients_confirmed_exited": false
+      }
+    },
+    {
+      "name": "normal_exit_scan_error",
+      "status": "PASS",
+      "record": {
+        "pid": 99990000,
+        "pgid": 99990000,
+        "isolated_validation_group": true,
+        "exit_confirmation_error": "PermissionError('fixture scan')",
+        "clients_confirmed_exited": false
+      }
+    }
+  ],
+  "limit": "Disposable Python processes only; confirms verification group containment, not production shutdown reliability"
+}

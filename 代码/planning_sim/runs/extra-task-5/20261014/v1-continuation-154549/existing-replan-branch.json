@@ -1,0 +1,18 @@
+{
+  "status": "SOURCE_AUDIT_ONLY_NOT_RUNTIME_VERIFIED",
+  "source": "ws/src/move_base/src/move_base.cpp:2992",
+  "conditions": [
+    "compute_velocity_command false",
+    "ctx.error_code == ERROR_OBSTACLE_STOP",
+    "increment wait_count; current_count / 10 >= int(wait_obs_time_)"
+  ],
+  "effects": [
+    "publish_zero_velocity(obstacle_stop)",
+    "feedback.statecode7",
+    "wait_obs_time=static_wait_obs_time",
+    "wait_count=-1",
+    "ctx.updateglobalplan=true",
+    "ACTION_TYPE_ROUTE_PLAN becomes ACTION_TYPE_ROUTE_REPLAN"
+  ],
+  "verification_boundary": "measure actual waiting and raw route requests/results; do not assume mode2 exclusive or new blockage strategy; absence/failure recorded, no added algorithm"
+}

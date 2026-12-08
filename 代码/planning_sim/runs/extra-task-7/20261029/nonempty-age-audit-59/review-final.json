@@ -1,0 +1,110 @@
+{
+  "reviewer": "independent review_shutdown57",
+  "status": "CONFIRMED_FAIL_OR_GAP_WITH_VALID_FINITE_AGE_OBSERVATIONS",
+  "checks": {
+    "same135_scoped_calls": true,
+    "exact_original_age_and_call_bounds": true,
+    "all_original_strict_integer_age_gates": true,
+    "all_callbacks_within_recorded_lifecycle": true,
+    "same135_fit_tighter_independent_recorded_window": true,
+    "nine_missing_same_raw_bag_candidates": true,
+    "missing_headers_precede_bag_first": true,
+    "raw_bag_1point55_simsecond_gap": true,
+    "original_fail_or_gap_preserved": true
+  },
+  "failures": [],
+  "streams": {
+    "planning_input": {
+      "calls": 45,
+      "min_age_ns": 0,
+      "max_age_ns": 50000001
+    },
+    "decider_output": {
+      "calls": 45,
+      "min_age_ns": 0,
+      "max_age_ns": 0
+    },
+    "planning_result": {
+      "calls": 45,
+      "min_age_ns": 0,
+      "max_age_ns": 0
+    }
+  },
+  "gaps": [
+    {
+      "stream": "planning_result",
+      "stamp_ns": 23372740133,
+      "call_token": "7"
+    },
+    {
+      "stream": "planning_input",
+      "stamp_ns": 23372740133,
+      "call_token": "12"
+    },
+    {
+      "stream": "decider_output",
+      "stamp_ns": 23372740133,
+      "call_token": "13"
+    },
+    {
+      "stream": "planning_result",
+      "stamp_ns": 23872740141,
+      "call_token": "12"
+    },
+    {
+      "stream": "planning_input",
+      "stamp_ns": 23872740141,
+      "call_token": "22"
+    },
+    {
+      "stream": "decider_output",
+      "stamp_ns": 23872740141,
+      "call_token": "23"
+    },
+    {
+      "stream": "planning_result",
+      "stamp_ns": 24372740148,
+      "call_token": "17"
+    },
+    {
+      "stream": "planning_input",
+      "stamp_ns": 24372740148,
+      "call_token": "32"
+    },
+    {
+      "stream": "decider_output",
+      "stamp_ns": 24372740148,
+      "call_token": "33"
+    }
+  ],
+  "bag": {
+    "first_timestamp_ns": 24422740149,
+    "last_timestamp_ns": 45422740462,
+    "messages": 7857,
+    "task_accepted_sim_ns": 22872740126,
+    "prefix_gap_ns": 1550000023
+  },
+  "additional_recorded_window_check": {
+    "begin_ns": 14863104445273,
+    "end_ns": 14885612967504,
+    "interpretation": "All135 also fit intersection with independent recorder lifecycle receive times; original window/result were not changed."
+  },
+  "limits": [
+    "Nine absent sampled consumer messages are a lower-bound evidence gap, not exact total dropped messages.",
+    "Source age0..50ms is finite observed header age, not every callback/internal measurement/wall-clock freshness.",
+    "Completed metadata candidate matching is not unique request causality. PlanningResult input header frame is not stored in this completed evidence, so exact consumed-frame matching cannot be proven for that stream.",
+    "Current source equivalence is not historicalELF identity.",
+    "Original56 S8 aggregate=false and57 timing failure remain."
+  ],
+  "raw_sha256": {
+    "log/startup-20261029-135157/tasks/s8-1-1793253155069-11/rosbag/data/data_0.db3": "d8dff91fb8a1944a1a5ab71d7e15babec1f7f476713460fe050bd99699dab41a",
+    "log/startup-20261029-135157/diagnostics-d59e56d08c7342ca9ecc3b4bb1b8faa7.jsonl": "cdd05e35a2826f4a0b5fccfc5292f8c4a99eb3c48ce356adca60413405aae8b6",
+    "log/startup-20261029-135157/tasks/s8-1-1793253155069-11/task_events.jsonl": "73aeb727f85846563780bbfdb1f3dcbe9038bdc290e3ae3db70202477049cf04"
+  },
+  "startup_mechanism_review": {
+    "recorder_log_clock_wait_wall_seconds": 1.0209462642669678,
+    "source_chain": "task_recorder._on_context -> _start_task -> _start_bag(Popen) -> publish recording=True; scene _start_task publishes TASK_ACCEPTED(control_false) then immediately send_goal_async; no bag readiness barrier",
+    "interpretation": "Current source and original recorder log support a concrete asynchronous startup gap mechanism;1.02s clock wait is wall time and1.55s prefix gap is simulated time, not directly equal. No claim that every missing payload is uniquely attributable to one clock-wait step.",
+    "complete_semantics": "Manifest complete/queue_drop0/process_exit0 do not establish initial rosbag coverage. Original59 FAIL_OR_GAP retained."
+  }
+}

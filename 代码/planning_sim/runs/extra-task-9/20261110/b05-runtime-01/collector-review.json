@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-10",
+  "scope": "D5-T01 authorized collector review; not runtime PASS",
+  "syntax": {
+    "probe-b05.py": "passed",
+    "restore-b01.py": "passed"
+  },
+  "mutation_services": [
+    "LoadScene",
+    "UpsertObstacle",
+    "SaveScene",
+    "StartTask (once)",
+    "CancelTask (cleanup)"
+  ],
+  "no_algorithm_or_parameter_edits": true,
+  "no_map_selection_write": true,
+  "checks": [
+    "no publishers/ticks/control/teleport",
+    "same-world B01 map identity before startup",
+    "six actual cubes and six valid static predictions",
+    "native SaveScene then real LoadScene and layout check",
+    "one 40m StartTask, 180s observation",
+    "500s main and 250s recovery including shutdown",
+    "separate zero-task B01 recovery",
+    "existing outputs refuse overwrite",
+    "source hashes and owned launcher verified before/after"
+  ],
+  "limits": {
+    "total_seconds": 750,
+    "raw_bytes": 10737418240,
+    "observer_bytes": 536870912
+  },
+  "notes": "Native arrival is collection outcome only; narrow capability assessed offline from original outputs and logs."
+}

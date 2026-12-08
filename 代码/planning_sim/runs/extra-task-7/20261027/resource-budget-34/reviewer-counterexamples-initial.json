@@ -1,0 +1,216 @@
+{
+  "status": "REPRODUCED_PRE_CORRECTION",
+  "gpu_old_high": {
+    "health": "FAULT",
+    "active": [
+      {
+        "code": "GPU_MEMORY_PRESSURE",
+        "scope": "host/resources/gpu/GPU-test/old/85",
+        "severity": 1
+      },
+      {
+        "code": "GPU_MEMORY_PRESSURE",
+        "scope": "host/resources/gpu/GPU-test/old/95",
+        "severity": 2
+      }
+    ],
+    "errors": {},
+    "windows": {
+      "ready": true,
+      "cpu_covered_ns": 30000000000,
+      "cpu_average_percent": 1.0,
+      "cpu_window_ns": 30000000000,
+      "cpu_intervals": 30,
+      "memory_duration_ns": 5000000000,
+      "memory": {
+        "ram": {
+          "used_percent": 50.0,
+          "continuous_high_ns": {
+            "85": 0,
+            "95": 0
+          }
+        },
+        "gpu/GPU-test/old": {
+          "used_percent": 96.0,
+          "continuous_high_ns": {
+            "85": 30000000000,
+            "95": 30000000000
+          }
+        }
+      }
+    }
+  },
+  "gpu_changed": {
+    "health": "UNKNOWN",
+    "active": [
+      {
+        "code": "GPU_MEMORY_PRESSURE",
+        "scope": "host/resources/gpu/GPU-test/old/85",
+        "severity": 1
+      },
+      {
+        "code": "GPU_MEMORY_PRESSURE",
+        "scope": "host/resources/gpu/GPU-test/old/95",
+        "severity": 2
+      },
+      {
+        "code": "OBSERVATION_UNAVAILABLE",
+        "scope": "host/resources/coverage",
+        "severity": 1
+      }
+    ],
+    "errors": {
+      "counter_sources": "counter source set changed or missing",
+      "counter_baseline": "first interval or changed source; no counter delta yet",
+      "pressure_identity": "known pressure source no longer observed; cannot infer recovery",
+      "cpu_pressure_window": "complete30s interval unavailable; partial average is not final"
+    },
+    "windows": {
+      "ready": false,
+      "interrupted": true
+    }
+  },
+  "gpu_new_low_after_complete_window": {
+    "health": "UNKNOWN",
+    "active": [
+      {
+        "code": "GPU_MEMORY_PRESSURE",
+        "scope": "host/resources/gpu/GPU-test/old/85",
+        "severity": 1
+      },
+      {
+        "code": "GPU_MEMORY_PRESSURE",
+        "scope": "host/resources/gpu/GPU-test/old/95",
+        "severity": 2
+      },
+      {
+        "code": "OBSERVATION_UNAVAILABLE",
+        "scope": "host/resources/coverage",
+        "severity": 1
+      }
+    ],
+    "errors": {
+      "pressure_identity": "known pressure source no longer observed; cannot infer recovery",
+      "cpu_pressure_window": "complete30s interval unavailable; partial average is not final"
+    },
+    "windows": {
+      "ready": false,
+      "interrupted": true
+    }
+  },
+  "cpu_high": {
+    "health": "FAULT",
+    "active": [
+      {
+        "code": "CPU_PRESSURE",
+        "scope": "host/resources/cpu/85",
+        "severity": 1
+      },
+      {
+        "code": "CPU_PRESSURE",
+        "scope": "host/resources/cpu/95",
+        "severity": 2
+      }
+    ],
+    "errors": {},
+    "windows": {
+      "ready": true,
+      "cpu_covered_ns": 30000000000,
+      "cpu_average_percent": 96.0,
+      "cpu_window_ns": 30000000000,
+      "cpu_intervals": 30,
+      "memory_duration_ns": 5000000000,
+      "memory": {
+        "ram": {
+          "used_percent": 50.0,
+          "continuous_high_ns": {
+            "85": 0,
+            "95": 0
+          }
+        },
+        "gpu/GPU-test/old": {
+          "used_percent": 0.0,
+          "continuous_high_ns": {
+            "85": 0,
+            "95": 0
+          }
+        }
+      }
+    }
+  },
+  "gap": {
+    "health": "UNKNOWN",
+    "active": [
+      {
+        "code": "CPU_PRESSURE",
+        "scope": "host/resources/cpu/85",
+        "severity": 1
+      },
+      {
+        "code": "CPU_PRESSURE",
+        "scope": "host/resources/cpu/95",
+        "severity": 2
+      },
+      {
+        "code": "OBSERVATION_UNAVAILABLE",
+        "scope": "host/resources/coverage",
+        "severity": 1
+      }
+    ],
+    "errors": {
+      "sample_cadence": "sampling start gap outside (0,1.5s]; continuous interval broken",
+      "cpu_pressure_window": "complete30s interval unavailable; partial average is not final"
+    },
+    "windows": {
+      "ready": false,
+      "interrupted": true
+    }
+  },
+  "first_valid_after_gap": {
+    "health": "FAULT",
+    "active": [
+      {
+        "code": "CPU_PRESSURE",
+        "scope": "host/resources/cpu/85",
+        "severity": 1
+      },
+      {
+        "code": "CPU_PRESSURE",
+        "scope": "host/resources/cpu/95",
+        "severity": 2
+      },
+      {
+        "code": "OBSERVATION_UNAVAILABLE",
+        "scope": "host/resources/coverage",
+        "severity": 1
+      }
+    ],
+    "errors": {
+      "cpu_pressure_window": "complete30s interval unavailable; partial average is not final"
+    },
+    "windows": {
+      "ready": false,
+      "cpu_covered_ns": 0,
+      "cpu_average_percent": null,
+      "cpu_window_ns": 30000000000,
+      "cpu_intervals": 0,
+      "memory_duration_ns": 5000000000,
+      "memory": {
+        "ram": {
+          "used_percent": 50.0,
+          "continuous_high_ns": {
+            "85": 0,
+            "95": 0
+          }
+        },
+        "gpu/GPU-test/old": {
+          "used_percent": 0.0,
+          "continuous_high_ns": {
+            "85": 0,
+            "95": 0
+          }
+        }
+      }
+    }
+  }
+}

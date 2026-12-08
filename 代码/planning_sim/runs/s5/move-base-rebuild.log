@@ -1,0 +1,35 @@
+[0.388s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:
+	'move_base' is in: /home/leador/planning_sim/ws/install/move_base
+If a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.
+If the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.
+
+If you understand the risks and want to override a package anyways, add the following to the command line:
+	--allow-overriding move_base
+
+This may be promoted to an error in a future release of colcon-override-check.
+Starting >>> move_base
+--- stderr: move_base
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::pub_state_thread()’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1937:10: warning: variable ‘offset_x’ set but not used [-Wunused-but-set-variable]
+ 1937 |   double offset_x = -104.57;
+      |          ^~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:1938:10: warning: variable ‘offset_y’ set but not used [-Wunused-but-set-variable]
+ 1938 |   double offset_y = -133.55;
+      |          ^~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘void move_base_ros2::MoveBase::run_control_cycle(move_base_ros2::MoveBase::ExecuteContext&)’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:2730:23: warning: comparison of integer expressions of different signedness: ‘std::__atomic_base<int>::__int_type’ {aka ‘int’} and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2730 |     if (currentcurve_ < ctx.global_path.curves.size()) {
+      |         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp: In member function ‘bool move_base_ros2::MoveBase::get_limit(double, double, sta_common_msgs::msg::NavLimit&)’:
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3511:33: warning: unused parameter ‘x’ [-Wunused-parameter]
+ 3511 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                          ~~~~~~~^
+/home/leador/planning_sim/ws/src/move_base/src/move_base.cpp:3511:43: warning: unused parameter ‘y’ [-Wunused-parameter]
+ 3511 | bool MoveBase::get_limit(double x, double y, sta_common_msgs::msg::NavLimit & limit)
+      |                                    ~~~~~~~^
+---
+[Processing: move_base]
+Finished <<< move_base [57.8s]
+
+Summary: 1 package finished [58.1s]
+  1 package had stderr output: move_base

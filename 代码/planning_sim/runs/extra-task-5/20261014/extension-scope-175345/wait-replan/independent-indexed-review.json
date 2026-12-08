@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/et5_native_audit",
+  "status": "NO_REMAINING_STATIC_BLOCKER",
+  "review_type": "Indexed evidence storage and prior acceptance-gate preservation",
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "protocol_sha256": "9fbfa18b1a3378374005cf4d3147883c4b84001f78e18f73523e17dab14b0b5f",
+  "reviewed_script_hashes": {
+    "point_limits.py": "6dc0e1d095150b96e42290f52f84e9da4961feff9ec14dd91931c8f2407263ea",
+    "restore_baseline.py": "f001da95eee92db5b566f62c10d06ccc55c528db0b6d07f207a8d72ab422b36c",
+    "verify_ready.py": "f4146f15bac373cf2215b8f8b5b3996fb38d77c10036bc56fd77b89d552c9e31",
+    "preserve_scene.py": "e918eba885f40ed68b2e2236f01b12f0f4973c790cc914d41462a30e16d9d407",
+    "run_replan.py": "2f4095b9826e068c31d9aa95999a7e7cb7922c572e9762ad7218cd8fc20e5736",
+    "replan_probe.py": "89cc50a9deb73797702419ef79838dd5fb1540f91baa83432d671547eb83078c"
+  },
+  "checks": {
+    "protocol_hashes": "ALL_MATCH",
+    "python_ast": "PASS",
+    "control_index": "GLOBAL_ZERO_BASED_INDEX_IN_MIXED_PLANNING_RESULT_STREAM",
+    "trajectory_index": "FIXED_BEFORE_READ_AND_SHARED_BY_GATE_WINDOW_DIAGNOSTIC",
+    "case_raw_references": "IDENTITY_MAPPING_TO_FINAL_JSONL_ROWS_AFTER_CALLBACK_SHUTDOWN",
+    "telemetry_tail": "WRITTEN_AFTER_CLEANUP_EXECUTOR_SHUTDOWN_AND_JOIN",
+    "raw_message_repetition": "FULL_PRIMARY_STREAMS_WRITTEN_ONCE_AFTER_CLEANUP",
+    "acceptance_gates": "UNCHANGED_BY_STORAGE_REVISION",
+    "old_failed_large_snapshot": "MUST_REMAIN_UNCHANGED"
+  },
+  "remaining_execution_preconditions": [
+    "Previous run normal restoration must finish and be verified",
+    "Fresh public scene save and actual 21-object verification before this series",
+    "Use matching frozen protocol and script hashes"
+  ],
+  "limitations": [
+    "Static review does not establish runtime acceptance or throughput bounds",
+    "In-memory raw capture still grows with received data; no claim of unbounded-duration support",
+    "Finite received physical and ROS evidence only; no continuous or lossless guarantee"
+  ]
+}

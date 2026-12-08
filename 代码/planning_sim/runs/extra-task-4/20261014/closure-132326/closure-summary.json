@@ -1,0 +1,122 @@
+{
+  "status": "CLOSED_ACCEPTED_FINITE_SCOPE",
+  "date": "2026-10-14",
+  "ET3": "CLOSED_ACCEPTED_FINITE_SCOPE",
+  "ET4_closed": true,
+  "ET5_ET7_started": false,
+  "manual_acceptance": "PASS_REPORTED_CURRENT_USE (user: 那我现在使用没有发现问题了)",
+  "active_session": "/home/leador/planning_sim/log/startup-20261014-135740",
+  "restored_obstacles": 21,
+  "scene_state": {
+    "header": {
+      "stamp": {
+        "sec": 151,
+        "nanosec": 706425072
+      },
+      "frame_id": "map"
+    },
+    "scene_epoch": 2,
+    "map_name": "effective",
+    "map_hash": "036ce25acf191cff23b54a7ed436d2cf3978b6fe2d0fac25f0309d6d1174e0c3",
+    "bundle_id": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
+    "world_sha256": "3ecf0577bc227f56d405d3d135b9b476cbd7ca2b9cb15d31eb02f69cd17cc2e2",
+    "state": 1,
+    "carla_connected": true,
+    "truth_ready": true,
+    "map_ready": true,
+    "algorithms_ready": true,
+    "tracker_ready": true,
+    "recording": false,
+    "run_id": "",
+    "fault_reason": "",
+    "carla_frame": 0,
+    "actual_speed_mps": 1.5081104143277457e-09
+  },
+  "latency": {
+    "status": "PASS_LIVE_LATENCY_AND_RAPID",
+    "input_events": 560,
+    "measurements": 144,
+    "samples_by_kind": {
+      "cube/create": 1,
+      "cube/move": 16,
+      "cube/scale": 8,
+      "cube/rapid-two-gestures": 10,
+      "cube/delete": 1,
+      "cuboid/create": 1,
+      "cuboid/move": 16,
+      "cuboid/scale": 8,
+      "cuboid/rapid-two-gestures": 10,
+      "cuboid/delete": 1,
+      "sphere/create": 1,
+      "sphere/move": 16,
+      "sphere/scale": 8,
+      "sphere/rapid-two-gestures": 10,
+      "sphere/delete": 1,
+      "cone/create": 1,
+      "cone/move": 16,
+      "cone/scale": 8,
+      "cone/rapid-two-gestures": 10,
+      "cone/delete": 1
+    },
+    "sample_results": {
+      "PASS": 144
+    },
+    "p95_ms": 402.264781,
+    "max_ms": 455.256361,
+    "failed_operation_count": 0,
+    "normal_load_scope": "current scene, one test tool window, full stack plus normal RViz; 21 preserved user objects; no stress/background GUI probes simultaneously",
+    "rapid_scope": "40 two-gesture sequences; 15ms between releases and next presses; latest same-object target coalesced; 80 constituent gestures, not 80 independent committed endpoints",
+    "render_method": "steady-clock mouse event to production ObstacleState actual-applied readback and captured RViz pixels; runtime supplies physical confirmation; probe does not query CARLA directly; includes capture/PNG IO overhead; no forced render",
+    "not_measured": [
+      "yaw input-to-pixels latency",
+      "arbitrary camera angles and display scaling",
+      "unlimited continuous load/resource bounds"
+    ],
+    "mouse_press_while_pending_including_right_cancel": 44
+  },
+  "protocol": {
+    "status": "PASS_PROTOCOL_ONLY",
+    "count": 18,
+    "cases": {
+      "final-array-order": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-other": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-epoch": "PASS_ABORT_PROTOCOL_ONLY",
+      "final-removed": "PASS_REMOVAL_PROTOCOL_ONLY",
+      "final-timeout": "PASS_ABORT_PROTOCOL_ONLY",
+      "final-reject": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-gesture": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-status-scale": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-stale": "PASS_ABORT_PROTOCOL_ONLY",
+      "final-move-scale": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-status-order": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-actual-offset": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-churn": "PASS_GUI_PROTOCOL_ONLY",
+      "final-default": "PASS_GUI_PROTOCOL_ONLY",
+      "final-recording": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-small-array": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "final-create": "PASS_BUSY_CREATE_DELETE_PROTOCOL_ONLY",
+      "final-delete": "PASS_BUSY_CREATE_DELETE_PROTOCOL_ONLY"
+    },
+    "gtest_count": 8
+  },
+  "production_changes": [
+    "ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp"
+  ],
+  "test_changes": [
+    "ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp"
+  ],
+  "backend_and_carla_changed_this_round": false,
+  "source_fingerprints": "source-fingerprints.json",
+  "loaded_plugin": "loaded-plugin.json",
+  "requirements": "requirements-evidence.json",
+  "historical_failures": "evidence-classification.json",
+  "review": "review-final.json",
+  "boundaries": [
+    "four fixed assets; uniform XYZ scale0.5..2; stockCARLA",
+    "same-object updates coalesce latest absolute target; busy other/create/delete gestures explicitly not accepted",
+    "T4-07 dynamic gate regression remains ET6 as planned",
+    "known stop/shutdown diagnostics remain; no full lifecycle claim",
+    "finite144 samples and protocol coverage; no arbitrary view/unlimited load guarantees"
+  ],
+  "git_commit_or_push": false
+}

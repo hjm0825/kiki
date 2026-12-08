@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_CATALOG_DELTA_WITH_FINITE_LIVE_EVIDENCE",
+  "previous_catalog": "diagnostic-catalog-18.json",
+  "new_entry": {
+    "namespace": "MOTION",
+    "code": "SCENE_AUTHORITY_LOST",
+    "severity": 2,
+    "health": "FAULT",
+    "original_trigger": "Active STARTING/RUNNING/STOPPING object; monotonic time since last accepted scene status >=1.5sec. If not previously faulted, original scene_error becomes this string; original runtime._faulted latches. Prior fault reason is not overwritten.",
+    "scope": "object_id with actual actor_id/motion_id, source scene_epoch",
+    "safety_action": "Original ScenarioMotions brake; original runtime safety latch; diagnostic mapping has no control effects",
+    "recovery": "Original explicit recovery workflow; healthy status or diagnostic UI does not unlock original fault. Recovery workflow not exercised in this live case.",
+    "unit": "regression-19.xml; test_scene_loss_exact_boundary_is_coded_and_healthy_status_cannot_unlock",
+    "real_case": "scene-loss-live-19/audit.json",
+    "ui": "scene-loss-live-19/ui/module-ui-events.jsonl"
+  },
+  "code_mapping_count": 125,
+  "limits": [
+    "125 source code mappings does not imply 125 branch tests or D02 closure",
+    "Scene loss case covers one pedestrian; car and other fault/recovery matrix remains open"
+  ],
+  "source_hashes": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py": "d1d79d87025bb5ac2e0756a72bb649a05cd633585c59096ba507cd729e17bf18",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py": "2f6d43df4c09b08ec8a24575cd178f8dd59c138dd294cee460db37fd7afc3b62",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "8bf288a891becdaa3d60ccafb2a273541a604774a6ffa1b7acfa9803a99776c6"
+  }
+}

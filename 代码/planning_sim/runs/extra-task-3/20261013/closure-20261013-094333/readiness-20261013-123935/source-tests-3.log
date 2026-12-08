@@ -1,0 +1,106 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-6.2.5, py-1.10.0, pluggy-0.13.0
+rootdir: /home/leador/planning_sim/ws/src/carla_sim_adapter
+plugins: ament-lint-0.12.15, launch-testing-ros-0.19.14, ament-xmllint-0.12.15, ament-pep257-0.12.15, ament-copyright-0.12.15, ament-flake8-0.12.15, launch-testing-1.0.15, colcon-core-0.21.3, cov-3.0.0
+collected 347 items
+
+ws/src/carla_sim_adapter/test/test_adapter_core.py ................      [  4%]
+ws/src/carla_sim_adapter/test/test_coordinates.py ........               [  6%]
+ws/src/carla_sim_adapter/test/test_ground_builder.py .......             [  8%]
+ws/src/carla_sim_adapter/test/test_map_bundle.py ...                     [  9%]
+ws/src/carla_sim_adapter/test/test_map_import.py ........                [ 12%]
+ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py ............ [ 15%]
+...                                                                      [ 16%]
+ws/src/carla_sim_adapter/test/test_road_bundle.py ............           [ 19%]
+ws/src/carla_sim_adapter/test/test_road_config.py ...................... [ 26%]
+...............                                                          [ 30%]
+ws/src/carla_sim_adapter/test/test_road_seams.py ....................... [ 37%]
+....                                                                     [ 38%]
+ws/src/carla_sim_adapter/test/test_road_services.py ......               [ 40%]
+ws/src/carla_sim_adapter/test/test_route_probe.py .                      [ 40%]
+ws/src/carla_sim_adapter/test/test_route_visualization.py .              [ 40%]
+ws/src/carla_sim_adapter/test/test_s7_launch_files.py ........           [ 42%]
+ws/src/carla_sim_adapter/test/test_s7_runtime_services.py ...........    [ 46%]
+ws/src/carla_sim_adapter/test/test_s8_contracts.py ....                  [ 47%]
+ws/src/carla_sim_adapter/test/test_s8_resource_monitor.py ...            [ 48%]
+ws/src/carla_sim_adapter/test/test_scene_core.py .....................   [ 54%]
+ws/src/carla_sim_adapter/test/test_scene_path_visualization.py ...       [ 55%]
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py ...........        [ 58%]
+ws/src/carla_sim_adapter/test/test_task_phase.py ..                      [ 58%]
+ws/src/carla_sim_adapter/test/test_task_phase_integration.py ........... [ 61%]
+........                                                                 [ 64%]
+ws/src/carla_sim_adapter/test/test_task_recording.py .......             [ 66%]
+ws/src/carla_sim_adapter/test/test_tracker_core.py ...................   [ 71%]
+ws/src/carla_sim_adapter/test/test_tracker_readiness.py ................ [ 76%]
+......F.............................F..........                          [ 89%]
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py ............ [ 93%]
+..................                                                       [ 98%]
+ws/src/carla_sim_adapter/test/test_traffic_area_grant.py ...             [ 99%]
+ws/src/carla_sim_adapter/test/test_world_loader.py ..                    [100%]
+
+=================================== FAILURES ===================================
+_ test_invalid_stale_and_foreign_snapshots_are_not_ready[reason-unrecognized_payload] _
+
+field = 'reason', value = 'unrecognized_payload'
+
+    @pytest.mark.parametrize('field,value',[
+        ('scene_epoch',6),('scene_epoch',True),('scene_epoch','7'),('task_id','old'),
+        ('task_id',None),('geometry_ready',False),('geometry_ready',1),('fault','error'),
+        ('fault',None),('reason','stale_state'),('reason','no_vehicle_geometry'),
+        ('reason','unknown'),('reason','unrecognized_payload'),('reason',[]),('reason',''),('sim_time',math.nan),('sim_time',math.inf),
+        ('sim_time','10'),('sim_time',True),('sim_time',10**1000),('odom_stamp',9.49),('odom_stamp',10.0001),
+        ('received_odom_stamp',9.49),('received_odom_stamp',10.0001),
+        ('received_odom_stamp',math.nan),('odom_stamp',False),
+    ])
+    def test_invalid_stale_and_foreign_snapshots_are_not_ready(field,value):
+>       assert not ready(healthy(**{field:value}))
+E       AssertionError: assert not True
+E        +  where True = ready({'fault': '', 'geometry_ready': True, 'odom_stamp': 10.0, 'reason': 'unrecognized_payload', ...})
+E        +    where {'fault': '', 'geometry_ready': True, 'odom_stamp': 10.0, 'reason': 'unrecognized_payload', ...} = healthy(**{'reason': 'unrecognized_payload'})
+
+ws/src/carla_sim_adapter/test/test_tracker_readiness.py:47: AssertionError
+_ test_bad_json_and_wrong_identity_cannot_renew_health[{"extra":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}] _
+
+gateway = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x76bcfa086320>
+message = '{"extra":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}'
+
+    @pytest.mark.parametrize('message',['not JSON','[]','null',
+        '{"extra":'+ '['*1100+'0'+']'*1100+'}',
+        json.dumps(healthy(scene_epoch=6)),json.dumps(healthy(task_id='old')),json.dumps(healthy(scene_epoch=True))])
+    def test_bad_json_and_wrong_identity_cannot_renew_health(gateway,message):
+        receive(gateway,healthy());old=gateway._tracker_wall
+>       gateway.wall+=.4;gateway._on_tracker(String(data=message))
+
+ws/src/carla_sim_adapter/test/test_tracker_readiness.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/install/carla_sim_adapter/lib/python3.10/site-packages/carla_sim_adapter/scene_manager_node.py:1203: in _on_tracker
+    status = json.loads(_message.data)
+/usr/lib/python3.10/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+/usr/lib/python3.10/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x76bcfdc10af0>
+s = '{"extra":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+>           obj, end = self.scan_once(s, idx)
+E           RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+
+/usr/lib/python3.10/json/decoder.py:353: RecursionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261013/closure-20261013-094333/readiness-20261013-123935/source-tests-3.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_tracker_readiness.py::test_invalid_stale_and_foreign_snapshots_are_not_ready[reason-unrecognized_payload]
+FAILED ws/src/carla_sim_adapter/test/test_tracker_readiness.py::test_bad_json_and_wrong_identity_cannot_renew_health[{"extra":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]
+======================== 2 failed, 345 passed in 3.19s =========================

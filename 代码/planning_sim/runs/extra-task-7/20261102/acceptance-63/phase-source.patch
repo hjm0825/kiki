@@ -1,0 +1,56 @@
+--- runs/extra-task-7/20261102/acceptance-63/repair-before/scene_manager_node.phase-before.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -1458,13 +1458,13 @@
+                 self._publish_context()
+         elif (
+             self._state.mode == SceneMode.RUNNING
+-            and bool(self._state.obstacles)
++            and self._has_obstacle_evidence()
+             and self._tracker_reason in ("trajectory_stop", "planner_stop")
+             and self._last_speed < 0.05
+         ):
+             if self._phase_clock.transition(
+                 PhaseCode.OBSTACLE_STOPPED,
+-                f"tracker={self._tracker_reason}; waiting without ARRIVE_DEST",
++                f"tracker={self._tracker_reason}; obstacle present; stop cause not associated; waiting without ARRIVE_DEST",
+             ):
+                 self._publish_context()
+ 
+@@ -1662,12 +1662,12 @@
+                 )
+         elif (
+             reason in ("trajectory_stop", "planner_stop")
+-            and bool(self._state.obstacles)
++            and self._has_obstacle_evidence()
+             and self._last_speed < 0.05
+         ):
+             changed = self._phase_clock.transition(
+                 PhaseCode.OBSTACLE_STOPPED,
+-                f"tracker={reason}; waiting without ARRIVE_DEST",
++                f"tracker={reason}; obstacle present; stop cause not associated; waiting without ARRIVE_DEST",
+             )
+         else:
+             snapshot = self._phase_clock.snapshot()
+@@ -1862,6 +1862,22 @@
+         except (OSError, ValueError, json.JSONDecodeError) as exc:
+             self.get_logger().error(f"route marker generation failed: {exc}")
+ 
++    def _has_obstacle_evidence(self):
++        # Presence supports the existing stopped phase, not causal attribution.
++        if self._state.obstacles:
++            return True
++        motions = getattr(self, '_motions', None)
++        if (motions is None or motions.latest is None
++                or motions.latest.scene_epoch != self._state.scene_epoch
++                or not 0.0 <= time.monotonic() - motions.wall < 0.5):
++            return False
++        return any(
++            state.scene_epoch == self._state.scene_epoch
++            and state.actor_id > 0
++            and not state.error.startswith('MOTION_ACTOR_LOST')
++            for state in motions.latest.objects
++        )
++
+     def _publish_obstacles(self):
+         message = ObstacleStateArray()
+         message.header.stamp = self.get_clock().now().to_msg()

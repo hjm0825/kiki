@@ -1,0 +1,244 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:03:01.187772+08:00",
+  "status": "PASS_LIMITED_INPUT_CONTRACT_IMPLEMENTATION_AND_INSTALLED_EMPTY_PATH_TESTS",
+  "independent_errors": [
+    "publisher mutation",
+    "publisher mutation"
+  ],
+  "production_review": {
+    "previous": "review-source.json",
+    "production_sha256_unchanged": {
+      "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp": true,
+      "ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp": true,
+      "ws/src/local_path_planner/local_path_planner/CMakeLists.txt": true,
+      "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true
+    },
+    "installed_binary_matches_probe_hash": true,
+    "conclusion": "No production changes since initial installed probe. Existing business/lock/clock-return invariants remain; only diagnostic observation and exact UI code catalog added. Test-key/render-expectation corrections did not alter production behavior."
+  },
+  "installed_actual_callbacks": {
+    "scope": "ISOLATED_INSTALLED_LP_ACTUAL_CALLBACKS; synthetic input and clock; original empty path; no CARLA or physical input-age claim",
+    "pid": 213629,
+    "process_start_ticks": 1225487,
+    "source_instance_id": "507924c3-dae8-472f-ba6f-4707fd10b827",
+    "raw_snapshots": 26,
+    "sequence_range": [
+      1,
+      26
+    ],
+    "exact_raw_steps_verified": 13,
+    "steps": [
+      {
+        "name": "implicit_map_default_target_orientation",
+        "snapshot": 6,
+        "health": "OK",
+        "completed": 2,
+        "stream": "decider_output",
+        "age": "2.000000",
+        "active_scopes": []
+      },
+      {
+        "name": "planning_bad_frame_and_stamp",
+        "snapshot": 7,
+        "health": "DEGRADED",
+        "completed": 3,
+        "stream": "planning_input",
+        "age": "UNASSESSED",
+        "active_scopes": [
+          "local_planner/recheck/planning_input_frame",
+          "local_planner/recheck/planning_input_stamp"
+        ]
+      },
+      {
+        "name": "valid_control_cannot_recover_planning",
+        "snapshot": 8,
+        "health": "DEGRADED",
+        "completed": 4,
+        "stream": "decider_output",
+        "age": "2.000000",
+        "active_scopes": [
+          "local_planner/recheck/planning_input_frame",
+          "local_planner/recheck/planning_input_stamp"
+        ]
+      },
+      {
+        "name": "both_input_streams_invalid",
+        "snapshot": 9,
+        "health": "DEGRADED",
+        "completed": 5,
+        "stream": "decider_output",
+        "age": "UNASSESSED",
+        "active_scopes": [
+          "local_planner/recheck/decider_output_frame",
+          "local_planner/recheck/decider_output_stamp",
+          "local_planner/recheck/planning_input_frame",
+          "local_planner/recheck/planning_input_stamp"
+        ]
+      },
+      {
+        "name": "only_planning_recovers",
+        "snapshot": 10,
+        "health": "DEGRADED",
+        "completed": 6,
+        "stream": "planning_input",
+        "age": "2.000000",
+        "active_scopes": [
+          "local_planner/recheck/decider_output_frame",
+          "local_planner/recheck/decider_output_stamp"
+        ]
+      },
+      {
+        "name": "control_recovers",
+        "snapshot": 11,
+        "health": "UNKNOWN",
+        "completed": 7,
+        "stream": "decider_output",
+        "age": "2.000000",
+        "active_scopes": []
+      },
+      {
+        "name": "future_stamp_measurement_without_unapproved_gate",
+        "snapshot": 16,
+        "health": "OK",
+        "completed": 8,
+        "stream": "decider_output",
+        "age": "-1.000000",
+        "active_scopes": []
+      },
+      {
+        "name": "equal_stamp_is_not_replay_proof",
+        "snapshot": 17,
+        "health": "OK",
+        "completed": 9,
+        "stream": "decider_output",
+        "age": "-1.000000",
+        "active_scopes": []
+      },
+      {
+        "name": "original_cancel_empty_path",
+        "snapshot": 18,
+        "health": "OK",
+        "completed": 10,
+        "stream": "planning_input",
+        "age": "2.000000",
+        "active_scopes": []
+      },
+      {
+        "name": "nonfinite_planning",
+        "snapshot": 19,
+        "health": "DEGRADED",
+        "completed": 11,
+        "stream": "planning_input",
+        "age": "2.000000",
+        "active_scopes": [
+          "local_planner/recheck/planning_input_finite"
+        ]
+      },
+      {
+        "name": "nonfinite_decider",
+        "snapshot": 20,
+        "health": "DEGRADED",
+        "completed": 12,
+        "stream": "decider_output",
+        "age": "-1.000000",
+        "active_scopes": [
+          "local_planner/recheck/decider_input_finite",
+          "local_planner/recheck/planning_input_finite"
+        ]
+      },
+      {
+        "name": "finite_planning_recovers_only_itself",
+        "snapshot": 21,
+        "health": "DEGRADED",
+        "completed": 13,
+        "stream": "planning_input",
+        "age": "2.000000",
+        "active_scopes": [
+          "local_planner/recheck/decider_input_finite"
+        ]
+      },
+      {
+        "name": "finite_control_recovers",
+        "snapshot": 22,
+        "health": "UNKNOWN",
+        "completed": 14,
+        "stream": "decider_output",
+        "age": "-1.000000",
+        "active_scopes": []
+      }
+    ],
+    "recovery_windows": [
+      {
+        "first_candidate_snapshot": 11,
+        "first_OK_snapshot": 15,
+        "candidate_span_seconds": 2.00161555,
+        "distinct_snapshots": 5
+      },
+      {
+        "first_candidate_snapshot": 22,
+        "first_OK_snapshot": 26,
+        "candidate_span_seconds": 2.002756343,
+        "distinct_snapshots": 5
+      }
+    ],
+    "inactive_scopes_final": [
+      "local_planner/recheck/decider_input_finite",
+      "local_planner/recheck/decider_output_frame",
+      "local_planner/recheck/decider_output_stamp",
+      "local_planner/recheck/planning_input_finite",
+      "local_planner/recheck/planning_input_frame",
+      "local_planner/recheck/planning_input_stamp"
+    ],
+    "final_health": "OK",
+    "final_completed_sequence": 14,
+    "output_sequence_all_zero": true,
+    "planning_result_observer_no_outputs": true,
+    "no_evidence_loss": true,
+    "exit_code": 0,
+    "same_process_instance_still_present": false,
+    "proof_boundary": [
+      "Real installed LP executable and original13 callback returns, with synthetic input/clock in isolated DDS domain177. Two input streams create independent frame/stamp conditions; recovery of one stream leaves other active. Existing finite conditions separately tested and retained in history.",
+      "26 raw health records independently checked for fixed11 identity fields, strict seq, source freshness, exact step equality,13 callback completions plus initialization, completed/history loss0 and output_sequence0. Six scoped historical issues remain inactive at finalOK.",
+      "Raw snapshots11-14 and22-25 remainUNKNOWN;15 and26 becomeOK after>=2s and5 distinct candidate snapshots. Synthetic ROS time stays12s while headers10/13 produce+2/-1age; this is helper/actual-callback arithmetic proof, not measuredCARLA age or authorization.",
+      "Publisher object serialization unchanged before/after sends; source diff confirms no input repair/filtering. Raw probe records health not publisher GID/received full payload, so this is isolated provenance evidence, not complete authority/GID matrix acceptance.",
+      "No PlanningResult observed and original code returns before compute/trajectory publication on empty path; probe does not subscribe every possible output topic. Nonempty path/control-reached early return and full physical execution are not independently exercised here."
+    ]
+  },
+  "build_and_tests": {
+    "lp-tests-corrected.log": "2/2 passed12.12s; helper+trajectory suites",
+    "ui-tests-corrected.log": "5/5 passed. Actual production Panel synthetic render fixture16cases; new LP row cases cover each input code as DEGRADED->existingunknown lamp, concurrent knownFAULT remainsfault, and recoveredhistoryOK->success.",
+    "layer_limit": "InstalledLP DDS producer and realPanel synthetic render are separate validation layers; not one liveLP->installedUI end-to-end session or onsite visual approval."
+  },
+  "failure_and_fact_corrections": {
+    "retained": [
+      "lp-tests.log oldkey failure",
+      "lp-tests-final.log second oldkey failure",
+      "ui-tests.log wrong expected lamp state failure",
+      "inspect-recorded-inputs.py and recorded-inputs.log v1 expensive unintended deserialization",
+      "verification-corrections.json documented corrections"
+    ],
+    "test_key": "Actual two failed runs used compiled completed_evidence_losses assertion. Corrected source uses completed_phase_evidence_dropped; forced rebuild and successful corrected logs retained. Earlier review-source statement no failure described then-current review state and must not be used as final history. Parent records edit/compile mtime race; observed failed binary behavior and corrected rebuild corroborate stale-test-object diagnosis.",
+    "quaternion": "Local /opt/ros/humble/share/geometry_msgs/msg/Quaternion.msg declares defaults x/y/z0,w1. Recorded DeciderOutput targets are(0,0,0,1), not allzero. Earlier assumption withdrawn; no target quaternion validity gate was added."
+  },
+  "archived_input_analysis": {
+    "artifact": "recorded-inputs-v2.json",
+    "scope": "Four old bags; SQLread-only selects only PlanningInput andDeciderOutput. Confirms existing emptyframe, repeated equalstamps and identity-default target quaternion conventions.",
+    "limit": "Bag simulation timestamp is recorder time, not LP callback receipt. No wall latency/backlog limit, exact request-output pairing, semantic unit proof or old-task repair inferred."
+  },
+  "acceptance_boundary": [
+    "No new message-age/orderingfault threshold was approved or implemented; freshness evidence staysUNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET.",
+    "Finite selected fields/frame/stamp checks do not validate entire nested Curve/NavLimit schema or physical feasibility.",
+    "Checkpoint35/36 runtime-RPC blocking failures remain unresolved;38 tests do not retest or waive them.",
+    "This is finite implementation and isolated validation. H02/fullET7 and final representative soak remain open."
+  ],
+  "evidence_sha256": {
+    "runs/extra-task-7/20261027/input-contract-38/probe-installed-lp.py": "2ad8cba431d566a812da3d8ecbf64fe60172c1a4c9c0031eaa2cbab816da24fc",
+    "runs/extra-task-7/20261027/input-contract-38/installed-lp-inputs/result.json": "125984c22616e887ec26ac5e1b2194de050c21c90c2272b27b1eb95e653d03f5",
+    "runs/extra-task-7/20261027/input-contract-38/installed-lp-inputs/health.jsonl": "9b55e0aece5af2efe3cd00c6b97c938e86fff644129cd0a1759855feab184cfd",
+    "runs/extra-task-7/20261027/input-contract-38/verification-corrections.json": "7f81f227eaa54eb6ef6cf5dd126f5b4b4e17ffc45989762bef3e8a9773f74764",
+    "runs/extra-task-7/20261027/input-contract-38/lp-tests-corrected.log": "547a47e05404ac8ed530d7aaec5282774dec1cd6c31e15b806c18a8ed296b42f",
+    "runs/extra-task-7/20261027/input-contract-38/ui-tests-corrected.log": "196463de571a37a939fde61aa62c90e0ad13947754a9c4d18eb9e2051d08c31e",
+    "runs/extra-task-7/20261027/input-contract-38/recorded-inputs-v2.json": "0daa4304755adef00d37ca76655b6c611e8d94a04339ddb833c190588851b551"
+  }
+}

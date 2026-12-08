@@ -1,0 +1,1429 @@
+{
+  "label": "map-faults",
+  "tf": true,
+  "params": {
+    "move_base.vehicle.chassis_type": 10
+  },
+  "rule": null,
+  "calls": [
+    {
+      "label": "no-nodes",
+      "expected": "GP3001",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [],
+        "edges": []
+      }
+    },
+    {
+      "label": "no-edges",
+      "expected": "GP3002",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "label": "boundary-only",
+      "expected": "GP3002 after filter",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "linetype": "boundary"
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0,
+            "linetype": "boundary"
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949,
+            "linetype": "boundary"
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949,
+            "linetype": "boundary"
+          }
+        ]
+      }
+    },
+    {
+      "label": "boundary-invalid-skipped",
+      "expected": "filtered before validation; alternative path",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "linetype": "boundary",
+            "width": 0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3005",
+      "expected": "GP3005",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 99,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3006",
+      "expected": "GP3006",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": -1
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3007",
+      "expected": "GP3007",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "direct": 99
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3008",
+      "expected": "GP3008",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 9
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3009",
+      "expected": "GP3009",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 1
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3010",
+      "expected": "GP3010",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 1,
+            "samples": [
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3011",
+      "expected": "GP3011",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 1,
+            "samples": [
+              [
+                0,
+                0
+              ],
+              [
+                "nan",
+                0
+              ]
+            ],
+            "orientations": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3012",
+      "expected": "GP3012",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 0,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3013",
+      "expected": "GP3013",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 3,
+            "params": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3014",
+      "expected": "GP3014",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 3,
+            "params": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3015",
+      "expected": "GP3015",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "width": 0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "map-3016",
+      "expected": "GP3016",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0,
+            "type": 1,
+            "samples": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "orientations": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "invalid-node",
+      "expected": "GP3004",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              "nan",
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "recover-valid",
+      "expected": "SA,AB",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    }
+  ]
+}

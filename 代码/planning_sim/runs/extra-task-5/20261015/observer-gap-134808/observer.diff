@@ -1,0 +1,71 @@
+--- runs/extra-task-5/20261015/observer-profile-132831/dynamic-b191/dynamic_probe.py	2026-10-15 13:37:13.044533771 +0800
++++ runs/extra-task-5/20261015/observer-gap-134808/dynamic-b191/dynamic_probe.py	2026-10-15 13:49:03.687752422 +0800
+@@ -10,6 +10,7 @@
+ import time
+ import traceback
+ import threading
++from observer_timing import TimingExecutor, gc_events, take_events, start_timing, stop_timing
+ sys.path.insert(0,str(Path.cwd()/'runs/extra-task-5/20261015/auxiliary-surface-preflight/mode1'))
+ import carla
+ import rclpy
+@@ -48,6 +49,7 @@
+ assert not args.cross and not args.reverse and not args.seam and args.trials==3
+ assert args.edge=='b_191' and args.start==.1 and args.end==.9 and args.timeout==180 and args.expected_speed==1 and args.expected_mode==0
+ out=Path(args.out);out.mkdir(exist_ok=False);(out/'script-used.py').write_text(Path(__file__).read_text())
++start_timing()
+ report={'status':'RUNNING','cases':[]};latest={};ops={};planning=[];trajectories=[];collisions=[];task_id=''
+ guarded_identity=None;identity_errors=[]
+ start_attempt=None
+@@ -61,7 +63,7 @@
+ client=carla.Client('127.0.0.1',2000);client.set_timeout(3);world=client.get_world();world_id=world.id
+ world.wait_for_tick(10)  # Read the runtime-owned tick; do not advance the world.
+ ego=next(a for a in world.get_actors().filter('vehicle.*') if a.attributes.get('role_name')=='planning_sim_ego')
+-physical=[];last_sample=0;telemetry=[]
++physical=[];last_sample=0;telemetry=[];sample_timings=[]
+ def road_hits(x,y,top=2,bottom=-2):
+     return [dict(x=h.location.x,y=h.location.y,z=h.location.z,label=str(h.label)) for h in world.cast_ray(carla.Location(x,y,top),carla.Location(x,y,bottom))]
+ ROAD_LABELS={'NONE','Road'}  # Generated OpenDRIVE collision surface; never vehicle hits.
+@@ -143,7 +145,7 @@
+     ('planning_result',PlanningResult,'/local_planner/planning_result',100),('operation',OperationStatus,'/sim/operation_status',qos),('planning',PlanningInput,'/local_planner/planning_input',10),
+     ('lease',ControlLease,'/sim/control_lease',10),('odom',Odometry,'/chassis/odom',10),('tracker',String,'/sim/tracker_status',10),('trajectory',TrajectoryInfos,'/trajectory_infos',10),('collision',CollisionEvent,'/sim/collision_event',10)]:
+     node.create_subscription(kind,topic,lambda msg,n=name:receive(n,msg),q)
+-executor=rclpy.executors.SingleThreadedExecutor();executor.add_node(node)
++executor=TimingExecutor();executor.add_node(node)
+ worker=threading.Thread(target=executor.spin,daemon=True);worker.start()
+ 
+ def tracker_data():
+@@ -156,12 +158,17 @@
+ def sample():
+     global last_sample
+     if time.monotonic()-last_sample>.04:
++        timing={'sample_index':len(physical),'entered_wall':time.monotonic()}
++        sample_timings.append(timing)
+         assert client.get_world().id==world_id,'world identity changed'
++        timing['world_read_finished_wall']=time.monotonic()
+         snapshot=world.wait_for_tick(2)  # runtime owns tick
++        timing['tick_wait_finished_wall']=time.monotonic()
+         read_started=time.perf_counter()
+         tf=ego.get_transform();v=ego.get_velocity();physical.append(dict(wall=time.monotonic(),x=tf.location.x,y=tf.location.y,z=tf.location.z,yaw=tf.rotation.yaw,pitch=tf.rotation.pitch,roll=tf.rotation.roll,frame=snapshot.frame,speed=math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z),**wheel_and_body_sample(tf)))
+         physical[-1]['end_frame']=world.get_snapshot().frame
+         physical[-1]['read_total_ms']=(time.perf_counter()-read_started)*1000
++        timing['physical_read_finished_wall']=time.monotonic()
+         if (task_id or start_attempt) and not cleanup: assert physical[-1]['end_frame']-snapshot.frame<=1,'physical RPC frame span'
+         if obstacle_actor is not None:
+             from physical_clearance import polygon_gap
+@@ -191,6 +198,7 @@
+         if 'odom' in latest and 'trajectory' in latest:
+             odom=latest['odom'];tr=latest['trajectory'];p=odom.pose.pose.position;g=tr.destination_info.position.position
+             telemetry.append({'wall':last_sample,'task_id':task_id,'odom':asdict(odom),'tracker':tracker_data() if 'tracker' in latest else {},'destination':asdict(tr.destination_info),'goal_distance_m':math.hypot(p.x-g.x,p.y-g.y)})
++        timing['finished_wall']=time.monotonic()
+ 
+ def wait(condition,label,timeout=30):
+     global last_sample
+@@ -524,6 +532,8 @@
+         except Exception as exc:report['cleanup_error']=repr(exc);report['status']='FAILED_CLEANUP'
+     report['lease_events']=lease_events
+     executor.shutdown();worker.join()
++    stop_timing()
++    report['observer_timings']={'gc_events':gc_events,'take_events':take_events,'sample_timings':sample_timings}
+     finish_postprocess()
+     report['callback_timings']=callback_timings
+     with (out/'telemetry.jsonl').open('x') as f:

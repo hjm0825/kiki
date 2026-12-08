@@ -1,0 +1,612 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-independent-final-matrix-review",
+  "date": "2026-11-02",
+  "reviewer": "/root/diagnostic_review",
+  "status": "PARTIAL_DECLARED_EVIDENCE_JOINED_NO_FULL_ACCEPTANCE",
+  "scope": "30requirements/12delivery gates,12declared module rows; source read-only; no runtime result assumed",
+  "matrix": "runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json",
+  "matrix_before": "runs/extra-task-7/20261102/acceptance-63/before/final-matrix-before-independent-join.json",
+  "changes": [
+    "Removed stale62soak正在进行 and visual未确认 descriptions; retained historical version boundaries",
+    "Joined18branch/motiontests,10task raw cancellation/identity audit,road02,endpoint10m150m,reversefield,protocol/catalog and user visual",
+    "Keep realdynamic02latefault as blocker forT7-04/06/DELIVERY11 and newcurrentphase/runtime tests pending",
+    "Current1004adapter regression and affected build recorded; original17native functional/6lint failure distinction kept"
+  ],
+  "current_module_scope": {
+    "count": 12,
+    "meaning": "11 logical diagnostic sources on8hosts plus authority/RViz consumer row; not12independent ROS processes",
+    "matrix": [
+      {
+        "module": "runtime",
+        "production_entry": "CarlaRuntime._tick/_on_control/_on_task_context/_on_collision; DiagnosticSource.runtime_tick",
+        "inputs_and_stages": "actual world frame, sim time, prior control/lease decision; idle still ticks",
+        "output_progress": "applied original control, actual frame/time progress; truth/actors/lease",
+        "observation_boundary": "direct completed tick and gate; no unique lock cause inference",
+        "recovery": "control input valid may recover diagnostic history; backend lock only original reset",
+        "evidence_families": "test_runtime_diagnostic_wiring; test_diagnostic_events; test_current_lease_diagnostics; 53/54 physical loss/recovery"
+      },
+      {
+        "module": "truth",
+        "production_entry": "CarlaRuntime._publish_truth; DiagnosticSource.truth_sample",
+        "inputs_and_stages": "actual published odom/location/TF/chassis",
+        "output_progress": "finite numbers, quaternion, frame/stamp agreement and km/h conversion",
+        "observation_boundary": "direct published packet; does not cover every consumer freshness or complete cloud semantics",
+        "recovery": "new valid packets + source recovery window",
+        "evidence_families": "test_runtime_diagnostic_wiring; test_diagnostic_source::test_actual_truth_packet_frame_stamp_quaternion_and_units_are_observed"
+      },
+      {
+        "module": "map_server",
+        "production_entry": "map_server.cpp LOAD_MAP/GET_MAP/MAP_PUBLISH + C++ Work",
+        "inputs_and_stages": "actual loaded route-map and service/publication stages",
+        "output_progress": "load result/service map/real work completion; map I/O",
+        "observation_boundary": "direct real load/work, not guarantee whole-map semantic validity",
+        "recovery": "real reload or map data restored + source window",
+        "evidence_families": "map-work-stall-01 historical actual FIFO blocked worker; 32/47 transactions; route_planner plan_validation_test"
+      },
+      {
+        "module": "gp",
+        "production_entry": "route_planner.cpp request/init branches + C++ Work",
+        "inputs_and_stages": "actual route map, TF, config, planning request; idle has no call",
+        "output_progress": "original GP codes/result; actual planning progress",
+        "observation_boundary": "direct actual original branch/result, no exact external request association",
+        "recovery": "same dependency/init restored; later valid request does not rewrite failed request",
+        "evidence_families": "route_planner_config_test; plan_validation_test; dji_failure_test; ET2 init/fault-success evidence"
+      },
+      {
+        "module": "move_base",
+        "production_entry": "move_base.cpp control-cycle, Work stage and TF/service observations",
+        "inputs_and_stages": "actual task/cycle, original 500ms PlanningResult wait; TF/service stages",
+        "output_progress": "cycle13 phase progress, original request responses and waits",
+        "observation_boundary": "direct actual called stage; no inferred precise GP response pairing",
+        "recovery": "dependency valid/new call; work window recovered without releasing safety lock",
+        "evidence_families": "diagnostic_cycle_timing_test; diagnostic_work_budget_test; diagnostic_tf_dependency_test; diagnostic_service_budget_test"
+      },
+      {
+        "module": "decider",
+        "production_entry": "move_base.cpp SCENE_DECIDER actual call",
+        "inputs_and_stages": "branch-specific curve/route/pose/other required input; approved ages",
+        "output_progress": "actual scene decision output and finite checks",
+        "observation_boundary": "direct accessed fields and timestamps, not original measurement age proof",
+        "recovery": "same input source revalidated + stable source recovery",
+        "evidence_families": "diagnostic_decider_input_test; 42 actual decider output equivalence; 59 nonempty evidence"
+      },
+      {
+        "module": "local_planner",
+        "production_entry": "local_path_planner.cpp onPlanningInput/onDeciderOutput; diagnostic_input.hpp/trajectory.hpp",
+        "inputs_and_stages": "two independent streams; frame/stamp/finite/age; empty path legitimate waiting",
+        "output_progress": "actual PlanningResult/trajectory and complete phase evidence",
+        "observation_boundary": "direct actual callback/output; no added physical feasibility algorithm",
+        "recovery": "each bad input stream separately valid; valid output does not clear unrelated input failure",
+        "evidence_families": "diagnostic_input_test; diagnostic_trajectory_test; 42 installed DDS25 steps; 59 nonempty source observations"
+      },
+      {
+        "module": "tracker",
+        "production_entry": "TrackerNode.tick/on_geometry/on_task_context; DiagnosticSource.tracker_status",
+        "inputs_and_stages": "actual odom, geometry, trajectory, stage, original lease; idle/no lease valid disabled state",
+        "output_progress": "original throttle/brake/feedback and fault reason",
+        "observation_boundary": "direct original branch + diagnostic join; no physical vehicle proof from unit fixture",
+        "recovery": "existing new-task reset; new original valid inputs/lease + source window",
+        "evidence_families": "62 tracker callbacks/core; 63 diagnostic-branch-01.xml9 rejection cases; current lease tests; 27 live failed goal"
+      },
+      {
+        "module": "scene",
+        "production_entry": "SceneManagerNode actual status/services; diagnostic_events wrappers",
+        "inputs_and_stages": "truth/map/runtime/tracker/algorithm readiness; task and edit state",
+        "output_progress": "original response/operation terminal; work callback progress",
+        "observation_boundary": "direct original status/response; action endpoint availability not algorithm health",
+        "recovery": "original reset/reload; repaired dependency never clears backend fault",
+        "evidence_families": "test_diagnostic_events; test_diagnostic_source; test_motion_scene; 63 three dependency-latch tests; 47/54"
+      },
+      {
+        "module": "motions",
+        "production_entry": "ScenarioMotions before_tick/after_tick; MotionProgress; DiagnosticSource.motion_frame",
+        "inputs_and_stages": "actual actor/readback/route/config; recorder acknowledgement; scene authority",
+        "output_progress": "per actor/motion phase, speed, stop and fault prefix",
+        "observation_boundary": "direct original actor frame/progress; generic raw unknown remains UNKNOWN",
+        "recovery": "original explicit stop/reset/load; healthy authority alone does not unlock",
+        "evidence_families": "test_motion_core/watchdogs/safety/physical_transactions; 53 fault/54 recovery/56 continued motion"
+      },
+      {
+        "module": "recorder",
+        "production_entry": "TaskRecorderNode callback/preparation/finalize; MotionRecorder; DiagnosticSource.recorder_poll",
+        "inputs_and_stages": "actual task/motion payload, queue, writer/bag state, prepare readiness",
+        "output_progress": "flush progress/writer error/drop and archive completion",
+        "observation_boundary": "direct process/queue/write evidence; flush is not fsync durability or all-wire delivery proof",
+        "recovery": "failed original archive stays failed; new healthy archive is separate",
+        "evidence_families": "test_recorder_failure_chain; test_recording_preparation; test_motion_recorder_callbacks; 63 two failure channel tests; 60/62 bag prefixes and archives"
+      },
+      {
+        "module": "authority/RViz",
+        "production_entry": "DiagnosticAuthority/identity/launch; module_diagnostics.cpp",
+        "inputs_and_stages": "authoritative actual launch declarations, ModuleHealth real GID and fresh timestamps",
+        "output_progress": "verified/current/history/UNKNOWN/CONFLICT and request-health separate rendering",
+        "observation_boundary": "direct DDS metadata/process identity; user appearance remains visual",
+        "recovery": "fresh matched single source and declaration, original ledger/history preserved",
+        "evidence_families": "test_diagnostic_identity/isolation; actual Panel C++ observer/render; 45/46/47"
+      }
+    ],
+    "applicability_matrix": [
+      {
+        "module": "runtime",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct原control/lease非法过期、world/actor依赖、frame/time进展",
+        "executed_boundary_recovery": "test_runtime_diagnostic_wiring/current_lease_diagnostics；53物理故障54恢复",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "无GP结果输入；不能推唯一阻塞原因"
+      },
+      {
+        "module": "truth",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct实际包finite/quaternion/frame/stamp/units；共runtime宿主",
+        "executed_boundary_recovery": "test_runtime_diagnostic_wiring真实_publish_truth；diagnostic_source packet/tolerance；45",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "独立线程timeout N/A；不覆盖所有消费者/点云语义"
+      },
+      {
+        "module": "map_server",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct文件/map loaded、Work预算；静态输入消息age N/A",
+        "executed_boundary_recovery": "FIFO map-work-stall01；当前C++ Source stages；32/47",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "历史FIFO不是当前权威绑定"
+      },
+      {
+        "module": "gp",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct原参数/map/TF/request码和Work；idle无输出N/A",
+        "executed_boundary_recovery": "gp-initialization11非法parameter/rule→valid_defaults；route_planner_config/plan_validation/dji_failure；45",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "GP52 ET2静态/有限触发区别；不精确外部请求配对"
+      },
+      {
+        "module": "move_base",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct TF/service/work；action端点可用indirect",
+        "executed_boundary_recovery": "diagnostic_tf_dependency/service_budget/work_budget/cycle_timing tests；45",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "未调用阶段不推超时；原500ms wait未改"
+      },
+      {
+        "module": "decider",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct分支实际输入finite/age/work",
+        "executed_boundary_recovery": "diagnostic_decider_input_test；42 DDS36outputs；59非空",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "不是传感器原测量年龄证明"
+      },
+      {
+        "module": "local_planner",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct双输入各自合法/新鲜度、轨迹输出finite/work",
+        "executed_boundary_recovery": "diagnostic_input/trajectory_test；42 DDS25steps；59",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "空输入waiting；无新增物理可行性算法"
+      },
+      {
+        "module": "tracker",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct原odom/geometry/trajectory/lease/gate、workstall及锁存",
+        "executed_boundary_recovery": "62 tracker_core/readiness/callbacks/currentlease；63原tick9拒绝→Source→新task恢复",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "fixture非物理；无任务空闲无输出N/A"
+      },
+      {
+        "module": "scene",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct truth/map/runtime/tracker原status依赖、事务；action可用indirect",
+        "executed_boundary_recovery": "diagnostic_events/motion_scene/63dependency3；47/54真实transaction",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "63依赖是Source状态通道，不称物理杀进程"
+      },
+      {
+        "module": "motions",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct actor/frame/drive/recorder/endpoint/watchdog",
+        "executed_boundary_recovery": "53fault54恢复56到点后运动；62 watchdog/physical_transactions；63before-after4边界",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "无活动motion不判stall；健康不解锁"
+      },
+      {
+        "module": "recorder",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct writer/queue/bag/flush/backlog/prepare deadline；订阅图indirect",
+        "executed_boundary_recovery": "recorder_failure_chain真实writer/bag；recording_preparation；63通道2；60/62真实首包关档",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "flush非fsync；订阅不保证全部持久化；失败档案不由成功改写"
+      },
+      {
+        "module": "authority/RViz",
+        "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+        "direct_indirect_na": "direct process/launch/GID/seq/freshness；视觉用户",
+        "executed_boundary_recovery": "45process；46actualPanel；62observer/render/identity30；63visual",
+        "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+        "limits": "业务超时N/A，无控制所有权，非攻击者认证"
+      }
+    ],
+    "current_overrides": {
+      "scene": "phase修复单测/构建通过，180秒安装态待验",
+      "motions": "dynamic02真实记录ACK停滞触发FAULT，安全门正确不等于生命周期成功",
+      "recorder": "writer定时观测已实施，只定位进展根因；0.5秒门和write/flush/decode后ACK不变；无未证根因修复",
+      "authority/RViz": "用户实际视觉已确认；不推定所有未知异常组合"
+    },
+    "algorithm_limits": "GP52原码及LP业务码保留static/finite/原版本层级，不由当前码族接线或12行总表改逐码物理PASS。"
+  },
+  "source_version_changes_from62": [
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+      "baseline_sha256": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+      "current_sha256": "ff5e0acdbacb6bcc25e86b2754123509bb134324ddf4934afa9dd5c101ed057b"
+    },
+    {
+      "path": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py",
+      "baseline_sha256": "5ab6c4a24b39cd7d2a4f1aef2206973d63ba3721dbf58999631e089612bb7509",
+      "current_sha256": "0deafd28e89ac61420809f99d555123d80d9f29fe1f59e1a6b5060d2bba97944"
+    }
+  ],
+  "writer_latest_diff_review": "Current writer retains committed assignment after original write/flush/json.loads, adds constant-key maxima and top16largest slow samples (latest refinement differs from earlier implementation-review hash). No ACK gate or control update. Event writes unprofiled separately; inter-commit gaps can include events or waiting. This is additive diagnostics, not a demonstrated old-stall repair.",
+  "requirements": [
+    {
+      "id": "ET7-D01",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-D02",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-D03",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-D04",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-D05",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-D06",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-H01",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-H02",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-H03",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-H04",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-H05",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-I01",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-I02",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-I03",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-I04",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-I05",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "ET7-I06",
+      "status": "SUPPORTED_DECLARED_DIAGNOSTIC_SCOPE_PENDING_FINAL_VERSION_INTEGRATION",
+      "remaining": [
+        "当前12模块表的已声明分层诊断证据已归并；最终版本phase实测、motion提交停滞处置及交付终审见current_blockers。此状态不是全ET7通过。"
+      ]
+    },
+    {
+      "id": "T7-01",
+      "status": "SUPPORTED_FINITE_ENDPOINT_STATIC_STOP_CANCEL_SCOPE",
+      "remaining": [
+        "新版本阶段/记录器修改的集成影响及当前动态中断归并见T7-03/04/06；不以CANCELED替代自然到点。"
+      ]
+    },
+    {
+      "id": "T7-02",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-03",
+      "status": "FINITE_ROAD_STATIC_SCOPE_SUPPORTED_DYNAMIC_INTEGRATION_PENDING",
+      "remaining": [
+        "新phase修复安装态180秒与原writer停滞处置未完成。",
+        "弯道/路口/断口/可绕等既有ET3/5保留原版本有限范围；road02不宣称把所有道路类别重做为当前全图通过，也不据此新增穷举测试。最终交付须明列这些范围。"
+      ]
+    },
+    {
+      "id": "T7-04",
+      "status": "BLOCKED_BY_CURRENT_MOTION_COMMIT_PROGRESS_INTERRUPTION",
+      "remaining": [
+        "dynamic02实际MOTION_RECORDING_LOST中断仍未根因修复；当前只加入writer有界计时。完整新180秒复核及原失败处置待完成，未复现不证明旧根因修复。"
+      ]
+    },
+    {
+      "id": "T7-05",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-06",
+      "status": "BLOCKED_BY_CURRENT_MOTION_COMMIT_PROGRESS_INTERRUPTION",
+      "remaining": [
+        "dynamic02实际MOTION_RECORDING_LOST中断仍未根因修复；当前只加入writer有界计时。完整新180秒复核及原失败处置待完成，未复现不证明旧根因修复。"
+      ]
+    },
+    {
+      "id": "T7-07",
+      "status": "BASELINE_POLICY_SUPPORTED_FINAL_CHANGED_VERSION_PENDING",
+      "remaining": [
+        "当前改变版本完整固定窗、资源/活动/档案/安全及退出审核，不能借62旧窗口替代。"
+      ]
+    },
+    {
+      "id": "T7-08",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-09",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-10",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-11",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-12",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    },
+    {
+      "id": "T7-13",
+      "status": "SUPPORTED_FINITE_SCOPE_PENDING_FINAL_VERSION_REVIEW",
+      "remaining": [
+        "既有证据收口已完成；新修改版本及全交付最后review仍待完成，不扩历史场景范围。"
+      ]
+    }
+  ],
+  "delivery_gates": [
+    {
+      "id": "DELIVERY-01",
+      "status": "SUPPORTED_PENDING_WHOLE_REVIEW",
+      "remaining": [
+        "文档内容与现有分层范围已核；最终版本实测结论及未决项仍需在收尾同步，不改历史失败。"
+      ]
+    },
+    {
+      "id": "DELIVERY-02",
+      "status": "DECLARED_MODULE_MATRIX_JOINED_CURRENT_INTEGRATION_PENDING",
+      "remaining": [
+        "12行声明范围已归并；scene/motion/recorder当前问题与新实测待验，见current_blockers。"
+      ]
+    },
+    {
+      "id": "DELIVERY-03",
+      "status": "SUPPORTED_PENDING_WHOLE_REVIEW",
+      "remaining": [
+        "文档内容与现有分层范围已核；最终版本实测结论及未决项仍需在收尾同步，不改历史失败。"
+      ]
+    },
+    {
+      "id": "DELIVERY-04",
+      "status": "SUPPORTED_PENDING_WHOLE_REVIEW",
+      "remaining": [
+        "文档内容与现有分层范围已核；最终版本实测结论及未决项仍需在收尾同步，不改历史失败。"
+      ]
+    },
+    {
+      "id": "DELIVERY-05",
+      "status": "SUPPORTED_PENDING_WHOLE_REVIEW",
+      "remaining": [
+        "文档内容与现有分层范围已核；最终版本实测结论及未决项仍需在收尾同步，不改历史失败。"
+      ]
+    },
+    {
+      "id": "DELIVERY-06",
+      "status": "PENDING_FINAL_JOIN",
+      "remaining": [
+        "当前180秒/后续长稳结论及writer问题处置未定，完成后再同步最终矩阵/记录；不提前收尾。"
+      ]
+    },
+    {
+      "id": "DELIVERY-07",
+      "status": "SUPPORTED_PENDING_WHOLE_REVIEW",
+      "remaining": [
+        "文档内容与现有分层范围已核；最终版本实测结论及未决项仍需在收尾同步，不改历史失败。"
+      ]
+    },
+    {
+      "id": "DELIVERY-08",
+      "status": "BASELINE_FULL_BUILD_AND_CURRENT_AFFECTED_BUILD_REGRESSION_PASS",
+      "remaining": [
+        "最终运行后源码/安装指纹一致性；未重新修改无须重复相同测试。"
+      ]
+    },
+    {
+      "id": "DELIVERY-09",
+      "status": "PENDING_FINAL_JOIN",
+      "remaining": [
+        "已有道路/endpoint/诊断及62旧长稳分层证据已归并；新180秒运行、writer故障处置与当前版本新长稳尚未通过。"
+      ]
+    },
+    {
+      "id": "DELIVERY-10",
+      "status": "PENDING_FINAL_JOIN",
+      "remaining": [
+        "本轮冻结运行结束核源码/安装/探针；phase是已修平台输出缺口，writer只是定位观测未修；旧原生失败独立保留。"
+      ]
+    },
+    {
+      "id": "DELIVERY-11",
+      "status": "REVERSE_FIELD_EXCHANGE_SUPPORTED_DYNAMIC_LONG_INTERVAL_BLOCKED",
+      "remaining": [
+        "反向字段只交换一次由当前原服务+下游源码/正向原生消费证据支持，非当前反向物理任务。",
+        "dynamic02第一停车因果有限成立，后期运动中断不可豁免；新180秒/phase/记录timing审计待完成。"
+      ]
+    },
+    {
+      "id": "DELIVERY-12",
+      "status": "USER_VISUAL_CONFIRMED_FINAL_VERSION_REVIEW_PENDING",
+      "remaining": [
+        "用户已实际确认灯色/详情/轨迹正常，勿再标视觉未确认；本轮最新phase/写入观测修改后的原始运行/最终diff独立审查仍待。"
+      ]
+    }
+  ],
+  "genuine_remaining": [
+    {
+      "id": "dynamic-phase",
+      "evidence": "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+      "state": "source_fixed_1004_full_tests_affected_build_pass_installed180s_pending",
+      "impact": "已修平台动态阶段漏判；尚无本轮安装态通过结论；阶段存在声明不是唯一原因证明。"
+    },
+    {
+      "id": "motion-writer-progress",
+      "evidence": "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json",
+      "state": "instrumentation_implemented_not_root_cause_repaired_180s_pending",
+      "impact": "原提交stamp停滞约0.75秒触发原0.5秒门并永久中断运动；档案complete不修复及时性；非75ms观察豁免。"
+    },
+    {
+      "id": "current-version-fixed-window",
+      "evidence": "runs/extra-task-7/20261102/acceptance-63/soak62-policy-reassessment.json",
+      "state": "new_changed_version_fixed_window_not_accepted",
+      "impact": "62原1800秒和601秒活动只证明原冻结版本；当前新增phase与writer观测后不能冒充新长稳。"
+    },
+    {
+      "id": "final-closeout",
+      "state": "pending",
+      "impact": "finish current raw cause/data/source-install freeze/owned shutdown, then finaldiff and authoritative docs/index; old native27/60, road/dynamic originalfailed, movebase-6 and CARLA stop exception stay bounded"
+    }
+  ],
+  "not_accepted_early": [
+    "No read of partially running180s to issuePASS",
+    "No new30min current-version longsoak PASS",
+    "No waiver of0.5s recorder/tracker safety gate or realmotion interruption",
+    "No expansion ofGP52/LP static or historicfinite algorithm evidence",
+    "No reverse physical-task claim from service+source audit",
+    "No universal curved/junction/gap/currentmap coverage fromroad02straight example"
+  ],
+  "docs_modified": [
+    {
+      "file": "docs/03_扩展任务/Extra-Task-7故障与健康目录.md",
+      "before": "runs/extra-task-7/20261102/acceptance-63/before/fault-catalog-before-final-version-summary.md"
+    },
+    {
+      "file": "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md",
+      "before": "runs/extra-task-7/20261102/acceptance-63/before/protocol-before-final-version-summary.md"
+    }
+  ],
+  "evidence_sha256": {
+    "runs/extra-task-7/20261102/acceptance-63/final-acceptance-matrix.json": "59968802905d4bc56945a8ec3d7e91902f79f8bb66ae6df86f38d92415733829",
+    "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json": "cd6f28798622a97bf9988af822006df71cad9cb16f4eed72d4f6720700b8bc3f",
+    "runs/extra-task-7/20261102/acceptance-63/integration-evidence-review.json": "ab0ab8f1e0a35401a3ddec28111612f911de072967f98f2ec496f54ab2c3e8e7",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/road02-independent-review.json": "98904eff7d063c7683cd1bd052e465dcb737e36a92d558c2f06e4c768b9a4bae",
+    "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/independent-final-review.json": "47b846869b931d2aa95f7c37f33167f7be0c7a1c9ebd722a1f648d09519ef566",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/reverse01-independent-review.json": "a38258f2ea98438de515a40eb1c14c7399111aa93dc84e840898be4ad10bbef9",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/dynamic02-independent-review.json": "475fa125d8e4f72b75e4e1e8e885362b683f2f948dd8cdffbfa9c376f5b8ac80",
+    "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/independent-heartbeat-review.json": "9ba5b05096c53677076501bf2b083a8fb141a3e371bff290a2234a362a77140d",
+    "runs/extra-task-7/20261102/acceptance-63/motion-recording-analysis/writer-timing-implementation-review.json": "96e36c8c8e7b4d44278953ba6e36edf5d23995f12b2a6f13064bfbcd84ad891e",
+    "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json": "753618358de84e84c5c5139c7e35e21f1e6b5e76ce1f22ea102fd873bd1015c1",
+    "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json": "3b5b2ddc7c9604603afa3ab874be0d088497b09a9ff65417a8d23740b12e6631",
+    "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json": "222650e9faad8924c50b3c74e8b18b84eaa05883aaf27211f1758b41e5b70207",
+    "runs/extra-task-7/20261102/acceptance-63/repair-full-tests.xml": "d750a266eba41932a84e1b1968a21641eb85da7a71dca04eb78b7876bf9ad5e3",
+    "runs/extra-task-7/20261102/acceptance-63/writer-timing-tests.xml": "2436dde6f0c4d9bfe7e2b43f91205bfd11b3f484db2c4d1a02a6a26038ffd53a",
+    "runs/extra-task-7/20261102/acceptance-63/repair-build.log": "0b72e2c32474df0cd85fcecebf326aeb7c5051ff46350dd67432fda917c924f8",
+    "runs/extra-task-7/20261102/acceptance-63/writer180-plan/README.md": "44dbac9ae9d4cd3bb072484cb048780596783a9496ab0e122e9e5d708105eedc",
+    "docs/03_扩展任务/Extra-Task-7故障与健康目录.md": "d2c3266a0a78b004ba9de6b73b455e2eb8acd72253da62ebd076d2665d9018f7",
+    "docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md": "f2312f6ef0d6a2e3e4376782377605d83216480c0ba4bb7095c96bf4edb9a204"
+  },
+  "retention": "Control-plane review and exact before copies retained with63 to acceptance/rollback/dispute end; original raw evidence untouched; no migration/deletion."
+}

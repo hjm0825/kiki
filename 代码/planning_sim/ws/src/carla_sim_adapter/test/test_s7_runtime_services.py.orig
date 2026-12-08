@@ -1,0 +1,211 @@
+import math
+from types import SimpleNamespace
+
+import pytest
+
+from carla_sim_adapter.runtime_node import CarlaRuntime
+from carla_sim_msgs.srv import DeleteObstacle, SetInitialPose, UpsertObstacle
+
+
+class Vector:
+    def __init__(self, x=0.0, y=0.0, z=0.0):
+        self.x, self.y, self.z = x, y, z
+
+
+class Rotation:
+    def __init__(self, yaw=0.0):
+        self.yaw = yaw
+
+
+class Location(Vector):
+    pass
+
+
+class Transform:
+    def __init__(self, location=None, rotation=None):
+        self.location = location or Location()
+        self.rotation = rotation or Rotation()
+
+
+class VehicleControl:
+    def __init__(self, brake=0.0):
+        self.brake = brake
+
+
+class FakeActor:
+    _next_id = 100
+
+    def __init__(self, type_id, transform):
+        self.type_id = type_id
+        self.transform = transform
+        self.velocity = Vector()
+        self.is_alive = True
+        self.id = FakeActor._next_id
+        FakeActor._next_id += 1
+        self.bounding_box = SimpleNamespace(extent=Vector(0.25, 0.3, 0.5))
+
+    def get_velocity(self):
+        return self.velocity
+
+    def get_transform(self):
+        return self.transform
+
+    def set_transform(self, transform):
+        self.transform = transform
+
+    def apply_control(self, control):
+        self.control = control
+
+    def set_target_velocity(self, velocity):
+        self.velocity = velocity
+
+    def set_target_angular_velocity(self, velocity):
+        self.angular_velocity = velocity
+
+    def destroy(self):
+        self.is_alive = False
+        return True
+
+
+class BlueprintLibrary:
+    def filter(self, blueprint_id):
+        return [SimpleNamespace(id=blueprint_id)] if blueprint_id else []
+
+
+class FakeWorld:
+    def __init__(self):
+        self.library = BlueprintLibrary()
+
+    def get_blueprint_library(self):
+        return self.library
+
+    def try_spawn_actor(self, blueprint, transform):
+        return FakeActor(blueprint.id, transform)
+
+
+class FakeLease:
+    def __init__(self, valid=False):
+        self.result = valid
+
+    def valid(self, *_args):
+        return self.result
+
+
+def runtime_fixture():
+    node = CarlaRuntime.__new__(CarlaRuntime)
+    node._scene_epoch = 3
+    node._operation_sequence = 0
+    node._faulted = False
+    node._require_lease = True
+    node._lease = FakeLease(False)
+    node._last_sim_seconds = 12.5
+    node._rear_axle_offset_x = -1.4
+    node._ego = FakeActor("vehicle.tesla.model3", Transform(Location(-35.0, 38.0, 0.3), Rotation()))
+    node._carla = SimpleNamespace(
+        Vector3D=Vector, Rotation=Rotation, Location=Location,
+        Transform=Transform, VehicleControl=VehicleControl,
+    )
+    node._world = FakeWorld()
+    node._owned_actors = [node._ego]
+    node._obstacles = []
+    node._obstacles_by_id = {}
+    node.get_parameter = lambda _name: SimpleNamespace(value="static.prop.trafficcone01")
+    return node
+
+
+def stamped_pose(x, y, yaw):
+    from geometry_msgs.msg import PoseStamped
+    message = PoseStamped()
+    message.header.frame_id = "map"
+    message.pose.position.x = float(x)
+    message.pose.position.y = float(y)
+    message.pose.orientation.z = math.sin(yaw / 2.0)
+    message.pose.orientation.w = math.cos(yaw / 2.0)
+    return message
+
+
+def test_runtime_set_pose_uses_rear_axle_reference_and_reads_back():
+    node = runtime_fixture()
+    request = SetInitialPose.Request()
+    request.scene_epoch = 3
+    request.pose = stamped_pose(-54.475, -341.249, -0.023975093)
+    response = node._set_initial_pose(request, SetInitialPose.Response())
+    assert response.accepted
+    assert response.actual_pose.header.frame_id == "map"
+    assert response.actual_pose.pose.position.x == pytest.approx(-54.475)
+    assert response.actual_pose.pose.position.y == pytest.approx(-341.249)
+    assert node._ego.control.brake == 1.0
+
+
+def test_runtime_editing_rejects_stale_epoch_motion_and_active_lease():
+    node = runtime_fixture()
+    request = SetInitialPose.Request()
+    request.pose = stamped_pose(0, 0, 0)
+    request.scene_epoch = 2
+    assert node._set_initial_pose(request, SetInitialPose.Response()).error_code == "STALE_SCENE_EPOCH"
+    request.scene_epoch = 3
+    node._ego.velocity = Vector(0.06, 0, 0)
+    assert node._set_initial_pose(request, SetInitialPose.Response()).error_code == "VEHICLE_NOT_STOPPED"
+    node._ego.velocity = Vector()
+    node._lease.result = True
+    assert node._set_initial_pose(request, SetInitialPose.Response()).error_code == "TASK_RUNNING"
+
+
+def test_runtime_obstacle_create_move_delete_with_actual_dimensions():
+    node = runtime_fixture()
+    request = UpsertObstacle.Request()
+    request.scene_epoch = 3
+    request.obstacle_id = "cone-1"
+    request.blueprint_id = "static.prop.trafficcone01"
+    request.pose = stamped_pose(-45, -335, 0.2)
+    created = node._upsert_obstacle(request, UpsertObstacle.Response())
+    assert created.accepted
+    assert created.dimensions.x == pytest.approx(0.5)
+    assert created.dimensions.y == pytest.approx(0.6)
+    actor_id = node._obstacles_by_id["cone-1"].id
+    assert created.actor_id == actor_id
+
+    request.pose = stamped_pose(-44, -334, -0.3)
+    moved = node._upsert_obstacle(request, UpsertObstacle.Response())
+    assert moved.accepted
+    assert node._obstacles_by_id["cone-1"].id == actor_id
+    assert moved.actor_id == actor_id
+    assert moved.actual_pose.pose.position.x == pytest.approx(-44)
+    assert moved.actual_pose.pose.position.y == pytest.approx(-334)
+
+    deletion = DeleteObstacle.Request()
+    deletion.scene_epoch = 3
+    deletion.obstacle_id = "cone-1"
+    deleted = node._delete_obstacle(deletion, DeleteObstacle.Response())
+    assert deleted.accepted
+    assert "cone-1" not in node._obstacles_by_id
+    assert node._obstacles == []
+
+
+def test_runtime_rejects_unvalidated_blueprint_and_bad_frame():
+    node = runtime_fixture()
+    request = UpsertObstacle.Request()
+    request.scene_epoch = 3
+    request.obstacle_id = "cone-1"
+    request.blueprint_id = "vehicle.tesla.model3"
+    request.pose = stamped_pose(0, 0, 0)
+    assert node._upsert_obstacle(request, UpsertObstacle.Response()).error_code == "BLUEPRINT_NOT_ALLOWED"
+    request.blueprint_id = "static.prop.trafficcone01"
+    request.pose.header.frame_id = "odom"
+    assert node._upsert_obstacle(request, UpsertObstacle.Response()).error_code == "FRAME_INVALID"
+
+
+def test_actual_path_is_map_framed_and_bounded_to_sixty_seconds():
+    from builtin_interfaces.msg import Time
+    from nav_msgs.msg import Path as NavPath
+    from carla_sim_adapter.adapter_core import Pose2D
+
+    node = CarlaRuntime.__new__(CarlaRuntime)
+    node._actual_path = NavPath()
+    node._actual_path_pub = SimpleNamespace(messages=[], publish=lambda msg: node._actual_path_pub.messages.append(msg))
+    for index in range(305):
+        node._publish_actual_path(Time(sec=index), Pose2D(float(index), 2.0, 0.1))
+    assert len(node._actual_path.poses) == 300
+    assert node._actual_path.header.frame_id == "map"
+    assert node._actual_path.poses[0].pose.position.x == pytest.approx(5.0)
+    assert node._actual_path.poses[-1].pose.position.x == pytest.approx(304.0)

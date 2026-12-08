@@ -1,0 +1,64 @@
+{
+  "record_id": "ET8-ROI-STATIC08-NATIVE-STOP-20261105",
+  "status": "FAIL_NATIVE_INITIAL_STOP",
+  "raw_bag": "log/startup-20261105-130209/tasks/s8-1-1793855044913-17/rosbag/data/data_0.db3",
+  "raw_bag_bytes": 37912576,
+  "first_stale_after_motion": {
+    "sim_time": "105.070793668",
+    "speed_mps": "0.574842242355103",
+    "target_speed_mps": "0.0",
+    "tracker_reason": "stale_trajectory"
+  },
+  "last_nonzero_before_first_full_zero": {
+    "stamp": 104.470793659,
+    "points": 300,
+    "min_speed": 0.49847885966300964,
+    "max_speed": 1.0,
+    "serialized_sha256": "ecee4be39ae3ae507880b1cb5ce09da0c22121dcea1be48b8a11f6e52facf9e0"
+  },
+  "first_full_zero_trajectory": {
+    "stamp": 106.670793692,
+    "points": 300,
+    "min_speed": 0.0,
+    "max_speed": 0.0,
+    "serialized_sha256": "c5905e23594d1a7d26223ea9a1a44a23af377152d358cef3ce6a6bfcacc4dcfd"
+  },
+  "zero_after_stale_seconds": 1.6000000240000105,
+  "tracker_transitions": [
+    {
+      "sim_time": "101.17079361",
+      "speed_mps": "8.251964482808531e-10",
+      "target_speed_mps": "0.0",
+      "tracker_reason": "no_task_lease"
+    },
+    {
+      "sim_time": "101.320793612",
+      "speed_mps": "2.7167527486888267e-09",
+      "target_speed_mps": "0.20000000298023224",
+      "tracker_reason": "tracking"
+    },
+    {
+      "sim_time": "105.070793668",
+      "speed_mps": "0.574842242355103",
+      "target_speed_mps": "0.0",
+      "tracker_reason": "stale_trajectory"
+    },
+    {
+      "sim_time": "106.770793693",
+      "speed_mps": "-2.006616244135269e-08",
+      "target_speed_mps": "0.0",
+      "tracker_reason": "trajectory_stop"
+    },
+    {
+      "sim_time": "107.2207937",
+      "speed_mps": "-6.969267316502974e-09",
+      "target_speed_mps": "0.0",
+      "tracker_reason": "stale_trajectory"
+    }
+  ],
+  "original_recorder_pass": true,
+  "frame_csv_sha256": "b9b9985860b1d719a4bce137da95209ea81727b3ae2bdb17b88af13c0cdf697a",
+  "review_scope": "Read actual complete trajectory point speeds from original bag; frame_state fields are asynchronous observations, not exact same-cycle applied-command pairing. Moving stale protection precedes first native full-zero trajectory.",
+  "static07_delay_seconds": 7.550000113,
+  "conclusion": "ROI method parity passed but this scoped optimization is insufficient for original native-stop requirement. No further production changes or runtime retries in this batch."
+}

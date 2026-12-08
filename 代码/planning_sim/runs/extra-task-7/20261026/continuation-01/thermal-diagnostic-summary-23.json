@@ -1,0 +1,27 @@
+{
+  "status": "READ_ONLY_THERMAL_DIAGNOSTIC_PROGRESS_NOT_ACCEPTANCE",
+  "official_reference": "https://docs.nvidia.com/deploy/nvidia-smi/",
+  "findings": [
+    "Original requested GPU field order matches actual returned CSV headers; no column swap found",
+    "Current post-run hardware counter0us and software counter51387126us are not per-calibration deltas; no baseline existed",
+    "Current hardware slowdown100C and software max98C cannot disprove old72C flag; reads not atomic and memory sensor unavailable",
+    "Kernel query of16:05..16:40 returned no matching entries, not proof of complete kernel coverage or no thermal event",
+    "GPU UUID, driver, thermal counters, header validation and exact query bounds added only to new sample-resources-23.py helper; old files/raw samples unchanged"
+  ],
+  "validation": {
+    "unit_tests": 8,
+    "idle_samples": 8,
+    "read_errors": 0,
+    "gpu_query_seconds_max": 0.068620304,
+    "sampling_seconds_max": 0.10038912098389119,
+    "sim_roots": 0,
+    "counter_increases": [],
+    "active_flags": []
+  },
+  "scope": "Idle host probe, no simulator launched; no production resource detector, no new numeric acceptance gates, no historical anomaly reclassification",
+  "open": [
+    "Need synchronized baseline/interval GPU counters during next targeted original load",
+    "Production detector design and final numeric gates",
+    "All prior ET7 gaps unchanged"
+  ]
+}

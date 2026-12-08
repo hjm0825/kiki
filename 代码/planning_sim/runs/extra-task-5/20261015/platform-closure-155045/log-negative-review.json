@@ -1,0 +1,63 @@
+{
+  "categories": {
+    "expected_fault": 6,
+    "inspect": 99,
+    "tf_startup": 24,
+    "shutdown": 346,
+    "control_sequence": 153
+  },
+  "examples": {
+    "expected_fault": [
+      "ERROR: Secondary server: Operation canceled "
+    ],
+    "inspect": [
+      "Exception thrown: set_option: Bad file descriptor [system:9 at /__w/carla/carla/Build/boost-1.84.0-c10-install/include/boost/asio/detail/reactive_socket_service.hpp:174:33 in function 'set_option']",
+      "[python-1] [move_base-6] [ERROR] [1792051520.049130128] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid",
+      "[python-1] [route_planner_node-5] [ERROR] [1792051520.050611042] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid",
+      "[python-1] [route_map_server-4] [ERROR] [1792051520.050700896] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid",
+      "[python-1] [local_path_planner-7] [ERROR] [1792051520.050836470] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid",
+      "[python-1] [carla-scene-manager-2]     raise handler.exception()",
+      "[python-1] [carla-scene-manager-2] During handling of the above exception, another exception occurred:",
+      "[python-1] [route_planner_node-5] [ERROR] [1792051542.687679551] [route_planner_node]: dis1: 2.30  dis2: 0.00  thread: 0.75",
+      "[python-1] [route_planner_node-5] [ERROR] [1792051542.688088692] [route_planner_node]: dis1: 2.30  dis2: 0.00  thread: 0.75",
+      "[python-1] [route_planner_node-5] [ERROR] [1792051552.374869417] [route_planner_node]: dis1: 2.30  dis2: 0.00  thread: 0.75"
+    ],
+    "tf_startup": [
+      "[python-1] [move_base-6] [WARN] [1792051515.613003678] [move_base]: getRobotPose error: \"base_link\" passed to lookupTransform argument source_frame does not exist. ",
+      "[python-1] [move_base-6] W1015 16:05:15.613099 231765 move_base.cpp:1063] getRobotPose error: \"base_link\" passed to lookupTransform argument source_frame does not exist. ",
+      "[WARN] [1792051515.613003678] [move_base]: getRobotPose error: \"base_link\" passed to lookupTransform argument source_frame does not exist. ",
+      "[python-1] [move_base-6] [WARN] [1792051607.559065830] [move_base]: getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. ",
+      "[python-1] [move_base-6] W1015 16:06:47.559115 234274 move_base.cpp:1063] getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. ",
+      "[python-1] [move_base-6] [WARN] [1792051612.719314137] [move_base]: getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. ",
+      "[python-1] [move_base-6] W1015 16:06:52.719390 234521 move_base.cpp:1063] getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. ",
+      "[WARN] [1792051607.559065830] [move_base]: getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. ",
+      "[WARN] [1792051612.719314137] [move_base]: getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. ",
+      "[python-1] [move_base-6] [WARN] [1792052752.676183165] [move_base]: getRobotPose error: \"map\" passed to lookupTransform argument target_frame does not exist. "
+    ],
+    "shutdown": [
+      "[python-1] [ERROR] [move_base-6]: process has died [pid 231656, exit code -2, cmd '/home/leador/planning_sim/ws/install/move_base/lib/move_base/move_base --ros-args -r __node:=move_base --params-file /home/leador/planning_sim/ws/install/move_base/share/move_base/config/move_base_params.yaml --params-file /home/leador/planning_sim/ws/install/carla_sim_adapter/share/carla_sim_adapter/config/simulati",
+      "[python-1] [ERROR] [local_path_planner-7]: process has died [pid 231658, exit code -2, cmd '/home/leador/planning_sim/ws/install/local_path_planner/lib/local_path_planner/local_path_planner --ros-args -r __node:=local_path_planner --params-file /home/leador/planning_sim/ws/install/local_path_planner/share/local_path_planner/config/vehicle.yaml --params-file /home/leador/planning_sim/ws/install/loc",
+      "[python-1] [ERROR] [route_planner_node-5]: process has died [pid 231654, exit code -2, cmd '/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node --ros-args -r __node:=route_planner_node --params-file /home/leador/planning_sim/ws/install/route_planner/share/route_planner/config/route_planner_params.yaml --params-file /home/leador/planning_sim/ws/install/carla_sim_",
+      "[python-1] [ERROR] [route_map_server-4]: process has died [pid 231652, exit code -2, cmd '/home/leador/planning_sim/ws/install/route_map_server/lib/route_map_server/route_map_server --ros-args -r __node:=route_map_server --params-file /tmp/launch_params_vh4wwcgu'].",
+      "[python-1] [carla-lightweight-tracker-8] Traceback (most recent call last):",
+      "[python-1] [carla-task-recorder-3] Traceback (most recent call last):",
+      "[python-1] [carla-scene-manager-2] Traceback (most recent call last):",
+      "[python-1] [python-1] Traceback (most recent call last):",
+      "[python-1] [ERROR] [carla-lightweight-tracker-8]: process has died [pid 231660, exit code -2, cmd '/home/leador/planning_sim/ws/install/carla_sim_adapter/lib/carla_sim_adapter/carla-lightweight-tracker --ros-args --params-file /home/leador/planning_sim/ws/install/carla_sim_adapter/share/carla_sim_adapter/config/s6_tracker.yaml --params-file /tmp/launch_params_p2_3a4oo'].",
+      "[python-1] [ERROR] [carla-task-recorder-3]: process has died [pid 231650, exit code -2, cmd '/home/leador/planning_sim/ws/install/carla_sim_adapter/lib/carla_sim_adapter/carla-task-recorder --ros-args -r __node:=carla_task_recorder --params-file /tmp/launch_params_r88s1zht']."
+    ],
+    "control_sequence": [
+      "[python-1] [python-1] [WARN] [1792051528.560856561] [carla_runtime]: rejected control sequence 131",
+      "[python-1] [python-1] [INFO] [1792051547.757295709] [carla_runtime]: applied control: throttle=0.093 brake=0.000 steer=0.003 accepted=False reason=timeout sequence=0",
+      "[python-1] [python-1] [INFO] [1792051547.807437804] [carla_runtime]: applied control: throttle=0.000 brake=1.000 steer=0.000 accepted=False reason=timeout sequence=0",
+      "[python-1] [python-1] [WARN] [1792051547.828512153] [carla_runtime]: rejected control sequence 92",
+      "[python-1] [python-1] [INFO] [1792051554.308081302] [carla_runtime]: applied control: throttle=0.052 brake=0.000 steer=0.000 accepted=False reason=timeout sequence=0",
+      "[python-1] [python-1] [INFO] [1792051554.357659519] [carla_runtime]: applied control: throttle=0.000 brake=1.000 steer=0.000 accepted=False reason=timeout sequence=0",
+      "[python-1] [python-1] [WARN] [1792051554.390877212] [carla_runtime]: rejected control sequence 29",
+      "[python-1] [python-1] [INFO] [1792051561.007621270] [carla_runtime]: applied control: throttle=0.097 brake=0.000 steer=-0.001 accepted=False reason=timeout sequence=0",
+      "[python-1] [python-1] [INFO] [1792051561.057269851] [carla_runtime]: applied control: throttle=0.000 brake=1.000 steer=0.000 accepted=False reason=timeout sequence=0",
+      "[python-1] [python-1] [WARN] [1792051561.089793851] [carla_runtime]: rejected control sequence 30"
+    ]
+  },
+  "interpretation": "Not zero-error certification. Shutdown exceptions/signals and startup TF/sequence warnings retained; expected command timeout is tested fault. Inspect entries require contextual reading."
+}

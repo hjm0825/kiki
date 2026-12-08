@@ -1,0 +1,294 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -7,6 +7,8 @@
+                                 remember_lease_context, capture_lease_evaluation)
+ 
+ import rclpy
++from rclpy.signals import SignalHandlerOptions
++from .deferred_stop import DeferredStopSignals
+ from rclpy.clock import Clock, ClockType
+ from rclpy.node import Node
+ from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
+@@ -339,12 +341,18 @@
+ 
+ 
+ def main(args=None):
+-    rclpy.init(args=args)
+-    node = TrackerNode()
+-    try:
+-        rclpy.spin(node)
+-    except KeyboardInterrupt:
+-        pass
+-    finally:
+-        node.destroy_node()
+-        rclpy.try_shutdown()
++    with DeferredStopSignals() as stop:
++        rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
++        node = None
++        try:
++            if not stop.requested:
++                node = TrackerNode()
++                stop.spin(node)
++        except KeyboardInterrupt:
++            pass
++        finally:
++            try:
++                if node is not None:
++                    node.destroy_node()
++            finally:
++                rclpy.try_shutdown()
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -1834,20 +1834,29 @@
+ 
+ 
+ def main(args=None) -> None:
+-    rclpy.init(args=args)
+-    node = SceneManager()
+-    try:
+-        rclpy.spin(node)
+-    except KeyboardInterrupt:
+-        pass
+-    except Exception as exc:
+-        spin_exception_evidence(node, exc)
+-        raise
+-    finally:
+-        node._module_diagnostics.close()
+-        node.destroy_node()
+-        if rclpy.ok():
+-            rclpy.shutdown()
++    from rclpy.signals import SignalHandlerOptions
++    from .deferred_stop import DeferredStopSignals
++    with DeferredStopSignals() as stop:
++        rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
++        node = None
++        try:
++            if not stop.requested:
++                node = SceneManager()
++                stop.spin(node)
++        except KeyboardInterrupt:
++            pass
++        except Exception as exc:
++            if node is not None:
++                spin_exception_evidence(node, exc)
++            raise
++        finally:
++            try:
++                if node is not None:
++                    node._module_diagnostics.close()
++                    node.destroy_node()
++            finally:
++                if rclpy.ok():
++                    rclpy.shutdown()
+ 
+ 
+ if __name__ == "__main__":
+--- /dev/null
++++ ws/src/carla_sim_adapter/carla_sim_adapter/deferred_stop.py
+@@ -0,0 +1,45 @@
++"""Defer process stop until the current single-threaded callback has returned."""
++
++import signal
++
++import rclpy
++
++
++class DeferredStopSignals:
++    """Use with rclpy.init(signal_handler_options=SignalHandlerOptions.NO).
++
++    Signal callbacks only request exit: raising inside a generated ROS message
++    converter can replace KeyboardInterrupt with a misleading RuntimeError.
++    The existing launch owner still handles callbacks that fail to return.
++    """
++
++    def __init__(self):
++        self.requested = False
++        self._previous = {}
++
++    def _request(self, signum, frame):
++        self.requested = True
++
++    def __enter__(self):
++        try:
++            for signum in (signal.SIGINT, signal.SIGTERM):
++                self._previous[signum] = signal.signal(signum, self._request)
++        except BaseException:
++            self.__exit__(None, None, None)
++            raise
++        return self
++
++    def __exit__(self, exc_type, exc, traceback):
++        for signum, handler in self._previous.items():
++            signal.signal(signum, handler)
++        self._previous.clear()
++
++    def spin(self, node):
++        # Same global single-threaded executor as rclpy.spin; no second executor.
++        executor = rclpy.get_global_executor()
++        executor.add_node(node)
++        try:
++            while not self.requested and executor.context.ok():
++                executor.spin_once(timeout_sec=0.1)
++        finally:
++            executor.remove_node(node)
+--- /dev/null
++++ ws/src/carla_sim_adapter/test/test_deferred_stop.py
+@@ -0,0 +1,136 @@
++"""Stop must finish an active callback without suppressing its real errors."""
++import signal
++from types import SimpleNamespace as NS
++
++import pytest
++
++from carla_sim_adapter import deferred_stop as module
++
++
++@pytest.mark.parametrize('signum', [signal.SIGINT, signal.SIGTERM])
++def test_signal_finishes_current_callback_then_removes_node(monkeypatch, signum):
++    calls = []
++    handlers = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
++    node = object()
++    with module.DeferredStopSignals() as stop:
++        def spin_once(timeout_sec):
++            assert timeout_sec == .1
++            calls.append('callback begin')
++            signal.getsignal(signum)(signum, None)
++            signal.getsignal(signum)(signum, None)
++            calls.append('callback completed')
++        executor = NS(context=NS(ok=lambda: True), spin_once=spin_once,
++                      add_node=lambda n: calls.append(('add', n)),
++                      remove_node=lambda n: calls.append(('remove', n)))
++        monkeypatch.setattr(module.rclpy, 'get_global_executor', lambda: executor)
++        stop.spin(node)
++    assert calls == [('add', node), 'callback begin', 'callback completed', ('remove', node)]
++    assert all(signal.getsignal(s) == h for s, h in handlers.items())
++
++
++@pytest.mark.parametrize('request_stop', [False, True])
++def test_ordinary_callback_error_never_suppressed_even_after_signal(monkeypatch, request_stop):
++    original = RuntimeError('Unable to convert call argument to Python object (compile in debug mode for details)')
++    removed = []
++    with module.DeferredStopSignals() as stop:
++        def spin_once(timeout_sec):
++            if request_stop:
++                stop._request(signal.SIGINT, None)
++            raise original
++        executor = NS(context=NS(ok=lambda: True), spin_once=spin_once,
++                      add_node=lambda n: None, remove_node=removed.append)
++        monkeypatch.setattr(module.rclpy, 'get_global_executor', lambda: executor)
++        with pytest.raises(RuntimeError) as caught:
++            stop.spin('node')
++    assert caught.value is original and removed == ['node']
++
++
++@pytest.mark.parametrize('module_name', ['tracker_node', 'scene_manager_node'])
++@pytest.mark.parametrize('failure', ['none', 'constructor', 'callback', 'destroy'])
++def test_main_cleanup_and_original_failure(monkeypatch, module_name, failure):
++    import importlib
++    entry = importlib.import_module('carla_sim_adapter.' + module_name)
++    original = RuntimeError(failure)
++    calls = []
++    def init(**kwargs):
++        from rclpy.signals import SignalHandlerOptions
++        assert kwargs['signal_handler_options'] == SignalHandlerOptions.NO
++        calls.append('init')
++    def destroy():
++        calls.append('destroy')
++        if failure == 'destroy':
++            raise original
++    def factory():
++        calls.append('construct')
++        if failure == 'constructor':
++            raise original
++        return NS(_module_diagnostics=NS(close=lambda: calls.append('close')),
++                  destroy_node=destroy, context=NS(ok=lambda: True))
++    def spin(self, node):
++        calls.append('spin')
++        if failure == 'callback':
++            raise original
++        self._request(signal.SIGTERM, None)
++    monkeypatch.setattr(entry.rclpy, 'init', init)
++    monkeypatch.setattr(entry.rclpy, 'ok', lambda: True)
++    monkeypatch.setattr(entry.rclpy, 'shutdown', lambda: calls.append('shutdown'))
++    monkeypatch.setattr(entry.rclpy, 'try_shutdown', lambda: calls.append('shutdown'))
++    monkeypatch.setattr(entry, 'TrackerNode' if module_name == 'tracker_node' else 'SceneManager', factory)
++    monkeypatch.setattr(module.DeferredStopSignals, 'spin', spin)
++    previous = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
++    if failure == 'none':
++        entry.main()
++    else:
++        with pytest.raises(RuntimeError) as caught:
++            entry.main()
++        assert caught.value is original
++    assert calls[-1] == 'shutdown'
++    assert ('destroy' in calls) == (failure != 'constructor')
++    if module_name == 'scene_manager_node' and failure != 'constructor':
++        assert calls.index('close') < calls.index('destroy') < calls.index('shutdown')
++    assert all(signal.getsignal(s) == h for s, h in previous.items())
++
++
++def test_partial_signal_install_failure_restores_previous_handler(monkeypatch):
++    original = RuntimeError('installation failure')
++    previous = signal.getsignal(signal.SIGINT)
++    install = signal.signal
++    def install_one(signum, handler):
++        if signum == signal.SIGTERM:
++            raise original
++        return install(signum, handler)
++    monkeypatch.setattr(module.signal, 'signal', install_one)
++    with pytest.raises(RuntimeError) as caught:
++        with module.DeferredStopSignals():
++            pytest.fail('must not enter')
++    assert caught.value is original
++    assert signal.getsignal(signal.SIGINT) == previous
++
++
++@pytest.mark.parametrize('module_name', ['tracker_node', 'scene_manager_node'])
++@pytest.mark.parametrize('initialization', ['raises', 'stop_requested'])
++def test_initialization_boundary_restores_signals_and_skips_node(monkeypatch, module_name, initialization):
++    import importlib
++    entry = importlib.import_module('carla_sim_adapter.' + module_name)
++    original = RuntimeError('init failed')
++    calls = []
++    def init(**kwargs):
++        if initialization == 'raises':
++            raise original
++        signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
++    def forbidden_factory():
++        pytest.fail('node constructed after stop request or init failure')
++    monkeypatch.setattr(entry.rclpy, 'init', init)
++    monkeypatch.setattr(entry.rclpy, 'ok', lambda: True)
++    monkeypatch.setattr(entry.rclpy, 'shutdown', lambda: calls.append('shutdown'))
++    monkeypatch.setattr(entry.rclpy, 'try_shutdown', lambda: calls.append('shutdown'))
++    monkeypatch.setattr(entry, 'TrackerNode' if module_name == 'tracker_node' else 'SceneManager', forbidden_factory)
++    previous = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
++    if initialization == 'raises':
++        with pytest.raises(RuntimeError) as caught:
++            entry.main()
++        assert caught.value is original and calls == []
++    else:
++        entry.main()
++        assert calls == ['shutdown']
++    assert all(signal.getsignal(s) == h for s, h in previous.items())
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_events.py
++++ ws/src/carla_sim_adapter/test/test_diagnostic_events.py
+@@ -208,7 +208,8 @@
+          destroy_node=lambda:calls.append('destroy'))
+     monkeypatch.setattr(module,'SceneManager',lambda:n)
+     monkeypatch.setattr(module.rclpy,'init',lambda **kwargs:calls.append('init'))
+-    monkeypatch.setattr(module.rclpy,'spin',lambda node:scope['_take_subscription'](Sub()))
++    from carla_sim_adapter.deferred_stop import DeferredStopSignals
++    monkeypatch.setattr(DeferredStopSignals,'spin',lambda self,node:scope['_take_subscription'](Sub()))
+     monkeypatch.setattr(module.rclpy,'ok',lambda:True)
+     monkeypatch.setattr(module.rclpy,'shutdown',lambda:calls.append('shutdown'))
+     if write_fails:
+@@ -235,7 +236,8 @@
+     n=NS(_module_diagnostics=NS(close=lambda:calls.append('close')),destroy_node=lambda:calls.append('destroy'))
+     monkeypatch.setattr(module,'SceneManager',lambda:n)
+     monkeypatch.setattr(module.rclpy,'init',lambda **kwargs:None)
+-    monkeypatch.setattr(module.rclpy,'spin',lambda node:(_ for _ in ()).throw(KeyboardInterrupt()))
++    from carla_sim_adapter.deferred_stop import DeferredStopSignals
++    monkeypatch.setattr(DeferredStopSignals,'spin',lambda self,node:(_ for _ in ()).throw(KeyboardInterrupt()))
+     monkeypatch.setattr(module.rclpy,'ok',lambda:False)
+     monkeypatch.setattr(module.rclpy,'shutdown',lambda:calls.append('unexpected shutdown'))
+     module.main()

@@ -1,0 +1,50 @@
+{
+  "status": "PASS_FINITE_INPUT_AGE_IMPLEMENTATION_AND_VERIFICATION",
+  "reviewer": "independent agent /root/et7_acceptance_review",
+  "observations": {
+    "health_samples": 58,
+    "source_sequence": "1..58 continuous",
+    "predeclared_steps": 25,
+    "input_sequence": "1..25",
+    "work_completed_sequence": "2..26",
+    "planning_output_sequence": 0,
+    "source_stream_header_checks": "all matching",
+    "nanosecond_recalculation_errors": 0,
+    "cross_stream_unknown_windows": 2,
+    "minimum_observed_unknown_span_seconds": 2.002,
+    "same_stream_rechecks_after_seconds": 2.224,
+    "recovery_windows_checked": 5,
+    "recovery_observation": "4 UNKNOWN then 1 OK, approximately 2.002 seconds, no intervening callbacks",
+    "history_and_completion_cache_losses": 0,
+    "binary_hash_matches_v1_v2_current": true
+  },
+  "tests": {
+    "build_packages": 5,
+    "source_registered_tests": 1,
+    "source_gtest_cases": 26,
+    "lp_registered_tests": 2,
+    "move_base_registered_tests": 3,
+    "actual_decider_cases_baseline_equal": 36,
+    "ui_registered_tests": 5,
+    "actual_panel_render_cases": 45,
+    "python_truth_timing": 48
+  },
+  "corrections": [
+    {
+      "status": "FAILED_RETAINED",
+      "artifact": "installed-lp-age/result.json",
+      "reason": "Test client imports unavailable rclpy.parameter_client after 23 steps; original child exited normally.",
+      "v2": "Uses actual installed SetParameters service; same 25 cases, unchanged production binary and gates."
+    }
+  ],
+  "limits": [
+    "LP installed test uses synthetic DDS/clock and original empty-path branch, no CARLA or real transport-age guarantee.",
+    "Publisher object/CDR equality alone does not prove receiver memory immutability; production read-only diff and real decider output comparisons are separate evidence.",
+    "Three DeciderOutput publisher CDR comparisons differ at alignment padding offsets17/18/19; independently decoded payloads match. No claim of all wire bytes equal.",
+    "Header age does not prove internal measurement age or wall-clock freshness during paused simulation.",
+    "No shared owner or business interfaces changed; one new internal Work method preserves old symbols and class layouts but new binaries require updated diagnostic library.",
+    "Source observation failure locks UNKNOWN until restart. Allocation-failure/OOM injection not claimed.",
+    "Final frozen CARLA/integration and ET7 acceptance remain pending."
+  ],
+  "review_scope": "Independent reviewer checked source, C++ tests and installed raw evidence, plus the earlier47 Python tests; primary additionally verified48 after adding adjacent-representable truth tolerance edges."
+}

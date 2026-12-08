@@ -1,0 +1,81 @@
+{
+  "stage": "ET3",
+  "status": "PARTIAL_OPEN_PENDING_APPROVAL_AND_ACCEPTANCE",
+  "approved_change": "explicit coplanar endpoint seam connections",
+  "generator": "native-lanes-cubic-v4-explicit-seam-caps",
+  "source_and_installed_regression": {
+    "passed": 284,
+    "evidence": "installed-regression-8.xml"
+  },
+  "source_installation_matches": 28,
+  "protected_original_map_hashes": "original-map-hashes-v4-1.json",
+  "source_protection": "source-hashes-v4-1.json; only generator changed among previous112 source files; added test_road_seams.py",
+  "tested_motion_configuration": {
+    "bundle_id": "f1bade53286aa91412555bde7475091b0dac88f4967a99009d683a5d2c27f916",
+    "world_sha256": "edee3b16e6b6eb94564884f7c645829547b51a3fef0dc247ab5f21d447c240df",
+    "seam_missing_before": 40,
+    "seam_missing_after": 0,
+    "same_coordinates": 1616,
+    "transition_three_trials": [
+      332,
+      322,
+      322
+    ],
+    "bridge_three_trials": [
+      65,
+      65,
+      65
+    ],
+    "acute_b278_three_trials": [
+      58,
+      58,
+      58
+    ],
+    "wheel_or_body_support_failures": 0,
+    "raw_collisions": 0
+  },
+  "delivery_configuration": {
+    "bundle_id": "fca807e057d6b8ff756b9a113537f2e8bc9f1d0ed6ed6976fe6aadd214c580a6",
+    "world_sha256": "2e69094922cc6d46e008abb80be79ce3b396fe57a09a9c1e7926fb5c1297ab53",
+    "epoch": 3,
+    "settings": "212 edges (1,1,1.5)",
+    "readback": "delivery-config-v4-1/result.json",
+    "safety": "delivery-state-v4-1/result.json; IDLE/leasefalse/throttle0/brake1/nearzero actualspeed",
+    "seam_samples": 1616,
+    "seam_missing": 0,
+    "derived_region_samples": 12060,
+    "derived_region_missing": 0,
+    "ordinary_boundary_samples": 1312,
+    "ordinary_boundary_failures": 0,
+    "full_surface_rays": 37476,
+    "full_surface_missing": 4,
+    "boundary": "Current default world static/ray/readback acceptance only; no three-trial dynamic result for currentworld"
+  },
+  "negative_evidence": [
+    "transition-drive-v4-1 timeout after apply; preserved",
+    "asymmetric-reverse-drive-v4-1 timeout after apply; preserved",
+    "dual-surface-v4-1/default-surface-v4-1 FAILED exact l183cap4; inward0.1mm diagnostic not relaxation",
+    "dual-boundary-v4-1-invalid.json; assistant stopoverlap invalid, new independentrunpassed",
+    "source-regression-4 failed assertion then corrected expectederrorcode, source/installedlatestpassed"
+  ],
+  "resource_rejection": "live-budget-reject-v4-1/result.json; budget reject/candidate stale/worldunchanged",
+  "readiness_gap": {
+    "tracker_ready_true": 121,
+    "tracker_status_snapshots": 121,
+    "tracker_received_age_median_s": 0.500000008,
+    "tracker_received_age_max_s": 0.800000012,
+    "persistent_receiver_epoch2_age_median_s": 0.0,
+    "fresh_receiver_age_median_s": 0.450000006,
+    "source_remains_unchanged": true,
+    "pending_decision": "tracker-readiness-repair-proposal.md"
+  },
+  "remaining": [
+    "health readiness/submit/StartTask semantics awaiting user confirmation",
+    "input delivery delay rootcause remains unresolved",
+    "exact cap precision and special nonunique/noncontinuous/fold/overlap/swept-envelope acceptance",
+    "finalversion reverse/control and two-map roundtrip",
+    "onsite UI/appearance acceptance"
+  ],
+  "review": "Independent /root/et3_closure_review: cap source no newblocker; stage cannotclose; healthyclockstop/immediatefault cases addedproposal",
+  "restore_backups": "before/; originalfailedrawlogsretained"
+}

@@ -1,0 +1,35 @@
+{
+  "record": "ET7-63-dynamic-stop-phase-plan-independent-review",
+  "reviewer": "/root/diagnostic_review",
+  "status": "RECOMMEND_MINIMAL_PRODUCTION_EVIDENCE_JOIN_WITH_CAUSAL_LIMIT",
+  "scope": "read-only source review before fix; no simulation/test/source mutation",
+  "finding": "_on_odom and _on_tracker OBSTACLE_STOPPED require bool(_state.obstacles), so dynamic-only actual obstacle absent from phase. _publish_obstacles already merges current epoch motion objects for recorder; phase still static-only.",
+  "recommended_change": [
+    "One _has_obstacle_evidence helper reused at both original transitions. Preserve original static rule for compatible behavior; dynamic requires SceneMotions.latest current epoch, finite nonnegative receive age<0.5s using existing wall budget, actor_id>0 and per-state current epoch, nonempty object_id, no MOTION_ACTOR_LOST error. No need require RUNNING motion: STOPPED/FINISHED physical actor still obstacle.",
+    "Preserve existing SceneMode.RUNNING + tracker trajectory_stop/planner_stop + measured speed<0.05. No control/lease/retry/fault-clear writes.",
+    "Describe observational phase accurately: original planner/tracker requested stop while scene contains observed obstacle(s); not a unique obstacle cause. Keep existing public enum compatible; phase detail and optional UI label explain cause not associated.",
+    "Do not add arbitrary distance/trajectory association threshold or a second planner to guess causal object. Real dynamic obstacle acceptance must retain separate original input/decider/stop cause audit."
+  ],
+  "causal_counterexamples": [
+    "Fresh unrelated far actor plus endpoint zero trajectory satisfies presence but cannot identify cause. This is also existing static rule limitation; expanding presence must not enlarge causal claims.",
+    "Tracker checks planner_stop before near arrival; transient zero before stable arrival may report stop. Normal arrival reports stage_arrived once original near+stopped+zero conditions hold. Phase alone never proves no ARRIVE or actual obstacle cause.",
+    "Actor with phase IDLE/STOPPED/FINISHED and current physical ID remains a real obstacle; filtering to RUNNING would reproduce omission.",
+    "Stale/old-epoch/lost/zero actor evidence must not create dynamic presence; SceneMotions.observe already rejects old epoch and non-increasing stamps, helper should not bypass it."
+  ],
+  "required_minimal_tests": [
+    "Both actual callbacks _on_odom/_on_tracker exercise static-empty + current fresh actual dynamic actor: original OBSTACLE_STOPPED and informative detail; no control publication except original context allowed state.",
+    "Static existing behavior retained; absent motions/empty list, old epoch(array and object), age exactly0.5 and >0.5, invalid actor0 and ACTOR_LOST all do not introduce phase. Any valid object in mixed list suffices; STOPPED/FINISHED valid object works.",
+    "Mode EDITABLE/STOPPING/FAULT; reason stage_arrived/no_task_lease/tracking; speed>=0.05 remain no new obstacle transition. No ARRIVE/SUCCEEDED or lock clearing synthesized by helper.",
+    "Far unrelated valid actor/endpoint prearrival zero: phase detail explicitly does not identify cause, no accepted algorithm-obstacle-stop claim from phase alone.",
+    "Run impacted task_phase_integration, scene path, motion_scene, recorder clearance/taskrecording tests; then one actual dynamic-only installed consumer case confirms phase/metrics, using original native output and no test workaround."
+  ],
+  "evidence_layer": "Tests required are production callback methods with controlled transport/state, then installed real dynamic integration. Not yet executed for this fix.",
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py": "316cae786c82b979f7542d8bcee0de90829c1efe97d64ac18dbc3167bd48c294",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py": "58e9a1db9b6a49c9018d5c9a05d0742052c2d0f64dbfb75902e0b8def418f6ff",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py": "5ab6c4a24b39cd7d2a4f1aef2206973d63ba3721dbf58999631e089612bb7509",
+    "ws/src/carla_sim_rviz_panel/src/scene_panel.cpp": "a574846111f71c25bb1f699bd7fc8489390672e2963e947d18231b9f559cf47f"
+  },
+  "version_note": "integration-evidence-review covers pre-fix62-matching production. If this fix lands, revalidate affected semantics and updated version hash; retain old reviews/results."
+}

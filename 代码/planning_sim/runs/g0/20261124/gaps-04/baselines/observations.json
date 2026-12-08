@@ -1,0 +1,132 @@
+[
+  {
+    "inner": "直接读取进程内旧图和旧索引。普通 10 初算路径索引 [0,1,2]，终点规则使响应改走 SC、CB；历史仍是初算索引。同节点请求返回 same_mode，历史图和索引保持原值。下一笔 11 在新图改走 DIRECT，随后历史更新为 [0,2]。40 的有序初算也写入 [0,1,2]，其规则重算未覆盖这份历史。",
+    "outer": "普通规划在规则改道前写入历史。实测返回路线走 C，进程里仍保存最初经过 A 的索引。同节点请求保留该历史。下一笔 11 通过历史检查后在新地图选中 DIRECT，并更新历史。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L750",
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L779",
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L828",
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L901"
+    ]
+  },
+  {
+    "inner": "同图、同请求、底盘 10，只有 route_planner.d_line 分别为 0 和 7.25。两种诊断配置下，进入和离开动态区的输入一致，比较的业务响应字段均一致。正式 launch 的同名参数实读为 1。",
+    "outer": "将 d_line 从 0 改成 7.25，其他输入相同，两种配置下进入、离开动态区的路线和业务字段分别保持一致。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/service/dline-deb-off-01/comparison.json",
+      "runs/g0/20261124/gaps-04/service/dline-deb-on-01/comparison.json",
+      "runs/g0/20261124/gaps-04/node/on-03/launch/launch.jsonl"
+    ]
+  },
+  {
+    "inner": "阿克曼有序规划在无自环的三点输入 [0,1,1] 上，首段成功，后段展开时查找 1→1 失败，记录 GP8003，阶段 unstop_segment_materialize，输出路径为空。",
+    "outer": "阿克曼有序点列末尾重复同一节点时，在这张没有该节点自环的图上，已走通首段仍会整笔返回空路径和 GP8003。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/library/deb-on-02/trace.jsonl#L37",
+      "runs/g0/20261124/gaps-04/library/gcov-on-01/trace.jsonl#L37"
+    ]
+  },
+  {
+    "inner": "三节点动态区的同图对照中，输入有穷但非单位的目标四元数后，原图和请求先通过检查，新生成的第 3 号节点在 after_dynamic_changemap 报 GP3004。正常姿态对照返回曲线。",
+    "outer": "动态区接驳会再次校验已经修改的地图。相同原图和目标位置，正常姿态可规划；本次非单位四元数在生成动态节点后报 GP3004。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L648",
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L678"
+    ]
+  },
+  {
+    "inner": "读取 TSP 带图构造和实际服务中的内部搜索器，底盘成员均为 10。一次只读抽样记录 18 次随机抽取，与当秒种子重放吻合，含 1 次等号同位；可计算的 17 次提案有 12 次变差、4 次等价、1 次变好。",
+    "outer": "排序服务内部实际使用底盘 10 的搜索器。对一次运行按实际时间种子重放，观测到等价、较差和改进提案，可逐步核对严格降本规则。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L522",
+      "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L615",
+      "runs/g0/20261124/gaps-04/library/random-summary.json"
+    ]
+  },
+  {
+    "inner": "类型 12 的 X 和 Y 分别测试了可表示的 0.1 下邻值及恰好 0.1。只有两个轴均严格小于 0.1 时改取候选。使用运行时同秒种子对照了实际初选与回绕后的落点。",
+    "outer": "停车候选按 X、Y 两轴分别判断。一个轴恰好相差 0.1 米时保留该候选；两轴都小于 0.1 米时才跳到下一项。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L244",
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L261",
+      "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L329"
+    ]
+  },
+  {
+    "inner": "三件制品依次单独替换。分别在第 1、2、3 次替换前返回 I/O 错误后，按源码包、JSON、DEB 读取磁盘，代次依次为旧旧旧、新旧旧、新新旧。",
+    "outer": "发布中途中断时，固定目录中的源码包、JSON 和 DEB 可能属于不同次构建。受控试验在最后一次替换前中断，留下新版源码包、新版 JSON 和旧版 DEB。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/delivery/trial-05/observed.jsonl#L52",
+      "runs/g0/20261124/gaps-04/delivery/trial-05/observed.jsonl#L54",
+      "runs/g0/20261124/gaps-04/delivery/trial-05/observed.jsonl#L56"
+    ]
+  },
+  {
+    "inner": "两族规则各设五条，含两个能匹配的候选。两种诊断配置分别实跑相邻边与终点规则各 120 个排列。先命中有效 C 得 SC、CB；先命中缺失附加点 p_404 得 GP7002 并返回该规则下标，没有尝试后面的可用规则。",
+    "outer": "每种规则都按配置顺序使用第一条命中项。实测五条规则的所有排列中，即使下一项能成功规划，只要先命中的项引用了缺失节点，就以 GP7002 结束。",
+    "evidence": [
+      "runs/g0/20261124/gaps-04/rules/off-02/observed.jsonl",
+      "runs/g0/20261124/gaps-04/rules/on-02/observed.jsonl"
+    ]
+  },
+  {
+    "inner": "**TSP 怎样产生候选顺序。** 有效点至少三个、进入随机优化时，服务固定首个有效点，在可移动的位置中随机取两个下标。下标相同就跳过本轮，否则反转两个下标之间的整段访问顺序（含两端），再计算开放路线代价。候选代价严格下降才替换当前顺序。逐轮回放中，等价和代价更高的候选都保留了原顺序。",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/tsp.cpp#L170",
+      "runs/g0/20261124/gaps-04/library/random-replay.tsv"
+    ]
+  },
+  {
+    "inner": "**TSP 返回空列表后的下一笔请求。** 在同一 GP 进程中连续发送三个请求，输入点和 ID 均等长。101 个同节点输入返回 100 个目标；增加到 102 个时，id、tsppath 和 allpath 均为空，未记录业务故障。紧接着只给起点和目标 B，服务正常返回 B 的坐标 (20, 0) 和编号 task-1。",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl#L12",
+      "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl#L22",
+      "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl#L34"
+    ]
+  },
+  {
+    "inner": "**普通规划的累计权重边界。** 同一张两段图上，累计权重为 9,999,999 时，类型 10 依次返回 SA、AB；增至 10,000,000 时，在路段组装阶段报 GP8004，返回空路段。若一条边本身就达到 10,000,000，真实服务先在搜索阶段报 GP5006。把该边直接交给公开组装函数，则报 GP8004，证据字段为 edge_weight。",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl#L12",
+      "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl#L20",
+      "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl#L31",
+      "runs/g0/20261124/full-01/library/README.md#L9"
+    ]
+  },
+  {
+    "inner": "**阿克曼怎样区分到达同一节点的候选。** 搜索状态同时记录当前节点、有向入边下标和行驶档位。同图实测中，两条不同的入边到达节点 1 时分别展开；两者提出同一个后继状态，费用 102 的候选先写入，后到的 110 未替换它。",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L692",
+      "runs/g0/20261124/gaps-04/library/README.md#L12"
+    ]
+  },
+  {
+    "inner": "**唯一停车候选就是起点。** 类型 12 的地图上只有起点标为 park 时，改取下一候选会回绕到同一点。实测响应的 frame_id 为 same_mode，curves 为空。",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl#L135",
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl#L143"
+    ]
+  },
+  {
+    "inner": "**两类规则的路径长度条件。** 相邻边规则只在初算路径至少有三个节点索引时检查。处理完相邻边规则后，终点规则对当时的路径再检查同一条件。终点规则对照中，只有 S、A 时返回 SA；有 S、A、B 且检查点为 S 时，实际改走 SC、CB。",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1212",
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1305",
+      "runs/g0/20261124/full-02/history/README.md#L11"
+    ]
+  },
+  {
+    "inner": "**两种诊断配置的响应如何比较。** 首轮主套件按相同输入及前序调用把 OFF、ON 的 264 份响应配成 132 对。比较程序调用 ROS 2 的反序列化接口读取原始 CDR，逐字段比较，132 对业务字段一致。只单列 routepath.header.stamp，两份原始时间戳均保留。",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/cdr-02/summary.json"
+    ]
+  },
+  {
+    "inner": "**40 米场景的规划联测范围。** 在 ET9-B01 约 40 米的起终点之间，真实 move_base 发出类型 10 请求，固定 GP 从真实地图服务取图，返回路段 l_53。测试端收到规划完成反馈后取消行动。本次记录覆盖到规划结果与任务端反馈；该固定版本的 CARLA 自然到达和停稳仍未观测。",
+    "evidence": [
+      "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl#L16",
+      "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl#L20",
+      "runs/g0/20261124/full-01/physical/README.md#L7"
+    ]
+  }
+]

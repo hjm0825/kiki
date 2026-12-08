@@ -1,0 +1,44 @@
+{
+  "status": "IMPLEMENTED_THERMAL_OBSERVATION_FINITE_VALIDATION",
+  "mapping_count_with_previous_deltas": 133,
+  "entries": [
+    {
+      "namespace": "RESOURCE",
+      "code": "GPU_THERMAL_ACTIVE",
+      "severity": 1,
+      "active": true,
+      "trigger": "original nvidia-smi hw/sw thermal flag Active; unknown/missing retains prior active condition and adds unavailable",
+      "scope": "host/resources/GPU UUID/flag, not CARLA causal attribution",
+      "recovery": "explicit fresh Not Active for same GPU/flag, then existing health recovery window; no control action"
+    },
+    {
+      "namespace": "RESOURCE",
+      "code": "THERMAL_COUNTER_INCREASE",
+      "severity": 1,
+      "active": false,
+      "trigger": "valid same source CPU thermal count or GPU UUID/driver microsecond counter increases across adjacent available samples",
+      "scope": "specific counter path or GPU identity; shared package counts not summed",
+      "recovery": "completed historical event; no current thermal assertion"
+    },
+    {
+      "namespace": "RESOURCE",
+      "code": "OBSERVATION_UNAVAILABLE",
+      "severity": 1,
+      "active": true,
+      "trigger": "first baseline, invalid/missing source, counter reset, read error, sampler exception, started-age>3s candidate, or persistent submission loss",
+      "scope": "coverage or resource stream; started-age3s candidate not approved final gate",
+      "recovery": "fresh complete required inputs/valid comparison then existing recovery; source inventory change or persistent evidence loss requires restart"
+    }
+  ],
+  "evidence": [
+    "regression-24.xml",
+    "resource-live-24/production-resource-audit.json",
+    "resource-live-24/startup-resource-summary.json"
+  ],
+  "limits": [
+    "No approved CPU/RAM/GPU percentage/temperature/growth gates; D04 total over-limit scope remains partial",
+    "Real production thermalActive/positivecounter not observed; negative and cancellation evidence unit/candidate tests",
+    "Real startup unavailable/stale condition appeared and recovered, original retained evidence available",
+    "Actual offscreenUI is not user visual acceptance"
+  ]
+}

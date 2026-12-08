@@ -1,0 +1,36 @@
+{
+  "status": "IMPLEMENTED_TESTED_REVIEWED_NOT_STAGE_ACCEPTANCE",
+  "scope": [
+    "Python IssueLedger retains first evidence and independent occurrence keys",
+    "Actual six ControlGate rejection branches reflected as input DEGRADED",
+    "Reject/valid-clear reset recovery even between snapshots",
+    "UI recognizes existing six codes",
+    "Atomic evidence sampling with unlocked serialization and revision guard"
+  ],
+  "backup": "event-coverage-13-before",
+  "patch": "control-evidence-13-final.patch",
+  "tests": {
+    "targeted": "control-evidence-tests-13.xml: 35 passed",
+    "before_concurrency": "regression-13.xml: 643 passed",
+    "rejected_implementation": "regression-13b.xml: 1 failed, 643 passed; broad snapshot lock blocked business observation",
+    "final": "regression-13c.xml: 645 passed",
+    "build": "build-full-13.log: 28 packages passed; subsequent Python-only changes use symlink install"
+  },
+  "independent_review": {
+    "reviewer": "/root/et7_review",
+    "first": "BLOCK: future event could exceed snapshot publication timestamp",
+    "final": "PASS finite diff: consistent locked copy, no future event insertion, revision change -> UNKNOWN preserving FAULT, recovery reset and callbacks unblocked"
+  },
+  "validation_limits": [
+    "Controlled original ControlGate branch and source tests; new UI code catalogue compiled, not yet live end-to-end refusal matrix",
+    "First calibration predates this implementation version",
+    "No operation/runtime-branch coverage or resource detector claim"
+  ],
+  "fingerprints": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py": "a854cf7a4b1f0599fc1d36a7697ef06a097f9ab72cefc05583325cad1e883346",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "244f58b347f74f5b317fde8aba413483041423f47f1ed23c5be58c37d24b714e",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_health.py": "7d92b2e41769798c44f7ea0d14f662bbb37a5df65c1e1916caa7f53a35e68818",
+    "ws/src/carla_sim_adapter/test/test_diagnostic_source.py": "11e2b8493505a818f75f978b42b69f99f59ad6a05b51a984cf4615645f5a4af8",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "b696c536d067e540ae51d9b6d51cde82c43c61b0d14c87ed12f07b0e1f803c78"
+  }
+}

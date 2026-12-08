@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-02",
+  "reviewer": "native_attribution independent",
+  "status": "PASS_FINITE_FINAL_SOAK_HEALTH_LEASE_OWNED_EXIT",
+  "session": "log/startup-20261102-113643",
+  "formal_duration_seconds": 1800.001229841,
+  "checks": {
+    "full_fixed_window": true,
+    "eleven_stable_sources": true,
+    "eight_stable_hosts": true,
+    "source_host_mapping": true,
+    "declarations_verified_eight_hosts": true,
+    "no_closed_gate_when_expected_or_enabled": true,
+    "no_invalid_lease_after_started": true,
+    "both_lease_sources": true,
+    "startup_events_retired_no_other_active_issues": true,
+    "no_active_issues_at_formal_end": true,
+    "all_started_ros_processes_clean": true,
+    "no_ros_exit_error": true,
+    "no_original_owned_process_survives": true,
+    "port2000_free": true,
+    "registry_empty": true,
+    "recorded_owned_shutdown": true,
+    "frozen_source_install_plan": true,
+    "all_unknown_explained_by_production_recovery_window": true,
+    "all_history_start_boundaries_stationary_braking": true
+  },
+  "primary_evidence": "health-lease-exit-audit.json",
+  "manual_evidence": [
+    "history-event-boundaries.json",
+    "unknown-health-classification.json"
+  ],
+  "source_counts": 11,
+  "host_counts": 8,
+  "lease_snapshots": 7169,
+  "closed_idle_disabled_snapshots": 4353,
+  "active_closed_expected_snapshots": 0,
+  "events_disposition": {
+    "active_seen": 8,
+    "active_seen_classification": "Each event is LEASE_CURRENT UNAVAILABLE before first lease: original sequence=-1,started=false,closed=false. Each later retired to inactive history. No established moving-task control lease loss shown.",
+    "inactive_only": 16,
+    "inactive_only_before_formal": 5,
+    "inactive_only_task_start_lease": 10,
+    "inactive_only_task_start_trajectory": 1,
+    "inactive_only_classification": "Five events predate formal window; eleven detected during starts were checked against original tracker/physical rows. All nearest physical states are stationary with throttle0/brake1. The sole trajectory event has received_trajectory_stamp=None and is followed by normal tracking. Exact original first-gate evidence is unavailable for inactive-only lease events; no exact callback trace is claimed.",
+    "unknown_health_snapshots": 315,
+    "unknown_classification": "All315 explicitly await existing2s/4snapshot recovery window after context changes; no unexplained UNKNOWN sample, final all sources free of active issues."
+  },
+  "shutdown": "All10 launched ROS processes logged clean exit; no process-death errors, no original owned PID/start identity survives, CARLA port returns ECONNREFUSED111, registry empty, stop_exit0 and launcher_exit0/130. Source/install/plan hashes unchanged. one-click-launch/stop logs show no newly observed native shutdown crash requiring exception.",
+  "limitations": [
+    "This report independently passes finite diagnostic health/lease/owned-stop scope; resource/physical/archive full acceptance belongs to companion reports.",
+    "Snapshot-level lease coverage does not invent every callback. Distinct idle disabled closed gates remain correctly classified.",
+    "Olddynamic02 observed permanent motionFAULT remains real and unresolved. Neither this soak nor writer180 success repairs that root cause, erases failure, or changes0.5s safety gate. Explicit user disposition is still needed if it is the sole final limitation.",
+    "No new test, rerun or production/frozen-plan modification performed. Prepared audit executed once; supplemental bounded read-only event classification preserves original generated report."
+  ],
+  "audit_script_sha256": "029162294951ed17587e51bca88923968677343f4e8c70f68ebdac00fd6979c9"
+}

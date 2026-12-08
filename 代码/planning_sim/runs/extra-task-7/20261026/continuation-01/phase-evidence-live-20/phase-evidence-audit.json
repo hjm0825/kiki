@@ -1,0 +1,90 @@
+{
+  "status": "PASS_INSTALLED_PHASE_EVIDENCE_FINITE_SCOPE",
+  "checks": {
+    "real_planning_phase_evidence_present": true,
+    "planning_evidence_survives_later_control": true,
+    "metadata_consistent": true,
+    "no_phase_cache_loss": true,
+    "actual_ui_contains_phase_evidence": true,
+    "all_source_identities_verified": true,
+    "observer_no_errors": true,
+    "active_original_interval": true,
+    "runtime_frame_coverage": true,
+    "resource_coverage": true,
+    "original_source_install_probe_unchanged": true,
+    "normal_stop": true
+  },
+  "errors": [],
+  "native_snapshots_identity_checked": 1031,
+  "planning_snapshots": 205,
+  "distinct_observed_planning_completions": 132,
+  "snapshots_retaining_planning_after_control": 205,
+  "actual_ui_rows": 174,
+  "section_ns": {
+    "input_log_section_ns": {
+      "count": 132,
+      "min": 13948,
+      "p95": 134814,
+      "max": 166034
+    },
+    "input_log_to_global_limit_ns": {
+      "count": 132,
+      "min": 489,
+      "p95": 1692,
+      "max": 2004
+    },
+    "global_limit_section_ns": {
+      "count": 132,
+      "min": 10334,
+      "p95": 41399,
+      "max": 55756
+    }
+  },
+  "whole_observed_planning_duration_ns": {
+    "count": 132,
+    "min": 1308172,
+    "p95": 3496850,
+    "max": 5126593
+  },
+  "native_evidence_key_value_bytes_by_module": {
+    "map_server": {
+      "count": 207,
+      "min": 752,
+      "p95": 1078,
+      "max": 1078
+    },
+    "gp": {
+      "count": 207,
+      "min": 432,
+      "p95": 854,
+      "max": 854
+    },
+    "local_planner": {
+      "count": 207,
+      "min": 429,
+      "p95": 2063,
+      "max": 2065
+    },
+    "decider": {
+      "count": 205,
+      "min": 847,
+      "p95": 853,
+      "max": 853
+    },
+    "move_base": {
+      "count": 205,
+      "min": 1058,
+      "p95": 1213,
+      "max": 1213
+    }
+  },
+  "native_source_events": [],
+  "carla_signal11": true,
+  "scope": [
+    "Per-phase most recent completion is a sampled subset, not all original calls or a per-call trace; P95 applies only to observed distinct calls",
+    "Whole Work time includes other original work; section timings isolate measured regions but do not distinguish descheduling within that region",
+    "No induced LP pause or synthetic planning inputs; prior .979sec stall remains unresolved unless separately reproduced",
+    "Cache limits bound only newly retained observations, not preexisting arbitrary evidence/history or serialized transport overhead",
+    "Resource and frame measurements do not approve new numeric acceptance gates; offscreen UI is not user visual acceptance"
+  ]
+}

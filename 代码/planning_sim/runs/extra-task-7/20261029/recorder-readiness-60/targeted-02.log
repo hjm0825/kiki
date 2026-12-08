@@ -1,0 +1,22 @@
+.........................F.............................................. [ 55%]
+.........................................................                [100%]
+=================================== FAILURES ===================================
+_____ test_declared_subscription_graph_checks_type_qos_and_missing_topics ______
+
+    def test_declared_subscription_graph_checks_type_qos_and_missing_topics():
+        from rclpy.qos import QoSProfile, ReliabilityPolicy
+        pub = NS(topic_type='std_msgs/msg/String', qos_profile=QoSProfile(depth=10))
+        sub = NS(node_name='bag', node_namespace='/', topic_type=pub.topic_type,
+                 qos_profile=QoSProfile(depth=10))
+        n = NS(get_subscriber_names_and_types_by_node=lambda *a: [('/one',[pub.topic_type])],
+               get_publishers_info_by_topic=lambda topic: [pub],
+               get_subscriptions_info_by_topic=lambda topic: [sub])
+>       assert subscriptions_ready(n, 'bag', ['/one'])
+E       AssertionError: assert None
+E        +  where None = subscriptions_ready(namespace(get_subscriber_names_and_types_by_node=<function test_declared_subscription_graph_checks_type_qos_and_missin...pic=<function test_declared_subscription_graph_checks_type_qos_and_missing_topics.<locals>.<lambda> at 0x72cb85e3e050>), 'bag', ['/one'])
+
+ws/src/carla_sim_adapter/test/test_recording_preparation.py:234: AssertionError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-7/20261029/recorder-readiness-60/targeted-02.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_recording_preparation.py::test_declared_subscription_graph_checks_type_qos_and_missing_topics
+1 failed, 128 passed in 20.08s

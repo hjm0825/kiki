@@ -1,0 +1,29 @@
+{
+  "status": "COLLECTOR_ROAD_IDENTITY_MISMATCH_CONFIRMED",
+  "date": "2026-11-09",
+  "read_road_identity": {
+    "scene_epoch": 3,
+    "bundle_id": "c946ed9f645f590f4bcace6643917bbd65697c4b4625d9798426d1c113a14278",
+    "initialized": false,
+    "effective_sha256": "1f7cbd9d70866d0f56f0d9a3dacccb870df89fc58dc3a1d53053bac6720ccb15",
+    "world_sha256": "cf010500bf78292ad037d53c80d890308a4839e2853b6b8a9203e37fce99144b"
+  },
+  "sent_preview_identity": {
+    "expected_epoch": 3,
+    "expected_bundle_id": ""
+  },
+  "rejection": {
+    "success": false,
+    "error_code": "STALE_ROAD_BUNDLE",
+    "message": "reload the current road configuration"
+  },
+  "production_contract": "map_switch_supervisor._get_road_configuration returns active.identity; _require_road_base requires exact epoch and active.identity",
+  "fault_owner": "new collector inherited original D4 SimStatus.bundle_id use, wrong for schema1; not RMS or narrow algorithm failure",
+  "not_executed": [
+    "ApplyRoadConfiguration",
+    "SaveScene",
+    "StartTask"
+  ],
+  "recovery": "separate authorized B01 recovery in progress",
+  "proposal": "fresh collector uses the pair road.scene_epoch/road.bundle_id from same GetRoadConfiguration response for Preview and Apply, while checking current active/epoch agreement; reject and stop on any intervening drift, do not disable gate or retry"
+}

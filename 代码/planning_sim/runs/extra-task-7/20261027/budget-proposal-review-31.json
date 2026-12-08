@@ -1,0 +1,87 @@
+{
+  "reviewer": "/root/et7_review",
+  "date": "2026-10-27 Asia/Shanghai",
+  "status": "PROPOSAL_DIRECTION_SUPPORTED_NECESSARY_CLARIFICATIONS_BEFORE_SINGLE_USER_CONFIRMATION",
+  "approved": false,
+  "production_or_proposal_modified_by_reviewer": false,
+  "proposal": "docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md",
+  "verified_measurements": [
+    {
+      "source": "runs/extra-task-7/20261026/continuation-01/threshold-evidence-25.json",
+      "finding": "CPU peak44.5748%,RAM about12.7%,VRAM about25.9%,RSSsum4.400GB and old log growth about3.4MB/s consistent. New8GiB/512MiB/10MiB/s are explicitly selected gates, not old measured maxima."
+    },
+    {
+      "source": "runs/extra-task-7/20261027/cycle-observation-30/stage-live/cycle-stage-audit.json",
+      "finding": "117distinct sampled CONTROL_CYCLE calls, P9545.033733ms/max55.155417ms; not whole-call population or worst-case guarantee."
+    },
+    {
+      "source": "runs/extra-task-7/20261027/cycle-observation-30/same-day-timing-context.json",
+      "finding": "Previous119/117sampled cycles P9551.463957/44.102905ms consistent. Must use per-phase deduplicated CONTROL_CYCLE values; generic last_work_duration mixes task duration and cannot serve this comparison."
+    },
+    {
+      "source": "ws/src/move_base/src/move_base.cpp:1056",
+      "finding": "Original TF transform wait2.0s confirmed; original service2/10s and PlanningResult500ms remain separate."
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:130",
+      "finding": "Existing source candidate stale budgets runtime.5/truth1/motions.5 match proposal; tracker.5 and scene/recorder1.5 also match."
+    }
+  ],
+  "sound_elements": [
+    "Status proposed/unapproved and user approval followed by implementation/boundary tests/frozen final acceptance are explicit.",
+    "Safety/arrival/clearance/business deadlines remain unchanged; no observation-driven braking/retry/unlock.",
+    "cycle1.5s expressly selected as composed progress watchdog rather than proven latency limit.",
+    "Service2.5/10.5 distinct from original2/10 dependency failures; no whole-retry10.5 limit.",
+    "Whole-task age cannot trigger cycle watchdog; legal indefinite waits use actual loop progress.",
+    "GPU utilization100% is not by itself overloading; required hardware thermal observations instead of guessed temperature trip.",
+    "RSSsum includes shared pages and compares same composition after warmup; not claim of exclusive memory or proven leak.",
+    "Historical old anomalies retained without retroactive repair claim; final-window interpretation does not waive current failed-arrival attribution.",
+    "No dangerous hardware/disk exhaustion injection and no second resource owner."
+  ],
+  "necessary_clarifications": [
+    {
+      "id": "B31-1",
+      "priority": "REQUIRED_FOR_EXECUTABLE_GATES",
+      "problem": "Continuous30s CPU average and5s RAM/VRAM persistence currently leave elapsed-time versus record-count, averaging weights and tolerated jitter unspecified.",
+      "minimal_change": "Define windows using sample monotonic start timestamps and valid coverage, never30/5records. Specify CPU either sum busy_jiffy_deltas/sum total_jiffy_deltas over covered30s or an equivalent stated weighted measure, matching producer audit. Define how boundary sample overlap is treated. RAM/VRAM all qualifying samples must span at least5s, not merely5samples.",
+      "recommended_choice": "Use existing1Hz target and explicit maximum start-gap1.5s as a new proposed observation coverage budget; any larger gap/invalid sample breaks window and makes numeric intervalUNKNOWN until rebuilt. If using different tolerance, put exact value in the proposal now. Do not silently invent it during implementation.",
+      "scope": "Only measurement definition, not new business behavior."
+    },
+    {
+      "id": "B31-2",
+      "priority": "REQUIRED_FOR_DIAGNOSTIC_MEANING",
+      "problem": "Pressure提示/严重压力 describe thresholds but not severity/health or recovery meaning; runtime owns host resource sample and could be misread as a runtime-thread fault.",
+      "minimal_change": "State separate RESOURCE namespace conditions, proposed提示severity1 and严重severity2 (or chosen explicit alternatives), host-wide scope, no proof any particular module is broken. Define pressure recovery after required valid rolling window no longer meets the condition, then shared2s/4new-snapshot recovery. Missing coverage staysUNKNOWN and must not falsely clear previous active pressure.",
+      "scope": "Finite state semantics required by H04/H05; no new controller or resource process."
+    },
+    {
+      "id": "B31-3",
+      "priority": "REQUIRED_FOR_REPRODUCIBLE_FINAL_WINDOW",
+      "problem": "Prewarm, final30minute start, planned map/restart segmentation and required sensor list are not yet operationally fixed.",
+      "minimal_change": "Predeclare stable start/readiness criterion, warmup procedure and planned transitions; preserve startup and transition raw evidence separately. Define percentile method as existing nearest-rank and tick/completion sample population. Allow identity segmentation only for genuine planned source/world changes, never to omit a late frame or fault. Define exactly required sensors available on this hardware; unsupported optional GPU fields (e.g.memory temperature) must remain explicitlyN/A without making all numeric windows permanentlyUNKNOWN.",
+      "scope": "Specifies existing acceptance population; does not add another soak or dashboard."
+    },
+    {
+      "id": "B31-4",
+      "priority": "REQUIRED_TO_PREVENT_TIMEOUT_MISCLASSIFICATION",
+      "problem": "Correct prose needs one explicit parent/child application rule and original-versus-new classification for GP10s/local2s budgets.",
+      "minimal_change": "Mark GP callback10s and move_base local2s as diagnostic candidate choices, not deadlines proven by client wait10s or old implementation. Parent task must enter the exact service/TF2.5/10.5stage and must not retain1.5cycle watchdog across another phase. A2/10/.5wait result returning within its execution allowance remains dependency/request failure; only actual work nonprogress past watchdog creates work-stall condition. If a local stage contains a legal wait, split before applying2s rather than alter the wait.",
+      "scope": "Preserves requested health-versus-result semantics."
+    },
+    {
+      "id": "B31-5",
+      "priority": "REQUIRED_FOR_EXISTING_D02_COVERAGE",
+      "problem": "All13CONTROL_CYCLEregions are measured, but no approved observer-only detector may claim the source's complete execution path is covered solely by these finite budgets.",
+      "minimal_change": "Keep proposal approval limited to listed measurable stages; source entry/cancel-thread join/initialization or other remaining stages must have an explicit applicable/not-applicable/unmeasured mapping. Unmeasured paths remainUNKNOWN until mapped; do not add a catch-all total-task limit to turn them green.",
+      "scope": "A mapping requirement, not demand for new arbitrary thresholds or extra instrumentation everywhere."
+    }
+  ],
+  "optional_not_required": [
+    "Do not demand additional calibration repeats just to approve conservative selected gates; available evidence supports a proposal with clearly stated uncertainty.",
+    "Do not require unique root-cause repair of every historical old-version LP/GPU observation before finite final-window acceptance.",
+    "Do not add hysteresis percentages, broad profiler work, full trajectory feasibility or new request-pairing interfaces solely for this table.",
+    "No existing safety/control threshold changes justified by this proposal."
+  ],
+  "final_recommendation": "Apply the small semantic/coverage clarifications above, then submit the table once for user confirmation. Values remain proposals until explicit approval; identity combination tests independent of these gates may proceed.",
+  "acceptance_status": "NO_IMPLEMENTATION_OR_NUMERIC_ACCEPTANCE_PASS_GRANTED"
+}

@@ -1,0 +1,4689 @@
+{
+  "pin": "6e37572a92f76434b6ef6e21b580dba85d26f883",
+  "files": [
+    {
+      "file": "planning_fault/src/plan_fault.cpp",
+      "sha256": "8027e2c1d5ad38278cd766acb040e94e4bdd3576a7464b60e6c8c40958d800d8",
+      "sites": [
+        [
+          8,
+          "switch (code) {"
+        ],
+        [
+          9,
+          "case PlanErrorCode::OK: return \"规划成功\";"
+        ],
+        [
+          10,
+          "case PlanErrorCode::GP1001_ROUTE_MAP_SERVICE_FAILED: return \"路网地图服务调用失败\";"
+        ],
+        [
+          11,
+          "case PlanErrorCode::GP1002_TF_FAILED: return \"获取车辆坐标变换失败\";"
+        ],
+        [
+          12,
+          "case PlanErrorCode::GP1003_RULE_FILE_FAILED: return \"路径规则文件读取失败\";"
+        ],
+        [
+          13,
+          "case PlanErrorCode::GP2001_INVALID_START_POSE: return \"起点数据包含非法数值\";"
+        ],
+        [
+          14,
+          "case PlanErrorCode::GP2002_INVALID_GOAL_POSE: return \"终点数据包含非法数值\";"
+        ],
+        [
+          15,
+          "case PlanErrorCode::GP2003_INVALID_WAYPOINT_POSE: return \"必经点数据包含非法数值\";"
+        ],
+        [
+          16,
+          "case PlanErrorCode::GP2004_UNSUPPORTED_PLAN_TYPE: return \"不支持的规划类型\";"
+        ],
+        [
+          17,
+          "case PlanErrorCode::GP2005_UNSUPPORTED_CHASSIS_TYPE: return \"不支持的底盘类型\";"
+        ],
+        [
+          18,
+          "case PlanErrorCode::GP2006_INVALID_TURN_THRESHOLD: return \"阿克曼转角阈值无效\";"
+        ],
+        [
+          19,
+          "case PlanErrorCode::GP2007_INVALID_START_YAW_THRESHOLD: return \"车辆起步方向阈值无效\";"
+        ],
+        [
+          20,
+          "case PlanErrorCode::GP2008_TOO_FEW_WAYPOINTS: return \"连续规划点数量不足\";"
+        ],
+        [
+          21,
+          "case PlanErrorCode::GP2009_NO_PARK_NODE: return \"交通规划没有可用停车节点\";"
+        ],
+        [
+          22,
+          "case PlanErrorCode::GP2010_REPLAN_WITHOUT_HISTORY: return \"重规划没有可用的历史路网或路径\";"
+        ],
+        [
+          23,
+          "case PlanErrorCode::GP2011_INVALID_PLANNER_PARAMETER: return \"全局规划参数无效\";"
+        ],
+        [
+          24,
+          "case PlanErrorCode::GP3001_EMPTY_MAP_NODES: return \"路网节点为空\";"
+        ],
+        [
+          25,
+          "case PlanErrorCode::GP3002_EMPTY_MAP_EDGES: return \"路网边为空\";"
+        ],
+        [
+          26,
+          "case PlanErrorCode::GP3003_TOO_MANY_MAP_NODES: return \"路网节点数量超过索引范围\";"
+        ],
+        [
+          27,
+          "case PlanErrorCode::GP3004_INVALID_NODE_POSE: return \"路网节点坐标或姿态包含非法数值\";"
+        ],
+        [
+          28,
+          "case PlanErrorCode::GP3005_EDGE_ENDPOINT_OUT_OF_RANGE: return \"路网边端点下标越界\";"
+        ],
+        [
+          29,
+          "case PlanErrorCode::GP3006_INVALID_EDGE_WEIGHT: return \"路网边权重无效\";"
+        ],
+        [
+          30,
+          "case PlanErrorCode::GP3007_INVALID_EDGE_DIRECT: return \"路网边方向编码无效\";"
+        ],
+        [
+          31,
+          "case PlanErrorCode::GP3008_INVALID_EDGE_TYPE: return \"路网边类型无效\";"
+        ],
+        [
+          32,
+          "case PlanErrorCode::GP3009_TYPE1_TOO_FEW_POINTS: return \"预录轨迹边的轨迹点数量不足\";"
+        ],
+        [
+          33,
+          "case PlanErrorCode::GP3010_TYPE1_SIZE_MISMATCH: return \"预录轨迹边的点和姿态数量不一致\";"
+        ],
+        [
+          34,
+          "case PlanErrorCode::GP3011_TYPE1_INVALID_SAMPLE: return \"预录轨迹边的采样数据无效\";"
+        ],
+        [
+          35,
+          "case PlanErrorCode::GP3012_TYPE2_ZERO_LENGTH: return \"直线边的起点和终点重合\";"
+        ],
+        [
+          36,
+          "case PlanErrorCode::GP3013_TYPE3_TOO_FEW_PARAMS: return \"圆弧边参数数量不足\";"
+        ],
+        [
+          37,
+          "case PlanErrorCode::GP3014_TYPE3_INVALID_PARAM: return \"圆弧边参数包含非法数值\";"
+        ],
+        [
+          38,
+          "case PlanErrorCode::GP3015_INVALID_ROAD_WIDTH: return \"路网车道宽度无效\";"
+        ],
+        [
+          39,
+          "case PlanErrorCode::GP3016_DEGENERATE_ROAD_GEOMETRY: return \"路网道路几何退化，无法计算有效道路范围\";"
+        ],
+        [
+          40,
+          "case PlanErrorCode::GP4001_START_OFF_GRAPH: return \"起点不在可用道路范围内，无法接入\";"
+        ],
+        [
+          41,
+          "case PlanErrorCode::GP4002_GOAL_OFF_GRAPH: return \"终点不在可用道路范围内，无法接入\";"
+        ],
+        [
+          42,
+          "case PlanErrorCode::GP4003_WAYPOINT_OFF_GRAPH: return \"必经点不在可用道路范围内，无法接入\";"
+        ],
+        [
+          43,
+          "case PlanErrorCode::GP4004_REPLAN_POSE_OFF_GRAPH: return \"重规划时车辆当前位置无法接入本次路网\";"
+        ],
+        [
+          44,
+          "case PlanErrorCode::GP5001_SOURCE_HAS_NO_OUT_EDGE: return \"搜索起点没有可通行出边\";"
+        ],
+        [
+          45,
+          "case PlanErrorCode::GP5002_TARGET_HAS_NO_IN_EDGE: return \"搜索终点没有可通行入边\";"
+        ],
+        [
+          46,
+          "case PlanErrorCode::GP5003_TOPOLOGY_UNREACHABLE: return \"起点和终点之间路网拓扑不连通\";"
+        ],
+        [
+          47,
+          "case PlanErrorCode::GP5004_SEARCH_NOT_INITIALIZED: return \"路径搜索器未正确初始化\";"
+        ],
+        [
+          48,
+          "case PlanErrorCode::GP5005_SEARCH_NODE_OUT_OF_RANGE: return \"路径搜索节点下标越界\";"
+        ],
+        [
+          49,
+          "case PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES: return \"路网原始拓扑连通，但所有可行路径均被障碍封闭\";"
+        ],
+        [
+          50,
+          "case PlanErrorCode::GP6001_ACKERMANN_SOURCE_HAS_NO_FIRST_EDGE: return \"阿克曼搜索起点没有可用首边\";"
+        ],
+        [
+          51,
+          "case PlanErrorCode::GP6002_ACKERMANN_TOPOLOGY_UNREACHABLE: return \"阿克曼起终点路网拓扑不连通\";"
+        ],
+        [
+          52,
+          "case PlanErrorCode::GP6003_ACKERMANN_TURN_CONSTRAINT_BLOCKED: return \"路网存在连通路径，但全部被阿克曼转角限制拦截\";"
+        ],
+        [
+          53,
+          "case PlanErrorCode::GP6004_ACKERMANN_START_YAW_MISMATCH: return \"存在候选路径，但车辆当前朝向无法驶入任何候选首边\";"
+        ],
+        [
+          54,
+          "case PlanErrorCode::GP6005_ACKERMANN_RECONSTRUCTION_FAILED: return \"阿克曼搜索状态回溯失败\";"
+        ],
+        [
+          55,
+          "case PlanErrorCode::GP7001_RULE_PATH_EDGE_MISSING: return \"路径规则检查时找不到相邻路网边\";"
+        ],
+        [
+          56,
+          "case PlanErrorCode::GP7002_RULE_ADD_NODE_MISSING: return \"路径规则指定的附加节点不存在\";"
+        ],
+        [
+          57,
+          "case PlanErrorCode::GP7003_POINTCLOUD_PROCESS_FAILED: return \"障碍物点云处理失败\";"
+        ],
+        [
+          58,
+          "case PlanErrorCode::GP8001_INVALID_PATH_SIZE: return \"搜索结果节点数量异常\";"
+        ],
+        [
+          59,
+          "case PlanErrorCode::GP8002_PATH_NODE_OUT_OF_RANGE: return \"搜索结果包含越界节点\";"
+        ],
+        [
+          60,
+          "case PlanErrorCode::GP8003_PATH_EDGE_MISSING: return \"路径相邻节点之间找不到原始路网边\";"
+        ],
+        [
+          61,
+          "case PlanErrorCode::GP8004_PATH_CONTAINS_BLOCKED_EDGE: return \"最终路径包含已封闭或异常大权重边\";"
+        ],
+        [
+          62,
+          "case PlanErrorCode::GP8005_PATH_RECONSTRUCTION_FAILED: return \"搜索路径回溯失败\";"
+        ],
+        [
+          63,
+          "case PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE: return \"规划失败但没有记录具体原因\";"
+        ],
+        [
+          65,
+          "return \"未知规划错误\";"
+        ],
+        [
+          68,
+          "PlanFault::PlanFault() : code_(PlanErrorCode::OK) {}"
+        ],
+        [
+          70,
+          "bool PlanFault::ok() const {"
+        ],
+        [
+          71,
+          "return code_ == PlanErrorCode::OK;"
+        ],
+        [
+          74,
+          "void PlanFault::clear() {"
+        ],
+        [
+          81,
+          "bool PlanFault::trySet(PlanErrorCode code, const std::string& stage) {"
+        ],
+        [
+          82,
+          "return trySet(code, stage, Evidence());"
+        ],
+        [
+          85,
+          "bool PlanFault::trySet(PlanErrorCode code, const std::string& stage,"
+        ],
+        [
+          87,
+          "if (!ok()) return false;"
+        ],
+        [
+          94,
+          "return true;"
+        ],
+        [
+          97,
+          "bool PlanFault::adopt(const PlanFault& child_fault,"
+        ],
+        [
+          99,
+          "if (!ok() || child_fault.ok()) return false;"
+        ],
+        [
+          102,
+          "if (!caller_stage.empty()) {"
+        ],
+        [
+          103,
+          "if (!child_fault.stage().empty() && child_fault.stage() != caller_stage) {"
+        ],
+        [
+          108,
+          "return true;"
+        ],
+        [
+          111,
+          "PlanErrorCode PlanFault::code() const {"
+        ],
+        [
+          112,
+          "return code_;"
+        ],
+        [
+          115,
+          "const std::string& PlanFault::reason() const {"
+        ],
+        [
+          116,
+          "return reason_cn_;"
+        ],
+        [
+          119,
+          "const std::string& PlanFault::stage() const {"
+        ],
+        [
+          120,
+          "return stage_;"
+        ],
+        [
+          123,
+          "const PlanFault::Evidence& PlanFault::evidence() const {"
+        ],
+        [
+          124,
+          "return evidence_;"
+        ],
+        [
+          127,
+          "std::string PlanFault::label() const {"
+        ],
+        [
+          130,
+          "return out.str();"
+        ],
+        [
+          133,
+          "std::string PlanFault::format() const {"
+        ],
+        [
+          137,
+          "if (!stage_.empty()) out << \" stage=\" << stage_;"
+        ],
+        [
+          141,
+          "return out.str();"
+        ]
+      ]
+    },
+    {
+      "file": "planning_fault/include/planning_fault/plan_fault.h",
+      "sha256": "4fd00dd58b527686a08857039374edacdabc54856514ebd15193dad8db2518be",
+      "sites": [
+        [
+          13,
+          "GP1001_ROUTE_MAP_SERVICE_FAILED = 1001,"
+        ],
+        [
+          14,
+          "GP1002_TF_FAILED = 1002,"
+        ],
+        [
+          15,
+          "GP1003_RULE_FILE_FAILED = 1003,"
+        ],
+        [
+          17,
+          "GP2001_INVALID_START_POSE = 2001,"
+        ],
+        [
+          18,
+          "GP2002_INVALID_GOAL_POSE = 2002,"
+        ],
+        [
+          19,
+          "GP2003_INVALID_WAYPOINT_POSE = 2003,"
+        ],
+        [
+          20,
+          "GP2004_UNSUPPORTED_PLAN_TYPE = 2004,"
+        ],
+        [
+          21,
+          "GP2005_UNSUPPORTED_CHASSIS_TYPE = 2005,"
+        ],
+        [
+          22,
+          "GP2006_INVALID_TURN_THRESHOLD = 2006,"
+        ],
+        [
+          23,
+          "GP2007_INVALID_START_YAW_THRESHOLD = 2007,"
+        ],
+        [
+          24,
+          "GP2008_TOO_FEW_WAYPOINTS = 2008,"
+        ],
+        [
+          25,
+          "GP2009_NO_PARK_NODE = 2009,"
+        ],
+        [
+          26,
+          "GP2010_REPLAN_WITHOUT_HISTORY = 2010,"
+        ],
+        [
+          27,
+          "GP2011_INVALID_PLANNER_PARAMETER = 2011,"
+        ],
+        [
+          29,
+          "GP3001_EMPTY_MAP_NODES = 3001,"
+        ],
+        [
+          30,
+          "GP3002_EMPTY_MAP_EDGES = 3002,"
+        ],
+        [
+          31,
+          "GP3003_TOO_MANY_MAP_NODES = 3003,"
+        ],
+        [
+          32,
+          "GP3004_INVALID_NODE_POSE = 3004,"
+        ],
+        [
+          33,
+          "GP3005_EDGE_ENDPOINT_OUT_OF_RANGE = 3005,"
+        ],
+        [
+          34,
+          "GP3006_INVALID_EDGE_WEIGHT = 3006,"
+        ],
+        [
+          35,
+          "GP3007_INVALID_EDGE_DIRECT = 3007,"
+        ],
+        [
+          36,
+          "GP3008_INVALID_EDGE_TYPE = 3008,"
+        ],
+        [
+          37,
+          "GP3009_TYPE1_TOO_FEW_POINTS = 3009,"
+        ],
+        [
+          38,
+          "GP3010_TYPE1_SIZE_MISMATCH = 3010,"
+        ],
+        [
+          39,
+          "GP3011_TYPE1_INVALID_SAMPLE = 3011,"
+        ],
+        [
+          40,
+          "GP3012_TYPE2_ZERO_LENGTH = 3012,"
+        ],
+        [
+          41,
+          "GP3013_TYPE3_TOO_FEW_PARAMS = 3013,"
+        ],
+        [
+          42,
+          "GP3014_TYPE3_INVALID_PARAM = 3014,"
+        ],
+        [
+          44,
+          "GP3015_INVALID_ROAD_WIDTH = 3015,"
+        ],
+        [
+          45,
+          "GP3016_DEGENERATE_ROAD_GEOMETRY = 3016,"
+        ],
+        [
+          47,
+          "GP4001_START_OFF_GRAPH = 4001,"
+        ],
+        [
+          48,
+          "GP4002_GOAL_OFF_GRAPH = 4002,"
+        ],
+        [
+          49,
+          "GP4003_WAYPOINT_OFF_GRAPH = 4003,"
+        ],
+        [
+          50,
+          "GP4004_REPLAN_POSE_OFF_GRAPH = 4004,"
+        ],
+        [
+          52,
+          "GP5001_SOURCE_HAS_NO_OUT_EDGE = 5001,"
+        ],
+        [
+          53,
+          "GP5002_TARGET_HAS_NO_IN_EDGE = 5002,"
+        ],
+        [
+          54,
+          "GP5003_TOPOLOGY_UNREACHABLE = 5003,"
+        ],
+        [
+          55,
+          "GP5004_SEARCH_NOT_INITIALIZED = 5004,"
+        ],
+        [
+          56,
+          "GP5005_SEARCH_NODE_OUT_OF_RANGE = 5005,"
+        ],
+        [
+          57,
+          "GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES = 5006,"
+        ],
+        [
+          59,
+          "GP6001_ACKERMANN_SOURCE_HAS_NO_FIRST_EDGE = 6001,"
+        ],
+        [
+          60,
+          "GP6002_ACKERMANN_TOPOLOGY_UNREACHABLE = 6002,"
+        ],
+        [
+          61,
+          "GP6003_ACKERMANN_TURN_CONSTRAINT_BLOCKED = 6003,"
+        ],
+        [
+          62,
+          "GP6004_ACKERMANN_START_YAW_MISMATCH = 6004,"
+        ],
+        [
+          63,
+          "GP6005_ACKERMANN_RECONSTRUCTION_FAILED = 6005,"
+        ],
+        [
+          65,
+          "GP7001_RULE_PATH_EDGE_MISSING = 7001,"
+        ],
+        [
+          66,
+          "GP7002_RULE_ADD_NODE_MISSING = 7002,"
+        ],
+        [
+          67,
+          "GP7003_POINTCLOUD_PROCESS_FAILED = 7003,"
+        ],
+        [
+          69,
+          "GP8001_INVALID_PATH_SIZE = 8001,"
+        ],
+        [
+          70,
+          "GP8002_PATH_NODE_OUT_OF_RANGE = 8002,"
+        ],
+        [
+          71,
+          "GP8003_PATH_EDGE_MISSING = 8003,"
+        ],
+        [
+          72,
+          "GP8004_PATH_CONTAINS_BLOCKED_EDGE = 8004,"
+        ],
+        [
+          73,
+          "GP8005_PATH_RECONSTRUCTION_FAILED = 8005,"
+        ],
+        [
+          75,
+          "GP8999_UNCLASSIFIED_FAILURE = 8999"
+        ],
+        [
+          89,
+          "bool trySet(PlanErrorCode code, const std::string& stage);"
+        ],
+        [
+          90,
+          "bool trySet(PlanErrorCode code, const std::string& stage,"
+        ],
+        [
+          93,
+          "bool adopt(const PlanFault& child_fault,"
+        ],
+        [
+          94,
+          "const std::string& caller_stage = std::string());"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/road_geometry.cpp",
+      "sha256": "865bc10a9f158b2ac6a57175210fc6f6d0b2a04e5668a33718d0db6c971f78c8",
+      "sites": [
+        [
+          10,
+          "double distance(const Point& a, const Point& b) {return std::hypot(a.x-b.x,a.y-b.y);}"
+        ],
+        [
+          11,
+          "double positiveAngle(double a) {a=std::fmod(a,2*M_PI); return a<0?a+2*M_PI:a;}"
+        ],
+        [
+          13,
+          "geometry_msgs::msg::Quaternion q; q.z=std::sin(yaw/2);q.w=std::cos(yaw/2);return q;"
+        ],
+        [
+          19,
+          "if (!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(edge.limit.lanewidth)||"
+        ],
+        [
+          21,
+          "edge.end_node_id>=graph.nodes.size()) return best;"
+        ],
+        [
+          28,
+          "std::max({1.0,std::abs(p.x),std::abs(p.y),std::abs(a.x),std::abs(a.y),"
+        ],
+        [
+          29,
+          "std::abs(b.x),std::abs(b.y),left,right});"
+        ],
+        [
+          31,
+          "if(lateral < -right-eps || lateral > left+eps) return;"
+        ],
+        [
+          33,
+          "if(!best.valid || q.distance<best.distance) best=q;"
+        ],
+        [
+          35,
+          "if(edge.type==3) {"
+        ],
+        [
+          36,
+          "if(edge.params.size()<3 || !std::isfinite(edge.params[2]) || edge.params[2]==0) return best;"
+        ],
+        [
+          37,
+          "const double cx=edge.params[0],cy=edge.params[1],radius=std::abs(edge.params[2]);"
+        ],
+        [
+          39,
+          "const double start=std::atan2(a.y-cy,a.x-cx),end=std::atan2(b.y-cy,b.x-cx);"
+        ],
+        [
+          41,
+          "if(sweep==0) return best;"
+        ],
+        [
+          42,
+          "const double radial=std::hypot(p.x-cx,p.y-cy);"
+        ],
+        [
+          43,
+          "if(radial==0) return best;"
+        ],
+        [
+          44,
+          "const double theta=std::atan2(p.y-cy,p.x-cx);"
+        ],
+        [
+          46,
+          "const double angle_eps=eps/std::max(radius,radial);"
+        ],
+        [
+          47,
+          "if(2*M_PI-delta<=angle_eps) delta=0;"
+        ],
+        [
+          48,
+          "if(delta>sweep+angle_eps) return best;"
+        ],
+        [
+          49,
+          "delta=std::min(delta,sweep);"
+        ],
+        [
+          52,
+          "q.point.x=cx+radius*std::cos(angle);q.point.y=cy+radius*std::sin(angle);"
+        ],
+        [
+          55,
+          "return best;"
+        ],
+        [
+          57,
+          "if(edge.type!=1 && edge.type!=2) return best;"
+        ],
+        [
+          60,
+          "if(!std::isfinite(total)||total<=0)return best;"
+        ],
+        [
+          65,
+          "if(len==0)continue;"
+        ],
+        [
+          70,
+          "if(along>=-eps && along<=len+eps) {"
+        ],
+        [
+          71,
+          "along=std::max(0.0,std::min(len,along));"
+        ],
+        [
+          73,
+          "q.fraction=(offset+along)/total;q.yaw=std::atan2(dy,dx);"
+        ],
+        [
+          80,
+          "return best;"
+        ],
+        [
+          88,
+          "if(da<=snap || db<=snap) return da<=db?original.start_node_id:original.end_node_id;"
+        ],
+        [
+          89,
+          "if(graph.nodes.size()>std::numeric_limits<uint16_t>::max())"
+        ],
+        [
+          90,
+          "throw std::length_error(\"temporary node exceeds Edge uint16 index\");"
+        ],
+        [
+          93,
+          "node.id=\"gp_split_\"+std::to_string(node_index);"
+        ],
+        [
+          97,
+          "if(original.type==1) {"
+        ],
+        [
+          105,
+          "return std::atan2(2*(r.w*r.z+r.x*r.y),1-2*(r.y*r.y+r.z*r.z));"
+        ],
+        [
+          107,
+          "const double y0=yaw(u),dy=std::remainder(yaw(v)-y0,2*M_PI);"
+        ],
+        [
+          109,
+          "if(q.segment_fraction>0) {first.points.push_back(q.point);first.orientations.push_back(heading);}"
+        ],
+        [
+          110,
+          "if(q.segment_fraction<1) {second.points.insert(second.points.begin(),q.point);second.orientations.insert(second.orientations.begin(),heading);}"
+        ],
+        [
+          112,
+          "if(original.weight<kBlockedWeight) {"
+        ],
+        [
+          117,
+          "return node_index;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/plan_validation.cpp",
+      "sha256": "631e60f05701dbbc4b68cd4fe78a4f0ac22d2b234ac62de4f5ff13e785ffa5ea",
+      "sites": [
+        [
+          14,
+          "return std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z);"
+        ],
+        [
+          18,
+          "return std::isfinite(q.x) && std::isfinite(q.y) &&"
+        ],
+        [
+          19,
+          "std::isfinite(q.z) && std::isfinite(q.w);"
+        ],
+        [
+          23,
+          "return (direct >= 1 && direct <= 4) || (direct >= 100 && direct <= 115);"
+        ],
+        [
+          28,
+          "failure.trySet(code, stage);"
+        ],
+        [
+          29,
+          "return false;"
+        ],
+        [
+          35,
+          "return finitePoint(pose.position) && finiteQuaternion(pose.orientation);"
+        ],
+        [
+          41,
+          "std::remove_if(route_map.edges.begin(), route_map.edges.end(),"
+        ],
+        [
+          43,
+          "return edge.limit.linetype == \"boundary\";"
+        ],
+        [
+          46,
+          "return edge_count_before - route_map.edges.size();"
+        ],
+        [
+          52,
+          "if (route_map.nodes.empty()) {"
+        ],
+        [
+          53,
+          "fail(failure, PlanErrorCode::GP3001_EMPTY_MAP_NODES, stage);"
+        ],
+        [
+          56,
+          "return false;"
+        ],
+        [
+          58,
+          "if (route_map.edges.empty()) {"
+        ],
+        [
+          59,
+          "fail(failure, PlanErrorCode::GP3002_EMPTY_MAP_EDGES, stage);"
+        ],
+        [
+          62,
+          "return false;"
+        ],
+        [
+          64,
+          "if (route_map.nodes.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {"
+        ],
+        [
+          65,
+          "fail(failure, PlanErrorCode::GP3003_TOO_MANY_MAP_NODES, stage);"
+        ],
+        [
+          67,
+          "return false;"
+        ],
+        [
+          71,
+          "if (!finitePoint(route_map.nodes[i].point) ||"
+        ],
+        [
+          73,
+          "fail(failure, PlanErrorCode::GP3004_INVALID_NODE_POSE, stage);"
+        ],
+        [
+          78,
+          "return false;"
+        ],
+        [
+          86,
+          "if (start < 0 || end < 0 ||"
+        ],
+        [
+          89,
+          "fail(failure, PlanErrorCode::GP3005_EDGE_ENDPOINT_OUT_OF_RANGE, stage);"
+        ],
+        [
+          95,
+          "return false;"
+        ],
+        [
+          97,
+          "if (!std::isfinite(edge.weight) || edge.weight < 0.0) {"
+        ],
+        [
+          98,
+          "fail(failure, PlanErrorCode::GP3006_INVALID_EDGE_WEIGHT, stage);"
+        ],
+        [
+          102,
+          "return false;"
+        ],
+        [
+          104,
+          "if (!std::isfinite(edge.limit.lanewidth) || edge.limit.lanewidth <= 0.0) {"
+        ],
+        [
+          105,
+          "fail(failure, PlanErrorCode::GP3015_INVALID_ROAD_WIDTH, stage);"
+        ],
+        [
+          108,
+          "return false;"
+        ],
+        [
+          110,
+          "if (!supportedDirect(edge.limit.direct)) {"
+        ],
+        [
+          111,
+          "fail(failure, PlanErrorCode::GP3007_INVALID_EDGE_DIRECT, stage);"
+        ],
+        [
+          116,
+          "return false;"
+        ],
+        [
+          118,
+          "if (edge.type != 1 && edge.type != 2 && edge.type != 3) {"
+        ],
+        [
+          119,
+          "fail(failure, PlanErrorCode::GP3008_INVALID_EDGE_TYPE, stage);"
+        ],
+        [
+          123,
+          "return false;"
+        ],
+        [
+          126,
+          "if (edge.type == 1) {"
+        ],
+        [
+          127,
+          "if (edge.points.size() < 2) {"
+        ],
+        [
+          128,
+          "fail(failure, PlanErrorCode::GP3009_TYPE1_TOO_FEW_POINTS, stage);"
+        ],
+        [
+          132,
+          "return false;"
+        ],
+        [
+          134,
+          "if (edge.orientations.size() != edge.points.size()) {"
+        ],
+        [
+          135,
+          "fail(failure, PlanErrorCode::GP3010_TYPE1_SIZE_MISMATCH, stage);"
+        ],
+        [
+          140,
+          "return false;"
+        ],
+        [
+          143,
+          "if (!finitePoint(edge.points[j]) || !finiteQuaternion(edge.orientations[j])) {"
+        ],
+        [
+          144,
+          "fail(failure, PlanErrorCode::GP3011_TYPE1_INVALID_SAMPLE, stage);"
+        ],
+        [
+          148,
+          "return false;"
+        ],
+        [
+          153,
+          "length += std::hypot(edge.points[j].x-edge.points[j-1].x,"
+        ],
+        [
+          155,
+          "if (!std::isfinite(length) || length <= 0.0) {"
+        ],
+        [
+          156,
+          "fail(failure, PlanErrorCode::GP3016_DEGENERATE_ROAD_GEOMETRY, stage);"
+        ],
+        [
+          157,
+          "failure.put(\"edge_id\", edge.id); return false;"
+        ],
+        [
+          159,
+          "} else if (edge.type == 2) {"
+        ],
+        [
+          162,
+          "if (std::hypot(p2.x - p1.x, p2.y - p1.y) <= 1e-9) {"
+        ],
+        [
+          163,
+          "fail(failure, PlanErrorCode::GP3012_TYPE2_ZERO_LENGTH, stage);"
+        ],
+        [
+          168,
+          "return false;"
+        ],
+        [
+          171,
+          "if (edge.params.size() < 3) {"
+        ],
+        [
+          172,
+          "fail(failure, PlanErrorCode::GP3013_TYPE3_TOO_FEW_PARAMS, stage);"
+        ],
+        [
+          176,
+          "return false;"
+        ],
+        [
+          178,
+          "if (!std::isfinite(edge.params[0]) || !std::isfinite(edge.params[1]) ||"
+        ],
+        [
+          179,
+          "(!std::isfinite(edge.params[2]) || edge.params[2] == 0.0)) {"
+        ],
+        [
+          180,
+          "fail(failure, PlanErrorCode::GP3014_TYPE3_INVALID_PARAM, stage);"
+        ],
+        [
+          186,
+          "return false;"
+        ],
+        [
+          190,
+          "if (std::atan2(a.y-edge.params[1], a.x-edge.params[0]) =="
+        ],
+        [
+          191,
+          "std::atan2(b.y-edge.params[1], b.x-edge.params[0])) {"
+        ],
+        [
+          192,
+          "fail(failure, PlanErrorCode::GP3016_DEGENERATE_ROAD_GEOMETRY, stage);"
+        ],
+        [
+          193,
+          "failure.put(\"edge_id\", edge.id); return false;"
+        ],
+        [
+          199,
+          "return true;"
+        ],
+        [
+          207,
+          "return failure;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/route_planner_config.cpp",
+      "sha256": "1cb563ab0de545211498ffa51a1b1e61d24d4efa4361b8b8bf49750b44464626",
+      "sites": [
+        [
+          13,
+          "RoutePlannerConfig::RoutePlannerConfig()"
+        ],
+        [
+          31,
+          "failure.trySet(code, \"planner_config_load\");"
+        ],
+        [
+          39,
+          "PlanFault RoutePlannerConfig::load(rclcpp::Node& node) {"
+        ],
+        [
+          45,
+          "node.declare_parameter<bool>(\"move_base.back_speed_limite\", false);"
+        ],
+        [
+          47,
+          "node.declare_parameter<int>(\"move_base.vehicle.chassis_type\", 20);"
+        ],
+        [
+          49,
+          "node.declare_parameter<double>(\"route_planner.d_line\", 3.0);"
+        ],
+        [
+          51,
+          "node.declare_parameter<double>(\"route_planner.update_edge_dis\", 0.1);"
+        ],
+        [
+          53,
+          "node.declare_parameter<double>(\"route_planner.angle\", 1.0);"
+        ],
+        [
+          55,
+          "node.declare_parameter<double>(\"route_planner.turn_angle_threshold\", 1.57);"
+        ],
+        [
+          57,
+          "node.declare_parameter<double>(\"route_planner.curve_factor\", 0.3);"
+        ],
+        [
+          59,
+          "node.declare_parameter<double>(\"route_planner_node.d_plan_speed\", 0.5);"
+        ],
+        [
+          62,
+          "const std::string name = \"route_planner_node.ruler\" + std::to_string(i);"
+        ],
+        [
+          63,
+          "const std::string text = node.declare_parameter<std::string>(name, \"\");"
+        ],
+        [
+          64,
+          "if (!text.empty()) replan_rule_texts.push_back(text);"
+        ],
+        [
+          67,
+          "node.declare_parameter<std::string>(\"route_planner_node.file_path\", \"\");"
+        ],
+        [
+          70,
+          "PlanErrorCode::GP2011_INVALID_PLANNER_PARAMETER,"
+        ],
+        [
+          74,
+          "return failure;"
+        ],
+        [
+          78,
+          "if (chassis_type != 10 && chassis_type != 20) {"
+        ],
+        [
+          80,
+          "PlanErrorCode::GP2005_UNSUPPORTED_CHASSIS_TYPE,"
+        ],
+        [
+          82,
+          "std::to_string(chassis_type),"
+        ],
+        [
+          84,
+          "return failure;"
+        ],
+        [
+          86,
+          "if (!std::isfinite(turn_angle_threshold) || turn_angle_threshold < 0.0 ||"
+        ],
+        [
+          89,
+          "PlanErrorCode::GP2006_INVALID_TURN_THRESHOLD,"
+        ],
+        [
+          91,
+          "std::to_string(turn_angle_threshold),"
+        ],
+        [
+          93,
+          "return failure;"
+        ],
+        [
+          95,
+          "if (!std::isfinite(start_yaw_threshold) || start_yaw_threshold < 0.0 ||"
+        ],
+        [
+          98,
+          "PlanErrorCode::GP2007_INVALID_START_YAW_THRESHOLD,"
+        ],
+        [
+          100,
+          "std::to_string(start_yaw_threshold),"
+        ],
+        [
+          102,
+          "return failure;"
+        ],
+        [
+          119,
+          "if (!std::isfinite(parameter.value) || !range_ok) {"
+        ],
+        [
+          121,
+          "PlanErrorCode::GP2011_INVALID_PLANNER_PARAMETER,"
+        ],
+        [
+          123,
+          "std::to_string(parameter.value),"
+        ],
+        [
+          125,
+          "return failure;"
+        ],
+        [
+          128,
+          "return failure;"
+        ],
+        [
+          131,
+          "std::string RoutePlannerConfig::summary() const {"
+        ],
+        [
+          143,
+          "return out.str();"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/route_planner.cpp",
+      "sha256": "9f41557c452100451c578d8501d87d52a518695a8ffb7bbde6d60e8bc4316896",
+      "sites": [
+        [
+          105,
+          "return tf2::getYaw(tfq);"
+        ],
+        [
+          112,
+          "return tf2::toMsg(tfq);"
+        ],
+        [
+          118,
+          "void RoutePlanner::logCurrentFault() const"
+        ],
+        [
+          120,
+          "if (current_fault_.ok()) return;"
+        ],
+        [
+          126,
+          "void RoutePlanner::initializeDiagnostics()"
+        ],
+        [
+          129,
+          "logger_pub_ = create_publisher<ld_logger_msgs::msg::MqttLogger>("
+        ],
+        [
+          130,
+          "\"/system/logger\", rclcpp::QoS(10).reliable().transient_local());"
+        ],
+        [
+          134,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          135,
+          "try {module_diagnostics_ = et7_diagnostics::Source::create(*this, \"gp\", {{\"gp\", 0.0}});} catch (...) {}"
+        ],
+        [
+          139,
+          "const auto epoch = this->declare_parameter<int64_t>(\"diagnostics.scene_epoch\", 0);"
+        ],
+        [
+          141,
+          "identity.boot_id = communication_msgs::diagnosticBootId();"
+        ],
+        [
+          142,
+          "identity.source_started_monotonic_ns = communication_msgs::diagnosticMonotonicNs();"
+        ],
+        [
+          144,
+          "std::getline(random_id, identity.source_instance_id);"
+        ],
+        [
+          145,
+          "if (identity.source_instance_id.empty()) {"
+        ],
+        [
+          146,
+          "identity.source_instance_id = std::to_string(getpid()) + \"-\" +"
+        ],
+        [
+          147,
+          "std::to_string(identity.source_started_monotonic_ns);"
+        ],
+        [
+          149,
+          "diagnostic_store_.reset(new communication_msgs::GlobalPlannerFaultStore(identity));"
+        ],
+        [
+          150,
+          "diagnostic_pub_ = this->create_publisher<communication_msgs::msg::GlobalPlannerFault>("
+        ],
+        [
+          151,
+          "\"/diagnostics/global_planner\", rclcpp::QoS(1).reliable().transient_local());"
+        ],
+        [
+          152,
+          "if (module_diagnostics_) {module_diagnostics_->related_gid(diagnostic_pub_->get_gid());}"
+        ],
+        [
+          155,
+          "std::chrono::seconds(1), [this]() {publishDiagnostics();}, diagnostic_group_);"
+        ],
+        [
+          166,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          167,
+          "void RoutePlanner::publishDiagnostics()"
+        ],
+        [
+          173,
+          "if (!diagnostic_store_ || !diagnostic_pub_) {return;}"
+        ],
+        [
+          175,
+          "communication_msgs::diagnosticMonotonicNs()));"
+        ],
+        [
+          182,
+          "void RoutePlanner::recordDiagnosticFailure(const planning_fault::PlanFault & original)"
+        ],
+        [
+          185,
+          "if (fault.ok()) fault.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE, \"service_failure\");"
+        ],
+        [
+          187,
+          "if (logger_pub_) {"
+        ],
+        [
+          203,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          205,
+          "if (!diagnostic_store_) {return;}"
+        ],
+        [
+          206,
+          "if (fault.ok()) {"
+        ],
+        [
+          207,
+          "fault.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE, \"service_failure\");"
+        ],
+        [
+          214,
+          "std::chrono::system_clock::now().time_since_epoch()).count();"
+        ],
+        [
+          225,
+          "\" state_sequence=\" + std::to_string(snapshot.state_sequence) +"
+        ],
+        [
+          226,
+          "\" report_unix_ns=\" + std::to_string(event.fault_unix_ns) + \" \" + fault.format();"
+        ],
+        [
+          236,
+          "void RoutePlanner::recordDiagnosticSuccess()"
+        ],
+        [
+          238,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          240,
+          "if (!diagnostic_store_) {return;}"
+        ],
+        [
+          241,
+          "if (diagnostic_store_->clearOnSuccess()) {"
+        ],
+        [
+          244,
+          "\" state_sequence=\" + std::to_string(snapshot.state_sequence);"
+        ],
+        [
+          256,
+          "RoutePlanner::RoutePlanner()"
+        ],
+        [
+          261,
+          "RoutePlanner::RoutePlanner(const std::string& node_name)"
+        ],
+        [
+          262,
+          ": rclcpp::Node(node_name),"
+        ],
+        [
+          270,
+          "RoutePlanner::RoutePlanner(std::string name, tf2_ros::Buffer* tf)"
+        ],
+        [
+          271,
+          ": rclcpp::Node(name),"
+        ],
+        [
+          280,
+          "RoutePlanner::~RoutePlanner()"
+        ],
+        [
+          282,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          291,
+          "if(tmpp1 < 0 || tmpp2 < 0)return false;"
+        ],
+        [
+          307,
+          "return true;"
+        ],
+        [
+          313,
+          "if(tmpp1 < 0 || tmpp2 < 0)return false;"
+        ],
+        [
+          327,
+          "if(r1[i] == '0' || r1[i] == '1' ||r1[i] == '2' ||r1[i] == '3' ||r1[i] == '4' ||"
+        ],
+        [
+          334,
+          "return true;"
+        ],
+        [
+          337,
+          "void RoutePlanner::initialize(std::string name, tf2_ros::Buffer* tf)"
+        ],
+        [
+          339,
+          "if(!initialized_){"
+        ],
+        [
+          340,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          348,
+          "std::to_string(static_cast<int>(code)), current_fault_.reason(),"
+        ],
+        [
+          361,
+          "route_path_server_ = this->create_service<sta_nav_srvs::srv::GetRoutePath>("
+        ],
+        [
+          363,
+          "std::bind(&RoutePlanner::route_path_callback, this,"
+        ],
+        [
+          367,
+          "tsp_path_server_ = this->create_service<sta_nav_srvs::srv::GetTspPath>("
+        ],
+        [
+          369,
+          "std::bind(&RoutePlanner::tsp_path_callback, this,"
+        ],
+        [
+          377,
+          "route_map_client_ = this->create_client<route_map_srvs::srv::GetRouteMap>(kGetRouteMapService, rmw_qos_profile_services_default, client_cb_group_);"
+        ],
+        [
+          378,
+          "free_path_client_ = this->create_client<sta_nav_srvs::srv::GetRoutePath>(kFreePathRequestService, rmw_qos_profile_services_default, client_cb_group_);"
+        ],
+        [
+          384,
+          "obs_sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>("
+        ],
+        [
+          386,
+          "rclcpp::SensorDataQoS(),"
+        ],
+        [
+          387,
+          "std::bind(&RoutePlanner::obsCB, this, std::placeholders::_1),"
+        ],
+        [
+          391,
+          "pubPlannerCloud_ = this->create_publisher<sensor_msgs::msg::PointCloud2>(kPlanningObstacleCloudTopic, rclcpp::QoS(1));"
+        ],
+        [
+          397,
+          "std::chrono::seconds(1),"
+        ],
+        [
+          399,
+          "const auto fired_at = std::chrono::steady_clock::now();"
+        ],
+        [
+          404,
+          "if (sequence > 1) {"
+        ],
+        [
+          417,
+          "rclcpp::ok() ? \"true\" : \"false\");"
+        ],
+        [
+          422,
+          "<< \" rclcpp_ok=\" << (rclcpp::ok() ? \"true\" : \"false\");"
+        ],
+        [
+          425,
+          "auto hb = communication_msgs::HeartBeatPublisher::getInstance();"
+        ],
+        [
+          426,
+          "if (!hb) {"
+        ],
+        [
+          432,
+          "return;"
+        ],
+        [
+          435,
+          "if (!hb->isInitialized()) {"
+        ],
+        [
+          441,
+          "return;"
+        ],
+        [
+          449,
+          "const auto send_started_at = std::chrono::steady_clock::now();"
+        ],
+        [
+          453,
+          "std::chrono::steady_clock::now() - send_started_at).count();"
+        ],
+        [
+          471,
+          "throw;"
+        ],
+        [
+          478,
+          "throw;"
+        ],
+        [
+          490,
+          "if (!config_failure.ok()) {"
+        ],
+        [
+          491,
+          "current_fault_.adopt(config_failure);"
+        ],
+        [
+          494,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          497,
+          "return;"
+        ],
+        [
+          521,
+          "if (!checkstring(config.replan_rule_texts[i], rule.first_id,"
+        ],
+        [
+          523,
+          "current_fault_.trySet(PlanErrorCode::GP2011_INVALID_PLANNER_PARAMETER,"
+        ],
+        [
+          531,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          534,
+          "return;"
+        ],
+        [
+          564,
+          "if (!config.path_rule_file.empty()) {"
+        ],
+        [
+          566,
+          "if (!file.is_open()) {"
+        ],
+        [
+          567,
+          "current_fault_.trySet(PlanErrorCode::GP1003_RULE_FILE_FAILED,"
+        ],
+        [
+          573,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          576,
+          "return;"
+        ],
+        [
+          581,
+          "while (std::getline(file, line)) {"
+        ],
+        [
+          583,
+          "boost::algorithm::trim(line);"
+        ],
+        [
+          584,
+          "if (line.empty() || line[0] == '#') continue;"
+        ],
+        [
+          587,
+          "if (!checkpathstring(line, rule.goal_id, rule.check_id, rule.add_id)) {"
+        ],
+        [
+          588,
+          "current_fault_.trySet(PlanErrorCode::GP1003_RULE_FILE_FAILED,"
+        ],
+        [
+          596,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          599,
+          "return;"
+        ],
+        [
+          611,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          620,
+          "bool RoutePlanner::processPointcloud(const sensor_msgs::msg::PointCloud2& input)"
+        ],
+        [
+          625,
+          "Eigen::Matrix4f laser2robotMat = Eigen::Matrix4f::Identity();"
+        ],
+        [
+          634,
+          "while (rclcpp::ok())"
+        ],
+        [
+          644,
+          "tf2::durationFromSec(0.1));"
+        ],
+        [
+          646,
+          "if (!ok)"
+        ],
+        [
+          650,
+          "if (countFrame > 100) {"
+        ],
+        [
+          689,
+          "if (countFrame > 100) {"
+        ],
+        [
+          696,
+          "if (!transform_ok) {"
+        ],
+        [
+          697,
+          "current_fault_.trySet(PlanErrorCode::GP1002_TF_FAILED, \"pointcloud_tf\");"
+        ],
+        [
+          702,
+          "return false;"
+        ],
+        [
+          707,
+          "pcl::fromROSMsg(input, cloud);"
+        ],
+        [
+          710,
+          "pcl::removeNaNFromPointCloud(cloud, cloud, mapping);"
+        ],
+        [
+          716,
+          "pcl::transformPointCloud(cloud, cloud, laser2robotMat);"
+        ],
+        [
+          721,
+          "obs_points_.push_back(Geolib::Point(cloud.points[i].x, cloud.points[i].y));"
+        ],
+        [
+          726,
+          "pcl::toROSMsg(cloud, laserCloudTemp);"
+        ],
+        [
+          735,
+          "return true;"
+        ],
+        [
+          738,
+          "void RoutePlanner::obsCB(const sensor_msgs::msg::PointCloud2::ConstSharedPtr input)"
+        ],
+        [
+          740,
+          "const auto callback_started_at = std::chrono::steady_clock::now();"
+        ],
+        [
+          745,
+          "std::chrono::steady_clock::now() - callback_started_at).count();"
+        ],
+        [
+          754,
+          "bool RoutePlanner::dynamic_changemap(geometry_msgs::msg::Pose p_start, geometry_msgs::msg::Pose p_goal, sta_nav_msgs::msg::GeometryGraph& route_map)"
+        ],
+        [
+          766,
+          "if(update_goal)break;"
+        ],
+        [
+          767,
+          "if(route_map.areas[i].type == 1 && route_map.areas[i].name == \"d_plan\")"
+        ],
+        [
+          772,
+          "geo_area.push_back(Geolib::Point(route_map.areas[i].points[j].x, route_map.areas[i].points[j].y));"
+        ],
+        [
+          774,
+          "if(Geolib::isInPolygonClose(pe, geo_area))"
+        ],
+        [
+          778,
+          "if(route_map.nodes[j].name == \"d_out\")"
+        ],
+        [
+          781,
+          "if(Geolib::isInPolygonClose(pt, geo_area))"
+        ],
+        [
+          794,
+          "if(route_map.nodes[j].name == \"d_back\")"
+        ],
+        [
+          797,
+          "if(Geolib::isInPolygonClose(pt, geo_area))"
+        ],
+        [
+          813,
+          "if(update_start)break;"
+        ],
+        [
+          814,
+          "if(route_map.areas[i].type == 1 && route_map.areas[i].name == \"d_plan\")"
+        ],
+        [
+          819,
+          "geo_area.push_back(Geolib::Point(route_map.areas[i].points[j].x, route_map.areas[i].points[j].y));"
+        ],
+        [
+          821,
+          "if(Geolib::isInPolygonClose(ps, geo_area))"
+        ],
+        [
+          825,
+          "if(route_map.nodes[j].name == \"d_back\")"
+        ],
+        [
+          828,
+          "if(Geolib::isInPolygonClose(pt, geo_area))"
+        ],
+        [
+          841,
+          "if(route_map.nodes[j].name == \"d_out\")"
+        ],
+        [
+          844,
+          "if(Geolib::isInPolygonClose(pt, geo_area))"
+        ],
+        [
+          864,
+          "if(d_back_index == -1 || d_out_index == -1)"
+        ],
+        [
+          867,
+          "return true;"
+        ],
+        [
+          875,
+          "if(!update_start && !update_goal)"
+        ],
+        [
+          877,
+          "return true;"
+        ],
+        [
+          880,
+          "if(update_goal)"
+        ],
+        [
+          884,
+          "if(route_map.areas[i].type == 1 && route_map.areas[i].name == \"d_plan_re\")"
+        ],
+        [
+          890,
+          "geo_area.push_back(Geolib::Point(route_map.areas[i].points[j].x, route_map.areas[i].points[j].y));"
+        ],
+        [
+          892,
+          "if(Geolib::isInPolygonClose(pe, geo_area))"
+        ],
+        [
+          905,
+          "if(fabs(route_map.nodes[j].point.x - pe.x) + fabs(route_map.nodes[j].point.y - pe.y) < 0.4)"
+        ],
+        [
+          933,
+          "if(fabs(route_map.nodes[j].point.x - ps.x) + fabs(route_map.nodes[j].point.y - ps.y) < 0.4)"
+        ],
+        [
+          958,
+          "if(update_start && update_goal)"
+        ],
+        [
+          961,
+          "return true;"
+        ],
+        [
+          963,
+          "if(update_goal)"
+        ],
+        [
+          974,
+          "if(goal_dir_reserve)"
+        ],
+        [
+          1001,
+          "if(goal_dir_reserve)"
+        ],
+        [
+          1031,
+          "return true;"
+        ],
+        [
+          1034,
+          "if(update_start)"
+        ],
+        [
+          1087,
+          "return true;"
+        ],
+        [
+          1089,
+          "return true;"
+        ],
+        [
+          1091,
+          "bool RoutePlanner::route_path_callback_impl(sta_nav_srvs::srv::GetRoutePath::Request & req,sta_nav_srvs::srv::GetRoutePath::Response & res)"
+        ],
+        [
+          1094,
+          "if (!initialized_) {"
+        ],
+        [
+          1095,
+          "if (current_fault_.ok()) {"
+        ],
+        [
+          1096,
+          "current_fault_.trySet(PlanErrorCode::GP2011_INVALID_PLANNER_PARAMETER,"
+        ],
+        [
+          1100,
+          "return false;"
+        ],
+        [
+          1104,
+          "if (!isFiniteRoutePose(req.start)) {"
+        ],
+        [
+          1105,
+          "current_fault_.trySet(PlanErrorCode::GP2001_INVALID_START_POSE, \"route_request\");"
+        ],
+        [
+          1110,
+          "return false;"
+        ],
+        [
+          1112,
+          "if (!isFiniteRoutePose(req.goal)) {"
+        ],
+        [
+          1113,
+          "current_fault_.trySet(PlanErrorCode::GP2002_INVALID_GOAL_POSE, \"route_request\");"
+        ],
+        [
+          1118,
+          "return false;"
+        ],
+        [
+          1121,
+          "if (!isFiniteRoutePose(req.points[i])) {"
+        ],
+        [
+          1122,
+          "current_fault_.trySet(PlanErrorCode::GP2003_INVALID_WAYPOINT_POSE, \"route_request\");"
+        ],
+        [
+          1126,
+          "return false;"
+        ],
+        [
+          1142,
+          "if (!route_map_client_ || !route_map_client_->wait_for_service(std::chrono::seconds(1))) {"
+        ],
+        [
+          1143,
+          "current_fault_.trySet(PlanErrorCode::GP1001_ROUTE_MAP_SERVICE_FAILED, \"route_map_service\");"
+        ],
+        [
+          1147,
+          "return false;"
+        ],
+        [
+          1154,
+          "auto future_status = future.wait_for(std::chrono::seconds(5));"
+        ],
+        [
+          1156,
+          "if (future_status != std::future_status::ready) {"
+        ],
+        [
+          1157,
+          "current_fault_.trySet(PlanErrorCode::GP1001_ROUTE_MAP_SERVICE_FAILED, \"route_map_service\");"
+        ],
+        [
+          1162,
+          "return false;"
+        ],
+        [
+          1184,
+          "if (!route_map_failure.ok()) {"
+        ],
+        [
+          1185,
+          "current_fault_.adopt(route_map_failure);"
+        ],
+        [
+          1187,
+          "return false;"
+        ],
+        [
+          1206,
+          "if(getRoutePlan(req.start, req.goal, route_map, plan_index,unstop_points,req.plantype))"
+        ],
+        [
+          1212,
+          "if(plan_index.size() > 2)"
+        ],
+        [
+          1223,
+          "if(!getEdge(route_map, tmp_edge1, plan_index[j-1], plan_index[j]))"
+        ],
+        [
+          1225,
+          "current_fault_.trySet(PlanErrorCode::GP7001_RULE_PATH_EDGE_MISSING,"
+        ],
+        [
+          1234,
+          "return false;"
+        ],
+        [
+          1236,
+          "if(!getEdge(route_map, tmp_edge2, plan_index[j], plan_index[j+1]))"
+        ],
+        [
+          1238,
+          "current_fault_.trySet(PlanErrorCode::GP7001_RULE_PATH_EDGE_MISSING,"
+        ],
+        [
+          1247,
+          "return false;"
+        ],
+        [
+          1250,
+          "if(tmp_edge1.id == replanRulers_[i].first_id && tmp_edge2.id == replanRulers_[i].second_id)"
+        ],
+        [
+          1255,
+          "if(route_map.nodes[k].id == replanRulers_[i].add_id)"
+        ],
+        [
+          1263,
+          "if(!got_point) {"
+        ],
+        [
+          1264,
+          "current_fault_.trySet(PlanErrorCode::GP7002_RULE_ADD_NODE_MISSING,"
+        ],
+        [
+          1270,
+          "return false;"
+        ],
+        [
+          1278,
+          "if(!check_ok)"
+        ],
+        [
+          1281,
+          "if(!check_ok)"
+        ],
+        [
+          1287,
+          "if(!unStopPlan(route_map,unstop_points,plan_index,yawFromQuat(req.start.orientation)))"
+        ],
+        [
+          1291,
+          "return false;"
+        ],
+        [
+          1293,
+          "if(plan_index.empty())"
+        ],
+        [
+          1295,
+          "current_fault_.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE,"
+        ],
+        [
+          1300,
+          "return false;"
+        ],
+        [
+          1305,
+          "if(plan_index.size() > 2)"
+        ],
+        [
+          1315,
+          "if(c_goal_id != pathRulers_[i].goal_id)"
+        ],
+        [
+          1321,
+          "if(check_id == pathRulers_[i].check_id)"
+        ],
+        [
+          1327,
+          "if(route_map.nodes[k].id == pathRulers_[i].add_id)"
+        ],
+        [
+          1335,
+          "if(got_point)"
+        ],
+        [
+          1344,
+          "current_fault_.trySet(PlanErrorCode::GP7002_RULE_ADD_NODE_MISSING,"
+        ],
+        [
+          1352,
+          "return false;"
+        ],
+        [
+          1357,
+          "if(!check_ok)"
+        ],
+        [
+          1360,
+          "if(!check_ok)"
+        ],
+        [
+          1366,
+          "if(!unStopPlan(route_map,unstop_points,plan_index,yawFromQuat(req.start.orientation)))"
+        ],
+        [
+          1370,
+          "return false;"
+        ],
+        [
+          1372,
+          "if(plan_index.empty())"
+        ],
+        [
+          1374,
+          "current_fault_.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE,"
+        ],
+        [
+          1379,
+          "return false;"
+        ],
+        [
+          1387,
+          "if (current_fault_.ok()) {"
+        ],
+        [
+          1388,
+          "current_fault_.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE, \"get_route_plan\");"
+        ],
+        [
+          1391,
+          "return false;"
+        ],
+        [
+          1393,
+          "if(plan_index.size() == 2 && plan_index[0] == plan_index[1])"
+        ],
+        [
+          1398,
+          "return true;"
+        ],
+        [
+          1400,
+          "if (!reconfigurePlan(route_map, plan_index, global_route_path_)) {"
+        ],
+        [
+          1401,
+          "if (current_fault_.ok()) {"
+        ],
+        [
+          1402,
+          "current_fault_.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE, \"reconfigure_plan\");"
+        ],
+        [
+          1405,
+          "return false;"
+        ],
+        [
+          1410,
+          "return true;"
+        ],
+        [
+          1413,
+          "void RoutePlanner::route_path_callback(const std::shared_ptr<sta_nav_srvs::srv::GetRoutePath::Request> req_ptr,std::shared_ptr<sta_nav_srvs::srv::GetRoutePath::Response> res_ptr)"
+        ],
+        [
+          1418,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          1422,
+          "if (ok) {recordDiagnosticSuccess();}"
+        ],
+        [
+          1424,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          1427,
+          "const auto code = current_fault_.ok() && !ok ? PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE : current_fault_.code();"
+        ],
+        [
+          1429,
+          "const bool routine_result = !ok && std::string(health) == \"OK\";"
+        ],
+        [
+          1431,
+          "\"GP\", ok ? \"\" : std::to_string(static_cast<int>(code)),"
+        ],
+        [
+          1432,
+          "ok ? \"\" : planning_fault::planErrorReason(code),"
+        ],
+        [
+          1437,
+          "if (!ok) {"
+        ],
+        [
+          1441,
+          "bool RoutePlanner::getRoutePlan(geometry_msgs::msg::Pose start,geometry_msgs::msg::Pose goal, sta_nav_msgs::msg::GeometryGraph& route_map,"
+        ],
+        [
+          1446,
+          "if (!isFiniteRoutePose(start)) {"
+        ],
+        [
+          1447,
+          "current_fault_.trySet(PlanErrorCode::GP2001_INVALID_START_POSE, \"get_route_plan\");"
+        ],
+        [
+          1448,
+          "return false;"
+        ],
+        [
+          1450,
+          "if (!isFiniteRoutePose(goal)) {"
+        ],
+        [
+          1451,
+          "current_fault_.trySet(PlanErrorCode::GP2002_INVALID_GOAL_POSE, \"get_route_plan\");"
+        ],
+        [
+          1452,
+          "return false;"
+        ],
+        [
+          1454,
+          "if (plan_type != 10 && plan_type != 11 && plan_type != 12 && plan_type != 40) {"
+        ],
+        [
+          1455,
+          "current_fault_.trySet(PlanErrorCode::GP2004_UNSUPPORTED_PLAN_TYPE, \"get_route_plan\");"
+        ],
+        [
+          1458,
+          "return false;"
+        ],
+        [
+          1460,
+          "if (chassistype_ != 10 && chassistype_ != 20) {"
+        ],
+        [
+          1461,
+          "current_fault_.trySet(PlanErrorCode::GP2005_UNSUPPORTED_CHASSIS_TYPE, \"planner_config\");"
+        ],
+        [
+          1463,
+          "return false;"
+        ],
+        [
+          1465,
+          "if (!std::isfinite(turn_angle_threshold_) || turn_angle_threshold_ < 0.0 ||"
+        ],
+        [
+          1467,
+          "current_fault_.trySet(PlanErrorCode::GP2006_INVALID_TURN_THRESHOLD, \"planner_config\");"
+        ],
+        [
+          1469,
+          "return false;"
+        ],
+        [
+          1471,
+          "if (!std::isfinite(planner_yaw_) || planner_yaw_ < 0.0 || planner_yaw_ > M_PI) {"
+        ],
+        [
+          1472,
+          "current_fault_.trySet(PlanErrorCode::GP2007_INVALID_START_YAW_THRESHOLD, \"planner_config\");"
+        ],
+        [
+          1474,
+          "return false;"
+        ],
+        [
+          1478,
+          "if (!map_failure.ok()) {"
+        ],
+        [
+          1479,
+          "current_fault_.adopt(map_failure);"
+        ],
+        [
+          1480,
+          "return false;"
+        ],
+        [
+          1491,
+          "if(!dynamic_changemap(p_start, p_goal, route_map)) {"
+        ],
+        [
+          1492,
+          "current_fault_.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE,"
+        ],
+        [
+          1494,
+          "return false;"
+        ],
+        [
+          1498,
+          "if(!changed_map_failure.ok()) {"
+        ],
+        [
+          1499,
+          "current_fault_.adopt(changed_map_failure);"
+        ],
+        [
+          1500,
+          "return false;"
+        ],
+        [
+          1503,
+          "if(plan_type == 10)"
+        ],
+        [
+          1508,
+          "else if (plan_type == 11)"
+        ],
+        [
+          1510,
+          "if (old_route_map_.nodes.empty() || old_route_map_.edges.empty() ||"
+        ],
+        [
+          1512,
+          "current_fault_.trySet(PlanErrorCode::GP2010_REPLAN_WITHOUT_HISTORY, \"replan_prepare\");"
+        ],
+        [
+          1516,
+          "return false;"
+        ],
+        [
+          1522,
+          "if (!processPointcloud(obs_pointcloud_)) {"
+        ],
+        [
+          1523,
+          "if (current_fault_.ok()) {"
+        ],
+        [
+          1524,
+          "current_fault_.trySet(PlanErrorCode::GP7003_POINTCLOUD_PROCESS_FAILED,"
+        ],
+        [
+          1527,
+          "return false;"
+        ],
+        [
+          1531,
+          "else if (plan_type == 12)"
+        ],
+        [
+          1538,
+          "if(route_map.nodes[i].name == \"park\")"
+        ],
+        [
+          1543,
+          "if(park_points.empty())"
+        ],
+        [
+          1545,
+          "current_fault_.trySet(PlanErrorCode::GP2009_NO_PARK_NODE, \"traffic_plan\");"
+        ],
+        [
+          1547,
+          "return false;"
+        ],
+        [
+          1553,
+          "if(fabs(p_goal.position.x - p_start.position.x) < 0.1 && fabs(p_goal.position.y - p_start.position.y) < 0.1)"
+        ],
+        [
+          1555,
+          "if(swap1 == park_points.size()-1) swap1 = -1;"
+        ],
+        [
+          1560,
+          "else if (plan_type == 40)"
+        ],
+        [
+          1565,
+          "if(!unStopPlan(route_map,unstop_points,localpathpoint,robot_yaw_))"
+        ],
+        [
+          1567,
+          "return false;"
+        ],
+        [
+          1569,
+          "if(localpathpoint.empty())"
+        ],
+        [
+          1573,
+          "return false;"
+        ],
+        [
+          1583,
+          "return true;"
+        ],
+        [
+          1589,
+          "return false;"
+        ],
+        [
+          1592,
+          "if(!updateGraph(route_map, p_start, start_node, true,"
+        ],
+        [
+          1593,
+          "PlanErrorCode::GP4001_START_OFF_GRAPH))"
+        ],
+        [
+          1597,
+          "return false;"
+        ],
+        [
+          1601,
+          "if(!updateGraph(route_map,p_goal,goal_node))"
+        ],
+        [
+          1605,
+          "return false;"
+        ],
+        [
+          1608,
+          "if (plan_type == 11 && !updatepointcloudobstacle(route_map, {}, p_start)) return false;"
+        ],
+        [
+          1611,
+          "if(start_node == goal_node)"
+        ],
+        [
+          1617,
+          "return true;"
+        ],
+        [
+          1623,
+          "if(chassistype_ == 10)"
+        ],
+        [
+          1627,
+          "if(!search.ok()) {"
+        ],
+        [
+          1628,
+          "current_fault_.adopt(search.failure, \"normal_route_search\");"
+        ],
+        [
+          1629,
+          "return false;"
+        ],
+        [
+          1633,
+          "else if(chassistype_ == 20)"
+        ],
+        [
+          1639,
+          "if(!search.ok()) {"
+        ],
+        [
+          1640,
+          "current_fault_.adopt(search.failure, \"ackermann_route_search\");"
+        ],
+        [
+          1641,
+          "return false;"
+        ],
+        [
+          1647,
+          "if(pathpoint.empty())"
+        ],
+        [
+          1651,
+          "return false;"
+        ],
+        [
+          1659,
+          "return true;"
+        ],
+        [
+          1663,
+          "bool RoutePlanner::unStopPlan(sta_nav_msgs::msg::GeometryGraph& route_map, const std::vector<geometry_msgs::msg::Pose>& unstop_points,"
+        ],
+        [
+          1669,
+          "if (!isFiniteRoutePose(unstop_points[i])) {"
+        ],
+        [
+          1670,
+          "current_fault_.trySet(PlanErrorCode::GP2003_INVALID_WAYPOINT_POSE, \"unstop_prepare\");"
+        ],
+        [
+          1673,
+          "return false;"
+        ],
+        [
+          1676,
+          "if (unstop_points.size() < 2) {"
+        ],
+        [
+          1677,
+          "current_fault_.trySet(PlanErrorCode::GP2008_TOO_FEW_WAYPOINTS, \"unstop_prepare\");"
+        ],
+        [
+          1680,
+          "return false;"
+        ],
+        [
+          1686,
+          "if(!updateGraph(route_map, unstop_points[0], point_index[0], true,"
+        ],
+        [
+          1687,
+          "PlanErrorCode::GP4001_START_OFF_GRAPH))"
+        ],
+        [
+          1691,
+          "return false;"
+        ],
+        [
+          1695,
+          "if(!updateGraph(route_map, unstop_points[i], point_index[i], false,"
+        ],
+        [
+          1696,
+          "PlanErrorCode::GP4003_WAYPOINT_OFF_GRAPH))"
+        ],
+        [
+          1700,
+          "return false;"
+        ],
+        [
+          1708,
+          "if(chassistype_ == 10)"
+        ],
+        [
+          1714,
+          "if(!segment_search.ok()) {"
+        ],
+        [
+          1715,
+          "current_fault_.adopt(segment_search.failure, \"unstop_segment\");"
+        ],
+        [
+          1719,
+          "return false;"
+        ],
+        [
+          1723,
+          "if(i==1)start_tmp_index = 0;"
+        ],
+        [
+          1730,
+          "else if(chassistype_ == 20)"
+        ],
+        [
+          1735,
+          "if(!first_search.ok()) {"
+        ],
+        [
+          1736,
+          "current_fault_.adopt(first_search.failure, \"unstop_first_segment\");"
+        ],
+        [
+          1738,
+          "return false;"
+        ],
+        [
+          1750,
+          "if(!segment_search.ok()) {"
+        ],
+        [
+          1751,
+          "current_fault_.adopt(segment_search.failure, \"unstop_segment\");"
+        ],
+        [
+          1755,
+          "return false;"
+        ],
+        [
+          1765,
+          "if(!getEdge(route_map, legacy_edge, placeholder.from, placeholder.to)) {"
+        ],
+        [
+          1766,
+          "current_fault_.trySet(PlanErrorCode::GP8003_PATH_EDGE_MISSING,"
+        ],
+        [
+          1770,
+          "return false;"
+        ],
+        [
+          1777,
+          "if(pathpoint.empty())"
+        ],
+        [
+          1779,
+          "current_fault_.trySet(PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE,"
+        ],
+        [
+          1783,
+          "return false;"
+        ],
+        [
+          1786,
+          "return true;"
+        ],
+        [
+          1788,
+          "bool RoutePlanner::tsp_path_callback_impl(sta_nav_srvs::srv::GetTspPath::Request & req,sta_nav_srvs::srv::GetTspPath::Response & res)"
+        ],
+        [
+          1794,
+          "if (!route_map_client_ || !route_map_client_->wait_for_service(std::chrono::seconds(1))) {"
+        ],
+        [
+          1795,
+          "current_fault_.trySet(PlanErrorCode::GP1001_ROUTE_MAP_SERVICE_FAILED, \"tsp_map_service\");"
+        ],
+        [
+          1799,
+          "return false;"
+        ],
+        [
+          1806,
+          "auto future_status = future.wait_for(std::chrono::seconds(5));"
+        ],
+        [
+          1808,
+          "if (future_status != std::future_status::ready) {"
+        ],
+        [
+          1809,
+          "current_fault_.trySet(PlanErrorCode::GP1001_ROUTE_MAP_SERVICE_FAILED, \"tsp_map_service\");"
+        ],
+        [
+          1813,
+          "return false;"
+        ],
+        [
+          1843,
+          "if(route_map.areas[i].name == \"2\" || route_map.areas[i].type == 2)"
+        ],
+        [
+          1848,
+          "areatmp.push_back(Geolib::Point(route_map.areas[i].points[j].x, route_map.areas[i].points[j].y));"
+        ],
+        [
+          1861,
+          "if(Geolib::isInPolygonClose(pt, area))"
+        ],
+        [
+          1869,
+          "if(point_ok)"
+        ],
+        [
+          1877,
+          "if(tsp_plan_points.size() < 2)"
+        ],
+        [
+          1879,
+          "current_fault_.trySet(PlanErrorCode::GP2008_TOO_FEW_WAYPOINTS, \"tsp_points\");"
+        ],
+        [
+          1883,
+          "return false;"
+        ],
+        [
+          1889,
+          "if(!updateGraph(route_map,tsp_plan_points[i], tmp_node))"
+        ],
+        [
+          1893,
+          "return false;"
+        ],
+        [
+          1904,
+          "if(tspplanner.pathid_[i] > 0)"
+        ],
+        [
+          1916,
+          "return true;"
+        ],
+        [
+          1919,
+          "void RoutePlanner::tsp_path_callback(const std::shared_ptr<sta_nav_srvs::srv::GetTspPath::Request> req_ptr,std::shared_ptr<sta_nav_srvs::srv::GetTspPath::Response> res_ptr)"
+        ],
+        [
+          1929,
+          "~RestoreFault() {target = std::move(saved);}"
+        ],
+        [
+          1931,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          1935,
+          "if (ok) {recordDiagnosticSuccess();}"
+        ],
+        [
+          1937,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          1940,
+          "const auto code = current_fault_.ok() && !ok ? PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE : current_fault_.code();"
+        ],
+        [
+          1942,
+          "const bool routine_result = !ok && std::string(health) == \"OK\";"
+        ],
+        [
+          1944,
+          "\"GP\", ok ? \"\" : std::to_string(static_cast<int>(code)),"
+        ],
+        [
+          1945,
+          "ok ? \"\" : planning_fault::planErrorReason(code),"
+        ],
+        [
+          1950,
+          "if (!ok) {"
+        ],
+        [
+          1955,
+          "void RoutePlanner::start_heartbeat()"
+        ],
+        [
+          1968,
+          "auto hb = communication_msgs::HeartBeatPublisher::getInstance();"
+        ],
+        [
+          1969,
+          "if (!hb) {"
+        ],
+        [
+          1973,
+          "return;"
+        ],
+        [
+          1995,
+          "throw;"
+        ],
+        [
+          2000,
+          "throw;"
+        ],
+        [
+          2005,
+          "void RoutePlanner::set_node_status(communication_msgs::NodeStatus status)"
+        ],
+        [
+          2069,
+          "bool RoutePlanner::getEdge(const sta_nav_msgs::msg::GeometryGraph& route_map,"
+        ],
+        [
+          2073,
+          "if(preferred_edge_index < -1 ||"
+        ],
+        [
+          2075,
+          "return false;"
+        ],
+        [
+          2082,
+          "if(preferred_edge_index >= 0 && i != preferred_edge_index) continue;"
+        ],
+        [
+          2083,
+          "if(route_map.edges[i].start_node_id == start && route_map.edges[i].end_node_id == end)"
+        ],
+        [
+          2088,
+          "if(edge.limit.direct > 99)"
+        ],
+        [
+          2091,
+          "if(!decodeDirect(edge.limit.direct, decoded)) {"
+        ],
+        [
+          2095,
+          "if(decoded.a_to_b == 0) {"
+        ],
+        [
+          2102,
+          "if(route_map.nodes[end].limit.task_id==22)"
+        ],
+        [
+          2111,
+          "return true;"
+        ],
+        [
+          2114,
+          "if(route_map.edges[i].start_node_id == end && route_map.edges[i].end_node_id == start)"
+        ],
+        [
+          2120,
+          "if(edge.type == 1)"
+        ],
+        [
+          2131,
+          "if(edge.params.size() == 3)"
+        ],
+        [
+          2136,
+          "if(edge.limit.direct > 99)"
+        ],
+        [
+          2139,
+          "if(!decodeDirect(edge.limit.direct, decoded)) {"
+        ],
+        [
+          2143,
+          "if(decoded.b_to_a == 0) {"
+        ],
+        [
+          2150,
+          "if(route_map.nodes[end].limit.task_id==22)"
+        ],
+        [
+          2164,
+          "if(flag){"
+        ],
+        [
+          2166,
+          "return true;"
+        ],
+        [
+          2168,
+          "return false;"
+        ],
+        [
+          2171,
+          "bool RoutePlanner::reconfigurePlan(const sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> pathpoint, sta_nav_msgs::msg::RoutePath& plan)"
+        ],
+        [
+          2174,
+          "if (pathpoint.size() < 2) {"
+        ],
+        [
+          2175,
+          "current_fault_.trySet(PlanErrorCode::GP8001_INVALID_PATH_SIZE, \"reconfigure_plan\");"
+        ],
+        [
+          2178,
+          "return false;"
+        ],
+        [
+          2181,
+          "if (pathpoint[i] < 0 || pathpoint[i] >= static_cast<int>(route_map.nodes.size())) {"
+        ],
+        [
+          2182,
+          "current_fault_.trySet(PlanErrorCode::GP8002_PATH_NODE_OUT_OF_RANGE, \"reconfigure_plan\");"
+        ],
+        [
+          2186,
+          "return false;"
+        ],
+        [
+          2202,
+          "if(i != 1)"
+        ],
+        [
+          2204,
+          "if(i != pathpoint.size()-1 )"
+        ],
+        [
+          2211,
+          "if(has_selected_segments) {"
+        ],
+        [
+          2214,
+          "if(selected.from != pathpoint[i - 1] || selected.to != pathpoint[i]) {"
+        ],
+        [
+          2215,
+          "current_fault_.trySet(PlanErrorCode::GP8005_PATH_RECONSTRUCTION_FAILED,"
+        ],
+        [
+          2218,
+          "return false;"
+        ],
+        [
+          2222,
+          "if(selected_drive_direct != 2 && selected_drive_direct != 3) {"
+        ],
+        [
+          2223,
+          "current_fault_.trySet(PlanErrorCode::GP3007_INVALID_EDGE_DIRECT,"
+        ],
+        [
+          2227,
+          "return false;"
+        ],
+        [
+          2230,
+          "if(getEdge(route_map, edgetmp, pathpoint[i-1], pathpoint[i],"
+        ],
+        [
+          2233,
+          "if(has_selected_segments) {"
+        ],
+        [
+          2235,
+          "if(edgetmp.limit.direct == 2 && back_speed_limite_) {"
+        ],
+        [
+          2240,
+          "else if(edgetmp.limit.direct != 2) edgetmp.limit.direct = 3;"
+        ],
+        [
+          2243,
+          "if(back_speed_limite_)"
+        ],
+        [
+          2254,
+          "if (edgetmp.weight >= 10000000.0) {"
+        ],
+        [
+          2255,
+          "current_fault_.trySet(PlanErrorCode::GP8004_PATH_CONTAINS_BLOCKED_EDGE,"
+        ],
+        [
+          2262,
+          "return false;"
+        ],
+        [
+          2272,
+          "current_fault_.trySet(PlanErrorCode::GP8003_PATH_EDGE_MISSING, \"reconfigure_plan\");"
+        ],
+        [
+          2279,
+          "return false;"
+        ],
+        [
+          2288,
+          "if(plan.curves.size()>1)"
+        ],
+        [
+          2290,
+          "if(d_plan_update_start_)"
+        ],
+        [
+          2295,
+          "if(d_plan_update_goal_)"
+        ],
+        [
+          2302,
+          "if(pathcost >= 10000000.0)"
+        ],
+        [
+          2304,
+          "current_fault_.trySet(PlanErrorCode::GP8004_PATH_CONTAINS_BLOCKED_EDGE,"
+        ],
+        [
+          2310,
+          "return false;"
+        ],
+        [
+          2322,
+          "return true;"
+        ],
+        [
+          2327,
+          "if(direct > 99)"
+        ],
+        [
+          2330,
+          "if(!decodeDirect(direct, decoded)) return;"
+        ],
+        [
+          2336,
+          "if(options[i] == SEARCH_DIRECT_REVERSE) vehicle_yaw += M_PI;"
+        ],
+        [
+          2345,
+          "if(direct == 1 || direct == 2)"
+        ],
+        [
+          2350,
+          "else if(direct == 3)"
+        ],
+        [
+          2354,
+          "else if(direct == 4)"
+        ],
+        [
+          2360,
+          "double RoutePlanner::getmindis2edge(const sta_nav_msgs::msg::GeometryGraph& route_map, const sta_nav_msgs::msg::Edge& edge,geometry_msgs::msg::Point pt, geometry_msgs::msg::Point& closepoint, std::vector<double> &v_direct)"
+        ],
+        [
+          2362,
+          "if(edge.type == 2)"
+        ],
+        [
+          2370,
+          "Geolib::Line l(Geolib::Point(start.x, start.y),Geolib::Point(end.x, end.y));"
+        ],
+        [
+          2371,
+          "dis = disPoint2Line(l, Geolib::Point(pt.x,pt.y), dispoint);"
+        ],
+        [
+          2377,
+          "if(wid <= 0.0) return dis;"
+        ],
+        [
+          2383,
+          "Geolib::Line ll = Geolib::verticalOffsetline(l, (j+1)*wid);"
+        ],
+        [
+          2385,
+          "double tmpdis = disPoint2Line(ll, Geolib::Point(pt.x,pt.y), dispoint);"
+        ],
+        [
+          2386,
+          "if(tmpdis <= edge.limit.lanewidth)tmpdis = 0;"
+        ],
+        [
+          2387,
+          "if(dis > tmpdis)"
+        ],
+        [
+          2390,
+          "if(chassistype_ == 20)"
+        ],
+        [
+          2399,
+          "Geolib::Line ll = Geolib::verticalOffsetline(l, -(j+1)*wid);"
+        ],
+        [
+          2400,
+          "double tmpdis = disPoint2Line(ll, Geolib::Point(pt.x,pt.y), dispoint);"
+        ],
+        [
+          2401,
+          "if(tmpdis <= edge.limit.lanewidth)tmpdis = 0;"
+        ],
+        [
+          2402,
+          "if(dis > tmpdis)"
+        ],
+        [
+          2405,
+          "if(chassistype_ == 20)"
+        ],
+        [
+          2411,
+          "double all_length = Geolib::Point(start.x, start.y).distance(Geolib::Point(end.x, end.y));"
+        ],
+        [
+          2412,
+          "double start_length = dispoint.distance(Geolib::Point(start.x, start.y));"
+        ],
+        [
+          2416,
+          "return dis;"
+        ],
+        [
+          2418,
+          "if(edge.type == 3)"
+        ],
+        [
+          2427,
+          "Geolib::Arc arc(Geolib::Point(center.x,center.y),edge.params[2],Geolib::Point(start.x,start.y),Geolib::Point(end.x,end.y));"
+        ],
+        [
+          2428,
+          "dis = disPoint2Arc(arc, Geolib::Point(pt.x,pt.y), dispoint);"
+        ],
+        [
+          2432,
+          "if(wid <= 0.0) return dis;"
+        ],
+        [
+          2435,
+          "Geolib::Arc arc2 = Geolib::verticalOffsetArc(arc, (j+1)*wid);"
+        ],
+        [
+          2436,
+          "double tmpdis = disPoint2Arc(arc2, Geolib::Point(pt.x,pt.y), dispoint);"
+        ],
+        [
+          2437,
+          "if(tmpdis <= edge.limit.lanewidth)tmpdis = 0;"
+        ],
+        [
+          2438,
+          "if(dis > tmpdis)"
+        ],
+        [
+          2447,
+          "Geolib::Arc arc2 = Geolib::verticalOffsetArc(arc, -(j+1)*wid);"
+        ],
+        [
+          2448,
+          "double tmpdis = disPoint2Arc(arc2, Geolib::Point(pt.x,pt.y), dispoint);"
+        ],
+        [
+          2449,
+          "if(tmpdis <= edge.limit.lanewidth)tmpdis = 0;"
+        ],
+        [
+          2450,
+          "if(dis > tmpdis)"
+        ],
+        [
+          2458,
+          "return dis;"
+        ],
+        [
+          2460,
+          "if(edge.limit.plan_type == 1)"
+        ],
+        [
+          2464,
+          "if(edge.type == 1)"
+        ],
+        [
+          2470,
+          "if(mindis > dis)"
+        ],
+        [
+          2474,
+          "if(chassistype_ == 20)"
+        ],
+        [
+          2481,
+          "return mindis;"
+        ],
+        [
+          2483,
+          "return 100000.0;"
+        ],
+        [
+          2485,
+          "bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)"
+        ],
+        [
+          2578,
+          "return true;"
+        ],
+        [
+          2580,
+          "bool RoutePlanner::updatepointcloudobstacle(sta_nav_msgs::msg::GeometryGraph& route_map,"
+        ],
+        [
+          2587,
+          "if (edge.weight < 10000000.0 && checkedgebypointcloud(route_map, edge)) {"
+        ],
+        [
+          2600,
+          "return true;"
+        ],
+        [
+          2602,
+          "bool RoutePlanner::checkedgebypointcloud(const sta_nav_msgs::msg::GeometryGraph& graph,"
+        ],
+        [
+          2607,
+          "if (projectRoad(graph, edge, point).valid) return true;"
+        ],
+        [
+          2609,
+          "return false;"
+        ],
+        [
+          2611,
+          "void RoutePlanner::getmindis2node(sta_nav_msgs::msg::GeometryGraph& route_map, const geometry_msgs::msg::Point& pt, geometry_msgs::msg::Point& nearpoint, double& mindis, int& index)"
+        ],
+        [
+          2619,
+          "if(route_map.nodes[i].name == \"stop\" || route_map.nodes[i].limit.task_id == 2)"
+        ],
+        [
+          2621,
+          "if(route_map.nodes[i].name == \"wait\")"
+        ],
+        [
+          2623,
+          "if(route_map.nodes[i].name == \"whistle\")"
+        ],
+        [
+          2625,
+          "if(route_map.nodes[i].name.size()>3&&route_map.nodes[i].name[0] == 'a' && route_map.nodes[i].name[1] == 'r' && route_map.nodes[i].name[2] == 'm')"
+        ],
+        [
+          2627,
+          "all_nodes.push_back(Geolib::Point(route_map.nodes[i].point.x, route_map.nodes[i].point.y));"
+        ],
+        [
+          2634,
+          "if(wid <= 0.0) continue;"
+        ],
+        [
+          2635,
+          "if(edge.type == 2)"
+        ],
+        [
+          2640,
+          "Geolib::Line l(Geolib::Point(start.x, start.y),Geolib::Point(end.x, end.y));"
+        ],
+        [
+          2643,
+          "Geolib::Line ll = Geolib::verticalOffsetline(l, (j+1)*wid);"
+        ],
+        [
+          2652,
+          "Geolib::Line ll = Geolib::verticalOffsetline(l, -(j+1)*wid);"
+        ],
+        [
+          2660,
+          "if(edge.type == 3)"
+        ],
+        [
+          2667,
+          "Geolib::Arc arc(Geolib::Point(center.x,center.y),edge.params[2],Geolib::Point(start.x,start.y),Geolib::Point(end.x,end.y));"
+        ],
+        [
+          2670,
+          "Geolib::Arc arc2 = Geolib::verticalOffsetArc(arc, (j+1)*wid);"
+        ],
+        [
+          2678,
+          "Geolib::Arc arc2 = Geolib::verticalOffsetArc(arc, -(j+1)*wid);"
+        ],
+        [
+          2689,
+          "if(dis1 > tmpdis)"
+        ],
+        [
+          2710,
+          "if(diffyaw > diffyaw2)"
+        ],
+        [
+          2711,
+          "return diffyaw2;"
+        ],
+        [
+          2712,
+          "return diffyaw;"
+        ],
+        [
+          2714,
+          "bool RoutePlanner::updateGraph(sta_nav_msgs::msg::GeometryGraph& graph,"
+        ],
+        [
+          2718,
+          "const auto began = std::chrono::steady_clock::now();"
+        ],
+        [
+          2722,
+          "if (!invalid.ok()) {"
+        ],
+        [
+          2723,
+          "current_fault_.adopt(invalid);"
+        ],
+        [
+          2725,
+          "return false;"
+        ],
+        [
+          2733,
+          "if (!projection.valid) {++outside; continue;}"
+        ],
+        [
+          2736,
+          "if (headings.empty()) {++direction_closed; continue;}"
+        ],
+        [
+          2739,
+          "if (chassistype_ == 20 && is_start) {"
+        ],
+        [
+          2742,
+          "score = std::min(score, projection.distance/0.5 +"
+        ],
+        [
+          2746,
+          "if (score < best_score) {best_score=score; selected=i; best=projection;}"
+        ],
+        [
+          2748,
+          "if (selected < 0) {"
+        ],
+        [
+          2749,
+          "current_fault_.trySet(off_graph_code, \"road_attachment\");"
+        ],
+        [
+          2756,
+          "return false;"
+        ],
+        [
+          2761,
+          "current_fault_.trySet(PlanErrorCode::GP3003_TOO_MANY_MAP_NODES, \"road_attachment\");"
+        ],
+        [
+          2762,
+          "return false;"
+        ],
+        [
+          2764,
+          "if (node_index != edge.start_node_id && node_index != edge.end_node_id) {"
+        ],
+        [
+          2774,
+          "std::chrono::steady_clock::now()-began).count();"
+        ],
+        [
+          2784,
+          "return true;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/dji.cpp",
+      "sha256": "87945a15453ba751d2ce02278a0e3cf3f1aa75542143905a0c34af0cba930240",
+      "sites": [
+        [
+          20,
+          "rclcpp::get_logger(\"route_planner.algorithm\");"
+        ],
+        [
+          22,
+          "Dijkstra::Dijkstra()"
+        ],
+        [
+          27,
+          "Dijkstra::Dijkstra(sta_nav_msgs::msg::GeometryGraph route_map)"
+        ],
+        [
+          34,
+          "void Dijkstra::setMap(sta_nav_msgs::msg::GeometryGraph route_map)"
+        ],
+        [
+          58,
+          "if(direct > 99)"
+        ],
+        [
+          61,
+          "if(!route_planner::decodeDirect(direct, decoded)) {"
+        ],
+        [
+          65,
+          "if(decoded.a_to_b != 0) {"
+        ],
+        [
+          68,
+          "if(decoded.b_to_a != 0) {"
+        ],
+        [
+          74,
+          "if(route_map.edges[i].limit.direct == 1 || route_map.edges[i].limit.direct == 2)"
+        ],
+        [
+          81,
+          "else if(route_map.edges[i].limit.direct == 3)"
+        ],
+        [
+          86,
+          "else if(route_map.edges[i].limit.direct == 4)"
+        ],
+        [
+          94,
+          "double Dijkstra::edgeDis(dji_edge edge)"
+        ],
+        [
+          96,
+          "return 0;"
+        ],
+        [
+          98,
+          "void Dijkstra::addedge(int from, int to, double weight)"
+        ],
+        [
+          116,
+          "return atan2(2.0 * (q.w * q.z + q.x * q.y),"
+        ],
+        [
+          124,
+          "return angle;"
+        ],
+        [
+          127,
+          "void Dijkstra::addedge(sta_nav_msgs::msg::Edge edge, int route_edge_index,"
+        ],
+        [
+          131,
+          "if(search_direct != route_planner::SEARCH_DIRECT_REVERSE &&"
+        ],
+        [
+          135,
+          "return;"
+        ],
+        [
+          137,
+          "if(edge.type != 1 && edge.type != 2 && edge.type != 3) {"
+        ],
+        [
+          139,
+          "return;"
+        ],
+        [
+          141,
+          "if(edge.type == 3 && edge.params.size() < 3) {"
+        ],
+        [
+          143,
+          "return;"
+        ],
+        [
+          145,
+          "if(edge.type == 3) {"
+        ],
+        [
+          148,
+          "Geolib::Arc arc(Geolib::Point(edge.params[0], edge.params[1]), edge.params[2],"
+        ],
+        [
+          149,
+          "Geolib::Point(start.x, start.y), Geolib::Point(end.x, end.y));"
+        ],
+        [
+          150,
+          "if(bydirect) {"
+        ],
+        [
+          157,
+          "} else if(edge.type == 1) {"
+        ],
+        [
+          159,
+          "if(!ori_size) {"
+        ],
+        [
+          161,
+          "return;"
+        ],
+        [
+          164,
+          "if(bydirect) {"
+        ],
+        [
+          172,
+          "else if(edge.type == 2)"
+        ],
+        [
+          180,
+          "if(!bydirect)"
+        ],
+        [
+          198,
+          "if(!bydirect)"
+        ],
+        [
+          214,
+          "double Dijkstra::vehicleStartYaw(const dji_edge& edge, int drive_direct) const"
+        ],
+        [
+          218,
+          "return normalizeAngle(yaw);"
+        ],
+        [
+          221,
+          "double Dijkstra::vehicleEndYaw(const dji_edge& edge, int drive_direct) const"
+        ],
+        [
+          225,
+          "return normalizeAngle(yaw);"
+        ],
+        [
+          284,
+          "std::vector<int> Dijkstra::findShortestPath(int source, int target)"
+        ],
+        [
+          288,
+          "if(!isinit_)"
+        ],
+        [
+          291,
+          "return emptypath;"
+        ],
+        [
+          294,
+          "if(!nodesize)"
+        ],
+        [
+          297,
+          "return emptypath;"
+        ],
+        [
+          299,
+          "if(source < 0 || source >=nodesize)"
+        ],
+        [
+          302,
+          "return emptypath;"
+        ],
+        [
+          304,
+          "if(target < 0 || target >=nodesize)"
+        ],
+        [
+          307,
+          "return emptypath;"
+        ],
+        [
+          309,
+          "if(source == target)"
+        ],
+        [
+          314,
+          "return emptypath;"
+        ],
+        [
+          339,
+          "if(sptSet[u]) continue;"
+        ],
+        [
+          346,
+          "if(edges_[i].w >= BLOCKED_EDGE_WEIGHT) continue;"
+        ],
+        [
+          349,
+          "if(!sptSet[v] && dist[v] > dist[u] + edges_[i].w)"
+        ],
+        [
+          356,
+          "if (u == target) return getSolution(parent, dist, source, target);"
+        ],
+        [
+          360,
+          "return getSolution(parent, dist, source, target);"
+        ],
+        [
+          363,
+          "int Dijkstra::outDegree(int node, bool traversable_only) const"
+        ],
+        [
+          365,
+          "if(node < 0 || node >= nodesize_) return 0;"
+        ],
+        [
+          369,
+          "if(!traversable_only || edges_[edge_index].w < BLOCKED_EDGE_WEIGHT) {"
+        ],
+        [
+          373,
+          "return degree;"
+        ],
+        [
+          376,
+          "int Dijkstra::inDegree(int node, bool traversable_only) const"
+        ],
+        [
+          378,
+          "if(node < 0 || node >= nodesize_) return 0;"
+        ],
+        [
+          381,
+          "if(edges_[i].v == node &&"
+        ],
+        [
+          386,
+          "return degree;"
+        ],
+        [
+          389,
+          "int Dijkstra::blockedEdgeCount() const"
+        ],
+        [
+          393,
+          "if(route_map_.edges[i].weight >= BLOCKED_EDGE_WEIGHT) ++count;"
+        ],
+        [
+          395,
+          "return count;"
+        ],
+        [
+          398,
+          "bool Dijkstra::isTopologicallyReachable(int source, int target,"
+        ],
+        [
+          403,
+          "if(source < 0 || target < 0 || source >= nodesize_ || target >= nodesize_) {"
+        ],
+        [
+          404,
+          "return false;"
+        ],
+        [
+          414,
+          "if(node == target) return true;"
+        ],
+        [
+          418,
+          "if(traversable_only && edge.w >= BLOCKED_EDGE_WEIGHT) continue;"
+        ],
+        [
+          419,
+          "if(edge.v >= 0 && edge.v < nodesize_ && !visited[edge.v]) {"
+        ],
+        [
+          425,
+          "return false;"
+        ],
+        [
+          428,
+          "route_planner::RouteSearchResult Dijkstra::findShortestPathResult(int source, int target)"
+        ],
+        [
+          434,
+          "if(!isinit_ || nodesize_ <= 0) {"
+        ],
+        [
+          435,
+          "result.failure.trySet(planning_fault::PlanErrorCode::GP5004_SEARCH_NOT_INITIALIZED,"
+        ],
+        [
+          437,
+          "} else if(source < 0 || target < 0 || source >= nodesize_ || target >= nodesize_) {"
+        ],
+        [
+          438,
+          "result.failure.trySet(planning_fault::PlanErrorCode::GP5005_SEARCH_NODE_OUT_OF_RANGE,"
+        ],
+        [
+          440,
+          "} else if(source == target) {"
+        ],
+        [
+          443,
+          "return result;"
+        ],
+        [
+          459,
+          "if(result.diagnostics.source_out_degree == 0) {"
+        ],
+        [
+          460,
+          "if(result.diagnostics.topology_reachable &&"
+        ],
+        [
+          462,
+          "result.failure.trySet("
+        ],
+        [
+          463,
+          "planning_fault::PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES,"
+        ],
+        [
+          465,
+          "} else if(result.diagnostics.raw_source_out_degree == 0) {"
+        ],
+        [
+          466,
+          "result.failure.trySet("
+        ],
+        [
+          467,
+          "planning_fault::PlanErrorCode::GP5001_SOURCE_HAS_NO_OUT_EDGE,"
+        ],
+        [
+          470,
+          "result.failure.trySet("
+        ],
+        [
+          471,
+          "planning_fault::PlanErrorCode::GP5003_TOPOLOGY_UNREACHABLE,"
+        ],
+        [
+          474,
+          "} else if(result.diagnostics.target_in_degree == 0) {"
+        ],
+        [
+          475,
+          "if(result.diagnostics.topology_reachable &&"
+        ],
+        [
+          477,
+          "result.failure.trySet("
+        ],
+        [
+          478,
+          "planning_fault::PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES,"
+        ],
+        [
+          480,
+          "} else if(result.diagnostics.raw_target_in_degree == 0) {"
+        ],
+        [
+          481,
+          "result.failure.trySet("
+        ],
+        [
+          482,
+          "planning_fault::PlanErrorCode::GP5002_TARGET_HAS_NO_IN_EDGE,"
+        ],
+        [
+          485,
+          "result.failure.trySet("
+        ],
+        [
+          486,
+          "planning_fault::PlanErrorCode::GP5003_TOPOLOGY_UNREACHABLE,"
+        ],
+        [
+          492,
+          "if(!result.path.empty()) return result;"
+        ],
+        [
+          493,
+          "if(result.diagnostics.topology_reachable &&"
+        ],
+        [
+          495,
+          "result.failure.trySet("
+        ],
+        [
+          496,
+          "planning_fault::PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES,"
+        ],
+        [
+          498,
+          "} else if(!result.diagnostics.topology_reachable) {"
+        ],
+        [
+          499,
+          "result.failure.trySet("
+        ],
+        [
+          500,
+          "planning_fault::PlanErrorCode::GP5003_TOPOLOGY_UNREACHABLE,"
+        ],
+        [
+          503,
+          "result.failure.trySet("
+        ],
+        [
+          504,
+          "planning_fault::PlanErrorCode::GP8005_PATH_RECONSTRUCTION_FAILED,"
+        ],
+        [
+          521,
+          "return result;"
+        ],
+        [
+          538,
+          "return cost > other.cost;"
+        ],
+        [
+          547,
+          "if(total_blocks == 0) {"
+        ],
+        [
+          551,
+          "diagnostics.min_block_angle = std::min(diagnostics.min_block_angle, angle);"
+        ],
+        [
+          552,
+          "diagnostics.max_block_angle = std::max(diagnostics.max_block_angle, angle);"
+        ],
+        [
+          554,
+          "if(start_block) {"
+        ],
+        [
+          563,
+          "route_planner::AckermannSearchResult Dijkstra::findAckermannPathResult("
+        ],
+        [
+          571,
+          "if(!isinit_ || nodesize_ <= 0) {"
+        ],
+        [
+          572,
+          "result.failure.trySet(planning_fault::PlanErrorCode::GP5004_SEARCH_NOT_INITIALIZED,"
+        ],
+        [
+          574,
+          "} else if(source < 0 || target < 0 || source >= nodesize_ || target >= nodesize_) {"
+        ],
+        [
+          575,
+          "result.failure.trySet(planning_fault::PlanErrorCode::GP5005_SEARCH_NODE_OUT_OF_RANGE,"
+        ],
+        [
+          577,
+          "} else if(source == target) {"
+        ],
+        [
+          579,
+          "return result;"
+        ],
+        [
+          594,
+          "if(result.diagnostics.source_out_degree == 0) {"
+        ],
+        [
+          595,
+          "if(result.diagnostics.topology_reachable &&"
+        ],
+        [
+          597,
+          "result.failure.trySet("
+        ],
+        [
+          598,
+          "planning_fault::PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES,"
+        ],
+        [
+          601,
+          "result.failure.trySet("
+        ],
+        [
+          602,
+          "planning_fault::PlanErrorCode::GP6001_ACKERMANN_SOURCE_HAS_NO_FIRST_EDGE,"
+        ],
+        [
+          605,
+          "} else if(result.diagnostics.target_in_degree == 0) {"
+        ],
+        [
+          606,
+          "result.failure.trySet("
+        ],
+        [
+          609,
+          "? planning_fault::PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES"
+        ],
+        [
+          610,
+          ": planning_fault::PlanErrorCode::GP6002_ACKERMANN_TOPOLOGY_UNREACHABLE,"
+        ],
+        [
+          612,
+          "} else if(!result.diagnostics.topology_reachable) {"
+        ],
+        [
+          613,
+          "result.failure.trySet("
+        ],
+        [
+          614,
+          "planning_fault::PlanErrorCode::GP6002_ACKERMANN_TOPOLOGY_UNREACHABLE,"
+        ],
+        [
+          616,
+          "} else if(!result.diagnostics.traversable_reachable) {"
+        ],
+        [
+          617,
+          "result.failure.trySet("
+        ],
+        [
+          618,
+          "planning_fault::PlanErrorCode::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES,"
+        ],
+        [
+          639,
+          "if(current_dist == dist.end() || queued.cost > current_dist->second) {"
+        ],
+        [
+          648,
+          "if(current_node == target && incoming_edge_index >= 0) {"
+        ],
+        [
+          657,
+          "if(!initial_state) {"
+        ],
+        [
+          665,
+          "if(outgoing_edge.w < 0.0 ||"
+        ],
+        [
+          671,
+          "const int option_count = route_planner::driveDirectOptions("
+        ],
+        [
+          673,
+          "if(initial_state) {"
+        ],
+        [
+          681,
+          "const double angle_diff = std::fabs("
+        ],
+        [
+          685,
+          "if(angle_diff > threshold) {"
+        ],
+        [
+          695,
+          "if(old_dist == dist.end() || new_cost < old_dist->second) {"
+        ],
+        [
+          704,
+          "if(reached_target) {"
+        ],
+        [
+          713,
+          "if(edge_index < 0 || edge_index >= static_cast<int>(edges_.size())) {"
+        ],
+        [
+          727,
+          "if(previous == parent.end() ||"
+        ],
+        [
+          735,
+          "if(reconstruction_ok) {"
+        ],
+        [
+          737,
+          "std::reverse(reverse_nodes.begin(), reverse_nodes.end());"
+        ],
+        [
+          738,
+          "std::reverse(reverse_segments.begin(), reverse_segments.end());"
+        ],
+        [
+          743,
+          "return result;"
+        ],
+        [
+          745,
+          "result.failure.trySet("
+        ],
+        [
+          746,
+          "planning_fault::PlanErrorCode::GP6005_ACKERMANN_RECONSTRUCTION_FAILED,"
+        ],
+        [
+          748,
+          "} else if(result.diagnostics.start_option_count > 0 &&"
+        ],
+        [
+          751,
+          "result.failure.trySet("
+        ],
+        [
+          752,
+          "planning_fault::PlanErrorCode::GP6004_ACKERMANN_START_YAW_MISMATCH,"
+        ],
+        [
+          755,
+          "result.failure.trySet("
+        ],
+        [
+          756,
+          "planning_fault::PlanErrorCode::GP6003_ACKERMANN_TURN_CONSTRAINT_BLOCKED,"
+        ],
+        [
+          774,
+          "return result;"
+        ],
+        [
+          777,
+          "int Dijkstra::minDistance(const std::vector<double> &dist, bool sptSet[]) {"
+        ],
+        [
+          782,
+          "if (sptSet[v] == false && dist[v] <= min)"
+        ],
+        [
+          784,
+          "return min_index;"
+        ],
+        [
+          787,
+          "void Dijkstra::setPath(std::vector<int> &path, const std::vector<int> &parent, int j) {"
+        ],
+        [
+          790,
+          "if (parent[j] == -1)"
+        ],
+        [
+          791,
+          "return;"
+        ],
+        [
+          813,
+          "std::vector<int> Dijkstra::getSolution(const std::vector<int> &parent,"
+        ],
+        [
+          820,
+          "if (length_ >= INT_MAX_) {"
+        ],
+        [
+          823,
+          "return path;"
+        ],
+        [
+          836,
+          "if (temp_path.size() > nodesize_) {"
+        ],
+        [
+          839,
+          "return std::vector<int>();"
+        ],
+        [
+          844,
+          "std::reverse(temp_path.begin(), temp_path.end());"
+        ],
+        [
+          847,
+          "if (temp_path.empty() || temp_path[0] != source) {"
+        ],
+        [
+          851,
+          "return std::vector<int>();"
+        ],
+        [
+          856,
+          "return temp_path;"
+        ],
+        [
+          859,
+          "std::vector<int> Dijkstra::findShortestPath(int source, int target, double& length)"
+        ],
+        [
+          864,
+          "if(!isinit_)"
+        ],
+        [
+          868,
+          "return emptypath;"
+        ],
+        [
+          871,
+          "if(!nodesize)"
+        ],
+        [
+          875,
+          "return emptypath;"
+        ],
+        [
+          877,
+          "if(source < 0 || source >=nodesize)"
+        ],
+        [
+          881,
+          "return emptypath;"
+        ],
+        [
+          883,
+          "if(target < 0 || target >=nodesize)"
+        ],
+        [
+          887,
+          "return emptypath;"
+        ],
+        [
+          889,
+          "if(source == target)"
+        ],
+        [
+          895,
+          "return emptypath;"
+        ],
+        [
+          924,
+          "if(sptSet[u]) continue;"
+        ],
+        [
+          933,
+          "if(edge_weight >= BLOCKED_EDGE_WEIGHT) continue;"
+        ],
+        [
+          936,
+          "if (edge_weight < 0) {"
+        ],
+        [
+          941,
+          "if(chassistype_ == 20)"
+        ],
+        [
+          945,
+          "if(!sptSet[v] && (u == edges_[i].f))"
+        ],
+        [
+          948,
+          "if(dist[v] > dist[u] + edges_[i].w)"
+        ],
+        [
+          960,
+          "if(!sptSet[v] && dist[v] > dist[u] + edges_[i].w)"
+        ],
+        [
+          972,
+          "if (u == target)"
+        ],
+        [
+          976,
+          "return getSolution(parent, dist, source, target);"
+        ],
+        [
+          981,
+          "return getSolution(parent, dist, source, target);"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/tsp.cpp",
+      "sha256": "9cd85e1c81fb9b77cc2172be008dfdc2d5a67a0e608cb93bbb57085531e1cdcf",
+      "sites": [
+        [
+          7,
+          "rclcpp::get_logger(\"route_planner.algorithm\");"
+        ],
+        [
+          11,
+          "tsp::tsp():E_(0.000000001),L_(200000),AT_(0.999),T_(1)"
+        ],
+        [
+          16,
+          "tsp::tsp(sta_nav_msgs::msg::GeometryGraph route_map):E_(0.000000001),L_(20000),AT_(0.999),T_(1)"
+        ],
+        [
+          21,
+          "tsp::~tsp()"
+        ],
+        [
+          25,
+          "bool tsp::extenedpth()"
+        ],
+        [
+          27,
+          "if(indexpath_.size() < 2)"
+        ],
+        [
+          28,
+          "return false;"
+        ],
+        [
+          48,
+          "return true;"
+        ],
+        [
+          54,
+          "std::vector<int> tsp::findShortestPath(std::vector<int> points, int mode, int type)"
+        ],
+        [
+          57,
+          "if(!djiplanner_.isinit_)"
+        ],
+        [
+          60,
+          "return tsppath;"
+        ],
+        [
+          68,
+          "if(nodesize == 2)"
+        ],
+        [
+          71,
+          "return points;"
+        ],
+        [
+          97,
+          "switch(mode)"
+        ],
+        [
+          99,
+          "case 0:"
+        ],
+        [
+          103,
+          "case 1:"
+        ],
+        [
+          108,
+          "case 2:"
+        ],
+        [
+          113,
+          "case 3:"
+        ],
+        [
+          122,
+          "return tsppath;"
+        ],
+        [
+          127,
+          "if(minid >= maxid)"
+        ],
+        [
+          130,
+          "return tsppath;"
+        ],
+        [
+          140,
+          "if(path_length_ > 10000000000.0)"
+        ],
+        [
+          144,
+          "return tsppath;"
+        ],
+        [
+          172,
+          "if(swap1 == swap2)"
+        ],
+        [
+          174,
+          "if(swap1 > swap2){"
+        ],
+        [
+          187,
+          "if(df<0 )"
+        ],
+        [
+          225,
+          "if(T_ < E_)"
+        ],
+        [
+          236,
+          "return tsppath;"
+        ],
+        [
+          238,
+          "double tsp::getlength(std::vector<std::pair<int, int> > points, int type)"
+        ],
+        [
+          251,
+          "if(type == 1)"
+        ],
+        [
+          253,
+          "return length;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/src/route_planner_node.cpp",
+      "sha256": "e613b0ee2d6cebd4aa90651895d05f26317b548505dc098ebcf8dbda2a825879",
+      "sites": [
+        [
+          58,
+          "std::string str = std::string(data, size);"
+        ],
+        [
+          64,
+          "std::time_t now = std::time(nullptr);"
+        ],
+        [
+          68,
+          "ss << std::put_time(&tm_now, \"%Y%m%d\");"
+        ],
+        [
+          69,
+          "return ss.str();"
+        ],
+        [
+          74,
+          "if (std::system((\"mkdir -p \" + dir_path).c_str()) != 0)"
+        ],
+        [
+          77,
+          "return false;"
+        ],
+        [
+          79,
+          "if (std::system((\"chmod -R 777 \" + dir_path).c_str()) != 0)"
+        ],
+        [
+          82,
+          "return false;"
+        ],
+        [
+          84,
+          "return true;"
+        ],
+        [
+          89,
+          "if (!log_root.empty() && log_root.back() != '/')"
+        ],
+        [
+          93,
+          "return log_root;"
+        ],
+        [
+          97,
+          "rclcpp::init(argc, argv);"
+        ],
+        [
+          104,
+          "planner->declare_parameter<std::string>(\"route_planner.glog_dir\", \"/opt/leador/logs/\");"
+        ],
+        [
+          111,
+          "if (!createDirectory(log_dir, planner->get_logger()))"
+        ],
+        [
+          113,
+          "rclcpp::shutdown();"
+        ],
+        [
+          114,
+          "return 1;"
+        ],
+        [
+          120,
+          "google::InitGoogleLogging(\"ROUTE_PLANNER\");"
+        ],
+        [
+          122,
+          "google::SetLogDestination(google::GLOG_INFO, log_file_path.c_str());"
+        ],
+        [
+          124,
+          "google::InstallFailureSignalHandler();"
+        ],
+        [
+          125,
+          "google::InstallFailureWriter(&SignalHandle);"
+        ],
+        [
+          143,
+          "rclcpp::ok() ? \"true\" : \"false\");"
+        ],
+        [
+          145,
+          "<< (rclcpp::ok() ? \"true\" : \"false\");"
+        ],
+        [
+          148,
+          "auto hb = communication_msgs::HeartBeatPublisher::getInstance();"
+        ],
+        [
+          149,
+          "if (hb && hb->isInitialized())"
+        ],
+        [
+          177,
+          "communication_msgs::HeartBeatPublisher::destroyInstance();"
+        ],
+        [
+          183,
+          "google::ShutdownGoogleLogging();"
+        ],
+        [
+          184,
+          "rclcpp::shutdown();"
+        ],
+        [
+          185,
+          "return 0;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/include/route_planner/Dijkstra.h",
+      "sha256": "0d7496eb8c172beb0b73e75e70db01a1fb849772853b2e0a2f2bcb4f88134568",
+      "sites": []
+    },
+    {
+      "file": "route_planner/include/route_planner/diagnostic_classification.h",
+      "sha256": "bbf8396b003c83e4c3f8add4c928d7af1f0908423b2ed01e3e504d8bdcf7a7f9",
+      "sites": [
+        [
+          9,
+          "switch (code) {"
+        ],
+        [
+          10,
+          "case C::OK:"
+        ],
+        [
+          11,
+          "case C::GP2001_INVALID_START_POSE:"
+        ],
+        [
+          12,
+          "case C::GP2002_INVALID_GOAL_POSE:"
+        ],
+        [
+          13,
+          "case C::GP2003_INVALID_WAYPOINT_POSE:"
+        ],
+        [
+          14,
+          "case C::GP2004_UNSUPPORTED_PLAN_TYPE:"
+        ],
+        [
+          15,
+          "case C::GP2008_TOO_FEW_WAYPOINTS:"
+        ],
+        [
+          16,
+          "case C::GP2009_NO_PARK_NODE:"
+        ],
+        [
+          17,
+          "case C::GP2010_REPLAN_WITHOUT_HISTORY:"
+        ],
+        [
+          18,
+          "case C::GP4001_START_OFF_GRAPH:"
+        ],
+        [
+          19,
+          "case C::GP4002_GOAL_OFF_GRAPH:"
+        ],
+        [
+          20,
+          "case C::GP4003_WAYPOINT_OFF_GRAPH:"
+        ],
+        [
+          21,
+          "case C::GP4004_REPLAN_POSE_OFF_GRAPH:"
+        ],
+        [
+          22,
+          "case C::GP5001_SOURCE_HAS_NO_OUT_EDGE:"
+        ],
+        [
+          23,
+          "case C::GP5002_TARGET_HAS_NO_IN_EDGE:"
+        ],
+        [
+          24,
+          "case C::GP5003_TOPOLOGY_UNREACHABLE:"
+        ],
+        [
+          25,
+          "case C::GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES:"
+        ],
+        [
+          26,
+          "case C::GP6001_ACKERMANN_SOURCE_HAS_NO_FIRST_EDGE:"
+        ],
+        [
+          27,
+          "case C::GP6002_ACKERMANN_TOPOLOGY_UNREACHABLE:"
+        ],
+        [
+          28,
+          "case C::GP6003_ACKERMANN_TURN_CONSTRAINT_BLOCKED:"
+        ],
+        [
+          29,
+          "case C::GP6004_ACKERMANN_START_YAW_MISMATCH: return \"OK\";"
+        ],
+        [
+          30,
+          "case C::GP1001_ROUTE_MAP_SERVICE_FAILED:"
+        ],
+        [
+          31,
+          "case C::GP1002_TF_FAILED:"
+        ],
+        [
+          32,
+          "case C::GP1003_RULE_FILE_FAILED:"
+        ],
+        [
+          33,
+          "case C::GP2005_UNSUPPORTED_CHASSIS_TYPE:"
+        ],
+        [
+          34,
+          "case C::GP2006_INVALID_TURN_THRESHOLD:"
+        ],
+        [
+          35,
+          "case C::GP2007_INVALID_START_YAW_THRESHOLD:"
+        ],
+        [
+          36,
+          "case C::GP2011_INVALID_PLANNER_PARAMETER:"
+        ],
+        [
+          37,
+          "case C::GP3001_EMPTY_MAP_NODES:"
+        ],
+        [
+          38,
+          "case C::GP3002_EMPTY_MAP_EDGES:"
+        ],
+        [
+          39,
+          "case C::GP3003_TOO_MANY_MAP_NODES:"
+        ],
+        [
+          40,
+          "case C::GP3004_INVALID_NODE_POSE:"
+        ],
+        [
+          41,
+          "case C::GP3005_EDGE_ENDPOINT_OUT_OF_RANGE:"
+        ],
+        [
+          42,
+          "case C::GP3006_INVALID_EDGE_WEIGHT:"
+        ],
+        [
+          43,
+          "case C::GP3007_INVALID_EDGE_DIRECT:"
+        ],
+        [
+          44,
+          "case C::GP3008_INVALID_EDGE_TYPE:"
+        ],
+        [
+          45,
+          "case C::GP3009_TYPE1_TOO_FEW_POINTS:"
+        ],
+        [
+          46,
+          "case C::GP3010_TYPE1_SIZE_MISMATCH:"
+        ],
+        [
+          47,
+          "case C::GP3011_TYPE1_INVALID_SAMPLE:"
+        ],
+        [
+          48,
+          "case C::GP3012_TYPE2_ZERO_LENGTH:"
+        ],
+        [
+          49,
+          "case C::GP3013_TYPE3_TOO_FEW_PARAMS:"
+        ],
+        [
+          50,
+          "case C::GP3014_TYPE3_INVALID_PARAM:"
+        ],
+        [
+          51,
+          "case C::GP3015_INVALID_ROAD_WIDTH:"
+        ],
+        [
+          52,
+          "case C::GP3016_DEGENERATE_ROAD_GEOMETRY:"
+        ],
+        [
+          53,
+          "case C::GP7001_RULE_PATH_EDGE_MISSING:"
+        ],
+        [
+          54,
+          "case C::GP7002_RULE_ADD_NODE_MISSING: return \"DEGRADED\";"
+        ],
+        [
+          55,
+          "case C::GP5004_SEARCH_NOT_INITIALIZED:"
+        ],
+        [
+          56,
+          "case C::GP5005_SEARCH_NODE_OUT_OF_RANGE:"
+        ],
+        [
+          57,
+          "case C::GP6005_ACKERMANN_RECONSTRUCTION_FAILED:"
+        ],
+        [
+          58,
+          "case C::GP7003_POINTCLOUD_PROCESS_FAILED:"
+        ],
+        [
+          59,
+          "case C::GP8001_INVALID_PATH_SIZE:"
+        ],
+        [
+          60,
+          "case C::GP8002_PATH_NODE_OUT_OF_RANGE:"
+        ],
+        [
+          61,
+          "case C::GP8003_PATH_EDGE_MISSING:"
+        ],
+        [
+          62,
+          "case C::GP8004_PATH_CONTAINS_BLOCKED_EDGE:"
+        ],
+        [
+          63,
+          "case C::GP8005_PATH_RECONSTRUCTION_FAILED: return \"FAULT\";"
+        ],
+        [
+          64,
+          "case C::GP8999_UNCLASSIFIED_FAILURE: return \"UNKNOWN\";"
+        ],
+        [
+          66,
+          "return \"UNKNOWN\";"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/include/route_planner/direct_decoder.h",
+      "sha256": "1d3e56b721cda8f87bfdc30a8105186aee66b1da79cb951c8794ce18b6322b48",
+      "sites": [
+        [
+          27,
+          "switch(mode) {"
+        ],
+        [
+          28,
+          "case 0:"
+        ],
+        [
+          29,
+          "return SEARCH_DIRECT_CLOSED;"
+        ],
+        [
+          30,
+          "case 1:"
+        ],
+        [
+          31,
+          "return SEARCH_DIRECT_REVERSE;"
+        ],
+        [
+          32,
+          "case 2:"
+        ],
+        [
+          33,
+          "return SEARCH_DIRECT_FORWARD;"
+        ],
+        [
+          34,
+          "case 3:"
+        ],
+        [
+          35,
+          "return SEARCH_DIRECT_BOTH;"
+        ],
+        [
+          37,
+          "return SEARCH_DIRECT_CLOSED;"
+        ],
+        [
+          43,
+          "if(search_direct == SEARCH_DIRECT_REVERSE) {"
+        ],
+        [
+          45,
+          "return 1;"
+        ],
+        [
+          47,
+          "if(search_direct == SEARCH_DIRECT_FORWARD) {"
+        ],
+        [
+          49,
+          "return 1;"
+        ],
+        [
+          51,
+          "if(search_direct == SEARCH_DIRECT_BOTH) {"
+        ],
+        [
+          54,
+          "return 2;"
+        ],
+        [
+          56,
+          "return 0;"
+        ],
+        [
+          61,
+          "if(raw_direct < 100 || raw_direct > 115) {"
+        ],
+        [
+          63,
+          "return false;"
+        ],
+        [
+          69,
+          "return true;"
+        ],
+        [
+          74,
+          "return bydirect ? decoded.a_to_b : decoded.b_to_a;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/include/route_planner/dji.h",
+      "sha256": "762b661455bcce8dd0c6229e2224f5c0d2c55d169d7849c867eb39946453f922",
+      "sites": [
+        [
+          22,
+          "return a.dis > b.dis;"
+        ],
+        [
+          71,
+          "bool ok() const { return failure.ok() && !path.empty(); }"
+        ],
+        [
+          93,
+          "if(!failure.ok() || path.empty() ||"
+        ],
+        [
+          95,
+          "return false;"
+        ],
+        [
+          98,
+          "if(segment.drive_direct != 2 && segment.drive_direct != 3) {"
+        ],
+        [
+          99,
+          "return false;"
+        ],
+        [
+          102,
+          "return true;"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/include/route_planner/plan_validation.h",
+      "sha256": "389d4e14bde63059eb50a94353c56d79f52e84d463824a6732649c1b731807b7",
+      "sites": []
+    },
+    {
+      "file": "route_planner/include/route_planner/road_geometry.h",
+      "sha256": "d3aa5dc2437605d1e930ebefd1bff27131ffea9506b31512be0e071b9fd1b2fb",
+      "sites": []
+    },
+    {
+      "file": "route_planner/include/route_planner/route_planner.h",
+      "sha256": "c6cf26782a1e9f54f856ed1a21b2ae1b75b185ed2f5c898fc49449f77e694bcc",
+      "sites": [
+        [
+          2,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          21,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          208,
+          "planning_fault::PlanErrorCode::GP4002_GOAL_OFF_GRAPH);"
+        ],
+        [
+          404,
+          "return current_fault_;"
+        ],
+        [
+          421,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ],
+        [
+          427,
+          "#if ROUTE_PLANNER_MODULE_DIAGNOSTICS"
+        ]
+      ]
+    },
+    {
+      "file": "route_planner/include/route_planner/route_planner_config.h",
+      "sha256": "37cecddc692f190f5481f42ac235b59fbbfbea081e308c81d8d5b2b549e0d84c",
+      "sites": []
+    },
+    {
+      "file": "route_planner/include/route_planner/tsp.h",
+      "sha256": "7019f0ca0c27ee534af033ae330e1888aab613330ee8d91d846a422b76f1f236",
+      "sites": []
+    },
+    {
+      "file": "route_planner/include/route_planner/tsp_sa.h",
+      "sha256": "84b95d3341adc0ec3bda4b6f3678c1ab7d3160b5fcb40667c11c7bdfaf484b63",
+      "sites": []
+    }
+  ]
+}

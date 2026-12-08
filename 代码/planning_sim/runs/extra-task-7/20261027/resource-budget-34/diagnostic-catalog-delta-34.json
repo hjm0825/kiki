@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_MAPPED_BOUNDARY_TESTED_NOT_FULL_D02",
+  "namespace": "RESOURCE",
+  "new_codes": [
+    "CPU_PRESSURE",
+    "RAM_PRESSURE",
+    "GPU_MEMORY_PRESSURE"
+  ],
+  "total_mapped_codes": 137,
+  "severity": "85% is1,95% is2; separate threshold scopes retain simultaneous events",
+  "scope": "host/resources/cpu|ram|gpu/UUID/driver/threshold",
+  "trigger": "CPU complete30s time-weighted mean; RAM/VRAM all valid endpoints above threshold for>=5actual seconds",
+  "missing": "sample startgap>1.5s/age>3s/invalid fields/time/sequence break window, retain known pressures as unassessed; current health UNKNOWN unless independently established current metric proves pressure",
+  "recovery": "CPU valid complete window mean below respective threshold; RAM/VRAM fresh valid reading below respective threshold. Source continuous2s/4snapshots recovery; no control/safety reset",
+  "identity": "GPU UUID+driver windows separate; known pressure of disappeared identity remains unknown pending original identity return or new source",
+  "ui_catalog_correction": "Also registers existing LEASE_CURRENT/UNAVAILABLE so known lease issue cannot hide another codedFAULT; no unknown-code bypass",
+  "evidence": [
+    "adapter-regression-final.log",
+    "ui-ctest-final.log",
+    "review.json"
+  ],
+  "limits": [
+    "Synthetic evaluator and productionPanel object fixtures, not hardware overloading",
+    "Normal live window audit separate; not final30minute acceptance"
+  ]
+}

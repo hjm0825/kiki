@@ -1,0 +1,102 @@
+{
+  "status": "PASS_REAL_LEASE_OBSERVATION_FINITE_SCOPE",
+  "checks": {
+    "both_actual_production_sources": true,
+    "receipt_and_history_consistency": true,
+    "both_received_actual_leases": true,
+    "production_work_continued": true,
+    "historical_semantics_visible": true,
+    "installed_ui_receipt_visible": true,
+    "all_source_bindings": true,
+    "observer_no_errors": true,
+    "original_active_motion": true,
+    "frame_coverage": true,
+    "resource_coverage": true,
+    "unchanged_source_install_probes": true,
+    "normal_cleanup": true
+  },
+  "errors": [],
+  "sources": {
+    "runtime": {
+      "snapshots": 203,
+      "last_counts": [
+        663,
+        0
+      ],
+      "unique_observed_captures": 133,
+      "accepted_closed_snapshot_count": 72,
+      "latest_receipt": {
+        "observed_monotonic_ns": 515618678172425,
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793004494817-3",
+        "request": {
+          "scene_epoch": 1,
+          "task_id": "s8-1-1793004494817-3",
+          "sequence": 663,
+          "enabled": false,
+          "stamp_sec": 83,
+          "stamp_nanosec": 444293944
+        },
+        "receive_sim_seconds": 83.44429394416511,
+        "receive_wall_seconds": 515618.678161913,
+        "accepted": true,
+        "original_reason": "accepted",
+        "gate_after_receive": {
+          "sequence": 663,
+          "stamp": 83.444293944,
+          "wall": 515618.678161913,
+          "started": true,
+          "enabled": false,
+          "closed": true
+        },
+        "scope": "historical receipt only; not current lease validity or control authorization"
+      }
+    },
+    "tracker": {
+      "snapshots": 204,
+      "last_counts": [
+        663,
+        0
+      ],
+      "unique_observed_captures": 134,
+      "accepted_closed_snapshot_count": 73,
+      "latest_receipt": {
+        "observed_monotonic_ns": 515618660945381,
+        "actual_epoch": 1,
+        "actual_task_id": "s8-1-1793004494817-3",
+        "request": {
+          "scene_epoch": 1,
+          "task_id": "s8-1-1793004494817-3",
+          "sequence": 663,
+          "enabled": false,
+          "stamp_sec": 83,
+          "stamp_nanosec": 444293944
+        },
+        "receive_sim_seconds": 83.44429394400001,
+        "receive_wall_seconds": 515618.660930567,
+        "accepted": true,
+        "original_reason": "accepted",
+        "gate_after_receive": {
+          "sequence": 663,
+          "stamp": 83.444293944,
+          "wall": 515618.660930567,
+          "started": true,
+          "enabled": false,
+          "closed": true
+        },
+        "scope": "historical receipt only; not current lease validity or control authorization"
+      }
+    }
+  },
+  "lease_reject_events": [],
+  "ui_receipt_rows": 177,
+  "ui_coded_history_rows": 0,
+  "carla_signal11": true,
+  "limits": [
+    "Snapshots sample latest receipts; received counters count all observed calls but no per-call receipt archive claim",
+    "Accepted and gate_after_receive are historical source results, not snapshot-time current validity or authorization",
+    "Production uses normal SceneManager only; isolated invalid DDS inputs are separately scoped to full tracker and runtime callback fixture",
+    "Current lease expiry/stream absence remains separate from completed input rejection history",
+    "CANCELED task and offscreen plugin are not native arrival or user visual acceptance; no approved new resource performance gates"
+  ]
+}

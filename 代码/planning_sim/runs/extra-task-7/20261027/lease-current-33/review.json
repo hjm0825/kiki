@@ -1,0 +1,79 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T11:09:14.277049+08:00",
+  "status": "PASS_SOURCE_AND_CALLBACK_FIXTURES_READY_FOR_INSTALLED_LIVE_VERIFICATION",
+  "scope": "Independent before/current diff review; no production edits or simulation run by reviewer. New review artifacts and existing test execution only.",
+  "requirement": "Observe actual current lease decision without adding lease policy, valid/fresh calls, control authority, waiting or numeric thresholds. Distinguish idle from expected control with unavailable lease; preserve errors and truthful recovery.",
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py": "53d0225e010d530a7e25ff34cf7b2db0b508e1dde1c9e3fef2259dba0a89fd60",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "db3b12e68c895b399051eef0ee44d5f32272de6bd77a59be73e93dec97883574",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": "80b9d4f3addd67a8a231ad6949b81cf27d8849bdf025e0fedfc0af60a4614b4c",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py": "a3ae684598f3ac921b9c7d8a69d02ad53693af46273c9e992586d66f5bb59d2e",
+    "ws/src/carla_sim_adapter/test/test_current_lease_diagnostics.py": "4b82e782cbae774ef70290b971aed747d6289bf59e6319dafd7f489ca28348c9"
+  },
+  "baseline": "before/ws/src/carla_sim_adapter/carla_sim_adapter/",
+  "diff": "incremental.patch",
+  "findings": [
+    {
+      "id": "R33-01",
+      "status": "PASS",
+      "finding": "Runtime preserves the original control_allowed expression and short-circuit under its existing lock. Evaluated=True occurs only when both control flags and require_lease are true, making control_allowed equal to the original valid result. The capture does not re-evaluate valid/fresh. Fixture exercises eight enabled/context/required/expiry combinations and original throttle/brake and closed state."
+    },
+    {
+      "id": "R33-02",
+      "status": "PASS",
+      "finding": "Tracker retains one original valid call. Diagnostic-only context cache updates after accepted TaskContext callback, after stale-epoch rejection and original resets/cancel processing. Same-context STOPPING suppresses expected-lease degradation; older context does not overwrite the cache."
+    },
+    {
+      "id": "R33-03",
+      "status": "PASS",
+      "finding": "Scalar capture is exception-isolated; no diagnostic lock/serialization/publication inside runtime gate lock. DiagnosticSource classifies LEASE_CURRENT/UNAVAILABLE severity 1 only when original expected/required evaluation is false. No new timeout, backend unlock, renewal, service, public message or control return change."
+    },
+    {
+      "id": "R33-04",
+      "status": "FIXED_DURING_REVIEW",
+      "finding": "Initially raw reset -inf stamp/wall made snapshots UNKNOWN even when idle. Final lease_evidence copies only the known never-received sentinel (sequence=-1 and not started; field exactly -inf) to not_received. Original gate remains untouched; all other nonfinite data keeps the existing UNKNOWN serialization path. Four snapshot-level idle/required tests now pass."
+    },
+    {
+      "id": "R33-05",
+      "status": "FIXED_DURING_REVIEW",
+      "finding": "Unknown observation in the same context originally closed known unavailable history. Final source-local current_lease_problems preserves the same event until a conclusive original evaluation or changed context. Generic IssueLedger unchanged. Test proves same event remains active when expected becomes unknown, and becomes inactive when original context no longer expects control."
+    },
+    {
+      "id": "R33-06",
+      "status": "PASS_WITH_PRECISE_SEMANTICS",
+      "finding": "Initial missing/mismatched diagnostic context is UNKNOWN. A previously known active unavailable issue may keep aggregate DEGRADED when a later observation is unknown; it is neither green nor falsely recovered. Original FAULT takes precedence over lease degradation. New context/gate recovery still requires the existing 2s/4-fresh-snapshot diagnostic recovery window; fresh receipt cannot reopen a closed original gate."
+    },
+    {
+      "id": "R33-07",
+      "status": "PASS",
+      "finding": "Runtime and tracker original duration observations include newly added capture/diagnostic work. No claimed performance or deadline improvement. Original 0.5s freshness policy in tracker_core is untouched."
+    }
+  ],
+  "validation": {
+    "independent_targeted": {
+      "path": "reviewer-targeted-host.log",
+      "result": "49 passed in 0.60s",
+      "layers": "Real LeaseGate and original ROS callback methods with fake I/O; source health/snapshot/recovery tests. No live DDS/CARLA."
+    },
+    "full_adapter_parent_run": {
+      "path": "adapter-regression.log",
+      "summary": "test-summary.json",
+      "result": "737 passed in 3.79s"
+    },
+    "failed_attempts_retained": {
+      "targeted-tests.log": "Original test invocation lost required ROS PYTHONPATH; collection failed.",
+      "targeted-tests-v2.log": "Incorrect RuntimeNode test import; production class is CarlaRuntime.",
+      "targeted-tests-v3.log": "82 passed/1 failed because new-context assertion was placed in the following test; moved to intended recovery test, no production gate relaxation.",
+      "reviewer-targeted.log": "Sandbox could not read ROS setup/runtime Python dependency; same read-only tests rerun on host successfully. Failed sandbox setup output was also returned by tool."
+    }
+  },
+  "acceptance_boundaries": [
+    "This is not a full ET7 PASS or proof of installation/DDS/CARLA behavior for the new source.",
+    "Current validity evidence refers to original tick control evaluation, not every LeaseGate.valid call; runtime motion-start guard retains a separate original call.",
+    "Historical receipt and current evaluation remain separate; accepted receipt does not establish current valid lease or unique lock cause.",
+    "The source-local cache is diagnostic evidence only; backend safety lock/state and control authorization remain original sources of truth.",
+    "New final budgets were approved separately; this change does not implement or silently alter those budgets."
+  ],
+  "next_required": "Freeze/fingerprint reviewed source, install via existing entry point as needed, then observe actual runtime/tracker lease evidence and absence of idle false positives in the planned finite live session; retain failures and apply full ET7 acceptance gates separately."
+}

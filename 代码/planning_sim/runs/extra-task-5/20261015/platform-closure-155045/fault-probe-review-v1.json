@@ -1,0 +1,46 @@
+{
+  "status": "BLOCKED_DRAFT_FAULT_PROBE_REVIEW",
+  "reviewed_sha256": {
+    "fault_probe.py": "3626cb505cd7245cef48bd0a91d4a632eef49e494e5d531aeb01fdbd5efb3991",
+    "pause_guardian.py": "150871e6f5284e5eae5612bd0636fdd073792b2db027e733531e0828a45954d7",
+    "test_pause_guardian.py": "c8c214dbae590a79afc2d173cdc74d893379a20172eff012891e7d2ef75a61c5"
+  },
+  "blockers": [
+    {
+      "id": "F1",
+      "finding": "call uses global spin_once service node and up-to-5s wait_for_service without physical sampling; active process scans and blocking guardian.wait also need bounded/pumped observation.",
+      "needed": "Persistent independent service executor, sampling during discovery/response/guardian polling, preserve existing <=.3s/frame<=1 gates."
+    },
+    {
+      "id": "F2",
+      "finding": "cont_sent_wall>=cancel_wall compares against time BEFORE service discovery/actual dispatch; automatic deadline resume can precede actual Cancel handling. Cleanup permits transient re-motion followed by eventual stationary PASS.",
+      "needed": "Record actual Cancel dispatch/accepted/disabled lease ordering and CONT timestamp; early automatic CONT cannot qualify as ordered PASS. Observe and separately reject/report re-motion or re-authorization during resume-to-revocation interval."
+    },
+    {
+      "id": "F3",
+      "finding": "On guardian failure or failed CONT, parent records error but never issues same-pidfd fallback CONT. Tracker may remain stopped if guardian is lost.",
+      "needed": "Bounded same-pidfd parent finally CONT fallback and actual non-T confirmation; fallback path stays FAILED. Test guardian exception/termination after STOP and parent recovery."
+    },
+    {
+      "id": "F4",
+      "finding": "sample exception reporting makes another world.get_snapshot RPC before cleanup sampling can be disabled; failed RPC can break the recovery observation path.",
+      "needed": "No new RPC in exception reporting; preserve known last sample and exception, continue ROS Cancel/guardian resume without permitting PASS."
+    }
+  ],
+  "document_review": {
+    "status": "PASS_SCOPE_SYNC_NOT_CLOSURE",
+    "files": 6,
+    "findings": [],
+    "notes": [
+      "New user-confirmed platform-only scope consistently appended; old complete requirement section explicitly historical.",
+      "Native defects/full V1-V3 deferred, tracker .25 retained, original failures unchanged.",
+      "Physical support/collision/input protection/cancel/recovery retained; no global topology or exclusive actor proof added.",
+      "Documents still ET5 OPEN and do not claim the new fault test has run or passed."
+    ]
+  },
+  "limits": [
+    "No live RPC or production changes.",
+    "Existing guardian tests cover normal/deadline/closed-pipe/unarmed disposable targets; do not yet cover all identified failure paths.",
+    "This draft is not cleared for live injection."
+  ]
+}

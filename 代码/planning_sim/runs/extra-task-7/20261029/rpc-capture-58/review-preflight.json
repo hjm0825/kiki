@@ -1,0 +1,38 @@
+{
+  "reviewer": "independent review_shutdown57",
+  "date": "2026-10-29",
+  "status": "CHANGES_REQUESTED_BEFORE_LIVE",
+  "scope": "58 passive proc sampler and runner delta against57; no production modified, simulation or sampling executed by reviewer",
+  "findings": [
+    {
+      "severity": "blocking_for_live_runner",
+      "file": "run-owned-case.py",
+      "finding": "Added sampler forced-exit path can throw outside cleanup exception guard and skip observer plus normal owned-session stop.",
+      "required": "Wrap terminate/kill/waits in try/except that records errors and always continues to normal owned stop."
+    },
+    {
+      "severity": "evidence_correctness",
+      "file": "sample-owned-threads.py",
+      "finding": "PID/TID identities checked only before multiple proc files; target may exit or be reused mid-read.",
+      "required": "Recheck process/TID start_ticks and non-Z/X state at end, discard ambiguous reading as discontinuity."
+    }
+  ],
+  "verified": [
+    "Python ASTs parse.",
+    "Passive sampler does not send signal, request CARLA RPC, use ptrace, change system settings, or read process memory/register payload.",
+    "Targets are constrained to current session authority-accepted runtime with matching process start and expected entry/ancestry, plus unique CARLA descendant of registered owned root.",
+    "Sampling capped120s/64MiB,20ms target period,8 selected server threads and2 runtime generations; actual scan/read times and sampler CPU recorded.",
+    "Reads/errors and retirement are explicit; missing proc permissions or schedstats0 not declared as no contention.",
+    "Runner retains original business probe, observer, control ownership and normal stop path aside from identified forced-cleanup guard defect.",
+    "Results are pending-audit collection only; no reproduction or successful short run may close historical timing failures."
+  ],
+  "limitations": [
+    "Partial thread selection cannot uniquely attribute native server RPC cause or cover all workers.",
+    "Runtime binding presence alone is not proof of runtime sample coverage; postrun audit must check effective readings and interval spans."
+  ],
+  "reviewed_sha256": {
+    "sample-owned-threads.py": "136d162986166cb8eeccc5fdcc7c5a21cb0ba5f94ba5c8224cf13d0b7279fe6c",
+    "run-owned-case.py": "955b5abe80842e1af73ea29d00b5470a1d7ba8211f82d2e2d76e1e389c65232a",
+    "README.md": "38ad18bbf61b9bba0e4cad80733cd10af2053adbe9cb1cdc9c695ed5d8aa7c97"
+  }
+}

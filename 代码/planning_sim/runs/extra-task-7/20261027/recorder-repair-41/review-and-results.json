@@ -1,0 +1,56 @@
+{
+  "status": "PASS_FINITE_RECORDER_REPAIR",
+  "reviewer": "independent agent /root/et7_acceptance_review",
+  "review_scope": "Incremental two production fixes, unchanged original counterexamples, 19 tests and raw archive artifacts. Full regression and installation subsequently verified by primary agent.",
+  "findings": [
+    "Empty result rechecked under same admission lock; sole consumer and no new lock-order cycle.",
+    "One rosbag completion rule shared by Node, metrics and manifest; forced termination remains incomplete even with return code zero.",
+    "Driving failure does not imply incomplete evidence; complete archive does not imply driving acceptance.",
+    "Original failing test file unchanged as prefix; actual rosbag failure and queue race artifacts inspected."
+  ],
+  "tests": {
+    "baseline-host": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "repaired": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression": {
+      "tests": 790,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "installed": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py": "f56f36495783f9d4d66e7a6fb88485e663db445ad376162f0bffe57f10395729",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py": "0ea60d9bf6d765f7f085fd59e7c65be41f96337235524ec12f67b5ff1c176043",
+    "ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py": "2bd3410dd5e9303e4078766f166dcb5541a3bea45235f4d64137ac6bc9169afe"
+  },
+  "limitations": [
+    "No full CARLA acceptance in this checkpoint.",
+    "Forced termination branch tested with final-state fixture, not a real forced rosbag termination.",
+    "Historical failures are retained; ET7 remains OPEN."
+  ],
+  "evidence": [
+    "baseline-host.xml",
+    "repaired.xml",
+    "regression.xml",
+    "installed.xml",
+    "build.log",
+    "installed-and-process-state.json",
+    "incremental.patch"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "record": "ET7-63-final-soak-plan-independent-review",
+  "date": "2026-11-02",
+  "status": "STATIC_REVIEW_PASS_PENDING_WRITER180_DISPOSITION_AND_HOST_PREFLIGHT",
+  "reviewer": "combined_review",
+  "checks": {
+    "all_seven_scripts_AST": true,
+    "fixed1800_not_extended": true,
+    "ten_original60_1s_intervals": true,
+    "original_4_object_paths_12m": true,
+    "no75ms_hard_check": true,
+    "original50ms_tick_gate": true,
+    "original2400s32GiB_bounds": true,
+    "CARLA_reuse_refused": true,
+    "owned_children_reaped": true,
+    "motion_fault_not_silenced": true,
+    "original_bag_exit_required": true,
+    "motion_continuity_required": true,
+    "writer_timing_observation_preserved": true
+  },
+  "minimal_changes": [
+    "All script root discovery works from nested plan directory; outputsoak-final-01 is exclusive.",
+    "Runner refuses existingCARLA and reaps ownedclients after ownerstop using already reviewed63 pattern; forcedcleanup fails.",
+    "Probe retains62 scene and timing; explicitmotionfault fails early rather thanwaiting90s forFINISHED.",
+    "Only completionP95hardgate converted to approvedobservation; old numericalcomparison remains.",
+    "Audits explicitly require 2vehicles+2pedestrians, cleanbagreturn, contiguousmotionphysicalframes; these enforce existing originalidentity/dataintegrity requirements.",
+    "Motion optionalstate/eventrecord distinction preserved; optionaldiagnostic_writer_timing copied as observation."
+  ],
+  "not_changed": [
+    "Production/source/install/currentwriter180-plan",
+    "Original62run/evidence/FAIL",
+    "Original runtimecontrol/recordingACK0.5s/safety/algorithm gates",
+    "Scenario geometry/profiles/taskpath/activitythresholds/1800swindow"
+  ],
+  "must_resolve_before_running": [
+    "writer180 terminated and independently reviewed; any actualfailure assigned disposition, not ignored.",
+    "Same changedsource/install fingerprints as validatedversion, or clearlyidentify subsequentversionrequiringrevalidation.",
+    "Normalhostpreflight confirms no sharedCARLA/ROS, adequate disk/GPU/observations; no concurrent session."
+  ],
+  "audit_remainders": [
+    "Fulloriginalhealth events/lease/recordingfault impactandrestore, not merely summaryPASS.",
+    "Expected11moduleidentitiesandnonemptyownedprocessroots.",
+    "Final10task/4motionphysicalandarchiveaudit, normalshutdownandregistryempty.",
+    "Linkseparate180sconcurrentevidencewithoutaddingitsdurationorstating30mincontinuousdynamicmotion."
+  ],
+  "scope": "Preparation and AST review only; no simulation/tool probe/production mutation",
+  "hashes": {
+    "gpu-observation-23.py": "82c2c74355f31c30b45213525e379e356e74e3dac6881968b43dcb598d9008fe",
+    "sample-resources-23.py": "bdba390c0be48436c41576bc45d09f6e89459f0d5b7cd21774f6b9c4662beb6e",
+    "audit-soak.py": "472472c6e6314e44eb51f130e3f81dd061e3542ab133bd7a888754fad8533350",
+    "probe-final-soak.py": "c4f1c0d19b639e969b378d48d21c812e58ad0e6c8d530f53b662cffcdfb38437",
+    "observe_live.py": "16bc34bfad365df1db0302f2b654b2f14148046ca800c85d2117384e1640e88b",
+    "audit-soak-archives.py": "288bf63593c3662f3523552f795ba177e0f2e6eedba32f76c142895c4c9591f9",
+    "run-final-soak.py": "fa2d41381727adf490272539a7dd168e833390d87481d77f9580778955e634fc"
+  }
+}

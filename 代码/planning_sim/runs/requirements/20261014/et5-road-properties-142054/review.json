@@ -1,0 +1,62 @@
+{
+  "status": "PASS_DOCUMENT_REVIEW",
+  "reviewer": "主助手自审，文档修订；非功能验收",
+  "files_changed": [
+    "docs/03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md",
+    "docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md",
+    "docs/README.md",
+    "PROJECT_CONTRACT.md"
+  ],
+  "requirement_evidence_mapping": {
+    "点击选边": [
+      "ET5-UI01",
+      "ET5-UI02",
+      "T5-08",
+      "D26"
+    ],
+    "逐边模式": [
+      "ET5-C01",
+      "T5-10",
+      "D27"
+    ],
+    "最大速度": [
+      "ET5-C02",
+      "ET5-C03",
+      "T5-09",
+      "T5-11",
+      "T5-12",
+      "D27"
+    ],
+    "tracker分阶段撤限": [
+      "ET5-C04",
+      "第2.3节V1/V2/V3",
+      "T5-11",
+      "T5-12",
+      "T5-13",
+      "T5-14",
+      "D28"
+    ]
+  },
+  "checks": [
+    "四份修改前备份SHA256一致",
+    "本轮最终diff逐项审阅",
+    "本地Markdown链接目标存在（不含anchor解析）",
+    "需求/用例编号唯一且完整",
+    "新增决定表保持连续",
+    "失败/未知/回滚与安全保护边界保留",
+    "历史验收不重写，ET5仍未实施/未验收"
+  ],
+  "findings_resolved": [
+    "D26–D28初稿前多余空行使表格断开，已修正",
+    "应用失败说明明确区分回滚成功、故障和未知状态",
+    "契约第8节ET4过期状态按已有正式关闭事实纠正"
+  ],
+  "issues": [],
+  "validation_not_run": "仅文档修改，无需构建/运行测试；未启动ROS/CARLA或撤去tracker限速",
+  "evidence": [
+    "before/",
+    "manifest.json",
+    "requirements.diff",
+    "decisions.json"
+  ]
+}

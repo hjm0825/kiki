@@ -1,0 +1,27 @@
+{
+  "status": "PASS_PRE_EXECUTION_MODE2_PUBLIC_PROPERTY_PERSISTENCE_REVIEW",
+  "blockers": [],
+  "reviewed_sha256": {
+    "mode2_probe.py": "d6d948c78f3c18b8e59cac6ac53c58ec391c9e6f9c1c3c329fdce007b4e88e32",
+    "run_mode2.py": "bd90a9ac31d627cf2015f9c54bb3d2f7b3a0a761e1388049f17db785cbb60c71",
+    "mode2-protocol.json": "c9c3608b3dd48d272b41afc23e639ad3b10c37fd7bebe0dc9813f1c87e9bee37"
+  },
+  "checks": [
+    "13 protocol file hashes matched at review.",
+    "Public Preview actual response semantics match script: report_path is manifest and before/candidate list has one row per edit.",
+    "Only l104 obstype0->2, set_obstype true and set_maxspeed false; all212 RoadSettings plus full effective map compared.",
+    "Original saved21 scene equals mode2-check and restore-final baselines.",
+    "Public Apply and SaveScene acknowledge actual candidate identity; normal startup and public Load restore candidate with21objects; Get rechecks all212 after restart.",
+    "Normal original restoration finally retained; unknown live client group blocks concurrent recovery.",
+    "No StartTask/direct actuator/native changes; no claim mode2 independent reroute."
+  ],
+  "limitations": [
+    "Public map apply clears scene.21-object candidate restore input is explicitly composed by changing only original scene.map to public-saved candidate map. This must not be described as Apply preserving user objects automatically.",
+    "Only finite property persistence; no mode2 route-planning behavior accepted.",
+    "Current actual original baseline still must pass pre-switch SaveScene equality before writes."
+  ],
+  "non_blocking_notes": [
+    "run_mode2 docstring still refers to command-loss three-trial protocol.",
+    "Explicit ROS_DOMAIN_ID173 assertion recommended for write probe to mirror existing runtime probes."
+  ]
+}

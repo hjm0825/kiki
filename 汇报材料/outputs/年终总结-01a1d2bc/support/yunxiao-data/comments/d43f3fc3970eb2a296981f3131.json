@@ -1,0 +1,94 @@
+{
+  "workitem_id": "d43f3fc3970eb2a296981f3131",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2214",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/d43f3fc3970eb2a296981f3131/comments",
+  "fetched_at": "2026-11-13T17:02:01+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "21948633",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>所有修复项在1.3.8已测试通过。《ros-kinetic-leador-auto-pursuit-local-planner-0.9.4173_xenial_arm64》已准备好，在下个版本1.5.3迭代验证。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"所有修复项在1.3.8已测试通过。《ros-kinetic-leador-auto-pursuit-local-planner-0.9.4173_xenial_arm64》已准备好，在下个版本1.5.3迭代验证。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谭为",
+        "id": "6959e1b8bd1b630d10119cdc"
+      },
+      "gmtCreate": 1783670512000,
+      "gmtModified": 1783670512000
+    },
+    {
+      "id": "21462492",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">按照以下方案进行优化，可解决1.5.1、1.5.2局部规划云效上反馈的所有问题（计划下周实施6.15-6.19）：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">1、代码优化：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">a)规划失败时，取消强制当前位置静态偏移&nbsp;&nbsp;,维持现有路径,通过急停或减速停车</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">b)开始绕障曲线生成时，增加如下限制：三角形几何限制（不要与原始路径航向偏差过大），当前航向角限制（限制左绕还是右绕），自车位置限制（起点回溯不能超过自车位置，防止曲线一生成就偏离网络）</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">c)增加规划起点的位置航向约束：根据不同车姿选择是基于车辆当前位置为起点进行规划，还是基于global_plan投影点作为起点进行规划</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">2、参数优化</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">a)降速之后再进入绕障状态，防止绕障速度太快</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">b)绕障延时时间改为0，防止绕障空间不足</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">c)cte停车阈值适当调大，防止绕障cte停车</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">d)避停距离加大，防止规划失败离障碍物太近，障碍物移除之后车辆不动作</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">e)cfg_deceleration_decelerate减速度适当调大，尽快降速绕障&nbsp;&nbsp;&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"63081812aaa5896ceedd0a65\\\" data-login=\\\"63081812aaa5896ceedd0a65\\\">@刘慧英</span><span>&nbsp;@程威</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"按照以下方案进行优化，可解决1.5.1、1.5.2局部规划云效上反馈的所有问题（计划下周实施6.15-6.19）：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"1、代码优化：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"a)规划失败时，取消强制当前位置静态偏移  ,维持现有路径,通过急停或减速停车\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"b)开始绕障曲线生成时，增加如下限制：三角形几何限制（不要与原始路径航向偏差过大），当前航向角限制（限制左绕还是右绕），自车位置限制（起点回溯不能超过自车位置，防止曲线一生成就偏离网络）\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"c)增加规划起点的位置航向约束：根据不同车姿选择是基于车辆当前位置为起点进行规划，还是基于global_plan投影点作为起点进行规划\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"2、参数优化\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"a)降速之后再进入绕障状态，防止绕障速度太快\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"b)绕障延时时间改为0，防止绕障空间不足\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"c)cte停车阈值适当调大，防止绕障cte停车\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"d)避停距离加大，防止规划失败离障碍物太近，障碍物移除之后车辆不动作\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"e)cfg_deceleration_decelerate减速度适当调大，尽快降速绕障   \"]],[\"span\",{\"id\":\"63081812aaa5896ceedd0a65\",\"login\":\"63081812aaa5896ceedd0a65\",\"name\":\"刘慧英\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112leac55d5c214d65c74b55c11a80d75ace/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" @程威\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谭为",
+        "id": "6959e1b8bd1b630d10119cdc"
+      },
+      "gmtCreate": 1781261856000,
+      "gmtModified": 1781261856000
+    },
+    {
+      "id": "21446807",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>已有解决方案，需修改开始绕障曲线算法逻辑，近期开发迭代，具体为以下几条：1.规划失败时，取消强制当前位置静态偏移&nbsp;&nbsp;&nbsp;2.开始绕障曲线生成时，增加如下限制：</span><span style=\\\"font-size:10.5pt;font-family:幼圆, 幼圆, 幼圆, 幼圆\\\">三角形几何限制（不要与原始路径航向偏差过大），当前航向角限制（限制左绕还是右绕），自车位置限制（起点回溯不能超过自车位置，防止曲线一生成就偏离网络）。</span><span>&nbsp;&nbsp;&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"63081812aaa5896ceedd0a65\\\" data-login=\\\"63081812aaa5896ceedd0a65\\\">@刘慧英</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"63057fcdaaa5896cee975553\\\" data-login=\\\"63057fcdaaa5896cee975553\\\">@张声勇</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"6863c490f95578dee40fa517\\\" data-login=\\\"6863c490f95578dee40fa517\\\">@黄助良</span><span>&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"647da30368eb1baac21b07a9\\\" data-login=\\\"647da30368eb1baac21b07a9\\\">@柯常亮</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"已有解决方案，需修改开始绕障曲线算法逻辑，近期开发迭代，具体为以下几条：1.规划失败时，取消强制当前位置静态偏移   2.开始绕障曲线生成时，增加如下限制：\"],[\"span\",{\"fonts\":{\"ascii\":\"幼圆\",\"hAnsi\":\"幼圆\",\"cs\":\"幼圆\",\"eastAsia\":\"幼圆\"},\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"三角形几何限制（不要与原始路径航向偏差过大），当前航向角限制（限制左绕还是右绕），自车位置限制（起点回溯不能超过自车位置，防止曲线一生成就偏离网络）。\"],[\"span\",{\"data-type\":\"leaf\"},\"   \"]],[\"span\",{\"id\":\"63081812aaa5896ceedd0a65\",\"login\":\"63081812aaa5896ceedd0a65\",\"name\":\"刘慧英\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112leac55d5c214d65c74b55c11a80d75ace/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"63057fcdaaa5896cee975553\",\"login\":\"63057fcdaaa5896cee975553\",\"name\":\"张声勇\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112le4cc6a818132279728e39142d3c8ed35/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"6863c490f95578dee40fa517\",\"login\":\"6863c490f95578dee40fa517\",\"name\":\"黄助良\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113j60244a067a37ff3b871d39af4d6f950b/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"647da30368eb1baac21b07a9\",\"login\":\"647da30368eb1baac21b07a9\",\"name\":\"柯常亮\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112u5d6f4e63aeb15705c15219271afc8833/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谭为",
+        "id": "6959e1b8bd1b630d10119cdc"
+      },
+      "gmtCreate": 1781241424000,
+      "gmtModified": 1781241424000
+    },
+    {
+      "id": "21182746",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>车辆遇到前方圆桶，然后向右绕障，在障碍物还在时，规划轨迹产生向左的突变，规划轨迹不平滑</span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"车辆遇到前方圆桶，然后向右绕障，在障碍物还在时，规划轨迹产生向左的突变，规划轨迹不平滑\"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "20957331",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "张声勇",
+        "id": "63057fcdaaa5896cee975553"
+      },
+      "gmtCreate": 1779966153000,
+      "gmtModified": 1779966153000
+    },
+    {
+      "id": "21049431",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>传下日志</span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"传下日志\"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "20957331",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "张声勇",
+        "id": "63057fcdaaa5896cee975553"
+      },
+      "gmtCreate": 1779353436000,
+      "gmtModified": 1779353436000
+    },
+    {
+      "id": "20957331",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=decdc38896abcbc55400c71837\\\" style=\\\"width:517.1999999999999px;height:279.88062499999995px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"63081812aaa5896ceedd0a65\\\" data-login=\\\"63081812aaa5896ceedd0a65\\\">@刘慧英</span><span>如上图12:37:10，当前位置最近点和跟随点都是在绕障路径上，实际上车未沿着绕障路径走导致最后触发AEB停车。此问题转给声勇分析一下是否跟线控底盘执行转向有关。</span><span data-type=\\\"mention\\\" data-id=\\\"63057fcdaaa5896cee975553\\\" data-login=\\\"63057fcdaaa5896cee975553\\\">@张声勇</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"egtuye\",\"name\":\"图1-绕障卡住.png\",\"size\":71915,\"width\":517.1999999999999,\"height\":279.88062499999995,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=decdc38896abcbc55400c71837\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"63081812aaa5896ceedd0a65\",\"login\":\"63081812aaa5896ceedd0a65\",\"name\":\"刘慧英\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112leac55d5c214d65c74b55c11a80d75ace/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"如上图12:37:10，当前位置最近点和跟随点都是在绕障路径上，实际上车未沿着绕障路径走导致最后触发AEB停车。此问题转给声勇分析一下是否跟线控底盘执行转向有关。\"]],[\"span\",{\"id\":\"63057fcdaaa5896cee975553\",\"login\":\"63057fcdaaa5896cee975553\",\"name\":\"张声勇\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112le4cc6a818132279728e39142d3c8ed35/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "程威",
+        "id": "68b1067361f5dcc42029aad6"
+      },
+      "gmtCreate": 1778900401000,
+      "gmtModified": 1778900401000
+    }
+  ]
+}

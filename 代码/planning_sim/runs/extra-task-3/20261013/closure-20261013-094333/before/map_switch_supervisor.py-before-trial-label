@@ -1,0 +1,763 @@
+"""Persistent control-plane owner for transactional business-map switching."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import signal
+import subprocess
+import threading
+import time
+from pathlib import Path
+from typing import Optional
+
+import rclpy
+from carla_sim_msgs.msg import OperationStatus, SimStatus, RoadSegmentConfig
+from carla_sim_msgs.srv import (ImportMap, LoadScene, ResetScene, GetRoadConfiguration,
+                               PreviewRoadConfiguration, ApplyRoadConfiguration)
+from rosgraph_msgs.msg import Clock
+from rclpy.executors import MultiThreadedExecutor
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+
+from .map_bundle import (
+    COORDINATE_SYSTEM, LINEAR_UNIT, MapActivation,
+    commit_active_map, ensure_existing_bundle, prepare_map_bundle, verify_activation,
+)
+from .road_bundle import prepare_road_bundle
+from .road_config import RoadSetting, read_settings
+from .world_loader import load_opendrive_world
+from .scene_core import SceneError, SceneStore
+
+
+def data_plane_command(
+    activation: MapActivation,
+    *,
+    scene_epoch: int,
+    python_executable: str,
+    session_dir: Path,
+    log_root: Path,
+    clock_offset_seconds: float = 0.0,
+    restore_scene: str = "",
+    restore_operation: str = "",
+) -> list[str]:
+    """Build the managed launch command without shell interpolation."""
+    command = [
+        "/opt/ros/humble/bin/ros2", "launch", "carla_sim_adapter",
+        "data_plane.launch.py",
+        f"map_file:={activation.effective_path}",
+        f"audit_file:={activation.audit_path}",
+        f"map_origin_x:={activation.origin_x:.17g}",
+        f"map_origin_y:={activation.origin_y:.17g}",
+        f"scene_epoch:={int(scene_epoch)}",
+        f"clock_offset_seconds:={clock_offset_seconds:.9f}",
+        f"python_executable:={python_executable}",
+        f"session_dir:={session_dir}",
+        f"log_root:={log_root}",
+    ]
+    if restore_scene:
+        command.extend([f"restore_scene:={restore_scene}",
+                        f"restore_operation:={restore_operation}"])
+    if activation.bundle_id:
+        command.append(f"road_manifest:={activation.manifest_path}")
+    return command
+
+
+def status_components_ready(status: Optional[SimStatus],
+                            activation: MapActivation,
+                            scene_epoch: int) -> bool:
+    return bool(
+        status is not None
+        and status.scene_epoch == scene_epoch
+        and status.map_hash == activation.map_sha256
+        and (not activation.bundle_id or (
+            status.bundle_id == activation.bundle_id and status.world_sha256 == activation.xodr_sha256))
+        and status.carla_connected
+        and status.truth_ready
+        and status.map_ready
+        and status.algorithms_ready
+        and status.tracker_ready
+        and not status.fault_reason
+    )
+
+
+def status_is_ready(status: Optional[SimStatus], activation: MapActivation,
+                    scene_epoch: int) -> bool:
+    return bool(
+        status_components_ready(status, activation, scene_epoch)
+        and status.state == SimStatus.EDITABLE
+    )
+
+
+class MapSwitchSupervisor(Node):
+    """Own the active-map truth and the single managed ROS data plane."""
+
+    def __init__(self) -> None:
+        super().__init__("map_switch_supervisor")
+        self._declare_parameters()
+        self._project_root = Path(self.get_parameter("project_root").value).resolve()
+        self._session_dir = Path(self.get_parameter("session_dir").value).resolve()
+        self._log_root = Path(self.get_parameter("log_root").value).resolve()
+        self._python_executable = str(self.get_parameter("python_executable").value)
+        self._switch_timeout = float(
+            self.get_parameter("switch_timeout_seconds").value
+        )
+        self._stop_timeout = float(self.get_parameter("stop_timeout_seconds").value)
+        self._scene_epoch = int(self.get_parameter("initial_scene_epoch").value)
+        self._active = ensure_existing_bundle(
+            Path(self.get_parameter("initial_map_file").value),
+            Path(self.get_parameter("initial_audit_file").value),
+            Path(self.get_parameter("initial_xodr_file").value),
+            float(self.get_parameter("initial_origin_x").value),
+            float(self.get_parameter("initial_origin_y").value),
+        )
+        self._child: Optional[subprocess.Popen] = None
+        self._last_status: Optional[SimStatus] = None
+        self._last_status_wall = -math.inf
+        self._last_healthy_wall = -math.inf
+        self._last_clock_seconds = 0.0
+        self._stationary_since = -math.inf
+        self._operation_sequence = 0
+        self._switch_active = False
+        self._restore_result = None
+        self._road_candidate = None
+        self._lock = threading.RLock()
+
+        transient = QoSProfile(
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        self._operation_pub = self.create_publisher(
+            OperationStatus, "/sim/operation_status", transient
+        )
+        self._status_pub = self.create_publisher(
+            SimStatus, "/sim/status", transient
+        )
+        self._restore_commit_pub = self.create_publisher(
+            OperationStatus, "/sim/internal/restore_commit", transient
+        )
+        self.create_subscription(SimStatus, "/sim/status", self._on_status, transient)
+        self.create_subscription(Clock, "/clock", self._on_clock, 10)
+        self.create_service(ImportMap, "/sim/import_map", self._import_map)
+        self.create_service(LoadScene, "/sim/load_scene", self._load_scene)
+        self.create_service(ResetScene, "/sim/reset_scene", self._reset_scene)
+        self.create_service(GetRoadConfiguration, "/sim/get_road_configuration", self._get_road_configuration)
+        self.create_service(PreviewRoadConfiguration, "/sim/preview_road_configuration", self._preview_road_configuration)
+        self.create_service(ApplyRoadConfiguration, "/sim/apply_road_configuration", self._apply_road_configuration)
+        self.create_subscription(OperationStatus, "/sim/internal/restore_status",
+                                 self._on_restore_status, transient)
+        self.create_timer(1.0, self._watch_child)
+        self._start_data_plane(self._active, self._scene_epoch, clock_offset=0.0)
+        self.get_logger().info(
+            "ET1 map supervisor ready: map=%s hash=%s epoch=%d"
+            % (
+                self._active.display_name,
+                self._active.map_sha256,
+                self._scene_epoch,
+            )
+        )
+
+    def _declare_parameters(self) -> None:
+        root = "/home/leador/planning_sim"
+        self.declare_parameter("project_root", root)
+        self.declare_parameter("python_executable", f"{root}/venv/bin/python")
+        self.declare_parameter("session_dir", f"{root}/log/manual-session")
+        self.declare_parameter("log_root", f"{root}/runs/extra-task-1/glog")
+        self.declare_parameter(
+            "initial_map_file",
+            f"{root}/maps/imports/d6ec26c8798204ae/effective.json",
+        )
+        self.declare_parameter(
+            "initial_audit_file",
+            f"{root}/maps/imports/d6ec26c8798204ae/audit.json",
+        )
+        self.declare_parameter(
+            "initial_xodr_file", f"{root}/maps/ground/business_374x675.xodr"
+        )
+        self.declare_parameter("initial_origin_x", -17.386095144857876)
+        self.declare_parameter("initial_origin_y", -302.9793381615383)
+        self.declare_parameter("initial_scene_epoch", 1)
+        self.declare_parameter("switch_timeout_seconds", 180.0)
+        self.declare_parameter("stop_timeout_seconds", 30.0)
+        self.declare_parameter("stationary_seconds", 1.0)
+        self.declare_parameter("data_plane_health_timeout_seconds", 15.0)
+        self.declare_parameter("endpoint_tolerance", 0.05)
+        self.declare_parameter("endpoint_hard_limit", 0.50)
+
+    def _on_status(self, message: SimStatus) -> None:
+        # Ignore the synthetic MAP_SWITCHING/FAULT status published by this
+        # node; only data-plane status may satisfy readiness.
+        if message.state in (SimStatus.MAP_SWITCHING, SimStatus.FAULT):
+            return
+        now = time.monotonic()
+        with self._lock:
+            self._last_status = message
+            self._last_status_wall = now
+            if status_components_ready(message, self._active, self._scene_epoch):
+                self._last_healthy_wall = now
+            if abs(float(message.actual_speed_mps)) < 0.05:
+                if not math.isfinite(self._stationary_since):
+                    self._stationary_since = now
+            else:
+                self._stationary_since = -math.inf
+
+    def _on_clock(self, message: Clock) -> None:
+        value = float(message.clock.sec) + float(message.clock.nanosec) * 1e-9
+        with self._lock:
+            self._last_clock_seconds = max(self._last_clock_seconds, value)
+
+    def _on_restore_status(self, message):
+        with self._lock:
+            self._restore_result = message
+
+    def _load_scene(self, request, response):
+        return self._queue_restore(request.scene_path, None, response)
+
+    def _reset_scene(self, request, response):
+        return self._queue_restore(request.scene_path, request.scene_epoch, response)
+
+    def _queue_restore(self, scene_path, epoch, response):
+        operation_id = self._operation_id()
+        response.operation_id = operation_id
+        with self._lock:
+            if self._switch_active:
+                return self._reject(response, "SCENE_TRANSACTION_BUSY", "another scene/map transaction is active")
+            if epoch is not None and epoch != self._scene_epoch:
+                return self._reject(response, "STALE_SCENE_EPOCH", "reset epoch is not current")
+            if (time.monotonic() - self._last_status_wall > 1.5 or
+                    not status_is_ready(self._last_status, self._active, self._scene_epoch)):
+                return self._reject(response, "SCENE_NOT_EDITABLE", "restore requires a ready EDITABLE scene")
+            if time.monotonic() - self._stationary_since < float(self.get_parameter("stationary_seconds").value):
+                return self._reject(response, "VEHICLE_NOT_STOPPED", "restore requires a stationary vehicle")
+            self._switch_active = True
+        response.accepted = True
+        response.message = "scene restore queued"
+        self._publish_operation(operation_id, OperationStatus.QUEUED, message=response.message)
+        threading.Thread(target=self._restore_worker, args=(operation_id, Path(scene_path)),
+                         daemon=True, name=operation_id).start()
+        return response
+
+    def _restore_worker(self, operation_id, source):
+        stopped = False
+        try:
+            document = SceneStore.load(source)
+            if document.map.bundle_id != self._active.bundle_id or (
+                document.map.bundle_id and document.map.world_sha256 != self._active.xodr_sha256):
+                raise SceneError("SCENE_WORLD_MISMATCH", "select the exact saved road bundle before restoring")
+            if document.map.effective_sha256 != self._active.map_sha256:
+                raise SceneError("ALGORITHM_RESTART_REQUIRED", "select the scene map before restoring")
+            # Freeze the validated request before stopping the old runtime.
+            snapshot = self._session_dir / "scene-restores" / operation_id / "scene.json"
+            SceneStore.save(snapshot, document)
+            self._publish_control_status(SimStatus.MAP_SWITCHING)
+            self._publish_operation(operation_id, OperationStatus.APPLYING,
+                                    message="stopping data plane for scene restore")
+            stopped = True
+            self._stop_data_plane()
+            with self._lock:
+                self._scene_epoch += 1
+                epoch = self._scene_epoch
+                self._last_status = None
+                self._last_status_wall = self._last_healthy_wall = -math.inf
+                self._stationary_since = -math.inf
+                self._restore_result = None
+            self._start_data_plane(self._active, epoch, restore_scene=str(snapshot),
+                                   restore_operation=operation_id)
+            deadline = time.monotonic() + self._switch_timeout
+            while time.monotonic() < deadline:
+                with self._lock:
+                    result, child = self._restore_result, self._child
+                if child is None or child.poll() is not None:
+                    raise RuntimeError("data plane exited during scene restore")
+                if result is not None and result.operation_id == operation_id and result.scene_epoch == epoch:
+                    if result.state == OperationStatus.FAILED:
+                        raise SceneError(result.error_code, result.message)
+                    if result.state == OperationStatus.SUCCEEDED:
+                        break
+                time.sleep(0.05)
+            else:
+                raise SceneError("RESTORE_TIMEOUT", "scene entity restore did not finish")
+            self._wait_ready(self._active, epoch, editable=False)
+            self._restore_commit_pub.publish(OperationStatus(
+                operation_id=operation_id, scene_epoch=epoch, state=OperationStatus.SUCCEEDED))
+            self._wait_ready(self._active, epoch)
+            self._publish_committed_status()
+            self._publish_operation(operation_id, OperationStatus.SUCCEEDED,
+                                    message="scene restored; physical pose and component epoch verified",
+                                    report_path=str(snapshot))
+        except Exception as exc:
+            code = getattr(exc, "code", "SCENE_RESTORE_FAILED")
+            if stopped:
+                self._stop_data_plane()
+                self._publish_control_status(SimStatus.FAULT, f"{code}: {exc}")
+            self._publish_operation(operation_id, OperationStatus.FAILED,
+                                    error_code=code, message=str(exc))
+        finally:
+            with self._lock:
+                self._switch_active = False
+
+    def _operation_id(self) -> str:
+        with self._lock:
+            self._operation_sequence += 1
+            return (
+                f"et1-map-switch-{self._scene_epoch}-"
+                f"{self._operation_sequence}"
+            )
+
+    def _publish_operation(
+        self, operation_id: str, state: int, *, message: str = "",
+        error_code: str = "", report_path: str = "",
+    ) -> None:
+        status = OperationStatus()
+        status.header.stamp = self.get_clock().now().to_msg()
+        status.header.frame_id = "map"
+        status.operation_id = operation_id
+        status.state = state
+        status.scene_epoch = self._scene_epoch
+        status.error_code = error_code
+        status.message = message
+        status.report_path = report_path
+        self._operation_pub.publish(status)
+
+    def _publish_control_status(self, state: int, reason: str = "") -> None:
+        message = SimStatus()
+        message.header.stamp = self.get_clock().now().to_msg()
+        message.header.frame_id = "map"
+        message.scene_epoch = self._scene_epoch
+        message.map_name = self._active.display_name
+        message.map_hash = self._active.map_sha256
+        message.state = state
+        message.fault_reason = reason
+        self._status_pub.publish(message)
+
+    @staticmethod
+    def _reject(response, code: str, message: str):
+        response.accepted = False
+        response.error_code = code
+        response.message = message
+        return response
+
+    @staticmethod
+    def _road_message(setting):
+        return RoadSegmentConfig(**setting.as_dict())
+
+    def _get_road_configuration(self, request, response):
+        try:
+            with self._lock:
+                active, epoch = self._active, self._scene_epoch
+            verify_activation(active)
+            manifest = json.loads(active.manifest_path.read_text())
+            payload = active.effective_path.read_text()
+            settings = read_settings(json.loads(payload))
+            response.scene_epoch = epoch
+            response.bundle_id = active.identity
+            response.source_sha256 = manifest.get("source_sha256", active.map_sha256)
+            response.effective_sha256 = active.map_sha256
+            response.world_sha256 = active.xodr_sha256
+            response.initialized = bool(active.bundle_id)
+            response.effective_map_json = payload
+            response.settings = [self._road_message(settings[k]) for k in sorted(settings)]
+            response.success = True
+        except Exception as exc:
+            response.success = False
+            response.error_code = getattr(exc, "code", "ROAD_READ_FAILED")
+            response.message = str(exc)
+        return response
+
+    def _require_road_base(self, request):
+        if request.expected_epoch != self._scene_epoch:
+            raise SceneError("STALE_SCENE_EPOCH", "reload road configuration after a scene change")
+        if request.expected_bundle_id != self._active.identity:
+            raise SceneError("STALE_ROAD_BUNDLE", "reload the current road configuration")
+        if self._switch_active:
+            raise SceneError("MAP_SWITCH_BUSY", "another switch or restore is active")
+
+    def _preview_road_configuration(self, request, response):
+        try:
+            with self._lock:
+                self._require_road_base(request)
+                active = self._active
+                # An invalid new preview must never leave the old candidate applicable.
+                self._road_candidate = None
+            edits = [RoadSetting(v.edge_id, v.left_count, v.right_count, v.lane_width) for v in request.edits]
+            candidate, preview, geometry = prepare_road_bundle(
+                active, edits, self._project_root, initialize_defaults=request.initialize_defaults)
+            with self._lock:
+                self._require_road_base(request)
+                self._road_candidate = (request.expected_epoch, active.identity, candidate)
+            response.success = True
+            response.candidate_id = candidate.identity
+            response.can_apply = True
+            response.report_path = str(candidate.manifest_path)
+            response.geometry_report_json = json.dumps(geometry, ensure_ascii=False)
+            response.before = [self._road_message(RoadSetting(**v['before'])) for v in preview]
+            response.candidate = [self._road_message(RoadSetting(**v['candidate'])) for v in preview]
+            response.message = "candidate prepared; geometric risks are reported, physical acceptance is separate"
+        except Exception as exc:
+            response.success = False
+            response.can_apply = False
+            response.error_code = getattr(exc, "code", "ROAD_PREVIEW_FAILED")
+            response.message = str(exc)
+        return response
+
+    def _apply_road_configuration(self, request, response):
+        try:
+            with self._lock:
+                self._require_road_base(request)
+                staged = self._road_candidate
+                if staged is None or staged[:2] != (request.expected_epoch, request.expected_bundle_id) or staged[2].identity != request.candidate_id:
+                    raise SceneError("ROAD_CANDIDATE_STALE", "preview the current edits before applying")
+                now = time.monotonic()
+                if (self._last_status is None or now-self._last_status_wall > 1.5
+                        or not status_is_ready(self._last_status, self._active, self._scene_epoch)):
+                    raise SceneError("MAP_SWITCH_NOT_EDITABLE", "road apply requires a live ready EDITABLE scene")
+                if now-self._stationary_since < float(self.get_parameter("stationary_seconds").value):
+                    raise SceneError("VEHICLE_NOT_STOPPED", "wait until the vehicle is stationary")
+                candidate = staged[2]
+                verify_activation(candidate)
+                self._switch_active = True
+                self._road_candidate = None
+                operation_id = self._operation_id()
+            response.accepted = True
+            response.operation_id = operation_id
+            response.message = "road configuration apply queued"
+            self._publish_operation(operation_id, OperationStatus.QUEUED, message=response.message)
+            threading.Thread(target=self._switch_worker,
+                             args=(operation_id, candidate.effective_path, candidate),
+                             daemon=True, name=operation_id).start()
+        except Exception as exc:
+            return self._reject(response, getattr(exc, "code", "ROAD_APPLY_FAILED"), str(exc))
+        return response
+
+    def _import_map(self, request, response):
+        operation_id = self._operation_id()
+        response.operation_id = operation_id
+        now = time.monotonic()
+        with self._lock:
+            if self._switch_active:
+                return self._reject(
+                    response, "MAP_SWITCH_BUSY", "another map switch is active"
+                )
+            status = self._last_status
+            if (
+                status is None
+                or now - self._last_status_wall > 1.5
+                or status.state != SimStatus.EDITABLE
+            ):
+                return self._reject(
+                    response, "MAP_SWITCH_NOT_EDITABLE",
+                    "map switching requires a live EDITABLE data plane",
+                )
+            stationary_seconds = float(
+                self.get_parameter("stationary_seconds").value
+            )
+            if now - self._stationary_since < stationary_seconds:
+                return self._reject(
+                    response, "VEHICLE_NOT_STOPPED",
+                    f"vehicle must remain below 0.05 m/s for {stationary_seconds:g} s",
+                )
+            if not request.file_path.strip():
+                return self._reject(
+                    response, "MAP_PATH_EMPTY", "select a map JSON file"
+                )
+            self._switch_active = True
+        response.accepted = True
+        response.error_code = ""
+        response.message = "map switch queued"
+        self._publish_operation(
+            operation_id, OperationStatus.QUEUED, message="map switch queued"
+        )
+        threading.Thread(
+            target=self._switch_worker,
+            args=(operation_id, Path(request.file_path)),
+            daemon=True,
+            name=operation_id,
+        ).start()
+        return response
+
+    def _switch_worker(self, operation_id: str, source: Path, prepared=None) -> None:
+        previous = self._active
+        previous_epoch = self._scene_epoch
+        data_plane_stopped = False
+        candidate: Optional[MapActivation] = None
+        try:
+            self._publish_operation(
+                operation_id, OperationStatus.APPLYING,
+                message="VALIDATING: auditing and staging candidate map",
+            )
+            candidate = prepared or prepare_map_bundle(
+                source, self._project_root,
+                coordinate_system=COORDINATE_SYSTEM,
+                linear_unit=LINEAR_UNIT,
+                endpoint_tolerance=float(
+                    self.get_parameter("endpoint_tolerance").value
+                ),
+                endpoint_hard_limit=float(
+                    self.get_parameter("endpoint_hard_limit").value
+                ),
+            )
+            if prepared is not None:
+                verify_activation(candidate)
+            if candidate.identity == previous.identity:
+                self._publish_operation(
+                    operation_id, OperationStatus.SUCCEEDED,
+                    message="map already active; audit refreshed",
+                    report_path=str(candidate.audit_path),
+                )
+                return
+
+            self._publish_control_status(SimStatus.MAP_SWITCHING)
+            self._publish_operation(
+                operation_id, OperationStatus.APPLYING,
+                message="QUIESCING: stopping the managed data plane",
+            )
+            self._stop_data_plane()
+            data_plane_stopped = True
+
+            self._publish_operation(
+                operation_id, OperationStatus.APPLYING,
+                message="SWITCHING_WORLD: loading candidate OpenDRIVE ground",
+            )
+            self._load_world(candidate, operation_id, "candidate")
+            candidate_epoch = previous_epoch + 1
+            with self._lock:
+                self._last_status = None
+                self._last_status_wall = -math.inf
+                self._stationary_since = -math.inf
+            self._publish_operation(
+                operation_id, OperationStatus.APPLYING,
+                message="SWITCHING_ALGORITHMS: starting candidate data plane",
+            )
+            self._start_data_plane(candidate, candidate_epoch)
+            self._wait_ready(candidate, candidate_epoch)
+
+            commit_active_map(self._project_root, candidate)
+            self._active = candidate
+            self._scene_epoch = candidate_epoch
+            self._publish_committed_status()
+            warning = (
+                f"warnings={candidate.warning_count}; "
+                f"tolerated_endpoints={candidate.tolerated_endpoint_count}; "
+                f"max_endpoint_mismatch={candidate.max_endpoint_mismatch_m:.6f} m"
+            )
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message=f"map switch committed; {warning}",
+                report_path=str(candidate.audit_path),
+            )
+            self.get_logger().info(
+                f"map switch committed: {previous.map_sha256[:12]} -> "
+                f"{candidate.map_sha256[:12]} epoch={candidate_epoch} {warning}"
+            )
+        except Exception as exc:  # transaction boundary records every failure
+            code = getattr(exc, "code", "MAP_SWITCH_FAILED")
+            detail = str(exc)
+            self.get_logger().error(f"map switch failed [{code}]: {detail}")
+            if data_plane_stopped:
+                try:
+                    self._stop_data_plane()
+                    self._publish_operation(
+                        operation_id, OperationStatus.APPLYING,
+                        message=f"ROLLING_BACK after {code}: {detail}",
+                    )
+                    self._load_world(previous, operation_id, "rollback")
+                    with self._lock:
+                        self._last_status = None
+                        self._last_status_wall = -math.inf
+                        self._stationary_since = -math.inf
+                    self._start_data_plane(previous, previous_epoch)
+                    self._wait_ready(previous, previous_epoch)
+                    self._active = previous
+                    self._scene_epoch = previous_epoch
+                    self._publish_committed_status()
+                    self._publish_operation(
+                        operation_id, OperationStatus.FAILED,
+                        error_code="MAP_SWITCH_ROLLED_BACK",
+                        message=f"{code}: {detail}; previous map restored",
+                    )
+                except Exception as rollback_exc:
+                    rollback_detail = (
+                        f"{code}: {detail}; rollback failed: {rollback_exc}"
+                    )
+                    self._publish_control_status(
+                        SimStatus.FAULT, rollback_detail
+                    )
+                    self._publish_operation(
+                        operation_id, OperationStatus.FAILED,
+                        error_code="MAP_SWITCH_ROLLBACK_FAILED",
+                        message=rollback_detail,
+                    )
+            else:
+                self._publish_operation(
+                    operation_id, OperationStatus.FAILED,
+                    error_code=code, message=detail,
+                    report_path=str(candidate.audit_path) if candidate else "",
+                )
+        finally:
+            with self._lock:
+                self._switch_active = False
+
+    def _start_data_plane(
+        self, activation: MapActivation, epoch: int, *,
+        clock_offset: Optional[float] = None,
+        restore_scene: str = "", restore_operation: str = "",
+    ) -> None:
+        with self._lock:
+            if self._child is not None and self._child.poll() is None:
+                raise RuntimeError("managed data plane is already running")
+            if clock_offset is None:
+                clock_offset = self._last_clock_seconds + 0.1
+            command = data_plane_command(
+                activation,
+                scene_epoch=epoch,
+                python_executable=self._python_executable,
+                session_dir=self._session_dir,
+                log_root=self._log_root,
+                clock_offset_seconds=clock_offset,
+                restore_scene=restore_scene, restore_operation=restore_operation,
+            )
+            self.get_logger().info("starting managed data plane")
+            self._child = subprocess.Popen(
+                command,
+                cwd=str(self._project_root),
+                env=os.environ.copy(),
+                start_new_session=True,
+            )
+
+    def _publish_committed_status(self) -> None:
+        """Replace this publisher's latched MAP_SWITCHING with verified state."""
+        with self._lock:
+            status = self._last_status
+            active = self._active
+            epoch = self._scene_epoch
+        if not status_is_ready(status, active, epoch):
+            raise RuntimeError("cannot publish an unverified committed status")
+        self._status_pub.publish(status)
+
+    def _stop_data_plane(self) -> None:
+        with self._lock:
+            child = self._child
+        if child is None:
+            return
+        if child.poll() is None:
+            self._signal_process_group(child, signal.SIGINT)
+            try:
+                child.wait(timeout=self._stop_timeout)
+            except subprocess.TimeoutExpired:
+                self._signal_process_group(child, signal.SIGTERM)
+                try:
+                    child.wait(timeout=10.0)
+                except subprocess.TimeoutExpired:
+                    self._signal_process_group(child, signal.SIGKILL)
+                    child.wait(timeout=5.0)
+        with self._lock:
+            if self._child is child:
+                self._child = None
+
+    @staticmethod
+    def _signal_process_group(child: subprocess.Popen, sig: signal.Signals) -> None:
+        """Tolerate a child exiting between poll() and killpg()."""
+        try:
+            os.killpg(child.pid, sig)
+        except ProcessLookupError:
+            pass
+
+    def _load_world(
+        self, activation: MapActivation, operation_id: str, phase: str
+    ) -> None:
+        import carla
+
+        result = load_opendrive_world(
+            carla, activation.xodr_path, "127.0.0.1", 2000,
+            min(120.0, self._switch_timeout),
+        )
+        output = (
+            self._session_dir / "map-switches" / operation_id /
+            f"world-{phase}.json"
+        )
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+    def _wait_ready(self, activation: MapActivation, epoch: int, *, editable=True) -> None:
+        deadline = time.monotonic() + self._switch_timeout
+        while time.monotonic() < deadline:
+            with self._lock:
+                child = self._child
+                status = self._last_status
+            if child is None or child.poll() is not None:
+                code = None if child is None else child.returncode
+                raise RuntimeError(f"managed data plane exited before ready: {code}")
+            predicate = status_is_ready if editable else status_components_ready
+            if predicate(status, activation, epoch):
+                return
+            time.sleep(0.1)
+        raise RuntimeError(
+            f"data plane did not confirm map {activation.map_sha256[:12]} "
+            f"epoch {epoch} within {self._switch_timeout:g} s"
+        )
+
+    def _watch_child(self) -> None:
+        with self._lock:
+            child = self._child
+            switching = self._switch_active
+            last_healthy = self._last_healthy_wall
+            status = self._last_status
+        if child is not None and child.poll() is not None and not switching:
+            with self._lock:
+                if self._child is child:
+                    self._child = None
+            detail = f"managed data plane exited unexpectedly: {child.returncode}"
+            self.get_logger().error(detail)
+            self._publish_control_status(SimStatus.FAULT, detail)
+            return
+        health_timeout = float(
+            self.get_parameter("data_plane_health_timeout_seconds").value
+        )
+        if (
+            child is not None
+            and child.poll() is None
+            and not switching
+            and math.isfinite(last_healthy)
+            and time.monotonic() - last_healthy > health_timeout
+        ):
+            detail = (
+                "managed data plane lost required component readiness for "
+                f"more than {health_timeout:g} s"
+            )
+            if status is not None:
+                detail += (
+                    f" (state={status.state}, carla={status.carla_connected}, "
+                    f"truth={status.truth_ready}, map={status.map_ready}, "
+                    f"algorithms={status.algorithms_ready}, "
+                    f"tracker={status.tracker_ready})"
+                )
+            self.get_logger().error(detail)
+            self._stop_data_plane()
+            self._publish_control_status(SimStatus.FAULT, detail)
+
+    def destroy_node(self):
+        self._stop_data_plane()
+        return super().destroy_node()
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node = MapSwitchSupervisor()
+    executor = MultiThreadedExecutor(num_threads=4)
+    executor.add_node(node)
+    try:
+        executor.spin()
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

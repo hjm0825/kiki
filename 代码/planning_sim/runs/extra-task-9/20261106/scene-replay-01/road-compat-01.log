@@ -1,0 +1,19 @@
+...........F.....                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_scene_v4_binds_world_reads_v3_and_rejects_downgrade ___________
+
+tmp_path = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/scene-replay-01/tmp/road-compat-01/test_scene_v4_binds_world_read0')
+
+    def test_scene_v4_binds_world_reads_v3_and_rejects_downgrade(tmp_path):
+        _,_,road=candidate(tmp_path)
+        doc=complete_document(road.effective_path)
+        doc.map.bundle_id=road.bundle_id;doc.map.world_sha256=road.xodr_sha256
+        path=tmp_path/'scene.json';SceneStore.save(path,doc)
+>       assert json.loads(path.read_text())['schema_version']==5
+E       assert 6 == 5
+
+ws/src/carla_sim_adapter/test/test_road_bundle.py:76: AssertionError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-9/20261106/scene-replay-01/road-compat-01.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_bundle.py::test_scene_v4_binds_world_reads_v3_and_rejects_downgrade
+1 failed, 16 passed in 0.36s

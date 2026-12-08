@@ -1,0 +1,262 @@
+--- runs/extra-task-3/20261013/closure-20261013-094333/seam-v4-20261013/before/ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py	2026-10-13 10:56:50.263368306 +0800
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py	2026-10-13 11:52:28.903466398 +0800
+@@ -12,7 +12,7 @@
+ from .ground_builder import build_flat_ground_xodr
+ from .road_config import RoadConfigError, normal_edges, read_settings
+ 
+-GENERATOR_VERSION = "native-lanes-cubic-v3-independent-endpoint-bridges"
++GENERATOR_VERSION = "native-lanes-cubic-v4-explicit-seam-caps"
+ POSITION_TOLERANCE_M = .005
+ MESH_PARAMETERS = dict(vertex_distance=.25, max_road_length=10.0, wall_height=0.0,
+                        additional_width=0.0, smooth_junctions=False,
+@@ -127,6 +127,139 @@
+     return format(value, ".17g")
+ 
+ 
++def endpoint_port(key, edge_id, road_id, side, position, direction, widths):
++    norm=math.hypot(*direction)
++    if norm<1e-10 or not all(math.isfinite(v) for v in (*position,*direction,*widths)):
++        raise RoadConfigError('SEAM_ENDPOINT_INVALID', edge_id)
++    return dict(connection_key=key,edge_id=edge_id,road_id=road_id,side=side,
++                endpoint_xy=tuple(position),inward_direction=tuple(v/norm for v in direction),
++                left_extent_m=widths[0],right_extent_m=widths[1])
++
++
++def clip_polygon(polygon, direction, origin, bound):
++    """Intersect a convex polygon with direction.(p-origin)<=bound."""
++    if not polygon:return []
++    def distance(p):return sum(direction[j]*(p[j]-origin[j]) for j in (0,1))-bound
++    result=[];previous=polygon[-1];dp=distance(previous)
++    for current in polygon:
++        dc=distance(current)
++        if (dp<=0)!=(dc<=0):
++            t=dp/(dp-dc)
++            result.append(tuple(previous[j]+t*(current[j]-previous[j]) for j in (0,1)))
++        if dc<=0:result.append(current)
++        previous,dp=current,dc
++    return result
++
++
++def polygon_area(polygon):
++    if len(polygon)<3:return 0.0
++    # Translate first, avoiding cancellation at large business coordinates.
++    origin=polygon[0];points=[tuple(p[j]-origin[j] for j in (0,1)) for p in polygon]
++    return abs(sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(points,points[1:]+points[:1])))/2
++
++
++def seam_connections(ports):
++    """Bounded tangent strips for unique continuous physical endpoint pairs.
++
++    For inward unit vectors ri.rj<0, projecting the other endpoint section
++    bounds every point behind both sections and inside both lateral strips.
++    A full strip also adds area outside that intersection: its entire polygon
++    is explicit and remains a separately audited physical connection region.
++    """
++    groups={};caps=[];audit=[]
++    for port in ports:groups.setdefault(port['connection_key'],[]).append(port)
++    for key,ends in sorted(groups.items()):
++        row=dict(connection_key=key,endpoints=ends)
++        if len(ends)==1:
++            row['status']='OPEN_TERMINAL';audit.append(row);continue
++        if len(ends)!=2:
++            row['status']='PENDING_NONUNIQUE_JUNCTION';audit.append(row);continue
++        a,b=ends
++        dot=sum(x*y for x,y in zip(a['inward_direction'],b['inward_direction']))
++        if dot>=0:
++            row.update(status='PENDING_NONCONTINUOUS_JUNCTION',inward_dot=dot)
++            audit.append(row);continue
++        row.update(status='DERIVED_SEAM_REGION_PHYSICAL_PENDING',inward_dot=dot)
++        row['cap_indices']=[]
++        for own,other in [(a,b),(b,a)]:
++            p=own['endpoint_xy'];r=own['inward_direction'];n=(-r[1],r[0])
++            q=other['endpoint_xy'];v=other['inward_direction'];normal=(-v[1],v[0])
++            cross_section=[tuple(q[j]+offset*normal[j] for j in (0,1))
++                           for offset in (-other['right_extent_m'],other['left_extent_m'])]
++            # Project relative coordinates before adding a large absolute origin.
++            reach=max(0.0,-min(sum(r[j]*((q[j]-p[j])+offset*normal[j]) for j in (0,1))
++                               for offset in (-other['right_extent_m'],other['left_extent_m'])))
++            if not math.isfinite(reach):
++                raise RoadConfigError('SEAM_ENDPOINT_INVALID',own['edge_id'])
++            if reach==0:continue
++            if reach<1e-8:
++                row['status']='PENDING_SUBRESOLUTION_SEAM'
++                row.setdefault('unmeshed_reaches_m',[]).append(reach);continue
++            start=tuple(p[j]-reach*r[j] for j in (0,1))
++            actual=tuple(p[j]-start[j] for j in (0,1))
++            # Never emit a zero-length or direction-distorted road after rounding.
++            # Unrepresentable seams remain visible as unresolved geometry.
++            actual_length=math.hypot(*actual)
++            if (actual_length<1e-8 or
++                math.dist(actual,tuple(reach*v for v in r))>max(1e-9,reach*1e-6) or
++                math.dist(tuple(v/actual_length for v in actual),r)>1e-7):
++                row['status']='PENDING_UNREPRESENTABLE_SEAM'
++                row.setdefault('unmeshed_reaches_m',[]).append(reach);continue
++            polygon=[tuple(base[j]+offset*n[j] for j in (0,1))
++                     for base,offset in [(start,-own['right_extent_m']),
++                                         (p,-own['right_extent_m']),
++                                         (p,own['left_extent_m']),
++                                         (start,own['left_extent_m'])]]
++            other_strip=clip_polygon(polygon,normal,q,other['left_extent_m'])
++            other_strip=clip_polygon(other_strip,tuple(-x for x in normal),q,other['right_extent_m'])
++            gap=clip_polygon(other_strip,v,q,0)
++            overlap=clip_polygon(other_strip,tuple(-x for x in v),q,0)
++            area=polygon_area(polygon);gap_area=polygon_area(gap);overlap_area=polygon_area(overlap)
++            row['cap_indices'].append(len(caps))
++            caps.append(dict(type='endpoint_seam_cap',connection_key=key,
++                edge_id=own['edge_id'],road_id=own['road_id'],side=own['side'],
++                other_road_id=other['road_id'],start_xy=start,end_xy=p,
++                endpoint_xy=p,inward_direction=r,other_cross_section_xy=cross_section,
++                length_m=math.dist(start,p),left_extent_m=own['left_extent_m'],
++                right_extent_m=own['right_extent_m'],polygon_xy=polygon,
++                tangent_model_area_m2=area,tangent_gap_polygon_xy=gap,
++                tangent_gap_area_m2=gap_area,tangent_other_road_overlap_polygon_xy=overlap,
++                tangent_other_road_overlap_area_m2=overlap_area,
++                tangent_outside_original_roads_area_m2=max(0,area-gap_area-overlap_area),
++                area_model='ENDPOINT_TANGENT_HALF_STRIPS_NOT_FULL_CURVED_SURFACE',
++                coverage='FULL_DERIVED_STRIP_NOT_GAP_ONLY',physical_validation='PENDING'))
++        if len(row['cap_indices'])==2:
++            first,last=(caps[i] for i in row['cap_indices'])
++            r=last['inward_direction'];n=(-r[1],r[0]);p=last['endpoint_xy']
++            overlap=clip_polygon(first['polygon_xy'],r,p,0)
++            overlap=clip_polygon(overlap,tuple(-v for v in r),p,last['length_m'])
++            overlap=clip_polygon(overlap,n,p,last['left_extent_m'])
++            overlap=clip_polygon(overlap,tuple(-v for v in n),p,last['right_extent_m'])
++            row['cap_overlap_polygon_xy']=overlap;row['cap_overlap_area_m2']=polygon_area(overlap)
++        audit.append(row)
++    return caps,audit
++
++
++def add_line_surface(root,road_id,name,a,b,left,right):
++    length=math.dist(a,b)
++    if length<1e-8 or not all(math.isfinite(v) for v in (*a,*b,length,left,right)):
++        raise RoadConfigError('DEGENERATE_CONNECTION',name)
++    road=ET.SubElement(root,'road',dict(name=name,length=number(length),id=str(road_id),junction='-1'))
++    ET.SubElement(road,'link')
++    geom=ET.SubElement(ET.SubElement(road,'planView'),'geometry',dict(s='0',
++        x=number(a[0]),y=number(a[1]),hdg=number(math.atan2(b[1]-a[1],b[0]-a[0])),length=number(length)))
++    ET.SubElement(geom,'line')
++    ET.SubElement(ET.SubElement(road,'elevationProfile'),'elevation',dict(s='0',a='0',b='0',c='0',d='0'))
++    ET.SubElement(road,'lateralProfile')
++    section=ET.SubElement(ET.SubElement(road,'lanes'),'laneSection',dict(s='0'))
++    for side,lane_id,width in [('left',1,left),('center',0,0),('right',-1,right)]:
++        lane=ET.SubElement(ET.SubElement(section,side),'lane',dict(id=str(lane_id),
++            type='driving' if lane_id else 'none',level='false'))
++        ET.SubElement(lane,'link')
++        if lane_id:ET.SubElement(lane,'width',dict(sOffset='0',a=number(width),b='0',c='0',d='0'))
++        ET.SubElement(lane,'roadMark',dict(sOffset='0',type='none',weight='standard',color='white',width='0',laneChange='both'))
++
++
+ def build_road_world(document, origin_x, origin_y):
+     """Build all edges with exact native extents and explicit risk diagnostics.
+ 
+@@ -138,7 +271,7 @@
+     edges, settings = normal_edges(document), read_settings(document)
+     root=ET.fromstring(build_flat_ground_xodr(1,1,name="planning_sim_native_roads"))
+     template=root.find("road");root.remove(template)
+-    mapping=[]; risks=[]; groups={}; piece_count=0; connections=[];physical_length=0.0
++    mapping=[]; risks=[]; groups={}; piece_count=0; connections=[];physical_length=0.0;ports=[]
+     nodes={f['properties']['id']:tuple(float(v) for v in f['geometry']['coordinates'][:2])
+            for f in document['features'] if f['geometry']['type']=='Point'}
+     all_points=[]
+@@ -159,14 +292,16 @@
+             raise RoadConfigError('END_NODE_MISSING',edge_id)
+         node_points=tuple(nodes[n] for n in node_ids)
+         if key in groups:
+-            road_id,old_widths,old_nodes=groups[key]
++            road_id,old_widths,old_nodes,old_node_ids=groups[key]
+             if old_widths!=widths:
+                 raise RoadConfigError("SHARED_ROAD_CONFIG_CONFLICT", edge_id)
++            if old_node_ids!=node_ids:
++                raise RoadConfigError('SHARED_ROAD_NODE_ALIAS',edge_id)
+             if old_nodes!=node_points:
+                 raise RoadConfigError('SHARED_ROAD_NODE_CONFLICT',edge_id)
+             mapping.append(dict(edge_id=edge_id,road_id=road_id,reversed=reverse,shared=True))
+             continue
+-        road_id=len(groups)+1;groups[key]=(road_id,widths,node_points)
++        road_id=len(groups)+1;groups[key]=(road_id,widths,node_points,node_ids)
+         control=list(key[1]);all_points.extend(control)
+         # Add explicit physical connection pieces; original business control
+         # points and JSON topology remain byte-for-byte/structurally intact.
+@@ -185,13 +320,20 @@
+                 connections.append(dict(edge_id=edge_id,road_id=road_id,side=side,node_id=nid,
+                     node_xy=node,original_endpoint_xy=endpoint,length_m=distance,
+                     left_extent_m=widths[0],right_extent_m=widths[1],type='endpoint_bridge',bridge_road_id=1000000+len(connections)))
+-        if axis_span(all_points,max(max(w) for _,w,_ in groups.values()))>RESOURCE_LIMITS['maximum_axis_span_m']:
++        if axis_span(all_points,max(max(w) for _,w,_,_ in groups.values()))>RESOURCE_LIMITS['maximum_axis_span_m']:
+             raise RoadConfigError('ROAD_RESOURCE_BUDGET','maximum_axis_span_m exceeds 4096 including road widths')
+         budget=[RESOURCE_LIMITS['geometry_pieces']-piece_count-len(connections)]
+         if kind!='MultiPoint' and len(control)-1>budget[0]:
+             raise RoadConfigError('ROAD_RESOURCE_BUDGET', 'more than 2000 geometry pieces including endpoint bridges')
+         pieces=(cubic_pieces(control,piece_budget=budget) if kind=='MultiPoint' else
+                 [(cubic_pieces([a,b],piece_budget=budget)[0][0],0.0) for a,b in zip(control,control[1:])])
++        for side,nid,node,endpoint,cubic in [('start',node_ids[0],node_points[0],control[0],pieces[0][0]),
++                                           ('end',node_ids[1],node_points[1],control[-1],pieces[-1][0])]:
++            direction=(tuple(cubic[1][j]-cubic[0][j] for j in (0,1)) if side=='start' else
++                       tuple(cubic[-2][j]-cubic[-1][j] for j in (0,1)))
++            key=('NODE',nid) if math.dist(node,endpoint)<=1e-7 else ('ENDPOINT',road_id,side)
++            inward_widths=widths if side=='start' else tuple(reversed(widths))
++            ports.append(endpoint_port(key,edge_id,road_id,side,endpoint,direction,inward_widths))
+         # Bound the actual fitted curves, which may extend beyond the source hull.
+         all_points.extend(p for cubic,_ in pieces for p in cubic)
+         piece_count+=len(pieces)
+@@ -249,25 +391,28 @@
+     for connection in connections:
+         a,b=connection['node_xy'],connection['original_endpoint_xy']
+         dx,dy=b[0]-a[0],b[1]-a[1]
+-        road=ET.SubElement(root,'road',dict(name=connection['edge_id']+'_'+connection['side']+'_bridge',
+-            length=number(connection['length_m']),id=str(connection['bridge_road_id']),junction='-1'))
+-        ET.SubElement(road,'link')
+-        geom=ET.SubElement(ET.SubElement(road,'planView'),'geometry',dict(s='0',
+-            x=number(a[0]-origin_x),y=number(a[1]-origin_y),hdg=number(math.atan2(dy,dx)),
+-            length=number(connection['length_m'])))
+-        ET.SubElement(geom,'line')
+-        ET.SubElement(ET.SubElement(road,'elevationProfile'),'elevation',dict(s='0',a='0',b='0',c='0',d='0'))
+-        ET.SubElement(road,'lateralProfile')
+-        section=ET.SubElement(ET.SubElement(road,'lanes'),'laneSection',dict(s='0'))
+         # Align the bridge to the original road's canonical travel direction.
+         left,right=connection['left_extent_m'],connection['right_extent_m']
+         if connection['side']=='end':left,right=right,left
+-        for side,lane_id,width in [('left',1,left),('center',0,0),('right',-1,right)]:
+-            lane=ET.SubElement(ET.SubElement(section,side),'lane',dict(id=str(lane_id),
+-                type='driving' if lane_id else 'none',level='false'))
+-            ET.SubElement(lane,'link')
+-            if lane_id:ET.SubElement(lane,'width',dict(sOffset='0',a=number(width),b='0',c='0',d='0'))
+-            ET.SubElement(lane,'roadMark',dict(sOffset='0',type='none',weight='standard',color='white',width='0',laneChange='both'))
++        add_line_surface(root,connection['bridge_road_id'],connection['edge_id']+'_'+connection['side']+'_bridge',
++                         (a[0]-origin_x,a[1]-origin_y),(b[0]-origin_x,b[1]-origin_y),left,right)
++        ports.append(endpoint_port(('NODE',connection['node_id']),connection['edge_id'],
++            connection['bridge_road_id'],'start',a,(dx,dy),(left,right)))
++        ports.append(endpoint_port(('ENDPOINT',connection['road_id'],connection['side']),connection['edge_id'],
++            connection['bridge_road_id'],'end',b,(-dx,-dy),(right,left)))
++    caps,junction_audit=seam_connections(ports)
++    for cap in caps:
++        cap['bridge_road_id']=2000000+len(connections)
++        connections.append(cap)
++        a,b=cap['start_xy'],cap['end_xy'];all_points.extend((a,b))
++        physical_length+=cap['length_m']
++        check_resource_budget(dict(geometry_pieces=piece_count+len(connections),
++            total_road_length_m=physical_length,maximum_axis_span_m=axis_span(all_points,max(max(w) for _,w,_,_ in groups.values())),xodr_bytes=0))
++        add_line_surface(root,cap['bridge_road_id'],cap['edge_id']+'_'+cap['side']+'_seam',
++            (a[0]-origin_x,a[1]-origin_y),(b[0]-origin_x,b[1]-origin_y),cap['left_extent_m'],cap['right_extent_m'])
++    for row in junction_audit:
++        if 'cap_indices' in row:
++            row['seam_road_ids']=[caps[i]['bridge_road_id'] for i in row.pop('cap_indices')]
+     piece_count+=len(connections)
+     if piece_count>RESOURCE_LIMITS['geometry_pieces']:
+         raise RoadConfigError('ROAD_RESOURCE_BUDGET','more than 2000 geometry pieces including endpoint bridges')
+@@ -279,7 +424,7 @@
+     xml=ET.tostring(root,encoding='unicode',xml_declaration=True)+'\n'
+     # A Bezier lies in its control-point hull. Expanding both axes by the
+     # largest side extent conservatively includes every strip and bridge.
+-    maximum_extent=max(max(widths) for _,widths,_ in groups.values())
++    maximum_extent=max(max(widths) for _,widths,_,_ in groups.values())
+     metrics=dict(geometry_pieces=piece_count,
+                  total_road_length_m=sum(float(road.get('length')) for road in root.findall('road')),
+                  maximum_axis_span_m=axis_span(all_points,maximum_extent),
+@@ -289,4 +434,5 @@
+         generator=GENERATOR_VERSION,mesh_parameters=MESH_PARAMETERS,edge_mapping=mapping,
+         risks=risks,geometry_pieces=piece_count,static_validation='PASS_GENERATED_GEOMETRY',physical_validation='PENDING',
+         resource_budget=dict(limits=RESOURCE_LIMITS.copy(),measured=metrics,status='PASS_STATIC_BUDGET'),
+-        derived_connections=connections,connections='EXPLICIT_ENDPOINT_BRIDGES_JUNCTION_COVERAGE_PENDING')
++        derived_connections=connections,junction_audit=junction_audit,
++        connections='EXPLICIT_ENDPOINT_BRIDGES_AND_SEAMS_JUNCTION_COVERAGE_PENDING')

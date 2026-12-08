@@ -1,0 +1,69 @@
+{
+  "status": "READY_FOR_IMPLEMENTATION_AFTER_CALIBRATION_FREEZE",
+  "requirements": [
+    "ET7-D01",
+    "ET7-D02",
+    "ET7-D04",
+    "ET7-H04",
+    "ET7-H05"
+  ],
+  "reviewer": "/root/et7_review",
+  "scope": "Read-only observation, source-owned metadata/history and trusted UI projection; no business decision or control changes",
+  "items": [
+    {
+      "gap": "CONTROL_REJECT missing UI catalogue and input-flow health semantics",
+      "implementation": [
+        "Register six actual ControlGate rejection reasons in UI",
+        "Active rejection changes OK candidate to DEGRADED, preserving FAULT/UNKNOWN precedence",
+        "Reset recovery at actual rejection and at valid input clearing active rejection, including between-snapshot case",
+        "Preserve source request/actual task+epoch+sequence/stamp evidence into history; do not claim rejected request succeeded"
+      ],
+      "tests": [
+        "each of six actual rejection branches",
+        "reject then valid between two snapshots still resets recovery",
+        "rejection while previous accepted output remains valid",
+        "unmapped reason remains UNKNOWN/UI gray"
+      ]
+    },
+    {
+      "gap": "Original operation failure/rejection missing unified history",
+      "implementation": [
+        "Scene/runtime original response and terminal OperationStatus outlets emit completed request events without inventing work progress or module FAULT",
+        "Include actual producer, original operation ID if present, request/actual epoch, task/object/motion and original result code",
+        "Coordinator root uses existing DiagnosticAuthority.record and its existing JSONL journal with own authority identity; never labels itself child scene/map_server",
+        "For UI projection, read only the verified authority session journal with bounded consumption and explicit incomplete/history state; existing unverified OperationStatus is not promoted to trusted diagnostics"
+      ],
+      "tests": [
+        "synchronous rejection and accepted-then-failed operation",
+        "two concurrent operation IDs remain distinct",
+        "recording errors/NaN cannot escape into business callbacks",
+        "coordinator rollback result retains actual root producer",
+        "authority exit makes projection historical; wrong session/identity rejected"
+      ]
+    },
+    {
+      "gap": "runtime generic lock hides actual branch reasons",
+      "implementation": [
+        "Observe existing collision, collision-record failure, stale-context rejection, moving-context rejection, epoch-change-with-motion and old-identity refusal at actual branches",
+        "Keep original SAFETY_LOCK_ACTIVE separate; do not fabricate cause links or unlock safety",
+        "Preserve original branch task/epoch/frame and recovery semantics"
+      ],
+      "tests": [
+        "source branch executes once",
+        "original fault/return unchanged",
+        "independent reasons coexist and histories retain evidence"
+      ]
+    },
+    {
+      "gap": "Formal fault catalogue remains all PENDING",
+      "implementation": [
+        "Create traceable mapping from old candidate literals and native enums to actual source classifiers and emitters",
+        "Separate stage text, request rejection, dependency fault, module fault, intentional UNKNOWN and unimplemented detection",
+        "Link actual trigger, severity, scope, safety action, recovery and evidence level; do not infer runtime coverage from enum existence",
+        "Retain resource-over-limit detection as separately unimplemented pending calibration/gates"
+      ]
+    }
+  ],
+  "compatibility": "Prefer existing ModuleHealth evidence/history and existing authority journal extensible kind. No ROS business interface, scene v5, process owner or 8-process/11-module binding change. A new DDS authority-event protocol would require concrete interface approval and is not this plan.",
+  "known_additional_need": "Python IssueLedger recovery currently replaces event evidence; preserve original metadata and append recovery timestamp, analogous to prior native fix. Scene dependency events should include actual task and tracker reason when available."
+}

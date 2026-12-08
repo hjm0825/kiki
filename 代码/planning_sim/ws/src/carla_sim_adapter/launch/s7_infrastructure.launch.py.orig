@@ -1,0 +1,49 @@
+"""Start the S7 CARLA runtime and scene/task gateway."""
+
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, ExecuteProcess
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    python_executable = LaunchConfiguration("python_executable")
+    parameters = LaunchConfiguration("parameters")
+    scene_epoch = LaunchConfiguration("scene_epoch")
+    return LaunchDescription([
+        DeclareLaunchArgument(
+            "python_executable",
+            default_value="/home/leador/planning_sim/venv/bin/python",
+            description="Interpreter containing both CARLA and rclpy",
+        ),
+        DeclareLaunchArgument(
+            "parameters",
+            default_value=PathJoinSubstitution([
+                FindPackageShare("carla_sim_adapter"), "config", "s4_runtime.yaml",
+            ]),
+        ),
+        DeclareLaunchArgument("scene_epoch", default_value="1"),
+        ExecuteProcess(
+            cmd=[
+                python_executable, "-m", "carla_sim_adapter.runtime_node",
+                "--ros-args", "--params-file", parameters,
+                "-p", "control_allowed:=true",
+                "-p", "require_control_lease:=true",
+                # Match SceneState's idle context from the first tick.  The
+                # quotes are part of the ROS argument and encode an empty
+                # string without producing the invalid `task_id:=` override.
+                "-p", "task_id:=''",
+                "-p", ["scene_epoch:=", scene_epoch],
+                "-p", "spawn_test_obstacles:=false",
+            ],
+            output="screen",
+        ),
+        Node(
+            package="carla_sim_adapter",
+            executable="carla-scene-manager",
+            name="carla_scene_manager",
+            output="screen",
+            parameters=[{"use_sim_time": True}],
+        ),
+    ])

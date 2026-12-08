@@ -1,0 +1,624 @@
+--- snapshot/ws/src/geo_lib/package.xml
++++ ws/src/geo_lib/package.xml
+@@ -9,10 +9,10 @@
+   
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   
+-  <depend>eigen3</depend>
++  <depend>eigen</depend>
+   <depend>boost</depend>
+   
+   <export>
+     <build_type>ament_cmake</build_type>
+   </export>
+-</package>+</package>
+--- snapshot/ws/src/global_path_planner/route_planner/package.xml
++++ ws/src/global_path_planner/route_planner/package.xml
+@@ -16,6 +16,7 @@
+ 
+   <!-- messages -->
+   <depend>geometry_msgs</depend>
++  <depend>nav_msgs</depend>
+   <depend>sensor_msgs</depend>
+   <depend>std_srvs</depend>
+ 
+@@ -36,7 +37,9 @@
+   <depend>geo_lib</depend>
+   <depend>pcl_ros</depend>
+   <depend>pcl_conversions</depend>
+-  <depend>glog</depend>
++  <depend>libgoogle-glog-dev</depend>
++  <depend>libpcl-all-dev</depend>
++  <depend>libflann-dev</depend>
+ 
+ 
+   <test_depend>ament_cmake_gtest</test_depend>
+@@ -48,4 +51,3 @@
+     <build_type>ament_cmake</build_type>
+   </export>
+ </package>
+-
+--- snapshot/ws/src/global_path_planner/route_planner/src/route_planner.cpp
++++ ws/src/global_path_planner/route_planner/src/route_planner.cpp
+@@ -2065,6 +2065,7 @@
+ 					}
+ 				}				
+ 				curve.type = edgetmp.type;//将边的信息放入curve中
++				curve.id = edgetmp.id;
+ 				curve.limit = edgetmp.limit;
+ 				curve.params = edgetmp.params;
+ 				pathcost += edgetmp.weight;
+--- snapshot/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
++++ ws/src/local_path_planner/local_path_planner/CMakeLists.txt
+@@ -1,5 +1,8 @@
+ cmake_minimum_required(VERSION 3.8)
+ project(local_path_planner)
++
++set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+   add_compile_options(-Wall -Wextra -Wpedantic)
+--- snapshot/ws/src/local_path_planner/local_path_planner/package.xml
++++ ws/src/local_path_planner/local_path_planner/package.xml
+@@ -2,7 +2,7 @@
+ <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+ <package format="3">
+   <name>local_path_planner</name>
+-  <version>1.9.022</version>
++  <version>1.9.22</version>
+   <description>TODO: Package description</description>
+   <maintainer email="tan@todo.todo">tan</maintainer>
+   <license>TODO: License declaration</license>
+@@ -12,7 +12,7 @@
+   <depend>geometry_msgs</depend>
+   <depend>tf2</depend>
+   <depend>nav_msgs</depend>
+-  <depend>glog</depend>
++  <depend>libgoogle-glog-dev</depend>
+   <depend>sta_common_msgs</depend>
+   <depend>ld_sensor_msgs</depend>
+   <depend>location_msgs</depend>
+@@ -21,11 +21,11 @@
+   <depend>sta_nav_msgs</depend>
+   <depend>vcu_msgs</depend>
+   <depend>geo_lib</depend>
+-  <depend>pcl</depend>
++  <depend>libpcl-all-dev</depend>
+ <depend>pcl_ros</depend>
+ <depend>tf2_ros</depend>
+ <depend>pcl_conversions</depend>
+-<depend>OpenCV</depend>
++<depend>libopencv-dev</depend>
+ <depend>cv_bridge</depend>
+ <depend>image_transport</depend>
+ <depend>sta_nav_srvs</depend>
+--- snapshot/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -1096,11 +1096,26 @@
+ void LocalPathPlanner::cloudCB(const sensor_msgs::msg::PointCloud2::SharedPtr
+                                    point)  // 修改：消息类型和指针类型
+ {
++  // PCL 1.12 的 transformPointCloud() 无法安全处理 width=0、height=1
++  // 的合法空 PointCloud2，会在计算输出布局时触发 SIGFPE。空点云在无障碍
++  // 场景中是正常输入，直接清空障碍缓存即可。
++  if (point->width == 0 || point->height == 0 || point->data.empty()) {
++    obs_points_.clear();
++    LOG_EVERY_N(INFO, 500)
++        << "[INPUT /segmented_cloud_pure] empty cloud, obstacle cache cleared";
++    return;
++  }
++
+   pcl::PointCloud<pcl::PointXYZ> tmp;
+   pcl::fromROSMsg(*point, tmp);
+   std::vector<int> mapping;
+ 
+   pcl::removeNaNFromPointCloud(tmp, tmp, mapping);  // 必须要移除NAN点
++
++  if (tmp.empty()) {
++    obs_points_.clear();
++    return;
++  }
+ 
+   Eigen::Affine3f transform_1 = Eigen::Affine3f::Identity();
+   transform_1.translation() << lidar_x_, lidar_y_, lidar_z_;
+@@ -1181,15 +1196,19 @@
+ void LocalPathPlanner::odomCallback(
+     const nav_msgs::msg::Odometry::SharedPtr msg)  // 修改：消息类型和指针类型
+ {
+-  robot_raw_speed_ = msg->twist.twist.linear.x;
++  constexpr double kStationarySpeedEpsilon = 1e-4;
++  const double measured_speed = msg->twist.twist.linear.x;
++  robot_raw_speed_ = std::fabs(measured_speed) < kStationarySpeedEpsilon
++                         ? 0.0
++                         : measured_speed;
+   // imposible value
+-  if ((msg->twist.twist.linear.x > 2 * cfg_max_linear) ||
+-      (msg->twist.twist.linear.x < -2 * cfg_max_linear_back) ||
+-      (direct_ == 1 && msg->twist.twist.linear.x < 0) ||
+-      (direct_ == 2 && msg->twist.twist.linear.x > 0)) {
++  if ((robot_raw_speed_ > 2 * cfg_max_linear) ||
++      (robot_raw_speed_ < -2 * cfg_max_linear_back) ||
++      (direct_ == 1 && robot_raw_speed_ < 0) ||
++      (direct_ == 2 && robot_raw_speed_ > 0)) {
+     auto node = node_;
+     if (node)
+-		LOG(WARNING) << "ERRORCODE007 [输入异常] odom速度异常被过滤: raw_speed=" << std::fixed << std::setprecision(3) << msg->twist.twist.linear.x << ", cfg_max=" << cfg_max_linear << ", cfg_max_back=" << cfg_max_linear_back << ", direct=" << direct_;
++		LOG(WARNING) << "ERRORCODE007 [输入异常] odom速度异常被过滤: raw_speed=" << std::fixed << std::setprecision(3) << robot_raw_speed_ << ", cfg_max=" << cfg_max_linear << ", cfg_max_back=" << cfg_max_linear_back << ", direct=" << direct_;
+     return;
+   }
+   // robot_real_speed_ is not stable, do filter
+@@ -2070,7 +2089,11 @@
+   transform_2.rotate(
+       Eigen::AngleAxisf(tf2::getYaw(current_pose_.orientation),
+                         Eigen::Vector3f::UnitZ()));  // 修改：使用tf2::getYaw
+-  pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  // 无障碍时缓存为空；PCL 1.12 的 assign 会对 width=0 做除法。
++  // tmp_points 是本周期新建的空云，仍需继续清空下面的全局障碍缓存。
++  if (!obs_points_.empty()) {
++    pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  }
+   global_obs_points_.clear();
+   for (pcl::PointCloud<pcl::PointXYZ>::const_iterator item = tmp_points.begin();
+        item != tmp_points.end(); item++) {
+@@ -6863,7 +6886,11 @@
+   transform_2.rotate(Eigen::AngleAxisf(
+       tf2::getYaw(current_pose_.orientation),  // 修改：使用tf2::getYaw
+       Eigen::Vector3f::UnitZ()));
+-  pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  // 无障碍时缓存为空；PCL 1.12 的 assign 会对 width=0 做除法。
++  // tmp_points 是本周期新建的空云，仍需继续清空下面的全局障碍缓存。
++  if (!obs_points_.empty()) {
++    pcl::transformPointCloud(obs_points_, tmp_points, transform_2);
++  }
+   global_obs_points_.clear();
+   for (pcl::PointCloud<pcl::PointXYZ>::const_iterator item = tmp_points.begin();
+        item != tmp_points.end(); item++) {
+--- snapshot/ws/src/local_path_planner/local_path_planner/src/main.cpp
++++ ws/src/local_path_planner/local_path_planner/src/main.cpp
+@@ -1,5 +1,7 @@
+ #include <memory>
+ #include <string>
++#include <cstdlib>
++#include <filesystem>
+ #include <chrono>
+ #include <thread>
+ #include <ctime>
+@@ -33,23 +35,22 @@
+ 
+ static bool createDirectory(const std::string &dir_path)
+ {
+-	if (std::system(("mkdir -p " + dir_path).c_str()) != 0)
+-	{
+-		return false;
+-	}
+-	if (std::system(("chmod -R 777 " + dir_path).c_str()) != 0)
+-	{
+-		return false;
+-	}
+-	return true;
++	std::error_code error;
++	std::filesystem::create_directories(dir_path, error);
++	return !error;
+ }
+ 
+ int main(int argc, char** argv)
+ {
+ 	rclcpp::init(argc, argv);
+ 
+-	// ========== 原有日志目录创建和 glog 初始化 ==========
+-	std::string log_dir = std::string("/opt/leador/logs/") + getCurrentDateStr() + "/local_path_planner";
++	const char *ros_log_dir = std::getenv("ROS_LOG_DIR");
++	const std::filesystem::path log_root =
++		ros_log_dir && ros_log_dir[0] != '\0'
++		? std::filesystem::path(ros_log_dir)
++		: std::filesystem::path("/tmp/planning_sim_logs");
++	std::string log_dir =
++		(log_root / getCurrentDateStr() / "local_path_planner").string();
+ 	std::string log_file_prefix = log_dir + "/local_path_planner_";
+ 	if (!createDirectory(log_dir)) return 1;
+ 	FLAGS_max_log_size = 10;
+--- snapshot/ws/src/messages/ld_control_feedback_msgs/CMakeLists.txt
++++ ws/src/messages/ld_control_feedback_msgs/CMakeLists.txt
+@@ -13,4 +13,6 @@
+   DEPENDENCIES std_msgs geometry_msgs
+ )
+ 
++ament_export_dependencies(rosidl_default_runtime)
++
+ ament_package()
+--- snapshot/ws/src/messages/ld_control_feedback_msgs/package.xml
++++ ws/src/messages/ld_control_feedback_msgs/package.xml
+@@ -14,4 +14,7 @@
+   
+   <depend>std_msgs</depend>
+   <depend>geometry_msgs</depend>
++  <export>
++    <build_type>ament_cmake</build_type>
++  </export>
+ </package>
+--- snapshot/ws/src/messages/ld_decider_msgs/package.xml
++++ ws/src/messages/ld_decider_msgs/package.xml
+@@ -25,4 +25,7 @@
+   <!-- 测试依赖（可选） -->
+   <test_depend>ament_lint_auto</test_depend>
+   <test_depend>ament_lint_common</test_depend>
++  <export>
++    <build_type>ament_cmake</build_type>
++  </export>
+ </package>
+--- snapshot/ws/src/messages/ld_planning_msgs/CMakeLists.txt
++++ ws/src/messages/ld_planning_msgs/CMakeLists.txt
+@@ -28,4 +28,6 @@
+   DEPENDENCIES std_msgs geometry_msgs
+ )
+ 
++ament_export_dependencies(rosidl_default_runtime)
++
+ ament_package()
+--- snapshot/ws/src/messages/ld_planning_msgs/package.xml
++++ ws/src/messages/ld_planning_msgs/package.xml
+@@ -10,10 +10,11 @@
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   <build_depend>rosidl_default_generators</build_depend>
+   <exec_depend>rosidl_default_runtime</exec_depend>
+-  <build_depend>vehicle_msgs</build_depend>
+-  <exec_depend>vehicle_msgs</exec_depend>
+   <member_of_group>rosidl_interface_packages</member_of_group>
+   
+   <depend>std_msgs</depend>
+   <depend>geometry_msgs</depend>
++  <export>
++    <build_type>ament_cmake</build_type>
++  </export>
+ </package>
+--- snapshot/ws/src/messages/robot_network/package.xml
++++ ws/src/messages/robot_network/package.xml
+@@ -7,30 +7,12 @@
+   <maintainer email="leador@mybull.com">leador</maintainer>
+   <license>Apache-2.0</license>
+ 
+-  <!-- 核心编译依赖（与ROS1对齐） -->
++  <!-- ROS2 interface dependencies -->
+   <buildtool_depend>ament_cmake</buildtool_depend>
+-  <build_depend>rclcpp</build_depend>
+-  <build_depend>std_msgs</build_depend>
+   <build_depend>rosidl_default_generators</build_depend>
+-  <build_depend>cv_bridge</build_depend>
+-  <build_depend>Boost</build_depend>
+-  <build_depend>OpenCV</build_depend>
+-  <build_depend>pcl_conversions</build_depend>
+-  <build_depend>qtbase5-dev</build_depend>
+-  <build_depend>libjsoncpp-dev</build_depend>
+-  <build_depend>libglog-dev</build_depend>
+-
+-  <!-- 运行依赖（与ROS1对齐） -->
+-  <exec_depend>rclcpp</exec_depend>
+-  <exec_depend>std_msgs</exec_depend>
++  <depend>std_msgs</depend>
++  <depend>geometry_msgs</depend>
+   <exec_depend>rosidl_default_runtime</exec_depend>
+-  <exec_depend>cv_bridge</exec_depend>
+-  <exec_depend>libboost-system-dev</exec_depend>
+-  <exec_depend>libopencv-dev</exec_depend>
+-  <exec_depend>libpcl-conversions-dev</exec_depend>
+-  <exec_depend>qtbase5-dev</exec_depend>
+-  <exec_depend>libjsoncpp-dev</exec_depend>
+-  <exec_depend>libglog-dev</exec_depend>
+ 
+   <!-- 接口包标识（必须） -->
+   <member_of_group>rosidl_interface_packages</member_of_group>
+@@ -38,4 +20,8 @@
+   <!-- 测试依赖（可选） -->
+   <test_depend>ament_lint_auto</test_depend>
+   <test_depend>ament_lint_common</test_depend>
++
++  <export>
++    <build_type>ament_cmake</build_type>
++  </export>
+ </package>
+--- snapshot/ws/src/move_base/package.xml
++++ ws/src/move_base/package.xml
+@@ -31,11 +31,10 @@
+   <depend>std_msgs</depend>
+   <depend>builtin_interfaces</depend>
+   <depend>ld_planning_msgs</depend>
+-  
+-  <build_depend>glog</build_depend>
+-  <exec_depend>glog</exec_depend>
+ 
+   <!-- 自定义消息包依赖 -->
++  <depend>move_base_msgs</depend>
++  <depend>sta_common_msgs</depend>
+   <depend>sta_control_msgs</depend>
+   <depend>sta_nav_msgs</depend>
+   <depend>sta_ui_msgs</depend>
+@@ -46,7 +45,7 @@
+   <depend>communication_msgs</depend>
+ 
+   <!-- 第三方库依赖 -->
+-  <depend>libeigen3-dev</depend>
++  <depend>eigen</depend>
+   <depend>libgoogle-glog-dev</depend>
+   <depend>libboost-system-dev</depend>
+   <depend>libboost-thread-dev</depend>
+--- snapshot/ws/src/move_base/src/move_base.cpp
++++ ws/src/move_base/src/move_base.cpp
+@@ -1402,8 +1402,9 @@
+   publish_global_path(plan);
+   
+   for (size_t i = 0; i < ori_route_.curves.size(); ++i) {
+-    RCLCPP_INFO(this->get_logger(), "curve # %zu id: %d direct: %d",
+-                i, ori_route_.curves[i].id, ori_route_.curves[i].limit.direct);
++    RCLCPP_INFO(this->get_logger(), "curve # %zu id: %s direct: %d",
++                i, ori_route_.curves[i].id.c_str(),
++                ori_route_.curves[i].limit.direct);
+     LOG(INFO) << "curve # " << (i) << " id: " << (ori_route_.curves[i].id) << " direct: " << (ori_route_.curves[i].limit.direct);
+   }
+   
+@@ -2380,7 +2381,8 @@
+   // ctx.feedback.statecode = 23;
+   // ctx.goal_handle->publish_feedback(std::make_shared<MoveBaseAction::Feedback>(ctx.feedback));
+   if (ctx.goal_handle->is_canceling()) {
+-    // ctx.goal_handle->canceled(std::make_shared<MoveBaseAction::Result>());
++    // Complete the ROS action cancellation; physical stop is verified separately.
++    ctx.goal_handle->canceled(std::make_shared<MoveBaseAction::Result>());
+   } else {
+     ctx.goal_handle->abort(std::make_shared<MoveBaseAction::Result>());
+   }
+@@ -2422,7 +2424,9 @@
+     RCLCPP_INFO(this->get_logger(), "haldle_goal_reached");
+     LOG(INFO) << "haldle_goal_reached";
+     reset_state();
+-    ctx.goal_handle->succeed(std::make_shared<MoveBaseAction::Result>());
++    auto result = std::make_shared<MoveBaseAction::Result>();
++    result->finsh = true;
++    ctx.goal_handle->succeed(result);
+     return ExecAction::EXIT_FUNC;
+   }
+ 
+@@ -2481,7 +2485,9 @@
+       reset_state();
+       RCLCPP_INFO(this->get_logger(), "goal is close to start, do not need move. dis: %f", goal2start);
+       LOG(INFO) << "goal is close to start, do not need move. dis: " << (goal2start);
+-      ctx.goal_handle->succeed(std::make_shared<MoveBaseAction::Result>());
++      auto result = std::make_shared<MoveBaseAction::Result>();
++      result->finsh = true;
++      ctx.goal_handle->succeed(result);
+       return false;
+     }
+   }
+@@ -2510,7 +2516,9 @@
+         reset_state();
+         RCLCPP_INFO(this->get_logger(), "same_mode, do not need move");
+         LOG(INFO) << "same_mode, do not need move";
+-        ctx.goal_handle->succeed(std::make_shared<MoveBaseAction::Result>());
++        auto result = std::make_shared<MoveBaseAction::Result>();
++        result->finsh = true;
++        ctx.goal_handle->succeed(result);
+         return false;
+       }
+       send_action_result(false);
+@@ -2696,7 +2704,8 @@
+     RCLCPP_INFO(this->get_logger(), "curve: %d/%zu", ori_curve_index_.load(), ori_route_.curves.size());
+     LOG(INFO) << "curve: " << (ori_curve_index_.load()) << "/" << (ori_route_.curves.size());
+     for (size_t i = 0; i < ori_route_.curves.size(); ++i) {
+-      RCLCPP_INFO(this->get_logger(), "%zu curve: %d", i, ori_route_.curves[i].id);
++      RCLCPP_INFO(this->get_logger(), "%zu curve: %s", i,
++                  ori_route_.curves[i].id.c_str());
+       LOG(INFO) << (i) << " curve: " << (ori_route_.curves[i].id);
+     }
+   }
+@@ -2818,7 +2827,9 @@
+       LOG(INFO) << "action over";
+       send_action_result(true);
+       reset_state();
+-      ctx.goal_handle->succeed(std::make_shared<MoveBaseAction::Result>());
++      auto result = std::make_shared<MoveBaseAction::Result>();
++      result->finsh = true;
++      ctx.goal_handle->succeed(result);
+       // 设置 error_code 为特殊值让调用方知道需要 return
+       ctx.error_code = ErrorCode::ERROR_ACTION_OVER;
+     }
+@@ -2901,7 +2912,8 @@
+     LOG(INFO) << "decider_target_speed: " << (target_speed);
+     RCLCPP_INFO(this->get_logger(), "decider_emergency_brake: %d", is_stop);
+     LOG(INFO) << "decider_emergency_brake: " << (is_stop);
+-    RCLCPP_INFO(this->get_logger(), "current_scene_type: %d", decision_output.current_scene_type);
++    RCLCPP_INFO(this->get_logger(), "current_scene_type: %d",
++                static_cast<int>(decision_output.current_scene_type));
+     LOG(INFO) << "current_scene_type: " << static_cast<int>(decision_output.current_scene_type);
+ 
+     // 阶段2: 发布 DeciderOutput
+@@ -3136,7 +3148,9 @@
+       reset_state();
+       RCLCPP_INFO(this->get_logger(), "just_for_plan over");
+       LOG(INFO) << "just_for_plan over";
+-      goal_handle->succeed(std::make_shared<MoveBaseAction::Result>());
++      auto result = std::make_shared<MoveBaseAction::Result>();
++      result->finsh = true;
++      goal_handle->succeed(result);
+       return;
+     }
+ 
+@@ -3627,4 +3641,4 @@
+   }
+ }
+ 
+-}  // namespace move_base_ros2+}  // namespace move_base_ros2
+--- snapshot/ws/src/move_base/src/move_base_node.cpp
++++ ws/src/move_base/src/move_base_node.cpp
+@@ -29,6 +29,7 @@
+ 
+ #include <memory>
+ #include <string>
++#include <cstdlib>
+ #include <filesystem>
+ #include <unistd.h>
+ #include "rclcpp/rclcpp.hpp"
+@@ -61,22 +62,19 @@
+ 
+ static bool createDirectory(const std::string &dir_path)
+ {
+-    if (std::system(("mkdir -p " + dir_path).c_str()) != 0)
+-    {
+-        // RCLCPP_ERROR(this->get_logger(), "Failed to create directory: %s", dir_path.c_str());
+-        return false;
+-    }
+-    if (std::system(("chmod -R 777 " + dir_path).c_str()) != 0)
+-    {
+-        // RCLCPP_ERROR(this->get_logger(), "Failed to set permissions for directory: %s", dir_path.c_str());
+-        return false;
+-    }
+-    return true;
++    std::error_code error;
++    std::filesystem::create_directories(dir_path, error);
++    return !error;
+ }
+ 
+ int main(int argc, char** argv){
+-    // 按规范构建日志目录：/opt/leador/logs/YYYYMMDD/move_base/
+-    std::string log_dir = std::string("/opt/leador/logs/") + getCurrentDateStr() + "/move_base";
++    const char *ros_log_dir = std::getenv("ROS_LOG_DIR");
++    const std::filesystem::path log_root =
++        ros_log_dir && ros_log_dir[0] != '\0'
++        ? std::filesystem::path(ros_log_dir)
++        : std::filesystem::path("/tmp/planning_sim_logs");
++    std::string log_dir =
++        (log_root / getCurrentDateStr() / "move_base").string();
+     std::string log_file_path = log_dir + "/move_base_";
+     // 创建目录
+     if (!createDirectory(log_dir))
+@@ -121,4 +119,4 @@
+     google::ShutdownGoogleLogging();
+ 
+     return 0;
+-}+}
+--- snapshot/ws/src/route_map_server/include/map_server.h
++++ ws/src/route_map_server/include/map_server.h
+@@ -36,6 +36,8 @@
+     std::unique_ptr<RouteMap> _route_map;
+     bool _continuously_pub_map;
+     std::string _last_map_path; // last_map.txt的路径
++    std::string _map_root;
++    std::string _map_file;
+ 
+     bool serverCallback(
+         const std::shared_ptr<route_map_srvs::srv::GetRouteMap::Request> req,
+--- snapshot/ws/src/route_map_server/package.xml
++++ ws/src/route_map_server/package.xml
+@@ -17,8 +17,8 @@
+   <depend>geo_lib</depend>
+   <depend>route_map_srvs</depend>
+   <depend>tf2_geometry_msgs</depend>
+-  <depend>jsoncpp</depend>
+-  <depend>libglog-dev</depend>
++  <depend>libjsoncpp-dev</depend>
++  <depend>libgoogle-glog-dev</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>
+--- snapshot/ws/src/route_map_server/src/main.cpp
++++ ws/src/route_map_server/src/main.cpp
+@@ -1,6 +1,7 @@
+ #include "map_server.h"
+ #include <heart_beat_publisher.h>
+ #include <glog/logging.h>
++#include <cstdlib>
+ #include <filesystem>
+ 
+ static void SignalHandle(const char *data, int size)
+@@ -28,15 +29,9 @@
+ // 创建日志目录
+ static bool createDirectory(const std::string &dir_path)
+ {
+-    if (std::system(("mkdir -p " + dir_path).c_str()) != 0)
+-    {
+-        return false;
+-    }
+-    if (std::system(("chmod -R 777 " + dir_path).c_str()) != 0)
+-    {
+-        return false;
+-    }
+-    return true;
++    std::error_code error;
++    std::filesystem::create_directories(dir_path, error);
++    return !error;
+ }
+ 
+ // 获取当前日期字符串，格式为 YYYYMMDD
+@@ -56,7 +51,13 @@
+ 
+     // glog
+     FLAGS_max_log_size = 100;
+-    std::string log_path = "/opt/leador/logs/" + getCurrentDateStr() + "/" + "route_map_server";
++    const char *ros_log_dir = std::getenv("ROS_LOG_DIR");
++    const std::filesystem::path log_root =
++        ros_log_dir && ros_log_dir[0] != '\0'
++        ? std::filesystem::path(ros_log_dir)
++        : std::filesystem::path("/tmp/planning_sim_logs");
++    std::string log_path =
++        (log_root / getCurrentDateStr() / "route_map_server").string();
+     std::string log_file_path = log_path + "/route_map_server_";
+     if (!createDirectory(log_path))
+     {
+--- snapshot/ws/src/route_map_server/src/map_server.cpp
++++ ws/src/route_map_server/src/map_server.cpp
+@@ -1,4 +1,5 @@
+ #include "map_server.h"
++#include <filesystem>
+ #include <glog/logging.h>
+ #include <malloc.h>
+ 
+@@ -6,18 +7,33 @@
+ {
+     this->declare_parameter("continuously_pub_map", true);
+     this->declare_parameter("last_map_path", "/opt/leador/maps/last_map.txt");
++    this->declare_parameter("map_root", "/opt/leador/maps");
++    this->declare_parameter("map_name", "");
++    this->declare_parameter("map_file", "");
+     _continuously_pub_map = this->get_parameter("continuously_pub_map").as_bool();
+     _last_map_path = this->get_parameter("last_map_path").as_string();
++    _map_root = this->get_parameter("map_root").as_string();
++    _map_file = this->get_parameter("map_file").as_string();
+ 
+-    std::string map_name;
+-    // 根据last_map.txt获取当前地图名
+-    std::ifstream last_map_file(_last_map_path);
+-    if (last_map_file.is_open())
++    std::string map_name = this->get_parameter("map_name").as_string();
++    if (!_map_file.empty())
+     {
+-        std::getline(last_map_file, map_name);
+-        last_map_file.close();
+-        std::string route_map_path = "/opt/leador/maps/" + map_name + "/shapefile/map.json";
+-        _route_map = std::make_unique<RouteMap>(map_name, route_map_path);
++        if (map_name.empty())
++            map_name = std::filesystem::path(_map_file).stem().string();
++        _route_map = std::make_unique<RouteMap>(map_name, _map_file);
++    }
++    else
++    {
++        // 保留原部署模式：根据 last_map.txt 选择地图。
++        std::ifstream last_map_file(_last_map_path);
++        if (last_map_file.is_open())
++        {
++            std::getline(last_map_file, map_name);
++            last_map_file.close();
++            std::string route_map_path =
++                _map_root + "/" + map_name + "/shapefile/map.json";
++            _route_map = std::make_unique<RouteMap>(map_name, route_map_path);
++        }
+     }
+ 
+     // 创建地图数据发布器
+@@ -115,7 +131,8 @@
+     }
+     else
+     {
+-        std::string route_map_path = "/opt/leador/maps/" + map_name + "/shapefile/map.json";
++        std::string route_map_path =
++            _map_root + "/" + map_name + "/shapefile/map.json";
+         // No map, create map object
+         if (!_route_map)
+         {

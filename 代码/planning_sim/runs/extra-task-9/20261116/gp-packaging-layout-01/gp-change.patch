@@ -1,0 +1,346 @@
+diff --git a/route_planner/tools/README.md b/route_planner/tools/README.md
+index 795255b..883ffd3 100644
+--- a/route_planner/tools/README.md
++++ b/route_planner/tools/README.md
+@@ -12,6 +12,18 @@ Default diagnostics is OFF. OFF excludes both module health and the `/diagnostic
+ 
+ For isolated builds without system installation, pass `--dependency-deb /path/to/existing.deb` for each existing custom dependency, including their custom transitive dependencies. These files are extracted locally. Only generated installation metadata is relocated; no message, header or library is changed. Repeated package providers and architecture mismatches fail. Installed system dependencies remain required. The builder records actual DEB versions and SHA256, as build evidence only. The GP DEB intentionally has no Depends or Pre-Depends field: installation does not check or install dependencies or enforce their versions. The deployment owner must prepare the actual runtime dependencies; installation success does not prove runtime readiness. CMake dependency lookup and build/runtime-library resolution remain in place.
+ 
+-Outputs default to `<workspace>/build_out/gp-r1.3-off` (or `on`); an existing output directory is refused. Use `--output-root /new/output/path` for another build. Keep the new directory outside source. Output contains the GP DEB, receipt, standalone two-package source archive, build/test results and dependency extracts. No system install or cleanup is performed. Recover by unpacking the source archive under a new workspace's `src/`, then run its `route_planner/make.sh` with the existing dependency DEBs or installed dependencies. No messages/native_packaging source is needed.
++Default release paths match the original make.sh:
++
++- `<workspace>/build_out/debs/ros-humble-leador-route-planner-<package.xml version>_<lsb_release -cs>_<dpkg architecture>.deb`
++- `<workspace>/build_out/pkg_release/route_planner_<package.xml version>.tar.gz`
++- The JSON receipt is beside the DEB and records the actual mode, internal Debian version and source hashes.
++
++For example, version 3.0.3 on Ubuntu 22.04 ARM64 produces `build_out/debs/ros-humble-leador-route-planner-3.0.3_jammy_arm64.deb`. The internal Debian version remains `3.0.3-r1.3.off` or `.on`; the filename uses the original convention.
++
++Run `./make.sh` again directly. Each invocation replaces its own `build/install/log/dependencies/payload/release` work directories under `<workspace>/build_out/gp-r1.3-off` (or `on`), including old build logs. Other packages and unrelated files are retained. Successful builds replace the same DEB, receipt and source archive; failed builds retain the last successful release and leave the new failure log. OFF/ON share the legacy release filename, so the last successful mode wins. Concurrent builds to the same release root are rejected.
++
++`--output-root /path/to/gp-output` remains available for isolated verification: it places work directories directly there and releases under its `debs/` and `pkg_release/`. A new or empty custom directory is accepted; later invocations recognize its `.gp-native-output` marker and rebuild it directly. Unknown nonempty custom directories, source directories/ancestors, output symlinks and dependency DEBs inside cleanup directories are refused. Default legacy `gp-r1.3-*` work directories are accepted without a marker so existing users can rerun make.sh immediately. No system installation is performed.
++
++Recover by unpacking the two-package source archive under a new workspace's `src/`, then run its `route_planner/make.sh` with existing dependency DEBs or installed dependencies. No messages/native_packaging source is needed.
+ 
+ GP ROS version stays 3.0.3; Debian revision is r1.3.off/on. As 3.0.3 sorts below old GP 3.0.21, deployment from that release still requires deliberate version selection. ARM/system installation needs platform verification. The legacy logger `from` field still prevents Humble Python consumption; GP uses C++.
+diff --git a/route_planner/tools/package_gp.py b/route_planner/tools/package_gp.py
+index 8196a31..8bc686c 100644
+--- a/route_planner/tools/package_gp.py
++++ b/route_planner/tools/package_gp.py
+@@ -1,6 +1,8 @@
+ #!/usr/bin/env python3
+ """Build only GP; consume installed dependencies or explicitly supplied existing DEBs."""
+ import argparse
++from contextlib import ExitStack
++import fcntl
+ import hashlib
+ import json
+ import os
+@@ -38,13 +40,86 @@ def validate_package_identity(package, version):
+         raise ValueError('Invalid Debian package version: ' + version)
+ 
+ 
++WORK_DIRECTORIES = ('build', 'install', 'log', 'dependencies', 'payload', 'release')
++OUTPUT_MARKER = '.gp-native-output'
++
++
++def checked_path(path):
++    path = Path(os.path.abspath(path))
++    if any(p.is_symlink() for p in (path, *path.parents)):
++        raise ValueError('Output path must not contain symlinks: ' + str(path))
++    return path
++
++
++def output_layout(source, output_root, mode, version, codename, arch):
++    for value in (version, codename, arch):
++        if not re.fullmatch(r'[A-Za-z0-9.+~-]+', value):
++            raise ValueError('Invalid output filename component: ' + value)
++    roots = [p for p in source.parents if (p / 'src').is_dir() and source.is_relative_to(p / 'src')]
++    if not roots and output_root is None:
++        raise ValueError('Use workspace/src layout or provide --output-root')
++    if output_root is None:
++        products = checked_path(roots[0] / 'build_out')
++        work = products / ('gp-r1.3-' + mode.lower())
++    else:
++        work = checked_path(output_root)
++        products = work
++    checked_path(work)
++    for package in (source, source.parent / 'planning_fault'):
++        if work == package or work.is_relative_to(package) or package.is_relative_to(work):
++            raise ValueError('Output must not be inside GP source or contain GP source')
++    deb = products / 'debs' / ('ros-humble-leador-route-planner-' + version + '_' + codename + '_' + arch + '.deb')
++    archive = products / 'pkg_release' / ('route_planner_' + version + '.tar.gz')
++    for path in (deb, deb.with_suffix('.json'), archive):
++        checked_path(path)
++        if path.exists() and not path.is_file():
++            raise ValueError('Release target is not a regular file: ' + str(path))
++    return work, products, deb, archive
++
++
++def prepare_output(work, products, explicit, dependency_debs):
++    """Reset only owned GP work directories; never recursively remove an output root."""
++    for name in WORK_DIRECTORIES:
++        target = checked_path(work / name)
++        if target.exists() and not target.is_dir():
++            raise ValueError('GP work target is not a directory: ' + str(target))
++        if any(p.is_relative_to(target) for p in dependency_debs):
++            raise ValueError('Dependency DEB is inside a GP cleanup directory: ' + str(target))
++    marker = checked_path(work / OUTPUT_MARKER)
++    if marker.exists() and marker.read_text() != 'gp-native-output-v1\n':
++        raise ValueError('Invalid GP output ownership marker')
++    if explicit and work.exists() and any(work.iterdir()) and not marker.exists():
++        raise ValueError('Existing custom output is not owned by GP: ' + str(work))
++    # Protect both the shared release root and the actual work directory, even
++    # when one caller selects the default work directory via --output-root.
++    locks = ExitStack()
++    try:
++        for directory in sorted({products, work}):
++            directory.mkdir(parents=True, exist_ok=True)
++            lock = locks.enter_context(checked_path(directory / '.gp-package.lock').open('a'))
++            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++    except BlockingIOError:
++        locks.close()
++        raise ValueError('Another GP build is using this output directory')
++    except Exception:
++        locks.close()
++        raise
++    marker.write_text('gp-native-output-v1\n')
++    for name in WORK_DIRECTORIES:
++        target = work / name
++        if target.exists():
++            shutil.rmtree(target)
++    print('GP work directory (replaced on each build):', work, flush=True)
++    return locks
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('version', nargs='?')
+     parser.add_argument('--dependency-deb', type=Path, action='append', default=[],
+                         help='existing dependency DEB; extract locally, never install/rebuild it')
+     parser.add_argument('--output-root', type=Path,
+-                        help='new output directory; existing directories are refused')
++                        help='isolated GP work directory; owned outputs are rebuilt in place')
+     args = parser.parse_args()
+     source = Path(__file__).resolve().parents[1]
+     packages = {'route_planner': source, 'planning_fault': source.parent / 'planning_fault'}
+@@ -66,13 +141,13 @@ def main():
+     machines = {'amd64': 'Advanced Micro Devices X86-64', 'arm64': 'AArch64', 'armhf': 'ARM'}
+     if arch not in machines:
+         raise ValueError('Unsupported native architecture: ' + arch)
+-    roots = [p for p in source.parents if (p / 'src').is_dir() and source.is_relative_to(p / 'src')]
+-    if not roots and args.output_root is None:
+-        raise ValueError('Use workspace/src layout or provide --output-root')
+-    out = (args.output_root or roots[0] / 'build_out' / ('gp-r1.3-' + mode.lower())).resolve()
+-    if any(out == p or out.is_relative_to(p) for p in packages.values()):
+-        raise ValueError('Output must not be inside GP source')
+-    out.mkdir(parents=True, exist_ok=False)
++    codename = output(['lsb_release', '-cs'])
++    out, products, deb, archive = output_layout(source, args.output_root, mode, version, codename, arch)
++    dependency_debs = [p.resolve(strict=True) for p in args.dependency_deb]
++    # Keep this descriptor alive until publication finishes, including both modes.
++    output_lock = prepare_output(out, products, args.output_root is not None, dependency_debs)
++    if deb.exists():
++        print('Previous DEB retained until this build succeeds:', deb, flush=True)
+     env = dict(os.environ, ENABLE_MODULE_DIAGNOSTICS=mode, CMAKE_BUILD_PARALLEL_LEVEL='2')
+     for key in ('AMENT_PREFIX_PATH', 'COLCON_PREFIX_PATH', 'CMAKE_PREFIX_PATH', 'LD_LIBRARY_PATH',
+                 'PYTHONPATH', 'PKG_CONFIG_PATH', 'ROS_PACKAGE_PATH', 'AMENT_CURRENT_PREFIX',
+@@ -80,20 +155,19 @@ def main():
+         env.pop(key, None)
+     env['LC_ALL'] = 'C'
+     prefixes, providers, inputs = [], {}, []
+-    for number, item in enumerate(args.dependency_deb):
+-        deb = item.resolve(strict=True)
+-        name, ver, architecture = [output(['dpkg-deb', '-f', deb, key])
++    for number, dependency in enumerate(dependency_debs):
++        name, ver, architecture = [output(['dpkg-deb', '-f', dependency, key])
+                                    for key in ('Package', 'Version', 'Architecture')]
+         validate_package_identity(name, ver)
+         if architecture not in (arch, 'all'):
+-            raise ValueError('Dependency architecture mismatch: ' + str(deb))
++            raise ValueError('Dependency architecture mismatch: ' + str(dependency))
+         root = out / 'dependencies' / str(number)
+         root.mkdir(parents=True)
+-        run(['dpkg-deb', '-x', deb, root])
++        run(['dpkg-deb', '-x', dependency, root])
+         prefix = root / 'opt/ros/humble'
+         resources = prefix / 'share/ament_index/resource_index/packages'
+         if not resources.is_dir():
+-            raise ValueError('Dependency lacks ROS package index: ' + str(deb))
++            raise ValueError('Dependency lacks ROS package index: ' + str(dependency))
+         for marker in resources.iterdir():
+             if marker.name in providers or marker.name in packages:
+                 raise ValueError('Duplicate/GP dependency provider: ' + marker.name)
+@@ -109,7 +183,7 @@ def main():
+                 if changed != value:
+                     file.write_text(changed)
+         prefixes.append(prefix)
+-        inputs.append({'path': str(deb), 'sha256': digest(deb), 'package': name,
++        inputs.append({'path': str(dependency), 'sha256': digest(dependency), 'package': name,
+                        'version': ver, 'architecture': architecture})
+     custom = ['sta_common_msgs', 'sta_nav_msgs', 'sta_nav_srvs', 'route_map_srvs',
+               'communication_msgs', 'ld_logger_msgs', 'geo_lib']
+@@ -204,12 +278,14 @@ def main():
+         manifest(packages['planning_fault'] / 'package.xml')[1] + '-r1.3.' + mode.lower() +
+         ')\nConflicts: ros-humble-leador-planning-fault\nReplaces: ros-humble-leador-planning-fault\n'
+         'Description: Global planner and planning fault library\n')
+-    deb = out / ('ros-humble-leador-route-planner_' + deb_version + '_' + arch + '.deb')
+-    run(['dpkg-deb', '--root-owner-group', '--build', payload, deb])
+-    archive = out / ('route_planner_' + deb_version + '_src.tar.gz')
++    release = out / 'release'
++    release.mkdir()
++    staged_deb = release / deb.name
++    staged_archive = release / archive.name
++    run(['dpkg-deb', '--root-owner-group', '--build', payload, staged_deb])
+     def keep(info):
+         return None if any(p in ('.git', '__pycache__', '.pytest_cache', 'deb_tmp') for p in Path(info.name).parts) else info
+-    with tarfile.open(archive, 'w:gz') as tar:
++    with tarfile.open(staged_archive, 'w:gz') as tar:
+         for name, path in packages.items():
+             tar.add(path, arcname=name, filter=keep)
+     receipt = {'package': 'route_planner', 'ros_version': version, 'deb_version': deb_version,
+@@ -218,11 +294,18 @@ def main():
+                'runtime_libraries': runtime_libraries, 'dependency_debs': inputs,
+                'dependency_providers': {n: {'prefix': str(p), 'package': owner, 'version': ver}
+                                         for n, (p, owner, ver) in providers.items()},
+-               'deb_sha256': digest(deb), 'source_sha256': digest(archive),
++               'deb_sha256': digest(staged_deb), 'source_sha256': digest(staged_archive),
+                'source_files': {str(p.relative_to(source.parent)): digest(p)
+                                 for root in packages.values() for p in root.rglob('*') if p.is_file()
+                                 and not any(v in ('.git', '__pycache__', '.pytest_cache') for v in p.parts)}}
+-    deb.with_suffix('.json').write_text(json.dumps(receipt, indent=2) + '\n')
++    staged_receipt = staged_deb.with_suffix('.json')
++    staged_receipt.write_text(json.dumps(receipt, indent=2) + '\n')
++    for staged, target in ((staged_archive, archive), (staged_receipt, deb.with_suffix('.json')),
++                           (staged_deb, deb)):
++        checked_path(target)
++        target.parent.mkdir(parents=True, exist_ok=True)
++        os.replace(staged, target)
++    output_lock.close()
+     print('DEB:', deb)
+     print('SOURCE:', archive)
+ 
+diff --git a/route_planner/tools/test_package_gp.py b/route_planner/tools/test_package_gp.py
+index 89d0e15..9123b69 100644
+--- a/route_planner/tools/test_package_gp.py
++++ b/route_planner/tools/test_package_gp.py
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env python3
+-"""CLI failure boundaries must not start a build or overwrite existing assets."""
++"""Repeatable GP outputs must not remove source, input DEBs or other packages."""
++import importlib.util
+ import os
+ from pathlib import Path
+ import subprocess
+@@ -7,6 +8,10 @@ import sys
+ import tempfile
+ import unittest
+ 
++spec = importlib.util.spec_from_file_location('package_gp', Path(__file__).with_name('package_gp.py'))
++packaging = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(packaging)
++
+ 
+ class PackagingBoundaryTest(unittest.TestCase):
+     tool = Path(__file__).with_name('package_gp.py')
+@@ -49,6 +54,101 @@ class PackagingBoundaryTest(unittest.TestCase):
+         self.assertIn('must not be inside GP source', result.stderr)
+         self.assertTrue((source / 'package.xml').is_file())
+ 
++    def test_legacy_filename_and_default_workspace_layout(self):
++        with tempfile.TemporaryDirectory() as temp:
++            workspace = Path(temp)
++            source = workspace / 'src/planning/global_path_planner/route_planner'
++            source.mkdir(parents=True)
++            for mode in ('OFF', 'ON'):
++                work, products, deb, archive = packaging.output_layout(
++                    source, None, mode, '3.0.3', 'jammy', 'arm64')
++                self.assertEqual(products, workspace / 'build_out')
++                self.assertEqual(work, products / ('gp-r1.3-' + mode.lower()))
++                self.assertEqual(deb, products / 'debs/ros-humble-leador-route-planner-3.0.3_jammy_arm64.deb')
++                self.assertEqual(archive, products / 'pkg_release/route_planner_3.0.3.tar.gz')
++
++    def test_repeat_rebuild_only_removes_owned_work(self):
++        with tempfile.TemporaryDirectory() as temp:
++            work = Path(temp) / 'gp'
++            lock = packaging.prepare_output(work, work, True, [])
++            lock.close()
++            for name in packaging.WORK_DIRECTORIES:
++                (work / name).mkdir()
++                (work / name / 'old').write_text('replace')
++            (work / 'debs').mkdir()
++            keep = work / 'debs/other-package.deb'
++            keep.write_text('keep')
++            lock = packaging.prepare_output(work, work, True, [])
++            self.addCleanup(lock.close)
++            self.assertTrue(all(not (work / name).exists() for name in packaging.WORK_DIRECTORIES))
++            self.assertEqual(keep.read_text(), 'keep')
++
++    def test_existing_default_legacy_output_can_be_rebuilt(self):
++        with tempfile.TemporaryDirectory() as temp:
++            products = Path(temp)
++            work = products / 'gp-r1.3-off'
++            (work / 'log').mkdir(parents=True)
++            (work / 'log/old').write_text('replace')
++            lock = packaging.prepare_output(work, products, False, [])
++            self.addCleanup(lock.close)
++            self.assertFalse((work / 'log').exists())
++
++    def test_cleanup_cannot_remove_dependency_input(self):
++        with tempfile.TemporaryDirectory() as temp:
++            work = Path(temp)
++            (work / 'dependencies').mkdir()
++            deb = work / 'dependencies/input.deb'
++            deb.write_text('keep')
++            with self.assertRaisesRegex(ValueError, 'cleanup directory'):
++                packaging.prepare_output(work, work, False, [deb])
++            self.assertEqual(deb.read_text(), 'keep')
++
++    def test_symlink_cleanup_is_rejected(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            work = root / 'gp'
++            work.mkdir()
++            asset = root / 'other'
++            asset.mkdir()
++            (asset / 'keep').write_text('keep')
++            (work / 'log').symlink_to(asset, target_is_directory=True)
++            with self.assertRaisesRegex(ValueError, 'symlinks'):
++                packaging.prepare_output(work, work, False, [])
++            self.assertEqual((asset / 'keep').read_text(), 'keep')
++
++    def test_source_ancestor_and_symlink_release_rejected(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            source = root / 'ws/src/gp/route_planner'
++            source.mkdir(parents=True)
++            with self.assertRaisesRegex(ValueError, 'contain GP source'):
++                packaging.output_layout(source, root / 'ws', 'OFF', '3.0.3', 'jammy', 'amd64')
++            (root / 'ws/build_out').mkdir()
++            (root / 'ws/build_out/debs').symlink_to(root, target_is_directory=True)
++            with self.assertRaisesRegex(ValueError, 'symlinks'):
++                packaging.output_layout(source, None, 'OFF', '3.0.3', 'jammy', 'amd64')
++
++    def test_concurrent_build_rejected_before_cleanup(self):
++        with tempfile.TemporaryDirectory() as temp:
++            work = Path(temp) / 'gp'
++            lock = packaging.prepare_output(work, work, True, [])
++            self.addCleanup(lock.close)
++            (work / 'build').mkdir()
++            keep = work / 'build/active'
++            keep.write_text('keep')
++            with self.assertRaisesRegex(ValueError, 'Another GP build'):
++                packaging.prepare_output(work, work, True, [])
++            self.assertEqual(keep.read_text(), 'keep')
++
++    def test_default_and_explicit_same_work_directory_share_lock(self):
++        with tempfile.TemporaryDirectory() as temp:
++            products = Path(temp)
++            work = products / 'gp-r1.3-off'
++            lock = packaging.prepare_output(work, products, False, [])
++            self.addCleanup(lock.close)
++            with self.assertRaisesRegex(ValueError, 'Another GP build'):
++                packaging.prepare_output(work, work, True, [])
++
+ 
+ if __name__ == '__main__':
+     unittest.main()

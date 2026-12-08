@@ -1,0 +1,79 @@
+=== 决策规划仿真一键启动 ===
+运行目录：/home/leador/planning_sim/log/startup-20261012-130047
+[1/4] 正在启动 CARLA（低画质，1280×720）……
+[2/4] 等待 CARLA 并加载业务物理场地……
+{
+  "client_version": "0.9.16",
+  "host": "127.0.0.1",
+  "load_wall_seconds": 13.039,
+  "map_name": "Carla/Maps/OpenDriveMap",
+  "port": 2000,
+  "server_version": "0.9.16",
+  "status": "loaded",
+  "xodr_path": "/home/leador/planning_sim/maps/imports/9bfbf4c452630d0f/ground/route_ground_1110x771.xodr",
+  "xodr_sha256": "88a408e9043f8c79de36833455f17d3728ea87f289b7009f4f59810d1dceb1fc"
+}
+[3/4] 正在启动算法、控制器、场景管理和 RViz2……
+[INFO] [launch]: All log files can be found below /home/leador/planning_sim/log/startup-20261012-130047/ros-log/2026-10-12-13-01-05-807282-leador-ThinkStation-P5-36633
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [python-1]: process started with pid [36656]
+[INFO] [rviz2-2]: process started with pid [36658]
+[rviz2-2] Gtk-Message: 13:01:06.083: Failed to load module "canberra-gtk-module"
+[rviz2-2] Gtk-Message: 13:01:06.084: Failed to load module "canberra-gtk-module"
+[python-1] [INFO] [1791781266.359300257] [map_switch_supervisor]: starting managed data plane
+[python-1] [INFO] [1791781266.360891626] [map_switch_supervisor]: ET1 map supervisor ready: map=双流 hash=9bfbf4c452630d0f714f7321156fc8949dbe15b0e815ff44094bf73d6fd5a5d1 epoch=1
+[python-1] malformed launch argument 'restore_scene:=', expected format '<name>:=<value>'
+[rviz2-2] [INFO] [1791781267.079146345] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-2] [INFO] [1791781267.079260943] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-2] [INFO] [1791781267.283662535] [rviz2]: Stereo is NOT SUPPORTED
+[python-1] [ERROR] [1791781267.328550045] [map_switch_supervisor]: managed data plane exited unexpectedly: 1
+[rviz2-2] [INFO] [1791781267.444990106] [s7_rviz]: Connected on namespace: /sim/obstacle_marker
+[rviz2-2] [INFO] [1791781267.506618558] [s7_rviz]: Sending request for interactive markers
+[rviz2-2] [INFO] [1791781267.703708524] [s7_rviz]: Service response received for initialization
+[4/4] 警告：45 秒内未达到完整就绪状态；最后状态如下：
+header:
+  stamp:
+    sec: 1791781267
+    nanosec: 328727618
+  frame_id: map
+scene_epoch: 1
+map_name: 双流
+map_hash: 9bfbf4c452630d0f714f7321156fc8949dbe15b0e815ff44094bf73d6fd5a5d1
+state: 4
+carla_connected: false
+truth_ready: false
+map_ready: false
+algorithms_ready: false
+tracker_ready: false
+recording: false
+run_id: ''
+fault_reason: 'managed data plane exited unexpectedly: 1'
+carla_frame: 0
+actual_speed_mps: 0.0
+---
+关闭方式：在本终端按 Ctrl+C，或另开终端运行 /home/leador/planning_sim/stop_simulation.sh
+
+正在停止 ROS2 仿真组件……
+[rviz2-2] [INFO] [1791781439.012588012] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+正在停止本次启动的 CARLA……
+[rviz2-2] [INFO] [1791781439.013356129] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[rviz2-2] [WARN] [1791781439.027278689] [s7_rviz]: Server not available while running, resetting
+仿真已退出（状态码 130）。请查看 /home/leador/planning_sim/log/startup-20261012-130047/one-click-launch.log
+[python-1] Traceback (most recent call last):
+[python-1]   File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+[python-1]     return _run_code(code, main_globals, None,
+[python-1]   File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+[python-1]     exec(code, run_globals)
+[python-1]   File "/home/leador/planning_sim/ws/build/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py", line 653, in <module>
+[python-1]     
+[python-1]   File "/home/leador/planning_sim/ws/build/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py", line 649, in main
+[python-1]     executor.shutdown()
+[python-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+[python-1]     _shutdown(context=context)
+[python-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+[python-1]     return context.shutdown()
+[python-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+[python-1]     self.__context.shutdown()
+[python-1] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[ERROR] [python-1]: process has died [pid 36656, exit code 1, cmd '/home/leador/planning_sim/venv/bin/python -m carla_sim_adapter.map_switch_supervisor --ros-args -p project_root:=/home/leador/planning_sim -p python_executable:=/home/leador/planning_sim/venv/bin/python -p session_dir:=/home/leador/planning_sim/log/startup-20261012-130047 -p log_root:=/home/leador/planning_sim/log/startup-20261012-130047/glog -p initial_map_file:=/home/leador/planning_sim/maps/imports/9bfbf4c452630d0f/effective.json -p initial_audit_file:=/home/leador/planning_sim/maps/imports/9bfbf4c452630d0f/audit.json -p initial_xodr_file:=/home/leador/planning_sim/maps/imports/9bfbf4c452630d0f/ground/route_ground_1110x771.xodr -p initial_origin_x:=550.47674604995859 -p initial_origin_y:=129.26284772170516 -p initial_scene_epoch:=1'].
+[INFO] [rviz2-2]: process has finished cleanly [pid 36658]

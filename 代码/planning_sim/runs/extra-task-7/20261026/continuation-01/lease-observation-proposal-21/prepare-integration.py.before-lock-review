@@ -1,0 +1,112 @@
+"""Prepare reviewable candidates only; never write ws/src during calibration."""
+from pathlib import Path
+import json,hashlib,difflib
+root=Path('/home/leador/planning_sim');base=Path(__file__).parent;dest=base/'candidate';dest.mkdir(exist_ok=False)
+package='ws/src/carla_sim_adapter/carla_sim_adapter/'
+paths=[package+n for n in ('tracker_core.py','diagnostic_events.py','diagnostic_source.py','runtime_node.py','tracker_node.py')]+['ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp']
+original={p:(root/p).read_text() for p in paths};new=dict(original)
+new[package+'tracker_core.py']=(base/'tracker_core.candidate.py').read_text()
+p=package+'diagnostic_events.py';s=new[p].replace('import inspect','import inspect\nimport time');s+='''
+
+
+def capture_lease_receipt(node, message, gate, accepted, sim, wall):
+    """Call under the original gate lock; capture scalars, never call valid()."""
+    try:
+        if getattr(node, '_module_diagnostics', None) is None:
+            return None
+        return dict(observed_monotonic_ns=time.monotonic_ns(),
+            actual_epoch=gate.epoch, actual_task_id=gate.task,
+            request=dict(scene_epoch=message.scene_epoch, task_id=message.task_id,
+                sequence=message.sequence, enabled=message.enabled,
+                stamp_sec=message.header.stamp.sec, stamp_nanosec=message.header.stamp.nanosec),
+            receive_sim_seconds=sim, receive_wall_seconds=wall,
+            accepted=accepted, original_reason=gate.last_receipt_reason,
+            gate_after_receive=dict(sequence=gate.sequence, stamp=gate.stamp, wall=gate.wall,
+                started=gate.started, enabled=gate.enabled, closed=gate.closed),
+            scope='historical receipt only; not current lease validity or control authorization')
+    except Exception as exc:
+        _failure(node, exc)
+        return None
+
+
+def record_lease_receipt(node, receipt):
+    """Call after releasing the business lock; failures never change control."""
+    try:
+        if receipt is not None:
+            source = getattr(node, '_module_diagnostics', None)
+            if source is not None:
+                source.lease_received(receipt)
+    except Exception as exc:
+        _failure(node, exc)
+''';new[p]=s
+p=package+'runtime_node.py';s=new[p].replace('from .diagnostic_events import observe_service, operation_status, runtime_event','from .diagnostic_events import (observe_service, operation_status, runtime_event,\n                                capture_lease_receipt, record_lease_receipt)')
+a='''        with self._lock:
+            self._lease.receive(
+                message.scene_epoch, message.task_id, message.sequence,
+                message.enabled, stamp, self._last_sim_seconds, time.monotonic(),
+            )
+''';z='''        with self._lock:
+            sim, wall = self._last_sim_seconds, time.monotonic()
+            accepted = self._lease.receive(
+                message.scene_epoch, message.task_id, message.sequence,
+                message.enabled, stamp, sim, wall,
+            )
+            receipt = capture_lease_receipt(self, message, self._lease, accepted, sim, wall)
+        record_lease_receipt(self, receipt)
+''';assert s.count(a)==1;s=s.replace(a,z);new[p]=s
+p=package+'tracker_node.py';s=new[p].replace('import time','import time\nfrom .diagnostic_events import capture_lease_receipt, record_lease_receipt',1)
+a='''        self.lease.receive(msg.scene_epoch, msg.task_id, msg.sequence, msg.enabled,
+                           seconds(msg.header.stamp), self.now(), time.monotonic())''';z='''        stamp, sim, wall = seconds(msg.header.stamp), self.now(), time.monotonic()
+        accepted = self.lease.receive(msg.scene_epoch, msg.task_id, msg.sequence, msg.enabled,
+                                      stamp, sim, wall)
+        receipt = capture_lease_receipt(self, msg, self.lease, accepted, sim, wall)
+        record_lease_receipt(self, receipt)''';assert s.count(a)==1;new[p]=s.replace(a,z)
+p=package+'diagnostic_source.py';s=new[p].replace('        self.previous_runtime = None','        self.lease_receipts = 0\n        self.lease_rejects = 0\n        self.last_lease_receipt = None\n        self.previous_runtime = None',1)
+marker='    @isolated\n    def completed_event(self, namespace, code, reason, evidence):'
+method='''    @isolated
+    def lease_received(self, receipt):
+        if self.process_module not in ('runtime', 'tracker'):
+            raise ValueError('lease receipt source not registered')
+        encoded = evidence_value(receipt)
+        with self.lock:
+            self.lease_receipts += 1
+            self.lease_rejects += int(not receipt['accepted'])
+            # Capture can finish before a later callback while its diagnostic
+            # recording runs after it. Preserve latest capture, not thread order.
+            if (self.last_lease_receipt is None or
+                    receipt['observed_monotonic_ns'] >= self.last_lease_receipt['observed_monotonic_ns']):
+                self.last_lease_receipt = encoded
+            if not receipt['accepted']:
+                code = receipt['original_reason']
+                if code not in ('context_mismatch', 'sequence_not_increasing',
+                                'non_finite', 'future_stamp', 'stale_on_arrival'):
+                    raise ValueError('unregistered original lease rejection')
+                self.completed_event('LEASE_REJECT', code,
+                    '原LeaseGate.receive拒绝该输入；不代表已有租约立即失效或控制被重新授权', encoded)
+
+'''
+assert s.count(marker)==1;s=s.replace(marker,method+marker);s=s.replace("if module not in ('scene', 'runtime'):","if module not in ('scene', 'runtime', 'tracker'):")
+a='''            tracker_input = dict(latest_receive=self.tracker_receipt,
+                                 max_receive_gap=self.tracker_worst_receive_gap)''';z=a+'''
+            lease_receipts = dict(received=self.lease_receipts, rejected=self.lease_rejects,
+                                  latest_receipt=self.last_lease_receipt)''';assert s.count(a)==1;s=s.replace(a,z)
+a="            if module == 'runtime':\n                # Bounded repeated window";z="""            if module in ('runtime', 'tracker'):
+                msg.evidence_keys = [*msg.evidence_keys, 'lease_receipts_at_snapshot']
+                msg.evidence_values = [*msg.evidence_values, json.dumps(
+                    lease_receipts, ensure_ascii=False, allow_nan=False)]
+                msg.limitations = [*msg.limitations,
+                    '租约接收后门状态仅为历史；无新接收时valid仍可关闭门，不能据此判断当前授权']
+            if module == 'runtime':
+                # Bounded repeated window""";assert s.count(a)==1;s=s.replace(a,z);new[p]=s
+p='ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp';s=new[p];a='    {"TRUTH", {"NON_FINITE_OUTPUT"';z='''    {"LEASE_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
+                      "future_stamp", "stale_on_arrival"}},
+    {"TRUTH", {"NON_FINITE_OUTPUT"''';assert s.count(a)==1;new[p]=s.replace(a,z)
+patch=[];manifest=[]
+for p,s in new.items():
+ target=dest/p;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(s)
+ if p.endswith('.py'):compile(s,str(target),'exec')
+ patch.extend(difflib.unified_diff(original[p].splitlines(True),s.splitlines(True),fromfile='a/'+p,tofile='b/'+p))
+ manifest.append({'source':p,'before_sha256':hashlib.sha256(original[p].encode()).hexdigest(),'candidate_sha256':hashlib.sha256(s.encode()).hexdigest()})
+(base/'integration-proposed.patch').write_text(''.join(patch));(base/'integration-manifest.json').write_text(json.dumps({'status':'CANDIDATE_ONLY_NOT_INSTALLED_OR_INTEGRATION_TESTED','files':manifest},indent=2)+'\n')
+assert all((root/p).read_text()==old for p,old in original.items())
+print('Six candidate files prepared and Python syntax checked; production source unchanged.')

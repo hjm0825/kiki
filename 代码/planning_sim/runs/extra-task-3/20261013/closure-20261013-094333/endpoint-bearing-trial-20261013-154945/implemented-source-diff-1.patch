@@ -1,0 +1,152 @@
+--- v4/ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
++++ v6/ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
+@@ -12,7 +12,9 @@
+ from .ground_builder import build_flat_ground_xodr
+ from .road_config import RoadConfigError, normal_edges, read_settings
+ 
+-GENERATOR_VERSION = "native-lanes-cubic-v4-explicit-seam-caps"
++GENERATOR_VERSION = "native-lanes-cubic-v6-nonunique-line-end-bearing"
++ENDPOINT_BEARING_HALF_LENGTH_M = .001
++BEARING_NUMERIC_TOLERANCE_M = 1e-10
+ POSITION_TOLERANCE_M = .005
+ MESH_PARAMETERS = dict(vertex_distance=.25, max_road_length=10.0, wall_height=0.0,
+                        additional_width=0.0, smooth_junctions=False,
+@@ -258,6 +260,106 @@
+         ET.SubElement(lane,'link')
+         if lane_id:ET.SubElement(lane,'width',dict(sOffset='0',a=number(width),b='0',c='0',d='0'))
+         ET.SubElement(lane,'roadMark',dict(sOffset='0',type='none',weight='standard',color='white',width='0',laneChange='both'))
++
++
++def endpoint_bearing_patches(junction_audit, edges, mapping):
++    """Only original, canonical LineString ports at nonunique nodes.
++
++    These new strips are physical geometry, not original navigation edges.
++    They never enter the port registry or resolve the junction's pending state.
++    """
++    mapped = {row['edge_id']: row for row in mapping}
++    patches = []
++    for row in junction_audit:
++        if row['status'] != 'PENDING_NONUNIQUE_JUNCTION' or row['connection_key'][0] != 'NODE':
++            continue
++        for port in row['endpoints']:
++            edge = edges[port['edge_id']]
++            original = mapped[port['edge_id']]
++            if (edge['geometry']['type'] != 'LineString' or original['shared'] or
++                    port['road_id'] != original['road_id']):
++                continue
++            control = edge['geometry']['coordinates']
++            if original['reversed']:
++                control = list(reversed(control))
++            a, b = (control[:2] if port['side'] == 'start' else
++                    (control[-1], control[-2]))
++            length = math.dist(a[:2], b[:2])
++            source_direction = tuple((b[j]-a[j])/length for j in (0, 1))
++            p, r = port['endpoint_xy'], port['inward_direction']
++            half = ENDPOINT_BEARING_HALF_LENGTH_M
++            start = tuple(p[j]-half*r[j] for j in (0, 1))
++            end = tuple(p[j]+half*r[j] for j in (0, 1))
++            n = (-r[1], r[0])
++            left, right = port['left_extent_m'], port['right_extent_m']
++            polygon = [tuple(base[j]+offset*n[j] for j in (0, 1))
++                       for base, offset in ((start, -right), (end, -right),
++                                            (end, left), (start, left))]
++            overlaps = []
++            for other in row['endpoints']:
++                if other is port:
++                    continue
++                v, q = other['inward_direction'], other['endpoint_xy']
++                normal = (-v[1], v[0])
++                clipped = clip_polygon(polygon, normal, q, other['left_extent_m'])
++                clipped = clip_polygon(clipped, tuple(-x for x in normal), q, other['right_extent_m'])
++                clipped = clip_polygon(clipped, tuple(-x for x in v), q, 0)
++                overlaps.append(dict(road_id=other['road_id'],
++                    tangent_half_strip_overlap_area_m2=polygon_area(clipped)))
++            patches.append(dict(type='endpoint_bearing_patch', edge_id=port['edge_id'],
++                road_id=port['road_id'], side=port['side'], connection_key=row['connection_key'],
++                bridge_road_id=3000000+len(patches), endpoint_xy=p,
++                source_endpoint_xy=tuple(a[:2]), source_inward_direction=source_direction,
++                inward_direction=r, start_xy=start, end_xy=end, polygon_xy=polygon,
++                length_m=2*half, inside_length_m=half, outside_length_m=half,
++                left_extent_m=left, right_extent_m=right,
++                rectangle_area_m2=2*half*(left+right),
++                outward_rectangle_area_m2=half*(left+right),
++                inward_rectangle_area_m2=half*(left+right),
++                other_port_tangent_overlaps=overlaps,
++                area_model='RECTANGLE_SUM_AND_PER_PORT_HALF_STRIP_OVERLAPS_NOT_UNION',
++                coverage='NEW_FIXED_ENDPOINT_STRIP_NOT_ORIGINAL_ROAD',
++                physical_validation='PENDING'))
++    return patches
++
++
++def audit_bearing_surface(road, patch, origin):
++    """Check serialized strip in local AND original business coordinates.
++
++    Reference offsets use the original LineString's true endpoint tangent,
++    independent of the fitted-cubic port. Relative offsets expose cancellation
++    even when adding the same huge origin to both expected and actual points.
++    """
++    geom = road.find('planView/geometry')
++    heading = float(geom.get('hdg'))
++    direction = (math.cos(heading), math.sin(heading))
++    length = float(geom.get('length'))
++    local_start = (float(geom.get('x')), float(geom.get('y')))
++    actual_ends = (local_start, tuple(local_start[j]+length*direction[j] for j in (0, 1)))
++    p = patch['source_endpoint_xy']
++    r = patch['source_inward_direction']
++    normal, expected_normal = (-direction[1], direction[0]), (-r[1], r[0])
++    half = ENDPOINT_BEARING_HALF_LENGTH_M
++    left = float(road.find('lanes/laneSection/left/lane/width').get('a'))
++    right = float(road.find('lanes/laneSection/right/lane/width').get('a'))
++    errors = [abs(length-2*half), abs(float(road.get('length'))-2*half),
++              abs(left-patch['left_extent_m']), abs(right-patch['right_extent_m']),
++              math.dist(p, patch['endpoint_xy']),
++              max(left, right)*math.dist(direction, r)]
++    for actual, along in zip(actual_ends, (-half, half)):
++        for offset in (0., left, -right):
++            expected_offset = tuple(along*r[j]+offset*expected_normal[j] for j in (0, 1))
++            local_actual = tuple(actual[j]+offset*normal[j] for j in (0, 1))
++            errors.append(math.dist(tuple(local_actual[j]-(p[j]-origin[j]) for j in (0, 1)), expected_offset))
++            errors.append(math.dist(tuple(local_actual[j]+origin[j]-p[j] for j in (0, 1)), expected_offset))
++    maximum = max(errors)
++    if not all(math.isfinite(x) for x in errors) or maximum > BEARING_NUMERIC_TOLERANCE_M:
++        raise RoadConfigError('ENDPOINT_BEARING_UNREPRESENTABLE',
++                              f"{patch['edge_id']}: serialized strip error {maximum} exceeds 1e-10 m")
++    return dict(status='PASS_SERIALIZED_FIXED_STRIP', maximum_error_m=maximum,
++                tolerance_m=BEARING_NUMERIC_TOLERANCE_M,
++                reference='ORIGINAL_LINESTRING_ENDPOINT_TANGENT_AND_NATIVE_WIDTHS',
++                method='LOCAL_AND_BUSINESS_RELATIVE_AFFINE_ENDS_AND_FOUR_CORNERS')
+ 
+ 
+ def build_road_world(document, origin_x, origin_y):
+@@ -413,6 +515,31 @@
+     for row in junction_audit:
+         if 'cap_indices' in row:
+             row['seam_road_ids']=[caps[i]['bridge_road_id'] for i in row.pop('cap_indices')]
++    # Append after all old roads/caps: IDs and XML of existing geometry stay stable.
++    bearing_patches = endpoint_bearing_patches(junction_audit, edges, mapping)
++    for patch in bearing_patches:
++        p, r = patch['endpoint_xy'], patch['inward_direction']
++        patch['node_xy'] = nodes[patch['connection_key'][1]]
++        patch['node_endpoint_distance_m'] = math.dist(p, patch['node_xy'])
++        half = ENDPOINT_BEARING_HALF_LENGTH_M
++        local_ends = [tuple(p[j]-origin-half*r[j] for j, origin in enumerate((origin_x, origin_y))),
++                      tuple(p[j]-origin+half*r[j] for j, origin in enumerate((origin_x, origin_y)))]
++        add_line_surface(root, patch['bridge_road_id'], patch['edge_id']+'_'+patch['side']+'_bearing',
++                         *local_ends, patch['left_extent_m'], patch['right_extent_m'])
++        road = root[-1]
++        geom = road.find('planView/geometry')
++        # Serialize prescribed tangent and fixed length directly, rather than
++        # deriving a short strip's heading from rounded absolute endpoint pairs.
++        road.set('length', number(2*half)); geom.set('length', number(2*half))
++        geom.set('hdg', number(math.atan2(r[1], r[0])))
++        patch['serialized_audit'] = audit_bearing_surface(road, patch, (origin_x, origin_y))
++        all_points.extend((patch['start_xy'], patch['end_xy']))
++        connections.append(patch)
++        physical_length += float(road.get('length'))
++        check_resource_budget(dict(geometry_pieces=piece_count+len(connections),
++            total_road_length_m=physical_length,
++            maximum_axis_span_m=axis_span(all_points,max(max(w) for _,w,_,_ in groups.values())),
++            xodr_bytes=0))
+     piece_count+=len(connections)
+     if piece_count>RESOURCE_LIMITS['geometry_pieces']:
+         raise RoadConfigError('ROAD_RESOURCE_BUDGET','more than 2000 geometry pieces including endpoint bridges')

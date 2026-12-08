@@ -1,0 +1,40 @@
+{
+  "setup": [
+    "/opt/ros/humble/setup.bash",
+    "ws/install/setup.bash"
+  ],
+  "tests": [
+    "test_runtime_startup_map.py",
+    "test_map_switch_supervisor.py",
+    "test_map_bundle.py",
+    "test_s7_launch_files.py",
+    "test_runtime_diagnostic_wiring.py",
+    "test_s7_runtime_services.py"
+  ],
+  "pytest": [
+    "venv/bin/python3",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=<batch>/<stage>.xml",
+    "--basetemp=<batch>/test-tmp/<stage>"
+  ],
+  "source_override": "PYTHONPATH=<root>/ws/src/carla_sim_adapter:$PYTHONPATH only source tests",
+  "build": "timeout 360 colcon --log-base <batch>/build-log build --base-paths ws/src/carla_sim_adapter --build-base ws/build --install-base ws/install --symlink-install --packages-select carla_sim_adapter --executor sequential",
+  "runtime": [
+    "venv/bin/python3",
+    "<batch>/probe-flat-startup.py",
+    "--project-root",
+    "<root>",
+    "--phase",
+    "flat|recovery"
+  ],
+  "runtime_environment": {
+    "ROS_DOMAIN_ID": "173",
+    "ROS_LOCALHOST_ONLY": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ROS_LOG_DIR": "<batch>/observer-ros/<phase>"
+  }
+}

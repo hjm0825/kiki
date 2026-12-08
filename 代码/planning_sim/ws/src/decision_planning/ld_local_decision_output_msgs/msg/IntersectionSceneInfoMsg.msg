@@ -1,0 +1,6 @@
+bool is_intersection_scene
+string junction_id
+float64 distance_to_junction
+float64 distance_to_stop_line
+bool need_slow_down
+bool need_stop

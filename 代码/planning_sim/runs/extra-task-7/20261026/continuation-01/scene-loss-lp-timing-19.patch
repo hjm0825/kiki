@@ -1,0 +1,174 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py
+@@ -148,5 +148,5 @@
+     'MOTION_DRIVE_NOT_READY', 'MOTION_RECORDING_NOT_READY', 'MOTION_RECORDING_LOST',
+     'MOTION_EXECUTION_FAILED', 'MOTION_ACTOR_LOST', 'MOTION_SUPPORT_FAILED',
+     'MOTION_ROUTE_DEVIATION', 'MOTION_NO_PROGRESS', 'MOTION_ENDPOINT_MISSED',
+-    'MOTION_STOP_TIMEOUT', 'SCENE_FAULT',
++    'MOTION_STOP_TIMEOUT', 'SCENE_FAULT', 'SCENE_AUTHORITY_LOST',
+ })
+--- before/ws/src/carla_sim_adapter/test/test_motion_safety.py
++++ after/ws/src/carla_sim_adapter/test/test_motion_safety.py
+@@ -187,3 +187,38 @@
+         assert applied[-1].brake==1.
+     assert motions._speed(actor)>.05  # Vertical/lateral/reverse motion is not a stop.
+ 
++
++
++def test_scene_loss_exact_boundary_is_coded_and_healthy_status_cannot_unlock(monkeypatch):
++    from carla_sim_msgs.msg import MotionState, MotionStateArray, SimStatus
++    from carla_sim_adapter.diagnostic_source import DiagnosticSource
++    now=[100.]
++    monkeypatch.setattr('carla_sim_adapter.motion_runtime.time.monotonic',lambda:now[0])
++    motions=runtime();definition,progress=motion();progress.prepare_start('loss-motion')
++    actor=NS(id=42);brakes=[]
++    motions.objects['ped']=dict(actor=actor,definition=definition,progress=progress,
++                                reference=0.,start_deadline=200.)
++    motions._brake_actor=lambda actor,kind:brakes.append(actor.id)
++    now[0]=101.499999;motions.before_tick()
++    assert not motions.r._faulted and progress.phase==MotionPhase.STARTING
++    now[0]=101.5;motions.before_tick()
++    assert motions.r._faulted and progress.phase==MotionPhase.FAULT
++    assert progress.error=='SCENE_AUTHORITY_LOST: no fresh scene status for 1.5 seconds'
++    assert brakes==[42,42]
++    source_node=NS(create_publisher=lambda *a:NS(publish=lambda m:None),
++                   create_timer=lambda *a,**kw:a[1])
++    source=DiagnosticSource(source_node,'runtime',stale_after={'motions':.5})
++    message=MotionStateArray(scene_epoch=1,objects=[MotionState(object_id='ped',actor_id=42,
++        motion_id=progress.motion_id,error=progress.error,phase=progress.phase.value)])
++    source.motion_frame(message)
++    snapshot=next(m for m in source.snapshots(time.monotonic_ns()) if m.module_id=='motions')
++    assert snapshot.health=='FAULT'
++    issue=next(i for i in snapshot.issues if i.active)
++    assert issue.code=='SCENE_AUTHORITY_LOST' and issue.severity==2
++    assert (issue.actor_id,issue.motion_id,issue.scope)==(42,'loss-motion','ped')
++    healthy=SimStatus(scene_epoch=1);healthy.header.stamp.sec=10
++    motions._scene_status(healthy);motions.before_tick()
++    source.motion_frame(message)
++    assert motions.r._faulted and progress.phase==MotionPhase.FAULT
++    assert source.ledgers['motions'].active  # healthy transport cannot clear original fault
++    assert not source.errors
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -40,7 +40,7 @@
+                   "MOTION_RECORD_FAILURE", "OPERATION_JOURNAL_FAILURE", "ROSBAG_EXITED", "MOTION_ARCHIVE_INCOMPLETE"}},
+     {"MOTION", {"MOTION_DRIVE_NOT_READY", "MOTION_RECORDING_NOT_READY", "MOTION_RECORDING_LOST",
+       "MOTION_EXECUTION_FAILED", "MOTION_ACTOR_LOST", "MOTION_SUPPORT_FAILED", "MOTION_ROUTE_DEVIATION",
+-      "MOTION_NO_PROGRESS", "MOTION_ENDPOINT_MISSED", "MOTION_STOP_TIMEOUT", "SCENE_FAULT"}},
++      "MOTION_NO_PROGRESS", "MOTION_ENDPOINT_MISSED", "MOTION_STOP_TIMEOUT", "SCENE_FAULT", "SCENE_AUTHORITY_LOST"}},
+     {"MAP", {"MAP_LOAD_FAILED", "MAP_UNAVAILABLE"}},
+   };
+   auto found = catalog.find(issue.code_namespace);
+--- before/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ after/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -7838,7 +7838,9 @@
+ 		task_pause_active_ = false;
+ 	}
+ 	// PAUSE 类型可按需求处理，这里暂不实现
++  const auto diagnostic_input_log_started = std::chrono::steady_clock::now();
+ 	LOG(INFO) << "[onPlanningInput] 收到规划输入: robot(" << std::fixed << std::setprecision(2) << msg->robot_pose.position.x << "," << msg->robot_pose.position.y << "), is_narrow=" << msg->is_narrow_channel << ", nav_limit(obstype=" << msg->nav_limit.obstype << ", direct=" << msg->nav_limit.direct << ", maxspeed=" << std::setprecision(2) << msg->nav_limit.maxspeed << ")";
++  const auto diagnostic_input_log_finished = std::chrono::steady_clock::now();
+ 
+ 	// 回放支持：如果携带了 curve 数据，先调用 setPlan 设入全局路径
+ 	if (msg->has_curve && !msg->curve.points.empty()) {
+@@ -7860,7 +7862,9 @@
+ 	// ===============================================================
+ 
+ 	// 1. 设置全局限制
++  const auto diagnostic_global_limit_started = std::chrono::steady_clock::now();
+ 	setGlobalLimit(msg->nav_limit);
++  const auto diagnostic_global_limit_finished = std::chrono::steady_clock::now();
+ 
+ 	// 2. 执行路径决策和规划
+ 	bool is_bypass = false;
+@@ -7931,7 +7935,16 @@
+     const bool valid = std::isfinite(result.plan_speed) && std::isfinite(result.obstacle_distance);
+     diagnostic_work.complete(valid ? "OK" : "FAULT", "PLANNING_RESULT_PUBLISHED", "LP",
+       valid ? "" : "NON_FINITE_OUTPUT", valid ? "" : "实际规划摘要含非有限数；原输出保持",
+-      {{"original_error_code_snapshot", std::to_string(result.error_code)},
++      {{"input_log_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_input_log_finished - diagnostic_input_log_started).count())},
++       {"input_log_to_global_limit_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_global_limit_started - diagnostic_input_log_finished).count())},
++       {"global_limit_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_global_limit_finished - diagnostic_global_limit_started).count())},
++       {"original_has_curve", msg->has_curve ? "true" : "false"},
++       {"input_stamp_sec", std::to_string(msg->header.stamp.sec)},
++       {"input_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)},
++       {"original_error_code_snapshot", std::to_string(result.error_code)},
+        {"original_compute_sequence", std::to_string(result.compute_sequence)},
+        {"plan_status", std::to_string(result.plan_status)},
+        {"scope", "planning_summary_only; control_snapshot_is_not_new_computation"}}, true, "planning_output");
+--- before/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
++++ after/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
+@@ -56,7 +56,7 @@
+                             const std::string & phase, const std::string & space,
+                             const std::string & code, const std::string & reason,
+                             const std::string & result, uint64_t stamp, uint64_t duration,
+-                            uint8_t severity) {
++                            uint8_t severity, const Evidence & evidence = {}) {
+   Issue issue;
+   issue.event_id = state.instance + ":" + std::to_string(++state.event_sequence);
+   issue.scope = module.value.module_id + "/" + phase + "/" + std::to_string(token);
+@@ -66,6 +66,12 @@
+   issue.recovery_condition = "独立调用结果不由其他请求恢复";
+   issue.evidence_keys = {"event_kind", "request_result", "call_token", "work_duration_ns"};
+   issue.evidence_values = {"COMPLETED_CALL", result, std::to_string(token), std::to_string(duration)};
++  // Snapshot the completing call's evidence, never a later successful call.
++  // Prefix avoids colliding with the event's own token/result/duration keys.
++  for (const auto & item : evidence) {
++    issue.evidence_keys.push_back("source/" + item.first);
++    issue.evidence_values.push_back(item.second);
++  }
+   retain(module, std::move(issue));
+ }
+ static void set_issue(Source::State & state, Module & module, const std::string & key,
+@@ -310,11 +316,11 @@
+     for (const auto & item : evidence) {m.value.evidence_keys.push_back(item.first); m.value.evidence_values.push_back(item.second);}
+     if (!code.empty() && found->second.input) {
+       completed_event(*state_, m, token, phase, space, code, reason, result, now, duration,
+-                      health == "FAULT" ? 2 : 1);
++                      health == "FAULT" ? 2 : 1, evidence);
+     }
+     if (overrun) {
+       completed_event(*state_, m, token, phase, "HEALTH", "WORK_BUDGET_EXCEEDED",
+-                      "结束点确认本次真实阶段超过预算", result, now, stage_duration, 2);
++                      "结束点确认本次真实阶段超过预算", result, now, stage_duration, 2, evidence);
+     }
+     // Completion ends only this call's progress fault; request failure remains history.
+     set_issue(*state_, m, "call/" + std::to_string(token), "HEALTH", "", "", now);
+--- before/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
++++ after/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
+@@ -113,6 +113,32 @@
+   }
+   EXPECT_TRUE(request); EXPECT_TRUE(overrun);
+   EXPECT_NE(latest.health, "FAULT");
++}
++
++TEST_F(SourceTest, CompletedFailureAndOverrunKeepOriginalEvidenceAfterLaterSuccess) {
++  const auto failed = source->begin("gp", "FIRST", .001);
++  std::this_thread::sleep_for(5ms);
++  source->finish("gp", failed, "OK", "REQUEST_FAILED", "GP", "4001", "unreachable",
++    {{"input_log_section_ns", "4000000"}, {"request_result", "original-input-value"}});
++  const auto next = source->begin("gp", "SECOND", 1.0);
++  source->finish("gp", next, "OK", "REQUEST_SUCCEEDED", "", "", "",
++    {{"input_log_section_ns", "7"}});
++  ASSERT_TRUE(await([&] { return latest.work_completed_sequence == 2; }));
++  unsigned found = 0;
++  for (const auto & issue : latest.issues) {
++    if (issue.code != "4001" && issue.code != "WORK_BUDGET_EXCEEDED") continue;
++    ++found;
++    EXPECT_FALSE(issue.active);
++    for (const auto & pair : et7_diagnostics::Evidence{
++        {"source/input_log_section_ns", "4000000"},
++        {"source/request_result", "original-input-value"},
++        {"request_result", "REQUEST_FAILED"}, {"call_token", std::to_string(failed)}}) {
++      const auto it = std::find(issue.evidence_keys.begin(), issue.evidence_keys.end(), pair.first);
++      ASSERT_NE(it, issue.evidence_keys.end());
++      EXPECT_EQ(issue.evidence_values[std::distance(issue.evidence_keys.begin(), it)], pair.second);
++    }
++  }
++  EXPECT_EQ(found, 2u);
+ }
+ 
+ TEST_F(SourceTest, UnmeasuredActivePhaseIsUnknownNotAnInventedTimeout) {

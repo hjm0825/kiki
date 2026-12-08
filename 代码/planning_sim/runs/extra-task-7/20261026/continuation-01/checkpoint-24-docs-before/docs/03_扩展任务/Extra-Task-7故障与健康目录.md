@@ -1,0 +1,272 @@
+# ET7 故障与健康目录
+
+状态：**源码映射与缺口审计进行中，不能作为完整 D02/H01/H02 通过证明。** 当前冻结版本为2026-10-26检查点17；第二轮标定期间本目录只读分析生产源码，不修改运行版本。
+
+## 证据与使用边界
+
+本目录索引124项现有诊断码，覆盖15个命名空间。逐项源码位置、词法包围条件（不等于完整路径谓词）、源码片段、原始reason表达式、字段声明、静态测试引用和已出现的真实事件见 [机器可读目录](../../runs/extra-task-7/20261026/continuation-01/diagnostic-catalog-18.json)，复现脚本为同目录 `build-diagnostic-catalog-18.py`。该文件保存分析来源SHA256，后续源码改动需重新核对，不沿用旧行号。
+
+静态测试中出现同名码，只证明有可搜索的测试引用，不证明该原分支执行或负向/恢复验收。真实事件引用仅证明那个场景观察到过该事件；未覆盖所有阈值边界、动作、恢复或重启。旧182个Python字面量候选及65个C++枚举并非已完成逐码目录，继续作为补充原业务分支审计输入。
+
+原服务响应 `error_code`、tracker的原始fault字符串，以及原生算法内部分支仍可能细于外层命名码；不能把REQUEST/REJECTED一项当作所有服务拒绝均已实测。没有数值预算、未接入、未知码、证据丢失或身份不匹配应明确UNKNOWN；来源可信不代表业务成功，恢复窗口不授予控制。
+
+## 公共状态与恢复语义
+
+- Python Problem的默认severity=2；显式severity=1的依赖/拒绝按调用点保留。故障活动集合按namespace/code/scope/task/motion/actor/occurrence区分，条件消失时独立进入历史。历史容量256，丢失计数使完整性未知。具体原后端锁是否可清除仍由原状态机决定。
+- 源健康OK恢复候选为连续2秒、至少4份新快照、相邻间隔不超过1.5秒；这些是已实施候选参数，不是最终批准数值门。反复发送相同快照不累计恢复。
+- C++ Work把真实调用开始/阶段推进/结束与后台心跳分开。阶段预算=0表示不可评估处理超时，不把它改写为无限正常。WORK_PROGRESS_STALE为活动条件；WORK_BUDGET_EXCEEDED为已完成超预算历史；SOURCE_EXCEPTION记录原异常继续传播。原程序仍可能在下一次快照前退出，消费者的来源存活与工作健康需分别判断。
+- Python异常隔离和C++ broken状态使诊断UNKNOWN；不吞业务异常或补业务成功。完成事件inactive仅表示事件已记录，不等于原失败已恢复。
+- 窗口/帧/资源数据只是观测。没有生产资源超限判定时，不得凭CPU/GPU采样存在宣称D04资源检测完成。
+
+## 模块阶段—观测—缺口
+
+| 模块 | 当前真实观测与阶段 | 已有负向/恢复证据入口 | 仍需补齐或确认 |
+| --- | --- | --- | --- |
+| runtime | 唯一tick完成、帧/仿真时间单调、原控制门结果、锁存、128帧完成窗口；空闲仍有物理帧 | 检查点14原runtime分支/真实旧epoch拒绝；检查点17连续帧、并发窗口 | 主线程异常的具体原因与跨进程退出证据；最终资源/耗时门 |
+| truth | 实际odom/location/TF/chassis发布，有限数、四元数、frame、同帧stamp、速度单位 | 现有source单测与真实连续源；逐类原消费者故障矩阵待补 | 原真值与所有消费者接收新鲜度是不同能力，不能互相替代 |
+| map_server | LOAD_MAP/GET_MAP/MAP_PUBLISH，原isLoaded、服务与定期真实检查；2秒候选预算 | 已有真实FIFO卡读、地图失败及恢复/换图记录 | 全图数据语义不是isLoaded保证；每类非法地图边界需关联原解析证据 |
+| GP | 实际初始化、规划请求与原52码；请求结果与模块状态分类分离 | 真实初始化5组及既有ET2故障/成功清除证据 | 逐码触发点、默认参数流、初始化/规划状态分别恢复的完整映射与边界 |
+| move_base | 实际控制cycle与PlanningResult原500ms等待分阶段；原MB9 | 现有source及原等待分支；其余真实边界待补 | 全cycle预算当前0，不证明任意计算卡死可按数值超时识别；结果精确请求配对未证明 |
+| decider | 原SceneDeciderProcess调用及target点/速度有限数；0.5秒候选预算 | 原观测纯函数/安装态活动循环 | 必要输入的完整有效性、年龄、单位、依赖语义与真实故障恢复 |
+| LP | 两条真实输入回调有限数、原计算结果/错误快照、实际轨迹浮点有限数 | 真实DDS NaN/Inf双输入、独立恢复；轨迹字段观测受控测试 | 输入frame/年龄/乱序、轨迹几何/四元数/物理可行性及精确请求配对未完成 |
+| tracker | 实际控制分支、输入独立进展、工作进展、原0.5秒门、最大间隔 | 检查点16阻塞诊断出口、输入进展与工作停更、真实短回归 | LeaseGate.receive拒绝的具体原因未纳入统一目录；所有SOURCE_FAULT原字符串需逐分支映射 |
+| scene | 原事务/状态、必要truth/map/runtime/tracker/action依赖，原服务和FAILED操作结果 | 检查点14三类真实拒绝与事件历史；依赖独立恢复单测 | 全部服务原error_code与异步终态分支、可恢复/不可恢复动作逐项核对 |
+| motions | 实际actor帧与原MotionProgress fault前缀、空场景idle | ET6/混合2车2人及原故障路径证据分层保留 | 每actor的异常、清理未知结果、全部原运动码及恢复矩阵 |
+| recorder | 实际队列/flush进展、写错/丢弃、rosbag退出、任务/运动归档错误 | 现有source单测、真实任务/运动归档审计 | 真实写盘/队列/rosbag负向场景与恢复；flush不代表fsync耐久性 |
+| 协调器/连接 | 当前权威锚、进程启动身份/GID、操作原结果及root自身journal；不冒充子模块 | 检查点10/14/15换图、旧epoch、插件重开/停机历史 | 其余重启/重试/声明冲突矩阵；Qt元数据整数范围/慢盘时延已披露边界 |
+| 资源 | 只读CPU/RAM/GPU/显存、CPU/GPU温度、频率/热计数、日志/帧连续采样 | 检查点17短测与第二轮标定；NVMe慢读原始证据 | 数值门待标定确认，生产超限检测尚未实现；CPU热插拔需重核覆盖 |
+
+## 当前发码索引
+
+各表中的来源是导航入口，完整条件与全部调用点在JSON中。原业务安全动作保持不变；下面的分类不授予控制，不把取消/停车/不可达请求当作原生算法成功。
+
+### CONTROL_REJECT
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| context_mismatch | 原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):137；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| future_stamp | 原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):137；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| non_finite | 原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):137；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| range_error | 原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):137；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| sequence_not_increasing | 原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):137；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| stale_on_arrival | 原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):137；按原调用点/独立条件；详见JSON | 2个历史事件引用；不代表全边界 |
+
+### DECIDER
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| NON_FINITE_OUTPUT | NON_FINITE_OUTPUT | [move_base.cpp](../../ws/src/move_base/src/move_base.cpp):2917；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### GP
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| 1001 | 路网地图服务调用失败 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):997；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 1002 | 获取车辆坐标变换失败 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):563；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 1003 | 路径规则文件读取失败 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):439；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2001 | 起点数据包含非法数值 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):959；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2002 | 终点数据包含非法数值 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):967；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2003 | 必经点数据包含非法数值 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):976；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2004 | 不支持的规划类型 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1305；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2005 | 不支持的底盘类型 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1311；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2006 | 阿克曼转角阈值无效 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1317；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2007 | 车辆起步方向阈值无效 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1322；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2008 | 连续规划点数量不足 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1706；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2009 | 交通规划没有可用停车节点 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1576；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2010 | 重规划没有可用的历史路网或路径 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1523；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 2011 | 全局规划参数无效 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):397；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3001 | 路网节点为空 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):53；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3002 | 路网边为空 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):59；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3003 | 路网节点数量超过索引范围 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):65；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3004 | 路网节点坐标或姿态包含非法数值 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):73；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3005 | 路网边端点下标越界 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):89；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3006 | 路网边权重无效 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):98；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3007 | 路网边方向编码无效 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):105；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3008 | 路网边类型无效 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):113；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3009 | 预录轨迹边的轨迹点数量不足 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):122；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3010 | 预录轨迹边的点和姿态数量不一致 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):129；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3011 | 预录轨迹边的采样数据无效 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):138；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3012 | 直线边的起点和终点重合 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):149；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3013 | 圆弧边参数数量不足 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):158；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3014 | 圆弧边参数包含非法数值 | [plan_validation.cpp](../../ws/src/global_path_planner/route_planner/src/plan_validation.cpp):166；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 4001 | 起点距离可用路网过远，无法接入 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1624；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 4002 | 终点距离可用路网过远，无法接入 | [route_planner.h](../../ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h):200；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 4003 | 必经点距离可用路网过远，无法接入 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1725；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 4004 | 重规划时车辆当前位置无法接入旧路网 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):2580；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5001 | 搜索起点没有可通行出边 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):467；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5002 | 搜索终点没有可通行入边 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):482；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5003 | 起点和终点之间路网拓扑不连通 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):471；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5004 | 路径搜索器未正确初始化 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):435；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5005 | 路径搜索节点下标越界 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):438；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5006 | 路网原始拓扑连通，但所有可行路径均被障碍封闭 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):463；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 6001 | 阿克曼搜索起点没有可用首边 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):602；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 6002 | 阿克曼起终点路网拓扑不连通 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):610；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 6003 | 路网存在连通路径，但全部被阿克曼转角限制拦截 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):756；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 6004 | 存在候选路径，但车辆当前朝向无法驶入任何候选首边 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):752；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 6005 | 阿克曼搜索状态回溯失败 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):746；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 7001 | 路径规则检查时找不到相邻路网边 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1079；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 7002 | 路径规则指定的附加节点不存在 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1118；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 7003 | 障碍物点云处理失败 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1535；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8001 | 搜索结果节点数量异常 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):2158；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8002 | 搜索结果包含越界节点 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):2165；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8003 | 路径相邻节点之间找不到原始路网边 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1447；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8004 | 最终路径包含已封闭或异常大权重边 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):1502；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8005 | 搜索路径回溯失败 | [dji.cpp](../../ws/src/global_path_planner/route_planner/src/dji.cpp):504；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8999 | 规划失败但没有记录具体原因 | [route_planner.cpp](../../ws/src/global_path_planner/route_planner/src/route_planner.cpp):167；UNKNOWN | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### HEALTH
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| SOURCE_EXCEPTION | SOURCE_EXCEPTION | [diagnostic_source.cpp](../../ws/src/messages/carla_sim_msgs/diagnostic_source.cpp):354；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| WORK_BUDGET_EXCEEDED | WORK_BUDGET_EXCEEDED | [diagnostic_source.cpp](../../ws/src/messages/carla_sim_msgs/diagnostic_source.cpp):253；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| WORK_PROGRESS_STALE | 真实工作观测超过该模块声明预算 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):540；按原调用点/独立条件；详见JSON | 1个历史事件引用；不代表全边界 |
+
+### LP
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| 100 | 内部计算失败 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；FAULT | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 12 | 定位回跳 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 14 | 栅格地图超时 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 18 | 外部紧急停止 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 3 | 定位异常 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；DEGRADED | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 4 | 障碍物停车 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 5 | 距离目标太远 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 6 | 偏离路径过远 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 7 | 初始航向角偏差过大 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| 8 | 超过目标点 | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):8044；OK | 尚未绑定真实逐码事件；静态引用不算实测 |
+| NON_FINITE_DECIDER_INPUT | NON_FINITE_DECIDER_INPUT | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):7953；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| NON_FINITE_OUTPUT | NON_FINITE_OUTPUT | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):7933；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| NON_FINITE_PLANNING_INPUT | NON_FINITE_PLANNING_INPUT | [local_path_planner.cpp](../../ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp):7813；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| NON_FINITE_TRAJECTORY_OUTPUT | NON_FINITE_TRAJECTORY_OUTPUT | [diagnostic_trajectory.hpp](../../ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_trajectory.hpp):39；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### MAP
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| MAP_LOAD_FAILED | MAP_LOAD_FAILED | [map_server.cpp](../../ws/src/route_map_server/src/map_server.cpp):53；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MAP_UNAVAILABLE | MAP_UNAVAILABLE | [map_server.cpp](../../ws/src/route_map_server/src/map_server.cpp):70；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### MB
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| 9 | 原PlanningResult等待500ms超时 | [move_base.cpp](../../ws/src/move_base/src/move_base.cpp):2791；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### MOTION
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| MOTION_ACTOR_LOST | MOTION_ACTOR_LOST: physical actor disappeared | [motion_runtime.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py):297；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_DRIVE_NOT_READY | MOTION_DRIVE_NOT_READY: forward gear was not confirmed | [motion_runtime.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py):234；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_ENDPOINT_MISSED | MOTION_ENDPOINT_MISSED: stopped outside endpoint tolerance | [motion_core.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_core.py):195；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_EXECUTION_FAILED | item.error | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):262；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_NO_PROGRESS | MOTION_NO_PROGRESS: less than 0.02 m progress for 5 s despite at least 0.25 m requested motion | [motion_core.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_core.py):192；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_RECORDING_LOST | MOTION_RECORDING_LOST: recording heartbeat failed | [motion_runtime.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py):244；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_RECORDING_NOT_READY | MOTION_RECORDING_NOT_READY: no recording acknowledgement | [motion_runtime.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py):242；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_ROUTE_DEVIATION | MOTION_ROUTE_DEVIATION: pedestrian is more than 0.5 m from the current segment | [motion_core.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_core.py):170；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_STOP_TIMEOUT | MOTION_STOP_TIMEOUT: no continuous physical stop within 10 s; braking continues | [motion_core.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_core.py):202；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_SUPPORT_FAILED | MOTION_SUPPORT_FAILED: actor fell or tilted | [motion_runtime.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py):319；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| SCENE_FAULT | item.error | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):262；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### RECORDER
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| ARCHIVE_INCOMPLETE | reason | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):395；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_ARCHIVE_INCOMPLETE | f'{item.error}; dropped={item.dropped_records}' | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):371；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOTION_RECORD_FAILURE | reason | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):399；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| OPERATION_JOURNAL_FAILURE | motions.operation_error | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):402；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| ROSBAG_EXITED | '任务记录期间rosbag已退出: ' + str(bag_exit) | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):406；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| WRITE_OR_DROP_FAILURE | str(row) | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):383；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| WRITE_PROGRESS_STALE | 连续观测到待完成写入且3秒没有实际flush进展；候选预算 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):391；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### REQUEST
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| CALLBACK_EXCEPTION | str(error) | [diagnostic_events.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py):77；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| OPERATION_FAILED | status.error_code + ': ' + status.message | [diagnostic_events.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py):123；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| REJECTED | result.get('error_code', '') + ': ' + result.get('message', '') | [diagnostic_events.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py):66；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### RUNTIME
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| FRAME_NOT_INCREASING | 实际完成CARLA帧号未递增 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):172；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| SAFETY_LOCK_ACTIVE | 原runtime._faulted锁有效；根因需关联原始碰撞/动态对象/上下文事件 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):186；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| SIM_TIME_NOT_INCREASING | 实际发布仿真时间未递增 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):175；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### RUNTIME_EVENT
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| COLLISION | 原非忽略碰撞分支置安全锁 | [runtime_node.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py):487；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| COLLISION_RECORD_FAILED | 原碰撞记录失败分支置安全锁 | [runtime_node.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py):468；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| EPOCH_CHANGE_WITH_ACTIVE_MOTIONS | 原入口拒绝动态对象未停稳时切换epoch并置安全锁 | [runtime_node.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py):780；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| EPOCH_CHANGE_WITH_OLD_IDENTITIES | 原入口拒绝遗留动态身份时切换epoch并置安全锁 | [runtime_node.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py):787；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MOVING_CONTEXT_REJECTED | 原入口拒绝车辆行驶时切换任务上下文并置安全锁 | [runtime_node.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py):802；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| STALE_CONTEXT_REJECTED | 原上下文入口拒绝旧epoch | [runtime_node.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py):769；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### SCENE
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| ALGORITHMS_DEPENDENCY_UNREADY | 原SceneManager必要输入门未满足 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):326；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| BACKEND_FAULT_ACTIVE | status.fault_reason | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):317；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| MAP_DEPENDENCY_UNREADY | 原SceneManager必要输入门未满足 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):326；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| RUNTIME_DEPENDENCY_UNREADY | 原SceneManager必要输入门未满足 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):326；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| TRACKER_DEPENDENCY_UNREADY | 原SceneManager必要输入门未满足 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):326；按原调用点/独立条件；详见JSON | 8个历史事件引用；不代表全边界 |
+| TRUTH_DEPENDENCY_UNREADY | 原SceneManager必要输入门未满足 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):326；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+### TRACKER
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| GEOMETRY_MISSING | 任务有许可但车辆几何尚不可用 | [diagnostic_health.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py):133；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| SOURCE_FAULT | str(fault) | [diagnostic_health.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py):123；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| TRAJECTORY_STALE | 任务有许可但轨迹未通过原新鲜度门 | [diagnostic_health.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py):133；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| TRUTH_STALE | 实际控制周期未得到满足原0.5秒安全门的真值 | [diagnostic_health.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py):133；按原调用点/独立条件；详见JSON | 9个历史事件引用；不代表全边界 |
+
+### TRUTH
+
+| 码 | 原因/原始表达式 | 来源/当前分类 | 证据边界 |
+| --- | --- | --- | --- |
+| CHASSIS_OUTPUT_INVALID | 实际z/底盘样本非有限或底盘km/h与真值m/s转换不一致 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):240；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| FRAME_CONTRACT_MISMATCH | 实际发布坐标系与既有map/odom/base_link契约不一致 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):231；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| INVALID_QUATERNION | 实际odom四元数非有限或模平方偏离1（候选容差1e-6） | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):227；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| NON_FINITE_OUTPUT | 实际真值发布样本含非有限数；原输出未被诊断修改 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):212；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+| STAMP_CONTRACT_MISMATCH | 同帧发布的odom/location/TF/chassis时间戳不一致或nanosec非法 | [diagnostic_source.py](../../ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py):235；按原调用点/独立条件；详见JSON | 尚未绑定真实逐码事件；静态引用不算实测 |
+
+## 未关闭项与下一动作
+
+1. 将动态原业务error_code、SOURCE_FAULT字符串、输出控制原因与统一事件逐分支关联；LeaseGate拒绝目前没有独立原因观测，不能借ControlGate六类拒绝代替。
+2. 补齐逐模块适用的非法/过期/乱序/处理停顿/依赖失效及恢复；特别核对当前producer没有显式frame字段的输入，不能在测试适配层补字段制造通过。
+3. 等待检查点17第二轮代表标定终止并审计后提出数值门。未确认的数值不得直接成为验收通过条件；资源生产检测需独立实施验证。
+4. 保持原生任务取消与到点/避障成功分开，T7-01/03原算法能力证据不能由diagnostic OK补偿。P01退出Signal11及现场UI仍开放。
+
+本目录不是阶段完成声明；最终D02关闭需要逐项触发/阈值、作用范围、安全动作、锁存/清除、恢复及负向证据齐备，独立review后再更新状态。
+
+
+## 本轮独立审查修正与新增缺口
+
+- `MOTION`统一Issue采用真实Problem默认severity=2，动作/恢复继承原ScenarioMotions构造；原 `.fault()`调用仅作为业务分支证据，不生成诊断严重度。完成事件REQUEST/RUNTIME_EVENT自始inactive，不能套用活动条件恢复模板；root journal和子模块DiagnosticIssue格式分别说明。
+- `GP/4002`由updateGraph默认off_graph_code传入，原条件为最近节点距离与最近边距离均不小于node_check_dis_；省略该参数的调用包含终点及TSP点。LP数字码100为FAULT，3/12/14为DEGRADED，其余已登记数字为OK请求结果，未知码UNKNOWN。
+- ControlGate六个条件按源码顺序首个命中即返回；目录guards只显示词法包围条件，尚不等于穷尽所有前置条件的路径证明。
+- **未登记原故障 `SCENE_AUTHORITY_LOST`**：`motion_runtime.py`在存在STARTING/RUNNING/STOPPING对象且scene wall年龄≥1.5秒时保持原安全锁；仅当此前not r._faulted时写入该scene_error（已锁存时不覆盖原错误字符串），随后传入原progress.fault。该前缀当前不在MOTION_FAULT_CODES，motion_frame保留原串并报告UNKNOWN，未形成已登记活动码。需在标定结束后按原分支只读接入、补负向/恢复测试；当前冻结版本不改写为已覆盖。
+- `MOTION_EXECUTION_FAILED`字符串拼接与`SCENE_FAULT`动态fallback已补源码追踪。初版生成器误填的严重度/恢复模板、GP4002来源描述已修正，初稿与审查前生成器保存在 `catalog-18-before-review/`，不把初稿作为正式语义证据。
+
+
+## 检查点19增量：SCENE_AUTHORITY_LOST已登记
+
+前文124项及“未登记”描述属于检查点18冻结版本。当前增加MOTION/SCENE_AUTHORITY_LOST，severity2/FAULT，按原object_id、actor_id、motion_id及源scene_epoch归属；原1.5秒失联停车与runtime锁存不变。已锁存时仍沿用此前原scene_error，不覆盖首个已有错误。
+
+新增项原因/原触发条件/安全动作/恢复边界及单测、真实源、实际UI证据见 `runs/extra-task-7/20261026/continuation-01/diagnostic-catalog-delta-19.json`。原124项加本增量合125项源码映射；仅本项新增单行人场景失联验证，不关闭其他逐码负向/恢复，也没有完成本项显式reset恢复验收。历史索引和原失败不改写。
+
+
+## 检查点22增量：租约拒绝接收历史
+
+增加LEASE_REJECT五项：context_mismatch、sequence_not_increasing、non_finite、future_stamp、stale_on_arrival；按原context→sequence→fresh短路顺序报告真实命中分支。均为severity1、inactive的已完成历史，原拒绝不代表上一合法租约立即失效，后续成功也不撤销历史或原安全锁。原124项＋检查点19一项＋本次五项共130项源码映射，非130项完整验收。
+
+逐码触发条件、安全/恢复边界、证据及缺口见 `runs/extra-task-7/20261026/continuation-01/diagnostic-catalog-delta-22.json`。接收快照只说明接收时历史，不能判断当前有效性；lease流缺失/到期仍未完整检测。四类整数ROS可表达拒绝经隔离DDS实际安装回调验证，non_finite只由纯门/单测覆盖。真实生产运行只出现正常接收，实际UI拒绝码历史、完整CARLA runtime负向输入仍待验证。前文“无独立原因”是检查点18状态，现由本增量更新。

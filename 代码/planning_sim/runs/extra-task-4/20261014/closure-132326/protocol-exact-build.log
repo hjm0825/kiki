@@ -1,0 +1,14 @@
+Consolidate compiler generated dependencies of target gui_live_probe
+[ 50%] Building CXX object CMakeFiles/gui_live_probe.dir/protocol_probe.cpp.o
+/home/leador/planning_sim/runs/extra-task-4/20261014/closure-132326/protocol_probe.cpp: In lambda function:
+/home/leador/planning_sim/runs/extra-task-4/20261014/closure-132326/protocol_probe.cpp:112:80: error: invalid use of incomplete type ‘class Ogre::Ray’
+  112 |       auto ground=[&](int x){auto ray=view->getCamera()->getCameraToViewportRay(float(x)/panel.width(),350.F/panel.height());return ray.getPoint(ray.intersects(Ogre::Plane(Ogre::Vector3::UNIT_Z,0)).second);};
+      |                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /opt/ros/humble/opt/rviz_ogre_vendor/include/OGRE/OgreCamera.h:37,
+                 from /home/leador/planning_sim/runs/extra-task-4/20261014/closure-132326/protocol_probe.cpp:12:
+/opt/ros/humble/opt/rviz_ogre_vendor/include/OGRE/OgrePrerequisites.h:192:11: note: forward declaration of ‘class Ogre::Ray’
+  192 |     class Ray;
+      |           ^~~
+gmake[2]: *** [CMakeFiles/gui_live_probe.dir/build.make:76：CMakeFiles/gui_live_probe.dir/protocol_probe.cpp.o] 错误 1
+gmake[1]: *** [CMakeFiles/Makefile2:137：CMakeFiles/gui_live_probe.dir/all] 错误 2
+gmake: *** [Makefile:101：all] 错误 2

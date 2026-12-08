@@ -1,0 +1,90 @@
+{
+  "status": "PASS_CALIBRATION_PHASE_EVIDENCE_FINITE_SCOPE",
+  "checks": {
+    "real_planning_phase_evidence_present": true,
+    "planning_evidence_survives_later_control": true,
+    "metadata_consistent": true,
+    "no_phase_cache_loss": true,
+    "all_source_identities_verified": true,
+    "observer_no_errors": true,
+    "active_original_interval": true,
+    "runtime_frame_coverage": true,
+    "resource_coverage": true,
+    "original_source_install_probe_unchanged": true,
+    "normal_stop": true
+  },
+  "errors": [],
+  "native_snapshots_identity_checked": 17979,
+  "planning_snapshots": 3545,
+  "distinct_observed_planning_completions": 1272,
+  "snapshots_retaining_planning_after_control": 3332,
+  "ui_scope": "No separate UI probe in this calibration; previous short case is separate evidence",
+  "section_ns": {
+    "input_log_section_ns": {
+      "count": 1272,
+      "min": 12162,
+      "p95": 134984,
+      "max": 396907
+    },
+    "input_log_to_global_limit_ns": {
+      "count": 1272,
+      "min": 498,
+      "p95": 1685,
+      "max": 1921970
+    },
+    "global_limit_section_ns": {
+      "count": 1272,
+      "min": 10394,
+      "p95": 45384,
+      "max": 106189
+    }
+  },
+  "whole_observed_planning_duration_ns": {
+    "count": 1272,
+    "min": 1114551,
+    "p95": 3345564,
+    "max": 4811357
+  },
+  "native_evidence_key_value_bytes_by_module": {
+    "map_server": {
+      "count": 3597,
+      "min": 410,
+      "p95": 1079,
+      "max": 1247
+    },
+    "gp": {
+      "count": 3597,
+      "min": 432,
+      "p95": 857,
+      "max": 857
+    },
+    "decider": {
+      "count": 3595,
+      "min": 424,
+      "p95": 854,
+      "max": 1028
+    },
+    "move_base": {
+      "count": 3595,
+      "min": 429,
+      "p95": 1451,
+      "max": 1615
+    },
+    "local_planner": {
+      "count": 3595,
+      "min": 429,
+      "p95": 2260,
+      "max": 2450
+    }
+  },
+  "native_source_events": [],
+  "carla_signal11": true,
+  "scope": [
+    "Historical bindings are associated with a VERIFIED declaration in this recorded session; not a claim that first snapshot was already verified at arrival",
+    "Per-phase most recent completion is a sampled subset, not all original calls or a per-call trace; P95 applies only to observed distinct calls",
+    "Whole Work time includes other original work; section timings isolate measured regions but do not distinguish descheduling within that region",
+    "No induced LP pause or synthetic planning inputs; prior .979sec stall remains unresolved unless separately reproduced",
+    "Cache limits bound only newly retained observations, not preexisting arbitrary evidence/history or serialized transport overhead",
+    "Resource and frame measurements do not approve new numeric acceptance gates; offscreen UI is not user visual acceptance"
+  ]
+}

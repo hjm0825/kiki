@@ -1,0 +1,177 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-acceptance-62-soak-01-independent-final-review",
+  "date": "2026-10-31",
+  "reviewer": "acceptance_review",
+  "status": "FINAL_SOAK_NOT_ACCEPTED_COMPLETION_P95_FAIL",
+  "et7_status": "OPEN_NOT_ACCEPTED",
+  "scope": "Review of the completed current soak only. User requested ending after this current test. No new experiment, root-cause investigation, repair or retest.",
+  "evidence_path_basis": "repository root unless relative to this review explicitly stated",
+  "conclusion": "采集及本会话正常停机完成；最终长稳完成间隔 P95 80.426391ms 超过既定75ms，正式长稳未通过，不能报告整轮或ET7 PASS。孤立短时卡顿非阻断决定不自动豁免P95。",
+  "failed_gate": {
+    "name": "same_runtime_completion_interval_p95",
+    "actual_seconds": 0.080426391,
+    "limit_seconds": 0.075,
+    "disposition": "FAIL_PRESERVED_NO_THRESHOLD_CHANGE_NO_RETEST",
+    "causality": "Not investigated; no claim that native algorithm, diagnostic overhead, scheduler or renderer uniquely caused this distribution."
+  },
+  "verified_limited": {
+    "formal_duration_seconds": 1800.000118371,
+    "effective_activity_seconds": 601.2276955980005,
+    "task_count": 10,
+    "motion_archive_count": 4,
+    "continuous_runtime_frames": 36000,
+    "tick_p95_seconds": 0.03543880500001251,
+    "tick_max_seconds": 0.059622918000059144,
+    "completion_max_seconds": 0.105346985,
+    "resource_samples": 1798,
+    "all_other_fixed_window_checks_true": true,
+    "resource_no_new_thermal_events": true,
+    "ten_task_archive_checks_all_true": true,
+    "four_motion_archive_checks_all_true": true,
+    "archive_boundary": "All10 tasks are deliberate public CANCELED, not destination SUCCEEDED. Four autonomous motions FINISHED; original task aggregate acceptance retained false. Declared topics and SQLite readability do not prove every-message delivery; writer/queue loss checks are the observed limited claims."
+  },
+  "independent_raw_readback": {
+    "frames": 36000,
+    "duplicates": 421218,
+    "conflicts": 0,
+    "sequence_and_frame_contiguous": true,
+    "completion_p95_s": 0.080426391,
+    "tick_p95_s": 0.03543880500001251,
+    "first_offset_s": 0.072135116,
+    "last_offset_s": 0.001239108,
+    "modules": [
+      "decider",
+      "gp",
+      "local_planner",
+      "map_server",
+      "motions",
+      "move_base",
+      "recorder",
+      "runtime",
+      "scene",
+      "tracker",
+      "truth"
+    ],
+    "freeze": {
+      "source-before.json": {
+        "entries": 857,
+        "changed": []
+      },
+      "installed-before.json": {
+        "entries": 254,
+        "changed": []
+      },
+      "probe-hashes.json": {
+        "entries": 6,
+        "changed": []
+      }
+    },
+    "registry_empty": true,
+    "launch_audit_hash_current": null
+  },
+  "evidence_review_method": [
+    "Read all four requested audit JSON reports and current audit source; verified previously requested log-tail upper bound and CPU temperature inventory corrections are present.",
+    "Re-read original observation JSONL runtime-frame windows, reconstructed36000 unique frames, checked duplicate conflicts, sequence/frame continuity, start/end coverage and independently computed nearest-rank P95.",
+    "Rehashed every recorded source/install/probe fingerprint against current files;857/254/6 respectively with no changes.",
+    "Inspected all task/motion audit check rows and retained original aggregate results; reviewed actual archive audit code using SQLite immutable read-only mode. This independent reviewer did not repeat full bag deserialization.",
+    "Read actual stop log and checked all10 saved launched PIDs absent and session registry empty. Shutdown audit also records free2000 port and normal-stop CARLA Signal11 exception."
+  ],
+  "event_boundary": {
+    "observed_active_event_count": 10,
+    "all_lease_current_unavailable": true,
+    "all_severity_one": true,
+    "all_original_gate_started_false_closed_false": true,
+    "interpretation": "Recorded gates support startup pre-first-lease transitions, not evidence of a closed/lost active lease. Event closure/raw healthy recovery summary is being supplied separately by main reviewer; this review does not invent closed timestamps or whole-safety PASS.",
+    "backend_safety_lock_observed": false
+  },
+  "original_failures_preserved": {
+    "task_original_aggregate_passed": [
+      {
+        "task": "s8-1-1793432969747-7",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433039148-11",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433104963-15",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433171720-19",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433237346-23",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433303021-27",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433368447-31",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433434028-35",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433499448-39",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      },
+      {
+        "task": "s8-1-1793433565022-43",
+        "passed": false,
+        "first_failure": "algorithm_obstacle_stop"
+      }
+    ],
+    "interpretation": "algorithm_obstacle_stop remains false in original obstacle-classified aggregate. This declared activity/cancel run is not a native obstacle-stop acceptance experiment; no rewriting originals or promoting it to algorithm success.",
+    "historical": "Earlier active-goal move_base exit-6 and prior failures remain separately retained; current idle-after-cancel clean stop does not erase them."
+  },
+  "shutdown": {
+    "reviewed_status": "PASS_OWNED_STOP",
+    "result_codes": {
+      "scenario_returncode": 0,
+      "observer_exit_code": 0,
+      "resources_exit_code": 0,
+      "stop_exit_code": 0,
+      "launcher_exit_code": 130
+    },
+    "registry_empty": true,
+    "saved_launch_pids_absent": true,
+    "carla_signal11": true,
+    "scope": "Current session owned stop only; approved CARLA normal-stop exception unchanged."
+  },
+  "remaining_unverified_not_scheduled": [
+    "No closing of road-combined, complete reverse-chain, dynamic-native-stop causal gaps or all fault/identity branches from this soak. Unrun prepared probes remain PREPARED_NOT_RUN.",
+    "Actual user visual/UI confirmation and remaining ET7 matrix gates are not substituted by logs or this review.",
+    "No diagnosis or rerun of completion-P95 failure under latest user instruction.",
+    "Main reviewer to finish current event-closure summary and documentation/navigation only."
+  ],
+  "reviewed_artifact_sha256": {
+    "result.json": "c63ed1d159967797295bbd0ebc656af0b0da6f8b3bd9ecf8cbd9112439246189",
+    "fixed-window-audit.json": "060a00f6e2197c534c9db03c18c94f2e88d88f7bc3b291d4a80559864e115f4a",
+    "archive-activity-audit.json": "cae1eda04061d6152decc9ee162c249b830a40ad141a5b8ea9ab4e963ca9d072",
+    "shutdown-audit.json": "a38d9ac11f2324e874071e4034e44f5706f4664ebc51a8466ad1589fb80b672b",
+    "scenario/summary.json": "ad67da84956bfd2e2927ff7bb4648bed90044ea59cd5765dc6e585d945e8a044",
+    "source-before.json": "8f52fdb41e2295d0b404b1ed2bff392ea4ebaec1f1ece534715bad3995b6b3fa",
+    "installed-before.json": "24ccefbeb28c8f5c915b7f6158866d417ae85e66b917540dac94274c52be496f",
+    "probe-hashes.json": "1ebc7c1088766e67f0643c5b9c9bc7b7e0892e9863865e4ea3e05ac93bda72a1"
+  },
+  "stage_pass_claimed": false,
+  "new_tests_or_simulation_started": false,
+  "original_evidence_modified": false
+}

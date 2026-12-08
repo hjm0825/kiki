@@ -1,0 +1,1329 @@
+{
+  "scope": "READ_ONLY_REAL_INSTALLED_PRODUCTION",
+  "session": "/home/leador/planning_sim/log/startup-20261026-125843",
+  "seconds": 1803.7330803880468,
+  "anchors": [
+    {
+      "path": "/home/leador/planning_sim/log/startup-20261026-125843/authority-4bf95cd96eed44a6a729742acd2417b1.json",
+      "verified_live": {
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "executable": "/usr/bin/python3.10",
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "process_id": 2772983,
+        "process_start_ticks": 50180050,
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b"
+      }
+    }
+  ],
+  "counts": {
+    "gp": 3604,
+    "decider": 3604,
+    "move_base": 3604,
+    "local_planner": 3604,
+    "recorder": 3599,
+    "tracker": 3595,
+    "scene": 3596,
+    "runtime": 3587,
+    "truth": 3587,
+    "motions": 3587,
+    "map_server": 3604
+  },
+  "health_counts": {
+    "gp:OK": 3600,
+    "decider:OK": 3600,
+    "move_base:OK": 3405,
+    "local_planner:OK": 3600,
+    "recorder:OK": 3523,
+    "tracker:OK": 3527,
+    "scene:OK": 3492,
+    "runtime:OK": 3529,
+    "truth:OK": 3529,
+    "motions:OK": 3573,
+    "map_server:OK": 3600,
+    "tracker:UNKNOWN": 52,
+    "recorder:UNKNOWN": 76,
+    "scene:UNKNOWN": 96,
+    "runtime:UNKNOWN": 58,
+    "truth:UNKNOWN": 58,
+    "move_base:UNKNOWN": 199,
+    "scene:DEGRADED": 8,
+    "map_server:UNKNOWN": 4,
+    "decider:UNKNOWN": 4,
+    "gp:UNKNOWN": 4,
+    "local_planner:UNKNOWN": 4,
+    "tracker:DEGRADED": 15,
+    "motions:UNKNOWN": 14,
+    "tracker:FAULT": 1
+  },
+  "source_matches": {
+    "runtime": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "TICK_COMPLETE",
+      "limitations": [
+        "安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏"
+      ],
+      "capabilities": [
+        "actual_tick_completion",
+        "simulation_time_order",
+        "control_receive_result",
+        "control_gate_result",
+        "backend_lock_observation",
+        "carla_control_readback"
+      ],
+      "active_issues": []
+    },
+    "truth": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "PUBLISHED",
+      "limitations": [
+        "底盘兼容字段仍为SIMULATED_PARTIAL，不证明真实底盘全部能力",
+        "该样本观测不涵盖障碍点云/栅格的完整语义；四元数与单位容差仍待标定确认"
+      ],
+      "capabilities": [
+        "actual_odom_pose_chassis_publish_completion",
+        "finite_sample_check",
+        "actual_frame_stamp_quaternion_units"
+      ],
+      "active_issues": []
+    },
+    "motions": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "OBSERVING",
+      "limitations": [],
+      "capabilities": [
+        "actual_actor_frame",
+        "per_actor_original_fault",
+        "empty_scene_idle"
+      ],
+      "active_issues": []
+    },
+    "scene": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "1",
+      "limitations": [
+        "Action端点可用不证明算法工作健康；由各生产源另行观测"
+      ],
+      "capabilities": [
+        "actual_state_callback_completion",
+        "original_dependency_gates",
+        "backend_fault_observation"
+      ],
+      "active_issues": []
+    },
+    "recorder": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "IDLE",
+      "limitations": [
+        "flush完成不等于fsync耐久性；写入3秒门为待标定候选"
+      ],
+      "capabilities": [
+        "actual_flush_progress",
+        "writer_errors_and_drops",
+        "rosbag_exit",
+        "per_task_and_motion_archives"
+      ],
+      "active_issues": []
+    },
+    "map_server": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "IDLE",
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置"
+      ],
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "active_issues": []
+    },
+    "gp": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "IDLE",
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "active_issues": []
+    },
+    "move_base": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "IDLE",
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "active_issues": []
+    },
+    "decider": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "IDLE",
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "active_issues": []
+    },
+    "local_planner": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "IDLE",
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "active_issues": []
+    },
+    "tracker": {
+      "state": "VERIFIED",
+      "reason": "启动事件、实际进程与新鲜源诊断一致",
+      "gid_matches": true,
+      "identity_matches": true,
+      "health": "OK",
+      "phase": "canceled",
+      "limitations": [
+        "工作与输入健康不等于控制授权；规划请求精确配对能力未改变"
+      ],
+      "capabilities": [
+        "work_cycle_progress",
+        "native_tracker_status",
+        "original_input_gate_results",
+        "coded_source_faults"
+      ],
+      "active_issues": []
+    }
+  },
+  "scene": {
+    "header": {
+      "stamp": {
+        "sec": 2516,
+        "nanosec": 765799039
+      },
+      "frame_id": "map"
+    },
+    "scene_epoch": 2,
+    "map_name": "effective",
+    "map_hash": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "bundle_id": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "world_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8",
+    "state": 1,
+    "carla_connected": true,
+    "truth_ready": true,
+    "map_ready": true,
+    "algorithms_ready": true,
+    "tracker_ready": true,
+    "recording": false,
+    "run_id": "s8-2-1792991456367-5",
+    "fault_reason": "",
+    "carla_frame": 0,
+    "actual_speed_mps": 8.616812233359916e-13
+  },
+  "receive_errors": [],
+  "max_receive_gap_seconds": {
+    "gp": 2.766481657,
+    "decider": 3.213626904,
+    "move_base": 3.214020029,
+    "local_planner": 3.208039888,
+    "map_server": 2.765292713,
+    "tracker": 2.754483653,
+    "recorder": 2.833392126,
+    "scene": 2.913787382,
+    "runtime": 4.11668265,
+    "truth": 4.116830602,
+    "motions": 4.116966974
+  },
+  "latest": {
+    "gp": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "012afc0f58e1454aa86c5164f08fa884",
+      "process_module": "gp",
+      "module_id": "gp",
+      "scene_epoch": 2,
+      "process_id": 2779446,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "a836d2b3-04f2-4be9-a887-f992a41a7a1a",
+      "snapshot_sequence": 2254,
+      "published_monotonic_ns": 503617348726689,
+      "work_phase": "IDLE",
+      "health": "OK",
+      "request_result": "REQUEST_SUCCEEDED",
+      "input_sequence": 1,
+      "work_started_sequence": 2,
+      "work_completed_sequence": 2,
+      "work_started_monotonic_ns": 502513485573882,
+      "work_completed_monotonic_ns": 502513507482380,
+      "output_sequence": 1,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "evidence_keys": [
+        "last_work_duration_ns",
+        "last_stage_duration_ns",
+        "stage_progress_sequence",
+        "original_success",
+        "original_stage",
+        "diagnostic_history_dropped",
+        "in_flight_calls"
+      ],
+      "evidence_values": [
+        "21908498",
+        "21908498",
+        "1",
+        "true",
+        "",
+        "0",
+        "0"
+      ],
+      "issues": [],
+      "related_publisher_gid": "010f8f5e3669f4e400000000000014030000000000000000"
+    },
+    "decider": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "f104275f2f2d4153b08eab4bf7f427ca",
+      "process_module": "move_base",
+      "module_id": "decider",
+      "scene_epoch": 2,
+      "process_id": 2779448,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "e0bbcb4c-3357-458c-a33d-678d6889614d",
+      "snapshot_sequence": 2254,
+      "published_monotonic_ns": 503617403675696,
+      "work_phase": "IDLE",
+      "health": "OK",
+      "request_result": "RETURNED",
+      "input_sequence": 61,
+      "work_started_sequence": 62,
+      "work_completed_sequence": 62,
+      "work_started_monotonic_ns": 502519493266983,
+      "work_completed_monotonic_ns": 502519493376045,
+      "output_sequence": 61,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "evidence_keys": [
+        "last_work_duration_ns",
+        "last_stage_duration_ns",
+        "stage_progress_sequence",
+        "target_speed",
+        "emergency_brake",
+        "diagnostic_history_dropped",
+        "in_flight_calls"
+      ],
+      "evidence_values": [
+        "109062",
+        "109062",
+        "1",
+        "0.000000",
+        "false",
+        "0",
+        "0"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    },
+    "move_base": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "f104275f2f2d4153b08eab4bf7f427ca",
+      "process_module": "move_base",
+      "module_id": "move_base",
+      "scene_epoch": 2,
+      "process_id": 2779448,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "e0bbcb4c-3357-458c-a33d-678d6889614d",
+      "snapshot_sequence": 2254,
+      "published_monotonic_ns": 503617403675696,
+      "work_phase": "IDLE",
+      "health": "OK",
+      "request_result": "TASK_TERMINAL_BRANCH_RETURNED",
+      "input_sequence": 62,
+      "work_started_sequence": 63,
+      "work_completed_sequence": 63,
+      "work_started_monotonic_ns": 502519485080097,
+      "work_completed_monotonic_ns": 502519585393725,
+      "output_sequence": 61,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "evidence_keys": [
+        "last_work_duration_ns",
+        "last_stage_duration_ns",
+        "stage_progress_sequence",
+        "diagnostic_history_dropped",
+        "in_flight_calls"
+      ],
+      "evidence_values": [
+        "6100646365",
+        "355617",
+        "309",
+        "0",
+        "0"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    },
+    "local_planner": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "9f649cd3d12e4de7adc47b59644e87ab",
+      "process_module": "local_planner",
+      "module_id": "local_planner",
+      "scene_epoch": 2,
+      "process_id": 2779450,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "9745c79f-1b54-4f23-b8c1-fcb5a8c975c9",
+      "snapshot_sequence": 2254,
+      "published_monotonic_ns": 503617401206770,
+      "work_phase": "IDLE",
+      "health": "OK",
+      "request_result": "COMPUTE_SUCCEEDED",
+      "input_sequence": 124,
+      "work_started_sequence": 125,
+      "work_completed_sequence": 125,
+      "work_started_monotonic_ns": 502519590350532,
+      "work_completed_monotonic_ns": 502519591285493,
+      "output_sequence": 124,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+        "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+      ],
+      "evidence_keys": [
+        "last_work_duration_ns",
+        "last_stage_duration_ns",
+        "stage_progress_sequence",
+        "compute_sequence",
+        "original_error_code",
+        "compute_success",
+        "cancel_active",
+        "pause_active",
+        "diagnostic_history_dropped",
+        "in_flight_calls"
+      ],
+      "evidence_values": [
+        "934961",
+        "934961",
+        "1",
+        "62",
+        "0",
+        "true",
+        "true",
+        "false",
+        "0",
+        "0"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    },
+    "recorder": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "e9f2d7eb6f0c41cca83da7ed2467af60",
+      "process_module": "recorder",
+      "module_id": "recorder",
+      "scene_epoch": 2,
+      "process_id": 2779442,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "11a35956d6d14ae282783f5629b8706f",
+      "snapshot_sequence": 2252,
+      "published_monotonic_ns": 503617703638659,
+      "work_phase": "IDLE",
+      "health": "OK",
+      "request_result": "",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 2240,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 503617329708005,
+      "output_sequence": 0,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_flush_progress",
+        "writer_errors_and_drops",
+        "rosbag_exit",
+        "per_task_and_motion_archives"
+      ],
+      "limitations": [
+        "flush完成不等于fsync耐久性；写入3秒门为待标定候选"
+      ],
+      "evidence_keys": [
+        "archives",
+        "rosbag_exit",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "[]",
+        "null",
+        "0",
+        "503617329708005",
+        "{\"recorder:work_timeout\": 0, \"recorder\": 0}",
+        "{\"_initialize\": [1, 25840276, 25840276], \"snapshots\": [2251, 717856589, 846023], \"publish\": [2251, 1084165909, 1158780], \"observe\": [2240, 24447250, 79847], \"report\": [2240, 63593528, 97585], \"recorder_poll\": [2240, 102052287, 1214056]}"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    },
+    "tracker": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "45d6b6e90a8a4512a84c6ed1ec46beac",
+      "process_module": "tracker",
+      "module_id": "tracker",
+      "scene_epoch": 2,
+      "process_id": 2779452,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "c0ff4bc029ce42a0be30d48e33b8ef0c",
+      "snapshot_sequence": 2248,
+      "published_monotonic_ns": 503617205319515,
+      "work_phase": "canceled",
+      "health": "OK",
+      "request_result": "canceled",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 22503,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 503617199980247,
+      "output_sequence": 0,
+      "task_id": "s8-2-1792991456367-5",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "work_cycle_progress",
+        "native_tracker_status",
+        "original_input_gate_results",
+        "coded_source_faults"
+      ],
+      "limitations": [
+        "工作与输入健康不等于控制授权；规划请求精确配对能力未改变"
+      ],
+      "evidence_keys": [
+        "reason",
+        "fault",
+        "sequence",
+        "target_speed",
+        "cross_track_error",
+        "stage_arrived",
+        "cancel_feedback",
+        "sim_time",
+        "geometry_ready",
+        "task_id",
+        "scene_epoch",
+        "destination_distance_m",
+        "destination_yaw_error_rad",
+        "along_destination_m",
+        "stop_reason",
+        "odom_stamp",
+        "stage_stamp",
+        "trajectory_stamp",
+        "received_odom_stamp",
+        "received_trajectory_stamp",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "\"canceled\"",
+        "\"\"",
+        "22042",
+        "0.0",
+        "null",
+        "false",
+        "true",
+        "2516.3657990330003",
+        "true",
+        "\"s8-2-1792991456367-5\"",
+        "2",
+        "null",
+        "null",
+        "null",
+        "\"\"",
+        "2516.365799033",
+        "1412.665782587",
+        "1418.765782678",
+        "2516.365799033",
+        "1418.765782678",
+        "0",
+        "503617199980247",
+        "{\"tracker\": 0, \"tracker:work_timeout\": 0}",
+        "{\"_initialize\": [1, 24471880, 24471880], \"observe\": [22503, 432696195, 340703], \"report\": [22503, 3766560114, 1721860], \"tracker_status\": [22503, 4122751387, 3033164], \"snapshots\": [2247, 957225824, 1355039], \"publish\": [2247, 1430953953, 1915821]}"
+      ],
+      "issues": [
+        {
+          "event_id": "5cf70f2c2e65475a963a7bbb85a76fe2",
+          "code_namespace": "TRACKER",
+          "code": "TRUTH_STALE",
+          "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+          "severity": 1,
+          "scope": "tracker",
+          "task_id": "s7_idle",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 502490440877036,
+          "safety_action": "原tracker该分支输出制动；不另发控制",
+          "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "502491340859423"
+          ]
+        },
+        {
+          "event_id": "412025e79c2649c59751a43146b96704",
+          "code_namespace": "TRACKER",
+          "code": "TRUTH_STALE",
+          "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+          "severity": 1,
+          "scope": "tracker",
+          "task_id": "",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 502491340859423,
+          "safety_action": "原tracker该分支输出制动；不另发控制",
+          "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "502497890887651"
+          ]
+        },
+        {
+          "event_id": "81c13b0126414d5cb49e9baed1f3d7e1",
+          "code_namespace": "TRACKER",
+          "code": "TRUTH_STALE",
+          "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+          "severity": 1,
+          "scope": "tracker",
+          "task_id": "s8-2-1792991456367-5",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 503096891638636,
+          "safety_action": "原tracker该分支输出制动；不另发控制",
+          "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "503096894745437"
+          ]
+        },
+        {
+          "event_id": "85e7a21bf610466eb65dfe1fa78237fb",
+          "code_namespace": "HEALTH",
+          "code": "WORK_PROGRESS_STALE",
+          "reason": "真实工作观测超过该模块声明预算",
+          "severity": 2,
+          "scope": "tracker",
+          "task_id": "s8-2-1792991456367-5",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 503096889784482,
+          "safety_action": "仅观测；不改变控制许可或后端安全锁",
+          "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "503097390846961"
+          ]
+        }
+      ],
+      "related_publisher_gid": ""
+    },
+    "scene": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "74c3f77f19ac4438b355a24fb3b39d32",
+      "process_module": "scene",
+      "module_id": "scene",
+      "scene_epoch": 2,
+      "process_id": 2779440,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "01af9690484140398b48c9247a46689c",
+      "snapshot_sequence": 2250,
+      "published_monotonic_ns": 503617414180804,
+      "work_phase": "1",
+      "health": "OK",
+      "request_result": "",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 2224,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 503617120016886,
+      "output_sequence": 0,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_state_callback_completion",
+        "original_dependency_gates",
+        "backend_fault_observation"
+      ],
+      "limitations": [
+        "Action端点可用不证明算法工作健康；由各生产源另行观测"
+      ],
+      "evidence_keys": [
+        "truth_age",
+        "map_age",
+        "backend_fault",
+        "map_hash",
+        "bundle_id",
+        "physical_edit",
+        "task_interlocked",
+        "tracker_ready",
+        "algorithms_endpoint_ready",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "0.016815582988783717",
+        "0.021708348009269685",
+        "\"\"",
+        "\"e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc\"",
+        "\"bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0\"",
+        "null",
+        "false",
+        "true",
+        "true",
+        "0",
+        "503617120016886",
+        "{\"scene:work_timeout\": 0, \"scene\": 0}",
+        "{\"_initialize\": [1, 21011562, 21011562], \"snapshots\": [2249, 831416558, 968095], \"publish\": [2249, 1237473373, 1369472], \"observe\": [2224, 34192870, 66879], \"report\": [2224, 160287629, 358837], \"scene_status\": [2224, 198857073, 386387]}"
+      ],
+      "issues": [
+        {
+          "event_id": "3cbb861c8d994d6c9cebe0483062c95c",
+          "code_namespace": "SCENE",
+          "code": "TRACKER_DEPENDENCY_UNREADY",
+          "reason": "原SceneManager必要输入门未满足",
+          "severity": 1,
+          "scope": "scene",
+          "task_id": "",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 503096113330306,
+          "safety_action": "仅观测；不改变控制许可或后端安全锁",
+          "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "503097114660593"
+          ]
+        }
+      ],
+      "related_publisher_gid": ""
+    },
+    "runtime": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "6a4da1c33e7f4c63817cd04e4bcce2f2",
+      "process_module": "runtime",
+      "module_id": "runtime",
+      "scene_epoch": 2,
+      "process_id": 2779438,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "980ef66ce32a4a95a8aa2faa2f6986e7",
+      "snapshot_sequence": 2246,
+      "published_monotonic_ns": 503617207184434,
+      "work_phase": "TICK_COMPLETE",
+      "health": "OK",
+      "request_result": "control_not_allowed",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 22387,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 503617178572046,
+      "output_sequence": 0,
+      "task_id": "s8-2-1792991456367-5",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_tick_completion",
+        "simulation_time_order",
+        "control_receive_result",
+        "control_gate_result",
+        "backend_lock_observation",
+        "carla_control_readback"
+      ],
+      "limitations": [
+        "安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏"
+      ],
+      "evidence_keys": [
+        "frame",
+        "sim_seconds",
+        "tick_duration_seconds",
+        "backend_safety_lock",
+        "gate_accepted",
+        "gate_source_sequence",
+        "gate_reason",
+        "gate_output",
+        "actual_control_readback_before_tick",
+        "control_receipts",
+        "control_rejects",
+        "last_control_receipt",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "61109",
+        "2516.365799033183",
+        "0.004264944000169635",
+        "false",
+        "false",
+        "0",
+        "\"control_not_allowed\"",
+        "{\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}",
+        "{\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}",
+        "22354",
+        "2",
+        "{\"scene_epoch\": 2, \"task_id\": \"s8-2-1792991456367-5\", \"sequence\": 22041, \"stamp_seconds\": 2516.315799032, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": true, \"rejection\": \"\", \"actual_epoch\": 2, \"actual_task\": \"s8-2-1792991456367-5\", \"received_monotonic_ns\": 503617153703218}",
+        "0",
+        "503617178572046",
+        "{\"runtime:work_timeout\": 0, \"runtime:control_receive\": 0, \"runtime\": 0}",
+        "{\"_initialize\": [1, 12284452, 12284452], \"snapshots\": [2245, 1937670560, 4314560], \"publish\": [2245, 2539099701, 4540887], \"control_received\": [22355, 2111530521, 1558969], \"observe\": [67161, 619611593, 1203749], \"report\": [67161, 1658354318, 1251119], \"motion_frame\": [22387, 911004585, 1265880], \"truth_sample\": [22387, 1174986286, 282599], \"runtime_tick\": [22387, 714458994, 488714]}"
+      ],
+      "issues": [
+        {
+          "event_id": "1a64ed02b3c94ca68388f928972a4574",
+          "code_namespace": "CONTROL_REJECT",
+          "code": "stale_on_arrival",
+          "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+          "severity": 1,
+          "scope": "runtime/control",
+          "task_id": "",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 502497842055496,
+          "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+          "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "502497891114273"
+          ]
+        },
+        {
+          "event_id": "083b7cb81ab84ef3bf6c701ad1a792d8",
+          "code_namespace": "CONTROL_REJECT",
+          "code": "stale_on_arrival",
+          "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+          "severity": 1,
+          "scope": "runtime/control",
+          "task_id": "s8-2-1792991456367-5",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 503096891885801,
+          "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+          "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+          "evidence_keys": [
+            "recovered_monotonic_ns"
+          ],
+          "evidence_values": [
+            "503096894986601"
+          ]
+        }
+      ],
+      "related_publisher_gid": ""
+    },
+    "truth": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "6a4da1c33e7f4c63817cd04e4bcce2f2",
+      "process_module": "runtime",
+      "module_id": "truth",
+      "scene_epoch": 2,
+      "process_id": 2779438,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "980ef66ce32a4a95a8aa2faa2f6986e7",
+      "snapshot_sequence": 2246,
+      "published_monotonic_ns": 503617207184434,
+      "work_phase": "PUBLISHED",
+      "health": "OK",
+      "request_result": "",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 22387,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 503617178484740,
+      "output_sequence": 0,
+      "task_id": "s8-2-1792991456367-5",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_odom_pose_chassis_publish_completion",
+        "finite_sample_check",
+        "actual_frame_stamp_quaternion_units"
+      ],
+      "limitations": [
+        "底盘兼容字段仍为SIMULATED_PARTIAL，不证明真实底盘全部能力",
+        "该样本观测不涵盖障碍点云/栅格的完整语义；四元数与单位容差仍待标定确认"
+      ],
+      "evidence_keys": [
+        "x",
+        "y",
+        "yaw",
+        "vx",
+        "vy",
+        "vz",
+        "yaw_rate",
+        "sim_seconds",
+        "z",
+        "quaternion",
+        "frames",
+        "stamps",
+        "child_frames",
+        "chassis_speed_kmh",
+        "chassis_steering_degrees",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "383.37372056191987",
+        "-228.32629340801464",
+        "-3.1386866122082986",
+        "4.661802175755264e-11",
+        "1.275396040858154e-09",
+        "8.392333938900265e-07",
+        "-5.239722630634329e-12",
+        "2516.365799033",
+        "0.0018050766084343195",
+        "[0.0, 0.0, -0.9999989443656219, 0.0014530201794610918]",
+        "[\"odom\", \"map\", \"odom\", \"base_link\"]",
+        "[[2516, 365799033], [2516, 365799033], [2516, 365799033], [2516, 365799033]]",
+        "[\"base_link\", \"base_link\"]",
+        "1.678248783271895e-10",
+        "0.0",
+        "0",
+        "503617178484740",
+        "{\"truth:work_timeout\": 0, \"truth\": 0}",
+        "{\"_initialize\": [1, 12284452, 12284452], \"snapshots\": [2245, 1937670560, 4314560], \"publish\": [2245, 2539099701, 4540887], \"control_received\": [22355, 2111530521, 1558969], \"observe\": [67161, 619611593, 1203749], \"report\": [67161, 1658354318, 1251119], \"motion_frame\": [22387, 911004585, 1265880], \"truth_sample\": [22387, 1174986286, 282599], \"runtime_tick\": [22387, 714458994, 488714]}"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    },
+    "motions": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "6a4da1c33e7f4c63817cd04e4bcce2f2",
+      "process_module": "runtime",
+      "module_id": "motions",
+      "scene_epoch": 2,
+      "process_id": 2779438,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "980ef66ce32a4a95a8aa2faa2f6986e7",
+      "snapshot_sequence": 2246,
+      "published_monotonic_ns": 503617207184434,
+      "work_phase": "OBSERVING",
+      "health": "OK",
+      "request_result": "",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 22387,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 503617177745929,
+      "output_sequence": 0,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_actor_frame",
+        "per_actor_original_fault",
+        "empty_scene_idle"
+      ],
+      "limitations": [],
+      "evidence_keys": [
+        "actors",
+        "unknown_errors",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "[{\"object_id\": \"et7-current-car-1\", \"actor_id\": 37, \"motion_id\": \"motion-d9aa114c7c5b488488dc702f70ebbda4\", \"phase\": \"STOPPED\", \"error\": \"\", \"stopped\": true, \"carla_frame\": 61109, \"actual_speed\": 1.3542653250684282e-06, \"reference_speed\": 0.0}, {\"object_id\": \"et7-current-car-2\", \"actor_id\": 39, \"motion_id\": \"motion-336bddc02c5c48a8aa3298c85327c04b\", \"phase\": \"STOPPED\", \"error\": \"\", \"stopped\": true, \"carla_frame\": 61109, \"actual_speed\": 1.8739721389558527e-06, \"reference_speed\": 0.0}, {\"object_id\": \"et7-current-ped-1\", \"actor_id\": 41, \"motion_id\": \"motion-100fb92f2e5d432dbcbfaa7767fc33e0\", \"phase\": \"STOPPED\", \"error\": \"\", \"stopped\": true, \"carla_frame\": 61109, \"actual_speed\": 0.0, \"reference_speed\": 0.0}, {\"object_id\": \"et7-current-ped-2\", \"actor_id\": 43, \"motion_id\": \"motion-1bee13efb2e942ceba37b857d68c197f\", \"phase\": \"STOPPED\", \"error\": \"\", \"stopped\": true, \"carla_frame\": 61109, \"actual_speed\": 0.0, \"reference_speed\": 0.0}]",
+        "[]",
+        "0",
+        "503617177745929",
+        "{\"motions:work_timeout\": 0, \"motions\": 0}",
+        "{\"_initialize\": [1, 12284452, 12284452], \"snapshots\": [2245, 1937670560, 4314560], \"publish\": [2245, 2539099701, 4540887], \"control_received\": [22355, 2111530521, 1558969], \"observe\": [67161, 619611593, 1203749], \"report\": [67161, 1658354318, 1251119], \"motion_frame\": [22387, 911004585, 1265880], \"truth_sample\": [22387, 1174986286, 282599], \"runtime_tick\": [22387, 714458994, 488714]}"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    },
+    "map_server": {
+      "schema_version": 1,
+      "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+      "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+      "operation_id": "et1-map-switch-1-1",
+      "launch_id": "1175ddf04bc046f4817125e7789c0c52",
+      "process_module": "map_server",
+      "module_id": "map_server",
+      "scene_epoch": 2,
+      "process_id": 2779444,
+      "process_start_ticks": 50248974,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "4750aa5d-eabf-4b68-8dda-0b0b9a27f2c9",
+      "snapshot_sequence": 2254,
+      "published_monotonic_ns": 503617350566692,
+      "work_phase": "IDLE",
+      "health": "OK",
+      "request_result": "MAP_POLL_COMPLETE",
+      "input_sequence": 1,
+      "work_started_sequence": 1129,
+      "work_completed_sequence": 1129,
+      "work_started_monotonic_ns": 503617002241041,
+      "work_completed_monotonic_ns": 503617003876218,
+      "output_sequence": 1128,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_callback_entry_exit",
+        "independent_heartbeat",
+        "processing_progress"
+      ],
+      "limitations": [
+        "业务请求精确配对能力未扩展；启动epoch来自实际launch配置"
+      ],
+      "evidence_keys": [
+        "last_work_duration_ns",
+        "last_stage_duration_ns",
+        "stage_progress_sequence",
+        "continuous_publish",
+        "diagnostic_history_dropped",
+        "in_flight_calls"
+      ],
+      "evidence_values": [
+        "1635177",
+        "1635177",
+        "1",
+        "true",
+        "0",
+        "0"
+      ],
+      "issues": [],
+      "related_publisher_gid": ""
+    }
+  },
+  "declaration": {
+    "schema_version": 1,
+    "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+    "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+    "authority_process_id": 2772983,
+    "authority_process_start_ticks": 50180050,
+    "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+    "declaration_sequence": 3633,
+    "published_monotonic_ns": 503617469061894,
+    "identities": [
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "runtime",
+        "launch_id": "6a4da1c33e7f4c63817cd04e4bcce2f2",
+        "process_id": 2779438,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/usr/bin/python3.10",
+        "publisher_gid": "010f8f5e2e697f5100000000000011030000000000000000",
+        "source_instance_id": "980ef66ce32a4a95a8aa2faa2f6986e7",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "scene",
+        "launch_id": "74c3f77f19ac4438b355a24fb3b39d32",
+        "process_id": 2779440,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/usr/bin/python3.10",
+        "publisher_gid": "010f8f5e3069204f00000000000012030000000000000000",
+        "source_instance_id": "01af9690484140398b48c9247a46689c",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "recorder",
+        "launch_id": "e9f2d7eb6f0c41cca83da7ed2467af60",
+        "process_id": 2779442,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/usr/bin/python3.10",
+        "publisher_gid": "010f8f5e3269c40500000000000012030000000000000000",
+        "source_instance_id": "11a35956d6d14ae282783f5629b8706f",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "map_server",
+        "launch_id": "1175ddf04bc046f4817125e7789c0c52",
+        "process_id": 2779444,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/home/leador/planning_sim/ws/build/route_map_server/route_map_server",
+        "publisher_gid": "010f8f5e34697c8500000000000013030000000000000000",
+        "source_instance_id": "4750aa5d-eabf-4b68-8dda-0b0b9a27f2c9",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "gp",
+        "launch_id": "012afc0f58e1454aa86c5164f08fa884",
+        "process_id": 2779446,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node",
+        "publisher_gid": "010f8f5e3669f4e400000000000013030000000000000000",
+        "source_instance_id": "a836d2b3-04f2-4be9-a887-f992a41a7a1a",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "move_base",
+        "launch_id": "f104275f2f2d4153b08eab4bf7f427ca",
+        "process_id": 2779448,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/home/leador/planning_sim/ws/build/move_base/move_base",
+        "publisher_gid": "010f8f5e38697b1900000000000013030000000000000000",
+        "source_instance_id": "e0bbcb4c-3357-458c-a33d-678d6889614d",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "local_planner",
+        "launch_id": "9f649cd3d12e4de7adc47b59644e87ab",
+        "process_id": 2779450,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/home/leador/planning_sim/ws/build/local_path_planner/local_path_planner",
+        "publisher_gid": "010f8f5e3a6917ae00000000000017030000000000000000",
+        "source_instance_id": "9745c79f-1b54-4f23-b8c1-fcb5a8c975c9",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      },
+      {
+        "schema_version": 1,
+        "session_id": "c0d1cffdb12d495db4bc9b26ce6f841b",
+        "authority_instance": "4bf95cd96eed44a6a729742acd2417b1",
+        "operation_id": "et1-map-switch-1-1",
+        "phase": "START",
+        "scene_epoch": 2,
+        "module_id": "tracker",
+        "launch_id": "45d6b6e90a8a4512a84c6ed1ec46beac",
+        "process_id": 2779452,
+        "process_start_ticks": 50248974,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "executable": "/usr/bin/python3.10",
+        "publisher_gid": "010f8f5e3c696e7d00000000000012030000000000000000",
+        "source_instance_id": "c0ff4bc029ce42a0be30d48e33b8ef0c",
+        "state": "VERIFIED",
+        "reason": "启动事件、实际进程与新鲜源诊断一致"
+      }
+    ]
+  }
+}

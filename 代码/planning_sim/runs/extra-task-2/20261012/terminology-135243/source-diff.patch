@@ -1,0 +1,69 @@
+--- before/scene_panel.cpp
++++ scene_panel.cpp
+@@ -181,7 +181,7 @@
+     {"move_base/任务网关", "任务阶段回读；请求诊断未接入"},
+     {"decider", "未接入"},
+     {"局部规划", "未接入独立诊断"},
+-    {"tracker/控制门", "集体状态回读；独立健康未接入"},
++    {"tracker/控制门", "集体状态回读；模块运行健康诊断尚未接入"},
+     {"场景/障碍", "基础观测：现有操作回读"},
+     {"记录器", "录包状态回读；写盘健康未完整接入"},
+     {"RViz连接", "后端接收观测；版本/通路逐项核验"},
+@@ -206,7 +206,7 @@
+     controls->addStretch(1);
+     column->addLayout(controls);
+     auto * label = new QLabel(QString::fromUtf8(row.second) +
+-      "\n尚未评估：缺少独立健康诊断；阶段/新鲜度未知", container);
++      "\n模块运行健康尚未评估：诊断尚未接入；阶段/新鲜度未知", container);
+     label->setWordWrap(true);
+     label->setTextFormat(Qt::PlainText);
+     label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+@@ -497,7 +497,7 @@
+       .arg(static_cast<double>(now - status_received_ns_) / 1e9, 0, 'f', 1);
+     auto row = [this, &age](const char * module, const QString & scope,
+         const QString & stage, const QString & reason) {
+-        module_labels_[module]->setText("基础观测 | 灰色/健康未评估 | " + scope +
++        module_labels_[module]->setText("基础观测 | 灰色/模块运行健康尚未评估 | " + scope +
+           " | 阶段：" + stage + " | " + reason + " | " + age);
+       };
+     row("runtime/时钟", "CARLA/帧回读", "时钟阶段未独立核验",
+@@ -505,7 +505,7 @@
+     row("真值", "真值就绪回读", "TF/单位未完整诊断",
+       QString("truth_ready=%1").arg(status.truth_ready));
+     row("地图/换图", "地图事务回读", gp_observer_->switching() ? "换图中" : "最近地图回读",
+-      QString("epoch=%1；hash=").arg(status.scene_epoch) + QString::fromStdString(status.map_hash).left(12));
++      QString("当前场景轮次=%1；hash=").arg(status.scene_epoch) + QString::fromStdString(status.map_hash).left(12));
+     row("tracker/控制门", "tracker 就绪回读", "独立控制诊断未接入",
+       QString("tracker_ready=%1").arg(status.tracker_ready));
+     row("记录器", "录包状态回读", status.recording ? "录包回读中" : "空闲回读",
+@@ -514,7 +514,7 @@
+   }
+   if (task_received_ns_ != 0) {
+     module_labels_["move_base/任务网关"]->setText(
+-      "基础观测 | 灰色/健康未评估 | 最近任务阶段回读：" +
++      "基础观测 | 灰色/模块运行健康尚未评估 | 最近任务阶段回读：" +
+       QString::fromStdString(diagnostic_task_phase_) +
+       QString(" | 接收年龄 %1 s；源生成年龄未核验 | GP请求关联未接入")
+       .arg(static_cast<double>(now - task_received_ns_) / 1e9, 0, 'f', 1));
+@@ -566,8 +566,8 @@
+   if (source_note.isEmpty() && !gp_protocol_error_.empty()) {
+     source_note = "协议拒绝：" + QString::fromStdString(gp_protocol_error_);
+   }
+-  const QString assessment = "健康未评估：仅反映最近规划结果；独立健康诊断尚未接入。"
+-    "\n事务代次未核验：epoch 是源报告的场景代次；尚无权威启动事务绑定，不能证明任务归属。";
++  const QString assessment = "模块运行健康尚未评估：当前仅反映最近规划结果，完整运行健康诊断将在 ET7 完善。"
++    "\n尚未核实诊断是否来自本次启动的程序：还需与协调器指定的启动编号核对，将在 ET7 完善。";
+   if (!gp_observer_->hasCurrent()) {
+     gp_fault_label_->setText("尚未评估：暂无规划结果");
+     gp_fault_label_->setStyleSheet("color: #707070;");
+@@ -615,8 +615,8 @@
+     historical + "（当前来源未核验）：" + fault : fault);
+   gp_fault_label_->setStyleSheet(state == "fault" ? "color: #c62828;" :
+     state == "success" ? "color: #287a38;" : "color: #707070;");
+-  QString evidence = QString("源实例（区分进程重启）：%1\nepoch（源报告场景代次）：%2"
+-    "\n状态序号（源结果变化计数）：%3\n快照序号（含周期刷新）：%4\n%5\n%6")
++  QString evidence = QString("全局规划本次启动编号：%1\n当前场景轮次：%2"
++    "\n诊断状态更新次数：%3\n快照序号（含周期刷新）：%4\n%5\n%6")
+     .arg(QString::fromStdString(m.source_instance_id)).arg(m.scene_epoch).arg(m.state_sequence)
+     .arg(m.snapshot_sequence).arg(freshness).arg(assessment);
+   if (m.scene_epoch == 0 || scene_epoch_ == 0) {evidence += "\n地图归属未知";}

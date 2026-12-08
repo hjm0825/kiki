@@ -1,0 +1,509 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1d27f22..7b74635 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -13,6 +13,7 @@ endif()
+ # Find dependencies
+ find_package(ament_cmake REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ find_package(geo_lib REQUIRED)
+ find_package(route_map_srvs REQUIRED)
+ find_package(communication_msgs REQUIRED)
+@@ -42,6 +43,7 @@ add_executable(route_map_server
+ 
+ ament_target_dependencies(route_map_server
+     rclcpp
++    carla_sim_msgs
+     geo_lib
+     route_map_srvs
+     communication_msgs
+@@ -89,6 +91,7 @@ if(BUILD_TESTING)
+     )
+     ament_target_dependencies(route_map_test
+         rclcpp
++        carla_sim_msgs
+         geo_lib
+         route_map_srvs
+         communication_msgs
+@@ -112,6 +115,7 @@ if(BUILD_TESTING)
+     )
+     ament_target_dependencies(map_server_test
+         rclcpp
++        carla_sim_msgs
+         geo_lib
+         route_map_srvs
+         communication_msgs
+diff --git a/include/map_server.h b/include/map_server.h
+index fd635bf..93e296d 100755
+--- a/include/map_server.h
++++ b/include/map_server.h
+@@ -2,6 +2,7 @@
+ #define __MAP_SERVER_H__
+ 
+ #include <rclcpp/rclcpp.hpp>
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ #include <memory>
+ #include <vector>
+ #include "route_map.h"
+@@ -20,6 +21,7 @@ public:
+     MapServer();
+ 
+ private:
++    std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+     // Map publisher
+     rclcpp::Publisher<sta_nav_msgs::msg::GeometryGraph>::SharedPtr _map_pub;
+ 
+@@ -36,6 +38,8 @@ private:
+     std::unique_ptr<RouteMap> _route_map;
+     bool _continuously_pub_map;
+     std::string _last_map_path; // last_map.txt的路径
++    std::string _map_root;
++    std::string _map_file;
+ 
+     bool serverCallback(
+         const std::shared_ptr<route_map_srvs::srv::GetRouteMap::Request> req,
+diff --git a/package.xml b/package.xml
+index 8e44bea..e2cfa9a 100755
+--- a/package.xml
++++ b/package.xml
+@@ -9,6 +9,7 @@
+   <buildtool_depend>ament_cmake</buildtool_depend>
+ 
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+   <depend>std_msgs</depend>
+   <depend>geometry_msgs</depend>
+   <depend>sta_nav_msgs</depend>
+@@ -17,8 +18,8 @@
+   <depend>geo_lib</depend>
+   <depend>route_map_srvs</depend>
+   <depend>tf2_geometry_msgs</depend>
+-  <depend>jsoncpp</depend>
+-  <depend>libglog-dev</depend>
++  <depend>libjsoncpp-dev</depend>
++  <depend>libgoogle-glog-dev</depend>
+ 
+   <export>
+     <build_type>ament_cmake</build_type>
+diff --git a/src/main.cpp b/src/main.cpp
+index 4fbf8ef..bb747be 100755
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1,6 +1,7 @@
+ #include "map_server.h"
+ #include <heart_beat_publisher.h>
+ #include <glog/logging.h>
++#include <cstdlib>
+ #include <filesystem>
+ 
+ static void SignalHandle(const char *data, int size)
+@@ -28,15 +29,9 @@ static void SignalHandle(const char *data, int size)
+ // 创建日志目录
+ static bool createDirectory(const std::string &dir_path)
+ {
+-    if (std::system(("mkdir -p " + dir_path).c_str()) != 0)
+-    {
+-        return false;
+-    }
+-    if (std::system(("chmod -R 777 " + dir_path).c_str()) != 0)
+-    {
+-        return false;
+-    }
+-    return true;
++    std::error_code error;
++    std::filesystem::create_directories(dir_path, error);
++    return !error;
+ }
+ 
+ // 获取当前日期字符串，格式为 YYYYMMDD
+@@ -56,7 +51,13 @@ int main(int argc, char *argv[])
+ 
+     // glog
+     FLAGS_max_log_size = 100;
+-    std::string log_path = "/opt/leador/logs/" + getCurrentDateStr() + "/" + "route_map_server";
++    const char *ros_log_dir = std::getenv("ROS_LOG_DIR");
++    const std::filesystem::path log_root =
++        ros_log_dir && ros_log_dir[0] != '\0'
++        ? std::filesystem::path(ros_log_dir)
++        : std::filesystem::path("/tmp/planning_sim_logs");
++    std::string log_path =
++        (log_root / getCurrentDateStr() / "route_map_server").string();
+     std::string log_file_path = log_path + "/route_map_server_";
+     if (!createDirectory(log_path))
+     {
+diff --git a/src/map_server.cpp b/src/map_server.cpp
+index 1f7396c..8bb28e9 100755
+--- a/src/map_server.cpp
++++ b/src/map_server.cpp
+@@ -1,23 +1,41 @@
+ #include "map_server.h"
++#include <filesystem>
+ #include <glog/logging.h>
+ #include <malloc.h>
+ 
+ MapServer::MapServer() : rclcpp::Node("route_map_server")
+ {
++    try {module_diagnostics_ = et7_diagnostics::Source::create(*this, "map_server", {{"map_server", 2.0}});} catch (...) {}
++    et7_diagnostics::Work work(module_diagnostics_, "map_server", "LOAD_MAP", 2.0, false);
+     this->declare_parameter("continuously_pub_map", true);
+     this->declare_parameter("last_map_path", "/opt/leador/maps/last_map.txt");
++    this->declare_parameter("map_root", "/opt/leador/maps");
++    this->declare_parameter("map_name", "");
++    this->declare_parameter("map_file", "");
+     _continuously_pub_map = this->get_parameter("continuously_pub_map").as_bool();
+     _last_map_path = this->get_parameter("last_map_path").as_string();
++    _map_root = this->get_parameter("map_root").as_string();
++    _map_file = this->get_parameter("map_file").as_string();
+ 
+-    std::string map_name;
+-    // 根据last_map.txt获取当前地图名
+-    std::ifstream last_map_file(_last_map_path);
+-    if (last_map_file.is_open())
++    std::string map_name = this->get_parameter("map_name").as_string();
++    if (!_map_file.empty())
++    {
++        if (map_name.empty())
++            map_name = std::filesystem::path(_map_file).stem().string();
++        _route_map = std::make_unique<RouteMap>(map_name, _map_file);
++    }
++    else
+     {
+-        std::getline(last_map_file, map_name);
+-        last_map_file.close();
+-        std::string route_map_path = "/opt/leador/maps/" + map_name + "/shapefile/map.json";
+-        _route_map = std::make_unique<RouteMap>(map_name, route_map_path);
++        // 保留原部署模式：根据 last_map.txt 选择地图。
++        std::ifstream last_map_file(_last_map_path);
++        if (last_map_file.is_open())
++        {
++            std::getline(last_map_file, map_name);
++            last_map_file.close();
++            std::string route_map_path =
++                _map_root + "/" + map_name + "/shapefile/map.json";
++            _route_map = std::make_unique<RouteMap>(map_name, route_map_path);
++        }
+     }
+ 
+     // 创建地图数据发布器
+@@ -30,18 +48,27 @@ MapServer::MapServer() : rclcpp::Node("route_map_server")
+ 
+     // 定时器：1秒周期，发布心跳 + 检测文件变更 + 发布地图
+     _1s_timer = this->create_wall_timer(std::chrono::milliseconds(1000), std::bind(&MapServer::heartbeatLoop, this));
++    work.observe([&] {
++    work.complete(_route_map && _route_map->isLoaded() ? "OK" : "FAULT", "INITIALIZED",
++                  "MAP", _route_map && _route_map->isLoaded() ? "" : "MAP_LOAD_FAILED",
++                  _route_map ? _route_map->getError() : "原地图对象不存在", {}, false, "map_availability");
++    });
+ }
+ 
+ bool MapServer::serverCallback(
+     const std::shared_ptr<route_map_srvs::srv::GetRouteMap::Request>,
+     std::shared_ptr<route_map_srvs::srv::GetRouteMap::Response> res)
+ {
++    et7_diagnostics::Work work(module_diagnostics_, "map_server", "GET_MAP", 2.0);
+     //std::cout << "[route_map_server]: 服务请求" << std::endl;
+     //LOG(INFO) << "[route_map_server]: 服务请求";
+     if (!_route_map)
+     {
+         std::cout << "[route_map_server]: 不存在地图" << std::endl;
+         LOG(ERROR) << "[route_map_server]: 不存在地图";
++        work.observe([&] {
++        work.complete("DEGRADED", "REQUEST_FAILED", "MAP", "MAP_UNAVAILABLE", "原地图服务无法返回已加载地图", {}, false, "map_availability");
++        });
+         return false;
+     }
+     if (!_route_map->isLoaded())
+@@ -49,16 +76,25 @@ bool MapServer::serverCallback(
+         std::cout << "[route_map_server]: 地图数据未加载成功: " << _route_map->getError() << std::endl;
+         LOG(ERROR) << "[route_map_server]: 地图数据未加载成功: " << _route_map->getError();
+         res->routemap = _route_map->getMapData().graph;
++        work.observe([&] {
++        work.complete("DEGRADED", "REQUEST_FAILED", "MAP", "MAP_UNAVAILABLE", "原地图服务无法返回已加载地图", {}, false, "map_availability");
++        });
+         return false;
+     }
+     //std::cout << "[route_map_server]: 返回地图数据" << std::endl;
+     //LOG(INFO) << "[route_map_server]: 返回地图数据";
+     res->routemap = _route_map->getMapData().graph;
++    work.observe([&] {
++    work.complete("OK", "REQUEST_SUCCEEDED", "", "", "",
++                  {{"nodes", std::to_string(res->routemap.nodes.size())},
++                   {"edges", std::to_string(res->routemap.edges.size())}}, true, "map_availability");
++    });
+     return true;
+ }
+ 
+ void MapServer::heartbeatLoop()
+ {
++    et7_diagnostics::Work work(module_diagnostics_, "map_server", "MAP_PUBLISH", 2.0, false);
+     auto hb = communication_msgs::HeartBeatPublisher::getInstance();
+     if (hb->isInitialized())
+     {
+@@ -74,6 +110,13 @@ void MapServer::heartbeatLoop()
+     {
+         _map_pub->publish(_route_map->getMapData().graph);
+     }
++    work.observe([&] {
++    work.complete(_route_map && _route_map->isLoaded() ? "OK" : "FAULT", "MAP_POLL_COMPLETE",
++                  "MAP", _route_map && _route_map->isLoaded() ? "" : "MAP_LOAD_FAILED",
++                  _route_map ? _route_map->getError() : "原地图对象不存在",
++                  {{"continuous_publish", _continuously_pub_map ? "true" : "false"}},
++                  _route_map && _continuously_pub_map, "map_availability");
++    });
+ }
+ 
+ communication_msgs::NodeStatus MapServer::getHeartbeatStatus() const
+@@ -115,7 +158,8 @@ void MapServer::mapChangeCallback(const rclcpp::Parameter &p)
+     }
+     else
+     {
+-        std::string route_map_path = "/opt/leador/maps/" + map_name + "/shapefile/map.json";
++        std::string route_map_path =
++            _map_root + "/" + map_name + "/shapefile/map.json";
+         // No map, create map object
+         if (!_route_map)
+         {
+diff --git a/test/map_server_test.cpp b/test/map_server_test.cpp
+index 45cf12a..938c31f 100755
+--- a/test/map_server_test.cpp
++++ b/test/map_server_test.cpp
+@@ -1,86 +1,83 @@
+ #include <gtest/gtest.h>
+ #include "map_server.h"
++#include <cstdlib>
++#include <chrono>
++#include <thread>
+ 
++// Exercise the supported explicit-file startup and actual file reload.
++// The former external cloudmap fixture required an absent developer deployment.
+ class MapServerTest : public ::testing::Test
+ {
+ protected:
+-    void SetUp() override
+-    {
+-        // 初始化 ROS2
+-        rclcpp::init(0, nullptr);
+-
+-        // 创建参数节点
+-        parameter_server_ = std::make_shared<rclcpp::Node>("parameter_server");
+-        parameter_server_->declare_parameter("cloudmap", "MTBFtest");
+-
+-        // 创建 executor 用于处理回调
+-        executor_ = std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
+-        executor_->add_node(parameter_server_);
+-
+-        // 在后台线程运行 executor，必须先运行，否则后续参数读取不到
+-        spin_thread_ = std::thread([this]()
+-                                   { executor_->spin(); });
+-
+-        // 创建服务节点
+-        route_map_server_ = std::make_shared<MapServer>();
+-        // 创建测试节点
+-        test_node_ = std::make_shared<rclcpp::Node>("test_node");
++    std::filesystem::path directory_;
++    std::shared_ptr<MapServer> server_;
++    std::shared_ptr<rclcpp::Node> client_node_;
++    rclcpp::Client<route_map_srvs::srv::GetRouteMap>::SharedPtr client_;
++    std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> executor_;
+ 
+-        route_map_client_ = test_node_->create_client<route_map_srvs::srv::GetRouteMap>("/callroutemap");
++    static std::filesystem::path fixture(const char *name)
++    {
++        return std::filesystem::path(__FILE__).parent_path() / name;
++    }
+ 
+-        executor_->add_node(route_map_server_);
+-        // executor_->add_node(test_node_);
++    void SetUp() override
++    {
++        std::string pattern = (std::filesystem::temp_directory_path() / "et8-map-server-XXXXXX").string();
++        char *directory = mkdtemp(pattern.data());
++        ASSERT_NE(directory, nullptr);
++        directory_ = directory;
++        std::filesystem::copy_file(fixture("map1.json"), directory_ / "map.json");
++        const std::string parameter = "map_file:=" + (directory_ / "map.json").string();
++        const char *args[] = {"map_server_test", "--ros-args", "-p", parameter.c_str()};
++        rclcpp::init(4, args);
++        executor_ = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
++        server_ = std::make_shared<MapServer>();
++        client_node_ = std::make_shared<rclcpp::Node>("map_server_test_client");
++        client_ = client_node_->create_client<route_map_srvs::srv::GetRouteMap>("/callroutemap");
++        executor_->add_node(server_);
++        executor_->add_node(client_node_);
+     }
+ 
+     void TearDown() override
+     {
+-        // 停止 executor
+-        executor_->cancel();
+-        if (spin_thread_.joinable())
+-        {
+-            spin_thread_.join();
+-        }
+-
+-        // 清理节点
+-        route_map_server_.reset();
+-        parameter_server_.reset();
+-        test_node_.reset();
++        if (server_) executor_->remove_node(server_);
++        if (client_node_) executor_->remove_node(client_node_);
++        client_.reset();
++        server_.reset();
++        client_node_.reset();
+         executor_.reset();
+-
+-        // 关闭 ROS2
+-        rclcpp::shutdown();
++        if (rclcpp::ok()) rclcpp::shutdown();
++        if (!directory_.empty()) {
++            std::filesystem::remove(directory_ / "map.json");
++            std::filesystem::remove(directory_);
++        }
+     }
+ 
+-    std::shared_ptr<MapServer> route_map_server_;
+-    std::shared_ptr<rclcpp::Node> parameter_server_;
+-    std::shared_ptr<rclcpp::Node> test_node_;
+-    std::shared_ptr<rclcpp::Client<route_map_srvs::srv::GetRouteMap>> route_map_client_;
+-    std::shared_ptr<rclcpp::executors::SingleThreadedExecutor> executor_;
+-    std::thread spin_thread_;
+-};
+-
+-TEST_F(MapServerTest, test1)
+-{
+-    auto request = std::make_shared<route_map_srvs::srv::GetRouteMap::Request>();
+-    route_map_client_->wait_for_service();
+-    auto result1 = route_map_client_->async_send_request(request);
+-    if (rclcpp::spin_until_future_complete(test_node_->get_node_base_interface(), result1) == rclcpp::FutureReturnCode::SUCCESS)
+-    {
+-        EXPECT_EQ(result1.get()->routemap.nodes.size(), 91);
+-    }
+-    else
++    size_t requestedNodeCount()
+     {
+-        RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Failed to call service /callroutemap");
++        auto request = std::make_shared<route_map_srvs::srv::GetRouteMap::Request>();
++        auto future = client_->async_send_request(request);
++        const auto result = executor_->spin_until_future_complete(future, std::chrono::seconds(3));
++        EXPECT_EQ(result, rclcpp::FutureReturnCode::SUCCESS);
++        return result == rclcpp::FutureReturnCode::SUCCESS ? future.get()->routemap.nodes.size() : 0;
+     }
++};
+ 
+-    parameter_server_->set_parameter(rclcpp::Parameter("cloudmap", "12121"));
+-    auto result2 = route_map_client_->async_send_request(request);
+-    if (rclcpp::spin_until_future_complete(test_node_->get_node_base_interface(), result2) == rclcpp::FutureReturnCode::SUCCESS)
+-    {
+-        EXPECT_EQ(result2.get()->routemap.nodes.size(), 27);
+-    }
+-    else
+-    {
+-        RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Failed to call service /callroutemap");
++TEST_F(MapServerTest, ExplicitFileLoadsAndActualFileReplacementReloads)
++{
++    ASSERT_TRUE(client_->wait_for_service(std::chrono::seconds(3)));
++    ASSERT_EQ(requestedNodeCount(), 91u);
++    const auto previous = std::filesystem::last_write_time(directory_ / "map.json");
++    std::filesystem::copy_file(fixture("map4.json"), directory_ / "map.json",
++                               std::filesystem::copy_options::overwrite_existing);
++    std::filesystem::last_write_time(directory_ / "map.json", previous + std::chrono::seconds(1));
++    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(4);
++    size_t count = 0;
++    while (std::chrono::steady_clock::now() < deadline) {
++        count = requestedNodeCount();
++        if (count == 27u) break;
++        executor_->spin_some();
++        std::this_thread::sleep_for(std::chrono::milliseconds(25));
+     }
+-}
+\ No newline at end of file
++    EXPECT_EQ(count, 27u);
++}
+diff --git a/test/route_map_test.cpp b/test/route_map_test.cpp
+index fb63044..ddbdea5 100755
+--- a/test/route_map_test.cpp
++++ b/test/route_map_test.cpp
+@@ -1,24 +1,42 @@
+ #include <gtest/gtest.h>
+ #include "route_map.h"
++#include <cstdlib>
++#include <fstream>
++
++static std::string fixture(const char *name)
++{
++    return (std::filesystem::path(__FILE__).parent_path() / name).string();
++}
+ 
+ class RouteMapTest : public ::testing::Test
+ {
+ protected:
++    std::filesystem::path temporary_directory_;
+     void SetUp() override
+     {
+-
++        std::string pattern = (std::filesystem::temp_directory_path() / "et8-route-map-XXXXXX").string();
++        char *directory = mkdtemp(pattern.data());
++        ASSERT_NE(directory, nullptr);
++        temporary_directory_ = directory;
+     }
+ 
+     void TearDown() override
+     {
+-        
++        // Only files created by this fixture, never the source map assets.
++        if (!temporary_directory_.empty()) {
++            std::filesystem::remove(temporary_directory_ / "temp.json");
++            std::filesystem::remove(temporary_directory_ / "invalid.txt");
++            std::filesystem::remove(temporary_directory_);
++        }
+     }
+ };
+ 
+ TEST_F(RouteMapTest, test1)
+ {
+-    RouteMap route_map1("test1", "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/map1.json");
++    RouteMap route_map1("test1", fixture("map1.json"));
++    ASSERT_TRUE(route_map1.isLoaded()) << route_map1.getError();
+     auto route1 = route_map1.getMapData().graph;
++    ASSERT_EQ(route1.nodes.size(), 91u);
+     
+     for (auto node : route1.nodes)
+     {
+@@ -56,22 +74,23 @@ TEST_F(RouteMapTest, test1)
+ 
+ TEST_F(RouteMapTest, test2)
+ {
+-    RouteMap route_map2("test2", "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/map2.json");
++    RouteMap route_map2("test2", fixture("map2.json"));
+     auto route2 = route_map2.getMapData().graph;
+     EXPECT_EQ(route2.nodes.size(), 0);
+-    RouteMap route_map3("test3", "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/map3.txt");
++    std::ofstream(temporary_directory_ / "invalid.txt") << "not JSON";
++    RouteMap route_map3("test3", (temporary_directory_ / "invalid.txt").string());
+     auto route3 = route_map3.getMapData().graph;
+     EXPECT_EQ(route3.nodes.size(), 0);
+ }
+ 
+ TEST_F(RouteMapTest, test3)
+ {
+-    std::string map1 = "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/map1.json";
+-    std::string map4 = "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/map4.json";
+-    std::string temp = "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/temp.json";
++    std::string map1 = fixture("map1.json");
++    std::string map4 = fixture("map4.json");
++    std::string temp = (temporary_directory_ / "temp.json").string();
+ 
+     std::filesystem::remove(temp);
+-    RouteMap route_map4("test4", "/home/xlx/WorkSp/humble/rcs2.0/src/corefunction/mapping/route_map_server/test/temp.json");
++    RouteMap route_map4("test4", (temporary_directory_ / "temp.json").string());
+     auto route4 = route_map4.getMapData().graph;
+     EXPECT_EQ(route4.nodes.size(), 0);
+     std::filesystem::copy_file(map1, temp, std::filesystem::copy_options::overwrite_existing);
+@@ -83,4 +102,4 @@ TEST_F(RouteMapTest, test3)
+     route4 = route_map4.getMapData().graph;
+     EXPECT_EQ(route4.nodes.size(), 27);
+ 
+-}
+\ No newline at end of file
++}

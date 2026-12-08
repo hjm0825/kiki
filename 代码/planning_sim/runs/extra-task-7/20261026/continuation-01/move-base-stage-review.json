@@ -1,0 +1,25 @@
+{
+  "reviewer": "/root/et7_review",
+  "status": "DESIGN_REVIEW_PENDING_STAGE_IMPLEMENTATION",
+  "findings": [
+    "Source snapshot timestamp before mutex could underflow concurrent work ages: fixed after mutex; 7 real DDS tests pass including concurrency",
+    "Outer TASK_EXECUTION budget0 intentionally UNKNOWN, must advance real stages rather than remove outer coverage",
+    "PlanningResult 500ms only bounds wait, not full control cycle: full cycle artificial .5 budget removed; new zero-budget test pending rebuild",
+    "handle_accepted old thread join has no business deadline",
+    "TF wait2s, GP service discovery2s and each response10s, LP result500ms are actual existing gates",
+    "global/local plan totals vary with retries and curve count; no fixed10/12s blanket gate",
+    "legal pause/traffic/location/crossing waits may persist indefinitely; actual loop progress must be measured",
+    "check_wait/check_locate_wait/check_cross_wait mutate flags: never reexecute for diagnostics",
+    "rclcpp::Rate uses system_clock, task waits use ROS clock; diagnostic elapsed uses steadyclock; preserve business clock"
+  ],
+  "recommended": "Add Work.phase updating per-token stage progress under existing Source; retain original task start, do not add owners/threads/interfaces; unknown budgets stayUNKNOWN; measure and calibrate pure processing/lock/loop gaps",
+  "required_tests": [
+    "long legal pause",
+    "TF/GP/LP timeout classification",
+    "heartbeat live while task blocks",
+    "nested planning beyond10s",
+    "cancel/early success",
+    "brief stage fault retained",
+    "snapshot concurrency"
+  ]
+}

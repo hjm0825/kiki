@@ -1,0 +1,365 @@
+Starting >>> carla_sim_msgs
+Finished <<< carla_sim_msgs [5.97s]
+Starting >>> route_map_server
+Starting >>> route_planner
+--- stderr: route_map_server
+BUILD_TESTING
+---
+Finished <<< route_map_server [7.64s]
+--- stderr: route_planner
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp: In member function ‘bool tsp::extenedpth()’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp:35:22: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+   35 |         for(int i=1;i<indexpath_.size();i++)
+      |                     ~^~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp: In member function ‘std::vector<int> tsp::findShortestPath(std::vector<int>, int, int)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp:134:22: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  134 |         for(int i=0;i<indexpath_.size();i++)
+      |                     ~^~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp:230:22: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  230 |         for(int i=0;i<indexpath_.size();i++)
+      |                     ~^~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp: In member function ‘double tsp::getlength(std::vector<std::pair<int, int> >, int)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/tsp.cpp:246:24: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<std::pair<int, int> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  246 |         for(int i = 1;i<points.size();i++)
+      |                       ~^~~~~~~~~~~~~~
+In file included from /home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/geo_ulti.h:31,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp:12:
+/home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/Arc.h: In constructor ‘Geolib::Arc::Arc(const Point&, double, const Point&, const Point&, bool)’:
+/home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/Arc.h:75:102: warning: unused parameter ‘isoverPi’ [-Wunused-parameter]
+   75 |         Arc(const Point &center, double radius, const Point &start_poit, const Point &end_poit, bool isoverPi = false) : center_(center), radius_(radius)
+      |                                                                                                 ~~~~~^~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘void Dijkstra::setMap(sta_nav_msgs::msg::GeometryGraph)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp:55:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+   55 |     for(int i=0;i<route_map.edges.size();i++)
+      |                 ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘double Dijkstra::edgeDis(dji_edge)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp:94:35: warning: unused parameter ‘edge’ [-Wunused-parameter]
+   94 | double Dijkstra::edgeDis(dji_edge edge)
+      |                          ~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘int Dijkstra::minDistance(const std::vector<double, std::allocator<double> >&, bool*)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp:781:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  781 |     for (int v = 0; v < dist.size(); v++)
+      |                     ~~^~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘std::vector<int> Dijkstra::getSolution(const std::vector<int>&, const std::vector<double, std::allocator<double> >&, int, int)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp:836:30: warning: comparison of integer expressions of different signedness: ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]
+  836 |         if (temp_path.size() > nodesize_) {
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp: In member function ‘int Dijkstra::minDistance(const std::vector<double, std::allocator<double> >&, bool*)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/dji.cpp:784:12: warning: ‘min_index’ may be used uninitialized in this function [-Wmaybe-uninitialized]
+  784 |     return min_index;
+      |            ^~~~~~~~~
+In file included from /home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/geo_ulti.h:31,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:69,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/Arc.h: In constructor ‘Geolib::Arc::Arc(const Point&, double, const Point&, const Point&, bool)’:
+/home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/Arc.h:75:102: warning: unused parameter ‘isoverPi’ [-Wunused-parameter]
+   75 |         Arc(const Point &center, double radius, const Point &start_poit, const Point &end_poit, bool isoverPi = false) : center_(center), radius_(radius)
+      |                                                                                                 ~~~~~^~~~~~~~~~~~~~~~
+In file included from /usr/include/boost/smart_ptr/detail/sp_thread_sleep.hpp:22,
+                 from /usr/include/boost/smart_ptr/detail/yield_k.hpp:23,
+                 from /usr/include/boost/smart_ptr/detail/spinlock_gcc_atomic.hpp:14,
+                 from /usr/include/boost/smart_ptr/detail/spinlock.hpp:42,
+                 from /usr/include/boost/smart_ptr/detail/spinlock_pool.hpp:25,
+                 from /usr/include/boost/smart_ptr/shared_ptr.hpp:29,
+                 from /usr/include/boost/shared_ptr.hpp:17,
+                 from /usr/include/boost/date_time/time_clock.hpp:17,
+                 from /usr/include/boost/thread/thread_time.hpp:9,
+                 from /usr/include/boost/thread/lock_types.hpp:18,
+                 from /usr/include/boost/thread/pthread/thread_data.hpp:12,
+                 from /usr/include/boost/thread/thread_only.hpp:17,
+                 from /usr/include/boost/thread/thread.hpp:12,
+                 from /usr/include/boost/thread.hpp:13,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:36,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/usr/include/boost/bind.hpp: At global scope:
+/usr/include/boost/bind.hpp:36:1: note: ‘#pragma message: The practice of declaring the Bind placeholders (_1, _2, ...) in the global namespace is deprecated. Please use <boost/bind/bind.hpp> + using namespace boost::placeholders, or define BOOST_BIND_GLOBAL_PLACEHOLDERS to retain the current behavior.’
+   36 | BOOST_PRAGMA_MESSAGE(
+      | ^~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In function ‘bool route_planner::checkstring(std::string, std::string&, std::string&, std::string&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:257:36: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  257 |                 for(int i=tmpp2+1;i<r1.length();i++)
+      |                                   ~^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In function ‘bool route_planner::checkpathstring(std::string, std::string&, std::string&, std::string&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:279:36: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  279 |                 for(int i=tmpp2+1;i<r1.length();i++)
+      |                                   ~^~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘void route_planner::RoutePlanner::initialize(std::string, tf2_ros::Buffer*)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:400:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::replanRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  400 |                         for(int i=0;i<replanRulers_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:456:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::PathRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  456 |                         for(int i=0;i<pathRulers_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:291:51: warning: unused parameter ‘name’ [-Wunused-parameter]
+  291 |         void RoutePlanner::initialize(std::string name, tf2_ros::Buffer* tf)
+      |                                       ~~~~~~~~~~~~^~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::dynamic_changemap(geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, sta_nav_msgs::msg::GeometryGraph&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:603:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  603 |                 for(int i=0;i<route_map.areas.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:609:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  609 |                 for(int j=0;j<route_map.areas[i].points.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:615:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  615 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:631:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  631 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:650:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  650 |                 for(int i=0;i<route_map.areas.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:656:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  656 |                 for(int j=0;j<route_map.areas[i].points.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:662:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  662 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:678:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  678 |                                         for(int j=0;j<route_map.nodes.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:721:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  721 |                         for(int i=0;i<route_map.areas.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:727:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  727 |                                         for(int j=0;j<route_map.areas[i].points.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:742:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  742 |                 for(int j=0;j<route_map.nodes.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:770:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  770 |                 for(int j=0;j<route_map.nodes.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:856:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  856 |                         for(int i=0;i<pss.size();i++)
+      |                                     ~^~~~~~~~~~~
+In file included from /opt/ros/humble/include/rclcpp/rclcpp/logging.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/client.hpp:40,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/callback_group.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/any_executable.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategy.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategies.hpp:18,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor.hpp:37,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:21,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155,
+                 from /home/leador/planning_sim/ws/install/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp:4,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:1,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:865:57: warning: format ‘%d’ expects argument of type ‘int’, but argument 5 has type ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wformat=]
+  865 |                         RCLCPP_INFO(this->get_logger(), "add %d points",pss.size());
+      |                                                         ^~~~~~~~~~~~~~~ ~~~~~~~~~~
+      |                                                                                 |
+      |                                                                                 std::vector<Geolib::Vec2>::size_type {aka long unsigned int}
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:865:63: note: format string is defined here
+  865 |                         RCLCPP_INFO(this->get_logger(), "add %d points",pss.size());
+      |                                                              ~^
+      |                                                               |
+      |                                                               int
+      |                                                              %ld
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:912:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+  912 |                         for(int i=0;i<pss.size();i++)
+      |                                     ~^~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::route_path_callback_impl(sta_nav_srvs::srv::GetRoutePath::Request&, sta_nav_srvs::srv::GetRoutePath::Response&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1055:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::replanRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1055 |                                 for(int i=0;i<replanRulers_.size();i++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1060:56: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1060 |                                         for(int j = 1;j<plan_index.size() - 1;j++)
+      |                                                       ~^~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1092:70: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1092 |                                                         for(int k=0;k<route_map.nodes.size();k++)
+      |                                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1148:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<route_planner::PathRuler>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1148 |                                 for(int i=0;i<pathRulers_.size();i++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1156:56: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1156 |                                         for(int j = 0;j<plan_index.size() - 1;j++)
+      |                                                       ~^~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1163:70: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1163 |                                                         for(int k=0;k<route_map.nodes.size();k++)
+      |                                                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::getRoutePlan(geometry_msgs::msg::Pose, geometry_msgs::msg::Pose, sta_nav_msgs::msg::GeometryGraph&, std::vector<int>&, const std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >&, int)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1343:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1343 |                                 for(int j=0;j<route_map.nodes.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1354:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1354 |                                 for(int j=0;j<route_map.edges.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1372:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1372 |                                 for(int j=0;j<route_map.nodes.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1383:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1383 |                                 for(int j=0;j<route_map.edges.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1412:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1412 |                         for(int i=0;i<route_map.edges.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1548:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1548 |                         for(int i=0;i<route_map.nodes.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1567:42: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1567 |                                 if(swap1 == park_points.size()-1) swap1 = -1;
+      |                                    ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::unStopPlan(sta_nav_msgs::msg::GeometryGraph&, const std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >&, std::vector<int>&, double)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1703:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1703 |                 for(int i=1;i<unstop_points.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1720:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1720 |                         for(int i=1;i<unstop_points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1734:60: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1734 |                                 for(int j=start_tmp_index;j<tmp_path.size();j++)
+      |                                                           ~^~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1756:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1756 |                         for(int i=2;i<unstop_points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::tsp_path_callback_impl(sta_nav_srvs::srv::GetTspPath::Request&, sta_nav_srvs::srv::GetTspPath::Response&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1851:35: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Area_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Area_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1851 |                 for (int i = 0; i < route_map.areas.size(); i++)
+      |                                 ~~^~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1856:51: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1856 |                                 for (int j = 0; j < route_map.areas[i].points.size(); j++)
+      |                                                 ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1865:33: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1865 |                 for(int i = 0;i < req.points.size(); i++)
+      |                               ~~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1897:33: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Pose_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Pose_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1897 |                 for(int i = 0;i < tsp_plan_points.size(); i++)
+      |                               ~~^~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:1912:34: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 1912 |                 for(int i = 1; i < tspplanner.allpath_.size();i++)
+      |                                ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::getEdge(const GeometryGraph&, sta_nav_msgs::msg::Edge&, int, int, int)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2040:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2040 |                 for(int i=0;i<route_map.edges.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::reconfigurePlan(const GeometryGraph&, std::vector<int>, sta_nav_msgs::msg::RoutePath&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2273:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Curve_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Curve_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2273 |                 for(int i=0;i<plan.curves.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘double route_planner::RoutePlanner::getmindis2edge(const GeometryGraph&, const Edge&, geometry_msgs::msg::Point, geometry_msgs::msg::Point&, std::vector<double, std::allocator<double> >&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2427:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2427 |                         for(int i=0;i<edge.points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph&, std::vector<int>, const Pose&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2445:77: warning: unused parameter ‘route_map’ [-Wunused-parameter]
+ 2445 |         bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+      |                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2445:105: warning: unused parameter ‘route_path’ [-Wunused-parameter]
+ 2445 |         bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+      |                                                                                        ~~~~~~~~~~~~~~~~~^~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2445:149: warning: unused parameter ‘posepoint’ [-Wunused-parameter]
+ 2445 |         bool RoutePlanner::updateobstacle(sta_nav_msgs::msg::GeometryGraph& route_map, std::vector<int> route_path, const geometry_msgs::msg::Pose& posepoint)
+      |                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+In file included from /opt/ros/humble/include/rclcpp/rclcpp/logging.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/client.hpp:40,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/callback_group.hpp:24,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/any_executable.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategy.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/memory_strategies.hpp:18,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp:20,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executor.hpp:37,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp:25,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:21,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155,
+                 from /home/leador/planning_sim/ws/install/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp:4,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:1,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:37:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::updatepointcloudobstacle(sta_nav_msgs::msg::GeometryGraph&, std::vector<int>, const Pose&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2552:57: warning: format ‘%d’ expects argument of type ‘int’, but argument 5 has type ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} [-Wformat=]
+ 2552 |                         RCLCPP_INFO(this->get_logger(), "[route_planner] : <2>Obst on node ; route_path: %d",  route_path.size());
+      |                                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~~~
+      |                                                                                                                               |
+      |                                                                                                                               std::vector<int>::size_type {aka long unsigned int}
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2552:107: note: format string is defined here
+ 2552 |                         RCLCPP_INFO(this->get_logger(), "[route_planner] : <2>Obst on node ; route_path: %d",  route_path.size());
+      |                                                                                                          ~^
+      |                                                                                                           |
+      |                                                                                                           int
+      |                                                                                                          %ld
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2563:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2563 |                         for(int i=0;i<route_map.edges.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2546:32: warning: unused variable ‘tx’ [-Wunused-variable]
+ 2546 |                         double tx, ty;
+      |                                ^~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2546:36: warning: unused variable ‘ty’ [-Wunused-variable]
+ 2546 |                         double tx, ty;
+      |                                    ^~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2549:29: warning: unused variable ‘nearby_id’ [-Wunused-variable]
+ 2549 |                         int nearby_id = 0;
+      |                             ^~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::checkedgebypointcloud(const GeometryGraph&, sta_nav_msgs::msg::Edge)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2590:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2590 |                         for(int i=0;i<obs_points_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2584:32: warning: unused variable ‘dis’ [-Wunused-variable]
+ 2584 |                         double dis;
+      |                                ^~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2609:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2609 |                         for(int i=0;i<obs_points_.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2600:32: warning: unused variable ‘dis’ [-Wunused-variable]
+ 2600 |                         double dis;
+      |                                ^~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2623:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2623 |                         for(int i=0;i<edge.points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2625:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2625 |                                 for(int j=0;j<obs_points_.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2622:32: warning: unused variable ‘mindis’ [-Wunused-variable]
+ 2622 |                         double mindis = 1000000.0;
+      |                                ^~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘void route_planner::RoutePlanner::getmindis2node(sta_nav_msgs::msg::GeometryGraph&, const Point&, geometry_msgs::msg::Point&, double&, int&)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2645:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Node_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Node_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2645 |                 for(int i=0;i<route_map.nodes.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2658:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2658 |                 for(int i=0;i<route_map.edges.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2714:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<Geolib::Vec2>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2714 |                 for(int j=0;j<all_nodes.size();j++)
+      |                             ~^~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::updateGraph(sta_nav_msgs::msg::GeometryGraph&, const Pose&, int&, bool, planning_fault::PlanErrorCode)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2789:30: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<sta_nav_msgs::msg::Edge_<std::allocator<void> >, std::allocator<sta_nav_msgs::msg::Edge_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2789 |                 for(int i=0;i< route_map.edges.size();i++)
+      |                             ~^~~~~~~~~~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2805:46: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2805 |                                 for(int j=0;j<v_direct.size();j++)
+      |                                             ~^~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2813:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2813 |                                         for(int j=0;j<v_direct.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2842:54: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<double, std::allocator<double> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2842 |                                         for(int j=0;j<v_direct.size();j++)
+      |                                                     ~^~~~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘void route_planner::RoutePlanner::breakedge(sta_nav_msgs::msg::Edge&, sta_nav_msgs::msg::Edge&, geometry_msgs::msg::Point)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2981:38: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2981 |                         for(int i=0;i<points.size();i++)
+      |                                     ~^~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2992:44: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::msg::Point_<std::allocator<void> >, std::allocator<geometry_msgs::msg::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2992 |                         for(int i = index;i<points.size();i++)
+      |                                           ~^~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp: In member function ‘bool route_planner::RoutePlanner::checkedgebypointcloud(const GeometryGraph&, sta_nav_msgs::msg::Edge)’:
+/home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner.cpp:2638:9: warning: control reaches end of non-void function [-Wreturn-type]
+ 2638 |         }
+      |         ^
+In file included from /home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/geo_ulti.h:31,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h:69,
+                 from /home/leador/planning_sim/ws/src/global_path_planner/route_planner/src/route_planner_node.cpp:54:
+/home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/Arc.h: In constructor ‘Geolib::Arc::Arc(const Point&, double, const Point&, const Point&, bool)’:
+/home/leador/planning_sim/ws/install/geo_lib/include/geo_lib/Arc.h:75:102: warning: unused parameter ‘isoverPi’ [-Wunused-parameter]
+   75 |         Arc(const Point &center, double radius, const Point &start_poit, const Point &end_poit, bool isoverPi = false) : center_(center), radius_(radius)
+      |                                                                                                 ~~~~~^~~~~~~~~~~~~~~~
+---
+Finished <<< route_planner [36.9s]
+Starting >>> carla_sim_adapter
+Finished <<< carla_sim_adapter [1.95s]
+
+Summary: 4 packages finished [45.2s]
+  2 packages had stderr output: route_map_server route_planner

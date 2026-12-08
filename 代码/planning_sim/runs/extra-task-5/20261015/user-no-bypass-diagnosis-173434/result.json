@@ -1,0 +1,104 @@
+{
+  "diagnosis": "CONFIRMED_MODE_0_STOP_BRANCH",
+  "task_id": "s8-1-1792056188718-70",
+  "started_utc": "2026-10-15T09:23:08.720+00:00",
+  "road": {
+    "geometry": {
+      "coordinates": [
+        [
+          574.981,
+          -227.657
+        ],
+        [
+          191.006,
+          -229
+        ]
+      ],
+      "type": "LineString"
+    },
+    "properties": {
+      "chassistype": 10,
+      "controltype": 0,
+      "direct": 108,
+      "e2sforward": 0,
+      "endid": "p_109",
+      "followdis": 0.4,
+      "id": "l_53",
+      "lanewidth": 1.5,
+      "leftlanenum": 1,
+      "maxspeed": 8,
+      "maxtheta": 1,
+      "minspeed": 0,
+      "mintheta": -1,
+      "name": "",
+      "obstype": 0,
+      "obsvalue": 200,
+      "plantype": 0,
+      "rightlanenum": 1,
+      "roadwidth": 0,
+      "runtype": 0,
+      "s2eforward": 0,
+      "selftheta": 0.5,
+      "slowdis": 2,
+      "startid": "p_108",
+      "thtolerance": 0.2,
+      "xytolerance": 0.2
+    },
+    "type": "Feature"
+  },
+  "initial_pose": {
+    "x": 385.3189218511761,
+    "y": -228.54861248610462,
+    "yaw": 3.107272230305833,
+    "z": 0.001677780062891543
+  },
+  "goal": {
+    "x": 227.37515258789062,
+    "y": -228.84375,
+    "yaw": 3.0849932459839042,
+    "z": 0.0
+  },
+  "obstacle_count_at_start": 4,
+  "nearest_forward_obstacle_at_start": {
+    "actor_id": 45,
+    "blueprint_id": "static.prop.mesh",
+    "dimensions_m": {
+      "x": 0.8828125,
+      "y": 0.8821874856948853,
+      "z": 1.1333056688308716
+    },
+    "obstacle_id": "e55bedd5-1796-4515-925f-1ac636285687",
+    "pose": {
+      "x": 351.29145857437265,
+      "y": -228.38769549118547,
+      "yaw": 0.0,
+      "z": 0.0
+    }
+  },
+  "last_recorded_frame": {
+    "wall_monotonic": "28981.580727124",
+    "sim_time": "1335.311032647",
+    "x": "363.6270381054287",
+    "y": "-228.39428474419117",
+    "yaw": "-3.1352956091923008",
+    "speed_mps": "3.7093634028039143e-09",
+    "phase_code": "6",
+    "phase": "OBSTACLE_STOPPED",
+    "tracker_reason": "trajectory_stop",
+    "target_speed_mps": "0.0",
+    "cross_track_error_m": "0.009002840378925013",
+    "control_sequence": "13721",
+    "throttle": "0.0",
+    "brake": "1.0",
+    "steer": "-0.010022496804594994",
+    "control_accepted": "True",
+    "control_reason": "accepted"
+  },
+  "active_bundle_id": "8a433dcfa95a9e7bc91ca0bd16bbd6e366f6920b7ba40b0c61f3052289b5b30e",
+  "evidence": "planner-excerpts.json",
+  "source_gate": "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:6576-6582; bypass requires obstype == 1 and speed gate",
+  "conclusion": "当前任务道路l_53为obstype=0（避停），原生消费日志同样为0，已识别障碍并发布零速轨迹，未进入横向绕障。辅助地图不自动改变道路模式。",
+  "next_step": "先结束当前任务，在RViz道路编辑读取并选l_53，将绕障模式改为自由绕障（1），预览并应用，按换图流程重新配置测试场景后运行。",
+  "limitation": "模式1是必要配置，不保证后续规划成功；修改后需重新验证通道与原生规划。",
+  "mutations": "仅新增诊断证据；未修改源码、道路、障碍物，未取消或重启用户任务。"
+}

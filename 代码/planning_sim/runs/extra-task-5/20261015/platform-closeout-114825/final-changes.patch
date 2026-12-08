@@ -1,0 +1,208 @@
+--- runs/extra-task-5/20261015/platform-closeout-114825/before/obstacle_tool.cpp
++++ ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
+@@ -200,7 +200,6 @@
+     bool map_frame=tool->context_->getFixedFrame()=="map";
+     visuals_dirty=visuals_dirty || changed || last_map_frame!=map_frame;
+     last_map_frame=map_frame;
+-    if (!map_frame) {note="障碍编辑需要 Fixed Frame = map";}
+     if(visuals_dirty) {
+       visuals.clear();
+       if(map_frame) for(auto & entry:states) body(entry.second,false);
+@@ -217,8 +216,17 @@
+         overlay->dimensions=QString("%1 × %2 × %3 m · %4 倍")
+           .arg(s.dimensions.x,0,'f',2).arg(s.dimensions.y,0,'f',2).arg(s.dimensions.z,0,'f',2).arg(s.uniform_scale,0,'f',2);
+       }
+-      overlay->note=active?note:QString();overlay->update();
+-      if(active) tool->setStatus(note+(overlay->editing?" | "+overlay->dimensions:QString()));
++      // Connection/view warnings are transient; do not overwrite the operation
++      // result, which must remain available after status or frame recovery.
++      const auto now=std::chrono::steady_clock::now();
++      QString visible_note=note;
++      if(pending && now-sent>std::chrono::seconds(10))
++        visible_note="操作结果未知，请等待后端回读或恢复场景";
++      else if(now-status_received>std::chrono::seconds(2)) visible_note="等待场景状态";
++      else if(!map_frame) visible_note="障碍编辑需要 Fixed Frame = map";
++      else if(visible_note.isEmpty()) visible_note="选择障碍编辑；空白处拖动视角；O 返回障碍编辑";
++      overlay->note=active?visible_note:QString();overlay->update();
++      if(active) tool->setStatus(visible_note+(overlay->editing?" | "+overlay->dimensions:QString()));
+     }
+     tool->context_->queueRender();
+   }
+@@ -232,7 +240,7 @@
+         if(s) {
+         status_received=std::chrono::steady_clock::now();
+         if(epoch!=s->scene_epoch) {epoch=s->scene_epoch;states.clear();visuals_dirty=true;selected.clear();creating=false;
+-          queued.reset();pending=false;inflight.reset();pending_result.reset();operation.clear();terminal.clear();drag=None;}
++          queued.reset();pending=false;inflight.reset();pending_result.reset();operation.clear();terminal.clear();drag=None;note.clear();}
+         editable=s->state==Status::EDITABLE && s->carla_connected && s->truth_ready && s->map_ready;
+         edit_gesture_allowed=s->carla_connected && s->truth_ready && s->map_ready &&
+           (s->state==Status::EDITABLE || s->state==Status::STOPPING);
+@@ -281,10 +289,14 @@
+       else note=creating?"左键连续摆放；右键退出候选":"拖动对象移动；拖角等比缩放；上方手柄旋转；× 删除";
+     }
+     auto now=std::chrono::steady_clock::now();
+-    if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;edit_gesture_allowed=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
++    if(now-status_received>std::chrono::seconds(2)) {
++      // Cancel the placement hint with the candidate, but preserve failures.
++      if(creating && note=="左键连续摆放；右键退出候选") note="摆放候选已取消；请重新选择形状";
++      visuals_dirty=visuals_dirty || creating;editable=false;edit_gesture_allowed=false;creating=false;queued.reset();drag=None;
++    }
+     if(pending && now-sent>std::chrono::seconds(10)) {
+       // Do not submit another request after an uncertain result.
+-      queued.reset();drag=None;editable=false;edit_gesture_allowed=false;visuals_dirty=visuals_dirty || creating;creating=false;note="操作结果未知，请等待后端回读或恢复场景";
++      queued.reset();drag=None;editable=false;edit_gesture_allowed=false;visuals_dirty=visuals_dirty || creating;creating=false;
+     }
+     if(!pending && editable && queued) {auto s=*queued;queued.reset();send(s);}
+     redraw(false);
+--- runs/extra-task-5/20261015/platform-closeout-114825/before/obstacle_tool_probe.cpp
++++ ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp
+@@ -105,6 +105,37 @@
+       QMouseEvent q(type,QPointF(x,y),button,down,Qt::NoModifier);rviz_common::ViewportMouseEvent event(&panel,&q,x,y);tool->processMouseEvent(event);pump(130);};
+     auto click=[&](int x,int y){mouse(QEvent::MouseButtonPress,x,y,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,x,y,Qt::LeftButton,Qt::NoButton);};
+     pump(1800);
++    if(argc>2 && std::string(argv[2])=="--status-recovery") {
++      report["scope"]="isolated synthetic GUI status protocol; no CARLA acceptance";
++      peer_epoch=2;{std::lock_guard<std::mutex> lock(mutex);array.scene_epoch=2;}pump(300);
++      auto stale=[&]() {
++        heartbeat_enabled=false;pump(2400);
++        if(!report["last_tool_status"].toString().contains("等待场景状态"))throw std::runtime_error("missing stale status warning");
++      };
++      auto recover=[&]() {
++        heartbeat_enabled=true;pump(400);
++        const auto text=report["last_tool_status"].toString();
++        if(text.isEmpty() || text.contains("等待场景状态"))throw std::runtime_error("stale warning survived fresh status or recovered hint missing");
++      };
++      stale();
++      Status old;old.scene_epoch=1;old.state=Status::EDITABLE;old.carla_connected=old.truth_ready=old.map_ready=true;
++      status_pub->publish(old);pump(300);
++      if(!report["last_tool_status"].toString().contains("等待场景状态"))throw std::runtime_error("old epoch cleared stale warning");
++      recover();report["fresh_status"]=report["last_tool_status"].toString();
++      tool->create("cube");pump(100);stale();recover();
++      if(report["last_tool_status"].toString().contains("左键连续摆放"))throw std::runtime_error("cancelled placement still advertised");
++      click(350,350);pump(200);
++      if(requests!=0)throw std::runtime_error("stale placement resumed without new create intent");
++      tool->create("cube");reject_next=true;click(350,350);pump(400);
++      const QString failure=report["last_tool_status"].toString();
++      if(!failure.contains("TEST_REJECT"))throw std::runtime_error("rejection precondition missing");
++      stale();recover();
++      if(report["last_tool_status"].toString()!=failure)throw std::runtime_error("status recovery erased operation rejection");
++      report["preserved_failure"]=failure;report["requests"]=requests.load();
++      report["status"]="PASS_STATUS_RECOVERY_PROTOCOL_ONLY";
++      QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());
++      manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++    }
+     if(argc>2 && std::string(argv[2])=="--terminal-churn") {
+       // More than the old cache limit, with IDs sorting after the next request.
+       // Old std::map eviction dropped the newest "gui-*" result immediately.
+@@ -150,12 +181,19 @@
+         if(mode=="--busy-stale") {heartbeat_enabled=false;pump(2300);}
+         else if(mode=="--busy-epoch") {peer_epoch=2;{std::lock_guard<std::mutex> lock(mutex);array.scene_epoch=2;}pump(300);}
+         else pump(10400);
+-        report["status_at_abort"]=report["last_tool_status"];
++        report["status_at_abort"]=report["last_tool_status"].toString();
++        if(mode=="--busy-timeout" && !report["status_at_abort"].toString().contains("操作结果未知"))
++          throw std::runtime_error("fresh heartbeat masked unknown operation result");
+         mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);
+         mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);pump(1000);
+         report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
+         report["requests_after_abort"]=requests.load()-count_before;
+         if(std::abs(report["camera_x_delta"].toDouble())>.001 || requests!=count_before+1)throw std::runtime_error("aborted gesture leaked to camera or resubmitted stale intent");
++        if(mode=="--busy-timeout") {
++          pump(1500);report["status_after_late_result"]=report["last_tool_status"].toString();
++          if(report["last_tool_status"].toString().contains("操作结果未知") || requests!=count_before+1)
++            throw std::runtime_error("late completion left unknown warning or replayed cancelled gesture");
++        }
+         report["status"]="PASS_ABORT_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
+       }
+       mouse(QEvent::MouseButtonRelease,start_x+step_x,350,Qt::LeftButton,Qt::NoButton);
+--- runs/extra-task-5/20261015/platform-closeout-114825/before/Extra-Task-5实施与验证记录.md
++++ docs/03_扩展任务/Extra-Task-5实施与验证记录.md
+@@ -340,3 +340,64 @@
+ ### 16.4 Review与下一入口
+ 
+ 独立review核对了相机范围、marker显示配置、观察器及保存态比较范围；结论已按实际证据收窄。真实截图证明本轮辅助标识可渲染；用户现场颜色确认、完整性能/长稳、剩余支撑覆盖、独立编辑互锁及异常取消仍待验证。下一步优先这些仿真平台项，并补完布局恢复确认；不重复以同原生版本冲完整V1，也不在外围补算法能力。ET5保持OPEN，完整V1未通过，V2/V3未进入，原FAIL和原生缺陷台账保持。
++
++
++## 17. 2026-10-15 平台后续问题处理与视觉确认（ET5仍开放）
++
++用户明确要求“继续处理剩余仿真问题，满足条件后关闭ET5”，并确认此前实际RViz/CARLA截图的“视觉效果可以接受”。此确认关闭颜色和区分度子项，不代表接受弯道折返或证明物理承载。原生缺陷继续记录、暂缓修复；R1未批准、未实施。证据根：`runs/extra-task-5/20261015/platform-closeout-114825/`；决定见`decision.json`，修改前源码/测试/文档备份在`before/`。
++
++### 17.1 RViz状态提示修复
++
++`obstacle_tool.cpp`原逻辑把“等待场景状态”写入持久note，恢复消息后文案仍残留。现改为按当前新鲜度、Fixed Frame与未决超时派生显示；保留操作失败，候选失效提示与已有epoch重置一致。既有2秒新鲜度、10秒未知结果、请求/队列和编辑安全门不变。生产修改仅此文件，配套扩展`obstacle_tool_probe.cpp`。
++
++先用旧实现复现`status-before/result.json`失败，再用新实现验证恢复、旧epoch不能解锁、候选取消不发送请求、拒绝结果跨断线保持；`status-after-final/result.json`通过。`timeout-after`验证新鲜心跳不能掩盖未知操作结果，晚到终态可清除且不重放；`epoch-after`/`stale-after`通过。它们属于ROS_DOMAIN_ID=204隔离合成GUI协议验证，不代表真实物理操作验收。首次新报告的fresh_status空值来自QJson引用快照写法，修正探针另存最终报告，旧记录保留。
++
++正式RViz包构建及2个注册CTest套件通过（`build-after-fix.log`、`ctest.log`）；独立review未发现该修复阻塞。正常重启后实际RViz加载库SHA256为`a187759bcad830d71f237da0e3d8d677225b68d6771b7aca806e975da5a9460c`，最终进程94955映射inode与文件一致，见`final-installed-rviz-library.json`。不把进程加载证明当作全部现场交互验收。
++
++### 17.2 辅助环境场景流程与观测失败留存
++
++`scene-workflow-independent-cleanup/result.json`通过同一辅助world内的公开创建、移动/旋转/缩放、非法比例拒绝、旧epoch删除拒绝、22对象保存/加载、删除自有UUID及恢复21对象保存态比较。自有对象真实位置/姿态/包围盒尺寸另有CARLA读回；用户21对象ID/类型/资产/比例及地图/控制/目标等按原规则比较，姿态和尺寸采用既有容差，不声称全部用户actor位姿逐项直接测量。
++
++同world ID硬门保持；自有actor102/103/126在独立客户端快照、完整库存和按ID查询中均不存在。原客户端在frame44846的快照/库存均无，但按ID查询仍返回句柄；独立客户端frame44847三项均无。这支持查询缓存/旧句柄现象，不能将两客户端称为严格同帧或证明早先失败瞬间没有任何短暂残留。
++
++失败单独保留：切换前第一次SaveScene回执超时，虽已生成等价文件，仍判失败；`pre-switch-recheck`取得新回执后才切换。`scene-workflow`在只读参数回读超时，尚未创建对象；改用独立服务节点后继续。`scene-workflow-service-node`及`scene-workflow-fresh-snapshot`在旧客户端按ID清理检查失败，未追改为PASS。最终一轮增加独立客户端完整复验通过。参数/回执超时的唯一根因未证实，未修改产品服务或放宽响应时限。
++
++### 17.3 活动编辑互锁和正常主动取消
++
++冻结协议`active-interlock-protocol.json`及运行前review后，沿用当前l104默认mode0/maxspeed1、tracker配置0.25，起点0.3/终点0.7；未改道路属性、原生或执行器。车辆实际运动0.11844m后，同task/epoch、新鲜lease和tracker下，两次合法当前epoch的自有对象编辑/删除均被`SCENE_NOT_EDITABLE`拒绝，前后任务仍在运行，actor128的XYZ/姿态/尺寸保持。
++
++随后立即公共Cancel，按原`CleanupGate`检查新鲜状态、同任务代次、请求后撤权、无重新授权和连续停稳；独立review重放207个观察窗与原结论一致。请求后约48.46ms收到disabled lease，最终实际油门0、制动1、速度约2.8e-7m/s。29个物理样本含11个取消阶段样本，最大间隔0.2513s；轮底最大绝对高度0.000429m、无轮下支撑失败、未捕获碰撞。actor128由公开删除后经独立客户端确认不存在。结果`active-interlock/result.json`为`PASS_ACTIVE_EDIT_INTERLOCK_NORMAL_CANCEL`。
++
++本轮实际速度峰值0.291943m/s，不得表述为实际速度始终不超过tracker配置0.25；本用例没有验收V1逐点上限或V2超调门。正常主动取消通过不等于真实故障触发取消通过；原FAILED_CLEANUP与原生到点/速度失败仍保留。
++
++### 17.4 同时长空闲观测与预算边界
++
++新旧环境各300秒通过限定的状态、clock、停稳执行门；窗口日志负向匹配均0。原始数据与汇总见`old-idle-300/`、`aux-idle-300/`、`idle-comparison-300.json`。
++
++| 观察量 | 原环境 | 辅助环境 |
++| --- | --- | --- |
++| clock消息 | 6001 | 6008 |
++| wall间隔P95 / 最大值 | 52.182 / 148.401ms | 52.152 / 127.886ms |
++| 仿真推进/墙钟比 | 1.00032 | 1.00152 |
++| 会话进程树CPU中位数（100%=一核） | 217.9% | 211.8% |
++| 进程树RSS范围 | 3792.63～3795.20MiB | 3955.52～3957.32MiB |
++| 全机GPU显存范围 | 4025～4087MiB | 4036～4111MiB |
++| 对应正常启动world加载时间 | 11.188s | 13.245s |
++
++这是同观察时长的有限空闲对比，仍有会话热身、用户后台应用和全机GPU归因差异。没有持续核验所有actor位姿、task/obstacle/marker新鲜度；clock到达间隔不等于服务器帧时。未取得实际服务器三角形数，不把显示8281段代替网格三角数；完整运动负载、性能预算和长稳尚未验收。
++
++### 17.5 最终恢复、布局和保护核验
++
++正常恢复至原bundle `6b243866…b1a1`，正常会话为`log/startup-20261015-122512/`。`restore-original/restore-scene-result.json`先通过21对象及车辆/目标等公开保存态比较；随后旧观察器读取tracker参数超时，原总报告`FAILED_RESTORATION`原样保留。另用独立服务节点只读复核，`final-readback-recheck/final-readback.json`通过原世界hash、212道路默认属性、21对象身份及tracker0.25；`final-continuous-readback.json`另通过原1秒门的连续新鲜IDLE/无任务授权、实际21 actor存在和brake1/throttle0。最终恢复事实由这些独立补验共同支持，不追改首次失败。
++
++原布局备份已通过RViz实际打开，窗口标题确认完整备份路径，见`final-layout-readback.json`；未保存覆盖安装配置。它证明备份配置已加载，不证明所有属性数值逐项相等。末次单窗口截图因XComposite BadMatch未生成，见`final-gui-capture-note.json`，不作为有效视觉证据；此前用户已接受的辅助截图保持有效。
++
++88项既有受保护生产文件保持；另按原基线核验680项原生/共享消息/地图服务及tracker文件无变化，见`native-protection-final.json`。活动地图指针只经正常事务恢复身份和更新时间，未伪造字节一致。UI源/测试差异和文档更新单列，所有原失败与用户场景备份保留。
++
++### 17.6 已关闭子项与仍开放项
++
++本轮关闭有限子项：辅助标线颜色/区分度、RViz残留状态提示、辅助环境空闲场景编辑保存恢复、活动任务编辑互锁、正常主动取消、备份布局重新加载。它们不构成ET5阶段关闭。
++
++仍开放：弯道偏移折返与实际负载承载覆盖、完整性能/运动负载/长稳、真实异常触发取消与恢复、其余左右/反向/非对称/旋转方块/完全封堵运动矩阵。现有134风险片中28片原道路偏移因子已≥1，106片因新增辅助宽度越过该阈值，共47道路；既有折返区20,368射线无缺面不证明连续网格无折返或带载轮胎覆盖，详见`curve-followup-status.json`。下一项应在冻结代表曲线位置/载荷观察协议后单独验证，不能把本次颜色确认用于消除该项。
++
++完整V1仍未通过、V2/V3未进入；原生速度/回归/终点等缺陷按台账暂缓。用户要求满足条件后关闭，因此ET5保持OPEN，不转写为有限范围阶段关闭。
+--- runs/extra-task-5/20261015/platform-closeout-114825/before/Extra-Task-5辅助承载面能力核验与实施方案.md
++++ docs/03_扩展任务/Extra-Task-5辅助承载面能力核验与实施方案.md
+@@ -95,3 +95,10 @@
+ 实际RViz定位后已看到橙色边线/斜纹，CARLA截图可见辅助标识；此前空视口的本轮复现由相机落在路网外解释。用户视觉确认仍待完成，曲线折返风险未消除。新环境60秒/原环境30秒仅完成有限空闲状态、clock、执行门及资源观测，完整性能/长稳未验收。过期epoch保存和错误世界场景加载均明确拒绝；末次正常恢复原bundle/21对象并连续停稳回读通过，tracker0.25保留。精确RViz布局重新加载尚未确认，已备份布局保留；不将该项混称场景恢复失败或已通过。
+ 
+ 范围、原始失败与独立review限制详见[实施记录第16节](Extra-Task-5实施与验证记录.md)及`runs/extra-task-5/20261015/platform-validation-110024/platform-review.json`。本轮生产源码未改、没有驾驶，原生缺陷继续暂缓，ET5/V1保持未关闭。
++
++
++## 10. 2026-10-15 用户视觉确认与平台子项更新
++
++用户已确认实际RViz/CARLA截图“视觉效果可以接受”，颜色/区分度不再待确认；仅此视觉范围，弯道折返和支撑分别验收。本轮修复RViz残留等待提示，辅助场景空闲编辑/保存恢复及真实活动任务编辑互锁、正常主动取消通过。新旧各300秒仅为有限空闲观测，完整性能、真实故障取消和弯道带载支撑仍开放。原环境21对象和保存配置经正常恢复及独立补验核对，布局备份已重新加载；首次回读超时和无效截图保留。
++
++详细范围、失败、源码保护及证据见[实施记录第17节](Extra-Task-5实施与验证记录.md#17-2026-10-15-平台后续问题处理与视觉确认et5仍开放)。用户明确要求满足条件后再关闭ET5，故原生缺陷暂缓、完整V1未通过和ET5 OPEN状态保持；不得据这些子项通过关闭阶段。
+--- runs/extra-task-5/20261015/platform-closeout-114825/before/PROJECT_CONTRACT.md
++++ PROJECT_CONTRACT.md
+@@ -403,3 +403,8 @@
+ ## 2026-10-15 仿真平台有限验证增量
+ 
+ 按仿真构建优先决定，完成辅助环境实际RViz/CARLA显示观察、60秒辅助/30秒原环境有限空闲观测，以及过期epoch保存/错误世界场景加载拒绝。显示可见不替代用户视觉确认，短时空闲不构成完整性能/长稳验收。最终正常恢复原bundle/21对象，实际world/实体存在、连续停稳及tracker0.25回读通过；活动指针仅正常提交时间变化。88项相关生产源码保持，未驾驶、未修改原生或tracker，R1仍暂缓。当前正常会话`log/startup-20261015-112601/`；精确RViz布局恢复尚未确认，测试前布局备份保留。详细边界和下一步见[ET5实施记录第16节](docs/03_扩展任务/Extra-Task-5实施与验证记录.md)，证据与文档备份`runs/extra-task-5/20261015/platform-validation-110024/`。ET5 OPEN/V1未通过/V2与V3未进入。
++
++
++## 2026-10-15 ET5视觉确认与平台后续核验
++
++用户要求继续处理剩余仿真问题，满足条件后关闭ET5；已接受实际辅助标线颜色/区分度，原生缺陷继续暂缓。此次仅修复RViz障碍工具持久化等待提示并扩展探针；构建、CTest和隔离GUI协议验证通过。辅助场景空闲CRUD/保存恢复、真实活动任务编辑拒绝及正常主动取消通过；新旧各300秒只属有限空闲观测。原生/共享/地图服务/tracker基线680项无变化，R1未实施。正常会话startup-20261015-122512恢复原bundle/21对象，首次tracker参数回读超时保留FAILED，独立参数/连续停稳补验通过；备份布局已加载。弯道折返/带载支撑、完整性能及故障触发取消等仍开放，完整V1未通过、V2/V3未进入，ET5不得关闭。证据：`runs/extra-task-5/20261015/platform-closeout-114825/`；范围与限制见ET5实施记录第17节。本段补充事实，不扩算法、接口、依赖或验收标准。

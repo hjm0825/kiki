@@ -1,0 +1,343 @@
+--- before/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -3,6 +3,7 @@
+ #include <local_path_planner/local_path_planner.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/strategy.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/diagnostic_trajectory.hpp>
++#include <local_path_planner/diagnostic_input.hpp>
+ 
+ #include <ld_planning_msgs/msg/trajectory_infos.hpp>
+ #include <ld_planning_msgs/msg/trajectory_point.hpp>
+@@ -7794,6 +7795,10 @@
+ void LocalPathPlanner::onPlanningInput(
+ 	const ld_decider_msgs::msg::PlanningInput::SharedPtr msg) {
+   et7_diagnostics::Work diagnostic_work(module_diagnostics_, "local_planner", "PLANNING_INPUT", 0.5);
++  local_path_planner_diagnostics::InputObservation diagnostic_input;
++  diagnostic_work.observe([&] {
++    diagnostic_input.capture(diagnostic_work, "planning_input", msg->header, node_->get_clock());
++  });
+   diagnostic_work.observe([&] {
+     // Observe the delivered payload only. Never filter, repair, or re-order it.
+     const auto & p = msg->robot_pose.position;
+@@ -7851,7 +7856,9 @@
+ 	// 检查global_plan是否为空
+ 	if (global_plan_.empty()) {
+ 		LOG(WARNING) << "[onPlanningInput] global_plan_为空! 可能还未收到全局路径(curve)";
+-    diagnostic_work.complete("OK", "EMPTY_PATH_WAITING");
++    diagnostic_work.observe([&] {
++      diagnostic_work.complete("OK", "EMPTY_PATH_WAITING", "", "", "", diagnostic_input.with());
++    });
+     return;   // 提前结束回调，避免后续操作访问空路径
+ 	}
+ 
+@@ -7935,19 +7942,17 @@
+     const bool valid = std::isfinite(result.plan_speed) && std::isfinite(result.obstacle_distance);
+     diagnostic_work.complete(valid ? "OK" : "FAULT", "PLANNING_RESULT_PUBLISHED", "LP",
+       valid ? "" : "NON_FINITE_OUTPUT", valid ? "" : "实际规划摘要含非有限数；原输出保持",
+-      {{"input_log_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++      diagnostic_input.with({{"input_log_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
+           diagnostic_input_log_finished - diagnostic_input_log_started).count())},
+        {"input_log_to_global_limit_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
+           diagnostic_global_limit_started - diagnostic_input_log_finished).count())},
+        {"global_limit_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
+           diagnostic_global_limit_finished - diagnostic_global_limit_started).count())},
+        {"original_has_curve", msg->has_curve ? "true" : "false"},
+-       {"input_stamp_sec", std::to_string(msg->header.stamp.sec)},
+-       {"input_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)},
+        {"original_error_code_snapshot", std::to_string(result.error_code)},
+        {"original_compute_sequence", std::to_string(result.compute_sequence)},
+        {"plan_status", std::to_string(result.plan_status)},
+-       {"scope", "planning_summary_only; control_snapshot_is_not_new_computation"}}, true, "planning_output");
++       {"scope", "planning_summary_only; control_snapshot_is_not_new_computation"}}), true, "planning_output");
+   });
+ }
+ 
+@@ -7955,6 +7960,10 @@
+ void LocalPathPlanner::onDeciderOutput(
+     const ld_decider_msgs::msg::DeciderOutput::SharedPtr msg) {
+   et7_diagnostics::Work diagnostic_work(module_diagnostics_, "local_planner", "CONTROL_COMPUTE", 0.5);
++  local_path_planner_diagnostics::InputObservation diagnostic_input;
++  diagnostic_work.observe([&] {
++    diagnostic_input.capture(diagnostic_work, "decider_output", msg->header, node_->get_clock());
++  });
+   diagnostic_work.observe([&] {
+     const auto & p = msg->robot_pose.position;
+     const auto & q = msg->robot_pose.orientation;
+@@ -7984,7 +7993,9 @@
+   if (ctrl_reached_snap) {
+ 	  LOG(INFO) << "[onDeciderOutput] control_reached_=true，跳过 computeVelocityCommands "
+ 		  << "与 publishTrajectoryInfos（控制模块已自行停车）";
+-    diagnostic_work.complete("OK", "CONTROL_REACHED_IDLE");
++    diagnostic_work.observe([&] {
++      diagnostic_work.complete("OK", "CONTROL_REACHED_IDLE", "", "", "", diagnostic_input.with());
++    });
+     return;
+   }
+ 
+@@ -7997,7 +8008,9 @@
+   // 检查global_plan是否为空
+   if (global_plan_.empty()) {
+ 	  LOG(WARNING) << "[onDeciderOutput] global_plan_为空! 跳过computeVelocityCommands";
+-    diagnostic_work.complete("OK", "EMPTY_PATH_WAITING");
++    diagnostic_work.observe([&] {
++      diagnostic_work.complete("OK", "EMPTY_PATH_WAITING", "", "", "", diagnostic_input.with());
++    });
+     return;
+   }
+ 
+@@ -8063,11 +8076,11 @@
+     diagnostic_work.complete(health, compute_ok ? "COMPUTE_SUCCEEDED" : "COMPUTE_FAILED",
+       "LP", code == 0 || !known ? "" : std::to_string(code),
+       code ? "原控制计算错误快照；停车/取消与模块异常分别记录" : "",
+-      {{"compute_sequence", std::to_string(ctrl_compute_sequence_)},
++      diagnostic_input.with({{"compute_sequence", std::to_string(ctrl_compute_sequence_)},
+        {"original_error_code", std::to_string(code)},
+        {"compute_success", compute_ok ? "true" : "false"},
+        {"cancel_active", task_cancel_active_ ? "true" : "false"},
+-       {"pause_active", task_pause_active_ ? "true" : "false"}}, true, "control_result");
++       {"pause_active", task_pause_active_ ? "true" : "false"}}), true, "control_result");
+   });
+ }
+ 
+--- before/ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp
++++ ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp
+@@ -0,0 +1,57 @@
++#ifndef LOCAL_PATH_PLANNER_DIAGNOSTIC_INPUT_HPP
++#define LOCAL_PATH_PLANNER_DIAGNOSTIC_INPUT_HPP
++
++#include <carla_sim_msgs/diagnostic_source.hpp>
++#include <std_msgs/msg/header.hpp>
++#include <chrono>
++
++namespace local_path_planner_diagnostics {
++
++// Per-callback observation only. No remembered payload, message repair, gate,
++// extra business clock, request pairing, or implicit freshness threshold.
++class InputObservation {
++public:
++  void capture(et7_diagnostics::Work & work, const std::string & stream,
++      const std_msgs::msg::Header & header, const rclcpp::Clock::SharedPtr & clock) noexcept {
++    work.observe([&] {
++      const auto received = std::chrono::steady_clock::now().time_since_epoch();
++      const auto ros_now = clock->now();
++      const bool simulated = clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
++      const bool stamp_valid = header.stamp.nanosec < 1000000000u;
++      const int64_t stamp_ns = int64_t(header.stamp.sec) * 1000000000LL + header.stamp.nanosec;
++      const bool frame_valid = header.frame_id.empty() || header.frame_id == "map";
++      evidence_ = {
++        {"input_stream", stream},
++        {"input_frame_id", header.frame_id},
++        {"input_frame_contract", "map; empty_is_existing_implicit_map"},
++        {"input_units_contract", "positions_m; speed_m_per_s; pose_orientation_quaternion"},
++        {"input_units_assessment", "producer_consumer_convention; numeric_values_cannot_prove_units"},
++        {"input_stamp_sec", std::to_string(header.stamp.sec)},
++        {"input_stamp_nanosec", std::to_string(header.stamp.nanosec)},
++        {"input_observed_monotonic_ns", std::to_string(
++          std::chrono::duration_cast<std::chrono::nanoseconds>(received).count())},
++        {"input_receiver_ros_ns", std::to_string(ros_now.nanoseconds())},
++        {"input_receiver_sim_clock_active", simulated ? "true" : "false"},
++        {"input_ros_age_seconds", simulated && stamp_valid ? std::to_string(
++          static_cast<double>((static_cast<long double>(ros_now.nanoseconds()) - stamp_ns) / 1e9L)) : "UNASSESSED"},
++        {"input_freshness_assessment", "UNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET"},
++        {"input_order_assessment", "NO_SEQUENCE_OR_REQUEST_PAIRING; equal_stamp_can_be_legal"},
++        {"input_scope", "actual_callback_entry; before_original_mutex; target_orientation_not_used_as_validity_gate"}};
++      work.condition(stream + "_frame", frame_valid, "LP", "INPUT_FRAME_MISMATCH",
++        "实际LP输入声明的坐标系与既有map消费约定不符；不变换或拒绝原输入", evidence_);
++      work.condition(stream + "_stamp", stamp_valid, "LP", "INPUT_STAMP_INVALID",
++        "实际LP输入时间戳nanosec不在ROS字段范围；不修复原输入", evidence_);
++    });
++  }
++
++  et7_diagnostics::Evidence with(et7_diagnostics::Evidence tail = {}) const {
++    auto result = evidence_;
++    result.insert(result.end(), tail.begin(), tail.end());
++    return result;
++  }
++
++private:
++  et7_diagnostics::Evidence evidence_;
++};
++}  // namespace local_path_planner_diagnostics
++#endif
+--- before/ws/src/local_path_planner/local_path_planner/test/diagnostic_input_test.cpp
++++ ws/src/local_path_planner/local_path_planner/test/diagnostic_input_test.cpp
+@@ -0,0 +1,94 @@
++#include <local_path_planner/diagnostic_input.hpp>
++#include <carla_sim_msgs/msg/module_health.hpp>
++#include <gtest/gtest.h>
++#include <rcl/time.h>
++#include <algorithm>
++#include <thread>
++
++using namespace std::chrono_literals;
++using Health = carla_sim_msgs::msg::ModuleHealth;
++using local_path_planner_diagnostics::InputObservation;
++
++TEST(InputObservation, IndependentStreamChecksRecoveryAndMeasuredClockScope) {
++  if (!rclcpp::ok()) rclcpp::init(0, nullptr);
++  auto node = std::make_shared<rclcpp::Node>("et7_lp_input_observation_test");
++  auto clock = std::make_shared<rclcpp::Clock>(RCL_ROS_TIME);
++  ASSERT_EQ(rcl_enable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
++  ASSERT_EQ(rcl_set_ros_time_override(clock->get_clock_handle(), 12000000000LL), RCL_RET_OK);
++  Health latest;
++  auto sub = node->create_subscription<Health>("/sim/module_health", 100,
++    [&](Health::ConstSharedPtr msg) {latest = *msg;});
++  rclcpp::executors::SingleThreadedExecutor executor;
++  executor.add_node(node);
++  auto source = et7_diagnostics::Source::create(*node, "local_planner", {{"local_planner", 0.}});
++  ASSERT_TRUE(source);
++  auto await = [&](auto predicate) {
++    const auto end = std::chrono::steady_clock::now() + 6s;
++    while (std::chrono::steady_clock::now() < end) {
++      executor.spin_some();
++      if (predicate()) return true;
++      std::this_thread::sleep_for(5ms);
++    }
++    return false;
++  };
++  auto evidence = [&](const std::string & key) {
++    auto it = std::find(latest.evidence_keys.begin(), latest.evidence_keys.end(), key);
++    return it == latest.evidence_keys.end() ? std::string() :
++      latest.evidence_values[it - latest.evidence_keys.begin()];
++  };
++  auto active = [&](const std::string & code) {
++    return std::count_if(latest.issues.begin(), latest.issues.end(),
++      [&](const auto & i) {return i.active && i.code == code;});
++  };
++  uint64_t calls = 0;
++  auto observe = [&](const std::string & stream, const std_msgs::msg::Header & header) {
++    const auto original = header;
++    et7_diagnostics::Work work(source, "local_planner", "INPUT", .5);
++    InputObservation input;
++    input.capture(work, stream, header, clock);
++    work.observe([&] {work.complete("OK", "EMPTY_PATH_WAITING", "", "", "", input.with());});
++    EXPECT_EQ(header, original);
++    ++calls;
++    EXPECT_TRUE(await([&] {return latest.work_completed_sequence == calls;}));
++    EXPECT_EQ(evidence("completed_phase_evidence_dropped"), "0");
++  };
++  std_msgs::msg::Header header;
++  header.stamp.sec = 10;
++  observe("planning_input", header);
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "2.000000");
++  EXPECT_EQ(evidence("input_freshness_assessment"), "UNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET");
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
++  header.frame_id = "base_link";
++  header.stamp.nanosec = 1000000000u;
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 1);
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "UNASSESSED");
++  // A valid independent stream cannot recover a different stream's issue.
++  header.frame_id = "map"; header.stamp.nanosec = 0;
++  observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 1);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 1);
++  EXPECT_EQ(latest.health, "DEGRADED");
++  observe("planning_input", header);
++  EXPECT_EQ(active("INPUT_FRAME_MISMATCH"), 0);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  EXPECT_GE(std::count_if(latest.issues.begin(), latest.issues.end(), [](const auto & i) {
++    return !i.active && (i.code == "INPUT_FRAME_MISMATCH" || i.code == "INPUT_STAMP_INVALID");
++  }), 2);
++  // Future and equal stamps are measurements, never a borrowed .5s gate.
++  header.stamp.sec = 13;
++  observe("decider_output", header);
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "-1.000000");
++  observe("decider_output", header);
++  EXPECT_EQ(active("INPUT_STAMP_INVALID"), 0);
++  ASSERT_EQ(rcl_disable_ros_time_override(clock->get_clock_handle()), RCL_RET_OK);
++  observe("planning_input", header);
++  EXPECT_EQ(evidence("input_receiver_sim_clock_active"), "false");
++  EXPECT_EQ(evidence("input_ros_age_seconds"), "UNASSESSED");
++  source.reset();
++  executor.remove_node(node);
++}
+--- before/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
++++ ws/src/local_path_planner/local_path_planner/CMakeLists.txt
+@@ -140,6 +140,9 @@
+   ament_add_gtest(diagnostic_trajectory_test test/diagnostic_trajectory_test.cpp TIMEOUT 30)
+   target_include_directories(diagnostic_trajectory_test PRIVATE include)
+   ament_target_dependencies(diagnostic_trajectory_test carla_sim_msgs ld_planning_msgs rclcpp)
++  ament_add_gtest(diagnostic_input_test test/diagnostic_input_test.cpp TIMEOUT 30)
++  target_include_directories(diagnostic_input_test PRIVATE include)
++  ament_target_dependencies(diagnostic_input_test carla_sim_msgs std_msgs rclcpp)
+   find_package(ament_lint_auto REQUIRED)
+   set(ament_cmake_copyright_FOUND TRUE)
+   set(ament_cmake_cpplint_FOUND TRUE)
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -35,7 +35,7 @@
+                       "future_stamp", "stale_on_arrival"}},
+     {"TRUTH", {"NON_FINITE_OUTPUT", "INVALID_QUATERNION", "FRAME_CONTRACT_MISMATCH",
+                "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT"}},
+-    {"LP", {"NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
++    {"LP", {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
+             "3", "4", "5", "6", "7", "8", "12", "14", "18", "100"}},
+     {"MB", {"9", "TF_UNAVAILABLE"}},
+     {"TRACKER", {"SOURCE_FAULT", "TRUTH_STALE", "GEOMETRY_MISSING", "TRAJECTORY_STALE"}},
+--- before/ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
++++ ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
+@@ -9,7 +9,8 @@
+ namespace carla_sim_rviz_panel {
+ struct ScenePanelTestAccess {
+   static std::pair<QString, QString> render(const std::vector<carla_sim_msgs::msg::DiagnosticIssue> & issues,
+-                                           const std::string & health) {
++                                           const std::string & health, const std::string & owner_id = "runtime",
++                                           const std::string & label = "runtime/时钟") {
+     ScenePanel panel;
+     panel.diagnostic_timer_->stop();
+     using Observer = ModuleDiagnosticObserver;
+@@ -31,7 +32,7 @@
+       b.publisher_gid=owner+"-gid"; b.source_instance_id=owner+"-instance"; b.state="VERIFIED";
+       declaration.identities.push_back(b);
+       panel.module_health_endpoints_.insert(b.publisher_gid);
+-      if (owner=="runtime") runtime=b;
++      if (owner==owner_id) runtime=b;
+     }
+     panel.module_authority_endpoints_.insert("authority-gid");
+     if (!panel.module_observer_->declaration(declaration,"authority-gid",now))
+@@ -39,15 +40,15 @@
+     Observer::Health msg;
+     msg.schema_version=1; msg.session_id=runtime.session_id; msg.authority_instance=runtime.authority_instance;
+     msg.host_boot_id=runtime.host_boot_id; msg.operation_id=runtime.operation_id; msg.launch_id=runtime.launch_id;
+-    msg.process_module="runtime"; msg.module_id="runtime"; msg.scene_epoch=1;
++    msg.process_module=owner_id; msg.module_id=owner_id; msg.scene_epoch=1;
+     msg.process_id=runtime.process_id; msg.process_start_ticks=runtime.process_start_ticks;
+     msg.source_instance_id=runtime.source_instance_id; msg.snapshot_sequence=1;
+     msg.published_monotonic_ns=now; msg.health=health; msg.issues=issues;
+     if (!panel.module_observer_->health(msg,runtime.publisher_gid,now))
+       throw std::runtime_error("fixture health rejected");
+     panel.refreshModuleDiagnostics();
+-    return {panel.module_lamps_.at("runtime/时钟")->property("diagnosticState").toString(),
+-            panel.module_labels_.at("runtime/时钟")->text()};
++    return {panel.module_lamps_.at(label)->property("diagnosticState").toString(),
++            panel.module_labels_.at(label)->text()};
+   }
+ };
+ }
+@@ -82,6 +83,21 @@
+     if (Access::render({pressure,tf},"FAULT").first!="fault")
+       throw std::runtime_error("known task TF dependency hides concurrent fault");
+     ++cases;
++    for (const auto & code : {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID"}) {
++      auto p=issue("LP",code,1);
++      auto rendered=Access::render({p},"DEGRADED","local_planner","局部规划");
++      if (rendered.first!="unknown" || !rendered.second.contains("健康=DEGRADED") ||
++          !rendered.second.contains(QString("LP/")+code))
++        throw std::runtime_error("LP input dependency code not rendered on LP row");
++      ++cases;
++      if (Access::render({pressure,p},"FAULT","local_planner","局部规划").first!="fault")
++        throw std::runtime_error("known LP input code hides concurrent fault");
++      ++cases;
++      p.active=false;
++      if (Access::render({p},"OK","local_planner","局部规划").first!="success")
++        throw std::runtime_error("LP recovered history remains active");
++      ++cases;
++    }
+     auto unknown=issue("RESOURCE","NOT_REGISTERED",2);
+     if (Access::render({pressure,unknown},"FAULT").first!="unknown")
+       throw std::runtime_error("unknown-code protection bypassed");

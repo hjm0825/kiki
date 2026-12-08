@@ -1,0 +1,55 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:32:18.406119+08:00",
+  "status": "FAILED_PHYSICAL_REGRESSION_WITH_VALID_BLOCKING_SEGMENT_LOCALIZATION",
+  "session": "/home/leador/planning_sim/log/startup-20261027-122052",
+  "sources": [
+    "tick-live/result.json",
+    "tick-live/tick-stage-audit.json",
+    "audit-tick-stages.py",
+    "reviewer-live-extract-36.json"
+  ],
+  "independent_raw_errors": [],
+  "findings": [
+    "Original task again times out180s. Source/install/probes unchanged; stop0/state released/launcher130. CARLA Signal11 only after stop. No root-cause repair or ET7 acceptance.",
+    "359 runtime snapshots and3715 consecutive retained frame records independently checked for declared identities/GID, snapshot sequence, receive age, immutable frame records and finite nonnegative durations. Exactly1 retained frame exceeds100ms evidence-selection threshold:14326/sequence294,443.886091ms.",
+    "Frame14326 stage partition assigns417.867155ms wall to actual original left wheel-steer getter interval; executing thread CPU88.764us. Remaining tick CPU25.258833ms total and post-truth22.018366ms wall. This is strong off-CPU/block/descheduling localization in the getter interval, not proof that server CPU was busy or of one root cause.",
+    "Completion gap490.663151ms is not lease age. The first captured runtime failure has original gate sequence86 last receipt10209.006647608 and evaluation10209.598074163:591.426555ms age>.5s. Same event gate.enabled=true butclosed=true supports expiry rather than an explicit disable. Later accepted enabled receipts do not undo original latch.",
+    "Tracker had newer lease87 at10209.181747737 and remains valid/open in neighboring snapshots. Do not report both runtime and tracker locked this time. Single-thread runtime callback starvation while getter blocks is consistent with source/runtime event ordering; exact kernel/server wait cause remains unresolved.",
+    "Measured runtime_tick observer max664116ns and Source publish max4451507ns are far below417ms in this window. These finite measurements do not prove no observation perturbation or exclude GIL effects. evidence_values UTF8 max56277bytes is not a full serialized DDS/wire message size.",
+    "No new UI acceptance claimed.359 retained detailed timings are sampled completed frames, not detailed timings for all3715. Slow timings use original128-frame history; no claim about uncaptured frames outside this continuous window."
+  ],
+  "auditor_review": {
+    "status": "ACCEPT_CURRENT_LIMITED_TIMING_EVIDENCE",
+    "sha256": "ad1f0c459ac2dbf2469aa5d832ce7f29c541900a9e4ff0cf4adef154d2261412",
+    "corrections": "Initial auditor/result retained. Final adds strict runtime snapshot sequence/age, integer/nonnegative timing fields, exact11-phase or left-fallback10-phase order, exact wall/CPU partition, own-frame completion/duration bounds and repeated same-frame equality. It returns TIMING_EVIDENCE_COLLECTED separately from original FAILED_OR_PARTIAL, which is appropriate.",
+    "additional_independent_check": "Reviewer verified finite/nonnegative duration for all3715 raw frame records, including nonsampled fast frames, to support exactly-one-slow-frame statement."
+  },
+  "official_0_9_16_crosscheck": [
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/client/detail/Client.cpp",
+      "finding": "GetWheelSteerAngle uses synchronous CallAndWait, whose RawCall waits for RPC reply."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/PythonAPI/carla/source/libcarla/Actor.cpp",
+      "finding": "Python get_wheel_steer_angle directly binds Vehicle::GetWheelSteerAngle; unlike nearby getters it does not use the explicit WITHOUT_GIL wrapper. This supports GIL-holding-call suspicion; it is not a measurement of installed-thread GIL ownership."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Server/CarlaServer.cpp",
+      "finding": "Server handler is registered BIND_SYNC and invokes actual actor wheel-steer query."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Game/CarlaEngine.cpp",
+      "finding": "OnPreTick processes Server.RunSome while synchronous mode waits for tick cue. Static code establishes possible scheduling path, not which server thread occupied the observed417ms."
+    }
+  ],
+  "next_read_only_proc_plan": {
+    "decision": "Reasonable minimal next evidence step; do not change CARLA, lease thresholds, inputs or replace actual wheel angle with control command/old async value.",
+    "identity": "Bind session, boot id, PID and process start ticks; record per-TID start identity, comm and whether thread set was selected or complete. Treat disappeared/reused threads as discontinuity.",
+    "sampling": "Start with one thread inventory. Focus runtime main/callback thread and server game/main plus observed RPC workers; short bounded capture overlapping original getter timing. Record each scan monotonic start/end, actual interval, lost samples and collection CPU. Do not describe nominal sampling frequency as achieved.",
+    "measurements": "Per-thread stat CPU deltas with sysconf CLK_TCK, schedstat execution/runqueue counters when exposed, state and wchan. Buffer short records and preserve raw read failures; wchan0 or unavailable schedstat means unknown, not healthy or zero wait.",
+    "interpretation": "Runtime low CPU plus futex/poll wait supports blocked client. Server thread high runqueue supports CPU scheduling contention; running CPU growth supports active server work. A sleeping server thread may be legitimately waiting on another worker. wchan is a point sample and does not identify exact userspace lock/RPC; no unique server-cause claim from one observation.",
+    "boundary": "Read-only /proc, no scheduler/sysctl/kernel configuration, no forced stress, no ptrace requirement and no extra frame owner. Sampling itself perturbs timing: retain measured burden and incomplete-window limits."
+  },
+  "acceptance_decision": "Checkpoint36 closes only as failed regression plus narrowed location. Fix is not implemented; ET7 remains open. Investigate waiting cause without substituting stale/fake steering values or modifying costly CARLA shutdown source."
+}

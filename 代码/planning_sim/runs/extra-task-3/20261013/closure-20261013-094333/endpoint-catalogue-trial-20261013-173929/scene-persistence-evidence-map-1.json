@@ -1,0 +1,97 @@
+{
+  "current_installed_tests_xml": "installed-tests-1.xml",
+  "historical_live_scene": "runs/extra-task-3/20261012/implementation/live-scene-v3-2/result.json",
+  "historical_live_boundary": "Previous generated road bundle, not newv6 physical scene replay. Reuse only unchanged save/restore identity/persistence logic supported by this installation tests. Newv6 fixed fullmap/physical/transactions are separate.",
+  "scene_core_same_as_historical_live_installation": true,
+  "historical_source_hashes": "runs/extra-task-3/20261012/implementation/source-hashes-final.json",
+  "scene_core_sha256": "3422ad5a06ed79f91668ab02796c0e8e65fac5ca1164d03ba4a02cb2064a6f59",
+  "unchanged_restore_methods": {
+    "_save_scene": true,
+    "_load_scene": true,
+    "_reset_scene": true,
+    "_begin_restore": true,
+    "_restore_delete_next": true,
+    "_restore_delete_done": true,
+    "_continue_restore": true,
+    "_restore_pose_done": true,
+    "_restore_obstacle_next": true,
+    "_finish_restore": true,
+    "_on_restore_commit": true,
+    "_restore_obstacle_done": true,
+    "_restore_failed": true
+  },
+  "current_passed_tests": [
+    {
+      "classname": "test.test_road_bundle",
+      "name": "test_scene_v3_binds_world_and_rejects_downgrade",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_round_trip_is_deterministic_and_drops_actor_ids",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_load_rejects_modified_map",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_v1_reads_without_migration_or_pose_correction",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_rejects_unknown_or_malformed_version[True]",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_rejects_unknown_or_malformed_version[0]",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_rejects_unknown_or_malformed_version[4]",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_core",
+      "name": "test_scene_rejects_unknown_or_malformed_version[2]",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_pose_flow",
+      "name": "test_restore_keeps_saved_off_road_pose_and_legacy_route_metadata",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_pose_flow",
+      "name": "test_restore_wrong_physical_pose_times_out_without_success",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_pose_flow",
+      "name": "test_managed_restore_keeps_coordinator_epoch",
+      "passed": true
+    },
+    {
+      "classname": "test.test_scene_pose_flow",
+      "name": "test_restore_edit_gate_released_only_by_matching_commit",
+      "passed": true
+    }
+  ],
+  "current_source_sha256": {
+    "scene_core.py": "3422ad5a06ed79f91668ab02796c0e8e65fac5ca1164d03ba4a02cb2064a6f59",
+    "scene_manager_node.py": "09c1e684626a47bb8608dac4ca563dc54c98da26ef62babf639b8ad5fb768fdb",
+    "map_bundle.py": "69ce8b64722d8bc4be42b22b78bcc0cfdd1138b2fe6846072bc69bd6c84d915b",
+    "map_switch_supervisor.py": "1a84df5c51aa92f9669716bb38eb092573930954be182dfb8db49eb2bcf9ad9c"
+  },
+  "historical_status": "PASS_V3_PHYSICAL_RESTORE_AND_WRONG_WORLD_REJECTION",
+  "historical_wrong_world_reject": "SCENE_WORLD_MISMATCH",
+  "restore_method_baseline": "runs/extra-task-3/20261013/closure-20261013-094333/before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+  "restore_method_baseline_sha256": "f428b1688e0e4e5fd500c2f61c22694645d3d5f4dd060829298c0d1581d64037",
+  "status": "PASS_CURRENT_INSTALLATION_TESTS_AND_UNCHANGED_PERSISTENCE_CALL_PATH_REUSE",
+  "restore_method_baseline_matches_historical_live_source_hash": true
+}

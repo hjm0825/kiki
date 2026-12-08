@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-02",
+  "status": "PREPARED_NOT_EXECUTED",
+  "scope": "Finalized original lease/health/launch exit only; no current soak data read during preparation.",
+  "script": "audit-health-lease-exit.py",
+  "sha256": "029162294951ed17587e51bca88923968677343f4e8c70f68ebdac00fd6979c9",
+  "reuse_basis": [
+    "acceptance-62/audit-soak.py identity and active-event extraction",
+    "acceptance-62/soak-01/lease-event-review.json original gate classification",
+    "acceptance-62/soak-01/shutdown-audit.json owned exit checks"
+  ],
+  "checks": [
+    "11 logical sources,8 process hosts,stable identity/GID and declarations",
+    "original expected lease versus disabled idle closed gate",
+    "startup pre-first-lease issue evidence plus actual retirement to history",
+    "all other active issues and final active health retained for review",
+    "ROS started/clean exit/errors, original PID start ticks,registry,local CARLA port refused",
+    "source/install/plan freeze and recorded owner shutdown"
+  ],
+  "execution_guard": "Requires final result.json and formal_end_ns; output uses x mode; no ROS imports, runtime controls, or production writes.",
+  "validation": "Python AST/compile only; not executed on current or historical full run.",
+  "limits": "Does not duplicate resource/physical/bag integrity companion audits. No historical fault waiver or new numerical gate."
+}

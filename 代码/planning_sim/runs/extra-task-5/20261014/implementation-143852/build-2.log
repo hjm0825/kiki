@@ -1,0 +1,23 @@
+Starting >>> carla_sim_msgs
+Finished <<< carla_sim_msgs [2.21s]
+Starting >>> carla_sim_rviz_panel
+--- stderr: carla_sim_rviz_panel
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp: In static member function ‘static void carla_sim_rviz_panel::ScenePanelTestAccess::propertyCases(carla_sim_rviz_panel::ScenePanel&)’:
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp:41:46: error: invalid use of incomplete type ‘class QPushButton’
+   41 |     if(p.road_speed_valid_ || p.road_preview_->isEnabled() || p.road_speed_->text()!="nan")throw std::runtime_error("invalid speed was silently discarded");
+      |                                              ^~
+In file included from /home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp:2:
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp:37:7: note: forward declaration of ‘class QPushButton’
+   37 | class QPushButton;
+      |       ^~~~~~~~~~~
+gmake[2]: *** [CMakeFiles/road_interaction_probe.dir/build.make:90：CMakeFiles/road_interaction_probe.dir/test/road_interaction_probe.cpp.o] 错误 1
+gmake[1]: *** [CMakeFiles/Makefile2:203：CMakeFiles/road_interaction_probe.dir/all] 错误 2
+gmake[1]: *** 正在等待未完成的任务....
+gmake: *** [Makefile:146：all] 错误 2
+---
+Failed   <<< carla_sim_rviz_panel [39.7s, exited with code 2]
+
+Summary: 1 package finished [42.4s]
+  1 package failed: carla_sim_rviz_panel
+  1 package had stderr output: carla_sim_rviz_panel
+  1 package not processed

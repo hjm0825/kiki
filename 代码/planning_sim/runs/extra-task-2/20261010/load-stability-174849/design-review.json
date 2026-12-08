@@ -1,0 +1,40 @@
+{
+  "status": "REVIEWED_BEFORE_LOAD_EXECUTION",
+  "reviewer": "/root/et2_design_review",
+  "scope": "Explicit user-selected ET2 representative load; not active navigation/capacity",
+  "findings": [
+    {
+      "finding": "Establish actual total obstacle count and pose before timing",
+      "resolution": "Original operation SUCCEEDED, unique actor IDs, read-only CARLA entities/pose, new runtime frame/cloud; 5 to20 adds15"
+    },
+    {
+      "finding": "Opposite pixels and first state snapshot causality",
+      "resolution": "Strict RGB888, fixed source/epoch/state+1 and continuous snapshot sequence; no heartbeat time replacement"
+    },
+    {
+      "finding": "Fixed deadline scheduling and missed pair handling",
+      "resolution": "10s deadlines, lateness/duration logged, missed full interval fails without compressed catch-up"
+    },
+    {
+      "finding": "Create reply loss/async cleanup",
+      "resolution": "Register attempted IDs before request; retain future/operation and reconcile terminal; only attempted prefix cleanup; actual known actor IDs must disappear"
+    },
+    {
+      "finding": "Retain intervening safety anomalies and clear GP after fault-stage failure",
+      "resolution": "Callbacks log control/task/status/runtime faults immediately; safe original route success cleanup verifies full clear payload; any unhandled error retains FAILED/FAILED_CLEANUP"
+    }
+  ],
+  "remaining_done_gate": [
+    "All three actual600s segments and360measured transitions",
+    "Resource trend and raw negative-log review",
+    "Source/layout hashes and actual scene cleanup",
+    "Independent final review"
+  ],
+  "pixel_locator_review": {
+    "status": "INDEPENDENT_REVIEW_ACCEPTED_BEFORE_FOURTH_ATTEMPT",
+    "reviewer": "/root/et2_design_review",
+    "conclusion": "Exact frozen RGB888, unique GP title + same summary row; native first snapshot/opposite prior pixels/5s timeout/1sP95 unchanged. Reviewer independently checked native whole-window images and template hashes. Fourth independent full30minutes required.",
+    "visual_evidence": "calibration-visual-review.json",
+    "component_checks": "pixel-matcher-checks.json"
+  }
+}

@@ -1,0 +1,931 @@
+--- before/ws/src/carla_sim_rviz_panel/CMakeLists.txt
++++ ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -20,6 +20,7 @@
+ 
+ add_library(${PROJECT_NAME} SHARED
+   src/scene_panel.cpp
++  src/road_editor.cpp
+   include/carla_sim_rviz_panel/scene_panel.hpp
+ )
+ target_include_directories(${PROJECT_NAME} PUBLIC
+@@ -32,6 +33,12 @@
+   rviz_common visualization_msgs
+ )
+ pluginlib_export_plugin_description_file(rviz_common plugin_description.xml)
++
++if(BUILD_TESTING)
++  add_executable(road_editor_probe test/road_editor_probe.cpp)
++  target_link_libraries(road_editor_probe ${PROJECT_NAME} Qt5::Widgets)
++  ament_target_dependencies(road_editor_probe rclcpp rviz_common)
++endif()
+ 
+ install(TARGETS ${PROJECT_NAME}
+   ARCHIVE DESTINATION lib
+--- before/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
++++ ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+@@ -15,6 +15,9 @@
+ #include "carla_sim_msgs/srv/cancel_task.hpp"
+ #include "carla_sim_msgs/srv/delete_obstacle.hpp"
+ #include "carla_sim_msgs/srv/import_map.hpp"
++#include "carla_sim_msgs/srv/get_road_configuration.hpp"
++#include "carla_sim_msgs/srv/preview_road_configuration.hpp"
++#include "carla_sim_msgs/srv/apply_road_configuration.hpp"
+ #include "carla_sim_msgs/srv/load_scene.hpp"
+ #include "carla_sim_msgs/srv/save_scene.hpp"
+ #include "carla_sim_msgs/srv/set_goal.hpp"
+@@ -34,6 +37,9 @@
+ class QPushButton;
+ class QPlainTextEdit;
+ class QTimer;
++class QSpinBox;
++class QDoubleSpinBox;
++class QVBoxLayout;
+ 
+ namespace carla_sim_rviz_panel
+ {
+@@ -80,6 +86,37 @@
+   std::string diagnostic_task_phase_;
+   std::string gp_protocol_error_;
+   void buildUi();
++  void buildRoadUi(QVBoxLayout * layout);
++  void connectRoadRos();
++  void readRoads();
++  void previewRoads();
++  void applyRoads();
++  void selectRoad();
++  void editRoad();
++  void refreshRoadMarkers();
++  void invalidateRoadCandidate();
++  void roadFeedback(visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr feedback);
++  QComboBox * road_edge_{nullptr};
++  QSpinBox * road_left_{nullptr};
++  QSpinBox * road_right_{nullptr};
++  QLineEdit * road_width_{nullptr};
++  QCheckBox * road_initialize_{nullptr};
++  QLabel * road_info_{nullptr};
++  QPushButton * road_preview_{nullptr};
++  QPushButton * road_apply_{nullptr};
++  std::map<std::string, carla_sim_msgs::msg::RoadSegmentConfig> road_settings_;
++  std::map<std::string, carla_sim_msgs::msg::RoadSegmentConfig> road_edits_;
++  std::map<std::string, std::vector<geometry_msgs::msg::Point>> road_points_;
++  std::map<std::string, QString> road_directions_;
++  std::string road_bundle_id_;
++  std::string road_candidate_id_;
++  uint64_t road_epoch_{0};
++  uint64_t road_revision_{0};
++  uint64_t road_read_sequence_{0};
++  bool road_populating_{false};
++  rclcpp::Client<carla_sim_msgs::srv::GetRoadConfiguration>::SharedPtr road_get_client_;
++  rclcpp::Client<carla_sim_msgs::srv::PreviewRoadConfiguration>::SharedPtr road_preview_client_;
++  rclcpp::Client<carla_sim_msgs::srv::ApplyRoadConfiguration>::SharedPtr road_apply_client_;
+   void updateGpFault(const communication_msgs::msg::GlobalPlannerFault & message,
+     const std::string & gid);
+   void refreshDiagnostics();
+--- before/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
++++ ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
+@@ -10,6 +10,8 @@
+ #include <QTabWidget>
+ #include <QToolButton>
+ #include <QTimer>
++#include <QSpinBox>
++#include <QDoubleSpinBox>
+ 
+ #include <QComboBox>
+ #include <QFileDialog>
+@@ -264,6 +266,7 @@
+   fold_summaries_["map"] = addFoldedSection(map_page, map_box);
+   connect(browse_map, &QPushButton::clicked, this, &ScenePanel::chooseMap);
+   connect(import_button_, &QPushButton::clicked, this, &ScenePanel::importMap);
++  buildRoadUi(map_page);
+ 
+   auto * pose_box = new QGroupBox("车辆与目标", this);
+   auto * pose_layout = new QFormLayout(pose_box);
+@@ -432,6 +435,7 @@
+ 
+   marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>(
+     "/sim/obstacle_marker", node_);
++  connectRoadRos();
+   appendLog("面板 ROS 接口已初始化；等待后端状态");
+ }
+ 
+@@ -963,6 +967,8 @@
+   const auto previous_epoch = scene_epoch_;
+   scene_epoch_ = message.scene_epoch;
+   if (previous_epoch != 0 && message.scene_epoch != previous_epoch) {
++    invalidateRoadCandidate();
++    road_bundle_id_.clear();
+     have_initial_candidate_ = false;
+     have_goal_candidate_ = false;
+     have_obstacle_candidate_ = false;
+@@ -1015,6 +1021,7 @@
+       message.state == carla_sim_msgs::msg::OperationStatus::APPLYING;
+     updateEditingEnabled(editable_);
+     start_button_->setEnabled(editable_ && !map_switch_active_);
++    if (!map_switch_active_) {readRoads();}
+   }
+   fold_summaries_["obstacle"]->setText("操作回读：" + state + " | " +
+     QString::fromStdString(message.error_code));
+@@ -1079,6 +1086,11 @@
+ void ScenePanel::updateEditingEnabled(bool enabled)
+ {
+   const bool can_edit = enabled && !map_switch_active_;
++  if (road_preview_) {
++    road_preview_->setEnabled(can_edit && !road_bundle_id_.empty());
++    road_apply_->setEnabled(can_edit && !road_candidate_id_.empty());
++    road_left_->setEnabled(can_edit); road_right_->setEnabled(can_edit); road_width_->setEnabled(can_edit);
++  }
+   fold_summaries_["pose"]->setText(can_edit ? "可编辑候选；应用后回读" : "编辑锁定");
+   if (map_switch_active_) {
+     fold_summaries_["obstacle"]->setText("换图中，编辑锁定");
+--- before/ws/src/carla_sim_adapter/.pytest_cache/v/cache/nodeids
++++ ws/src/carla_sim_adapter/.pytest_cache/v/cache/nodeids
+@@ -56,6 +56,43 @@
+   "test/test_map_switch_supervisor.py::test_status_ready_requires_hash_epoch_state_and_all_components",
+   "test/test_map_switch_supervisor.py::test_switch_failure_after_quiesce_rolls_back_without_committing",
+   "test/test_map_switch_supervisor.py::test_switch_transaction_success_commits_only_after_candidate_ready",
++  "test/test_road_bundle.py::test_active_pointer_cannot_disagree_with_bundle[bundle_id]",
++  "test/test_road_bundle.py::test_active_pointer_cannot_disagree_with_bundle[map_sha256]",
++  "test/test_road_bundle.py::test_active_pointer_cannot_disagree_with_bundle[xodr_sha256]",
++  "test/test_road_bundle.py::test_edit_keeps_original_source_and_changes_effective_and_world",
++  "test/test_road_bundle.py::test_immutable_bundle_preserves_original_and_has_full_identity",
++  "test/test_road_bundle.py::test_scene_v3_binds_world_and_rejects_downgrade",
++  "test/test_road_bundle.py::test_schema2_without_identity_is_rejected",
++  "test/test_road_bundle.py::test_tampered_bundle_rejected[effective.json]",
++  "test/test_road_bundle.py::test_tampered_bundle_rejected[geometry.json]",
++  "test/test_road_bundle.py::test_tampered_bundle_rejected[road_config.json]",
++  "test/test_road_bundle.py::test_tampered_bundle_rejected[roads.xodr]",
++  "test/test_road_bundle.py::test_tampered_bundle_rejected[source.json]",
++  "test/test_road_config.py::test_bad_edit_does_not_mutate_original[edits0]",
++  "test/test_road_config.py::test_bad_edit_does_not_mutate_original[edits1]",
++  "test/test_road_config.py::test_cubic_fit_has_convex_hull_error_bound",
++  "test/test_road_config.py::test_degenerate_geometry_is_not_silently_dropped",
++  "test/test_road_config.py::test_derive_does_not_mutate_source_or_change_unrelated_properties",
++  "test/test_road_config.py::test_endpoint_bridge_is_explicit_and_original_geometry_does_not_move",
++  "test/test_road_config.py::test_exact_cubic_preserves_all_points",
++  "test/test_road_config.py::test_initial_defaults_are_explicit",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[0-0--1]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[0-0-0]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[0-0-True]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[0-0-inf]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[0-0-nan]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[1--1-1]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[1-1.1-1]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[256-0-1]",
++  "test/test_road_config.py::test_native_input_rejects_invalid_fields[True-1-1]",
++  "test/test_road_config.py::test_reverse_duplicate_shares_surface_but_conflict_rejects",
++  "test/test_road_config.py::test_xodr_widths_origin_and_centerline_are_native",
++  "test/test_road_config.py::test_zero_counts_retain_common_width_and_reverse_once",
++  "test/test_road_services.py::test_apply_requires_stationary_and_fresh_status",
++  "test/test_road_services.py::test_preview_is_staged_and_invalid_edit_invalidates_old_candidate",
++  "test/test_road_services.py::test_road_readiness_requires_runtime_world_identity",
++  "test/test_road_services.py::test_stale_apply_does_not_consume_candidate_or_mutate_world[7-wrong-STALE_ROAD_BUNDLE]",
++  "test/test_road_services.py::test_stale_apply_does_not_consume_candidate_or_mutate_world[8-None-STALE_SCENE_EPOCH]",
+   "test/test_route_probe.py::test_recomputes_frozen_initial_route_evidence",
+   "test/test_route_visualization.py::test_route_markers_include_edge_direction_label_and_node",
+   "test/test_s7_launch_files.py::test_duplicate_restore_reports_busy_before_scene_editability",
+@@ -101,6 +138,7 @@
+   "test/test_scene_core.py::test_scene_rejects_unknown_or_malformed_version[0]",
+   "test/test_scene_core.py::test_scene_rejects_unknown_or_malformed_version[2]",
+   "test/test_scene_core.py::test_scene_rejects_unknown_or_malformed_version[3]",
++  "test/test_scene_core.py::test_scene_rejects_unknown_or_malformed_version[4]",
+   "test/test_scene_core.py::test_scene_rejects_unknown_or_malformed_version[True]",
+   "test/test_scene_core.py::test_scene_round_trip_is_deterministic_and_drops_actor_ids",
+   "test/test_scene_core.py::test_scene_v1_reads_without_migration_or_pose_correction",
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py
+@@ -252,6 +252,8 @@
+     coordinate_system: str
+     coordinate_unit: str
+     import_report: str
++    bundle_id: str = ""
++    world_sha256: str = ""
+ 
+ 
+ @dataclass
+@@ -288,10 +290,14 @@
+     requested_initial_pose: Optional[Pose2D] = None
+ 
+     def to_dict(self) -> dict[str, Any]:
++        map_data = asdict(self.map)
++        if not self.map.bundle_id:
++            map_data.pop("bundle_id")
++            map_data.pop("world_sha256")
+         return {
+-            "schema_version": SCENE_SCHEMA_VERSION,
++            "schema_version": 3 if self.map.bundle_id else SCENE_SCHEMA_VERSION,
+             "scene_name": self.scene_name,
+-            "map": asdict(self.map),
++            "map": map_data,
+             "vehicle": {
+                 "blueprint_id": self.vehicle_blueprint_id,
+                 "spec_path": self.vehicle_spec_path,
+@@ -356,13 +362,19 @@
+             root = json.loads(path.expanduser().read_text(encoding="utf-8"))
+         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+             raise SceneError("SCENE_READ_FAILED", str(exc)) from exc
+-        if not isinstance(root, dict) or type(root.get("schema_version")) is not int or root["schema_version"] not in (1, 2):
+-            raise SceneError("SCHEMA_VERSION_UNSUPPORTED", "scene schema_version must be 1 or 2")
++        if not isinstance(root, dict) or type(root.get("schema_version")) is not int or root["schema_version"] not in (1, 2, 3):
++            raise SceneError("SCHEMA_VERSION_UNSUPPORTED", "scene schema_version must be 1, 2 or 3")
+         try:
+             map_data, vehicle, goal = root["map"], root["vehicle"], root["goal"]
+             if not isinstance(goal.get("route_element_id"), str):
+                 raise SceneError("SCHEMA_INVALID", "goal.route_element_id must be a string (empty allowed in v2)")
+             map_record = MapRecord(**map_data)
++            if root['schema_version'] == 3:
++                for value in (map_record.bundle_id, map_record.world_sha256):
++                    if not isinstance(value, str) or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
++                        raise SceneError('WORLD_IDENTITY_INVALID', 'v3 scene requires bundle and world SHA256')
++            elif map_record.bundle_id or map_record.world_sha256:
++                raise SceneError('WORLD_IDENTITY_INVALID', 'road identities require scene schema v3')
+             document = SceneDocument(
+                 scene_name=str(root["scene_name"]),
+                 map=map_record,
+@@ -373,7 +385,7 @@
+                 goal_route_element_id=str(goal["route_element_id"]),
+                 requested_initial_pose=(
+                     Pose2D.from_dict(vehicle["requested_initial_pose_map_xy_yaw"], "vehicle.requested_initial_pose")
+-                    if root["schema_version"] == 2 and vehicle.get("requested_initial_pose_map_xy_yaw") is not None else None
++                    if root["schema_version"] >= 2 and vehicle.get("requested_initial_pose_map_xy_yaw") is not None else None
+                 ),
+                 obstacles=[
+                     ObstacleRecord(
+@@ -397,6 +409,11 @@
+                 raise SceneError("MAP_FILE_MISSING", f"effective map not found: {effective_path}")
+             if sha256_file(effective_path) != document.map.effective_sha256:
+                 raise SceneError("MAP_HASH_MISMATCH", f"effective map changed: {effective_path}")
++            if document.map.bundle_id:
++                from .map_bundle import load_activation
++                activation = load_activation(effective_path.parent / 'map_manifest.json')
++                if activation.bundle_id != document.map.bundle_id or activation.xodr_sha256 != document.map.world_sha256:
++                    raise SceneError('SCENE_WORLD_MISMATCH', 'select the exact saved road bundle before restoring')
+         return document
+ 
+ 
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py
+@@ -48,6 +48,15 @@
+     warning_count: int
+     tolerated_endpoint_count: int
+     max_endpoint_mismatch_m: float
++    bundle_id: str = ""
++
++    @property
++    def identity(self) -> str:
++        """Include world and transform even for legacy rectangular bundles."""
++        if self.bundle_id:
++            return self.bundle_id
++        payload = [self.map_sha256, self.xodr_sha256, self.origin_x, self.origin_y]
++        return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
+ 
+     def as_dict(self) -> dict[str, Any]:
+         return {
+@@ -63,6 +72,7 @@
+             "warning_count": self.warning_count,
+             "tolerated_endpoint_count": self.tolerated_endpoint_count,
+             "max_endpoint_mismatch_m": self.max_endpoint_mismatch_m,
++            "bundle_id": self.identity,
+         }
+ 
+ 
+@@ -101,6 +111,7 @@
+         warning_count=int(audit.get("warning_count", 0)),
+         tolerated_endpoint_count=int(audit.get("tolerated_endpoint_count", 0)),
+         max_endpoint_mismatch_m=float(audit.get("max_endpoint_mismatch_m", 0.0)),
++        bundle_id=str(manifest.get("bundle_id", "")),
+     )
+     verify_activation(result)
+     return result
+@@ -110,10 +121,12 @@
+     path = manifest_path.resolve()
+     try:
+         manifest = json.loads(path.read_text(encoding="utf-8"))
+-        if manifest.get("schema_version") != 1:
++        if type(manifest.get("schema_version")) is not int or manifest["schema_version"] not in (1, 2):
+             raise MapBundleError(
+                 "MAP_MANIFEST_INVALID", "unsupported map manifest schema"
+             )
++        if manifest["schema_version"] == 2 and not manifest.get("bundle_id"):
++            raise MapBundleError("MAP_MANIFEST_INVALID", "road bundle identity is required")
+         return _activation_from_manifest(path, manifest)
+     except MapBundleError:
+         raise
+@@ -122,6 +135,12 @@
+ 
+ 
+ def verify_activation(activation: MapActivation) -> None:
++    if activation.bundle_id:
++        from .road_bundle import verify_road_manifest
++        manifest = json.loads(activation.manifest_path.read_text(encoding="utf-8"))
++        verify_road_manifest(manifest)
++        if manifest["bundle_id"] != activation.bundle_id:
++            raise MapBundleError("ROAD_BUNDLE_ID_MISMATCH", "activation identity changed")
+     for label, path in (
+         ("effective map", activation.effective_path),
+         ("audit report", activation.audit_path),
+@@ -310,6 +329,8 @@
+         "schema_version": 1,
+         "manifest_path": str(activation.manifest_path.resolve()),
+         "map_sha256": activation.map_sha256,
++        "bundle_id": activation.identity,
++        "xodr_sha256": activation.xodr_sha256,
+         "committed_at": datetime.now(timezone.utc).isoformat(),
+     })
+     return pointer
+@@ -321,7 +342,13 @@
+         return None
+     try:
+         value = json.loads(pointer.read_text(encoding="utf-8"))
+-        return load_activation(Path(value["manifest_path"]))
++        activation = load_activation(Path(value["manifest_path"]))
++        for key, expected in (("bundle_id", activation.identity),
++                              ("map_sha256", activation.map_sha256),
++                              ("xodr_sha256", activation.xodr_sha256)):
++            if key in value and value[key] != expected:
++                raise MapBundleError("ACTIVE_MAP_INVALID", f"active pointer {key} mismatch")
++        return activation
+     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
+         raise MapBundleError("ACTIVE_MAP_INVALID", str(exc)) from exc
+ 
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+@@ -13,8 +13,9 @@
+ from typing import Optional
+ 
+ import rclpy
+-from carla_sim_msgs.msg import OperationStatus, SimStatus
+-from carla_sim_msgs.srv import ImportMap, LoadScene, ResetScene
++from carla_sim_msgs.msg import OperationStatus, SimStatus, RoadSegmentConfig
++from carla_sim_msgs.srv import (ImportMap, LoadScene, ResetScene, GetRoadConfiguration,
++                               PreviewRoadConfiguration, ApplyRoadConfiguration)
+ from rosgraph_msgs.msg import Clock
+ from rclpy.executors import MultiThreadedExecutor
+ from rclpy.node import Node
+@@ -22,8 +23,10 @@
+ 
+ from .map_bundle import (
+     COORDINATE_SYSTEM, LINEAR_UNIT, MapActivation,
+-    commit_active_map, ensure_existing_bundle, prepare_map_bundle,
++    commit_active_map, ensure_existing_bundle, prepare_map_bundle, verify_activation,
+ )
++from .road_bundle import prepare_road_bundle
++from .road_config import RoadSetting, read_settings
+ from .world_loader import load_opendrive_world
+ from .scene_core import SceneError, SceneStore
+ 
+@@ -56,6 +59,8 @@
+     if restore_scene:
+         command.extend([f"restore_scene:={restore_scene}",
+                         f"restore_operation:={restore_operation}"])
++    if activation.bundle_id:
++        command.append(f"road_manifest:={activation.manifest_path}")
+     return command
+ 
+ 
+@@ -66,6 +71,8 @@
+         status is not None
+         and status.scene_epoch == scene_epoch
+         and status.map_hash == activation.map_sha256
++        and (not activation.bundle_id or (
++            status.bundle_id == activation.bundle_id and status.world_sha256 == activation.xodr_sha256))
+         and status.carla_connected
+         and status.truth_ready
+         and status.map_ready
+@@ -114,6 +121,7 @@
+         self._operation_sequence = 0
+         self._switch_active = False
+         self._restore_result = None
++        self._road_candidate = None
+         self._lock = threading.RLock()
+ 
+         transient = QoSProfile(
+@@ -136,6 +144,9 @@
+         self.create_service(ImportMap, "/sim/import_map", self._import_map)
+         self.create_service(LoadScene, "/sim/load_scene", self._load_scene)
+         self.create_service(ResetScene, "/sim/reset_scene", self._reset_scene)
++        self.create_service(GetRoadConfiguration, "/sim/get_road_configuration", self._get_road_configuration)
++        self.create_service(PreviewRoadConfiguration, "/sim/preview_road_configuration", self._preview_road_configuration)
++        self.create_service(ApplyRoadConfiguration, "/sim/apply_road_configuration", self._apply_road_configuration)
+         self.create_subscription(OperationStatus, "/sim/internal/restore_status",
+                                  self._on_restore_status, transient)
+         self.create_timer(1.0, self._watch_child)
+@@ -233,6 +244,9 @@
+         stopped = False
+         try:
+             document = SceneStore.load(source)
++            if document.map.bundle_id != self._active.bundle_id or (
++                document.map.bundle_id and document.map.world_sha256 != self._active.xodr_sha256):
++                raise SceneError("SCENE_WORLD_MISMATCH", "select the exact saved road bundle before restoring")
+             if document.map.effective_sha256 != self._active.map_sha256:
+                 raise SceneError("ALGORITHM_RESTART_REQUIRED", "select the scene map before restoring")
+             # Freeze the validated request before stopping the old runtime.
+@@ -326,6 +340,98 @@
+         response.message = message
+         return response
+ 
++    @staticmethod
++    def _road_message(setting):
++        return RoadSegmentConfig(**setting.as_dict())
++
++    def _get_road_configuration(self, request, response):
++        try:
++            with self._lock:
++                active, epoch = self._active, self._scene_epoch
++            verify_activation(active)
++            manifest = json.loads(active.manifest_path.read_text())
++            payload = active.effective_path.read_text()
++            settings = read_settings(json.loads(payload))
++            response.scene_epoch = epoch
++            response.bundle_id = active.identity
++            response.source_sha256 = manifest.get("source_sha256", active.map_sha256)
++            response.effective_sha256 = active.map_sha256
++            response.world_sha256 = active.xodr_sha256
++            response.initialized = bool(active.bundle_id)
++            response.effective_map_json = payload
++            response.settings = [self._road_message(settings[k]) for k in sorted(settings)]
++            response.success = True
++        except Exception as exc:
++            response.success = False
++            response.error_code = getattr(exc, "code", "ROAD_READ_FAILED")
++            response.message = str(exc)
++        return response
++
++    def _require_road_base(self, request):
++        if request.expected_epoch != self._scene_epoch:
++            raise SceneError("STALE_SCENE_EPOCH", "reload road configuration after a scene change")
++        if request.expected_bundle_id != self._active.identity:
++            raise SceneError("STALE_ROAD_BUNDLE", "reload the current road configuration")
++        if self._switch_active:
++            raise SceneError("MAP_SWITCH_BUSY", "another switch or restore is active")
++
++    def _preview_road_configuration(self, request, response):
++        try:
++            with self._lock:
++                self._require_road_base(request)
++                active = self._active
++                # An invalid new preview must never leave the old candidate applicable.
++                self._road_candidate = None
++            edits = [RoadSetting(v.edge_id, v.left_count, v.right_count, v.lane_width) for v in request.edits]
++            candidate, preview, geometry = prepare_road_bundle(
++                active, edits, self._project_root, initialize_defaults=request.initialize_defaults)
++            with self._lock:
++                self._require_road_base(request)
++                self._road_candidate = (request.expected_epoch, active.identity, candidate)
++            response.success = True
++            response.candidate_id = candidate.identity
++            response.can_apply = True
++            response.report_path = str(candidate.manifest_path)
++            response.geometry_report_json = json.dumps(geometry, ensure_ascii=False)
++            response.before = [self._road_message(RoadSetting(**v['before'])) for v in preview]
++            response.candidate = [self._road_message(RoadSetting(**v['candidate'])) for v in preview]
++            response.message = "candidate prepared; geometric risks are reported, physical acceptance is separate"
++        except Exception as exc:
++            response.success = False
++            response.can_apply = False
++            response.error_code = getattr(exc, "code", "ROAD_PREVIEW_FAILED")
++            response.message = str(exc)
++        return response
++
++    def _apply_road_configuration(self, request, response):
++        try:
++            with self._lock:
++                self._require_road_base(request)
++                staged = self._road_candidate
++                if staged is None or staged[:2] != (request.expected_epoch, request.expected_bundle_id) or staged[2].identity != request.candidate_id:
++                    raise SceneError("ROAD_CANDIDATE_STALE", "preview the current edits before applying")
++                now = time.monotonic()
++                if (self._last_status is None or now-self._last_status_wall > 1.5
++                        or not status_is_ready(self._last_status, self._active, self._scene_epoch)):
++                    raise SceneError("MAP_SWITCH_NOT_EDITABLE", "road apply requires a live ready EDITABLE scene")
++                if now-self._stationary_since < float(self.get_parameter("stationary_seconds").value):
++                    raise SceneError("VEHICLE_NOT_STOPPED", "wait until the vehicle is stationary")
++                candidate = staged[2]
++                verify_activation(candidate)
++                self._switch_active = True
++                self._road_candidate = None
++                operation_id = self._operation_id()
++            response.accepted = True
++            response.operation_id = operation_id
++            response.message = "road configuration apply queued"
++            self._publish_operation(operation_id, OperationStatus.QUEUED, message=response.message)
++            threading.Thread(target=self._switch_worker,
++                             args=(operation_id, candidate.effective_path, candidate),
++                             daemon=True, name=operation_id).start()
++        except Exception as exc:
++            return self._reject(response, getattr(exc, "code", "ROAD_APPLY_FAILED"), str(exc))
++        return response
++
+     def _import_map(self, request, response):
+         operation_id = self._operation_id()
+         response.operation_id = operation_id
+@@ -372,7 +478,7 @@
+         ).start()
+         return response
+ 
+-    def _switch_worker(self, operation_id: str, source: Path) -> None:
++    def _switch_worker(self, operation_id: str, source: Path, prepared=None) -> None:
+         previous = self._active
+         previous_epoch = self._scene_epoch
+         data_plane_stopped = False
+@@ -382,7 +488,7 @@
+                 operation_id, OperationStatus.APPLYING,
+                 message="VALIDATING: auditing and staging candidate map",
+             )
+-            candidate = prepare_map_bundle(
++            candidate = prepared or prepare_map_bundle(
+                 source, self._project_root,
+                 coordinate_system=COORDINATE_SYSTEM,
+                 linear_unit=LINEAR_UNIT,
+@@ -393,7 +499,9 @@
+                     self.get_parameter("endpoint_hard_limit").value
+                 ),
+             )
+-            if candidate.map_sha256 == previous.map_sha256:
++            if prepared is not None:
++                verify_activation(candidate)
++            if candidate.identity == previous.identity:
+                 self._publish_operation(
+                     operation_id, OperationStatus.SUCCEEDED,
+                     message="map already active; audit refreshed",
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -157,6 +157,8 @@
+         self._recording = False
+         self._recording_run_id = ""
+         self._recording_error = ""
++        self._world_identity = {}
++        self._expected_road_settings = {}
+ 
+         transient = QoSProfile(
+             depth=1, reliability=ReliabilityPolicy.RELIABLE,
+@@ -173,6 +175,7 @@
+         self._status_pub = self.create_publisher(
+             SimStatus, "/sim/status", transient
+         )
++        self.create_subscription(String, '/sim/internal/world_identity', self._on_world_identity, transient)
+         self._context_pub = self.create_publisher(
+             TaskContext, "/sim/task_context", transient
+         )
+@@ -334,14 +337,27 @@
+ 
+     def _map_record(self, effective: Path, report_path: Path, report: dict):
+         source = report["source"]
++        manifest_path = effective.parent / "map_manifest.json"
++        road = None
++        if manifest_path.is_file():
++            from .map_bundle import load_activation
++            road = load_activation(manifest_path)
++        manifest = json.loads(manifest_path.read_text()) if road and road.bundle_id else {}
++        if road and road.bundle_id:
++            from .road_config import read_settings
++            self._expected_road_settings = read_settings(json.loads(effective.read_text()))
++        else:
++            self._expected_road_settings = {}
+         return MapRecord(
+-            original_path=source["path"],
+-            original_sha256=source["sha256"],
++            original_path=manifest.get('files', {}).get('source_path', source["path"]),
++            original_sha256=manifest.get('source_sha256', source["sha256"]),
+             effective_path=str(effective.resolve()),
+             effective_sha256=source["sha256"],
+             coordinate_system=report["summary"]["coordinate_metadata"]["coordinate_system"],
+             coordinate_unit=report["summary"]["coordinate_metadata"]["linear_unit"],
+             import_report=str(report_path.resolve()),
++            bundle_id=road.bundle_id if road else "",
++            world_sha256=road.xodr_sha256 if road and road.bundle_id else "",
+         )
+ 
+     def _install_initial_map(self) -> None:
+@@ -634,6 +650,10 @@
+             )):
+                 raise SceneError("BACKEND_NOT_READY", "runtime scene services are unavailable")
+             document = SceneStore.load(Path(scene_path))
++            if self._state.map_record is not None and (
++                document.map.bundle_id != self._state.map_record.bundle_id or
++                document.map.world_sha256 != self._state.map_record.world_sha256):
++                raise SceneError("SCENE_WORLD_MISMATCH", "select the exact saved road configuration before restoring")
+             if (self._state.map_record is not None and
+                 document.map.effective_sha256 != self._state.map_record.effective_sha256):
+                 raise SceneError(
+@@ -1164,6 +1184,16 @@
+         self._recording_error = str(status.get("error", ""))
+ 
+     def _on_map(self, message):
++        expected = getattr(self, '_expected_road_settings', {})
++        if expected:
++            actual = {edge.id: edge for edge in message.edges}
++            if any(k not in actual or (
++                actual[k].limit.left_lanenum != value.left_count or
++                actual[k].limit.right_lanenum != value.right_count or
++                abs(actual[k].limit.lanewidth-value.lane_width) > 1e-9)
++                for k,value in expected.items()):
++                self._map_wall = -math.inf
++                return
+         self._map_wall = time.monotonic()
+         areas = []
+         for area in message.areas:
+@@ -1312,6 +1342,14 @@
+             message.obstacles.append(item)
+         self._obstacles_pub.publish(message)
+ 
++    def _on_world_identity(self, message):
++        try:
++            value = json.loads(message.data)
++            if isinstance(value, dict):
++                self._world_identity = value
++        except (ValueError, TypeError):
++            pass
++
+     def _publish_state(self):
+         now = time.monotonic()
+         message = SimStatus()
+@@ -1322,9 +1360,17 @@
+         if self._state.map_record is not None:
+             message.map_name = Path(self._state.map_record.effective_path).stem
+             message.map_hash = self._state.map_record.effective_sha256
++            world = self._world_identity
++            if (self._state.map_record.bundle_id and world.get('scene_epoch') == self._state.scene_epoch
++                and world.get('bundle_id') == self._state.map_record.bundle_id
++                and world.get('world_sha256') == self._state.map_record.world_sha256):
++                message.bundle_id = self._state.map_record.bundle_id
++                message.world_sha256 = self._state.map_record.world_sha256
+         message.carla_connected = now - self._applied_wall < 1.0
+         message.truth_ready = now - self._odom_wall < 1.0
+         message.map_ready = self._state.map_record is not None and now - self._map_wall < 2.0
++        if self._state.map_record is not None and self._state.map_record.bundle_id and not message.bundle_id:
++            message.map_ready = False
+         message.algorithms_ready = self._action.server_is_ready()
+         message.tracker_ready = now - self._tracker_wall < 1.0
+         message.recording = self._recording
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -3,6 +3,9 @@
+ from __future__ import annotations
+ 
+ import math
++import hashlib
++import json
++from pathlib import Path
+ import struct
+ import threading
+ import time
+@@ -22,7 +25,7 @@
+ from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+ from rosgraph_msgs.msg import Clock
+ from sensor_msgs.msg import PointCloud2, PointField
+-from std_msgs.msg import Header, UInt8, UInt8MultiArray, UInt16
++from std_msgs.msg import Header, UInt8, UInt8MultiArray, UInt16, String
+ from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
+ from vcu_msgs.msg import ChassisInfo
+ 
+@@ -168,6 +171,7 @@
+             "ego_blueprint": "vehicle.tesla.model3",
+             "ego_role_name": "planning_sim_ego",
+             "spawn_ego": True,
++            "road_manifest": "",
+             "spawn.x": -37.088904855142125,
+             "spawn.y": 38.26966183846173,
+             "spawn.z": 1.0,
+@@ -211,6 +215,39 @@
+         self._world = self._client.get_world()
+         self._original_settings = self._world.get_settings()
+         self._map_name = self._world.get_map().name
++        self._road_activation = None
++        self._road_spawn = None
++        road_manifest = self.get_parameter("road_manifest").value
++        if road_manifest:
++            from .map_bundle import load_activation
++            from .road_config import normal_edges
++            self._road_activation = load_activation(Path(road_manifest))
++            actual = hashlib.sha256(self._world.get_map().to_opendrive().encode()).hexdigest()
++            if actual != self._road_activation.xodr_sha256:
++                raise RuntimeError("runtime world does not match the road bundle")
++            # Park at the midpoint of an actual straight segment during startup.
++            # This is initialization only; user pose and all planning stay native.
++            document = json.loads(self._road_activation.effective_path.read_text())
++            segments = []
++            for feature in normal_edges(document).values():
++                if feature['geometry']['type'] == 'LineString':
++                    pts = feature['geometry']['coordinates']
++                    segments.extend((math.dist(a[:2],b[:2]),a,b) for a,b in zip(pts,pts[1:]))
++            if segments:
++                _, a, b = max(segments, key=lambda v: v[0])
++                parking = ((a[0]+b[0])/2, (a[1]+b[1])/2)
++                tangent = (b[0]-a[0], b[1]-a[1])
++            else:
++                from .road_geometry import point
++                from .route_probe import _bezier_derivative
++                curves = [f['geometry']['coordinates'] for f in normal_edges(document).values()]
++                control = max(curves, key=lambda p: sum(math.dist(a[:2],b[:2]) for a,b in zip(p,p[1:])))
++                parking = point([p[:2] for p in control], .5)
++                tangent = _bezier_derivative(control, .5)
++            if math.hypot(*tangent) < 1e-8:
++                raise RuntimeError("road startup parking tangent is degenerate")
++            x, y = self._map_transform.map_to_carla(*parking)
++            self._road_spawn = (x, y, -math.degrees(math.atan2(tangent[1], tangent[0])))
+         expected_map_suffix = self.get_parameter("expected_map_suffix").value
+         if expected_map_suffix and not self._map_name.endswith(
+             expected_map_suffix
+@@ -239,6 +276,23 @@
+                 f"tick={initialization_frame}, "
+                 f"snapshot={initialization_snapshot.frame}"
+             )
++        if self._road_activation is not None:
++            # Validate the physical startup before publishing ready data. This
++            # observes support; it does not widen roads or alter planning rules.
++            supported_frames = 0
++            for _ in range(100):
++                self._world.tick()  # runtime remains the only tick owner
++                velocity = self._ego.get_velocity()
++                wheels = self._ego.get_physics_control().wheels
++                bottoms = [(w.position.z-w.radius)/100.0 for w in wheels]
++                supported = (len(bottoms) == 4 and all(abs(z) < .05 for z in bottoms)
++                             and math.sqrt(velocity.x**2+velocity.y**2+velocity.z**2) < .05)
++                supported_frames = supported_frames+1 if supported else 0
++                if supported_frames >= 5:
++                    self.get_logger().info(f"ROAD_STARTUP_SUPPORT wheel_bottom_z_m={bottoms}")
++                    break
++            else:
++                raise RuntimeError("ROAD_STARTUP_UNSUPPORTED: vehicle did not settle on the road surface")
+         physics = self._ego.get_physics_control()
+         self._steer_max = math.radians(min(
+             wheel.max_steer_angle for wheel in physics.wheels[:2]
+@@ -293,16 +347,17 @@
+         blueprint = matches[0]
+         if blueprint.has_attribute("role_name"):
+             blueprint.set_attribute("role_name", role_name)
++        spawn = getattr(self, '_road_spawn', None)
+         actor = self._world.try_spawn_actor(
+             blueprint,
+             self._carla.Transform(
+                 self._carla.Location(
+-                    x=self.get_parameter("spawn.x").value,
+-                    y=self.get_parameter("spawn.y").value,
++                    x=spawn[0] if spawn else self.get_parameter("spawn.x").value,
++                    y=spawn[1] if spawn else self.get_parameter("spawn.y").value,
+                     z=self.get_parameter("spawn.z").value,
+                 ),
+                 self._carla.Rotation(
+-                    yaw=self.get_parameter("spawn.yaw_degrees").value
++                    yaw=spawn[2] if spawn else self.get_parameter("spawn.yaw_degrees").value
+                 ),
+             ),
+         )
+@@ -421,6 +476,11 @@
+         geometry.speed_kmh = [p[0] for p in self._steer_curve]
+         geometry.steer_fraction = [p[1] for p in self._steer_curve]
+         self._geometry_pub.publish(geometry)
++        self._world_identity_pub = self.create_publisher(String, '/sim/internal/world_identity', geometry_qos)
++        if self._road_activation is not None:
++            self._world_identity_pub.publish(String(data=json.dumps(dict(
++                scene_epoch=self._scene_epoch, bundle_id=self._road_activation.identity,
++                world_sha256=self._road_activation.xodr_sha256))))
+         self._tf_pub = TransformBroadcaster(self)
+         self._static_tf_pub = StaticTransformBroadcaster(self)
+         static = TransformStamped()
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py
+@@ -65,8 +65,8 @@
+ 
+     started = time.monotonic()
+     client = _connect(carla_module, host, port, wait_seconds)
+-    # Keep the same mesh settings that passed the S3/S4 physical tests.
+-    parameters = carla_module.OpendriveGenerationParameters(
++    # Legacy carrier settings remain unchanged; ET3 parameters belong to its bundle.
++    mesh_settings = dict(
+         vertex_distance=2.0,
+         max_road_length=50.0,
+         wall_height=0.0,
+@@ -74,9 +74,24 @@
+         smooth_junctions=False,
+         enable_mesh_visibility=True,
+     )
++    road_activation = None
++    manifest_path = path.parent / "map_manifest.json"
++    if manifest_path.is_file():
++        manifest = json.loads(manifest_path.read_text())
++        if manifest.get("schema_version") == 2:
++            from .map_bundle import load_activation
++            road_activation = load_activation(manifest_path)
++            if road_activation.xodr_path != path:
++                raise ValueError("road manifest/world path mismatch")
++            mesh_settings = manifest['mesh_parameters']
++    parameters = carla_module.OpendriveGenerationParameters(**mesh_settings)
+     client.set_timeout(30.0)
+     world = client.generate_opendrive_world(content, parameters)
+     map_name = world.get_map().name
++    if road_activation is not None:
++        actual = hashlib.sha256(world.get_map().to_opendrive().encode()).hexdigest()
++        if actual != road_activation.xodr_sha256:
++            raise RuntimeError("loaded CARLA OpenDRIVE does not match the candidate world")
+     if not map_name.endswith("OpenDriveMap"):
+         raise RuntimeError(
+             f"CARLA loaded unexpected map {map_name!r}; expected OpenDriveMap"
+@@ -90,6 +105,7 @@
+         "map_name": map_name,
+         "xodr_path": str(path),
+         "xodr_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
++        "mesh_parameters": mesh_settings,
+         "load_wall_seconds": round(time.monotonic() - started, 3),
+     }
+ 
+--- before/ws/src/carla_sim_adapter/launch/data_plane.launch.py
++++ ws/src/carla_sim_adapter/launch/data_plane.launch.py
+@@ -35,6 +35,7 @@
+         DeclareLaunchArgument("log_root"),
+         DeclareLaunchArgument("restore_scene", default_value=""),
+         DeclareLaunchArgument("restore_operation", default_value=""),
++        DeclareLaunchArgument("road_manifest", default_value=""),
+         IncludeLaunchDescription(
+             _launch("carla_sim_adapter", "s7_infrastructure.launch.py"),
+             launch_arguments={
+@@ -48,6 +49,7 @@
+                 "map_origin_y": map_origin_y,
+                 "restore_scene": LaunchConfiguration("restore_scene"),
+                 "restore_operation": LaunchConfiguration("restore_operation"),
++                "road_manifest": LaunchConfiguration("road_manifest"),
+             }.items(),
+         ),
+         IncludeLaunchDescription(
+--- before/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
++++ ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
+@@ -33,6 +33,7 @@
+         DeclareLaunchArgument("scene_epoch", default_value="1"),
+         DeclareLaunchArgument("restore_scene", default_value=""),
+         DeclareLaunchArgument("restore_operation", default_value=""),
++        DeclareLaunchArgument("road_manifest", default_value=""),
+         DeclareLaunchArgument("clock_offset_seconds", default_value="0.0"),
+         DeclareLaunchArgument(
+             "map_file",
+@@ -61,6 +62,7 @@
+                 "-p", ["map_origin_x:=", map_origin_x],
+                 "-p", ["map_origin_y:=", map_origin_y],
+                 "-p", "spawn_test_obstacles:=false",
++                "-p", ["road_manifest:='", LaunchConfiguration("road_manifest"), "'"],
+             ],
+             output="screen",
+         ),
+--- before/ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
++++ ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
+@@ -238,7 +238,7 @@
+ 
+ def test_restore_commits_only_after_entity_ack_and_ready(tmp_path, monkeypatch):
+     fake, events = restore_fake(tmp_path)
+-    document = SimpleNamespace(map=SimpleNamespace(effective_sha256='abc123'))
++    document = SimpleNamespace(map=SimpleNamespace(effective_sha256='abc123', bundle_id='', world_sha256=''))
+     monkeypatch.setattr(supervisor_module.SceneStore, 'load', lambda p: document)
+     monkeypatch.setattr(supervisor_module.SceneStore, 'save', lambda *a: events.append(('snapshot',)))
+     MapSwitchSupervisor._restore_worker(fake, 'restore-op', tmp_path/'input.json')
+@@ -253,7 +253,7 @@
+ @pytest.mark.parametrize('mode', ['timeout', 'wrong_epoch', 'failed', 'dead_child'])
+ def test_restore_failure_never_reports_success(tmp_path, monkeypatch, mode):
+     fake, events = restore_fake(tmp_path)
+-    monkeypatch.setattr(supervisor_module.SceneStore, 'load', lambda p: SimpleNamespace(map=SimpleNamespace(effective_sha256='abc123')))
++    monkeypatch.setattr(supervisor_module.SceneStore, 'load', lambda p: SimpleNamespace(map=SimpleNamespace(effective_sha256='abc123', bundle_id='', world_sha256='')))
+     monkeypatch.setattr(supervisor_module.SceneStore, 'save', lambda *a: None)
+     def start(*args, **kwargs):
+         if mode == 'wrong_epoch':
+@@ -272,7 +272,7 @@
+ 
+ def test_invalid_restore_leaves_current_data_plane_alive(tmp_path, monkeypatch):
+     fake, events = restore_fake(tmp_path)
+-    monkeypatch.setattr(supervisor_module.SceneStore, 'load', lambda p: SimpleNamespace(map=SimpleNamespace(effective_sha256='other-map')))
++    monkeypatch.setattr(supervisor_module.SceneStore, 'load', lambda p: SimpleNamespace(map=SimpleNamespace(effective_sha256='other-map', bundle_id='', world_sha256='')))
+     MapSwitchSupervisor._restore_worker(fake, 'restore-op', tmp_path/'input.json')
+     assert fake._scene_epoch == 7
+     assert not any(e[0] == 'stop' for e in events)
+--- before/ws/src/carla_sim_adapter/test/test_scene_core.py
++++ ws/src/carla_sim_adapter/test/test_scene_core.py
+@@ -289,7 +289,7 @@
+     assert invalid.value.code == 'SCHEMA_INVALID'
+ 
+ 
+-@pytest.mark.parametrize('invalid_version', [True, 0, 3, '2'])
++@pytest.mark.parametrize('invalid_version', [True, 0, 4, '2'])
+ def test_scene_rejects_unknown_or_malformed_version(tmp_path, invalid_version):
+     scene_path = tmp_path / 'bad.json'
+     scene_path.write_text(json.dumps({'schema_version': invalid_version}))
+--- before/ws/src/messages/carla_sim_msgs/CMakeLists.txt
++++ ws/src/messages/carla_sim_msgs/CMakeLists.txt
+@@ -17,6 +17,10 @@
+   "msg/ObstacleState.msg"
+   "msg/ObstacleStateArray.msg"
+   "msg/CollisionEvent.msg"
++  "msg/RoadSegmentConfig.msg"
++  "srv/GetRoadConfiguration.srv"
++  "srv/PreviewRoadConfiguration.srv"
++  "srv/ApplyRoadConfiguration.srv"
+   "srv/ImportMap.srv"
+   "srv/SetInitialPose.srv"
+   "srv/SetGoal.srv"
+--- before/ws/src/messages/carla_sim_msgs/msg/SimStatus.msg
++++ ws/src/messages/carla_sim_msgs/msg/SimStatus.msg
+@@ -9,6 +9,8 @@
+ uint64 scene_epoch
+ string map_name
+ string map_hash
++string bundle_id
++string world_sha256
+ uint8 state
+ bool carla_connected
+ bool truth_ready

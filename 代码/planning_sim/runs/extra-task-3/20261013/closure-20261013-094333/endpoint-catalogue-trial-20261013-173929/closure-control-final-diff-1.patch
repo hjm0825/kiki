@@ -1,0 +1,756 @@
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/runs/extra-task-3/20261013/closure-20261013-094333/result.json
++++ runs/extra-task-3/20261013/closure-20261013-094333/result.json
+@@ -1,10 +1,8 @@
+ {
+   "stage": "ET3",
+-  "status": "PASS_ENGINEERING_FINITE_SCOPE_FIELD_UI_CONFIRMATION_PENDING",
+-  "closure_passed": false,
+-  "pending_decision": [
+-    "现场视觉/交互核对及有限范围关闭确认"
+-  ],
++  "status": "CLOSED_ACCEPTED_FINITE_SCOPE",
++  "closure_passed": true,
++  "pending_decision": [],
+   "source_baseline_count": 112,
+   "installation": "365source+365installed PASS,28actual Pythonimports hash identical; GUI build2/probe2 PASS, liveRViz mapped final library",
+   "preserved_negative_snapshot": "delivery-state-final-1/result.json tracker stale_state",
+@@ -17,84 +15,79 @@
+     "端面片原LineString非唯一节点内外各1mm，原宽不变，默认79/36处外侧面积之和0.3555/0.162m²；派生连接额外范围保留披露",
+     "资源为有限1Hz采样；启动raw18 engineGPU不可用保留未知，所有执行窗有值；不保证无瞬时峰/泄漏或预算上限处性能",
+     "旧BE回滚FAIL、REL延迟FAIL、v5端面FAIL与两轮停止的v6 INVALID证据全部保留",
+-    "现场RViz/CARLA视觉与交互核对待用户；仅静态通过可试用，试用Apply不等于物理验收"
++    "用户已确认现场RViz/CARLA视觉与交互核对通过，Qt真实应用往返由助手单独补验；仅静态通过可试用，试用Apply不等于物理验收"
+   ],
+   "delivery_snapshot_is_historical": false,
+   "latest_requirements": "requirements-evidence-current.json",
+   "current_session": {
+-    "status": "PASS_UI_DELIVERY_ACTUAL_DEFAULT_WORLD_HEALTH_IDLE_BRAKE_LOADED_LIBRARY",
++    "status": "PASS_FINAL_AFTER_ASSISTANT_INSTALLED_UI_ROUNDTRIP_CONFIG_WORLD_HEALTH_IDLE_BRAKE_SOURCE",
+     "startup": "/home/leador/planning_sim/log/startup-20261013-182706",
+-    "epoch": 1,
++    "epoch": 3,
+     "bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
+     "actual_world": "3ecf0577bc227f56d405d3d135b9b476cbd7ca2b9cb15d31eb02f69cd17cc2e2",
+-    "configuration": "ui-delivery-actual-config-2/result.json",
+-    "state": "ui-delivery-state-1/result.json",
+-    "default_settings_verified": 212,
++    "map_hash": "036ce25acf191cff23b54a7ed436d2cf3978b6fe2d0fac25f0309d6d1174e0c3",
++    "all_212_default": true,
+     "all_ready": true,
+-    "task": {
+-      "header": {
+-        "stamp": {
+-          "sec": 60,
+-          "nanosec": 72210055
+-        },
+-        "frame_id": "map"
+-      },
+-      "scene_epoch": 1,
+-      "task_id": "",
+-      "control_allowed": false,
+-      "action_goal_uuid": "",
+-      "goal": {
+-        "header": {
+-          "stamp": {
+-            "sec": 0,
+-            "nanosec": 0
+-          },
+-          "frame_id": ""
+-        },
+-        "pose": {
+-          "position": {
+-            "x": 0.0,
+-            "y": 0.0,
+-            "z": 0.0
+-          },
+-          "orientation": {
+-            "x": 0.0,
+-            "y": 0.0,
+-            "z": 0.0,
+-            "w": 1.0
+-          }
+-        }
+-      },
+-      "phase_code": 0,
+-      "phase": "IDLE",
+-      "phase_elapsed_seconds": 54.026023864746094,
+-      "phase_detail": "scene editable"
+-    },
++    "idle_no_control": true,
+     "actual_actors": [
+       {
+-        "id": 25,
++        "id": 31,
+         "throttle": 0.0,
+         "brake": 1.0,
+         "steer": 0.0,
+-        "speed_mps": 4.770033229413291e-08
++        "speed_mps": 9.570788164732669e-09
+       }
+     ],
+-    "loaded_library": [
+-      {
+-        "pid": 319306,
+-        "cmdline": "/opt/ros/humble/lib/rviz2/rviz2 -d /home/leador/planning_sim/ws/install/carla_sim_rviz_panel/share/carla_sim_rviz_panel/config/s7_operator.rviz --ros-args -r __node:=s7_rviz ",
+-        "mapped_library": "/home/leador/planning_sim/ws/build/carla_sim_rviz_panel/libcarla_sim_rviz_panel.so"
++    "configuration": "closure-ui-default-actual-config-1/result.json",
++    "state": "closure-post-ui-state-1/result.json",
++    "ui_transactions": [
++      {
++        "case": "closure-ui-wide-1",
++        "operation_id": "et1-map-switch-1-1",
++        "initial_epoch": 1,
++        "committed_epoch": 2,
++        "initial_bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++        "committed_bundle": "2f3fc9c912d21f5dbc620525491514a9125824218cb2df4254323d1a9b0af229",
++        "terminal": {
++          "epoch": 2,
++          "error": "",
++          "id": "et1-map-switch-1-1",
++          "message": "map switch committed; warnings=12; tolerated_endpoints=5; max_endpoint_mismatch=0.303000 m",
++          "state": 2
++        }
++      },
++      {
++        "case": "closure-ui-default-1",
++        "operation_id": "et1-map-switch-2-2",
++        "initial_epoch": 2,
++        "committed_epoch": 3,
++        "initial_bundle": "2f3fc9c912d21f5dbc620525491514a9125824218cb2df4254323d1a9b0af229",
++        "committed_bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++        "terminal": {
++          "epoch": 3,
++          "error": "",
++          "id": "et1-map-switch-2-2",
++          "message": "map switch committed; warnings=12; tolerated_endpoints=5; max_endpoint_mismatch=0.303000 m",
++          "state": 2
++        }
+       }
+     ],
+-    "library_sha256": "106a0817d78e6d863e5528146251e15cb9031ab616a30258a2eb296e34c5c83d",
+-    "boundary": "Separate GUI delivery session, not fixed-series resource1206 window or additional physical repeats; current snapshot only"
++    "wide_readback": "closure-ui-wide-actual-config-1/result.json",
++    "user_confirmation": "field-confirmation-1.json",
++    "scope": "User field report retained. Epoch1 did not prove user twoApply commits; assistant independently supplies installedproductionQt button route, not backgroundApply, not attributed to user or original18task physicalseries.",
++    "source_112_and_actual_imports_28_unchanged": true,
++    "ui_library_unchanged": true,
++    "test_helper_only_in_runs": "closure-ui-apply-probe-1.cpp",
++    "helper_manifest": "closure-ui-probe-build-result-2.json",
++    "preserved_negative": "closure-actual-config-1/result.json:20s readonly discovery timeout, later original gate passes; cause unproven; no indefinite discovery reliability claim"
+   },
+   "latest_verified_progress": {
+     "full_current_v6": "endpoint-catalogue-trial-20261013-173929/result.json",
+     "physical": "endpoint-catalogue-trial-20261013-173929/independent-raw-physical-summary-1.json",
+     "resources": "endpoint-catalogue-trial-20261013-173929/resource-final-coverage-1.json",
+     "delivery": "endpoint-catalogue-trial-20261013-173929/ui-delivery-verified-1.json",
+-    "scope": "Full fixed finite engineering PASS; ET3 OPEN pending fieldUI confirmation; historical failures unchanged"
++    "scope": "ET3 CLOSED in user confirmed finite scope; all old failures and boundaries retained",
++    "final_state": "endpoint-catalogue-trial-20261013-173929/closure-final-state-verified-2.json"
+   },
+   "historical_fields_boundary": "Old source/delivery snapshots relocated explicitly to historical fields; latest source, installed UI, physical version, delivery session each independently bound.",
+   "current_source": {
+@@ -103,7 +96,7 @@
+     "scope": "Frozen physical series unchanged; postseries only3UI files, real installed library verified"
+   },
+   "latest_endpoint_bearing_trial": {
+-    "status": "PASS_ENGINEERING_FINITE_SCOPE_FIELD_UI_CONFIRMATION_PENDING",
++    "status": "CLOSED_ACCEPTED_FINITE_SCOPE",
+     "evidence": "endpoint-catalogue-trial-20261013-173929/result.json",
+     "approval": "endpoint-catalogue-trial-20261013-173929/approval.json",
+     "execution": "endpoint-catalogue-trial-20261013-173929/execution-result-4.json"
+@@ -473,10 +466,81 @@
+   ],
+   "historical_failed_input_trial": "input-delivery-trial-20261013-134929/result.json",
+   "latest_input_and_geometry_trial": "endpoint-catalogue-trial-20261013-173929/result.json",
+-  "final_control_delivery_review": "endpoint-catalogue-trial-20261013-173929/final-control-delivery-review-1.json",
+   "field_confirmation": {
+-    "status": "REQUESTED_PENDING_USER",
+-    "checklist": "docs/03_扩展任务/Extra-Task-3实施与验证记录.md:283",
+-    "required_final_step": "After user fieldPASS, fresh actual defaults/world/health/idle/brake readback before closure"
++    "status": "CONFIRMED_USER_REPORT_AND_ASSISTANT_UI_TRANSACTION_SUPPLEMENT",
++    "evidence": "endpoint-catalogue-trial-20261013-173929/field-confirmation-1.json"
++  },
++  "closed_at": "2026-10-13T18:58:32.455929+08:00",
++  "closure_scope": "User confirmed recorded finite ET3 scope; no expansion to all routes/widths/continuous surfaces/full-body/long stability",
++  "closure_review": "endpoint-catalogue-trial-20261013-173929/closure-final-independent-review-1.json",
++  "final_state": "endpoint-catalogue-trial-20261013-173929/closure-final-state-verified-2.json",
++  "pre_field_control_delivery_review": "endpoint-catalogue-trial-20261013-173929/final-control-delivery-review-1.json",
++  "pre_field_delivery_session": {
++    "status": "PASS_UI_DELIVERY_ACTUAL_DEFAULT_WORLD_HEALTH_IDLE_BRAKE_LOADED_LIBRARY",
++    "startup": "/home/leador/planning_sim/log/startup-20261013-182706",
++    "epoch": 1,
++    "bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++    "actual_world": "3ecf0577bc227f56d405d3d135b9b476cbd7ca2b9cb15d31eb02f69cd17cc2e2",
++    "configuration": "ui-delivery-actual-config-2/result.json",
++    "state": "ui-delivery-state-1/result.json",
++    "default_settings_verified": 212,
++    "all_ready": true,
++    "task": {
++      "header": {
++        "stamp": {
++          "sec": 60,
++          "nanosec": 72210055
++        },
++        "frame_id": "map"
++      },
++      "scene_epoch": 1,
++      "task_id": "",
++      "control_allowed": false,
++      "action_goal_uuid": "",
++      "goal": {
++        "header": {
++          "stamp": {
++            "sec": 0,
++            "nanosec": 0
++          },
++          "frame_id": ""
++        },
++        "pose": {
++          "position": {
++            "x": 0.0,
++            "y": 0.0,
++            "z": 0.0
++          },
++          "orientation": {
++            "x": 0.0,
++            "y": 0.0,
++            "z": 0.0,
++            "w": 1.0
++          }
++        }
++      },
++      "phase_code": 0,
++      "phase": "IDLE",
++      "phase_elapsed_seconds": 54.026023864746094,
++      "phase_detail": "scene editable"
++    },
++    "actual_actors": [
++      {
++        "id": 25,
++        "throttle": 0.0,
++        "brake": 1.0,
++        "steer": 0.0,
++        "speed_mps": 4.770033229413291e-08
++      }
++    ],
++    "loaded_library": [
++      {
++        "pid": 319306,
++        "cmdline": "/opt/ros/humble/lib/rviz2/rviz2 -d /home/leador/planning_sim/ws/install/carla_sim_rviz_panel/share/carla_sim_rviz_panel/config/s7_operator.rviz --ros-args -r __node:=s7_rviz ",
++        "mapped_library": "/home/leador/planning_sim/ws/build/carla_sim_rviz_panel/libcarla_sim_rviz_panel.so"
++      }
++    ],
++    "library_sha256": "106a0817d78e6d863e5528146251e15cb9031ab616a30258a2eb296e34c5c83d",
++    "boundary": "Separate GUI delivery session, not fixed-series resource1206 window or additional physical repeats; current snapshot only"
+   }
+ }
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/runs/extra-task-3/20261013/closure-20261013-094333/requirements-evidence-current.json
++++ runs/extra-task-3/20261013/closure-20261013-094333/requirements-evidence-current.json
+@@ -1,10 +1,10 @@
+ {
+   "stage": "ET3",
+-  "status": "PASS_ENGINEERING_FINITE_SCOPE_FIELD_UI_CONFIRMATION_PENDING",
++  "status": "CLOSED_ACCEPTED_FINITE_SCOPE",
+   "source_version": "Frozenv6geometry9ed6f/BE82e655;365source+365installed/28actualimports/112physicalprotected. Postseries3UI display/probefiles updated and real loadedlibrary verified separately.",
+   "cases": {
+     "T3-01": {
+-      "status": "PASS_NATIVE_WIDTH_FINITE_UI_FIELD_PENDING",
++      "status": "PASS_NATIVE_WIDTH_FINITE_FIELD_CONFIRMED_INSTALLED_UI_APPLY_VERIFIED",
+       "historical_evidence": [
+         "asymmetric-reverse-drive-2/result.json",
+         "maps-roundtrip-final-1/result.json",
+@@ -17,9 +17,17 @@
+         "endpoint-catalogue-trial-20261013-173929/reverse-actual-config-planning-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/dual-asymmetric-reverse-v6-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/dual-transition-v6-1/result.json",
+-        "endpoint-catalogue-trial-20261013-173929/ui-provenance-probe-2/result.json"
+-      ],
+-      "boundary": "原公式、方向/单次反向交换和指定非对称配方通过；现场点击/重叠/定位/应用显示待核对。"
++        "endpoint-catalogue-trial-20261013-173929/ui-provenance-probe-2/result.json",
++        "endpoint-catalogue-trial-20261013-173929/closure-ui-wide-1/result.json",
++        "endpoint-catalogue-trial-20261013-173929/closure-ui-wide-actual-config-1/result.json",
++        "endpoint-catalogue-trial-20261013-173929/closure-ui-default-1/result.json",
++        "endpoint-catalogue-trial-20261013-173929/closure-ui-default-actual-config-1/result.json",
++        "endpoint-catalogue-trial-20261013-173929/closure-ui-layout-readonly-1/result.json",
++        "endpoint-catalogue-trial-20261013-173929/field-confirmation-1.json"
++      ],
++      "boundary": "原公式、方向/单次反向交换和指定非对称配方通过；用户现场视觉/交互确认保留；助手另补同已批准配方安装态Qt按钮真实Apply往返及完整后门回读，不回填用户操作或原物理系列。",
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     },
+     "T3-02": {
+       "status": "PASS_LIMITED_NEGATIVE_AND_FORMULA",
+@@ -33,7 +41,9 @@
+         "endpoint-catalogue-trial-20261013-173929/installed-tests-1.xml",
+         "endpoint-catalogue-trial-20261013-173929/live-budget-reject-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/ui-provenance-probe-2/result.json"
+-      ]
++      ],
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     },
+     "T3-03": {
+       "status": "PASS_TWO_MAP_FINITE_GEOMETRY_WITH_SPECIAL_BOUNDARY",
+@@ -66,7 +76,9 @@
+         "endpoint-catalogue-trial-20261013-173929/original-boundary-v6-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/original-derived-v6-1/result.json"
+       ],
+-      "boundary": "两图有限矩阵/普通边界/派生内部通过；6744/3011特殊样本单列，非全连续路面结论。"
++      "boundary": "两图有限矩阵/普通边界/派生内部通过；6744/3011特殊样本单列，非全连续路面结论。",
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     },
+     "T3-04": {
+       "status": "PASS_FORMAL_WHEEL_GATE_FIXED18_WITH_BODY_RISK",
+@@ -93,7 +105,9 @@
+       "evidence": [
+         "endpoint-catalogue-trial-20261013-173929/independent-raw-physical-summary-1.json"
+       ],
+-      "boundary": "18唯一任务/2695任务采样；四轮支撑/无掉落/无原始碰撞/native phase8/GP全部NavLimit/LP通过。b170身体39/204缺面披露，不以外围加宽补偿。"
++      "boundary": "18唯一任务/2695任务采样；四轮支撑/无掉落/无原始碰撞/native phase8/GP全部NavLimit/LP通过。b170身体39/204缺面披露，不以外围加宽补偿。",
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     },
+     "T3-05": {
+       "status": "PASS_FIXED_CURRENT_V6_REAL180_ROLLBACK_WITH_PRESERVED_FAILURES",
+@@ -142,7 +156,9 @@
+         "endpoint-catalogue-trial-20261013-173929/post-rollback-reject-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/resource-final-coverage-1.json",
+         "endpoint-catalogue-trial-20261013-173929/final-state-1/result.json"
+-      ]
++      ],
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     },
+     "T3-06": {
+       "status": "PASS_CURRENT_TESTS_UNCHANGED_PERSISTENCE_PATH_HISTORICAL_LIVE_REUSE",
+@@ -158,10 +174,12 @@
+         "endpoint-catalogue-trial-20261013-173929/scene-persistence-evidence-map-1.json",
+         "endpoint-catalogue-trial-20261013-173929/final-source-protection-1.json",
+         "endpoint-catalogue-trial-20261013-173929/ui-final-source-protection-1.json"
+-      ]
++      ],
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     },
+     "T3-07": {
+-      "status": "PASS_TWO_MAP_V6_ROUNDTRIP_LATE_MARKERS_UI_FIELD_PENDING",
++      "status": "PASS_TWO_MAP_V6_ROUNDTRIP_LATE_MARKERS_FIELD_CONFIRMED",
+       "historical_evidence": [
+         "maps-roundtrip-final-1/result.json",
+         "acute-final-installed-1/result.json",
+@@ -177,14 +195,16 @@
+         "endpoint-catalogue-trial-20261013-173929/dual-default-restore-v6-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/final-default-actual-config-1/result.json",
+         "endpoint-catalogue-trial-20261013-173929/late-marker-v6-1/result.json",
+-        "endpoint-catalogue-trial-20261013-173929/ui-delivery-verified-1.json"
+-      ],
+-      "boundary": "当前v6两图切换实际身份/有限时钟及late retained873markers/212中心线/18951points通过；新GUI交付另会话epoch1全默认/健康/实际制动通过，现场视觉待核对。"
++        "endpoint-catalogue-trial-20261013-173929/ui-delivery-verified-1.json",
++        "endpoint-catalogue-trial-20261013-173929/closure-final-state-verified-2.json",
++        "endpoint-catalogue-trial-20261013-173929/field-confirmation-1.json"
++      ],
++      "boundary": "当前v6两图切换实际身份/有限时钟及late retained873markers/212中心线/18951points通过；pre-fieldGUI交付epoch1另会话，当前助手Qt往返后epoch3全默认/actualworld/5ready/IDLE/制动通过；用户现场确认已记录。",
++      "accepted_for_closure": true,
++      "user_scope_confirmed": true
+     }
+   },
+-  "pending_decision": [
+-    "现场视觉/交互核对及有限范围关闭确认"
+-  ],
++  "pending_decision": [],
+   "failure_evidence_policy": "Preserve all failed/source-only/old-installed reports; never recategorize trial apply or native task success as whole-stage acceptance",
+   "latest_summary": "endpoint-catalogue-trial-20261013-173929/result.json",
+   "current_source_boundary": {
+@@ -192,7 +212,7 @@
+     "tracker": "82e655b2d27e098e515ed02b8c85695a6f76e9b15d797858a144aadc3ef0e9ba"
+   },
+   "endpoint_trial": {
+-    "status": "PASS_ENGINEERING_FINITE_SCOPE_FIELD_UI_CONFIRMATION_PENDING",
++    "status": "CLOSED_ACCEPTED_FINITE_SCOPE",
+     "evidence": "endpoint-catalogue-trial-20261013-173929/result.json",
+     "approval": "endpoint-catalogue-trial-20261013-173929/approval.json"
+   },
+@@ -253,7 +273,26 @@
+     "readback": "endpoint-corrected-trial-20261013-164729/recovery-final-state-1/result.json",
+     "boundary": "Separate v4 normal recovery, snapshot health/brake verified; not v6 fixed-series acceptance or continuous health"
+   },
+-  "current_delivery": {
++  "finite_scope": [
++    "两图普通路段按已确认0.05m几何门有限采样；特殊节点/重叠/折返单列，不声明连续全路网通过",
++    "六类指定场景各三次原生任务/正式轮胎承载门通过；b170身体扫掠39/204缺面作为已批准原生算法限制，不声明全车身始终在路内",
++    "默认1/1/1.5及指定l46/l104的2/1/1.5配方；不外推任意宽度或所有路线",
++    "端面片原LineString非唯一节点内外各1mm，原宽不变，默认79/36处外侧面积之和0.3555/0.162m²；派生连接额外范围保留披露",
++    "资源为有限1Hz采样；启动raw18 engineGPU不可用保留未知，所有执行窗有值；不保证无瞬时峰/泄漏或预算上限处性能",
++    "旧BE回滚FAIL、REL延迟FAIL、v5端面FAIL与两轮停止的v6 INVALID证据全部保留",
++    "用户已确认现场RViz/CARLA视觉与交互核对通过，Qt真实应用往返由助手单独补验；仅静态通过可试用，试用Apply不等于物理验收"
++  ],
++  "field_confirmation": {
++    "status": "CONFIRMED_USER_REPORT_AND_ASSISTANT_UI_TRANSACTION_SUPPLEMENT",
++    "evidence": "endpoint-catalogue-trial-20261013-173929/field-confirmation-1.json"
++  },
++  "closure_passed": true,
++  "closed_at": "2026-10-13T18:58:32.455929+08:00",
++  "closure_scope": "User confirmed recorded finite ET3 scope; no expansion to all routes/widths/continuous surfaces/full-body/long stability",
++  "closure_review": "endpoint-catalogue-trial-20261013-173929/closure-final-independent-review-1.json",
++  "final_state": "endpoint-catalogue-trial-20261013-173929/closure-final-state-verified-2.json",
++  "pre_field_control_delivery_review": "endpoint-catalogue-trial-20261013-173929/final-control-delivery-review-1.json",
++  "pre_field_delivery": {
+     "status": "PASS_UI_DELIVERY_ACTUAL_DEFAULT_WORLD_HEALTH_IDLE_BRAKE_LOADED_LIBRARY",
+     "startup": "/home/leador/planning_sim/log/startup-20261013-182706",
+     "epoch": 1,
+@@ -321,19 +360,66 @@
+     "library_sha256": "106a0817d78e6d863e5528146251e15cb9031ab616a30258a2eb296e34c5c83d",
+     "boundary": "Separate GUI delivery session, not fixed-series resource1206 window or additional physical repeats; current snapshot only"
+   },
+-  "finite_scope": [
+-    "两图普通路段按已确认0.05m几何门有限采样；特殊节点/重叠/折返单列，不声明连续全路网通过",
+-    "六类指定场景各三次原生任务/正式轮胎承载门通过；b170身体扫掠39/204缺面作为已批准原生算法限制，不声明全车身始终在路内",
+-    "默认1/1/1.5及指定l46/l104的2/1/1.5配方；不外推任意宽度或所有路线",
+-    "端面片原LineString非唯一节点内外各1mm，原宽不变，默认79/36处外侧面积之和0.3555/0.162m²；派生连接额外范围保留披露",
+-    "资源为有限1Hz采样；启动raw18 engineGPU不可用保留未知，所有执行窗有值；不保证无瞬时峰/泄漏或预算上限处性能",
+-    "旧BE回滚FAIL、REL延迟FAIL、v5端面FAIL与两轮停止的v6 INVALID证据全部保留",
+-    "现场RViz/CARLA视觉与交互核对待用户；仅静态通过可试用，试用Apply不等于物理验收"
+-  ],
+-  "final_control_delivery_review": "endpoint-catalogue-trial-20261013-173929/final-control-delivery-review-1.json",
+-  "field_confirmation": {
+-    "status": "REQUESTED_PENDING_USER",
+-    "checklist": "docs/03_扩展任务/Extra-Task-3实施与验证记录.md:283",
+-    "required_final_step": "After user fieldPASS, fresh actual defaults/world/health/idle/brake readback before closure"
++  "current_delivery": {
++    "status": "PASS_FINAL_AFTER_ASSISTANT_INSTALLED_UI_ROUNDTRIP_CONFIG_WORLD_HEALTH_IDLE_BRAKE_SOURCE",
++    "startup": "/home/leador/planning_sim/log/startup-20261013-182706",
++    "epoch": 3,
++    "bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++    "actual_world": "3ecf0577bc227f56d405d3d135b9b476cbd7ca2b9cb15d31eb02f69cd17cc2e2",
++    "map_hash": "036ce25acf191cff23b54a7ed436d2cf3978b6fe2d0fac25f0309d6d1174e0c3",
++    "all_212_default": true,
++    "all_ready": true,
++    "idle_no_control": true,
++    "actual_actors": [
++      {
++        "id": 31,
++        "throttle": 0.0,
++        "brake": 1.0,
++        "steer": 0.0,
++        "speed_mps": 9.570788164732669e-09
++      }
++    ],
++    "configuration": "closure-ui-default-actual-config-1/result.json",
++    "state": "closure-post-ui-state-1/result.json",
++    "ui_transactions": [
++      {
++        "case": "closure-ui-wide-1",
++        "operation_id": "et1-map-switch-1-1",
++        "initial_epoch": 1,
++        "committed_epoch": 2,
++        "initial_bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++        "committed_bundle": "2f3fc9c912d21f5dbc620525491514a9125824218cb2df4254323d1a9b0af229",
++        "terminal": {
++          "epoch": 2,
++          "error": "",
++          "id": "et1-map-switch-1-1",
++          "message": "map switch committed; warnings=12; tolerated_endpoints=5; max_endpoint_mismatch=0.303000 m",
++          "state": 2
++        }
++      },
++      {
++        "case": "closure-ui-default-1",
++        "operation_id": "et1-map-switch-2-2",
++        "initial_epoch": 2,
++        "committed_epoch": 3,
++        "initial_bundle": "2f3fc9c912d21f5dbc620525491514a9125824218cb2df4254323d1a9b0af229",
++        "committed_bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++        "terminal": {
++          "epoch": 3,
++          "error": "",
++          "id": "et1-map-switch-2-2",
++          "message": "map switch committed; warnings=12; tolerated_endpoints=5; max_endpoint_mismatch=0.303000 m",
++          "state": 2
++        }
++      }
++    ],
++    "wide_readback": "closure-ui-wide-actual-config-1/result.json",
++    "user_confirmation": "field-confirmation-1.json",
++    "scope": "User field report retained. Epoch1 did not prove user twoApply commits; assistant independently supplies installedproductionQt button route, not backgroundApply, not attributed to user or original18task physicalseries.",
++    "source_112_and_actual_imports_28_unchanged": true,
++    "ui_library_unchanged": true,
++    "test_helper_only_in_runs": "closure-ui-apply-probe-1.cpp",
++    "helper_manifest": "closure-ui-probe-build-result-2.json",
++    "preserved_negative": "closure-actual-config-1/result.json:20s readonly discovery timeout, later original gate passes; cause unproven; no indefinite discovery reliability claim"
+   }
+ }
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/result.json
++++ runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/result.json
+@@ -1,6 +1,6 @@
+ {
+-  "status": "PASS_ENGINEERING_FINITE_SCOPE_FIELD_UI_CONFIRMATION_PENDING",
+-  "closure_passed": false,
++  "status": "CLOSED_ACCEPTED_FINITE_SCOPE",
++  "closure_passed": true,
+   "approval": "approval.json",
+   "preflight": "static-install-preflight-1.json",
+   "observer_preflight": "observer-static-preflight-1.json",
+@@ -57,7 +57,26 @@
+     "scope": "Only3display/probefiles changed after full frozenphysicalseries; no geometry/BE/native/public interface change",
+     "live_branch_boundary": "Legacy/default-origin branches source-reviewed only"
+   },
+-  "delivery": {
++  "scope_boundaries": [
++    "两图普通路段按已确认0.05m几何门有限采样；特殊节点/重叠/折返单列，不声明连续全路网通过",
++    "六类指定场景各三次原生任务/正式轮胎承载门通过；b170身体扫掠39/204缺面作为已批准原生算法限制，不声明全车身始终在路内",
++    "默认1/1/1.5及指定l46/l104的2/1/1.5配方；不外推任意宽度或所有路线",
++    "端面片原LineString非唯一节点内外各1mm，原宽不变，默认79/36处外侧面积之和0.3555/0.162m²；派生连接额外范围保留披露",
++    "资源为有限1Hz采样；启动raw18 engineGPU不可用保留未知，所有执行窗有值；不保证无瞬时峰/泄漏或预算上限处性能",
++    "旧BE回滚FAIL、REL延迟FAIL、v5端面FAIL与两轮停止的v6 INVALID证据全部保留",
++    "用户已确认现场RViz/CARLA视觉与交互核对通过，Qt真实应用往返由助手单独补验；仅静态通过可试用，试用Apply不等于物理验收"
++  ],
++  "pending_decision": [],
++  "field_confirmation": {
++    "status": "CONFIRMED_USER_REPORT_AND_ASSISTANT_UI_TRANSACTION_SUPPLEMENT",
++    "evidence": "field-confirmation-1.json"
++  },
++  "closed_at": "2026-10-13T18:58:32.455929+08:00",
++  "closure_scope": "User confirmed recorded finite ET3 scope; no expansion to all routes/widths/continuous surfaces/full-body/long stability",
++  "closure_review": "closure-final-independent-review-1.json",
++  "final_state": "closure-final-state-verified-2.json",
++  "pre_field_control_delivery_review": "final-control-delivery-review-1.json",
++  "pre_field_ui_delivery": {
+     "status": "PASS_UI_DELIVERY_ACTUAL_DEFAULT_WORLD_HEALTH_IDLE_BRAKE_LOADED_LIBRARY",
+     "startup": "/home/leador/planning_sim/log/startup-20261013-182706",
+     "epoch": 1,
+@@ -125,22 +144,67 @@
+     "library_sha256": "106a0817d78e6d863e5528146251e15cb9031ab616a30258a2eb296e34c5c83d",
+     "boundary": "Separate GUI delivery session, not fixed-series resource1206 window or additional physical repeats; current snapshot only"
+   },
+-  "scope_boundaries": [
+-    "两图普通路段按已确认0.05m几何门有限采样；特殊节点/重叠/折返单列，不声明连续全路网通过",
+-    "六类指定场景各三次原生任务/正式轮胎承载门通过；b170身体扫掠39/204缺面作为已批准原生算法限制，不声明全车身始终在路内",
+-    "默认1/1/1.5及指定l46/l104的2/1/1.5配方；不外推任意宽度或所有路线",
+-    "端面片原LineString非唯一节点内外各1mm，原宽不变，默认79/36处外侧面积之和0.3555/0.162m²；派生连接额外范围保留披露",
+-    "资源为有限1Hz采样；启动raw18 engineGPU不可用保留未知，所有执行窗有值；不保证无瞬时峰/泄漏或预算上限处性能",
+-    "旧BE回滚FAIL、REL延迟FAIL、v5端面FAIL与两轮停止的v6 INVALID证据全部保留",
+-    "现场RViz/CARLA视觉与交互核对待用户；仅静态通过可试用，试用Apply不等于物理验收"
+-  ],
+-  "pending_decision": [
+-    "现场视觉/交互核对及有限范围关闭确认"
+-  ],
+-  "final_control_delivery_review": "final-control-delivery-review-1.json",
+-  "field_confirmation": {
+-    "status": "REQUESTED_PENDING_USER",
+-    "checklist": "docs/03_扩展任务/Extra-Task-3实施与验证记录.md:283",
+-    "required_final_step": "After user fieldPASS, fresh actual defaults/world/health/idle/brake readback before closure"
+-  }
++  "delivery": {
++    "status": "PASS_FINAL_AFTER_ASSISTANT_INSTALLED_UI_ROUNDTRIP_CONFIG_WORLD_HEALTH_IDLE_BRAKE_SOURCE",
++    "startup": "/home/leador/planning_sim/log/startup-20261013-182706",
++    "epoch": 3,
++    "bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++    "actual_world": "3ecf0577bc227f56d405d3d135b9b476cbd7ca2b9cb15d31eb02f69cd17cc2e2",
++    "map_hash": "036ce25acf191cff23b54a7ed436d2cf3978b6fe2d0fac25f0309d6d1174e0c3",
++    "all_212_default": true,
++    "all_ready": true,
++    "idle_no_control": true,
++    "actual_actors": [
++      {
++        "id": 31,
++        "throttle": 0.0,
++        "brake": 1.0,
++        "steer": 0.0,
++        "speed_mps": 9.570788164732669e-09
++      }
++    ],
++    "configuration": "closure-ui-default-actual-config-1/result.json",
++    "state": "closure-post-ui-state-1/result.json",
++    "ui_transactions": [
++      {
++        "case": "closure-ui-wide-1",
++        "operation_id": "et1-map-switch-1-1",
++        "initial_epoch": 1,
++        "committed_epoch": 2,
++        "initial_bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++        "committed_bundle": "2f3fc9c912d21f5dbc620525491514a9125824218cb2df4254323d1a9b0af229",
++        "terminal": {
++          "epoch": 2,
++          "error": "",
++          "id": "et1-map-switch-1-1",
++          "message": "map switch committed; warnings=12; tolerated_endpoints=5; max_endpoint_mismatch=0.303000 m",
++          "state": 2
++        }
++      },
++      {
++        "case": "closure-ui-default-1",
++        "operation_id": "et1-map-switch-2-2",
++        "initial_epoch": 2,
++        "committed_epoch": 3,
++        "initial_bundle": "2f3fc9c912d21f5dbc620525491514a9125824218cb2df4254323d1a9b0af229",
++        "committed_bundle": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
++        "terminal": {
++          "epoch": 3,
++          "error": "",
++          "id": "et1-map-switch-2-2",
++          "message": "map switch committed; warnings=12; tolerated_endpoints=5; max_endpoint_mismatch=0.303000 m",
++          "state": 2
++        }
++      }
++    ],
++    "wide_readback": "closure-ui-wide-actual-config-1/result.json",
++    "user_confirmation": "field-confirmation-1.json",
++    "scope": "User field report retained. Epoch1 did not prove user twoApply commits; assistant independently supplies installedproductionQt button route, not backgroundApply, not attributed to user or original18task physicalseries.",
++    "source_112_and_actual_imports_28_unchanged": true,
++    "ui_library_unchanged": true,
++    "test_helper_only_in_runs": "closure-ui-apply-probe-1.cpp",
++    "helper_manifest": "closure-ui-probe-build-result-2.json",
++    "preserved_negative": "closure-actual-config-1/result.json:20s readonly discovery timeout, later original gate passes; cause unproven; no indefinite discovery reliability claim"
++  },
++  "independent_closure_review": "closure-final-independent-review-1.json"
+ }
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/PROJECT_CONTRACT.md
++++ PROJECT_CONTRACT.md
+@@ -19,7 +19,7 @@
+ ## 2. 目标、当前任务与非目标
+ 
+ - 工程目标：运行 CARLA 0.9.16 + ROS2 Humble 决策规划仿真，如实展示声明源码版本的能力，保留输入、规划、执行与物理结果的可追溯证据。
+-- 当前任务：ET2补充修订实现与受影响验收完成；2026-10-12已开始ET3A审计/可行性设计。用户最新确认复用左右数量、共用宽度和原公式，不修改原生消息/规划算法；独立宽度、固定0.5m及算法扩展提案撤回。初始参数左右各1、共用1.5m按原公式总宽4.5m；ET3B仿真侧实现及主要联机验证完成，复杂几何与现场验收待完成，ET3尚未关闭；ET4–ET7未实施。证据见[ET3A记录](docs/03_扩展任务/Extra-Task-3A宽度链审计与实施设计.md)。
++- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。ET4–ET7未实施，本次关闭不自动授权后续阶段。
+ - 后续阶段：按 [ET1～ET7 范围基线](docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)推进；本次契约确认不直接授权全部功能实施或业务算法扩展。
+ - 当前 ET2 非目标：修改业务算法、tracker、现有规划服务/TaskContext 或地图；迁移目录；安装系统依赖；提交或推送 Git。已批准新增 GP 诊断消息、工作区构建和隔离验证；真实 CARLA 仿真已在后续联机验收轮由正常入口启动，范围见 ET2 实施记录。
+ - 协作要求：保护用户资产、减少状态所有者和依赖、先可观测后扩大功能、以事实和证据判定完成。
+@@ -301,3 +301,6 @@
+ 2026-10-13目录观察器修正后同冻结v6/BE独立完整固定系列通过：29步骤、两图111/212normal目录、精确端面4点、双图有限表面/普通0.05m边界/派生内部、六场景各3共18任务2695采样、原180秒真实回滚及旧身份拒绝全部留证。b170身体39/204越界按用户已批准正式轮胎门与风险披露保留；特殊6744/3011样本单列，不称连续全路网/全车身通过。资源1206raw/1189engine/同PID，启动raw18 GPU进程未知原样保存，执行窗1145全可用；有限峰6798/5520MiB/RSS11613916KiB，不外推瞬时峰/无泄漏/上限性能。所有旧FAILED/INVALID不覆盖。证据根 `runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/`，工程PASS限记录范围，ET3仍OPEN待现场核对及有限范围关闭确认。
+ 
+ 既有UI01来源显示补缺仅3GUI显示/probe文件；build2/真实Get只读编辑预览撤销探针及独立review通过，无公共接口/几何/BE/native/Apply语义变化。修改前备份ui-provenance-before，治理更新前备份control-before-engineering-final。GUI统一入口部署会话startup-20261013-182706，与固定物理/资源系列分开；实际loadedlibrary/212全默认/epoch1/bundle6b243/world3ecf/五ready/IDLE/no control/油门0制动1回读通过。首次启动旧ROS发现安全拒绝及错误只读观察器参数均保留分类。最终现场清单在ET3实施记录“ET3最后现场核对清单”；确认后再核对实际状态并关闭，不以实现/自动PASS替代用户视觉交互验收。
++
++
++2026-10-13 ET3正式关闭：用户明确确认现场全部通过并按已记录有限范围关闭；初始现场快照epoch1不证明两Apply，助手另以已安装生产Qt按钮补验l104宽→默认真实事务，epoch1→2→3/完整配置/world一致、受理与提交区分/编辑及Start锁定通过。最后实际212全默认、bundle6b243/world3ecf/epoch3、五ready/IDLE/no control/油门0制动1，112/28/library未改；独立closure-final-independent-review-1通过。CLOSED_ACCEPTED_FINITE_SCOPE，旧失败、b170身体39/204、特殊边界、±1mm附加范围、有限资源/服务发现边界不撤回。正式摘要closure-summary-1.json；治理备份control-before-user-confirmed-closure。ET4–ET7未自动开始。
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/docs/03_扩展任务/Extra-Task-3实施与验证记录.md
++++ docs/03_扩展任务/Extra-Task-3实施与验证记录.md
+@@ -1,6 +1,8 @@
+ # Extra Task 3 实施与验证记录
+ 
+-日期：2026-10-12。状态：**仿真侧实现及主要联机验证完成；ET3尚未正式关闭**。
++建立日期：2026-10-12；最后更新：2026-10-13。状态：**ET3已按用户确认的有限记录范围验收关闭（CLOSED_ACCEPTED_FINITE_SCOPE）**。
++
++最新结论见末尾“ET3正式关闭记录”。下列按日期保留的实现版本、OPEN/待验收、失败与建议描述是当时快照，不覆盖最新关闭范围。
+ 
+ 用户已批准 ET3A 第11节读取／预览／应用、不可变道路版本及场景绑定方案。左右数量可不同、宽度共用，按原公式 `(左数量+右数量+1)×共用宽度` 生成；全图初始 1/1/1.5，总宽4.5米。取消体积厚度要求，采用标准可见、可碰撞、可承载路面。没有修改原生消息、地图解析、GP、move_base 或 LP 业务算法，没有自动加宽或补偿规划结果。
+ 
+@@ -293,3 +295,26 @@
+ 用户反馈全部通过并确认范围后，Codex再只读核对最终实际默认world/状态并更新关闭记录。现场确认属于原有验收要求，依据AGENTS.md第4、7、8节与项目契约，不是新增物理重验审批。当前尚未关闭ET3。
+ 
+ 最终控制面/交付独立审查 `final-control-delivery-review-1.json` 未发现工程阻塞或事实错误；host库映射采用主助手已保存事实与实际配置/状态互证，独立reviewer受隔离PID边界限制不声称重新读取host映射。现场确认已请求，ET3保持OPEN；用户通过后需新实际全默认回读再关闭。
++
++
++## 2026-10-13 ET3正式关闭记录
++
++状态：**CLOSED_ACCEPTED_FINITE_SCOPE；ET3已验收关闭**。用户明确反馈“已核对，全部通过并按记录范围关闭ET3”。现场报告、独立完整工程系列、最终安装态界面事务补验及关闭审查共同满足记录范围；不自动开启ET4。
++
++关闭证据根为 `runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/`：
++
++- `closure-summary-1.json`：正式机器可读关闭结论及适用边界。
++- `field-confirmation-1.json`：用户现场反馈与范围确认，按用户报告留证；不伪称助手观测了用户每步操作。
++- `closure-ui-wide-1/`、`closure-ui-default-1/`：助手通过已安装生产Qt面板预览/应用按钮实际执行l104=2/1/1.5→默认1/1/1.5；operation_id分别et1-map-switch-1-1、et1-map-switch-2-2，SUCCEEDED，epoch1→2→3，受理未提交文案、重建时编辑/Start锁定及完整212 UI回读通过。未调用后台Apply替代界面路径，未启动任务。
++- `closure-ui-wide-actual-config-1/`、`closure-ui-default-actual-config-1/`：独立原判据Get/有效图/manifest/pointer/public/world核对；宽配置仅l104改变，其余211默认，恢复后212全默认，真实bundle/world/epoch一致。
++- `closure-ui-layout-readonly-1/`：事务后的epoch3既有只读/预览/撤销探针通过，完整来源/身份/静态待验收提示截图经视觉检查；helper即时commit截图的Qt布局尚未完成，不能据其文本裁切判断产品缺项。
++- `closure-final-state-verified-2.json`、`closure-post-ui-state-1/result.json`：最终默认双流bundle6b243866…、actual world3ecf0577…、epoch3，五项就绪、无fault、IDLE/no control，实际油门0/制动1；112源码、28实际导入与已交付UI库字节未改。当前正常会话startup-20261013-182706保持运行。
++- `closure-final-independent-review-1.json`：独立关闭门审查通过。
++
++记录一致性补充：用户现场报告后的初次快照仍epoch1，不能据报告与默认快照声称两次用户Apply已提交；因此助手补齐上述真实Qt往返，单独归属，不回填原用户机器操作或此前18任务物理系列。全部测试helper仅在runs证据目录，生产源码、现有probe与CMake均未改；执行前独立review补严操作ID及旧epoch失败终态识别。
++
++首次关闭只读Get发现20秒超时FAILED保留在closure-actual-config-1；无重启/生产变更/放宽阈值，节点发现后相同原判据closure-actual-config-2通过。原因未证实，不外推服务发现无限可靠；独立审查确认不阻塞已批准有限范围。首次helper构建受限沙箱拒读ROS头文件也保留，升级权限构建成功，属于构建前置，不是运行失败。任何原FAILED/INVALID与版本边界未被覆盖。
++
++关闭沿用已确认门与范围：两图默认及指定宽度配方、普通路段0.05m与有限表面/派生内部采样、六类指定场景各三次正式轮胎承载/无掉落原始碰撞、原180秒真实回滚及拒绝、场景/版本/标记回归和现场界面。b170身体39/204越界按已批准原生算法限制保留，特殊6744/3011样本单列；±1mm端面片与其他连接额外物理范围、资源启动raw18未知及有限采样边界保持。不能外推任意路线/宽度、连续全路面、全车身包络、长时间稳定性、无资源泄漏或预算上限性能。每个新候选仍是“静态通过可试用、物理验收待完成”；本阶段关闭不把任意Apply成功变成验收通过。
++
++关闭前治理文件备份：`control-before-user-confirmed-closure/`。未提交/推送Git，未改变启停所有权或其他阶段范围。
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/docs/03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md
++++ docs/03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md
+@@ -2,7 +2,7 @@
+ 
+ 建立日期：2026-10-10；修订日期：2026-10-13  
+ 任务：ET3，分A契约/可行性与B实施/物理验收  
+-状态：**范围已确认；2026-10-12按用户澄清改为复用原生左右数量、共用宽度与原公式，不修改原生消息/规划算法；同冻结v6独立完整固定系列工程验收通过，特殊几何与原生身体扫掠边界已单列；现场视觉/交互核对与有限范围关闭确认待完成，尚未关闭**  
++状态：**范围已确认；2026-10-12按用户澄清改为复用原生左右数量、共用宽度与原公式，不修改原生消息/规划算法；同冻结v6独立完整固定系列、现场确认与安装态界面事务补验完成；ET3已按用户确认的有限记录范围验收关闭，特殊几何与原生身体扫掠边界保留**  
+ 控制面：[阶段基线](../01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)。前置：ET2。
+ 
+ 最新实施及失败边界见[ET3实施记录](Extra-Task-3实施与验证记录.md)。原审计与设计见[ET3A宽度链审计与实施设计](Extra-Task-3A宽度链审计与实施设计.md)。离线解析通过不代表真实实体道路或原生规划消费已验收。
+@@ -78,3 +78,5 @@
+ 2026-10-13用户正式采用：普通路段生成中心线相对原始中心线的最大平面偏差≤0.05m、实际路面边界相对原公式边界的偏差≤0.05m（不是车辆跟踪误差）；路口/断口派生区单列几何与可通行实测，不能掩盖偏差。已确认候选资源预算：含连接段几何片段≤2000、物理道路总长≤20km、含道路宽度的任一轴跨度≤4096m、UTF-8 XODR≤4MiB；超限拒绝且活动world不变，不承诺上限性能或任意高阶CPU有界。关键场景至少重复3次，正常运行非忽略碰撞与掉落为0。
+ 
+ 计划证据：`runs/extra-task-3/<日期>/`中的几何/映射报告、配置及hash、实体承载/路线真值、事务与失败日志、构建和资源采样。完成跨包构建、安装态消费者、真实道路联机及原阶段相关回归后关闭；未支持几何或性能边界必须明示。
++
++2026-10-13关闭补记：用户明确确认现场全部通过并按记录范围关闭，独立关闭审查及最后实际默认world/epoch3/健康/IDLE/制动通过。完整结论和有限范围见[ET3正式关闭记录](Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)，未改变本需求门槛，旧失败与候选物理待验收语义保留。
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md
++++ docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md
+@@ -1,8 +1,8 @@
+ # Extra Task 1 至 7 阶段需求基线与决定记录
+ 
+-建立日期：2026-10-10；修订日期：2026-10-12（Asia/Shanghai）  
++建立日期：2026-10-10；修订日期：2026-10-13（Asia/Shanghai）  
+ 版本：范围基线 v1.7
+-状态：**ET1已按既有范围验收，结论受追溯审计限定；ET2原范围及补充修订验收完成；ET3仿真侧实现及主要验证完成、整体验收未关闭；ET4～ET7未实施。**
++状态：**ET1已按既有范围验收，结论受追溯审计限定；ET2原范围及补充修订验收完成；ET3已按用户确认的有限记录范围验收关闭；ET4～ET7未实施。**
+ 前置与沿用边界：S0–S8及已纳入本基线的ET1按[2026-10-10追溯审计](../05_审计与复盘/S0-S8及ET1算法真实性追溯审计.md)限定沿用；S8行驶中原生障碍减速停车待重新验收，不能当作已满足前置。  
+ 核验：[v1.1审查报告](../../runs/requirements/20261010/algorithm-fidelity/review.json)；[v1.0报告](../../runs/requirements/20261010/et2-et7-baseline-review.json)及修订前快照保留。
+ 
+@@ -10,7 +10,7 @@
+ 
+ 2026-10-12 v1.7 文档补齐：用户要求总体文档与ET1～ET7扩展任务一一对应，故补入ET1阶段索引、既有需求决定和实施验收证据，统一两份文档名称及现行引用。ET1内容追溯2026-10-08已确认需求，不新增功能授权或改变验收门槛；保留D01～D25编号，ET1补录使用ET1-D01～07。
+ 
+-当前ET3状态见[实施与验证记录](../03_扩展任务/Extra-Task-3实施与验证记录.md)：配置事务、道路生成与主要联机验证已完成；用户确认CARLA能看清、RViz道路页能切换。急弯到点反馈、复杂几何及其余专项验收仍未关闭，用户计划次日继续验收。下列历次修订中的“未实施”“待验收”“下一项”保留当时事实，不覆盖本页最新状态。
++当前ET3状态见[实施与验证记录](../03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)：2026-10-13独立完整v6固定系列、现场确认、真实Qt应用往返及最终实际状态/独立审查通过，按记录有限范围关闭。b170身体扫掠越界与特殊区域/资源采样边界保留；ET4尚未开始。下列历次修订中的“未实施”“待验收”“下一项”保留当时事实，不覆盖本页最新状态。
+ 
+ 2026-10-12 v1.6 用户澄清：ET3不需要左右独立车道宽度或固定0.5m基础带，改用原生leftlanenum/rightlanenum/lanewidth及代码原公式；不扩展原生消息/业务算法。RViz配置、CARLA实体道路与实际消息消费保持一致，其他行为由现有算法决定。原初始参数左右各1、共用1.5m按原公式总宽4.5m，取代先前3.5m。此为用户明确修改产品要求，旧证据保留为历史，不将其改写成新公式已通过。ET3A配置事务/标准路面设计继续，ET3B未实施。
+ 
+@@ -144,3 +144,5 @@
+ 本轮没有修改生产源码、安全预算或业务判据；761 项源码、两张原图的六份 source/effective/XODR 几何及已保存 RViz 配置指纹不变。清理后独立 CARLA 全枚举仅有原实体 [24,25,26]，自有 49～69 交集为空；原障碍数组/点云为空，epoch 1、EDITABLE/IDLE、runtime fault=0、无控制授权、油门0/制动1、GP 完整清除。正常会话 `log/startup-20261010-163557/` 保持运行，用户当前未保存布局/相机调整保留，无需重启或重新构建。
+ 
+ 边界：GP RSS 从 173.691 增至 181.191 MiB（+7.5 MiB），原因未定位；不宣称资源恒定、无泄漏或无限期稳定。活动行驶/LP/任务录包、整机容量、物理碰撞检测、S8 原生障碍减速停车及全模块独立健康不由本轮证明。前三轮失败和原始日志均保留，不拼接不足 30 分钟的样本。ET3～ET7 尚未实施；下一项为 ET3A 原生宽度链审计与物理道路设计，接口/业务扩展仍须设计确认。此前“部分验证/阶段开放”段落为当时历史状态，最终状态以本节和最终覆盖报告为准。
++
++2026-10-13验收状态更新：ET3已按用户明确确认的记录有限范围关闭，未修改既有范围基线v1.7及需求门槛；正式证据见ET3实施记录“ET3正式关闭记录”和endpoint-catalogue-trial-20261013-173929/closure-summary-1.json。各阶段历史未实施/开放/失败记录保持各自日期有效，下一阶段不自动授权。
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/docs/工程迁移与当前开发状态.md
++++ docs/工程迁移与当前开发状态.md
+@@ -1,7 +1,9 @@
+ # 工程迁移与当前开发状态
+ 
+-日期：2026-10-10  
+-状态：**ET2 已按批准范围验收关闭；ET3–ET7 未实施、未验收。**
++建立日期：2026-10-10；当前状态更新：2026-10-13  
++状态：**ET2已按批准范围验收；ET3已按用户确认的有限记录范围验收关闭；ET4–ET7未实施。**
++
++最新ET3结论见[正式关闭记录](03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。以下迁移及历次阶段状态保留当时事实，不覆盖本页最新状态。
+ 唯一工程根目录：`/home/leador/planning_sim/`，同时是 Git 根目录。  
+ 证据：[`migration-manifest.json`](../runs/migration/20261010-115045/migration-manifest.json)、[`verification.json`](../runs/migration/20261010-115045/verification.json)。
+ 
+@@ -88,3 +90,8 @@
+ 
+ 
+ 2026-10-12 ET2补充修订实现与受影响验收完成：三色灯/折叠、原始选点、v2及v1兼容恢复、协调器统一加载/重置代次均已验证。169项Python回归、37项安装态诊断及真实规划/恢复/失败/取消检查通过；24次实际可见转换P95=430.370ms。旧30分钟负载不自动外推到新版；本轮未新增完整健康或权威GP事务归属，未推进ET3–ET7。最新证据见ET2实施记录与 runs/extra-task-2/20261012/revision-105555/result.json。
++
++
++## 2026-10-13 ET3验收关闭
++
++用户现场反馈明确全部通过并按已记录有限范围关闭。独立v6完整固定系列、真实Qt应用往返补验与最后实际默认/epoch3/五ready/IDLE/制动通过，独立关闭审查通过。当前会话startup-20261013-182706；正式关闭摘要在endpoint-catalogue-trial-20261013-173929/closure-summary-1.json。旧失败、原生b170身体扫掠及特殊/有限采样边界保留；ET4未自动开始。
+--- runs/extra-task-3/20261013/closure-20261013-094333/endpoint-catalogue-trial-20261013-173929/control-before-user-confirmed-closure/docs/README.md
++++ docs/README.md
+@@ -1,8 +1,8 @@
+ # docs 文档导航
+ 
+-整理日期：2026-10-12（Asia/Shanghai）
++整理日期：2026-10-13（Asia/Shanghai）
+ 
+-原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订实现与受影响验收完成，真实加载代次问题已修复。ET3仿真侧实现及主要联机验证完成，复杂几何与现场验收尚未关闭；ET4～ET7未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
++原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订实现与受影响验收完成，真实加载代次问题已修复。ET3已按用户确认的有限记录范围验收关闭，原生身体扫掠与特殊几何/有限采样边界保留；ET4～ET7未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
+ 
+ ## 快速入口
+ 
+@@ -31,8 +31,8 @@
+ | [ET1～ET7 阶段需求基线与决定记录](01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md) | v1.7，补齐ET1工作与既有决定；当前阶段顺序、决定与范围入口 |
+ | [ET1 动态地图原子切换需求](03_扩展任务/Extra-Task-1动态地图原子切换需求与验收标准.md) | 已实施的需求基线；既有结论按追溯审计限定 |
+ | [ET2 模块状态首页与全局规划故障需求](03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md) | 原批准范围已关闭；2026-10-12 补充修订实现与受影响验收完成；真实加载代次问题已修复 |
+-| [ET3 路段配置与物理道路需求](03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md) | ET3A继续配置事务/实体道路设计；复用左右数量、共用宽度及原公式，不改原生算法；ET3B已实现，主要联机验证通过；完整验收未关闭 |
+-| [ET3A 宽度链审计与实施设计](03_扩展任务/Extra-Task-3A宽度链审计与实施设计.md) | 原字段消费链、原公式与4.5m初始候选；原接口扩展提案已撤回；物理可行性继续核验 |
++| [ET3 路段配置与物理道路需求](03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md) | 已按记录有限范围验收关闭；复用左右数量、共用宽度及原公式，不改原生算法；最新结论/旧失败/边界见ET3实施记录 |
++| [ET3A 宽度链审计与实施设计](03_扩展任务/Extra-Task-3A宽度链审计与实施设计.md) | 原字段消费链、原公式与4.5m初始候选；原接口扩展提案已撤回；设计历史与最终v6有限验收分别见设计/实施记录 |
+ | [ET4 静态障碍形状与尺寸编辑需求](03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md) | 阶段需求，未实施、未验收 |
+ | [ET5 道路内静态绕障需求](03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md) | 原生能力待审计，算法缺口不自动授权改造；未实施、未验收 |
+ | [ET6 独立动态车与停车避碰需求](03_扩展任务/Extra-Task-6独立动态车与停车避碰需求与验收标准.md) | 运动与交互分阶段设计；未实施、未验收 |

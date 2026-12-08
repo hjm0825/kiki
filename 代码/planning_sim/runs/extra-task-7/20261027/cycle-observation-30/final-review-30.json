@@ -1,0 +1,76 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T10:31:15.529603+08:00",
+  "status": "FINITE_STAGE_OBSERVATION_IMPLEMENTED_BUILT_AND_INSTALLED_SAMPLE_VALIDATED_NOT_ET7_ACCEPTANCE",
+  "production_modified_by_reviewer": false,
+  "source_hashes": {
+    "ws/src/move_base/src/move_base.cpp": "a3fabdedeff6177ab3896278530a4cdc5f18c70e51650ae4aec3167e82fedd6e",
+    "ws/src/move_base/include/move_base/diagnostic_cycle_timing.hpp": "ee5e83ff19f8df2c433409b142609e0af3f7ea340db9cc8e386abeb7774fe889",
+    "ws/src/move_base/test/diagnostic_cycle_timing_test.cpp": "e66f0b848654e4948e20128ab9171da310a4f7633c75d26074346b2107dc94f3",
+    "ws/src/move_base/CMakeLists.txt": "308bbf6fdc038e79340ef12bad9f726f1c9386b779bc1080f5da2d3c1639cd60"
+  },
+  "scope_description_review": "New cycle_stage_timing_scope and source comments accurately distinguish observed wall segments, diagnostic/log/unlock overhead, excluded Work construction/final serialization, generic completion tail and whole-call time. Whole-call measurement semantics retained; numerical duration can change due to additional instrumentation.",
+  "build_evidence": {
+    "build": "build-final.log: move_base package finished; compiler warnings retained",
+    "registered_test": "ctest.log: diagnostic_cycle_timing_test1/1 passed",
+    "scope": "Affected package, not full28 package regression"
+  },
+  "auditor_review": {
+    "script": "audit-cycle-stages.py",
+    "sha256": "ff24b7eda83aebea2944693d77feb7496a0bdbef45a5a060f12ba90c7b91ae7a",
+    "missing_stage_caught": true,
+    "same_token_conflict_caught": true,
+    "invalid_partition_caught": true,
+    "key_value_length_mismatch_caught": true,
+    "loss_without_completion_caught": true,
+    "cache_disappearance_after_completion_caught": true,
+    "explicit_observer_and_authoritative_session_binding": true,
+    "sample_subset_limit_explicit": true,
+    "validation": "audit-cycle-stage-review-fixtures.json: seven synthetic cases match expectations; not production fault injection",
+    "initial_findings_fixed": "Key/value length and losses checked before missing-token skip; missing completion after previous completion now errors."
+  },
+  "live_review": {
+    "session": "/home/leador/planning_sim/log/startup-20261027-102728",
+    "orchestrator_terminal": true,
+    "scope": "Independent readback of real completed production source samples after run ended",
+    "observer_session_matches": true,
+    "move_base_snapshots": 198,
+    "unique_sampled_cycles": 117,
+    "independently_recomputed_errors": [],
+    "matches_audit_unique_count": true,
+    "audit_status": "PASS_SAMPLED_STAGE_PARTITIONS",
+    "installed_ui_text_samples": 174,
+    "whole_work_ns": {
+      "n": 117,
+      "min": 3642378,
+      "p95": 45033733,
+      "max": 55155417
+    },
+    "normal_stop_exit_code": 0,
+    "state_released": true,
+    "source_changes_during_run": [],
+    "installed_changes_during_run": [],
+    "pre_stop": {
+      "monotonic_ns": 3494488660405,
+      "launcher_poll": null,
+      "carla_signal11": false,
+      "carla_log_bytes": 0
+    },
+    "carla_signal11_after_stop": true
+  },
+  "limits": [
+    "Sampled latest completion cache, not every cycle retained; no all-call percentile claim",
+    "Timing additions do not establish zero instrumentation overhead or fully attribute old LP stall",
+    "No actual stalled move_base, input failure, dependency timeout or recovery verified by this normal sampled run",
+    "No final numerical gates approved or whole-cycle timeout capability added",
+    "Offscreen UI text is not on-site visual acceptance",
+    "Standalone physical/PlanningResult causal, resources and frame audits remain separate evidence"
+  ],
+  "evidence_hashes": {
+    "build-final.log": "f6fc6ada08de764e7c446e8ac1b3983bdf134acaa4a15d68ffb9e3d67b2365e8",
+    "ctest.log": "2a7aee81f3dd4dfaf811c7fbecf09602223bb6b05cf748678cfb86e6af068eed",
+    "stage-live/result.json": "604657852855ede5f833778743ff9ef82194eef65fca7cd05a3ea9d2a96e9626",
+    "stage-live/cycle-stage-audit.json": "3eac6d38a993abe7376a4bed929b30a9f7bb62329f71bce457b2b443bfb8434a",
+    "audit-cycle-stage-review-fixtures.json": "01cd574b5e561c53c84ff9742cd8205ab4f7bb2c5e0f909af6cd36b1acc3e41a"
+  }
+}

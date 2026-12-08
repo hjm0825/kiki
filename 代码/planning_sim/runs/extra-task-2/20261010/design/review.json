@@ -1,0 +1,79 @@
+{
+  "date": "2026-10-10",
+  "status": "DESIGN_REVIEW_COMPLETE_PENDING_USER_CONFIRMATION",
+  "scope": "ET2 source audit and implementation proposal only",
+  "reviewer": "Independent agent et2_design_review plus primary agent final self-review",
+  "independent_conclusion": "Design converged and may be submitted to user for message/interface and probe parameter confirmation; no implementation or runtime acceptance claimed",
+  "resolved_findings": [
+    {
+      "finding": "Strict context lacked TaskContext session/generation/hash/source identity",
+      "resolution": "Add four source fields; use data_plane_instance_id as only generation identity; extend scope to eight packages and all consumers"
+    },
+    {
+      "finding": "Retries reused a request object and could share ID",
+      "resolution": "Generate ID at each async_send_request, preserve parent/attempt, distinguish queue and execution, keep original 10s consumer timeout"
+    },
+    {
+      "finding": "Late retained snapshot could appear fresh",
+      "resolution": "Verify same host/boot/CLOCK_MONOTONIC; carry source generation age; old/duplicate samples do not reset freshness"
+    },
+    {
+      "finding": "KeepLast(1) cannot retain complete history",
+      "resolution": "Source appends events in per-instance file; coordinator records receipt/association only; truncation and gaps visible"
+    },
+    {
+      "finding": "Request recovery could rewrite old failed result",
+      "resolution": "Failed request immutable; same-identity new success updates presentation only; module and safety faults remain independent"
+    },
+    {
+      "finding": "No process-start event may exist on failed spawn",
+      "resolution": "Pre-register expected instances, distinguish launch exception/exit, unobserved start and actual node exit"
+    },
+    {
+      "finding": "Existing PlanFault evidence and caller stage can mutate",
+      "resolution": "Describe source semantics accurately; freeze diagnostic primary evidence; test evidence-key overwrite and child/caller stages"
+    },
+    {
+      "finding": "Initialization fault precedes normal readiness",
+      "resolution": "Set up diagnostic facility before config validation; heartbeat does not imply initialized"
+    },
+    {
+      "finding": "Two ambiguous age/recording sentences",
+      "resolution": "Use conservative generation age and distinguish each writer explicitly"
+    }
+  ],
+  "checks": {
+    "gp_code_reason_coverage": true,
+    "preexisting_files_unchanged": true,
+    "local_links_resolve": true,
+    "source_implementation_unchanged": true,
+    "design_only_status_explicit": true,
+    "user_gate_still_pending": true,
+    "no_source_or_runtime_mutation": true
+  },
+  "baseline_files_checked": 1069,
+  "functional_gp_failure_codes": 52,
+  "final_design_sha256": "795154368379097376cb542b7970cc4c52d751f68a97d8d39125f1fd20476122",
+  "initial_design": "design-before-review.md",
+  "initial_draft_checks": "document-checks.json",
+  "source_audit": "source-audit.json",
+  "code_catalog": "gp-code-catalog.csv",
+  "not_executed": [
+    "message/service changes",
+    "feature implementation",
+    "build",
+    "CARLA or ROS execution",
+    "runtime acceptance",
+    "Git commit or push"
+  ],
+  "pending_decisions": [
+    "Approve typed messages, planning service context and TaskContext identity migration",
+    "Approve probe-first parameter calibration",
+    "Clarify/rebuild any external callfreepath service if that chain is used"
+  ],
+  "remaining": [
+    "All ET2 implementation and real-consumer verification",
+    "T2-01 through T2-09 including negative evidence and UI layout",
+    "S8 native obstacle deceleration/stop re-acceptance remains pending"
+  ]
+}

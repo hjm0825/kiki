@@ -1,0 +1,68 @@
+--- before/runtime_node.py
++++ after/runtime_node.py
+@@ -925,7 +925,9 @@
+         stamp = _stamp(sim_seconds)
+         self._last_sim_seconds = sim_seconds
+         TickTiming.mark(before_truth_timing, 'MOTION_AFTER_TICK')
+-        self._motions.after_tick(snapshot, stamp)
++        motion_after_timing = TickTiming.start('EDIT_ACTORS_AND_STATE_BUILD')
++        self._motions.after_tick(snapshot, stamp, motion_after_timing)
++        motion_after_result = TickTiming.finish(motion_after_timing)
+         TickTiming.mark(before_truth_timing, 'CLOCK_PUBLISH')
+         self._publish_clock(stamp)
+         before_truth_result = TickTiming.finish(before_truth_timing)
+@@ -948,7 +950,7 @@
+                     self._auxiliary_display_warned = True
+             self._road_display_next = sim_seconds+1.0
+         timing_result = TickTiming.finish(diagnostic_timing)
+-        TickTiming.attach_before_truth(timing_result, before_truth_result)
++        TickTiming.attach_before_truth(timing_result, before_truth_result, motion_after_result)
+         elapsed = time.monotonic() - started
+         if getattr(self, '_module_diagnostics', None) is not None:
+             self._module_diagnostics.runtime_tick(frame=frame, sim_seconds=sim_seconds,
+--- before/motion_runtime.py
++++ after/motion_runtime.py
+@@ -10,6 +10,7 @@
+ from carla_sim_msgs.msg import MotionState,MotionStateArray,OperationStatus,SimStatus
+ from rclpy.qos import DurabilityPolicy
+ from .adapter_core import carla_actor_pose_from_rear_axle,rear_axle_pose_from_carla,box_corners_in_map,carla_velocity_to_base
++from .diagnostic_timing import TickTiming
+ from .motion_core import MotionProgress,MotionPhase
+ from .motion_ros import definition_from_message,definition_message
+ from .motion_route import vehicle_route_segments,steering_limit
+@@ -282,7 +283,7 @@
+                 progress.fault('MOTION_EXECUTION_FAILED: '+str(exc))
+                 self._brake_actor(actor,definition.kind)
+ 
+-    def after_tick(self,snapshot,stamp):
++    def after_tick(self,snapshot,stamp,diagnostic_timing=None):
+         r=self.r
+         sim=stamp.sec+stamp.nanosec*1e-9
+         if self.edit is not None:self._advance_edit(snapshot,sim)
+@@ -339,8 +340,11 @@
+                 state.direction.x=control.direction.x;state.direction.y=control.direction.y;state.direction.z=control.direction.z
+             result.objects.append(state)
+             item['last_state']=state
++        TickTiming.mark(diagnostic_timing, 'COLLISION_ASSOCIATION')
+         self._associate_collisions(result)
++        TickTiming.mark(diagnostic_timing, 'MOTION_STATE_PUBLISH')
+         self.publisher.publish(result)
++        TickTiming.mark(diagnostic_timing, 'MOTION_DIAGNOSTIC')
+         if getattr(r, '_module_diagnostics', None) is not None:
+             r._module_diagnostics.motion_frame(result)
+ 
+--- before/diagnostic_timing.py
++++ after/diagnostic_timing.py
+@@ -21,9 +21,11 @@
+             return None
+ 
+     @staticmethod
+-    def attach_before_truth(timing, detail):
++    def attach_before_truth(timing, detail, motion_detail=None):
+         """Attach one finished child partition; never add its costs to the parent."""
+         try:
++            if detail is not None and motion_detail is not None:
++                detail['motion_after_detail'] = motion_detail
+             if timing is not None:
+                 timing['before_truth_detail'] = detail if detail is not None else {
+                     'valid': False, 'scope': 'before-truth detail observation unavailable'}

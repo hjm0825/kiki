@@ -1,0 +1,19 @@
+..............F............................................              [100%]
+=================================== FAILURES ===================================
+_ test_noncontinuous_pair_is_reported_without_unbounded_fill[1.5707963267948966] _
+
+dot_angle = 1.5707963267948966
+
+    @pytest.mark.parametrize('dot_angle', [math.pi/2,math.pi/2+1e-6,math.pi])
+    def test_noncontinuous_pair_is_reported_without_unbounded_fill(dot_angle):
+        # Inward pair has dot >= 0.
+        a=endpoint_port(('NODE','n'),'a',1,'start',(0,0),(1,0),(1,1))
+        b=endpoint_port(('NODE','n'),'b',2,'start',(0,0),(-math.cos(dot_angle),math.sin(dot_angle)),(1,1))
+>       caps,audit=seam_connections([a,b]);assert not caps
+E       AssertionError: assert not [{'area_model': 'ENDPOINT_TANGENT_HALF_STRIPS_NOT_FULL_CURVED_SURFACE', 'connection_key': ('NODE', 'n'), 'coverage': '..._CURVED_SURFACE', 'connection_key': ('NODE', 'n'), 'coverage': 'FULL_DERIVED_STRIP_NOT_GAP_ONLY', 'edge_id': 'b', ...}]
+
+ws/src/carla_sim_adapter/test/test_road_seams.py:78: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261013/closure-20261013-094333/seam-v4-20261013/seams-tests-1.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_seams.py::test_noncontinuous_pair_is_reported_without_unbounded_fill[1.5707963267948966]
+1 failed, 58 passed in 0.16s

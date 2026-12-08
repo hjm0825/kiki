@@ -1,0 +1,80 @@
+{
+  "status": "PARTIAL_PLATFORM_VALIDATION_SCENE_RESTORED",
+  "scope": "Approved auxiliary A simulation construction; no native LP/PP/tracker edits, no driving or StartTask in this validation",
+  "approved_decision": "Native defects recorded/deferred; R1 NOT APPROVED; tracker 0.25 retained; ET5 OPEN/V1 not passed/V2 V3 not entered",
+  "visual": {
+    "status": "ACTUAL_GUI_OBSERVED_USER_ACCEPTANCE_PENDING",
+    "old_rviz": "rviz-selected-road.png",
+    "aux_rviz": "rviz-aux-selected-verified.png",
+    "aux_full_map": "rviz-aux-full-map-verified.png",
+    "old_carla": "carla-frame-before.png",
+    "aux_carla": "carla-aux.png",
+    "finding": "Existing view center (-35,-335) was outside actual map bounds; reading roads and focusing all/selected restored visible map without product edits. Orange auxiliary outlines/hatching visible in RViz. CARLA surface marks visible; perceived color/clarity awaits user judgement. Inner bend folds remain visible and are not physical continuity proof."
+  },
+  "idle": "idle-comparison.json",
+  "idle_limits": [
+    "30s old and 60s auxiliary separate sessions, different duration and concurrent desktop applications",
+    "Observed backend status/clock/execution gate only; tracker no_task_lease, no direct lease protocol audit",
+    "21 obstacle IDs/actors checked at start, not continuous real pose/shape audit",
+    "No task/obstacle/marker freshness assertion; no long-duration, driving, frame-time or triangle-count acceptance"
+  ],
+  "rejections": {
+    "evidence": "rejections.json",
+    "stale_save": "STALE_SCENE_EPOCH; no file created",
+    "wrong_world_load": "Queued then terminal FAILED SCENE_WORLD_MISMATCH",
+    "observation": "No change observed in active pointer, scene epoch, world ID/hash or 21 actor identities over 2 seconds; not full pose/size or transient side-effect proof",
+    "rerun_warning": "Historical script must not be rerun on restored original world; first verify source world differs from active world."
+  },
+  "restore_comparison": "Public saved-state exact map/control/goal/simulation and IDs/type/asset/scale; dimensions <5mm, XY <1cm, yaw <0.1deg. Separate actual world hash and entity existence checks; not direct per-actor full transform/dimension comparison.",
+  "ui_followup": {
+    "file": "ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp",
+    "finding": "Timeout sets waiting scene status, fresh status branch does not clear note; source-supported residual-label issue, not proof of disconnected backend. No fix in this validation."
+  },
+  "failed_attempts": [
+    "old-idle-1: observer queried wrong parameter max_speed_mps; production unchanged, corrected observer uses speed_limit_mps",
+    "Non-foreground or wrong-application captures are INVALID for visual acceptance, including rviz-aux-full-map-2.png; focused verified captures supersede evidence use only, originals retained. GUI helper now checks focus before every action and final capture.",
+    "Final exact pointer byte/hash check differed only in normal commit timestamp; semantic identity fields restored. Timestamp was not edited to manufacture equality."
+  ],
+  "recovery_snapshot": "user-scene-before-reload-v4.json",
+  "layout_snapshot": "user-layout-before.rviz",
+  "independent_review": {
+    "reviewer": "/root/review_auxiliary_design",
+    "result": "Observation scope and restore wording narrowed as requested; route marker display enabled; actual auxiliary namespace rendered in final screenshot",
+    "final_evidence": "independent-review.json",
+    "final_status": "NO_NEW_BLOCKER_FOR_LIMITED_REPORT"
+  },
+  "remaining": [
+    "User visual confirmation",
+    "Complete performance/load/stability budget",
+    "Remaining support coverage and independent edit/interlock/abnormal-cancel scenarios",
+    "Native defects deferred; full ET5/V1 cannot be closed"
+  ],
+  "final_restore": {
+    "result": "restore-after-visual/restoration-result.json",
+    "status": "PASS_ACTUAL_BASELINE_RESTORED",
+    "continuous": "final-continuous-readback.json",
+    "continuous_status": "PASS_FRESH_CONTINUOUS_RESTORED",
+    "normal_session": "log/startup-20261015-112601/"
+  },
+  "protected_files": {
+    "count": 89,
+    "production_count": 88,
+    "changed": [
+      "maps/active_map.json"
+    ],
+    "active_pointer_equal_initial": false,
+    "active_pointer_identity_restored": true,
+    "pointer_changes": {
+      "committed_at": {
+        "before": "2026-10-15T02:06:44.993953+00:00",
+        "after": "2026-10-15T03:26:01.858473+00:00"
+      }
+    },
+    "production_changed": []
+  },
+  "layout": {
+    "backup": "user-layout-before.rviz",
+    "status": "EXPLICIT_RELOAD_UNCONFIRMED",
+    "details": "Normal RViz restarted with its default config; explicit original-layout load reached unsaved temporary-view confirmation, then focus checks aborted. Installed config not intentionally saved. Do not claim exact layout restoration."
+  }
+}

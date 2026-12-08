@@ -1,0 +1,6 @@
+string junction_id
+PolygonMsg junction_boundary
+float64 start_s_on_global_path
+float64 end_s_on_global_path
+bool has_stop_line
+bool has_conflict_zone

@@ -1,0 +1,924 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py
+@@ -22,7 +22,7 @@
+ from .obstacle_shapes import validate_shape
+ from .motion_core import MotionDefinition
+ 
+-SCENE_SCHEMA_VERSION = 5
++SCENE_SCHEMA_VERSION = 6
+ DEFAULT_ROUTE_TOLERANCE_M = 0.75
+ DEFAULT_HEADING_TOLERANCE_RAD = math.radians(45.0)
+ 
+@@ -301,14 +301,18 @@
+     max_speed_mps: float = 1.0
+     requested_initial_pose: Optional[Pose2D] = None
+     dynamic_objects: list[MotionDefinition] = field(default_factory=list)
++    task_start_motion_ids: list[str] = field(default_factory=list)
+ 
+     def to_dict(self) -> dict[str, Any]:
++        validate_task_motion_ids(self.task_start_motion_ids, self.dynamic_objects)
+         map_data = asdict(self.map)
+         if not self.map.bundle_id:
+             map_data.pop("bundle_id")
+             map_data.pop("world_sha256")
+         return {
+             "schema_version": SCENE_SCHEMA_VERSION,
++            "path_base": "scene_directory",
++            "task_start_motion_ids": list(self.task_start_motion_ids),
+             "scene_name": self.scene_name,
+             "map": map_data,
+             "vehicle": {
+@@ -351,6 +355,25 @@
+     return digest.hexdigest()
+ 
+ 
++def validate_task_motion_ids(ids, definitions):
++    if (not isinstance(ids, list) or any(not isinstance(value, str) or not value for value in ids)
++            or len(ids) != len(set(ids)) or not set(ids).issubset({d.object_id for d in definitions})):
++        raise SceneError('TASK_MOTIONS_INVALID', 'task_start_motion_ids must be unique dynamic object IDs')
++
++
++def scene_resource_path(value, scene_path, *, legacy=False):
++    """Only v6 declares a base; never infer a legacy resource from process cwd."""
++    if not isinstance(value, str) or not value:
++        raise SceneError('SCENE_PATH_INVALID', 'scene resource path must be a nonempty string')
++    resource = Path(value).expanduser()
++    if not resource.is_absolute():
++        if legacy:
++            raise SceneError('SCENE_PATH_BASE_REQUIRED',
++                             'legacy relative resource needs explicit migration to scene_directory v6')
++        resource = scene_path.parent / resource
++    return resource.resolve()
++
++
+ class SceneStore:
+     """Strict, deterministic scene serialization (JSON is valid YAML 1.2)."""
+ 
+@@ -358,7 +381,12 @@
+     def save(path: Path, document: SceneDocument) -> None:
+         path = path.expanduser().resolve()
+         path.parent.mkdir(parents=True, exist_ok=True)
+-        payload = json.dumps(document.to_dict(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
++        data = document.to_dict()
++        data['map']['effective_path'] = os.path.relpath(
++            scene_resource_path(document.map.effective_path, path), path.parent)
++        data['vehicle']['spec_path'] = os.path.relpath(
++            scene_resource_path(document.vehicle_spec_path, path), path.parent)
++        payload = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+         descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent, text=True)
+         try:
+             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+@@ -375,26 +403,31 @@
+ 
+     @staticmethod
+     def load(path: Path, *, verify_map_hash: bool = True) -> SceneDocument:
++        path = path.expanduser().resolve()
+         try:
+-            root = json.loads(path.expanduser().read_text(encoding="utf-8"))
++            root = json.loads(path.read_text(encoding="utf-8"))
+         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+             raise SceneError("SCENE_READ_FAILED", str(exc)) from exc
+-        if not isinstance(root, dict) or type(root.get("schema_version")) is not int or root["schema_version"] not in (1, 2, 3, 4, 5):
+-            raise SceneError("SCHEMA_VERSION_UNSUPPORTED", "scene schema_version must be 1, 2, 3, 4 or 5")
++        if not isinstance(root, dict) or type(root.get("schema_version")) is not int or root["schema_version"] not in (1, 2, 3, 4, 5, 6):
++            raise SceneError("SCHEMA_VERSION_UNSUPPORTED", "scene schema_version must be 1, 2, 3, 4, 5 or 6")
+         try:
+             if not isinstance(root['control'],dict):
+                 raise SceneError('SCHEMA_INVALID','control must be a mapping')
+-            if root['schema_version']==5 and not isinstance(root.get('dynamic_objects'),list):
+-                raise SceneError('SCHEMA_INVALID','v5 dynamic_objects must be an array')
+-            if root['schema_version']==5 and (
++            if root['schema_version']>=5 and not isinstance(root.get('dynamic_objects'),list):
++                raise SceneError('SCHEMA_INVALID','v5+ dynamic_objects must be an array')
++            if root['schema_version']>=5 and (
+                     root['control'].get('speed_source')!='native_trajectory'
+                     or root['control'].get('forward_only') is not True
+                     or 'max_speed_mps' in root['control']):
+-                raise SceneError('SCHEMA_INVALID','v5 ego control must use native trajectory speed without an external speed cap')
++                raise SceneError('SCHEMA_INVALID','v5+ ego control must use native trajectory speed without an external speed cap')
++            if root['schema_version'] == 6 and root.get('path_base') != 'scene_directory':
++                raise SceneError('SCENE_PATH_BASE_REQUIRED', 'v6 requires path_base=scene_directory')
+             map_data, vehicle, goal = root["map"], root["vehicle"], root["goal"]
+             if not isinstance(goal.get("route_element_id"), str):
+                 raise SceneError("SCHEMA_INVALID", "goal.route_element_id must be a string (empty allowed in v2)")
+             map_record = MapRecord(**map_data)
++            map_record.effective_path = str(scene_resource_path(
++                map_record.effective_path, path, legacy=root['schema_version'] < 6))
+             if root['schema_version'] == 3 or (root['schema_version'] >= 4 and (map_record.bundle_id or map_record.world_sha256)):
+                 for value in (map_record.bundle_id, map_record.world_sha256):
+                     if not isinstance(value, str) or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+@@ -405,7 +438,8 @@
+                 scene_name=str(root["scene_name"]),
+                 map=map_record,
+                 vehicle_blueprint_id=str(vehicle["blueprint_id"]),
+-                vehicle_spec_path=str(vehicle["spec_path"]),
++                vehicle_spec_path=str(scene_resource_path(
++                    vehicle["spec_path"], path, legacy=root['schema_version'] < 6)),
+                 initial_pose=Pose2D.from_dict(vehicle["initial_pose_map_xy_yaw"], "vehicle.initial_pose"),
+                 goal_pose=Pose2D.from_dict(goal["pose_map_xy_yaw"], "goal.pose"),
+                 goal_route_element_id=str(goal["route_element_id"]),
+@@ -429,10 +463,12 @@
+                 max_speed_mps=(_finite(root["control"]["max_speed_mps"], "control.max_speed_mps")
+                                if root['schema_version']<5 else 1.0),
+                 dynamic_objects=([MotionDefinition.from_dict(item) for item in root['dynamic_objects']]
+-                                 if root['schema_version']==5 else []),
++                                 if root['schema_version']>=5 else []),
++                task_start_motion_ids=(root['task_start_motion_ids'] if root['schema_version'] == 6 else []),
+             )
+         except (KeyError, TypeError, ValueError) as exc:
+             raise SceneError("SCHEMA_INVALID", str(exc)) from exc
++        validate_task_motion_ids(document.task_start_motion_ids, document.dynamic_objects)
+         if len({o.obstacle_id for o in document.obstacles}) != len(document.obstacles):
+             raise SceneError('OBSTACLE_ID_DUPLICATE', 'scene contains duplicate obstacle IDs')
+         ids=[o.object_id for o in document.dynamic_objects]+[o.obstacle_id for o in document.obstacles]
+@@ -469,6 +505,7 @@
+         self.goal: Optional[RouteCandidate] = None
+         self.obstacles: dict[str, ObstacleRecord] = {}
+         self.dynamic_objects: dict[str, MotionDefinition] = {}
++        self.task_start_motion_ids: list[str] = []
+         self.task_id = ""
+         self.fault_reason = ""
+ 
+@@ -495,6 +532,7 @@
+         self.goal = None
+         self.obstacles.clear()
+         self.dynamic_objects.clear()
++        self.task_start_motion_ids.clear()
+         self.task_id = ""
+         self.fault_reason = ""
+         self.mode = SceneMode.EDITABLE
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -194,6 +194,7 @@
+         self._start_pending = False
+         self._recording_request = None
+         self._recording_future = None
++        self._task_motion_preparing = False
+         generation = self.get_parameter('recording_generation').value
+         self._recording_generation = generation
+         self._recording_client = (self.create_client(PrepareTaskRecording, service_name(generation))
+@@ -806,6 +807,7 @@
+                 goal_route_element_id=self._state.goal.route_element_id,
+                 obstacles=list(self._state.obstacles.values()),
+                 dynamic_objects=list(self._state.dynamic_objects.values()),
++                task_start_motion_ids=list(self._state.task_start_motion_ids),
+             )
+             SceneStore.save(Path(request.output_path), document)
+             self._publish_operation(
+@@ -1029,6 +1031,7 @@
+                     restore["document"].goal_pose,
+                     restore["document"].goal_route_element_id, None, "",
+                 )
++                self._state.task_start_motion_ids = list(restore["document"].task_start_motion_ids)
+                 operation_id = restore["operation_id"]
+                 self._restore = None
+                 self._state.mode = SceneMode.EDITABLE
+@@ -1102,6 +1105,8 @@
+             if self._start_pending:
+                 raise SceneError("TASK_START_BUSY", "a task start is already pending")
+             self._state._require_editable(request.scene_epoch)
++            if getattr(getattr(self, '_motions', None), 'task_start', None) is not None:
++                raise SceneError('TASK_MOTIONS_BUSY', 'previous task motion preparation is still settling')
+             if self._state.initial_pose is None or self._state.goal is None:
+                 raise SceneError("SCENE_INCOMPLETE", "initial pose and goal are required")
+             self._require_task_dependencies()
+@@ -1182,6 +1187,8 @@
+             return
+         if time.monotonic_ns() >= request.deadline_monotonic_ns:
+             self._abort_recording_preparation('RECORDING_PREPARE_TIMEOUT', 'recording preparation exceeded 10 seconds')
++        elif getattr(self, '_task_motion_preparing', False):
++            return  # Keep the original recording deadline while motion truth is pending.
+         elif self._recording_future is None and self._recording_client.service_is_ready():
+             try:
+                 self._recording_future = self._recording_client.call_async(request)
+@@ -1191,8 +1198,9 @@
+                 self._abort_recording_preparation('RECORDING_PREPARE_FAILED', str(exc))
+ 
+     def _recording_prepared(self, request, future):
+-        if getattr(self, '_recording_request', None) is not request:
+-            return  # Canceled/expired/replaced requests never dispatch an action.
++        if (getattr(self, '_recording_request', None) is not request
++                or getattr(self, '_task_motion_preparing', False)):
++            return  # Canceled/expired/replaced/duplicate replies never dispatch an action.
+         try:
+             response = future.result()
+             if time.monotonic_ns() >= request.deadline_monotonic_ns:
+@@ -1204,15 +1212,49 @@
+         except Exception as exc:
+             self._abort_recording_preparation(getattr(exc, 'code', 'RECORDING_PREPARE_FAILED'), str(exc))
+             return
++        ids = getattr(self._state, 'task_start_motion_ids', [])
++        if ids:
++            self._task_motion_preparing = True
++            self._phase_clock.transition(PhaseCode.IDLE, 'waiting for configured task motions')
++            self._publish_context(control_allowed=False)
++            try:
++                self._motions.begin_task_start(
++                    ids, request.context.scene_epoch,
++                    lambda: self._task_motions_ready(request),
++                    lambda code, detail: self._abort_recording_preparation(code, detail)
++                    if self._recording_request is request else None)
++            except Exception as exc:
++                self._abort_recording_preparation(getattr(exc, 'code', 'MOTION_OUTCOME_UNKNOWN'), str(exc))
++            return
+         self._recording_request = None
+         self._recording_future = None
+         self._send_prepared_task(request.operation_id, request.context.task_id)
+ 
++    def _task_motions_ready(self, request):
++        if self._recording_request is not request or not self._task_motion_preparing:
++            return
++        try:
++            if time.monotonic_ns() >= request.deadline_monotonic_ns:
++                raise SceneError('RECORDING_PREPARE_TIMEOUT', 'motion preparation exceeded recording deadline')
++            self._state._require_editable(request.context.scene_epoch)
++            self._require_task_dependencies()
++        except Exception as exc:
++            self._abort_recording_preparation(getattr(exc, 'code', 'TASK_MOTIONS_FAILED'), str(exc))
++            return
++        self._recording_request = self._recording_future = None
++        self._task_motion_preparing = False
++        self._send_prepared_task(request.operation_id, request.context.task_id)
++        if self._state.mode == SceneMode.FAULT:
++            self._motions.abort_task_start()
++
+     def _abort_recording_preparation(self, code, detail, *, canceled=False):
+         request = self._recording_request
+         if request is None:
+             return
+         self._recording_request = None  # Invalidate before any callback can run.
++        if getattr(self, '_task_motion_preparing', False):
++            self._task_motion_preparing = False
++            self._motions.abort_task_start()
+         future, self._recording_future = self._recording_future, None
+         if future is not None:
+             future.cancel()
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
+@@ -15,6 +15,7 @@
+ class SceneMotions:
+     def __init__(self, node):
+         self.node = node
++        self.task_start = None
+         self.latest = None
+         self.wall = -math.inf
+         self.pending = set()
+@@ -41,12 +42,13 @@
+         for state in message.objects:
+             self.starting.discard(state.motion_id)
+             self.start_deadlines.pop(state.motion_id,None)
++        self._poll_task_start()
+         if self.all_stopped() and not self.pending and not self.starting:
+             self.node._release_scene_owner('motions')
+         self.node._publish_obstacles()
+ 
+     def all_stopped(self):
+-        return (self.latest is not None and self.latest.scene_epoch == self.node._state.scene_epoch
++        return (getattr(self, 'task_start', None) is None and self.latest is not None and self.latest.scene_epoch == self.node._state.scene_epoch
+                 and time.monotonic()-self.wall < .5
+                 and all(s.stopped and s.phase not in ('STARTING', 'RUNNING', 'STOPPING')
+                         for s in self.latest.objects)
+@@ -68,6 +70,7 @@
+             self.node._publish_operation(operation,OperationStatus.FAILED,
+                 error_code='MOTION_OUTCOME_UNKNOWN',message=self.node._state.fault_reason)
+             # Fault retains the process interlock. A late reply must not commit.
++        self._poll_task_start()
+ 
+     @observe_service(owner_attribute='node')
+     def configure(self, request, response):
+@@ -77,7 +80,7 @@
+     def control(self, request, response):
+         return self._submit(request, response, configure=False)
+ 
+-    def _submit(self, request, response, *, configure):
++    def _submit(self, request, response, *, configure, task_batch=None):
+         node = self.node
+         operation = node._operation_id('motion')
+         response.operation_id = operation
+@@ -97,7 +100,10 @@
+                 node._require_scene_idle()
+                 node._state._require_editable(request.scene_epoch)
+             elif request.command == 'start':
+-                node._require_scene_idle(require_motions_stopped=False)
++                if task_batch is None:
++                    node._require_scene_idle(require_motions_stopped=False)
++                elif task_batch is not getattr(self, 'task_start', None) or task_batch['aborted']:
++                    raise SceneError('TASK_MOTIONS_RETIRED', 'task motion preparation is no longer active')
+                 if node._state.mode not in (SceneMode.EDITABLE, SceneMode.RUNNING):
+                     raise SceneError('MOTION_START_REJECTED', 'scene is stopping or faulted')
+             elif request.command != 'stop':
+@@ -112,9 +118,15 @@
+                 raise SceneError('SCENE_TRANSACTION_BUSY', 'map/restore transaction owns the scene')
+             self.pending.add(operation)
+             self.deadlines[operation]=time.monotonic()+(18. if physical else 8.)
++            if task_batch is not None and request.command == 'start':
++                task_batch['objects'][object_id]['submitted'] = True
+             future = client.call_async(request)
+             future.add_done_callback(lambda done: self._finish(
+                 operation, request, definition, physical, done))
++            if task_batch is not None:
++                stop_sequence = task_batch['objects'][object_id]['stop_sequence']
++                future.add_done_callback(lambda done: self._task_motion_reply(
++                    task_batch, object_id, request.command, stop_sequence, done))
+             node._publish_operation(operation, OperationStatus.APPLYING,
+                                     message=f'motion {command}: awaiting runtime truth',object_id=object_id)
+             return node._accepted(response, operation, 'motion operation accepted; awaiting runtime truth')
+@@ -153,6 +165,9 @@
+                 node._state.dynamic_objects[definition.object_id] = definition
+             elif request.command == 'delete':
+                 node._state.dynamic_objects.pop(request.object_id, None)
++                ids = getattr(node._state, 'task_start_motion_ids', [])
++                if request.object_id in ids:
++                    ids.remove(request.object_id)
+             elif request.command == 'start':
+                 seen = self.latest and self.latest.scene_epoch == request.scene_epoch and any(
+                     s.object_id == object_id and s.actor_id == result.actor_id and
+@@ -178,3 +193,161 @@
+                 node._end_physical_edit(operation)
+             elif self.all_stopped():
+                 node._release_scene_owner('motions')
++
++
++    def begin_task_start(self, object_ids, epoch, ready, failed):
++        """Coordinate existing motion services; runtime still owns every actor."""
++        if getattr(self, 'task_start', None) is not None:
++            raise SceneError('TASK_MOTIONS_BUSY', 'previous motion preparation has not settled')
++        if (not object_ids or len(set(object_ids)) != len(object_ids)
++                or not set(object_ids).issubset(self.node._state.dynamic_objects)):
++            raise SceneError('TASK_MOTIONS_INVALID', 'expected unique configured dynamic object IDs')
++        if (epoch != self.node._state.scene_epoch or self.latest is None
++                or self.latest.scene_epoch != epoch or time.monotonic()-self.wall >= .5
++                or self.pending or self.starting):
++            raise SceneError('TASK_MOTIONS_NOT_READY', 'fresh stopped motion truth is required')
++        states = {state.object_id: state for state in self.latest.objects}
++        if len(states) != len(self.latest.objects):
++            raise SceneError('TASK_MOTIONS_NOT_READY', 'ambiguous motion truth')
++        entries = {}
++        for object_id in object_ids:
++            state = states.get(object_id)
++            if (state is None or state.scene_epoch != epoch or not state.actor_id or not state.stopped
++                    or state.phase not in ('IDLE', 'STOPPED')):
++                raise SceneError('TASK_MOTIONS_NOT_READY', 'object is not ready to start: '+object_id)
++            entries[object_id] = dict(actor=state.actor_id, old_motion=state.motion_id,
++                submitted=False, replied=False, motion='', deadline=time.monotonic()+8.,
++                stop_sequence=0, stop_confirmed=False, stop_motion='', stop_after=0.)
++        if not self.node._acquire_scene_owner('motions'):
++            raise SceneError('SCENE_TRANSACTION_BUSY', 'cannot acquire motion ownership')
++        batch = dict(epoch=epoch, objects=entries, ready=ready, failed=failed,
++                     aborted=False, after=self._motion_stamp(), error='')
++        self.task_start = batch
++        for object_id in object_ids:
++            if batch['aborted']:
++                break
++            request = ControlMotion.Request(scene_epoch=epoch, object_id=object_id, command='start')
++            response = self._submit(request, ControlMotion.Response(), configure=False, task_batch=batch)
++            if not response.accepted:
++                self._fail_task_start(batch, response.error_code or 'TASK_MOTIONS_FAILED', response.message)
++                break
++
++    def _motion_stamp(self):
++        if self.latest is None:
++            return -math.inf
++        return self.latest.header.stamp.sec + self.latest.header.stamp.nanosec*1e-9
++
++    def _fail_task_start(self, batch, code, detail):
++        if self.task_start is not batch or batch['aborted']:
++            return
++        if code == 'MOTION_OUTCOME_UNKNOWN':
++            self.node._state.fault('task motion outcome unknown: '+detail)
++            self.node._publish_context(control_allowed=False)
++        self.abort_task_start()
++        batch['error'] = detail
++        batch['failed'](code, detail)
++
++    def abort_task_start(self):
++        batch = getattr(self, 'task_start', None)
++        if batch is None or batch['aborted']:
++            return
++        batch['aborted'] = True  # Invalidate task dispatch before any service callback.
++        for object_id, item in batch['objects'].items():
++            if item['submitted']:
++                self._stop_task_motion(batch, object_id)
++        self._poll_task_start()
++
++    def _stop_task_motion(self, batch, object_id):
++        item = batch['objects'][object_id]
++        item['stop_sequence'] += 1
++        item['stop_confirmed'] = False
++        request = ControlMotion.Request(scene_epoch=batch['epoch'], object_id=object_id, command='stop')
++        response = self._submit(request, ControlMotion.Response(), configure=False, task_batch=batch)
++        if not response.accepted:
++            self.node._state.fault('task motion stop outcome unknown: '+response.message)
++            self.node._publish_context(control_allowed=False)
++
++    def _task_motion_reply(self, batch, object_id, command, stop_sequence, future):
++        if getattr(self, 'task_start', None) is not batch:
++            return
++        item = batch['objects'][object_id]
++        was_aborted = batch['aborted']
++        if command == 'stop' and stop_sequence != item['stop_sequence']:
++            return  # An older stop cannot confirm a later start/stop ordering.
++        try:
++            result = future.result()
++            if command == 'start':
++                item['replied'] = True
++            if result is None or not result.accepted:
++                raise SceneError(getattr(result, 'error_code', '') or 'TASK_MOTIONS_FAILED',
++                                 getattr(result, 'message', '') or 'empty motion reply')
++            if result.actor_id != item['actor'] or (command == 'start' and
++                    (not result.motion_id or result.motion_id == item['old_motion'])):
++                raise SceneError('MOTION_OUTCOME_UNKNOWN', 'runtime reply has a different actor/motion identity')
++            if command == 'start':
++                if not batch['aborted'] and time.monotonic() >= item['deadline']:
++                    raise SceneError('MOTION_OUTCOME_UNKNOWN', 'motion start reply arrived after deadline')
++                item['motion'] = result.motion_id
++                item['deadline'] = time.monotonic()+5.
++            else:
++                item['stop_confirmed'] = True
++                item['stop_motion'] = result.motion_id
++                item['stop_after'] = self._motion_stamp()
++        except Exception as exc:
++            if command == 'start':
++                item['replied'] = True
++            code = getattr(exc, 'code', 'MOTION_OUTCOME_UNKNOWN')
++            if command == 'stop' or code == 'MOTION_OUTCOME_UNKNOWN':
++                self.node._state.fault('task motion outcome unknown: '+str(exc))
++                self.node._publish_context(control_allowed=False)
++            self._fail_task_start(batch, code, str(exc))
++        if was_aborted and command == 'start':
++            # A start may execute after an earlier stop: stop again after its reply.
++            self._stop_task_motion(batch, object_id)
++        self._poll_task_start()
++
++    def _poll_task_start(self):
++        batch = getattr(self, 'task_start', None)
++        if batch is None:
++            return
++        now = time.monotonic()
++        if not batch['aborted']:
++            expired = any(now >= item['deadline'] for item in batch['objects'].values())
++            if expired or self.node._state.mode == SceneMode.FAULT or batch['epoch'] != self.node._state.scene_epoch:
++                self.node._state.fault('task motion start outcome unknown or expired')
++                self.node._publish_context(control_allowed=False)
++                self._fail_task_start(batch, 'MOTION_OUTCOME_UNKNOWN', self.node._state.fault_reason)
++                return
++        if (self.latest is None or self.latest.scene_epoch != batch['epoch']
++                or batch['epoch'] != self.node._state.scene_epoch or now-self.wall >= .5):
++            return
++        states = {state.object_id: state for state in self.latest.objects}
++        if len(states) != len(self.latest.objects):
++            return
++        stamp = self._motion_stamp()
++        for object_id, item in batch['objects'].items():
++            if batch['aborted'] and not item['submitted']:
++                continue
++            state = states.get(object_id)
++            if state is None:
++                return
++            if state.actor_id != item['actor'] or state.scene_epoch != batch['epoch']:
++                if not batch['aborted']:
++                    self._fail_task_start(batch, 'MOTION_OUTCOME_UNKNOWN', 'motion actor changed during preparation')
++                return
++            if batch['aborted']:
++                if (not item['replied'] or not item['stop_confirmed'] or stamp <= item['stop_after']
++                        or state.motion_id != item['stop_motion'] or not state.stopped
++                        or state.phase in ('STARTING', 'RUNNING', 'STOPPING')):
++                    return
++            elif (not item['motion'] or stamp <= batch['after']
++                  or state.motion_id != item['motion'] or state.phase != 'RUNNING'):
++                return
++        if batch['aborted']:
++            self.task_start = None
++            if self.all_stopped():
++                self.node._release_scene_owner('motions')
++        else:
++            batch['ready']()
++            if self.task_start is batch and not batch['aborted']:
++                self.task_start = None
+--- before/ws/src/carla_sim_adapter/test/test_scene_core.py
++++ ws/src/carla_sim_adapter/test/test_scene_core.py
+@@ -257,7 +257,7 @@
+     document.goal_route_element_id = ''
+     SceneStore.save(scene_path, document)
+     raw = json.loads(scene_path.read_text())
+-    assert raw['schema_version'] == 5
++    assert raw['schema_version'] == 6
+     assert raw['goal']['route_element_id'] == ''
+     loaded = SceneStore.load(scene_path)
+     assert loaded.requested_initial_pose == document.requested_initial_pose
+@@ -290,7 +290,7 @@
+     assert invalid.value.code == 'SCHEMA_INVALID'
+ 
+ 
+-@pytest.mark.parametrize('invalid_version', [True, 0, 6, '2'])
++@pytest.mark.parametrize('invalid_version', [True, 0, 7, '2'])
+ def test_scene_rejects_unknown_or_malformed_version(tmp_path, invalid_version):
+     scene_path = tmp_path / 'bad.json'
+     scene_path.write_text(json.dumps({'schema_version': invalid_version}))
+--- before/ws/src/carla_sim_adapter/test/test_scene_v5.py
++++ ws/src/carla_sim_adapter/test/test_scene_v5.py
+@@ -5,7 +5,7 @@
+ from test_motion_core import definition
+ 
+ 
+-def test_v5_retains_mixed_initial_definitions_and_native_ego_policy(tmp_path):
++def test_v6_retains_mixed_initial_definitions_and_native_ego_policy(tmp_path):
+     map_path=tmp_path/'map.json';write_map(map_path)
+     doc=complete_document(map_path)
+     doc.dynamic_objects=[definition('vehicle',object_id='car-1'),
+@@ -15,7 +15,7 @@
+     restored=SceneStore.load(path)
+     assert restored.dynamic_objects==doc.dynamic_objects
+     raw=json.loads(saved)
+-    assert raw['schema_version']==5
++    assert raw['schema_version']==6
+     assert raw['control']=={'forward_only':True,'speed_source':'native_trajectory'}
+     assert path.read_bytes()==saved
+ 
+@@ -47,3 +47,79 @@
+     else:raw['control']['max_speed_mps']=.25
+     path=tmp_path/'invalid.json';path.write_text(json.dumps(raw))
+     with pytest.raises(SceneError):SceneStore.load(path)
++
++
++@pytest.mark.parametrize('version', [5, 6])
++def test_motion_start_selection_is_explicit_and_legacy_never_autostarts(tmp_path, version):
++    map_path=tmp_path/'map.json';write_map(map_path)
++    doc=complete_document(map_path);doc.dynamic_objects=[definition()]
++    doc.task_start_motion_ids=['dynamic-1']
++    raw=doc.to_dict();raw['schema_version']=version
++    path=tmp_path/'scene.json';path.write_text(json.dumps(raw));before=path.read_bytes()
++    loaded=SceneStore.load(path)
++    assert loaded.task_start_motion_ids == (['dynamic-1'] if version == 6 else [])
++    assert path.read_bytes()==before
++
++
++@pytest.mark.parametrize('ids', [[''], ['missing'], ['dynamic-1','dynamic-1'], [True], 'dynamic-1', None])
++def test_v6_rejects_invalid_motion_selection_on_load_and_save(tmp_path, ids):
++    map_path=tmp_path/'map.json';write_map(map_path)
++    doc=complete_document(map_path);doc.dynamic_objects=[definition()]
++    raw=doc.to_dict();raw['task_start_motion_ids']=ids
++    path=tmp_path/'scene.json';path.write_text(json.dumps(raw))
++    with pytest.raises(SceneError, match='unique dynamic object IDs'):
++        SceneStore.load(path)
++    doc.task_start_motion_ids=ids
++    with pytest.raises(SceneError):SceneStore.save(tmp_path/'invalid-save.json',doc)
++
++
++@pytest.mark.parametrize('version', [1,2,3,4,5])
++@pytest.mark.parametrize('resource', ['map','vehicle'])
++def test_legacy_relative_resource_is_rejected_without_cwd_guess(tmp_path, monkeypatch, version, resource):
++    map_path=tmp_path/'map.json';write_map(map_path)
++    raw=complete_document(map_path).to_dict();raw['schema_version']=version
++    if version<5:raw['control']={'forward_only':True,'max_speed_mps':1.}
++    if version==3:raw['map'].update(bundle_id='a'*64,world_sha256='b'*64)
++    if resource=='map':raw['map']['effective_path']='map.json'
++    else:raw['vehicle']['spec_path']='vehicle.yaml'
++    path=tmp_path/'scene.json';path.write_text(json.dumps(raw))
++    monkeypatch.chdir(tmp_path)
++    with pytest.raises(SceneError) as error:SceneStore.load(path,verify_map_hash=False)
++    assert error.value.code=='SCENE_PATH_BASE_REQUIRED'
++
++
++@pytest.mark.parametrize('keep_original', [True, False])
++def test_v6_resources_follow_scene_directory_after_move(tmp_path, monkeypatch, keep_original):
++    import shutil
++    from pathlib import Path
++    from carla_sim_adapter.scene_core import SceneState
++    original=tmp_path/'original';original.mkdir()
++    map_path=original/'map.json';write_map(map_path)
++    spec=original/'vehicle.yaml';spec.write_text('vehicle: fixture\n')
++    doc=complete_document(map_path);doc.vehicle_spec_path=str(spec)
++    scene=original/'scenarios/case/scene.json';SceneStore.save(scene,doc)
++    raw=json.loads(scene.read_text())
++    assert raw['path_base']=='scene_directory' and raw['map']['effective_path']=='../../map.json'
++    moved=tmp_path/'moved';shutil.copytree(original,moved)
++    if keep_original:
++        map_path.write_text('wrong original map')
++    else:
++        original.rename(tmp_path/'old-unavailable')
++    unrelated=tmp_path/'other-cwd';unrelated.mkdir();monkeypatch.chdir(unrelated)
++    target=moved/'scenarios/case/scene.json';loaded=SceneStore.load(target)
++    assert loaded.map.effective_path==str(moved/'map.json')
++    assert loaded.vehicle_spec_path==str(moved/'vehicle.yaml')
++    state=SceneState();state.install_map(loaded.map)
++    assert state.map_record.effective_path==str(moved/'map.json')
++    saved=target.read_bytes();SceneStore.save(target,loaded);assert target.read_bytes()==saved
++    (moved/'map.json').rename(moved/'map-missing.json')
++    with pytest.raises(SceneError) as error:SceneStore.load(target)
++    assert error.value.code=='MAP_FILE_MISSING'
++
++
++def test_v6_requires_declared_path_base(tmp_path):
++    map_path=tmp_path/'map.json';write_map(map_path)
++    raw=complete_document(map_path).to_dict();raw.pop('path_base')
++    path=tmp_path/'scene.json';path.write_text(json.dumps(raw))
++    with pytest.raises(SceneError) as error:SceneStore.load(path)
++    assert error.value.code=='SCENE_PATH_BASE_REQUIRED'
+--- before/ws/src/carla_sim_adapter/test/test_motion_scene.py
++++ ws/src/carla_sim_adapter/test/test_motion_scene.py
+@@ -71,3 +71,14 @@
+     result=NS(accepted=True,actor_id=0,motion_id='',message='applied')
+     motions._finish('op',NS(scene_epoch=2,object_id='car',command='start'),None,False,NS(result=lambda:result))
+     assert faults and events[-1]['error_code']=='MOTION_OUTCOME_UNKNOWN'
++
++
++def test_stopped_truth_cannot_release_an_unsettled_task_start():
++    import time
++    motions=SceneMotions.__new__(SceneMotions)
++    motions.node=NS(_state=NS(scene_epoch=2))
++    motions.latest=NS(scene_epoch=2,objects=[]);motions.wall=time.monotonic()
++    motions.pending=set();motions.starting=set();motions.task_start={'aborted':True}
++    assert not motions.all_stopped()
++    motions.task_start=None
++    assert motions.all_stopped()
+--- before/ws/src/carla_sim_adapter/test/test_recording_preparation.py
++++ ws/src/carla_sim_adapter/test/test_recording_preparation.py
+@@ -252,3 +252,12 @@
+     pub.qos_profile = QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT,
+                                  liveliness=LivelinessPolicy.AUTOMATIC)
+     assert subscriptions_ready(n, 'bag', ['/one']) is None
++
++
++def test_recording_rejection_never_starts_opted_in_motions(scene):
++    scene._state.task_start_motion_ids=['car']
++    calls=[]
++    scene._motions=NS(task_start=None,begin_task_start=lambda *args:calls.append(args))
++    pending=start(scene)
++    scene.recording_ready.set_result(reply(pending,ready=False))
++    assert not calls and not scene.sent and not scene._task_interlocked
+--- before/ws/src/carla_sim_adapter/test/test_scene_task_motions.py
++++ ws/src/carla_sim_adapter/test/test_scene_task_motions.py
+@@ -0,0 +1,258 @@
++"""Real scene and motion gateway integration, controlled backend/truth, no CARLA."""
++from concurrent.futures import Future
++from copy import deepcopy
++from pathlib import Path
++from types import SimpleNamespace as NS
++import time
++
++import pytest
++from carla_sim_msgs.msg import MotionState, MotionStateArray
++from carla_sim_msgs.srv import ControlMotion, CancelTask
++from carla_sim_adapter.motion_scene import SceneMotions
++from carla_sim_adapter.scene_core import SceneMode, SceneStore
++from carla_sim_adapter.task_phase import PhaseCode
++from test_scene_pose_flow import node
++from test_recording_preparation import scene, start, reply
++from test_motion_core import definition
++from test_scene_core import complete_document
++
++
++def truth(epoch=1, stamp=10, phase='IDLE', motion='old-', actor_offset=0, stopped=True):
++    message=MotionStateArray(scene_epoch=epoch)
++    message.header.stamp.sec=stamp
++    message.objects=[MotionState(scene_epoch=epoch,object_id=name,actor_id=i+1+actor_offset,
++        motion_id=motion+name,phase=phase,stopped=stopped) for i,name in enumerate(['car','walker'])]
++    return message
++
++
++@pytest.fixture
++def gateway(scene):
++    motions=SceneMotions.__new__(SceneMotions)
++    motions.node=scene;motions.latest=truth();motions.wall=time.monotonic()
++    motions.task_start=None;motions.pending=set();motions.deadlines={}
++    motions.starting=set();motions.start_deadlines={}
++    scene._motions=motions
++    scene._state.dynamic_objects={name:definition(object_id=name) for name in ['car','walker']}
++    scene._state.task_start_motion_ids=['car','walker']
++    scene._task_motion_preparing=False
++    scene.contexts=[];scene._publish_context=lambda **kw:scene.contexts.append(kw)
++    scene.get_logger=lambda:NS(info=lambda _:None,warning=lambda _:None)
++    def operation(prefix):
++        scene._operation_sequence+=1
++        return prefix+'-'+str(scene._operation_sequence)
++    scene._operation_id=operation
++    calls=[]
++    def call(request):
++        future=Future();calls.append((deepcopy(request),future));return future
++    motions.control_client=NS(service_is_ready=lambda:True,call_async=call)
++    motions.calls=calls
++    yield scene,motions
++    scene._scene_interlock.release()
++
++
++def prepare(scene):
++    request=start(scene)
++    assert not scene._motions.calls
++    scene._tracker_status['task_id']=request.context.task_id
++    scene.recording_ready.set_result(reply(request))
++    return request
++
++
++def answer(motions, object_id, *, command='start', accepted=True, actor_id=None, motion_id=None,
++           error=''):
++    request,future=next((r,f) for r,f in motions.calls
++                        if r.object_id==object_id and r.command==command and not f.done())
++    actor_id=({'car':1,'walker':2}[object_id] if actor_id is None else actor_id)
++    motion_id=('new-'+object_id if motion_id is None else motion_id)
++    future.set_result(ControlMotion.Response(accepted=accepted,actor_id=actor_id,motion_id=motion_id,
++                                            error_code=error,message=error or 'applied'))
++    return future
++
++
++def running(motions, **kwargs):
++    motions.observe(truth(stamp=11,phase='RUNNING',motion='new-',stopped=False,**kwargs))
++
++
++def test_recording_then_all_current_motion_identities_then_single_action(gateway):
++    scene,motions=gateway;request=prepare(scene)
++    assert [r.command for r,f in motions.calls]==['start','start'] and not scene.sent
++    answer(motions,'car');running(motions)
++    assert not scene.sent and scene._task_motion_preparing
++    answer(motions,'walker')
++    assert len(scene.sent)==1 and not scene._task_motion_preparing and motions.task_start is None
++    scene._recording_prepared(request,scene.recording_ready)
++    motions.observe(truth(stamp=12,phase='RUNNING',motion='new-',stopped=False))
++    assert len(scene.sent)==1
++    assert all(c.get('control_allowed') is False for c in scene.contexts)
++
++
++@pytest.mark.parametrize('kind',['old_array_epoch','old_stamp','wrong_motion','stopped','wrong_actor','wrong_row_epoch'])
++def test_unconfirmed_truth_never_dispatches(gateway,kind):
++    scene,motions=gateway;prepare(scene);answer(motions,'car');answer(motions,'walker')
++    message=truth(stamp=11,phase='RUNNING',motion='new-',stopped=False)
++    if kind=='old_array_epoch':message.scene_epoch=0
++    elif kind=='old_stamp':message.header.stamp.sec=10
++    elif kind=='wrong_motion':message.objects[0].motion_id='old-car'
++    elif kind=='stopped':message.objects[0].phase='STOPPED';message.objects[0].stopped=True
++    elif kind=='wrong_actor':message.objects[0].actor_id=99
++    else:message.objects[0].scene_epoch=0
++    motions.observe(message)
++    assert not scene.sent
++
++
++@pytest.mark.parametrize('actor,motion',[(99,'new-car'),(1,''),(1,'old-car')])
++def test_wrong_runtime_start_identity_faults_and_stops(gateway,actor,motion):
++    scene,motions=gateway;prepare(scene)
++    answer(motions,'car',actor_id=actor,motion_id=motion)
++    assert not scene.sent and scene._state.mode==SceneMode.FAULT
++    assert any(r.command=='stop' and r.object_id=='car' for r,f in motions.calls)
++    assert 'motions' in scene._scene_owners
++
++
++@pytest.mark.parametrize('when',['service','truth','late_reply'])
++def test_deadline_expiry_retains_failure_and_no_action(gateway,monkeypatch,when):
++    scene,motions=gateway;prepare(scene)
++    now=time.monotonic()
++    if when=='truth':answer(motions,'car');answer(motions,'walker')
++    monkeypatch.setattr(time,'monotonic',lambda:now+9.)
++    if when=='late_reply':answer(motions,'car')
++    else:motions.watchdog()
++    assert not scene.sent and scene._state.mode==SceneMode.FAULT
++    assert not scene._task_motion_preparing and motions.task_start['aborted']
++    assert 'motions' in scene._scene_owners
++
++
++def test_prepare_cancel_stops_sent_objects_and_late_start_cannot_revive(gateway):
++    scene,motions=gateway;request=prepare(scene)
++    response=scene._cancel_task(CancelTask.Request(scene_epoch=1,task_id=request.context.task_id),CancelTask.Response())
++    assert response.accepted and not scene.sent and scene._phase_clock.code==PhaseCode.CANCELED
++    assert 'motions' in scene._scene_owners and motions.task_start['aborted']
++    for name in ['car','walker']:answer(motions,name,command='stop',motion_id='old-'+name)
++    motions.observe(truth(stamp=11,phase='STOPPED'))
++    assert 'motions' in scene._scene_owners  # Starts still unresolved: stopped truth is insufficient.
++    answer(motions,'car');answer(motions,'walker')
++    assert len([r for r,f in motions.calls if r.command=='stop'])==4
++    for name in ['car','walker']:answer(motions,name,command='stop')
++    running(motions)  # Old stamp/active state cannot release ownership.
++    assert 'motions' in scene._scene_owners
++    motions.observe(truth(stamp=12,phase='STOPPED',motion='new-'))
++    assert motions.task_start is None and 'motions' not in scene._scene_owners
++    assert not scene.sent and scene._phase_clock.code==PhaseCode.CANCELED
++
++
++def test_partial_rejection_stops_both_attempted_objects(gateway):
++    scene,motions=gateway;prepare(scene);answer(motions,'car')
++    answer(motions,'walker',accepted=False,error='MOTION_START_REJECTED',motion_id='old-walker')
++    assert not scene.sent and scene._phase_clock.code==PhaseCode.FAILED
++    assert {r.object_id for r,f in motions.calls if r.command=='stop'}=={'car','walker'}
++    assert 'motions' in scene._scene_owners
++
++
++def test_stale_truth_cannot_complete_start(gateway):
++    scene,motions=gateway;prepare(scene);answer(motions,'car');answer(motions,'walker')
++    motions.latest=truth(stamp=11,phase='RUNNING',motion='new-',stopped=False)
++    motions.wall=time.monotonic()-1.
++    motions._poll_task_start()
++    assert not scene.sent
++
++
++def test_dependency_loss_after_motions_start_stops_without_action(gateway):
++    scene,motions=gateway;prepare(scene);answer(motions,'car');answer(motions,'walker')
++    scene._odom_wall=-float('inf');running(motions)
++    assert not scene.sent and motions.task_start['aborted']
++    assert any(r.command=='stop' for r,f in motions.calls)
++
++
++def test_new_task_is_rejected_while_canceled_motion_batch_unsettled(gateway):
++    from carla_sim_msgs.srv import StartTask
++    scene,motions=gateway;request=prepare(scene)
++    scene._cancel_task(CancelTask.Request(scene_epoch=1,task_id=request.context.task_id),CancelTask.Response())
++    result=scene._start_task(StartTask.Request(scene_epoch=1),StartTask.Response())
++    assert not result.accepted and result.error_code=='TASK_MOTIONS_BUSY'
++
++
++def test_restored_selection_is_saved_and_map_replacement_clears_it(gateway,tmp_path):
++    from carla_sim_msgs.srv import SaveScene
++    scene,motions=gateway
++    document=complete_document(Path(scene._state.map_record.effective_path))
++    document.dynamic_objects=list(scene._state.dynamic_objects.values())
++    document.task_start_motion_ids=['car']
++    path=tmp_path/'restored.json';SceneStore.save(path,document)
++    loaded=SceneStore.load(path)
++    scene._restore=dict(document=loaded,operation_id='restore',stage='verify_pose')
++    scene._finish_restore()
++    assert scene._state.task_start_motion_ids==['car'] and not motions.calls
++    scene.get_parameter=lambda key:NS(value={'scene_name':'restored','vehicle_blueprint':loaded.vehicle_blueprint_id,
++                                              'vehicle_spec_path':loaded.vehicle_spec_path}[key])
++    output=tmp_path/'saved/scene.json'
++    assert scene._save_scene(SaveScene.Request(scene_epoch=1,output_path=str(output)),SaveScene.Response()).accepted
++    assert SceneStore.load(output).task_start_motion_ids==['car']
++    scene._state.install_map(scene._state.map_record,scene_epoch=2)
++    assert scene._state.task_start_motion_ids==[]
++
++
++@pytest.mark.parametrize('kind',['running','stale','wrong_row_epoch','unconfigured','duplicate'])
++def test_preflight_failure_has_no_motion_or_action_side_effect(gateway,kind):
++    scene,motions=gateway
++    if kind=='running':motions.latest.objects[0].phase='RUNNING';motions.latest.objects[0].stopped=False
++    elif kind=='stale':motions.wall=time.monotonic()-1.
++    elif kind=='wrong_row_epoch':motions.latest.objects[0].scene_epoch=0
++    elif kind=='unconfigured':scene._state.task_start_motion_ids=['unknown']
++    else:scene._state.task_start_motion_ids=['car','car']
++    prepare(scene)
++    assert not motions.calls and not scene.sent and not scene._task_interlocked
++
++
++def test_old_stop_reply_cannot_confirm_stop_after_late_start(gateway):
++    scene,motions=gateway;request=prepare(scene)
++    scene._cancel_task(CancelTask.Request(scene_epoch=1,task_id=request.context.task_id),CancelTask.Response())
++    old_stop=[f for r,f in motions.calls if r.command=='stop' and r.object_id=='car'][0]
++    answer(motions,'car')
++    new_stop=[f for r,f in motions.calls if r.command=='stop' and r.object_id=='car'][-1]
++    new_stop.set_result(ControlMotion.Response(accepted=True,actor_id=1,motion_id='new-car'))
++    old_stop.set_result(ControlMotion.Response(accepted=True,actor_id=1,motion_id='old-car'))
++    item=motions.task_start['objects']['car']
++    assert item['stop_confirmed'] and item['stop_motion']=='new-car'
++    assert not scene.sent and 'motions' in scene._scene_owners
++
++
++@pytest.mark.parametrize('kind',['reject','exception','identity'])
++def test_stop_failure_faults_and_keeps_hold(gateway,kind):
++    scene,motions=gateway;request=prepare(scene)
++    scene._cancel_task(CancelTask.Request(scene_epoch=1,task_id=request.context.task_id),CancelTask.Response())
++    if kind=='exception':
++        next(f for r,f in motions.calls if r.command=='stop').set_exception(RuntimeError('transport lost'))
++    elif kind=='identity':answer(motions,'car',command='stop',actor_id=99)
++    else:answer(motions,'car',command='stop',accepted=False,error='STOP_REJECTED')
++    assert scene._state.mode==SceneMode.FAULT and 'motions' in scene._scene_owners
++    assert not scene.sent
++
++
++def test_restored_definitions_use_configure_only_before_start(gateway):
++    from carla_sim_msgs.srv import ConfigureMotion
++    scene,motions=gateway
++    document=complete_document(Path(scene._state.map_record.effective_path))
++    document.dynamic_objects=[definition(object_id='car')];document.task_start_motion_ids=['car']
++    scene._state.dynamic_objects.clear()
++    configured=[]
++    def configure(request):
++        future=Future();configured.append((request,future));return future
++    motions.configure_client=NS(call_async=configure)
++    scene._restore=dict(document=document,new_epoch=1,motion_index=0,stage='motions')
++    scene._restore_motion_next()
++    assert len(configured)==1 and configured[0][0].config.object_id=='car' and not motions.calls
++    configured[0][1].set_result(ConfigureMotion.Response(accepted=True))
++    assert 'car' in scene._state.dynamic_objects and not motions.calls
++    assert scene._restore['stage']=='verify_pose'
++
++
++@pytest.mark.parametrize('entry',['poll','ready'])
++def test_motion_preparation_does_not_extend_recorder_deadline(gateway,monkeypatch,entry):
++    scene,motions=gateway;request=prepare(scene)
++    answer(motions,'car');answer(motions,'walker')
++    monkeypatch.setattr(time,'monotonic_ns',lambda:request.deadline_monotonic_ns)
++    if entry=='poll':scene._poll_recording_preparation()
++    else:running(motions)
++    assert not scene.sent and motions.task_start['aborted']
++    assert scene._phase_clock.code==PhaseCode.FAILED
++    assert any(r.command=='stop' for r,f in motions.calls)
+--- before/ws/src/carla_sim_adapter/test/test_road_bundle.py
++++ ws/src/carla_sim_adapter/test/test_road_bundle.py
+@@ -73,9 +73,9 @@
+     doc=complete_document(road.effective_path)
+     doc.map.bundle_id=road.bundle_id;doc.map.world_sha256=road.xodr_sha256
+     path=tmp_path/'scene.json';SceneStore.save(path,doc)
+-    assert json.loads(path.read_text())['schema_version']==5
++    assert json.loads(path.read_text())['schema_version']==6
+     assert SceneStore.load(path).map.bundle_id==road.bundle_id
+-    value=json.loads(path.read_text());value['schema_version']=3
++    value=doc.to_dict();value['schema_version']=3
+     value['control']={'forward_only':True,'max_speed_mps':1.0}
+     path.write_text(json.dumps(value))
+     assert SceneStore.load(path).map.bundle_id==road.bundle_id

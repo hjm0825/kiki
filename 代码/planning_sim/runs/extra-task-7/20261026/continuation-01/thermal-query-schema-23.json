@@ -1,0 +1,64 @@
+[
+  {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,temperature.gpu,utilization.gpu,memory.used,memory.total,power.draw,clocks.current.graphics,clocks.current.memory,clocks_throttle_reasons.hw_thermal_slowdown,clocks_throttle_reasons.sw_thermal_slowdown",
+      "--format=csv,nounits"
+    ],
+    "requested": [
+      "index",
+      "temperature.gpu",
+      "utilization.gpu",
+      "memory.used",
+      "memory.total",
+      "power.draw",
+      "clocks.current.graphics",
+      "clocks.current.memory",
+      "clocks_throttle_reasons.hw_thermal_slowdown",
+      "clocks_throttle_reasons.sw_thermal_slowdown"
+    ],
+    "started_monotonic_ns": 516805624313892,
+    "finished_monotonic_ns": 516805681196435,
+    "returncode": 0,
+    "stdout": "index, temperature.gpu, utilization.gpu [%], memory.used [MiB], memory.total [MiB], power.draw [W], clocks.current.graphics [MHz], clocks.current.memory [MHz], clocks_event_reasons.hw_thermal_slowdown, clocks_event_reasons.sw_thermal_slowdown\n0, 57, 55, 1300, 16376, 18.60, 345, 405, Not Active, Not Active\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,clocks_event_reasons.hw_thermal_slowdown,clocks_event_reasons.sw_thermal_slowdown,clocks_event_reasons_counters.hw_thermal_slowdown,clocks_event_reasons_counters.sw_thermal_slowdown",
+      "--format=csv,nounits"
+    ],
+    "requested": [
+      "index",
+      "clocks_event_reasons.hw_thermal_slowdown",
+      "clocks_event_reasons.sw_thermal_slowdown",
+      "clocks_event_reasons_counters.hw_thermal_slowdown",
+      "clocks_event_reasons_counters.sw_thermal_slowdown"
+    ],
+    "started_monotonic_ns": 516805681208720,
+    "finished_monotonic_ns": 516805728508934,
+    "returncode": 0,
+    "stdout": "index, clocks_event_reasons.hw_thermal_slowdown, clocks_event_reasons.sw_thermal_slowdown, clocks_event_reasons_counters.hw_thermal_slowdown [us], clocks_event_reasons_counters.sw_thermal_slowdown [us]\n0, Not Active, Not Active, 0, 51387126\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,clocks_event_reasons.sw_thermal_slowdown,clocks_event_reasons.hw_thermal_slowdown,clocks_event_reasons_counters.sw_thermal_slowdown,clocks_event_reasons_counters.hw_thermal_slowdown",
+      "--format=csv,nounits"
+    ],
+    "requested": [
+      "index",
+      "clocks_event_reasons.sw_thermal_slowdown",
+      "clocks_event_reasons.hw_thermal_slowdown",
+      "clocks_event_reasons_counters.sw_thermal_slowdown",
+      "clocks_event_reasons_counters.hw_thermal_slowdown"
+    ],
+    "started_monotonic_ns": 516805728542332,
+    "finished_monotonic_ns": 516805774005057,
+    "returncode": 0,
+    "stdout": "index, clocks_event_reasons.sw_thermal_slowdown, clocks_event_reasons.hw_thermal_slowdown, clocks_event_reasons_counters.sw_thermal_slowdown [us], clocks_event_reasons_counters.hw_thermal_slowdown [us]\n0, Not Active, Not Active, 51387126, 0\n",
+    "stderr": ""
+  }
+]

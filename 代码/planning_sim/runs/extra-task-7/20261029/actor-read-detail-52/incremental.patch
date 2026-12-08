@@ -1,0 +1,39 @@
+--- before/runtime_node.py
++++ after/runtime_node.py
+@@ -925,7 +925,7 @@
+         stamp = _stamp(sim_seconds)
+         self._last_sim_seconds = sim_seconds
+         TickTiming.mark(before_truth_timing, 'MOTION_AFTER_TICK')
+-        motion_after_timing = TickTiming.start('EDIT_ACTORS_AND_STATE_BUILD')
++        motion_after_timing = TickTiming.start('EDIT_PREPARE')
+         self._motions.after_tick(snapshot, stamp, motion_after_timing)
+         motion_after_result = TickTiming.finish(motion_after_timing)
+         TickTiming.mark(before_truth_timing, 'CLOCK_PUBLISH')
+--- before/motion_runtime.py
++++ after/motion_runtime.py
+@@ -291,6 +291,7 @@
+         result.header.stamp=stamp;result.header.frame_id='map';result.scene_epoch=r._scene_epoch
+         for object_id,item in self.objects.items():
+             actor,definition,progress=item['actor'],item['definition'],item['progress']
++            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/LIVE_POSE_SPEED')
+             if not actor.is_alive:
+                 if (self.edit is not None and self.edit['stage']=='delete'
+                         and self.edit['old']['actor'].id==actor.id):
+@@ -307,6 +308,7 @@
+                 result.objects.append(state)
+                 continue
+             x,y,yaw=self._pose(actor,definition.kind);speed=self._speed(actor)
++            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/OBSERVE_TRANSFORM_STATE')
+             editing=(self.edit is not None and self.edit.get('actor') is not None
+                      and self.edit['actor'].id==actor.id
+                      and self.edit['stage'] in ('settle','restore')
+@@ -332,7 +334,9 @@
+             footprint=box_corners_in_map(r._map_transform,transform.location.x,transform.location.y,
+                 transform.rotation.yaw,box.location.x,box.location.y,box.rotation.yaw,box.extent.x,box.extent.y)
+             state.footprint=[RosPoint(x=float(px),y=float(py)) for px,py in footprint]
++            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/CONTROL_READ')
+             control=actor.get_control()
++            TickTiming.mark(diagnostic_timing, f'ACTOR/{object_id}/CONTROL_FIELDS')
+             if definition.kind=='vehicle':
+                 state.throttle=control.throttle;state.brake=control.brake;state.steer=control.steer
+             else:

@@ -1,0 +1,997 @@
+Start testing: Nov 05 13:15 CST
+----------------------------------------------------------
+1/9 Testing: candidate_behavior_test
+1/9 Test: candidate_behavior_test
+Command: "/home/leador/planning_sim-A/ws/build/local_path_planner/candidate_behavior_test"
+Directory: /home/leador/planning_sim-A/ws/build/local_path_planner
+"candidate_behavior_test" start time: Nov 05 13:15 CST
+Output:
+----------------------------------------------------------
+I1105 13:15:22.958781 84991 local_path_planner.cpp:494] [TASK_CANCEL] 任务取消相关标志已初始化
+I1105 13:15:22.958808 84991 local_path_planner.cpp:495] [BUG_FIX] 所有成员变量已安全零初始化
+I1105 13:15:22.958811 84991 local_path_planner.cpp:498] === local_path_planner node started successfully ===
+I1105 13:15:22.958813 84991 local_path_planner.cpp:501] pp-controller: start running....
+I1105 13:15:22.958842 84991 local_path_planner.cpp:516] === 调试使能参数: debug_enable_1=0, debug_enable_2=0 ===
+I1105 13:15:22.967216 84991 local_path_planner.cpp:1029] check_obs_start_index_: 0
+I1105 13:15:22.967231 84991 local_path_planner.cpp:1030] new_line_dis: 0.420000
+I1105 13:15:22.967242 84991 local_path_planner.cpp:1031] path_dis_front: 1.000000
+I1105 13:15:22.967244 84991 local_path_planner.cpp:1032] change_lane_check_speed: 0.900000
+I1105 13:15:22.967247 84991 local_path_planner.cpp:1053] max_change_angle: 45.000  min_change_angle: 27.000
+I1105 13:15:22.967252 84991 local_path_planner.cpp:1058] path_dis_threshold: 13  obs_dis_threshold: 10
+I1105 13:15:22.967255 84991 local_path_planner.cpp:1059] path_dis_threshold_: 13 obs_dis_threshold_:10
+I1105 13:15:22.972139 84991 local_path_planner.cpp:1169] [DEBUG_ENABLE_2=0] 已订阅真实传感器接口: odom/gridmap/pose/chassis/cloud 等
+I1105 13:15:22.972260 84991 local_path_planner.cpp:1216] pp-controller: new left 1.050000
+I1105 13:15:22.972270 84991 local_path_planner.cpp:1217] pp-controller: new right 1.050000
+I1105 13:15:22.972434 84991 local_path_planner.cpp:1286] [STOP_DISTANCE_CONFIG] yaml_value=8.000 m, ignore_topic_override=false
+I1105 13:15:22.972440 84991 local_path_planner.cpp:1309] pp-controller: init done!
+I1105 13:15:22.972441 84991 local_path_planner.cpp:1311] pp-controller: init done!
+I1105 13:15:22.974884 84991 local_path_planner.cpp:1322] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/planning_input
+I1105 13:15:22.975014 84991 local_path_planner.cpp:1330] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/decider_output
+I1105 13:15:22.975162 84991 local_path_planner.cpp:1336] [DEBUG_ENABLE_1=0] Publisher created on /local_planner/planning_result
+I1105 13:15:22.975167 84991 local_path_planner.cpp:1338] [DEBUG_ENABLE_1=0] move_base interface initialized successfully
+PASS raw zero/tiny positive/tiny negative/forward/reverse odometry
+I1105 13:15:22.975322 84991 local_path_planner.cpp:1776] [INPUT /occupancy_grid] OccupancyGrid: 20x12, res=0.500, origin=(-2.00,-1.00), frame=base_link
+W1105 13:15:22.975335 84991 local_path_planner.cpp:1796] [Gridmap] 地图参数变更，重新初始化: 20x12, res=0.500, origin=(-2.000,-1.000)
+PASS actual grid callback/offset origin/rotation/edge/clear cell
+I1105 13:15:22.975375 84991 local_path_planner.cpp:1601] [INPUT /segmented_cloud_pure] raw_pts=1, valid_pts=1, frame=
+I1105 13:15:22.975379 84991 local_path_planner.cpp:1579] [INPUT /segmented_cloud_pure] empty cloud, obstacle cache cleared
+PASS finite/empty/all-NaN/finite cloud cache transitions
+I1105 13:15:22.975395 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:22.975399 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=
+, maxspeed=0.50
+I1105 13:15:22.975425 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:22.975441 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:22.975446 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=1, reason=new_plan
+I1105 13:15:22.975514 84991 local_path_planner.cpp:9254] [NARROW_VIZ] route_points=261, fused_static_points=261, active=0
+W1105 13:15:22.975517 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:22.975520 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:22.975523 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:22.975528 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=2, obstype=0, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:22.975529 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+W1105 13:15:22.975534 84991 local_path_planner.cpp:1496] [控制异常] 底盘模式切换: 自动->手动, data[0]=
+
+W1105 13:15:22.975536 84991 local_path_planner.cpp:1452] [控制异常] 底盘模式切换: 手动->自动, data[0]=
+W1105 13:15:22.975539 84991 local_path_planner.cpp:1453] [自动接管触发] ego=(0.000,0.000,yaw=0.000), real_speed=0.000, real_steer_deg=0.000, old_near_idx=0, old_follow_idx=0, active_plan_size=261, static_plan_size=261, global_path_size=100, extended_begin=100, is_first_fixed=0, is_avoid=0, hold_brake=0, limit(cte,yaw,steer,speed,stable)=(0.400,0.785,0.000,0.050,5)
+W1105 13:15:22.975545 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=manual_to_auto, restore_static_plan=1, plan_size=261, effective_size=100
+W1105 13:15:22.975554 84991 local_path_planner.cpp:2549] [自动接管等待] entry=2param, wait_cycles=1, static_cte=0.000/0.400, active_cte=0.000, yaw_error=0.000/0.785, real_speed=0.140/0.050, real_steer_deg=0.000/0.000(gate=0), locate_state=0, ok(speed,steer,cte,yaw,loc)=0,1,1,1,1, stable=0/5, near_idx(active/static)=0/0, plan_size(active/static/effective)=261/261/100, state(first_fixed,avoid)=0,0, local_hold_cmd(v,steer,brake)=0.000,0.000,1.000, output=ZERO_VELOCITY_TRAJECTORY
+I1105 13:15:22.975566 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.200 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+I1105 13:15:22.975574 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.200 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+I1105 13:15:22.975581 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,1.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=1.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+I1105 13:15:22.975589 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+I1105 13:15:22.975594 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+I1105 13:15:22.975600 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+I1105 13:15:22.975605 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-12 risk=0 e_stop=0
+W1105 13:15:22.975611 84991 local_path_planner.cpp:2597] [自动接管完成] static_cte=0.000, yaw_error=0.000, real_steer_deg=0.000, near_idx=0, wait_cycles=8, plan_size=100
+PASS real mode callback, both guarded control entries, off-path hold and stable release
+I1105 13:15:22.975625 84991 local_path_planner.cpp:2833] [等待] 启动延时中: startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:22.975630 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:22.975656 84991 local_path_planner.cpp:7847] [VELOCITY_PLAN] real_speed=0.000, range=0..9, first=0.200, last=0.464
+I1105 13:15:22.975675 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:22.975679 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:22.975682 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:22.975683 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:22.975687 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+PASS both actual control entries clear empty global obstacle cache without PCL fault
+I1105 13:15:22.975723 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:22.975726 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:22.975728 84991 local_path_planner.cpp:8449] last_speed_set_1:0.025
+I1105 13:15:22.975730 84991 local_path_planner.cpp:8506] car_speed_set_5:0.050
+I1105 13:15:22.975813 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.050 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+PASS forward control resumes after takeover: 0.05
+I1105 13:15:22.975821 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:22.975822 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=
+, maxspeed=0.50
+I1105 13:15:22.975838 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (-4.950, 0.000) -> 修正后: (-4.980, 0.000), 偏移量: (-0.030, 0.000)
+I1105 13:15:22.975849 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:22.975852 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=2, reason=new_plan
+W1105 13:15:22.975893 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:22.975898 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:22.975899 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:22.975903 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=0, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:22.975905 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:22.975934 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:22.975939 84991 local_path_planner.cpp:3993] [MONITOR] loop=2 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:22.986217 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:22.986285 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:22.986299 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:22.986311 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:22.986326 84991 local_path_planner.cpp:3993] [MONITOR] loop=2 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=7 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+PASS native reverse control sign: -0.025
+I1105 13:15:22.986361 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:22.986372 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=
+, maxspeed=0.50
+I1105 13:15:22.986456 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (-4.950, 0.000) -> 修正后: (-4.980, 0.000), 偏移量: (-0.030, 0.000)
+I1105 13:15:22.986505 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:22.986523 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=3, reason=new_plan
+W1105 13:15:22.986714 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:22.986728 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:22.986754 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:22.986770 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=2, obstype=0, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:22.986784 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:22.986908 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:22.986924 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:22.997131 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:22.997146 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:22.997156 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:22.997165 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:22.997176 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 	
+I1105 13:15:22.997186 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.025 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.007296 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.007310 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.007321 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.025
+I1105 13:15:23.007332 84991 local_path_planner.cpp:8506] car_speed_set_5:0.050
+I1105 13:15:23.007342 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.007354 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.050 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.017459 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.017473 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.017484 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.050
+I1105 13:15:23.017494 84991 local_path_planner.cpp:8506] car_speed_set_5:0.075
+I1105 13:15:23.017504 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.017514 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.075 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.027604 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.027613 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.027618 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.075
+I1105 13:15:23.027624 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.027629 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.027634 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.037714 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.037721 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.037726 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.037734 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.037744 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.037750 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.047824 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.047830 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.047833 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.047837 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.047839 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.047842 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.057936 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.057951 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.057963 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.057974 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.057984 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.057996 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.068099 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.068113 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.068123 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.068132 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.068142 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.068151 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.078255 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.078270 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.078282 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.078293 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.078303 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+I1105 13:15:23.078312 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.088418 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.088430 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.088441 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.088452 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.088462 84991 local_path_planner.cpp:8656] pp-controller: keep reversing 
+
+I1105 13:15:23.088474 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-6 risk=0 e_stop=0
+I1105 13:15:23.098577 84991 local_path_planner.cpp:8411] car_speed_set_0:0.100 velocity_index:99
+I1105 13:15:23.098591 84991 local_path_planner.cpp:8432] car_speed_set_1:0.100 speed_by_cte:0.100
+I1105 13:15:23.098603 84991 local_path_planner.cpp:8449] last_speed_set_1:-0.100
+I1105 13:15:23.098613 84991 local_path_planner.cpp:8506] car_speed_set_5:0.100
+I1105 13:15:23.098626 84991 local_path_planner.cpp:8736] [ReachedFlags] PLANNING_REACHED set TRUE (speed=0.0000), control_reached=0, goal_reached=0 -> 减速停车，继续发零速 Topic，不上报 move_base
+I1105 13:15:23.098641 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(-4.95,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=99 follow_idx=106 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=-0.100 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+I1105 13:15:23.108722 84991 local_path_planner.cpp:8763] [ReachedFlags] CONTROL_REACHED set TRUE (feedback=ARRIVE_DEST) -> 停止发 Topic，上报 move_base (planning_reached=1, goal_reached=1)
+I1105 13:15:23.108749 84991 local_path_planner.cpp:3766] [isGoalReached] TRUE (planning_reached=1, control_reached=1), goal(-4.98,0.00), ego_speed=0.000
+PASS reverse near-end stop waits for actual feedback callback before goal reached
+I1105 13:15:23.112757 84991 local_path_planner.cpp:494] [TASK_CANCEL] 任务取消相关标志已初始化
+I1105 13:15:23.112771 84991 local_path_planner.cpp:495] [BUG_FIX] 所有成员变量已安全零初始化
+I1105 13:15:23.112772 84991 local_path_planner.cpp:498] === local_path_planner node started successfully ===
+I1105 13:15:23.112774 84991 local_path_planner.cpp:501] pp-controller: start running....
+I1105 13:15:23.112802 84991 local_path_planner.cpp:516] === 调试使能参数: debug_enable_1=0, debug_enable_2=0 ===
+I1105 13:15:23.114475 84991 local_path_planner.cpp:1029] check_obs_start_index_: 0
+I1105 13:15:23.114488 84991 local_path_planner.cpp:1030] new_line_dis: 0.420000
+I1105 13:15:23.114493 84991 local_path_planner.cpp:1031] path_dis_front: 1.000000
+I1105 13:15:23.114496 84991 local_path_planner.cpp:1032] change_lane_check_speed: 0.900000
+I1105 13:15:23.114498 84991 local_path_planner.cpp:1053] max_change_angle: 45.000  min_change_angle: 27.000
+I1105 13:15:23.114501 84991 local_path_planner.cpp:1058] path_dis_threshold: 13  obs_dis_threshold: 10
+I1105 13:15:23.114504 84991 local_path_planner.cpp:1059] path_dis_threshold_: 13 obs_dis_threshold_:10
+I1105 13:15:23.115296 84991 local_path_planner.cpp:1169] [DEBUG_ENABLE_2=0] 已订阅真实传感器接口: odom/gridmap/pose/chassis/cloud 等
+I1105 13:15:23.115372 84991 local_path_planner.cpp:1216] pp-controller: new left 1.531725
+I1105 13:15:23.115378 84991 local_path_planner.cpp:1217] pp-controller: new right 1.531725
+I1105 13:15:23.115509 84991 local_path_planner.cpp:1286] [STOP_DISTANCE_CONFIG] yaml_value=8.000 m, ignore_topic_override=false
+I1105 13:15:23.115512 84991 local_path_planner.cpp:1309] pp-controller: init done!
+I1105 13:15:23.115514 84991 local_path_planner.cpp:1311] pp-controller: init done!
+I1105 13:15:23.115576 84991 local_path_planner.cpp:1322] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/planning_input
+I1105 13:15:23.115628 84991 local_path_planner.cpp:1330] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/decider_output
+I1105 13:15:23.115687 84991 local_path_planner.cpp:1336] [DEBUG_ENABLE_1=0] Publisher created on /local_planner/planning_result
+I1105 13:15:23.115691 84991 local_path_planner.cpp:1338] [DEBUG_ENABLE_1=0] move_base interface initialized successfully
+I1105 13:15:23.115747 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:23.115751 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=300, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:23.115850 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (359.380, -228.411) -> 修正后: (359.350, -228.411), 偏移量: (-0.030, -0.000)
+I1105 13:15:23.115900 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=461
+I1105 13:15:23.115906 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=1, reason=new_plan
+W1105 13:15:23.116005 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=461, effective_size=300
+I1105 13:15:23.116009 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:23.116012 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:23.116015 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=3.00, left_lane=2, right_lane=2
+I1105 13:15:23.116019 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+W1105 13:15:23.117141 84991 local_path_planner.cpp:1796] [Gridmap] 地图参数变更，重新初始化: 800x800, res=0.100, origin=(-40.000,-40.000)
+PASS native opposite-tangent connection sign=1 max_curvature=0.160872
+PASS native opposite-tangent connection sign=-1 max_curvature=0.160872
+I1105 13:15:23.120301 84991 local_path_planner.cpp:5310] [creatBackLine] 进入, offset.size=300
+I1105 13:15:23.120308 84991 local_path_planner.cpp:5328] check_size:133.40
+I1105 13:15:23.120311 84991 local_path_planner.cpp:5329] keep_index:95
+I1105 13:15:23.120313 84991 local_path_planner.cpp:5330] start_offset:2.40, max_change_angle:45.00
+I1105 13:15:23.120316 84991 local_path_planner.cpp:5331] append_index:48
+I1105 13:15:23.120318 84991 local_path_planner.cpp:5332] adjust_append_distance_param:0.80
+I1105 13:15:23.120321 84991 local_path_planner.cpp:5362] end_path  1  close_to_end  0
+I1105 13:15:23.120323 84991 local_path_planner.cpp:5414] [creatBackLine] 通过第一段障碍物检测
+I1105 13:15:23.120324 84991 local_path_planner.cpp:5503] [creatBackLine] 通过第二段障碍物检测
+I1105 13:15:23.120326 84991 local_path_planner.cpp:5504] offset_size:300
+I1105 13:15:23.120329 84991 local_path_planner.cpp:5505] return_offset[offset_size - 1]:2.40
+I1105 13:15:23.120332 84991 local_path_planner.cpp:5508] return_start_offset:2.40
+I1105 13:15:23.120333 84991 local_path_planner.cpp:5522] 3.06 2.40
+I1105 13:15:23.120335 84991 local_path_planner.cpp:5527] ori_path.size:300
+I1105 13:15:23.120347 84991 local_path_planner.cpp:5549] [creatBackLine] 回退检测: new_left=2.73, new_right=2.40
+I1105 13:15:23.120350 84991 local_path_planner.cpp:5550] [creatBackLine] new_left:2.73 new_right:2.40
+I1105 13:15:23.120376 84991 local_path_planner.cpp:5576] creatBackLine  2.40
+I1105 13:15:23.120378 84991 local_path_planner.cpp:5579] [creatBackLine] 计算回退路径, start_offset=2.40
+I1105 13:15:23.120501 84991 local_path_planner.cpp:5598] back line smooth connection keep_index=95 end=233
+PASS native collision rejection, blocked result preservation, finite geometry, return and window-prefix checks
+I1105 13:15:23.125480 84991 local_path_planner.cpp:494] [TASK_CANCEL] 任务取消相关标志已初始化
+I1105 13:15:23.125494 84991 local_path_planner.cpp:495] [BUG_FIX] 所有成员变量已安全零初始化
+I1105 13:15:23.125495 84991 local_path_planner.cpp:498] === local_path_planner node started successfully ===
+I1105 13:15:23.125497 84991 local_path_planner.cpp:501] pp-controller: start running....
+I1105 13:15:23.125516 84991 local_path_planner.cpp:516] === 调试使能参数: debug_enable_1=0, debug_enable_2=0 ===
+I1105 13:15:23.127043 84991 local_path_planner.cpp:1029] check_obs_start_index_: 0
+I1105 13:15:23.127056 84991 local_path_planner.cpp:1030] new_line_dis: 0.420000
+I1105 13:15:23.127063 84991 local_path_planner.cpp:1031] path_dis_front: 1.000000
+I1105 13:15:23.127064 84991 local_path_planner.cpp:1032] change_lane_check_speed: 0.900000
+I1105 13:15:23.127067 84991 local_path_planner.cpp:1053] max_change_angle: 45.000  min_change_angle: 27.000
+I1105 13:15:23.127070 84991 local_path_planner.cpp:1058] path_dis_threshold: 13  obs_dis_threshold: 10
+I1105 13:15:23.127072 84991 local_path_planner.cpp:1059] path_dis_threshold_: 13 obs_dis_threshold_:10
+I1105 13:15:23.127658 84991 local_path_planner.cpp:1169] [DEBUG_ENABLE_2=0] 已订阅真实传感器接口: odom/gridmap/pose/chassis/cloud 等
+I1105 13:15:23.127720 84991 local_path_planner.cpp:1216] pp-controller: new left 1.050000
+I1105 13:15:23.127727 84991 local_path_planner.cpp:1217] pp-controller: new right 1.050000
+I1105 13:15:23.127758 84991 local_path_planner.cpp:1286] [STOP_DISTANCE_CONFIG] yaml_value=0.600 m, ignore_topic_override=false
+I1105 13:15:23.127763 84991 local_path_planner.cpp:1309] pp-controller: init done!
+I1105 13:15:23.127764 84991 local_path_planner.cpp:1311] pp-controller: init done!
+I1105 13:15:23.127813 84991 local_path_planner.cpp:1322] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/planning_input
+I1105 13:15:23.127858 84991 local_path_planner.cpp:1330] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/decider_output
+I1105 13:15:23.127909 84991 local_path_planner.cpp:1336] [DEBUG_ENABLE_1=0] Publisher created on /local_planner/planning_result
+I1105 13:15:23.127914 84991 local_path_planner.cpp:1338] [DEBUG_ENABLE_1=0] move_base interface initialized successfully
+I1105 13:15:23.127942 84991 local_path_planner.cpp:1650] [INPUT /stop_distance] 障碍停车距离更新: 3.000 m
+I1105 13:15:23.127947 84991 local_path_planner.cpp:1652] [INPUT /stop_distance] 值过小(0.050)被忽略, 保持原值3.000
+I1105 13:15:23.129163 84991 local_path_planner.cpp:494] [TASK_CANCEL] 任务取消相关标志已初始化
+I1105 13:15:23.129176 84991 local_path_planner.cpp:495] [BUG_FIX] 所有成员变量已安全零初始化
+I1105 13:15:23.129179 84991 local_path_planner.cpp:498] === local_path_planner node started successfully ===
+I1105 13:15:23.129181 84991 local_path_planner.cpp:501] pp-controller: start running....
+I1105 13:15:23.129216 84991 local_path_planner.cpp:516] === 调试使能参数: debug_enable_1=0, debug_enable_2=0 ===
+I1105 13:15:23.131313 84991 local_path_planner.cpp:1029] check_obs_start_index_: 0
+I1105 13:15:23.131330 84991 local_path_planner.cpp:1030] new_line_dis: 0.420000
+I1105 13:15:23.131335 84991 local_path_planner.cpp:1031] path_dis_front: 1.000000
+I1105 13:15:23.131338 84991 local_path_planner.cpp:1032] change_lane_check_speed: 0.900000
+I1105 13:15:23.131340 84991 local_path_planner.cpp:1053] max_change_angle: 45.000  min_change_angle: 27.000
+I1105 13:15:23.131345 84991 local_path_planner.cpp:1058] path_dis_threshold: 13  obs_dis_threshold: 10
+I1105 13:15:23.131346 84991 local_path_planner.cpp:1059] path_dis_threshold_: 13 obs_dis_threshold_:10
+I1105 13:15:23.132135 84991 local_path_planner.cpp:1169] [DEBUG_ENABLE_2=0] 已订阅真实传感器接口: odom/gridmap/pose/chassis/cloud 等
+I1105 13:15:23.132221 84991 local_path_planner.cpp:1216] pp-controller: new left 1.050000
+I1105 13:15:23.132227 84991 local_path_planner.cpp:1217] pp-controller: new right 1.050000
+I1105 13:15:23.132350 84991 local_path_planner.cpp:1286] [STOP_DISTANCE_CONFIG] yaml_value=0.600 m, ignore_topic_override=true
+I1105 13:15:23.132355 84991 local_path_planner.cpp:1309] pp-controller: init done!
+I1105 13:15:23.132357 84991 local_path_planner.cpp:1311] pp-controller: init done!
+I1105 13:15:23.132424 84991 local_path_planner.cpp:1322] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/planning_input
+I1105 13:15:23.132481 84991 local_path_planner.cpp:1330] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/decider_output
+I1105 13:15:23.132550 84991 local_path_planner.cpp:1336] [DEBUG_ENABLE_1=0] Publisher created on /local_planner/planning_result
+I1105 13:15:23.132555 84991 local_path_planner.cpp:1338] [DEBUG_ENABLE_1=0] move_base interface initialized successfully
+I1105 13:15:23.132582 84991 local_path_planner.cpp:1638] [INPUT /stop_distance] 话题覆盖已屏蔽: received=3.000 m, keep_yaml_value=0.600 m
+PASS stop_distance default override, tiny rejection, configured ignore=true
+I1105 13:15:23.137501 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:23.137509 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:23.137535 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:23.137554 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:23.137559 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=1, reason=new_plan
+W1105 13:15:23.137606 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:23.137610 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:23.137614 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:23.137616 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:23.137619 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+W1105 13:15:23.137626 84991 local_path_planner.cpp:1796] [Gridmap] 地图参数变更，重新初始化: 20x12, res=0.500, origin=(-2.000,-1.000)
+E1105 13:15:23.137633 84991 local_path_planner.cpp:1755] ERRORCODE034 [Gridmap输入无效] size=0x12, resolution=0.5, data=240, expected=0
+E1105 13:15:23.137636 84991 local_path_planner.cpp:1755] ERRORCODE034 [Gridmap输入无效] size=20x0, resolution=0.5, data=240, expected=0
+E1105 13:15:23.137639 84991 local_path_planner.cpp:1755] ERRORCODE034 [Gridmap输入无效] size=20x12, resolution=0.5, data=239, expected=240
+E1105 13:15:23.137641 84991 local_path_planner.cpp:1755] ERRORCODE034 [Gridmap输入无效] size=20x12, resolution=0, data=240, expected=240
+E1105 13:15:23.137645 84991 local_path_planner.cpp:1755] ERRORCODE034 [Gridmap输入无效] size=20x12, resolution=-0.5, data=240, expected=240
+PASS invalid grid dimensions/data/resolution retain valid cache and timestamp
+I1105 13:15:23.137672 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:23.137677 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:23.147871 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:23.147914 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:23.147922 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:23.147928 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:23.147938 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+W1105 13:15:28.348104 84991 local_path_planner.cpp:3014] ERRORCODE005 [输入异常] gridmap超时: 已5.2s未更新(阈值5s), 触发停车, error_no=1
+I1105 13:15:28.348187 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=1 risk=0 e_stop=0
+W1105 13:15:28.348416 84991 local_path_planner.cpp:8095] ERRORCODE005 [输入异常] gridmap超时(5param): 已5.2s未更新(阈值5s), 触发停车
+I1105 13:15:28.348434 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=1 risk=0 e_stop=0
+I1105 13:15:28.348634 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.348656 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.348675 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.348686 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.348702 84991 local_path_planner.cpp:3993] [MONITOR] loop=1 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+PASS actual >5s grid timeout in both entries and fresh-grid nonzero recovery
+I1105 13:15:28.348762 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.348775 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+E1105 13:15:28.348791 84991 local_path_planner.cpp:1983] ERRORCODE034 [路径输入无效] point路径至少需要3点且orientations数量不能少于points: points=100, orientations=99
+E1105 13:15:28.348803 84991 local_path_planner.cpp:2614] ERRORCODE030 [FATAL] global_plan_ empty, skip planning
+I1105 13:15:28.348919 84991 local_path_planner.cpp:3158] obstype_=1
+E1105 13:15:28.348932 84991 local_path_planner.cpp:5994] ERRORCODE034 [绕障输入无效] resolution=0.05, effective_size=0, near_idx=0, plan/static=0/261
+W1105 13:15:28.348946 84991 local_path_planner.cpp:3171] ERRORCODE027 [规划保持] searchObstacleInPath返回=3(2param): replan_cnt=0, 不写入外部risk
+I1105 13:15:28.348958 84991 local_path_planner.cpp:3993] [MONITOR] loop=2 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-1 risk=0 e_stop=0
+I1105 13:15:28.348977 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.348986 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.349067 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:28.349112 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:28.349130 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=2, reason=new_plan
+W1105 13:15:28.349242 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:28.349246 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.349249 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.349252 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.349255 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.349278 84991 local_path_planner.cpp:7847] [VELOCITY_PLAN] real_speed=0.000, range=0..9, first=0.200, last=0.464
+I1105 13:15:28.349285 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:28.349288 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:28.359413 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.359422 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.359427 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.359431 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.359436 84991 local_path_planner.cpp:3993] [MONITOR] loop=3 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+I1105 13:15:28.359448 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.359453 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+E1105 13:15:28.359459 84991 local_path_planner.cpp:1992] ERRORCODE034 [路径输入无效] points/curs/vels数量不一致: 100/99/100
+E1105 13:15:28.359464 84991 local_path_planner.cpp:2614] ERRORCODE030 [FATAL] global_plan_ empty, skip planning
+I1105 13:15:28.359524 84991 local_path_planner.cpp:3158] obstype_=1
+E1105 13:15:28.359530 84991 local_path_planner.cpp:5994] ERRORCODE034 [绕障输入无效] resolution=0.05, effective_size=0, near_idx=0, plan/static=0/261
+W1105 13:15:28.359535 84991 local_path_planner.cpp:3171] ERRORCODE027 [规划保持] searchObstacleInPath返回=3(2param): replan_cnt=0, 不写入外部risk
+I1105 13:15:28.359540 84991 local_path_planner.cpp:3993] [MONITOR] loop=4 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-1 risk=0 e_stop=0
+I1105 13:15:28.359548 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.359552 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.359586 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:28.359606 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:28.359614 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=3, reason=new_plan
+W1105 13:15:28.359723 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:28.359737 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.359745 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.359754 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.359762 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.359846 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:28.359858 84991 local_path_planner.cpp:3993] [MONITOR] loop=5 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:28.370066 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.370079 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.370090 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.370098 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.370110 84991 local_path_planner.cpp:3993] [MONITOR] loop=5 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+I1105 13:15:28.370131 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.370142 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+E1105 13:15:28.370153 84991 local_path_planner.cpp:1992] ERRORCODE034 [路径输入无效] points/curs/vels数量不一致: 100/100/99
+E1105 13:15:28.370163 84991 local_path_planner.cpp:2614] ERRORCODE030 [FATAL] global_plan_ empty, skip planning
+I1105 13:15:28.370261 84991 local_path_planner.cpp:3158] obstype_=1
+E1105 13:15:28.370272 84991 local_path_planner.cpp:5994] ERRORCODE034 [绕障输入无效] resolution=0.05, effective_size=0, near_idx=0, plan/static=0/261
+W1105 13:15:28.370283 84991 local_path_planner.cpp:3171] ERRORCODE027 [规划保持] searchObstacleInPath返回=3(2param): replan_cnt=0, 不写入外部risk
+I1105 13:15:28.370292 84991 local_path_planner.cpp:3993] [MONITOR] loop=6 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-1 risk=0 e_stop=0
+I1105 13:15:28.370307 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.370316 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.370378 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:28.370414 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:28.370427 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=4, reason=new_plan
+W1105 13:15:28.370587 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:28.370599 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.370608 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.370620 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.370630 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.370759 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:28.370774 84991 local_path_planner.cpp:3993] [MONITOR] loop=7 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:28.380939 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.380968 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.380973 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.380977 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.380982 84991 local_path_planner.cpp:3993] [MONITOR] loop=7 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+I1105 13:15:28.380997 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.381001 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=2, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+E1105 13:15:28.381007 84991 local_path_planner.cpp:1983] ERRORCODE034 [路径输入无效] point路径至少需要3点且orientations数量不能少于points: points=2, orientations=100
+E1105 13:15:28.381011 84991 local_path_planner.cpp:2614] ERRORCODE030 [FATAL] global_plan_ empty, skip planning
+I1105 13:15:28.381048 84991 local_path_planner.cpp:3158] obstype_=1
+E1105 13:15:28.381054 84991 local_path_planner.cpp:5994] ERRORCODE034 [绕障输入无效] resolution=0.05, effective_size=0, near_idx=0, plan/static=0/261
+W1105 13:15:28.381058 84991 local_path_planner.cpp:3171] ERRORCODE027 [规划保持] searchObstacleInPath返回=3(2param): replan_cnt=0, 不写入外部risk
+I1105 13:15:28.381062 84991 local_path_planner.cpp:3993] [MONITOR] loop=8 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-1 risk=0 e_stop=0
+I1105 13:15:28.381068 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.381071 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.381098 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:28.381115 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:28.381122 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=5, reason=new_plan
+W1105 13:15:28.381186 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:28.381191 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.381196 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.381201 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.381204 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.381249 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:28.381255 84991 local_path_planner.cpp:3993] [MONITOR] loop=9 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:28.391381 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.391399 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.391402 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.391405 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.391409 84991 local_path_planner.cpp:3993] [MONITOR] loop=9 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+I1105 13:15:28.391418 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.391420 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=2, points=1, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.391424 84991 local_path_planner.cpp:1934] pp-controller: wrong line plan 1
+E1105 13:15:28.391426 84991 local_path_planner.cpp:2614] ERRORCODE030 [FATAL] global_plan_ empty, skip planning
+I1105 13:15:28.391451 84991 local_path_planner.cpp:3158] obstype_=1
+E1105 13:15:28.391455 84991 local_path_planner.cpp:5994] ERRORCODE034 [绕障输入无效] resolution=0.05, effective_size=0, near_idx=0, plan/static=0/261
+W1105 13:15:28.391458 84991 local_path_planner.cpp:3171] ERRORCODE027 [规划保持] searchObstacleInPath返回=3(2param): replan_cnt=0, 不写入外部risk
+I1105 13:15:28.391460 84991 local_path_planner.cpp:3993] [MONITOR] loop=10 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-1 risk=0 e_stop=0
+I1105 13:15:28.391465 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.391466 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.391484 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:28.391498 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:28.391502 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=6, reason=new_plan
+W1105 13:15:28.391544 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:28.391547 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.391549 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.391552 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.391554 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.391580 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:28.391584 84991 local_path_planner.cpp:3993] [MONITOR] loop=11 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:28.401727 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.401747 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.401752 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.401754 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.401757 84991 local_path_planner.cpp:3993] [MONITOR] loop=11 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+PASS invalid point arrays/line endpoints refused and valid new-path control recovers
+I1105 13:15:28.401767 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.401768 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=2, points=2, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.401774 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=1
+I1105 13:15:28.401777 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=7, reason=new_plan
+W1105 13:15:28.401782 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=1, effective_size=1
+I1105 13:15:28.401785 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.401788 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.401791 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.401794 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.401799 84991 local_path_planner.cpp:7533] [pathDeciderAndPlanning] is_bypass=1, is_narrow=0, obstype=1, last_speed=0.000, real_speed=0.000
+I1105 13:15:28.401803 84991 local_path_planner.cpp:6014] searchObstacleInPath111   0.000    0.000
+I1105 13:15:28.401805 84991 local_path_planner.cpp:6017] searchObstacleInPath
+I1105 13:15:28.401829 84991 local_path_planner.cpp:6065] no lane
+W1105 13:15:28.401831 84991 local_path_planner.cpp:7540] ERRORCODE027 [绕障受阻] searchObstacleInPath返回阻塞: replan_cnt=0, 独立触发规划保持
+I1105 13:15:28.401834 84991 local_path_planner.cpp:7610] [pathDeciderAndPlanning] 结果: plan_status=1(制动), plan_speed=0.000, is_bypass=1, obs_type=0, obs_idx=-1, obs_dist=-1.000
+W1105 13:15:28.401839 84991 local_path_planner.cpp:7824] [规划保持] reason=1, obs_idx=-1, obs_dist=-1, 与外部risk隔离，发布零速轨迹
+I1105 13:15:28.401841 84991 local_path_planner.cpp:3993] [MONITOR] loop=12 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=9 risk=0 e_stop=0
+I1105 13:15:28.401845 84991 local_path_planner.cpp:1907] [TASK_CANCEL] setPlan: 重置取消标志，新任务开始
+I1105 13:15:28.401847 84991 local_path_planner.cpp:1911] [setPlan] 收到路径: type=1, points=100, resolution=0.0500, limit.name=, direct=, obstype=, maxspeed=0.50
+I1105 13:15:28.401865 84991 local_path_planner.cpp:2059] [终点追踪-修正] 修正前: (4.950, 0.000) -> 修正后: (4.980, 0.000), 偏移量: (0.030, 0.000)
+I1105 13:15:28.401880 84991 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=0, route_points=261
+I1105 13:15:28.401883 84991 local_path_planner.cpp:9318] [DYNAMIC_RESET] revision=8, reason=new_plan
+W1105 13:15:28.401921 84991 local_path_planner.cpp:1550] [绕障状态复位] reason=new_plan, restore_static_plan=0, plan_size=261, effective_size=100
+I1105 13:15:28.401924 84991 local_path_planner.cpp:2162] [ReachedFlags][setPlan] 新任务到来 -> 重置 reached flags (was planning=0 control=0)，恢复正常规划与 Topic 发布
+I1105 13:15:28.401927 84991 local_path_planner.cpp:2265] [setLimit] 关键参数: maxspeed=0.50, path_limit.maxspeed=0.50, cfg_max_linear=8.00
+I1105 13:15:28.401930 84991 local_path_planner.cpp:2267] [setLimit] 关键参数: maxspeed=0.50, direct=1, obstype=1, plan_type=0, lane_width=0.00, left_lane=0, right_lane=0
+I1105 13:15:28.401932 84991 local_path_planner.cpp:2326] [setLimit] 起终点参数: startdelay=0.00, enddelay=0.00, do_end_fixed=0, is_start_from_charge=0, theta_tolerance=0.180
+I1105 13:15:28.401958 84991 local_path_planner.cpp:7919] [等待] 启动延时中(5param): startdelay=0.00s, 已等待=-0.00s
+I1105 13:15:28.401963 84991 local_path_planner.cpp:3993] [MONITOR] loop=13 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=0 obs_idx=-1 obs_dist=-2.000 cte=0.000 cmd_vel=0.000 cmd_steer=0.000 error=-8 risk=0 e_stop=0
+I1105 13:15:28.412194 84991 local_path_planner.cpp:8411] car_speed_set_0:0.200 velocity_index:2
+I1105 13:15:28.412231 84991 local_path_planner.cpp:8432] car_speed_set_1:0.200 speed_by_cte:0.200
+I1105 13:15:28.412243 84991 local_path_planner.cpp:8449] last_speed_set_1:0.000
+I1105 13:15:28.412254 84991 local_path_planner.cpp:8506] car_speed_set_5:0.025
+I1105 13:15:28.412266 84991 local_path_planner.cpp:3993] [MONITOR] loop=13 ego=(0.00,0.00,yaw=0.00) v=0.000 steer=0.000 near_idx=0 follow_idx=12 obs_idx=-1 obs_dist=-1.000 cte=0.000 cmd_vel=0.025 cmd_steer=0.000 error=-7 risk=0 e_stop=0
+PASS actual short-line planning hold/zero command and valid new-plan recovery
+I1105 13:15:28.418146 84991 local_path_planner.cpp:494] [TASK_CANCEL] 任务取消相关标志已初始化
+I1105 13:15:28.418159 84991 local_path_planner.cpp:495] [BUG_FIX] 所有成员变量已安全零初始化
+I1105 13:15:28.418161 84991 local_path_planner.cpp:498] === local_path_planner node started successfully ===
+I1105 13:15:28.418164 84991 local_path_planner.cpp:501] pp-controller: start running....
+I1105 13:15:28.418188 84991 local_path_planner.cpp:516] === 调试使能参数: debug_enable_1=0, debug_enable_2=0 ===
+I1105 13:15:28.419956 84991 local_path_planner.cpp:1029] check_obs_start_index_: 0
+I1105 13:15:28.419971 84991 local_path_planner.cpp:1030] new_line_dis: 0.420000
+I1105 13:15:28.419977 84991 local_path_planner.cpp:1031] path_dis_front: 1.000000
+I1105 13:15:28.419979 84991 local_path_planner.cpp:1032] change_lane_check_speed: 0.900000
+I1105 13:15:28.419982 84991 local_path_planner.cpp:1053] max_change_angle: 45.000  min_change_angle: 27.000
+I1105 13:15:28.419986 84991 local_path_planner.cpp:1058] path_dis_threshold: 13  obs_dis_threshold: 10
+I1105 13:15:28.419989 84991 local_path_planner.cpp:1059] path_dis_threshold_: 13 obs_dis_threshold_:10
+I1105 13:15:28.420612 84991 local_path_planner.cpp:1169] [DEBUG_ENABLE_2=0] 已订阅真实传感器接口: odom/gridmap/pose/chassis/cloud 等
+I1105 13:15:28.420677 84991 local_path_planner.cpp:1216] pp-controller: new left 1.050000
+I1105 13:15:28.420683 84991 local_path_planner.cpp:1217] pp-controller: new right 1.050000
+I1105 13:15:28.420719 84991 local_path_planner.cpp:1286] [STOP_DISTANCE_CONFIG] yaml_value=8.000 m, ignore_topic_override=false
+I1105 13:15:28.420724 84991 local_path_planner.cpp:1309] pp-controller: init done!
+I1105 13:15:28.420725 84991 local_path_planner.cpp:1311] pp-controller: init done!
+I1105 13:15:28.420783 84991 local_path_planner.cpp:1322] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/planning_input
+I1105 13:15:28.420831 84991 local_path_planner.cpp:1330] [DEBUG_ENABLE_1=0] Subscribed to /local_planner/decider_output
+I1105 13:15:28.420884 84991 local_path_planner.cpp:1336] [DEBUG_ENABLE_1=0] Publisher created on /local_planner/planning_result
+I1105 13:15:28.420887 84991 local_path_planner.cpp:1338] [DEBUG_ENABLE_1=0] move_base interface initialized successfully
+W1105 13:15:28.420933 84991 local_path_planner.cpp:1796] [Gridmap] 地图参数变更，重新初始化: 240x160, res=0.100, origin=(-8.000,-8.000)
+E1105 13:15:28.421999 84991 local_path_planner.cpp:5814] [OBS_DETECT] 路径点[0]检测到碰撞, overlap_sum=3060, path_point_base_link=(-10.00,-8.00,yaw=0.00), planning_pose_map=(0.00,0.00,yaw=0.00)
+E1105 13:15:28.422008 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,11) = �
+E1105 13:15:28.422010 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(17,11) = 
+
+E1105 13:15:28.422012 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(17,0) = 
+
+E1105 13:15:28.422014 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422017 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422047 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(239,159) = �
+E1105 13:15:28.422051 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(239,159) = �
+E1105 13:15:28.422053 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(239,159) = �
+E1105 13:15:28.422055 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(239,159) = �
+E1105 13:15:28.422058 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422108 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,7) = �
+E1105 13:15:28.422112 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(10,24) = 
+
+E1105 13:15:28.422115 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(18,4) = 
+
+E1105 13:15:28.422117 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422120 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422148 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(239,159) = �
+E1105 13:15:28.422152 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(239,159) = �
+E1105 13:15:28.422154 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(239,159) = �
+E1105 13:15:28.422156 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(239,159) = �
+E1105 13:15:28.422160 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422211 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.422215 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,37) = �
+E1105 13:15:28.422217 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(0,37) = �
+E1105 13:15:28.422219 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422222 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422250 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(239,159) = �
+E1105 13:15:28.422254 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(239,159) = �
+E1105 13:15:28.422256 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(239,159) = �
+E1105 13:15:28.422258 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(239,159) = �
+E1105 13:15:28.422261 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422304 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,21) = �
+E1105 13:15:28.422308 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(34,21) = 
+
+E1105 13:15:28.422310 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(34,0) = 
+
+E1105 13:15:28.422312 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422315 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422375 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,16) = �
+E1105 13:15:28.422379 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(27,33) = 
+
+E1105 13:15:28.422381 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(35,13) = 
+
+E1105 13:15:28.422384 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422386 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422447 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.422451 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,47) = �
+E1105 13:15:28.422453 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(6,47) = 
+
+E1105 13:15:28.422456 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(6,0) = 
+
+E1105 13:15:28.422458 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422523 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,11) = �
+E1105 13:15:28.422526 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(17,11) = 
+
+E1105 13:15:28.422528 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(17,0) = 
+
+E1105 13:15:28.422530 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422533 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422560 84991 local_path_planner.cpp:5814] [OBS_DETECT] 路径点[0]检测到碰撞, overlap_sum=255, path_point_base_link=(100.00,100.00,yaw=0.00), planning_pose_map=(0.00,0.00,yaw=0.00)
+E1105 13:15:28.422566 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(239,159) = �
+E1105 13:15:28.422569 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(239,159) = �
+E1105 13:15:28.422570 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(239,159) = �
+E1105 13:15:28.422572 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(239,159) = �
+E1105 13:15:28.422575 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422626 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,7) = �
+E1105 13:15:28.422628 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(10,24) = 
+
+E1105 13:15:28.422631 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(18,4) = 
+
+E1105 13:15:28.422633 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422636 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422663 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(239,159) = �
+E1105 13:15:28.422667 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(239,159) = �
+E1105 13:15:28.422669 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(239,159) = �
+E1105 13:15:28.422672 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(239,159) = �
+E1105 13:15:28.422674 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422725 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.422729 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,37) = �
+E1105 13:15:28.422735 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(0,37) = �
+E1105 13:15:28.422739 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422740 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422770 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(239,159) = �
+E1105 13:15:28.422773 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(239,159) = �
+E1105 13:15:28.422775 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(239,159) = �
+E1105 13:15:28.422776 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(239,159) = �
+E1105 13:15:28.422780 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422816 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,21) = �
+E1105 13:15:28.422820 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(34,21) = 
+
+E1105 13:15:28.422822 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(34,0) = 
+
+E1105 13:15:28.422824 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422827 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422879 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,16) = �
+E1105 13:15:28.422883 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(27,33) = 
+
+E1105 13:15:28.422884 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(35,13) = 
+
+E1105 13:15:28.422886 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.422889 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.422943 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.422946 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,47) = �
+E1105 13:15:28.422948 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(6,47) = 
+
+E1105 13:15:28.422951 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(6,0) = 
+
+E1105 13:15:28.422955 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 429 (应为0才为空)
+E1105 13:15:28.423081 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,11) = 
+
+E1105 13:15:28.423085 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(17,11) = 
+
+E1105 13:15:28.423087 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(17,0) = 
+
+E1105 13:15:28.423089 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423091 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423164 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,7) = 
+
+E1105 13:15:28.423168 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(10,24) = 
+
+E1105 13:15:28.423170 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(18,4) = 
+
+E1105 13:15:28.423172 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423175 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423249 84991 local_path_planner.cpp:5814] [OBS_DETECT] 路径点[0]检测到碰撞, overlap_sum=255, path_point_base_link=(-10.00,-8.00,yaw=1.57), planning_pose_map=(0.00,0.00,yaw=0.00)
+E1105 13:15:28.423255 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.423257 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,37) = 
+
+E1105 13:15:28.423259 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(0,37) = 
+
+E1105 13:15:28.423260 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423264 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423331 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,21) = 
+
+E1105 13:15:28.423334 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(34,21) = 
+
+E1105 13:15:28.423336 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(34,0) = 
+
+E1105 13:15:28.423338 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423341 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423400 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,16) = 
+
+E1105 13:15:28.423404 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(27,33) = 
+
+E1105 13:15:28.423406 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(35,13) = 
+
+E1105 13:15:28.423408 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423411 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423472 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.423476 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,47) = 
+
+E1105 13:15:28.423478 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(6,47) = 
+
+E1105 13:15:28.423480 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(6,0) = 
+
+E1105 13:15:28.423483 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423547 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,11) = 
+
+E1105 13:15:28.423550 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(17,11) = 
+
+E1105 13:15:28.423553 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(17,0) = 
+
+E1105 13:15:28.423555 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423557 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423630 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,7) = 
+
+E1105 13:15:28.423635 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(10,24) = 
+
+E1105 13:15:28.423635 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(18,4) = 
+
+E1105 13:15:28.423638 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423640 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423715 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.423719 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,37) = 
+
+E1105 13:15:28.423722 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(0,37) = 
+
+E1105 13:15:28.423723 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423727 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423791 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,21) = 
+
+E1105 13:15:28.423795 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(34,21) = 
+
+E1105 13:15:28.423797 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(34,0) = 
+
+E1105 13:15:28.423799 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423801 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423856 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,16) = 
+
+E1105 13:15:28.423859 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(27,33) = 
+
+E1105 13:15:28.423861 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(35,13) = 
+
+E1105 13:15:28.423863 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(0,0) = �
+E1105 13:15:28.423866 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.423921 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(0,0) = �
+E1105 13:15:28.423925 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(0,47) = 
+
+E1105 13:15:28.423928 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(6,47) = 
+
+E1105 13:15:28.423929 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(6,0) = 
+
+E1105 13:15:28.423931 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 222 (应为0才为空)
+E1105 13:15:28.424006 84991 local_path_planner.cpp:5814] [OBS_DETECT] 路径点[0]检测到碰撞, overlap_sum=255, path_point_base_link=(0.00,0.00,yaw=0.00), planning_pose_map=(0.00,0.00,yaw=0.00)
+E1105 13:15:28.424012 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(69,91) = 
+
+E1105 13:15:28.424014 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(117,91) = 
+
+E1105 13:15:28.424016 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(117,70) = 
+
+E1105 13:15:28.424018 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(69,70) = 
+
+E1105 13:15:28.424021 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 1 (应为0才为空)
+E1105 13:15:28.424031 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(69,91) = 
+
+E1105 13:15:28.424034 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(117,91) = 
+
+E1105 13:15:28.424036 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(117,70) = 
+
+E1105 13:15:28.424039 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(69,70) = 
+
+E1105 13:15:28.424041 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 1 (应为0才为空)
+COLLISION_TIMING finite_empty_occupied_clipped_rotated_forward_reverse checks=109 production_us=1134.94 reference_us=1715.6 legacy_clear_us=440.138 legacy_draw_us=188.383 legacy_and_sum_us=477.49
+W1105 13:15:28.429448 84991 local_path_planner.cpp:1796] [Gridmap] 地图参数变更，重新初始化: 600x400, res=0.050, origin=(-5.000,-10.000)
+E1105 13:15:28.430668 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.430675 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.430678 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.430681 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.430688 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.431384 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.431387 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.431389 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.431391 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.431397 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.432109 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.432113 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.432116 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.432117 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.432123 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.432793 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.432797 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.432798 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.432801 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.432806 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.433513 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.433517 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.433519 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.433521 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.433526 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.434194 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.434198 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.434201 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.434202 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.434207 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.434916 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.434921 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.434922 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.434923 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.434929 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.435595 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.435599 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.435601 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.435603 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.435609 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.436326 84991 local_path_planner.cpp:5814] [OBS_DETECT] 路径点[290]检测到碰撞, overlap_sum=18615, path_point_base_link=(14.50,0.01,yaw=0.00), planning_pose_map=(0.00,0.00,yaw=0.00)
+E1105 13:15:28.436334 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.436336 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.436338 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.436340 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.436345 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.437017 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.437021 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.437022 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.437024 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.437031 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.437741 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.437745 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.437747 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.437748 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.437754 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.438424 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.438427 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.438429 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.438431 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.438437 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.439152 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.439155 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.439157 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.439159 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.439165 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.439836 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.439838 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.439841 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.439842 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.439847 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.440554 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.440558 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.440559 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.440562 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.440567 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.441244 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.441247 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.441249 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.441251 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.441257 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.441967 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.441969 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.441972 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.441973 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.441978 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.442643 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.442647 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.442649 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.442651 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.442656 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.443367 84991 local_path_planner.cpp:5814] [OBS_DETECT] 路径点[290]检测到碰撞, overlap_sum=18615, path_point_base_link=(14.50,0.01,yaw=0.00), planning_pose_map=(0.00,0.00,yaw=0.00)
+E1105 13:15:28.443373 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.443375 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.443377 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.443378 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.443384 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.444058 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.444062 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.444064 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.444067 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.444072 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.444780 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.444784 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.444787 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.444789 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.444794 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.445461 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.445463 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.445465 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.445467 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.445473 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.446183 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,223) = 
+
+E1105 13:15:28.446187 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,223) = 
+
+E1105 13:15:28.446188 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,176) = �
+E1105 13:15:28.446190 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,176) = 
+
+E1105 13:15:28.446197 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+E1105 13:15:28.446866 84991 local_path_planner.cpp:5828]   顶点0(后左): 地图(369,201) = 
+
+E1105 13:15:28.446869 84991 local_path_planner.cpp:5828]   顶点1(前左): 地图(465,201) = �
+E1105 13:15:28.446871 84991 local_path_planner.cpp:5828]   顶点2(前右): 地图(465,198) = �
+E1105 13:15:28.446873 84991 local_path_planner.cpp:5828]   顶点3(后右): 地图(369,198) = 
+
+E1105 13:15:28.446878 84991 local_path_planner.cpp:5836] [OBS_DETECT] 当前地图非零像素总数 = 15130 (应为0才为空)
+COLLISION_TIMING recorded_static07_grid_path checks=24 production_us=2620.03 reference_us=14620.4 legacy_clear_us=4024.32 legacy_draw_us=722.098 legacy_and_sum_us=8391.79
+PASS legacy full-raster parity: collision bool and first index
+<end of output>
+Test time =   5.70 sec
+----------------------------------------------------------
+Test Passed.
+"candidate_behavior_test" end time: Nov 05 13:15 CST
+"candidate_behavior_test" time elapsed: 00:00:05
+----------------------------------------------------------
+
+2/9 Testing: diagnostic_trajectory_test
+2/9 Test: diagnostic_trajectory_test
+Command: "/home/leador/planning_sim-A/venv/bin/python3" "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml" "--package-name" "local_path_planner" "--output-file" "/home/leador/planning_sim-A/ws/build/local_path_planner/ament_cmake_gtest/diagnostic_trajectory_test.txt" "--command" "/home/leador/planning_sim-A/ws/build/local_path_planner/diagnostic_trajectory_test" "--gtest_output=xml:/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml"
+Directory: /home/leador/planning_sim-A/ws/build/local_path_planner
+"diagnostic_trajectory_test" start time: Nov 05 13:15 CST
+Output:
+----------------------------------------------------------
+-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/build/local_path_planner':
+ - /home/leador/planning_sim-A/ws/build/local_path_planner/diagnostic_trajectory_test --gtest_output=xml:/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from TrajectoryFinite
+[ RUN      ] TrajectoryFinite.EveryPoseFieldAndTrajectoryScalarIsChecked
+[       OK ] TrajectoryFinite.EveryPoseFieldAndTrajectoryScalarIsChecked (0 ms)
+[ RUN      ] TrajectoryFinite.OutputFaultSurvivesOtherWorkAndRecoversOnlyOnValidOutput
+[       OK ] TrajectoryFinite.OutputFaultSurvivesOtherWorkAndRecoversOnlyOnValidOutput (6040 ms)
+[----------] 2 tests from TrajectoryFinite (6040 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (6040 ms total)
+[  PASSED  ] 2 tests.
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml'
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml'
+<end of output>
+Test time =   6.28 sec
+----------------------------------------------------------
+Test Passed.
+"diagnostic_trajectory_test" end time: Nov 05 13:15 CST
+"diagnostic_trajectory_test" time elapsed: 00:00:06
+----------------------------------------------------------
+
+3/9 Testing: diagnostic_input_test
+3/9 Test: diagnostic_input_test
+Command: "/home/leador/planning_sim-A/venv/bin/python3" "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml" "--package-name" "local_path_planner" "--output-file" "/home/leador/planning_sim-A/ws/build/local_path_planner/ament_cmake_gtest/diagnostic_input_test.txt" "--command" "/home/leador/planning_sim-A/ws/build/local_path_planner/diagnostic_input_test" "--gtest_output=xml:/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml"
+Directory: /home/leador/planning_sim-A/ws/build/local_path_planner
+"diagnostic_input_test" start time: Nov 05 13:15 CST
+Output:
+----------------------------------------------------------
+-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/build/local_path_planner':
+ - /home/leador/planning_sim-A/ws/build/local_path_planner/diagnostic_input_test --gtest_output=xml:/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 2 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from InputObservation
+[ RUN      ] InputObservation.IndependentStreamChecksRecoveryAndMeasuredClockScope
+[       OK ] InputObservation.IndependentStreamChecksRecoveryAndMeasuredClockScope (13046 ms)
+[----------] 1 test from InputObservation (13046 ms total)
+
+[----------] 1 test from InputAge
+[ RUN      ] InputAge.ApprovedNanosecondEdgesAndClockPrerequisites
+[       OK ] InputAge.ApprovedNanosecondEdgesAndClockPrerequisites (0 ms)
+[----------] 1 test from InputAge (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 2 test suites ran. (13046 ms total)
+[  PASSED  ] 2 tests.
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml'
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml'
+<end of output>
+Test time =  13.28 sec
+----------------------------------------------------------
+Test Passed.
+"diagnostic_input_test" end time: Nov 05 13:15 CST
+"diagnostic_input_test" time elapsed: 00:00:13
+----------------------------------------------------------
+
+End testing: Nov 05 13:15 CST
+
+gtest =  19.56 sec*proc
+

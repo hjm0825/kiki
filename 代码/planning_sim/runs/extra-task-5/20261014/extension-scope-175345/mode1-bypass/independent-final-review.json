@@ -1,0 +1,38 @@
+{
+  "reviewer": "/root/et5_native_audit",
+  "status": "NO_REMAINING_STATIC_BLOCKER",
+  "scope": "Frozen single-edge constant-cap mode1 V1 observation only",
+  "protocol_sha256": "d5d1f61775c8ec387a0aacbecb7b6cc3070926ba68056edacaf253a0dfd9c4e0",
+  "reviewed_hashes": {
+    "point_limits.py": "0a86d8cd0ae2d6db499557cf39e3322c8c3870a9af96c13308ea6d0f9ce97fff",
+    "test_observer.py": "b347045348698fb057f58e42f61161bb85ecb33346b28297d66a216ebdb319b5",
+    "bypass_probe.py": "6828f2c61f1172bc42f43d40b7ba1bf492c96d73c899fe3cd18b7f19530b4edf",
+    "physical_clearance.py": "efa5328a876c93d49bc7c209bba5c53311d61e0ea23cf6c127b6163f4bb17bad",
+    "restore_baseline.py": "f001da95eee92db5b566f62c10d06ccc55c528db0b6d07f207a8d72ab422b36c",
+    "verify_ready.py": "f4146f15bac373cf2215b8f8b5b3996fb38d77c10036bc56fd77b89d552c9e31",
+    "preserve_scene.py": "e918eba885f40ed68b2e2236f01b12f0f4973c790cc914d41462a30e16d9d407",
+    "run_bypass.py": "129e68b71002e8e6a724fd773c519c6f39c971b83f9e2f0f10dc730d4b158d19"
+  },
+  "checks": {
+    "all_hashes_match": true,
+    "python_ast": "PASS",
+    "whole_vehicle_passage": "VEHICLE_EXTREMA_COMPARED_WITH_OBSTACLE_BBOX_EXTREMA",
+    "native_result_source": "INCLUDED_IN_THREE_SECOND_UNIQUE_PUBLISHER_DISCOVERY",
+    "trajectory_binding": "CONTROL_ROS_TIME_BRACKET_AND_ORIGINAL_PATH_TIME_WITH_EXACT_CONTIGUOUS_SLICE",
+    "extension_exception": "EXACT_TAIL_ONLY_NORMAL_CAP_RETAINED",
+    "equivalent_candidates": "FULL_POSE_EQUIVALENCE_REQUIRED_NOT_CLAIMED_EXACT_CYCLE",
+    "recovery_and_evidence": "PREVIOUSLY_REVIEWED_NORMAL_RESTORE_AND_INDEXED_RAW_STREAMS"
+  },
+  "preconditions_before_execution": [
+    "Prior series restoration completes and is verified",
+    "Fresh public save and actual original21 verification",
+    "Freeze reviewed protocol and matching hashes"
+  ],
+  "limitations": [
+    "No runtime task executed by reviewer",
+    "Finite captured samples only; no continuous collision or clearance certification",
+    "Recorded bbox clearance does not certify suggested0.5m threshold",
+    "Unknown geometry or ambiguous non-equivalent association must fail",
+    "No native algorithm change or V2 tracker-limit removal authorized by this review"
+  ]
+}

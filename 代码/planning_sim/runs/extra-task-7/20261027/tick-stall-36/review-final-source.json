@@ -1,0 +1,18 @@
+{
+  "status": "PASS_FINAL_SOURCE_AND_BOUNDARY_TEST_REVIEW_LIVE_PENDING",
+  "created_at": "2026-10-27T12:21:03.550510+08:00",
+  "previous_review": "review.json",
+  "production_hashes_unchanged": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_timing.py": true
+  },
+  "new_test_review": [
+    "Right-wheel original failure executes [left,right], uses original zero-angle fallback and preserves4 published outputs.",
+    "Clock failure after valid observer start invalidates timing without unwinding.",
+    "Actual truth method original odom/TF publish exceptions propagate; later publications do not occur."
+  ],
+  "validation": "adapter-regression-final.log:778 passed3.07s",
+  "test_sha256": "2bbbc45f3038e132642cede0b5df1f51bff8273b32cbefd89afea531b75fa512",
+  "decision": "No source/fixture blocker to short normal-entry observational run. Earlier failed physical regression remains failed; no root cause repaired or full ET7 acceptance asserted. Prior timing scope/capacity limits still apply."
+}

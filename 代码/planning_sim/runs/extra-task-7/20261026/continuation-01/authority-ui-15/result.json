@@ -1,0 +1,634 @@
+{
+  "status": "PASS_FINITE_OUTCOME_CHECKS",
+  "checks": {
+    "probe_pass": true,
+    "actual_plugin_history": true,
+    "root_identity_label": true,
+    "root_refusal_not_module_fault": true,
+    "reopened_actual_plugin_history": true,
+    "root_identity_preserved": true,
+    "eleven_real_source_bindings": true,
+    "root_exit_history_only": true,
+    "root_historical_operation_retained": true,
+    "all_lamps_unknown_after_exit": true,
+    "normal_stop_and_release": true,
+    "source_and_installed_frozen": true
+  },
+  "scope": "Real stale-epoch service refusals and source-bound UI history; root journal history verified in actual plugin; P01 independent",
+  "session": "/home/leador/planning_sim/log/startup-20261026-140704",
+  "probe": {
+    "status": "PASS_ORIGINAL_REFUSALS_AND_SOURCE_HISTORY",
+    "scope": "Actual scene/runtime/supervisor stale-epoch refusals; no accepted edits and no task",
+    "responses": [
+      {
+        "response_receipt_monotonic_ns": 505918195309141,
+        "module": "scene",
+        "service": "/sim/set_goal",
+        "request": {
+          "scene_epoch": 0,
+          "pose": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "map"
+            },
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          }
+        },
+        "response": {
+          "accepted": false,
+          "operation_id": "s7-set-goal-1-1",
+          "error_code": "STALE_SCENE_EPOCH",
+          "message": "request epoch 0 != current 1",
+          "effective_pose": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": ""
+            },
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          },
+          "route_element_id": ""
+        }
+      },
+      {
+        "response_receipt_monotonic_ns": 505918203379705,
+        "module": "runtime",
+        "service": "/sim/runtime/set_initial_pose",
+        "request": {
+          "scene_epoch": 0,
+          "pose": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "map"
+            },
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          }
+        },
+        "response": {
+          "accepted": false,
+          "operation_id": "runtime-set-pose-1-1",
+          "error_code": "STALE_SCENE_EPOCH",
+          "message": "STALE_SCENE_EPOCH: request 0 != runtime 1",
+          "actual_pose": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": ""
+            },
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "response_receipt_monotonic_ns": 505918207451703,
+        "module": "authority",
+        "service": "/sim/reset_scene",
+        "request": {
+          "scene_epoch": 0,
+          "scene_path": ""
+        },
+        "response": {
+          "accepted": false,
+          "operation_id": "et1-map-switch-1-1",
+          "error_code": "STALE_SCENE_EPOCH",
+          "message": "reset epoch is not current"
+        }
+      }
+    ],
+    "scene_epoch": 1,
+    "source_snapshots": {
+      "scene": {
+        "schema_version": 1,
+        "session_id": "0026a302f7d7484e89b6d7692b47d3ab",
+        "authority_instance": "b394d2f856194ffd928411a41c7de45c",
+        "operation_id": "initial",
+        "launch_id": "afaa13352a1244e3b8223651dd0af030",
+        "process_module": "scene",
+        "module_id": "scene",
+        "scene_epoch": 1,
+        "process_id": 2965833,
+        "process_start_ticks": 50590698,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "894cf54619854428bf40a4f97898f865",
+        "snapshot_sequence": 21,
+        "published_monotonic_ns": 505918195799417,
+        "work_phase": "1",
+        "health": "UNKNOWN",
+        "request_result": "",
+        "input_sequence": 0,
+        "work_started_sequence": 0,
+        "work_completed_sequence": 4,
+        "work_started_monotonic_ns": 0,
+        "work_completed_monotonic_ns": 505917947054824,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_state_callback_completion",
+          "original_dependency_gates",
+          "backend_fault_observation"
+        ],
+        "limitations": [
+          "Action端点可用不证明算法工作健康；由各生产源另行观测",
+          "等待连续2秒且至少4份新鲜有效快照恢复窗口"
+        ],
+        "evidence_keys": [
+          "truth_age",
+          "map_age",
+          "backend_fault",
+          "map_hash",
+          "bundle_id",
+          "physical_edit",
+          "task_interlocked",
+          "tracker_ready",
+          "algorithms_endpoint_ready",
+          "diagnostic_history_dropped",
+          "observation_monotonic_ns",
+          "diagnostic_history_losses",
+          "observer_method_cost_ns"
+        ],
+        "evidence_values": [
+          "0.01632124197203666",
+          "0.24374312500003725",
+          "\"\"",
+          "\"e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc\"",
+          "\"bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0\"",
+          "null",
+          "false",
+          "true",
+          "true",
+          "0",
+          "505917947054824",
+          "{\"scene:work_timeout\": 0, \"scene\": 0, \"scene:completed_events\": 0}",
+          "{\"_initialize\": [1, 17254652, 17254652], \"snapshots\": [20, 4324289, 686899], \"publish\": [20, 7054141, 977052], \"observe\": [4, 52862, 19995], \"report\": [4, 164779, 59132], \"scene_status\": [4, 238527, 84796], \"completed_event\": [2, 301007, 193936]}"
+        ],
+        "issues": [
+          {
+            "event_id": "54de9db667f041f88dc1512fd9608973",
+            "code_namespace": "REQUEST",
+            "code": "OPERATION_FAILED",
+            "reason": "STALE_SCENE_EPOCH: request epoch 0 != current 1",
+            "severity": 1,
+            "scope": "scene",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": false,
+            "detected_monotonic_ns": 505918194670599,
+            "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+            "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+            "evidence_keys": [
+              "actual_epoch",
+              "actual_task_id",
+              "outcome_kind",
+              "original_status",
+              "operation_id",
+              "motion_id",
+              "actor_id"
+            ],
+            "evidence_values": [
+              "1",
+              "\"\"",
+              "\"operation_terminal\"",
+              "{\"operation_id\": \"s7-set-goal-1-1\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\", \"object_id\": \"\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}",
+              "\"s7-set-goal-1-1\"",
+              "\"\"",
+              "0"
+            ]
+          },
+          {
+            "event_id": "ad13507ba17a4159b7a19462cec633d6",
+            "code_namespace": "REQUEST",
+            "code": "REJECTED",
+            "reason": "STALE_SCENE_EPOCH: request epoch 0 != current 1",
+            "severity": 1,
+            "scope": "scene",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": false,
+            "detected_monotonic_ns": 505918194840764,
+            "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+            "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+            "evidence_keys": [
+              "actual_epoch",
+              "actual_task_id",
+              "callback",
+              "request",
+              "response",
+              "operation_id",
+              "outcome_kind"
+            ],
+            "evidence_values": [
+              "1",
+              "\"\"",
+              "\"SceneManager._set_goal\"",
+              "{\"scene_epoch\": 0}",
+              "{\"accepted\": false, \"operation_id\": \"s7-set-goal-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\"}",
+              "\"s7-set-goal-1-1\"",
+              "\"service_response\""
+            ]
+          }
+        ],
+        "related_publisher_gid": ""
+      },
+      "runtime": {
+        "schema_version": 1,
+        "session_id": "0026a302f7d7484e89b6d7692b47d3ab",
+        "authority_instance": "b394d2f856194ffd928411a41c7de45c",
+        "operation_id": "initial",
+        "launch_id": "9b136a0fefc545c1b5f4e45ab2fb3ae0",
+        "process_module": "runtime",
+        "module_id": "runtime",
+        "scene_epoch": 1,
+        "process_id": 2965831,
+        "process_start_ticks": 50590698,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "1db9af7bded4406d87001b8155df8469",
+        "snapshot_sequence": 22,
+        "published_monotonic_ns": 505918645047618,
+        "work_phase": "TICK_COMPLETE",
+        "health": "OK",
+        "request_result": "control_not_allowed",
+        "input_sequence": 0,
+        "work_started_sequence": 0,
+        "work_completed_sequence": 58,
+        "work_started_monotonic_ns": 0,
+        "work_completed_monotonic_ns": 505918631220715,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_tick_completion",
+          "simulation_time_order",
+          "control_receive_result",
+          "control_gate_result",
+          "backend_lock_observation",
+          "carla_control_readback"
+        ],
+        "limitations": [
+          "安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏"
+        ],
+        "evidence_keys": [
+          "frame",
+          "sim_seconds",
+          "tick_duration_seconds",
+          "backend_safety_lock",
+          "gate_accepted",
+          "gate_source_sequence",
+          "gate_reason",
+          "gate_output",
+          "actual_control_readback_before_tick",
+          "control_receipts",
+          "control_rejects",
+          "last_control_receipt",
+          "diagnostic_history_dropped",
+          "observation_monotonic_ns",
+          "diagnostic_history_losses",
+          "observer_method_cost_ns"
+        ],
+        "evidence_values": [
+          "13151",
+          "17.835307174478658",
+          "0.003693300997838378",
+          "false",
+          "false",
+          "0",
+          "\"control_not_allowed\"",
+          "{\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}",
+          "{\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}",
+          "58",
+          "0",
+          "{\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 213, \"stamp_seconds\": 17.785307174, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": true, \"rejection\": \"\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 505918613180484}",
+          "0",
+          "505918631220715",
+          "{\"runtime:work_timeout\": 0, \"runtime:control_receive\": 0, \"runtime\": 0, \"runtime:completed_events\": 0}",
+          "{\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [21, 9738982, 1294273], \"publish\": [21, 14824071, 1498508], \"control_received\": [58, 2191856, 95874], \"observe\": [174, 2089635, 107379], \"report\": [174, 5269210, 128104], \"motion_frame\": [58, 2767899, 235171], \"truth_sample\": [58, 3766962, 180015], \"runtime_tick\": [58, 2056062, 60410], \"completed_event\": [1, 85626, 85626]}"
+        ],
+        "issues": [
+          {
+            "event_id": "109f240bab524808ac4f23235a1a0070",
+            "code_namespace": "REQUEST",
+            "code": "REJECTED",
+            "reason": "STALE_SCENE_EPOCH: STALE_SCENE_EPOCH: request 0 != runtime 1",
+            "severity": 1,
+            "scope": "runtime",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": false,
+            "detected_monotonic_ns": 505918202907579,
+            "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+            "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+            "evidence_keys": [
+              "actual_epoch",
+              "actual_task_id",
+              "callback",
+              "request",
+              "response",
+              "operation_id",
+              "outcome_kind"
+            ],
+            "evidence_values": [
+              "1",
+              "\"\"",
+              "\"CarlaRuntime._set_initial_pose\"",
+              "{\"scene_epoch\": 0}",
+              "{\"accepted\": false, \"operation_id\": \"runtime-set-pose-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"STALE_SCENE_EPOCH: request 0 != runtime 1\"}",
+              "\"runtime-set-pose-1-1\"",
+              "\"service_response\""
+            ]
+          }
+        ],
+        "related_publisher_gid": ""
+      }
+    }
+  },
+  "ui": {
+    "modules": {
+      "RViz连接": {
+        "lamp": "success",
+        "text": "本次启动通路核验通过\n当前页面已执行诊断更新；全部模块来源新鲜=1；拒绝消息累计=3。\n该观测不代替现场可见画面和时延验收；不能解除安全锁。",
+        "visible": false
+      },
+      "decider": {
+        "lamp": "success",
+        "text": "decider: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=NOT_CALLED_IDLE\n启动=f0e409fe05bd4a1eb4363d912c1822f8；场景轮次=1；快照=23；年龄=0.03 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 2105\nlast_stage_duration_ns = 2105\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "move_base/任务网关": {
+        "lamp": "success",
+        "text": "move_base: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=INITIALIZED_IDLE\n启动=f0e409fe05bd4a1eb4363d912c1822f8；场景轮次=1；快照=23；年龄=0.03 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 52902\nlast_stage_duration_ns = 52902\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "runtime/时钟": {
+        "lamp": "success",
+        "text": "runtime: 已核验本次启动来源\n当前健康=OK；工作阶段=TICK_COMPLETE；请求结果=control_not_allowed\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=22；年龄=0.36 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/58/0\n历史事件 1 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：REQUEST/REJECTED: STALE_SCENE_EPOCH: STALE_SCENE_EPOCH: request 0 != runtime 1\n事件：109f240bab524808ac4f23235a1a0070；检测时刻(ns)：505918202907579\nactual_epoch = 1\nactual_task_id = \"\"\ncallback = \"CarlaRuntime._set_initial_pose\"\nrequest = {\"scene_epoch\": 0}\nresponse = {\"accepted\": false, \"operation_id\": \"runtime-set-pose-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"STALE_SCENE_EPOCH: request 0 != runtime 1\"}\noperation_id = \"runtime-set-pose-1-1\"\noutcome_kind = \"service_response\"\nframe = 13151\nsim_seconds = 17.835307174478658\ntick_duration_seconds = 0.003693300997838378\nbackend_safety_lock = false\ngate_accepted = false\ngate_source_sequence = 0\ngate_reason = \"control_not_allowed\"\ngate_output = {\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}\nactual_control_readback_before_tick = {\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}\ncontrol_receipts = 58\ncontrol_rejects = 0\nlast_control_receipt = {\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 213, \"stamp_seconds\": 17.785307174, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": true, \"rejection\": \"\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 505918613180484}\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505918631220715\ndiagnostic_history_losses = {\"runtime:work_timeout\": 0, \"runtime:control_receive\": 0, \"runtime\": 0, \"runtime:completed_events\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [21, 9738982, 1294273], \"publish\": [21, 14824071, 1498508], \"control_received\": [58, 2191856, 95874], \"observe\": [174, 2089635, 107379], \"report\": [174, 5269210, 128104], \"motion_frame\": [58, 2767899, 235171], \"truth_sample\": [58, 3766962, 180015], \"runtime_tick\": [58, 2056062, 60410], \"completed_event\": [1, 85626, 85626]}\n观测边界：安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏\n",
+        "visible": false
+      },
+      "tracker/控制门": {
+        "lamp": "success",
+        "text": "tracker: 已核验本次启动来源\n当前健康=OK；工作阶段=no_task_lease；请求结果=no_task_lease\n启动=ae35d3e8ceb24fe1bc8e206d958cabb5；场景轮次=1；快照=22；年龄=0.47 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/218/0\n历史事件 2 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：TRACKER/TRUTH_STALE: 实际控制周期未得到满足原0.5秒安全门的真值\n事件：a89588dca1b54ab7a63ede860848c3c2；检测时刻(ns)：505908012136677\nrecovered_monotonic_ns = 505915812143754\n历史（不作为当前故障）：TRACKER/TRUTH_STALE: 实际控制周期未得到满足原0.5秒安全门的真值\n事件：7d27d071705c431497dee93c96bf7c20；检测时刻(ns)：505907662133832\nrecovered_monotonic_ns = 505908012136677\nreason = \"no_task_lease\"\nfault = \"\"\nsequence = 211\ntarget_speed = 0.0\ncross_track_error = null\nstage_arrived = false\ncancel_feedback = false\nsim_time = 17.685307172\ngeometry_ready = true\ntask_id = \"\"\nscene_epoch = 1\ndestination_distance_m = null\ndestination_yaw_error_rad = null\nalong_destination_m = null\nstop_reason = \"\"\nodom_stamp = 17.685307172\nstage_stamp = null\ntrajectory_stamp = null\nreceived_odom_stamp = 17.685307172\nreceived_trajectory_stamp = null\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505918512305735\ndiagnostic_history_losses = {\"tracker\": 0, \"tracker:work_timeout\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 19689182, 19689182], \"observe\": [218, 2781428, 31815], \"report\": [218, 22400427, 249640], \"tracker_status\": [218, 26167878, 293788], \"snapshots\": [21, 6372859, 410170], \"publish\": [21, 10593682, 775242]}\n观测边界：工作与输入健康不等于控制授权；规划请求精确配对能力未改变\n",
+        "visible": false
+      },
+      "全局规划": {
+        "lamp": "unknown",
+        "text": "尚未评估：暂无规划结果\n源快照年龄 0.53 s | 通路新鲜 | reject=0\n运行健康与规划结果分开；来源核验：已核验本次启动来源\n健康恢复、规划成功均不解除后端安全锁。\ngp: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=INITIALIZED\n启动=a0d329f7941f4a7583fc2497120b3b17；场景轮次=1；快照=23；年龄=0.03 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 7480106\nlast_stage_duration_ns = 7480106\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "地图/换图": {
+        "lamp": "success",
+        "text": "map_server: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=MAP_POLL_COMPLETE\n启动=08df1a8754ca459aa23d749b68f63fab；场景轮次=1；快照=23；年龄=0.03 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：12/12/11\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 1874288\nlast_stage_duration_ns = 1874288\nstage_progress_sequence = 1\ncontinuous_publish = true\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n协调器历史：当前生产者身份已核验；不代表模块健康\n生产者 map_switch_supervisor；会话 0026a302f7d7484e89b6d7692b47d3ab\n原日志：/home/leador/planning_sim/log/startup-20261026-140704/diagnostics-b394d2f856194ffd928411a41c7de45c.jsonl\n已读至本次文件尾；不证明队列或写盘证据完整\n已读取事件 1 项，仅展示最近 1 项；原日志保留完整内容\n历史事件 REQUEST/REJECTED：STALE_SCENE_EPOCH: reset epoch is not current\n{\"kind\": \"authority_operation_result\", \"received_monotonic_ns\": 505918207093418, \"schema_version\": 1, \"session_id\": \"0026a302f7d7484e89b6d7692b47d3ab\", \"authority_instance\": \"b394d2f856194ffd928411a41c7de45c\", \"host_boot_id\": \"bcbb17a7-1f85-4c74-b726-7eae19dba7d8\", \"process_id\": 2965506, \"process_start_ticks\": 50590583, \"producer\": \"map_switch_supervisor\", \"event_sequence\": 1, \"event_id\": \"f0accc5689334eebab7944e550eba70e\", \"detected_monotonic_ns\": 505918207053117, \"code_namespace\": \"REQUEST\", \"code\": \"REJECTED\", \"reason\": \"STALE_SCENE_EPOCH: reset epoch is not current\", \"evidence\": {\"actual_epoch\": 1, \"actual_task_id\": \"\", \"callback\": \"MapSwitchSupervisor._reset_scene\", \"request\": {\"scene_epoch\": 0}, \"response\": {\"accepted\": false, \"operation_id\": \"et1-map-switch-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"reset epoch is not current\"}, \"operation_id\": \"et1-map-switch-1-1\", \"outcome_kind\": \"service_response\"}}\n",
+        "visible": false
+      },
+      "场景/障碍": {
+        "lamp": "success",
+        "text": "scene: 已核验本次启动来源\n当前健康=OK；工作阶段=1；请求结果=\n启动=afaa13352a1244e3b8223651dd0af030；场景轮次=1；快照=22；年龄=0.31 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/5/0\n历史事件 2 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：REQUEST/REJECTED: STALE_SCENE_EPOCH: request epoch 0 != current 1\n事件：ad13507ba17a4159b7a19462cec633d6；检测时刻(ns)：505918194840764\nactual_epoch = 1\nactual_task_id = \"\"\ncallback = \"SceneManager._set_goal\"\nrequest = {\"scene_epoch\": 0}\nresponse = {\"accepted\": false, \"operation_id\": \"s7-set-goal-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\"}\noperation_id = \"s7-set-goal-1-1\"\noutcome_kind = \"service_response\"\n历史（不作为当前故障）：REQUEST/OPERATION_FAILED: STALE_SCENE_EPOCH: request epoch 0 != current 1\n事件：54de9db667f041f88dc1512fd9608973；检测时刻(ns)：505918194670599\nactual_epoch = 1\nactual_task_id = \"\"\noutcome_kind = \"operation_terminal\"\noriginal_status = {\"operation_id\": \"s7-set-goal-1-1\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\", \"object_id\": \"\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}\noperation_id = \"s7-set-goal-1-1\"\nmotion_id = \"\"\nactor_id = 0\ntruth_age = 0.017172302003018558\nmap_age = 0.74422562494874\nbackend_fault = \"\"\nmap_hash = \"e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc\"\nbundle_id = \"bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0\"\nphysical_edit = null\ntask_interlocked = false\ntracker_ready = true\nalgorithms_endpoint_ready = true\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505918447547449\ndiagnostic_history_losses = {\"scene:work_timeout\": 0, \"scene\": 0, \"scene:completed_events\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 17254652, 17254652], \"snapshots\": [21, 4706616, 686899], \"publish\": [21, 7592659, 977052], \"observe\": [5, 68371, 19995], \"report\": [5, 211403, 59132], \"scene_status\": [5, 303241, 84796], \"completed_event\": [2, 301007, 193936]}\n观测边界：Action端点可用不证明算法工作健康；由各生产源另行观测\nmotions: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=22；年龄=0.36 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/58/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nactors = []\nunknown_errors = []\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505918630036741\ndiagnostic_history_losses = {\"motions:work_timeout\": 0, \"motions\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [21, 9738982, 1294273], \"publish\": [21, 14824071, 1498508], \"control_received\": [58, 2191856, 95874], \"observe\": [174, 2089635, 107379], \"report\": [174, 5269210, 128104], \"motion_frame\": [58, 2767899, 235171], \"truth_sample\": [58, 3766962, 180015], \"runtime_tick\": [58, 2056062, 60410], \"completed_event\": [1, 85626, 85626]}\n",
+        "visible": false
+      },
+      "局部规划": {
+        "lamp": "success",
+        "text": "local_planner: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=INITIALIZED_IDLE\n启动=ef306aa3bb07447da66de8e491545bd0；场景轮次=1；快照=23；年龄=0.01 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 37618\nlast_stage_duration_ns = 37618\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "真值": {
+        "lamp": "success",
+        "text": "truth: 已核验本次启动来源\n当前健康=OK；工作阶段=PUBLISHED；请求结果=\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=22；年龄=0.36 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/58/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nx = 384.3799892972793\ny = -228.32431331434685\nyaw = -3.138094857814083\nvx = 1.6169989336725383e-09\nvy = -3.128207680960278e-10\nvz = 1.4543533097821637e-06\nyaw_rate = -3.133436569375705e-13\nsim_seconds = 17.835307174\nz = 0.0018042754381895065\nquaternion = [0.0, 0.0, -0.9999984706784787, 0.0017488969963126162]\nframes = [\"odom\", \"map\", \"odom\", \"base_link\"]\nstamps = [[17, 835307174], [17, 835307174], [17, 835307174], [17, 835307174]]\nchild_frames = [\"base_link\", \"base_link\"]\nchassis_speed_kmh = 5.821196161221138e-09\nchassis_steering_degrees = 0.0\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505918631119394\ndiagnostic_history_losses = {\"truth:work_timeout\": 0, \"truth\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [21, 9738982, 1294273], \"publish\": [21, 14824071, 1498508], \"control_received\": [58, 2191856, 95874], \"observe\": [174, 2089635, 107379], \"report\": [174, 5269210, 128104], \"motion_frame\": [58, 2767899, 235171], \"truth_sample\": [58, 3766962, 180015], \"runtime_tick\": [58, 2056062, 60410], \"completed_event\": [1, 85626, 85626]}\n观测边界：底盘兼容字段仍为SIMULATED_PARTIAL，不证明真实底盘全部能力\n观测边界：该样本观测不涵盖障碍点云/栅格的完整语义；四元数与单位容差仍待标定确认\n",
+        "visible": false
+      },
+      "记录器": {
+        "lamp": "success",
+        "text": "recorder: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=\n启动=5b07fd487c6b40479b110069ed71c9bd；场景轮次=1；快照=22；年龄=0.44 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/7/0\n历史事件 0 项；完整源快照见本会话诊断日志。\narchives = []\nrosbag_exit = null\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505918331178800\ndiagnostic_history_losses = {\"recorder:work_timeout\": 0, \"recorder\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 12700919, 12700919], \"snapshots\": [21, 4460950, 313809], \"publish\": [21, 7501834, 512037], \"observe\": [7, 78562, 13298], \"report\": [7, 217355, 41623], \"recorder_poll\": [7, 337531, 59688]}\n观测边界：flush完成不等于fsync耐久性；写入3秒门为待标定候选\n",
+        "visible": false
+      }
+    },
+    "monotonic_ns": "505919115524042"
+  },
+  "root_response_to_ui_seconds": 0.399002423,
+  "ui_reopened": {
+    "modules": {
+      "RViz连接": {
+        "lamp": "success",
+        "text": "本次启动通路核验通过\n当前页面已执行诊断更新；全部模块来源新鲜=1；拒绝消息累计=13。\n该观测不代替现场可见画面和时延验收；不能解除安全锁。",
+        "visible": false
+      },
+      "decider": {
+        "lamp": "success",
+        "text": "decider: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=NOT_CALLED_IDLE\n启动=f0e409fe05bd4a1eb4363d912c1822f8；场景轮次=1；快照=28；年龄=0.33 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 2105\nlast_stage_duration_ns = 2105\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "move_base/任务网关": {
+        "lamp": "success",
+        "text": "move_base: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=INITIALIZED_IDLE\n启动=f0e409fe05bd4a1eb4363d912c1822f8；场景轮次=1；快照=28；年龄=0.33 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 52902\nlast_stage_duration_ns = 52902\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "runtime/时钟": {
+        "lamp": "success",
+        "text": "runtime: 已核验本次启动来源\n当前健康=OK；工作阶段=TICK_COMPLETE；请求结果=control_not_allowed\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=28；年龄=0.04 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/115/0\n历史事件 1 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：REQUEST/REJECTED: STALE_SCENE_EPOCH: STALE_SCENE_EPOCH: request 0 != runtime 1\n事件：109f240bab524808ac4f23235a1a0070；检测时刻(ns)：505918202907579\nactual_epoch = 1\nactual_task_id = \"\"\ncallback = \"CarlaRuntime._set_initial_pose\"\nrequest = {\"scene_epoch\": 0}\nresponse = {\"accepted\": false, \"operation_id\": \"runtime-set-pose-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"STALE_SCENE_EPOCH: request 0 != runtime 1\"}\noperation_id = \"runtime-set-pose-1-1\"\noutcome_kind = \"service_response\"\nframe = 13208\nsim_seconds = 20.685307216946967\ntick_duration_seconds = 0.02322773600462824\nbackend_safety_lock = false\ngate_accepted = false\ngate_source_sequence = 0\ngate_reason = \"control_not_allowed\"\ngate_output = {\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}\nactual_control_readback_before_tick = {\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}\ncontrol_receipts = 114\ncontrol_rejects = 0\nlast_control_receipt = {\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 270, \"stamp_seconds\": 20.635307216, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": true, \"rejection\": \"\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 505921712758184}\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921750723196\ndiagnostic_history_losses = {\"runtime:work_timeout\": 0, \"runtime:control_receive\": 0, \"runtime\": 0, \"runtime:completed_events\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [27, 13172753, 1294273], \"publish\": [27, 19729726, 1498508], \"control_received\": [115, 4199990, 95874], \"observe\": [345, 4008686, 107379], \"report\": [345, 10310854, 128104], \"motion_frame\": [115, 5066191, 235171], \"truth_sample\": [115, 7804367, 238170], \"runtime_tick\": [115, 4115737, 85276], \"completed_event\": [1, 85626, 85626]}\n观测边界：安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏\n",
+        "visible": false
+      },
+      "tracker/控制门": {
+        "lamp": "success",
+        "text": "tracker: 已核验本次启动来源\n当前健康=OK；工作阶段=no_task_lease；请求结果=no_task_lease\n启动=ae35d3e8ceb24fe1bc8e206d958cabb5；场景轮次=1；快照=28；年龄=0.04 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/278/0\n历史事件 2 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：TRACKER/TRUTH_STALE: 实际控制周期未得到满足原0.5秒安全门的真值\n事件：a89588dca1b54ab7a63ede860848c3c2；检测时刻(ns)：505908012136677\nrecovered_monotonic_ns = 505915812143754\n历史（不作为当前故障）：TRACKER/TRUTH_STALE: 实际控制周期未得到满足原0.5秒安全门的真值\n事件：7d27d071705c431497dee93c96bf7c20；检测时刻(ns)：505907662133832\nrecovered_monotonic_ns = 505908012136677\nreason = \"no_task_lease\"\nfault = \"\"\nsequence = 271\ntarget_speed = 0.0\ncross_track_error = null\nstage_arrived = false\ncancel_feedback = false\nsim_time = 20.685307217000002\ngeometry_ready = true\ntask_id = \"\"\nscene_epoch = 1\ndestination_distance_m = null\ndestination_yaw_error_rad = null\nalong_destination_m = null\nstop_reason = \"\"\nodom_stamp = 20.685307217000002\nstage_stamp = null\ntrajectory_stamp = null\nreceived_odom_stamp = 20.685307217000002\nreceived_trajectory_stamp = null\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921762200732\ndiagnostic_history_losses = {\"tracker\": 0, \"tracker:work_timeout\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 19689182, 19689182], \"observe\": [278, 3611477, 31815], \"report\": [278, 29156278, 318927], \"tracker_status\": [278, 33645166, 335315], \"snapshots\": [27, 9087822, 1099708], \"publish\": [27, 14802029, 1767450]}\n观测边界：工作与输入健康不等于控制授权；规划请求精确配对能力未改变\n",
+        "visible": false
+      },
+      "全局规划": {
+        "lamp": "unknown",
+        "text": "尚未评估：暂无规划结果\n源快照年龄 0.33 s | 通路新鲜 | reject=0\n运行健康与规划结果分开；来源核验：已核验本次启动来源\n健康恢复、规划成功均不解除后端安全锁。\ngp: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=INITIALIZED\n启动=a0d329f7941f4a7583fc2497120b3b17；场景轮次=1；快照=28；年龄=0.33 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 7480106\nlast_stage_duration_ns = 7480106\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "地图/换图": {
+        "lamp": "success",
+        "text": "map_server: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=MAP_POLL_COMPLETE\n启动=08df1a8754ca459aa23d749b68f63fab；场景轮次=1；快照=28；年龄=0.33 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：14/14/13\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 1578303\nlast_stage_duration_ns = 1578303\nstage_progress_sequence = 1\ncontinuous_publish = true\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n协调器历史：当前生产者身份已核验；不代表模块健康\n生产者 map_switch_supervisor；会话 0026a302f7d7484e89b6d7692b47d3ab\n原日志：/home/leador/planning_sim/log/startup-20261026-140704/diagnostics-b394d2f856194ffd928411a41c7de45c.jsonl\n已读至本次文件尾；不证明队列或写盘证据完整\n已读取事件 1 项，仅展示最近 1 项；原日志保留完整内容\n历史事件 REQUEST/REJECTED：STALE_SCENE_EPOCH: reset epoch is not current\n{\"kind\": \"authority_operation_result\", \"received_monotonic_ns\": 505918207093418, \"schema_version\": 1, \"session_id\": \"0026a302f7d7484e89b6d7692b47d3ab\", \"authority_instance\": \"b394d2f856194ffd928411a41c7de45c\", \"host_boot_id\": \"bcbb17a7-1f85-4c74-b726-7eae19dba7d8\", \"process_id\": 2965506, \"process_start_ticks\": 50590583, \"producer\": \"map_switch_supervisor\", \"event_sequence\": 1, \"event_id\": \"f0accc5689334eebab7944e550eba70e\", \"detected_monotonic_ns\": 505918207053117, \"code_namespace\": \"REQUEST\", \"code\": \"REJECTED\", \"reason\": \"STALE_SCENE_EPOCH: reset epoch is not current\", \"evidence\": {\"actual_epoch\": 1, \"actual_task_id\": \"\", \"callback\": \"MapSwitchSupervisor._reset_scene\", \"request\": {\"scene_epoch\": 0}, \"response\": {\"accepted\": false, \"operation_id\": \"et1-map-switch-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"reset epoch is not current\"}, \"operation_id\": \"et1-map-switch-1-1\", \"outcome_kind\": \"service_response\"}}\n",
+        "visible": false
+      },
+      "场景/障碍": {
+        "lamp": "success",
+        "text": "scene: 已核验本次启动来源\n当前健康=OK；工作阶段=1；请求结果=\n启动=afaa13352a1244e3b8223651dd0af030；场景轮次=1；快照=28；年龄=0.04 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/11/0\n历史事件 2 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：REQUEST/REJECTED: STALE_SCENE_EPOCH: request epoch 0 != current 1\n事件：ad13507ba17a4159b7a19462cec633d6；检测时刻(ns)：505918194840764\nactual_epoch = 1\nactual_task_id = \"\"\ncallback = \"SceneManager._set_goal\"\nrequest = {\"scene_epoch\": 0}\nresponse = {\"accepted\": false, \"operation_id\": \"s7-set-goal-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\"}\noperation_id = \"s7-set-goal-1-1\"\noutcome_kind = \"service_response\"\n历史（不作为当前故障）：REQUEST/OPERATION_FAILED: STALE_SCENE_EPOCH: request epoch 0 != current 1\n事件：54de9db667f041f88dc1512fd9608973；检测时刻(ns)：505918194670599\nactual_epoch = 1\nactual_task_id = \"\"\noutcome_kind = \"operation_terminal\"\noriginal_status = {\"operation_id\": \"s7-set-goal-1-1\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\", \"object_id\": \"\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}\noperation_id = \"s7-set-goal-1-1\"\nmotion_id = \"\"\nactor_id = 0\ntruth_age = 0.016284848970826715\nmap_age = 0.7572079749661498\nbackend_fault = \"\"\nmap_hash = \"e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc\"\nbundle_id = \"bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0\"\nphysical_edit = null\ntask_interlocked = false\ntracker_ready = true\nalgorithms_endpoint_ready = true\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921447228022\ndiagnostic_history_losses = {\"scene:work_timeout\": 0, \"scene\": 0, \"scene:completed_events\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 17254652, 17254652], \"snapshots\": [27, 7554278, 1383403], \"publish\": [27, 14351231, 4555730], \"observe\": [11, 157876, 30354], \"report\": [11, 489217, 102968], \"scene_status\": [11, 694171, 136395], \"completed_event\": [2, 301007, 193936]}\n观测边界：Action端点可用不证明算法工作健康；由各生产源另行观测\nmotions: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=28；年龄=0.04 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/115/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nactors = []\nunknown_errors = []\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921729382390\ndiagnostic_history_losses = {\"motions:work_timeout\": 0, \"motions\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [27, 13172753, 1294273], \"publish\": [27, 19729726, 1498508], \"control_received\": [115, 4199990, 95874], \"observe\": [345, 4008686, 107379], \"report\": [345, 10310854, 128104], \"motion_frame\": [115, 5066191, 235171], \"truth_sample\": [115, 7804367, 238170], \"runtime_tick\": [115, 4115737, 85276], \"completed_event\": [1, 85626, 85626]}\n",
+        "visible": false
+      },
+      "局部规划": {
+        "lamp": "success",
+        "text": "local_planner: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=INITIALIZED_IDLE\n启动=ef306aa3bb07447da66de8e491545bd0；场景轮次=1；快照=28；年龄=0.04 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 37618\nlast_stage_duration_ns = 37618\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "真值": {
+        "lamp": "success",
+        "text": "truth: 已核验本次启动来源\n当前健康=OK；工作阶段=PUBLISHED；请求结果=\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=28；年龄=0.04 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/115/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nx = 384.3799892972793\ny = -228.32431331434685\nyaw = -3.138094857814083\nvx = 2.0094031836964503e-09\nvy = -4.352345441918687e-09\nvz = -2.0027160019253643e-07\nyaw_rate = 2.4795830712940816e-11\nsim_seconds = 20.685307217000002\nz = 0.0018042754381895065\nquaternion = [0.0, 0.0, -0.9999984706784787, 0.0017488969963126162]\nframes = [\"odom\", \"map\", \"odom\", \"base_link\"]\nstamps = [[20, 685307217], [20, 685307217], [20, 685307217], [20, 685307217]]\nchild_frames = [\"base_link\", \"base_link\"]\nchassis_speed_kmh = 7.233851461307222e-09\nchassis_steering_degrees = 0.0\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921730426127\ndiagnostic_history_losses = {\"truth:work_timeout\": 0, \"truth\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [27, 13172753, 1294273], \"publish\": [27, 19729726, 1498508], \"control_received\": [115, 4199990, 95874], \"observe\": [345, 4008686, 107379], \"report\": [345, 10310854, 128104], \"motion_frame\": [115, 5066191, 235171], \"truth_sample\": [115, 7804367, 238170], \"runtime_tick\": [115, 4115737, 85276], \"completed_event\": [1, 85626, 85626]}\n观测边界：底盘兼容字段仍为SIMULATED_PARTIAL，不证明真实底盘全部能力\n观测边界：该样本观测不涵盖障碍点云/栅格的完整语义；四元数与单位容差仍待标定确认\n",
+        "visible": false
+      },
+      "记录器": {
+        "lamp": "success",
+        "text": "recorder: 已核验本次启动来源\n当前健康=OK；工作阶段=IDLE；请求结果=\n启动=5b07fd487c6b40479b110069ed71c9bd；场景轮次=1；快照=28；年龄=0.23 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/12/0\n历史事件 0 项；完整源快照见本会话诊断日志。\narchives = []\nrosbag_exit = null\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921079746327\ndiagnostic_history_losses = {\"recorder:work_timeout\": 0, \"recorder\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 12700919, 12700919], \"snapshots\": [27, 5955294, 313809], \"publish\": [27, 9778390, 512037], \"observe\": [12, 134928, 13298], \"report\": [12, 364847, 41623], \"recorder_poll\": [12, 567440, 59688]}\n观测边界：flush完成不等于fsync耐久性；写入3秒门为待标定候选\n",
+        "visible": false
+      }
+    },
+    "monotonic_ns": "505921952208686"
+  },
+  "reopen_to_verified_history_seconds": 2.639114199,
+  "authority_event": {
+    "kind": "authority_operation_result",
+    "received_monotonic_ns": 505918207093418,
+    "schema_version": 1,
+    "session_id": "0026a302f7d7484e89b6d7692b47d3ab",
+    "authority_instance": "b394d2f856194ffd928411a41c7de45c",
+    "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+    "process_id": 2965506,
+    "process_start_ticks": 50590583,
+    "producer": "map_switch_supervisor",
+    "event_sequence": 1,
+    "event_id": "f0accc5689334eebab7944e550eba70e",
+    "detected_monotonic_ns": 505918207053117,
+    "code_namespace": "REQUEST",
+    "code": "REJECTED",
+    "reason": "STALE_SCENE_EPOCH: reset epoch is not current",
+    "evidence": {
+      "actual_epoch": 1,
+      "actual_task_id": "",
+      "callback": "MapSwitchSupervisor._reset_scene",
+      "request": {
+        "scene_epoch": 0
+      },
+      "response": {
+        "accepted": false,
+        "operation_id": "et1-map-switch-1-1",
+        "error_code": "STALE_SCENE_EPOCH",
+        "message": "reset epoch is not current"
+      },
+      "operation_id": "et1-map-switch-1-1",
+      "outcome_kind": "service_response"
+    }
+  },
+  "observation": "/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/live-observation-1792994860041710720",
+  "stop_exit_code": 0,
+  "launcher_exit_code": 130,
+  "ui_after_stop": {
+    "modules": {
+      "RViz连接": {
+        "lamp": "unknown",
+        "text": "存在缺失、过期或未核验来源\n当前页面已执行诊断更新；全部模块来源新鲜=0；拒绝消息累计=13。\n该观测不代替现场可见画面和时延验收；不能解除安全锁。",
+        "visible": false
+      },
+      "decider": {
+        "lamp": "unknown",
+        "text": "decider: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=NOT_CALLED_IDLE\n启动=f0e409fe05bd4a1eb4363d912c1822f8；场景轮次=1；快照=29；年龄=1.44 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 2105\nlast_stage_duration_ns = 2105\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "move_base/任务网关": {
+        "lamp": "unknown",
+        "text": "move_base: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=INITIALIZED_IDLE\n启动=f0e409fe05bd4a1eb4363d912c1822f8；场景轮次=1；快照=29；年龄=1.44 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 52902\nlast_stage_duration_ns = 52902\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "runtime/时钟": {
+        "lamp": "unknown",
+        "text": "runtime: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=TICK_COMPLETE；请求结果=control_not_allowed\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=29；年龄=1.14 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/125/0\n历史事件 1 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：REQUEST/REJECTED: STALE_SCENE_EPOCH: STALE_SCENE_EPOCH: request 0 != runtime 1\n事件：109f240bab524808ac4f23235a1a0070；检测时刻(ns)：505918202907579\nactual_epoch = 1\nactual_task_id = \"\"\ncallback = \"CarlaRuntime._set_initial_pose\"\nrequest = {\"scene_epoch\": 0}\nresponse = {\"accepted\": false, \"operation_id\": \"runtime-set-pose-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"STALE_SCENE_EPOCH: request 0 != runtime 1\"}\noperation_id = \"runtime-set-pose-1-1\"\noutcome_kind = \"service_response\"\nframe = 13218\nsim_seconds = 21.185307224397548\ntick_duration_seconds = 0.02020865201484412\nbackend_safety_lock = false\ngate_accepted = false\ngate_source_sequence = 0\ngate_reason = \"control_not_allowed\"\ngate_output = {\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}\nactual_control_readback_before_tick = {\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}\ncontrol_receipts = 124\ncontrol_rejects = 0\nlast_control_receipt = {\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 280, \"stamp_seconds\": 21.135307224, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": true, \"rejection\": \"\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 505922212578829}\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505922247669487\ndiagnostic_history_losses = {\"runtime:work_timeout\": 0, \"runtime:control_receive\": 0, \"runtime\": 0, \"runtime:completed_events\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [28, 13681366, 1294273], \"publish\": [28, 20433658, 1498508], \"control_received\": [125, 4662459, 95874], \"observe\": [375, 4352159, 107379], \"report\": [375, 11236818, 128104], \"motion_frame\": [125, 5431127, 235171], \"truth_sample\": [125, 8542221, 238170], \"runtime_tick\": [125, 4552578, 106093], \"completed_event\": [1, 85626, 85626]}\n观测边界：安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏\n",
+        "visible": false
+      },
+      "tracker/控制门": {
+        "lamp": "unknown",
+        "text": "tracker: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=no_task_lease；请求结果=no_task_lease\n启动=ae35d3e8ceb24fe1bc8e206d958cabb5；场景轮次=1；快照=29；年龄=1.14 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/288/0\n历史事件 2 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：TRACKER/TRUTH_STALE: 实际控制周期未得到满足原0.5秒安全门的真值\n事件：a89588dca1b54ab7a63ede860848c3c2；检测时刻(ns)：505908012136677\nrecovered_monotonic_ns = 505915812143754\n历史（不作为当前故障）：TRACKER/TRUTH_STALE: 实际控制周期未得到满足原0.5秒安全门的真值\n事件：7d27d071705c431497dee93c96bf7c20；检测时刻(ns)：505907662133832\nrecovered_monotonic_ns = 505908012136677\nreason = \"no_task_lease\"\nfault = \"\"\nsequence = 281\ntarget_speed = 0.0\ncross_track_error = null\nstage_arrived = false\ncancel_feedback = false\nsim_time = 21.185307224000002\ngeometry_ready = true\ntask_id = \"\"\nscene_epoch = 1\ndestination_distance_m = null\ndestination_yaw_error_rad = null\nalong_destination_m = null\nstop_reason = \"\"\nodom_stamp = 21.185307224\nstage_stamp = null\ntrajectory_stamp = null\nreceived_odom_stamp = 21.185307224\nreceived_trajectory_stamp = null\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505922262222244\ndiagnostic_history_losses = {\"tracker\": 0, \"tracker:work_timeout\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 19689182, 19689182], \"observe\": [288, 3750067, 31815], \"report\": [288, 30310018, 318927], \"tracker_status\": [288, 34930721, 335315], \"snapshots\": [28, 9261628, 1099708], \"publish\": [28, 15086309, 1767450]}\n观测边界：工作与输入健康不等于控制授权；规划请求精确配对能力未改变\n",
+        "visible": false
+      },
+      "全局规划": {
+        "lamp": "unknown",
+        "text": "尚未评估：暂无规划结果\n源快照年龄 1.94 s | 通路新鲜 | 未发现 GP 诊断发布者 | reject=0\n运行健康与规划结果分开；来源核验：启动信任记录缺失或协调器已退出\n健康恢复、规划成功均不解除后端安全锁。\ngp: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=INITIALIZED\n启动=a0d329f7941f4a7583fc2497120b3b17；场景轮次=1；快照=29；年龄=1.44 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 7480106\nlast_stage_duration_ns = 7480106\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "地图/换图": {
+        "lamp": "unknown",
+        "text": "map_server: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=MAP_POLL_COMPLETE\n启动=08df1a8754ca459aa23d749b68f63fab；场景轮次=1；快照=29；年龄=1.44 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：15/15/14\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 1710634\nlast_stage_duration_ns = 1710634\nstage_progress_sequence = 1\ncontinuous_publish = true\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n协调器历史：来源已退出或未核验；不作为当前结论\n生产者 map_switch_supervisor；会话 0026a302f7d7484e89b6d7692b47d3ab\n原日志：/home/leador/planning_sim/log/startup-20261026-140704/diagnostics-b394d2f856194ffd928411a41c7de45c.jsonl\n仅保留已读取历史；退出后的未读记录未补采\n已读取事件 1 项，仅展示最近 1 项；原日志保留完整内容\n历史事件 REQUEST/REJECTED：STALE_SCENE_EPOCH: reset epoch is not current\n{\"kind\": \"authority_operation_result\", \"received_monotonic_ns\": 505918207093418, \"schema_version\": 1, \"session_id\": \"0026a302f7d7484e89b6d7692b47d3ab\", \"authority_instance\": \"b394d2f856194ffd928411a41c7de45c\", \"host_boot_id\": \"bcbb17a7-1f85-4c74-b726-7eae19dba7d8\", \"process_id\": 2965506, \"process_start_ticks\": 50590583, \"producer\": \"map_switch_supervisor\", \"event_sequence\": 1, \"event_id\": \"f0accc5689334eebab7944e550eba70e\", \"detected_monotonic_ns\": 505918207053117, \"code_namespace\": \"REQUEST\", \"code\": \"REJECTED\", \"reason\": \"STALE_SCENE_EPOCH: reset epoch is not current\", \"evidence\": {\"actual_epoch\": 1, \"actual_task_id\": \"\", \"callback\": \"MapSwitchSupervisor._reset_scene\", \"request\": {\"scene_epoch\": 0}, \"response\": {\"accepted\": false, \"operation_id\": \"et1-map-switch-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"reset epoch is not current\"}, \"operation_id\": \"et1-map-switch-1-1\", \"outcome_kind\": \"service_response\"}}\n",
+        "visible": false
+      },
+      "场景/障碍": {
+        "lamp": "unknown",
+        "text": "scene: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=1；请求结果=\n启动=afaa13352a1244e3b8223651dd0af030；场景轮次=1；快照=29；年龄=1.14 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/12/0\n历史事件 2 项；完整源快照见本会话诊断日志。\n历史（不作为当前故障）：REQUEST/REJECTED: STALE_SCENE_EPOCH: request epoch 0 != current 1\n事件：ad13507ba17a4159b7a19462cec633d6；检测时刻(ns)：505918194840764\nactual_epoch = 1\nactual_task_id = \"\"\ncallback = \"SceneManager._set_goal\"\nrequest = {\"scene_epoch\": 0}\nresponse = {\"accepted\": false, \"operation_id\": \"s7-set-goal-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\"}\noperation_id = \"s7-set-goal-1-1\"\noutcome_kind = \"service_response\"\n历史（不作为当前故障）：REQUEST/OPERATION_FAILED: STALE_SCENE_EPOCH: request epoch 0 != current 1\n事件：54de9db667f041f88dc1512fd9608973；检测时刻(ns)：505918194670599\nactual_epoch = 1\nactual_task_id = \"\"\noutcome_kind = \"operation_terminal\"\noriginal_status = {\"operation_id\": \"s7-set-goal-1-1\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\", \"object_id\": \"\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}\noperation_id = \"s7-set-goal-1-1\"\nmotion_id = \"\"\nactor_id = 0\ntruth_age = 0.01642305200221017\nmap_age = 0.2680439680116251\nbackend_fault = \"\"\nmap_hash = \"e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc\"\nbundle_id = \"bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0\"\nphysical_edit = null\ntask_interlocked = false\ntracker_ready = true\nalgorithms_endpoint_ready = true\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921946927684\ndiagnostic_history_losses = {\"scene:work_timeout\": 0, \"scene\": 0, \"scene:completed_events\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 17254652, 17254652], \"snapshots\": [28, 7837860, 1383403], \"publish\": [28, 14779274, 4555730], \"observe\": [12, 166936, 30354], \"report\": [12, 516060, 102968], \"scene_status\": [12, 731008, 136395], \"completed_event\": [2, 301007, 193936]}\n观测边界：Action端点可用不证明算法工作健康；由各生产源另行观测\nmotions: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=29；年龄=1.14 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/125/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nactors = []\nunknown_errors = []\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505922229705589\ndiagnostic_history_losses = {\"motions:work_timeout\": 0, \"motions\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [28, 13681366, 1294273], \"publish\": [28, 20433658, 1498508], \"control_received\": [125, 4662459, 95874], \"observe\": [375, 4352159, 107379], \"report\": [375, 11236818, 128104], \"motion_frame\": [125, 5431127, 235171], \"truth_sample\": [125, 8542221, 238170], \"runtime_tick\": [125, 4552578, 106093], \"completed_event\": [1, 85626, 85626]}\n",
+        "visible": false
+      },
+      "局部规划": {
+        "lamp": "unknown",
+        "text": "local_planner: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=INITIALIZED_IDLE\n启动=ef306aa3bb07447da66de8e491545bd0；场景轮次=1；快照=29；年龄=1.15 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：1/1/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nlast_work_duration_ns = 37618\nlast_stage_duration_ns = 37618\nstage_progress_sequence = 1\ndiagnostic_history_dropped = 0\nin_flight_calls = 0\n观测边界：业务请求精确配对能力未扩展；启动epoch来自实际launch配置\n观测边界：事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据\n",
+        "visible": false
+      },
+      "真值": {
+        "lamp": "unknown",
+        "text": "truth: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=PUBLISHED；请求结果=\n启动=9b136a0fefc545c1b5f4e45ab2fb3ae0；场景轮次=1；快照=29；年龄=1.14 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/125/0\n历史事件 0 项；完整源快照见本会话诊断日志。\nx = 384.3799892972793\ny = -228.32431331434685\nyaw = -3.138094857814083\nvx = 2.703554489189743e-09\nvy = -1.2167797084598273e-09\nvz = 1.4257431075748173e-06\nyaw_rate = 1.0521083629168356e-11\nsim_seconds = 21.185307224\nz = 0.0018042754381895065\nquaternion = [0.0, 0.0, -0.9999984706784787, 0.0017488969963126162]\nframes = [\"odom\", \"map\", \"odom\", \"base_link\"]\nstamps = [[21, 185307224], [21, 185307224], [21, 185307224], [21, 185307224]]\nchild_frames = [\"base_link\", \"base_link\"]\nchassis_speed_kmh = 9.732796161083074e-09\nchassis_steering_degrees = 0.0\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505922230710401\ndiagnostic_history_losses = {\"truth:work_timeout\": 0, \"truth\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 18048941, 18048941], \"snapshots\": [28, 13681366, 1294273], \"publish\": [28, 20433658, 1498508], \"control_received\": [125, 4662459, 95874], \"observe\": [375, 4352159, 107379], \"report\": [375, 11236818, 128104], \"motion_frame\": [125, 5431127, 235171], \"truth_sample\": [125, 8542221, 238170], \"runtime_tick\": [125, 4552578, 106093], \"completed_event\": [1, 85626, 85626]}\n观测边界：底盘兼容字段仍为SIMULATED_PARTIAL，不证明真实底盘全部能力\n观测边界：该样本观测不涵盖障碍点云/栅格的完整语义；四元数与单位容差仍待标定确认\n",
+        "visible": false
+      },
+      "记录器": {
+        "lamp": "unknown",
+        "text": "recorder: 启动信任记录缺失或协调器已退出\n历史（不作为当前结论）健康=OK；工作阶段=IDLE；请求结果=\n启动=5b07fd487c6b40479b110069ed71c9bd；场景轮次=1；快照=29；年龄=1.34 s\n参数版本：ET7-CANDIDATE-1-NOT-ACCEPTED\n工作进入/完成/输出：0/13/0\n历史事件 0 项；完整源快照见本会话诊断日志。\narchives = []\nrosbag_exit = null\ndiagnostic_history_dropped = 0\nobservation_monotonic_ns = 505921579803713\ndiagnostic_history_losses = {\"recorder:work_timeout\": 0, \"recorder\": 0}\nobserver_method_cost_ns = {\"_initialize\": [1, 12700919, 12700919], \"snapshots\": [28, 6381139, 425845], \"publish\": [28, 10410209, 631819], \"observe\": [13, 143787, 13298], \"report\": [13, 389153, 41623], \"recorder_poll\": [13, 605405, 59688]}\n观测边界：flush完成不等于fsync耐久性；写入3秒门为待标定候选\n",
+        "visible": false
+      }
+    },
+    "monotonic_ns": "505923466457514"
+  },
+  "state_released": true,
+  "installed_changes_during_run": [],
+  "source_changes_during_run": [],
+  "carla_signal11": true
+}

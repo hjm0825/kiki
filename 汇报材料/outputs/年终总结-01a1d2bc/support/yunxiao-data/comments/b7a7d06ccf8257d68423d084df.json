@@ -1,0 +1,80 @@
+{
+  "workitem_id": "b7a7d06ccf8257d68423d084df",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2709",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/b7a7d06ccf8257d68423d084df/comments",
+  "fetched_at": "2026-11-13T16:59:40+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "21821233",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>原因分析：handle_accepted()&nbsp;+&nbsp;execute_thread_.join()&nbsp;的实现方式，在\\\"Cancel+立即发送新Goal\\\"时存在竞争（Race&nbsp;Condition），导致&nbsp;Action&nbsp;Server&nbsp;自己把自己阻塞了。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>解决方案：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>节点启动时只创建一个永久运行的&nbsp;execute_thread_；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>handle_accepted()&nbsp;不创建线程，而是把新的&nbsp;Goal&nbsp;放入&nbsp;pending_goal_；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>execute_thread_&nbsp;使用条件变量等待新&nbsp;Goal；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>当收到&nbsp;Cancel&nbsp;或新&nbsp;Goal&nbsp;时，在执行循环的安全点完成切换。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>测试验证：多次测试新任务覆盖旧任务车辆正常按照新任务行驶，窄通道场景测试也正常。</span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"67b68fdc02260a3bc4d4c35c\\\" data-login=\\\"67b68fdc02260a3bc4d4c35c\\\">@郭培信</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"原因分析：handle_accepted() + execute_thread_.join() 的实现方式，在\\\"Cancel+立即发送新Goal\\\"时存在竞争（Race Condition），导致 Action Server 自己把自己阻塞了。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"解决方案：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"节点启动时只创建一个永久运行的 execute_thread_；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"handle_accepted() 不创建线程，而是把新的 Goal 放入 pending_goal_；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"execute_thread_ 使用条件变量等待新 Goal；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"当收到 Cancel 或新 Goal 时，在执行循环的安全点完成切换。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"测试验证：多次测试新任务覆盖旧任务车辆正常按照新任务行驶，窄通道场景测试也正常。\"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"67b68fdc02260a3bc4d4c35c\",\"login\":\"67b68fdc02260a3bc4d4c35c\",\"name\":\"郭培信\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113f7ce1d268529a6851d5a0dc4dfadba55b/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "邱子威",
+        "id": "69fd8681c52e4f764329e788"
+      },
+      "gmtCreate": 1783060764000,
+      "gmtModified": 1783060764000
+    },
+    {
+      "id": "21814563",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>按照旧方案修改会导致车辆接收到新任务停车或者目标点不对。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>新方案将取消和新任务合并为一个消息，消息有不同的状态，确保时序按照先取消后执行新任务。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"按照旧方案修改会导致车辆接收到新任务停车或者目标点不对。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"新方案将取消和新任务合并为一个消息，消息有不同的状态，确保时序按照先取消后执行新任务。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "邱子威",
+        "id": "69fd8681c52e4f764329e788"
+      },
+      "gmtCreate": 1783042869000,
+      "gmtModified": 1783042869000
+    },
+    {
+      "id": "21812075",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>问题排查出可能是dds通信&nbsp;action服务端(move_base）存在先收到目标点，没收到取消请求，导致进入死循环。move_base做了对应修改，基本解决。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"问题排查出可能是dds通信 action服务端(move_base）存在先收到目标点，没收到取消请求，导致进入死循环。move_base做了对应修改，基本解决。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "郭培信",
+        "id": "67b68fdc02260a3bc4d4c35c"
+      },
+      "gmtCreate": 1783004932000,
+      "gmtModified": 1783004932000
+    },
+    {
+      "id": "21714835",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>mid&nbsp;trans发送新任务前未取消当前任务，直接发送新任务。</span><span data-type=\\\"mention\\\" data-id=\\\"67b68fdc02260a3bc4d4c35c\\\" data-login=\\\"67b68fdc02260a3bc4d4c35c\\\">@郭培信</span><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=c873ca765a8e5bba23f8015a3b\\\" style=\\\"width:363px;height:164.5163472378805px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"mid trans发送新任务前未取消当前任务，直接发送新任务。\"]],[\"span\",{\"id\":\"67b68fdc02260a3bc4d4c35c\",\"login\":\"67b68fdc02260a3bc4d4c35c\",\"name\":\"郭培信\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113f7ce1d268529a6851d5a0dc4dfadba55b/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"8bxohl\",\"name\":\"7FE06CCB-844E-4862-A6F5-EBA2D8A50FA3.png\",\"size\":339944,\"width\":363,\"height\":164.5163472378805,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=c873ca765a8e5bba23f8015a3b\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "邱子威",
+        "id": "69fd8681c52e4f764329e788"
+      },
+      "gmtCreate": 1782701492000,
+      "gmtModified": 1782701492000
+    },
+    {
+      "id": "21709799",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>原因分析：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>move&nbsp;base在接受到新任务前未接收到取消任务消息。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=321366811bfb550ae362211894\\\" style=\\\"width:376px;height:98px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>应为</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=99ca89c1439097ea01f863853b\\\" style=\\\"width:376px;height:68px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>解决方案：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>mid&nbsp;trans发送新任务覆盖旧任务请求时，先发送取消任务，然后发送新任务请求。@郭培信</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"原因分析：\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"move base在接受到新任务前未接收到取消任务消息。\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=321366811bfb550ae362211894\",\"width\":376,\"height\":98},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"应为\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=99ca89c1439097ea01f863853b\",\"width\":376,\"height\":68},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"解决方案：\"]]],[\"p\",{\"jc\":\"left\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"mid trans发送新任务覆盖旧任务请求时，先发送取消任务，然后发送新任务请求。@郭培信\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "邱子威",
+        "id": "69fd8681c52e4f764329e788"
+      },
+      "gmtCreate": 1782636537000,
+      "gmtModified": 1782699851000
+    }
+  ]
+}

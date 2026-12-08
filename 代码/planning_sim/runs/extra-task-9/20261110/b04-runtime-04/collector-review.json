@@ -1,0 +1,28 @@
+{
+  "probe-b04.py": {
+    "syntax": "parsed",
+    "native_service_calls": [
+      "/carla_scene_manager/get_parameters",
+      "/map_switch_supervisor/get_parameters",
+      "/sim/get_road_configuration",
+      "/route_map_server/get_parameters",
+      "/sim/load_scene",
+      "/sim/start_task",
+      "/callroutemap",
+      "/sim/cancel_task"
+    ],
+    "forbidden_calls": [],
+    "sha256": "4f70f258ae3a3d856f4f8fd549d1bc8f5c289a7664833c34e72a76941c494ce3"
+  },
+  "restore-b01.py": {
+    "syntax": "parsed",
+    "native_service_calls": [
+      "/carla_scene_manager/get_parameters",
+      "/map_switch_supervisor/get_parameters",
+      "/sim/load_scene"
+    ],
+    "forbidden_calls": [],
+    "sha256": "89104c340627d1ae81aa35d0deec7d56a655529f19a64d304f71f1ce649f2845"
+  },
+  "review": "Diff reviewed against R04: existing immutable scene/world, R05 installed binary, one task, native cancellation/owned shutdown, exact refused ports, cumulative 750s/10GiB/512MiB. No algorithm/input replacement."
+}

@@ -1,0 +1,109 @@
+{
+  "fixture_root": "/tmp/et7-stage-audit-review-v2-1sc46kqx",
+  "script_sha256": "ff24b7eda83aebea2944693d77feb7496a0bdbef45a5a060f12ba90c7b91ae7a",
+  "script_unchanged": true,
+  "results": {
+    "valid": {
+      "status": "PASS_SAMPLED_STAGE_PARTITIONS",
+      "errors": [],
+      "expected_pass": true,
+      "matches_expected": true
+    },
+    "missing_stage": {
+      "status": "FAILED_OR_PARTIAL",
+      "errors": [
+        {
+          "token": [
+            "fixture",
+            "s",
+            "l",
+            "1"
+          ],
+          "error": "KeyError('completed_phase/CONTROL_CYCLE/source/cycle_stage_ns/PREPARE_PLANNING_INPUT')"
+        }
+      ],
+      "expected_pass": false,
+      "matches_expected": true
+    },
+    "partition_error": {
+      "status": "FAILED_OR_PARTIAL",
+      "errors": [
+        {
+          "token": [
+            "fixture",
+            "s",
+            "l",
+            "1"
+          ],
+          "error": "invalid partition"
+        }
+      ],
+      "expected_pass": false,
+      "matches_expected": true
+    },
+    "same_token_changed": {
+      "status": "FAILED_OR_PARTIAL",
+      "errors": [
+        {
+          "token": [
+            "fixture",
+            "s",
+            "l",
+            "1"
+          ],
+          "error": "same call changed"
+        }
+      ],
+      "expected_pass": false,
+      "matches_expected": true
+    },
+    "cache_disappears_after_completion": {
+      "status": "FAILED_OR_PARTIAL",
+      "errors": [
+        {
+          "source": [
+            "fixture",
+            "s",
+            "l"
+          ],
+          "error": "previously observed completed cycle cache disappeared"
+        }
+      ],
+      "expected_pass": false,
+      "matches_expected": true
+    },
+    "loss_without_cache": {
+      "status": "FAILED_OR_PARTIAL",
+      "errors": [
+        {
+          "source": [
+            "fixture",
+            "s",
+            "l"
+          ],
+          "error": "completed_phase_evidence_dropped"
+        },
+        {
+          "source": [
+            "fixture",
+            "s",
+            "l"
+          ],
+          "error": "previously observed completed cycle cache disappeared"
+        }
+      ],
+      "expected_pass": false,
+      "matches_expected": true
+    },
+    "array_length_mismatch": {
+      "status": "FAILED_OR_PARTIAL",
+      "errors": [
+        "evidence key/value length mismatch"
+      ],
+      "expected_pass": false,
+      "matches_expected": true
+    }
+  },
+  "all_expected": true,
+  "scope": "Synthetic auditor robustness fixtures, not production behavior or acceptance; initial v1 fixture lacked newly required declaration and failed before producing report; preserved at /tmp/et7-stage-audit-review-8bg7gvsc"
+}

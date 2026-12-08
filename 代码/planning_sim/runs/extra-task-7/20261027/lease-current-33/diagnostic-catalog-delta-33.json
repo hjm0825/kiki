@@ -1,0 +1,29 @@
+{
+  "status": "SOURCE_MAPPED_FINITE_TESTED_NOT_FULL_D02",
+  "namespace": "LEASE_CURRENT",
+  "code": "UNAVAILABLE",
+  "mapped_code_count_after_delta": 134,
+  "source": "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py",
+  "source_sha256": "db3b12e68c895b399051eef0ee44d5f32272de6bd77a59be73e93dec97883574",
+  "modules": [
+    "runtime",
+    "tracker"
+  ],
+  "severity": 1,
+  "original_condition": "accepted/current context expects control; lease required and original control-cycle gate valid() result false",
+  "scope": "actual tick evaluation; other valid() uses such as motion start guard not newly observed",
+  "not_inferred": "expiry vs disable vs latched cause not uniquely inferred; receipt rejection separate",
+  "safety_action": "original gate/control unchanged; no renewal/retry/unlock",
+  "recovery": "original effective validity or original expectation no longer requests control; original diagnostic continuous recovery still applies",
+  "unknown": "missing context UNKNOWN; known same-context active problem retained through missing observation",
+  "fixture_evidence": [
+    "adapter-regression.log",
+    "reviewer-targeted-host.log"
+  ],
+  "real_evidence": "lease-live/lease-audit.json",
+  "limits": [
+    "normal real task and idle only",
+    "DDS observer starts after two unavailable events recover; actual offscreen UI separately captures one tracker initial no-receipt active event",
+    "full physical forced expiry/replay not performed"
+  ]
+}

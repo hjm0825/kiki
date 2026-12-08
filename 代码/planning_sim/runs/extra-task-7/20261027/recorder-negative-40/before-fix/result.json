@@ -1,0 +1,45 @@
+{
+  "status": "FAILED_PRODUCTION_FINALIZATION_BLOCKED",
+  "scope": "actual TaskArchive writer and TaskRecorderNode._finish_task methods; isolated transport/context",
+  "writer_error": "IsADirectoryError: [Errno 21] Is a directory: '/home/leador/planning_sim/runs/extra-task-7/20261027/recorder-negative-40/before-fix/tasks/actual-write-failure/trajectory_samples/global_path.jsonl'",
+  "writer_alive": false,
+  "queue_size": 2,
+  "queue_capacity": 2,
+  "dropped_records": 3,
+  "diagnostic_active": [
+    {
+      "event_id": "87606014d1ca4fa08d5b016bd6a1da87",
+      "code_namespace": "RECORDER",
+      "code": "WRITE_OR_DROP_FAILURE",
+      "detected_monotonic_ns": 14881253450062,
+      "scope": "recorder/actual-write-failure",
+      "task_id": "actual-write-failure",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "evidence_keys": [],
+      "evidence_values": [],
+      "reason": "{'kind': 'task', 'id': 'actual-write-failure', 'pending': 3, 'committed_at': 14881.232581258, 'committed_count': 1, 'writer_error': \"IsADirectoryError: [Errno 21] Is a directory: '/home/leador/planning_sim/runs/extra-task-7/20261027/recorder-negative-40/before-fix/tasks/actual-write-failure/trajectory_samples/global_path.jsonl'\", 'dropped': 2}",
+      "severity": 2,
+      "active": true,
+      "safety_action": "仅观测；不改变控制许可或后端安全锁",
+      "recovery_condition": "旧档案完整性不能由新档案成功恢复"
+    }
+  ],
+  "finish_returned": false,
+  "observed_wait_seconds": 2.0057939540001826,
+  "archive_reference_released": false,
+  "recording_publications": [],
+  "caller_errors": [],
+  "metrics_exists": false,
+  "source_fingerprints": {
+    "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py": "29f636d9d546a19988b0c4415e3cf198f40f5a05c8647abf2aa4bbde031c6424",
+    "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py": "d91c0625137fdc45a1b684ecee2e4490b126a604160ef10664f3c12fc7cafe41",
+    "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": "7abc33fa44124bfe084f3521277c91a4f238fcd7812752fa6c4afc1aa6125d04"
+  },
+  "limitations": [
+    "Two seconds is a bounded observation, not a new finalization budget.",
+    "The stack and source identify an unbounded queue.put before join(timeout=10).",
+    "No live bag, ROS transport, UI, physical simulation or recovery acceptance."
+  ]
+}

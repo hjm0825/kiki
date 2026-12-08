@@ -1,0 +1,74 @@
+Starting >>> move_base
+--- stderr: move_base
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:12:16: error: ‘carla_sim_msgs’ does not name a type
+   12 | using Health = carla_sim_msgs::msg::ModuleHealth;
+      |                ^~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp: In function ‘int main(int, char**)’:
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:38:3: error: ‘Health’ was not declared in this scope; did you mean ‘realpath’?
+   38 |   Health latest;
+      |   ^~~~~~
+      |   realpath
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:39:21: error: template argument 2 is invalid
+   39 |   std::vector<Health> history;
+      |                     ^
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:41:9: error: ‘Health’ is not a class, namespace, or enumeration
+   41 |     [&](Health::ConstSharedPtr value) {
+      |         ^~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:41:32: error: expected ‘,’ or ‘...’ before ‘value’
+   41 |     [&](Health::ConstSharedPtr value) {
+      |                                ^~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp: In lambda function:
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:42:11: error: ‘value’ was not declared in this scope
+   42 |       if (value->module_id == "move_base") {latest = *value; history.push_back(*value);}
+      |           ^~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:42:45: error: ‘latest’ was not declared in this scope
+   42 |       if (value->module_id == "move_base") {latest = *value; history.push_back(*value);}
+      |                                             ^~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:42:70: error: request for member ‘push_back’ in ‘history’, which is of non-class type ‘int’
+   42 |       if (value->module_id == "move_base") {latest = *value; history.push_back(*value);}
+      |                                                                      ^~~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:41:17: warning: unused parameter ‘ConstSharedPtr’ [-Wunused-parameter]
+   41 |     [&](Health::ConstSharedPtr value) {
+      |         ~~~~~~~~^~~~~~~~~~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp: In function ‘int main(int, char**)’:
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:40:60: error: no matching function for call to ‘rclcpp::Node::create_subscription<Health>(const char [19], int, main(int, char**)::<lambda(int)>)’
+   40 |   auto subscription = observer->create_subscription<Health>("/sim/module_health", 100,
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+   41 |     [&](Health::ConstSharedPtr value) {
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                     
+   42 |       if (value->module_id == "move_base") {latest = *value; history.push_back(*value);}
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   43 |     });
+      |     ~~                                                      
+In file included from /opt/ros/humble/include/rclcpp/rclcpp/executors/single_threaded_executor.hpp:28,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:22,
+                 from /opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155,
+                 from /home/leador/planning_sim/ws/src/move_base/include/move_base/move_base.h:48,
+                 from /home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:7:
+/opt/ros/humble/include/rclcpp/rclcpp/node.hpp:219:3: note: candidate: ‘template<class MessageT, class CallbackT, class AllocatorT, class SubscriptionT, class MessageMemoryStrategyT> std::shared_ptr<ROSMessageT> rclcpp::Node::create_subscription(const string&, const rclcpp::QoS&, CallbackT&&, const rclcpp::SubscriptionOptionsWithAllocator<AllocatorT>&, typename MessageMemoryStrategyT::SharedPtr)’
+  219 |   create_subscription(
+      |   ^~~~~~~~~~~~~~~~~~~
+/opt/ros/humble/include/rclcpp/rclcpp/node.hpp:219:3: note:   template argument deduction/substitution failed:
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp: In lambda function:
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:48:31: error: ‘latest’ was not declared in this scope
+   48 |     for (const auto & issue : latest.issues) if (issue.active && issue.code == "TF_UNAVAILABLE") ++count;
+      |                               ^~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp: In function ‘int main(int, char**)’:
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:70:15: error: ‘latest’ was not declared in this scope
+   70 |       require(latest.health == "DEGRADED", "missing TF was not degraded");
+      |               ^~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:89:13: error: ‘latest’ was not declared in this scope
+   89 |     require(latest.health != "OK", "recovery bypassed stabilization");
+      |             ^~~~~~
+/home/leador/planning_sim/ws/src/move_base/test/diagnostic_tf_dependency_test.cpp:95:26: error: request for member ‘size’ in ‘history’, which is of non-class type ‘int’
+   95 |               << history.size() << std::endl;
+      |                          ^~~~
+gmake[2]: *** [CMakeFiles/diagnostic_tf_dependency_test.dir/build.make:76：CMakeFiles/diagnostic_tf_dependency_test.dir/test/diagnostic_tf_dependency_test.cpp.o] 错误 1
+gmake[1]: *** [CMakeFiles/Makefile2:249：CMakeFiles/diagnostic_tf_dependency_test.dir/all] 错误 2
+gmake: *** [Makefile:146：all] 错误 2
+---
+Failed   <<< move_base [5.88s, exited with code 2]
+
+Summary: 0 packages finished [6.30s]
+  1 package failed: move_base
+  1 package had stderr output: move_base

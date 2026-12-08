@@ -1,0 +1,178 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7fffefc57640 (LWP 89738)]
+Gtk-Message: 11:19:57.130: Failed to load module "canberra-gtk-module"
+Gtk-Message: 11:19:57.131: Failed to load module "canberra-gtk-module"
+[New Thread 0x7fffedf6a640 (LWP 89739)]
+[New Thread 0x7fffecdff640 (LWP 89741)]
+[New Thread 0x7fffe7fff640 (LWP 89742)]
+[New Thread 0x7fffe77fe640 (LWP 89743)]
+[New Thread 0x7fffe6ffd640 (LWP 89744)]
+[New Thread 0x7fffe67fc640 (LWP 89745)]
+[New Thread 0x7fffe5ffb640 (LWP 89746)]
+[New Thread 0x7fffe57fa640 (LWP 89747)]
+[New Thread 0x7fffe4ff9640 (LWP 89748)]
+[New Thread 0x7fffdffff640 (LWP 89749)]
+[New Thread 0x7fffdf7fe640 (LWP 89750)]
+[New Thread 0x7fffdeffd640 (LWP 89751)]
+[New Thread 0x7fffddeda640 (LWP 89752)]
+[New Thread 0x7fffdca40640 (LWP 89759)]
+
+Thread 1 "obstacle_tool_p" received signal SIGSEGV, Segmentation fault.
+0x00007ffff4a8d174 in Ogre::SceneNode::setVisible(bool, bool) () from /opt/ros/humble/opt/rviz_ogre_vendor/lib/libOgreMain.so.1.12.1
+
+Thread 16 (Thread 0x7fffdca40640 (LWP 89759) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555568e7110) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555568e7110) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555568e7110, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c93a01 in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555568e70c0, cond=0x5555568e70e8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555568e70e8, mutex=0x5555568e70c0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007fffed1fc132 in eprosima::fastdds::dds::detail::WaitSetImpl::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t const&) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x00007fffed1fc1aa in eprosima::fastdds::dds::WaitSet::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t) const () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x00007fffed6f4a44 in rmw_fastrtps_shared_cpp::__rmw_wait(char const*, rmw_subscriptions_s*, rmw_guard_conditions_s*, rmw_services_s*, rmw_clients_s*, rmw_events_s*, rmw_wait_set_s*, rmw_time_s const*) () at /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+
+Thread 15 (Thread 0x7fffddeda640 (LWP 89752) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=-1069423088, cancel=true, abstime=0x7fffdded9230, op=393, expected=0, futex_word=0x7fffc0000f9c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=-1069423088, abstime=0x7fffdded9230, clockid=24, expected=0, futex_word=0x7fffc0000f9c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7fffc0000f9c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7fffdded9230, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c93e5b in __pthread_cond_wait_common (abstime=0x7fffdded9230, clockid=0, mutex=0x555555fcf150, cond=0x7fffc0000f70) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_timedwait64 (cond=0x7fffc0000f70, mutex=0x555555fcf150, abstime=0x7fffdded9230) at ./nptl/pthread_cond_wait.c:652
+#5  0x00007fffce1f582c in  () at /lib/x86_64-linux-gnu/libnvidia-glcore.so.595.99.02
+#6  0x00007fffce02cc82 in  () at /lib/x86_64-linux-gnu/libnvidia-glcore.so.595.99.02
+#7  0x00007fffce1f59e4 in  () at /lib/x86_64-linux-gnu/libnvidia-glcore.so.595.99.02
+
+Thread 14 (Thread 0x7fffdeffd640 (LWP 89751) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x7fffdeffb1f0, op=137, expected=0, futex_word=0x555555e4e1c4) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x7fffdeffb1f0, clockid=0, expected=0, futex_word=0x555555e4e1c4) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555555e4e1c4, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7fffdeffb1f0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c9429d in __pthread_cond_wait_common (abstime=0x7fffdeffb1f0, clockid=1, mutex=0x555555e4e170, cond=0x555555e4e198) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7fffdeffb1f0, clockid=1, mutex=0x555555e4e170, cond=0x555555e4e198) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x555555e4e198, mutex=0x555555e4e170, clockid=1, abstime=0x7fffdeffb1f0) at ./nptl/pthread_cond_wait.c:679
+#6  0x00007fffed1fbfbd in eprosima::fastdds::dds::detail::WaitSetImpl::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t const&) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x00007fffed1fc1aa in eprosima::fastdds::dds::WaitSet::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t) const () at /opt/ros/humble/lib/libfastrtps.so.2.6
+
+Thread 13 (Thread 0x7fffdf7fe640 (LWP 89750) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7fffd0000c04) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7fffd0000c04) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7fffd0000c04, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c93a01 in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7fffd0000bb0, cond=0x7fffd0000bd8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7fffd0000bd8, mutex=0x7fffd0000bb0) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007fffed1fc132 in eprosima::fastdds::dds::detail::WaitSetImpl::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t const&) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x00007fffed1fc1aa in eprosima::fastdds::dds::WaitSet::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t) const () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x00007fffed6f4a44 in rmw_fastrtps_shared_cpp::__rmw_wait(char const*, rmw_subscriptions_s*, rmw_guard_conditions_s*, rmw_services_s*, rmw_clients_s*, rmw_events_s*, rmw_wait_set_s*, rmw_time_s const*) () at /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+
+Thread 12 (Thread 0x7fffdffff640 (LWP 89749) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555555a11e2c) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555555a11e2c) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555555a11e2c, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c93a01 in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555555a11e98, cond=0x555555a11e00) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555555a11e00, mutex=0x555555a11e98) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007fffed253e45 in eprosima::fastdds::rtps::FlowControllerImpl<eprosima::fastdds::rtps::FlowControllerSyncPublishMode, eprosima::fastdds::rtps::FlowControllerFifoSchedule>::run() () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x00007ffff4c94a83 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+
+Thread 11 (Thread 0x7fffe4ff9640 (LWP 89748) "obstacle_tool_p"):
+#0  0x00007ffff4d27814 in __libc_recvfrom (fd=25, buf=0x555555c8a300, len=65500, flags=0, addr=..., addrlen=0x7fffe4ff7e68) at ../sysdeps/unix/sysv/linux/recvfrom.c:27
+#1  0x00007fffed134040 in eprosima::fastdds::rtps::UDPChannelResource::Receive(unsigned char*, unsigned int, unsigned int&, eprosima::fastrtps::rtps::Locator_t&) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#2  0x00007fffed134406 in eprosima::fastdds::rtps::UDPChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#3  0x00007fffed12f13b in  () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#4  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+#5  0x00007ffff4c94a83 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#6  0x00007ffff4d268e0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 10 (Thread 0x7fffe57fa640 (LWP 89747) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x7fffe57f8bc0, op=265, expected=0, futex_word=0x7fffedfe0110) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x7fffe57f8bc0, clockid=0, expected=0, futex_word=0x7fffedfe0110) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7fffedfe0110, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7fffe57f8bc0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c9c970 in do_futex_wait (sem=sem@entry=0x7fffedfe0110, abstime=abstime@entry=0x7fffe57f8bc0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x00007ffff4c9ca13 in __new_sem_wait_slow64 (sem=0x7fffedfe0110, abstime=0x7fffe57f8bc0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x00007fffed2ee2fa in  () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x00007fffed2eeb6c in  () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x00007fffed2ec347 in eprosima::fastdds::rtps::SharedMemChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+
+Thread 9 (Thread 0x7fffe5ffb640 (LWP 89746) "obstacle_tool_p"):
+#0  0x00007ffff4d27814 in __libc_recvfrom (fd=23, buf=0x555555c7a310, len=65500, flags=0, addr=..., addrlen=0x7fffe5ff9e68) at ../sysdeps/unix/sysv/linux/recvfrom.c:27
+#1  0x00007fffed134040 in eprosima::fastdds::rtps::UDPChannelResource::Receive(unsigned char*, unsigned int, unsigned int&, eprosima::fastrtps::rtps::Locator_t&) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#2  0x00007fffed134406 in eprosima::fastdds::rtps::UDPChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#3  0x00007fffed12f13b in  () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#4  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+#5  0x00007ffff4c94a83 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#6  0x00007ffff4d268e0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 8 (Thread 0x7fffe67fc640 (LWP 89745) "obstacle_tool_p"):
+#0  0x00007ffff4d27814 in __libc_recvfrom (fd=22, buf=0x555555c6a320, len=65500, flags=0, addr=..., addrlen=0x7fffe67fae68) at ../sysdeps/unix/sysv/linux/recvfrom.c:27
+#1  0x00007fffed134040 in eprosima::fastdds::rtps::UDPChannelResource::Receive(unsigned char*, unsigned int, unsigned int&, eprosima::fastrtps::rtps::Locator_t&) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#2  0x00007fffed134406 in eprosima::fastdds::rtps::UDPChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#3  0x00007fffed12f13b in  () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#4  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+#5  0x00007ffff4c94a83 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#6  0x00007ffff4d268e0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 7 (Thread 0x7fffe6ffd640 (LWP 89744) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=-318084573, cancel=true, abstime=0x7fffe6ffc2a0, op=137, expected=0, futex_word=0x555555c5e6fc) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=-318084573, abstime=0x7fffe6ffc2a0, clockid=0, expected=0, futex_word=0x555555c5e6fc) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555555c5e6fc, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7fffe6ffc2a0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c9429d in __pthread_cond_wait_common (abstime=0x7fffe6ffc2a0, clockid=1, mutex=0x555555903ce0, cond=0x555555c5e6d0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7fffe6ffc2a0, clockid=1, mutex=0x555555903ce0, cond=0x555555c5e6d0) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x555555c5e6d0, mutex=0x555555903ce0, clockid=1, abstime=0x7fffe6ffc2a0) at ./nptl/pthread_cond_wait.c:679
+#6  0x00007fffed046f61 in eprosima::fastrtps::rtps::ResourceEvent::event_service() () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+
+Thread 6 (Thread 0x7fffe77fe640 (LWP 89743) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x7fffe77fd2a0, op=137, expected=0, futex_word=0x5555558cdb50) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x7fffe77fd2a0, clockid=0, expected=0, futex_word=0x5555558cdb50) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555558cdb50, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7fffe77fd2a0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c9429d in __pthread_cond_wait_common (abstime=0x7fffe77fd2a0, clockid=1, mutex=0x5555558cdb58, cond=0x5555558cdb28) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7fffe77fd2a0, clockid=1, mutex=0x5555558cdb58, cond=0x5555558cdb28) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x5555558cdb28, mutex=0x5555558cdb58, clockid=1, abstime=0x7fffe77fd2a0) at ./nptl/pthread_cond_wait.c:679
+#6  0x00007fffed2e1701 in eprosima::fastdds::rtps::SharedMemWatchdog::run() () at /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+
+Thread 5 (Thread 0x7fffe7fff640 (LWP 89742) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x55555580e988) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x0, clockid=0, expected=0, futex_word=0x55555580e988) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55555580e988, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c9cb9f in do_futex_wait (sem=sem@entry=0x55555580e988, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x00007ffff4c9cc38 in __new_sem_wait_slow64 (sem=0x55555580e988, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x00007ffff5568372 in rclcpp::SignalHandler::wait_for_signal() () at /opt/ros/humble/lib/librclcpp.so
+#6  0x00007ffff556910e in rclcpp::SignalHandler::deferred_signal_handler() () at /opt/ros/humble/lib/librclcpp.so
+#7  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+
+Thread 4 (Thread 0x7fffecdff640 (LWP 89741) "obstacle_tool_p"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x7fffecdfe2a0, op=137, expected=0, futex_word=0x55555586da90) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x7fffecdfe2a0, clockid=0, expected=0, futex_word=0x55555586da90) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55555586da90, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7fffecdfe2a0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007ffff4c9429d in __pthread_cond_wait_common (abstime=0x7fffecdfe2a0, clockid=1, mutex=0x55555586da40, cond=0x55555586da68) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7fffecdfe2a0, clockid=1, mutex=0x55555586da40, cond=0x55555586da68) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x55555586da68, mutex=0x55555586da40, clockid=1, abstime=0x7fffecdfe2a0) at ./nptl/pthread_cond_wait.c:679
+#6  0x00007ffff32fe839 in  () at /lib/x86_64-linux-gnu/libspdlog.so.1
+#7  0x00007ffff50dc253 in  () at /lib/x86_64-linux-gnu/libstdc++.so.6
+
+Thread 3 (Thread 0x7fffedf6a640 (LWP 89739) "QDBusConnection"):
+#0  0x00007ffff4d18d1f in __GI___poll (fds=0x7fffe000f9e0, nfds=4, timeout=-1) at ../sysdeps/unix/sysv/linux/poll.c:29
+#1  0x00007ffff40a6596 in  () at /lib/x86_64-linux-gnu/libglib-2.0.so.0
+#2  0x00007ffff404e433 in g_main_context_iteration () at /lib/x86_64-linux-gnu/libglib-2.0.so.0
+#3  0x00007ffff59130b8 in QEventDispatcherGlib::processEvents(QFlags<QEventLoop::ProcessEventsFlag>) () at /lib/x86_64-linux-gnu/libQt5Core.so.5
+#4  0x00007ffff58b875b in QEventLoop::exec(QFlags<QEventLoop::ProcessEventsFlag>) () at /lib/x86_64-linux-gnu/libQt5Core.so.5
+#5  0x00007ffff56cbaf2 in QThread::exec() () at /lib/x86_64-linux-gnu/libQt5Core.so.5
+#6  0x00007ffff00a5f0b in  () at /lib/x86_64-linux-gnu/libQt5DBus.so.5
+#7  0x00007ffff56ccca1 in  () at /lib/x86_64-linux-gnu/libQt5Core.so.5
+
+Thread 2 (Thread 0x7fffefc57640 (LWP 89738) "QXcbEventQueue"):
+#0  0x00007ffff4d18d1f in __GI___poll (fds=0x7fffefc56188, nfds=1, timeout=-1) at ../sysdeps/unix/sysv/linux/poll.c:29
+#1  0x00007ffff32807e2 in  () at /lib/x86_64-linux-gnu/libxcb.so.1
+#2  0x00007ffff328222c in xcb_wait_for_event () at /lib/x86_64-linux-gnu/libxcb.so.1
+#3  0x00007ffff01ddd08 in  () at /lib/x86_64-linux-gnu/libQt5XcbQpa.so.5
+#4  0x00007ffff56ccca1 in  () at /lib/x86_64-linux-gnu/libQt5Core.so.5
+#5  0x00007ffff4c94a83 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#6  0x00007ffff4d268e0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 1 (Thread 0x7ffff036c280 (LWP 89729) "obstacle_tool_p"):
+#0  0x00007ffff4a8d174 in Ogre::SceneNode::setVisible(bool, bool) () at /opt/ros/humble/opt/rviz_ogre_vendor/lib/libOgreMain.so.1.12.1
+#1  0x00007ffff6c00ca3 in rviz_common::Display::onEnableChanged() () at /opt/ros/humble/lib/librviz_common.so
+#2  0x00007ffff6c00d26 in rviz_common::DisplayGroup::onEnableChanged() () at /opt/ros/humble/lib/librviz_common.so
+#3  0x00007ffff58f17c8 in  () at /lib/x86_64-linux-gnu/libQt5Core.so.5
+#4  0x00007ffff6c1f1ab in rviz_common::properties::Property::setValue(QVariant const&) () at /opt/ros/humble/lib/librviz_common.so
+#5  0x00007ffff6c00b5b in rviz_common::Display::setEnabled(bool) () at /opt/ros/humble/lib/librviz_common.so
+#6  0x00007ffff6c66f17 in rviz_common::VisualizationManager::VisualizationManager(rviz_common::RenderPanel*, std::weak_ptr<rviz_common::ros_integration::RosNodeAbstractionIface>, rviz_common::WindowManagerInterface*, std::shared_ptr<rclcpp::Clock>) () at /opt/ros/humble/lib/librviz_common.so
+#7  0x00005555555da765 in main ()

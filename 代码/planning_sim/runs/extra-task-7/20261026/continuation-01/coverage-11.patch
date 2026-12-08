@@ -1,0 +1,397 @@
+--- before/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
++++ after/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
+@@ -136,6 +136,10 @@
+   DESTINATION share/${PROJECT_NAME})
+ 
+ if(BUILD_TESTING)
++  find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(diagnostic_trajectory_test test/diagnostic_trajectory_test.cpp TIMEOUT 30)
++  target_include_directories(diagnostic_trajectory_test PRIVATE include)
++  ament_target_dependencies(diagnostic_trajectory_test carla_sim_msgs ld_planning_msgs rclcpp)
+   find_package(ament_lint_auto REQUIRED)
+   set(ament_cmake_copyright_FOUND TRUE)
+   set(ament_cmake_cpplint_FOUND TRUE)
+--- before/ws/src/local_path_planner/local_path_planner/package.xml
++++ after/ws/src/local_path_planner/local_path_planner/package.xml
+@@ -47,6 +47,7 @@
+ <depend>rosbag2_cpp</depend>
+ <depend>rosbag2_storage_default_plugins</depend>
+   <test_depend>ament_lint_auto</test_depend>
++  <test_depend>ament_cmake_gtest</test_depend>
+   <test_depend>ament_lint_common</test_depend>
+   <exec_depend>launch</exec_depend>
+   <exec_depend>launch_ros</exec_depend>
+--- before/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ after/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -2,6 +2,7 @@
+ #include <local_path_planner/hermite_curve.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/local_path_planner.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/strategy.h>  // 注意：这个头文件需要是ROS2版本
++#include <local_path_planner/diagnostic_trajectory.hpp>
+ 
+ #include <ld_planning_msgs/msg/trajectory_infos.hpp>
+ #include <ld_planning_msgs/msg/trajectory_point.hpp>
+@@ -8254,6 +8255,7 @@
+   traj_msg.task_type = task_type_msg;
+   // ========== 发布 ==========
+   trajectory_infos_pub_->publish(traj_msg);
++  local_path_planner_diagnostics::observePublishedTrajectory(module_diagnostics_, traj_msg);
+ }
+ 
+ void LocalPathPlanner::publishZeroVelocityTrajectory() {
+@@ -8321,6 +8323,7 @@
+ 	                     /*zero_velocity=*/true);
+ 
+ 	trajectory_infos_pub_->publish(traj_msg);
++	local_path_planner_diagnostics::observePublishedTrajectory(module_diagnostics_, traj_msg);
+ 	LOG(INFO) << "[publishZeroVelocityTrajectory] 已发布零速轨迹，on_extension="
+ 	          << on_extension << ", start_index=" << start_index
+ 	          << ", 点数=" << point_count;
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -28,11 +28,12 @@
+     {"RUNTIME", {"FRAME_NOT_INCREASING", "SIM_TIME_NOT_INCREASING", "SAFETY_LOCK_ACTIVE"}},
+     {"TRUTH", {"NON_FINITE_OUTPUT", "INVALID_QUATERNION", "FRAME_CONTRACT_MISMATCH",
+                "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT"}},
+-    {"LP", {"NON_FINITE_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
++    {"LP", {"NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
+             "3", "4", "5", "6", "7", "8", "12", "14", "18", "100"}},
+     {"MB", {"9"}},
+     {"TRACKER", {"SOURCE_FAULT", "TRUTH_STALE", "GEOMETRY_MISSING", "TRAJECTORY_STALE"}},
+-    {"SCENE", {"BACKEND_FAULT_ACTIVE", "TRUTH_DEPENDENCY_UNREADY", "MAP_DEPENDENCY_UNREADY", "RUNTIME_DEPENDENCY_UNREADY"}},
++    {"SCENE", {"BACKEND_FAULT_ACTIVE", "TRUTH_DEPENDENCY_UNREADY", "MAP_DEPENDENCY_UNREADY", "RUNTIME_DEPENDENCY_UNREADY",
++               "TRACKER_DEPENDENCY_UNREADY", "ALGORITHMS_DEPENDENCY_UNREADY"}},
+     {"RECORDER", {"WRITE_OR_DROP_FAILURE", "WRITE_PROGRESS_STALE", "ARCHIVE_INCOMPLETE",
+                   "MOTION_RECORD_FAILURE", "OPERATION_JOURNAL_FAILURE", "ROSBAG_EXITED", "MOTION_ARCHIVE_INCOMPLETE"}},
+     {"MOTION", {"MOTION_DRIVE_NOT_READY", "MOTION_RECORDING_NOT_READY", "MOTION_RECORDING_LOST",
+--- before/ws/src/global_path_planner/route_planner/src/route_planner.cpp
++++ after/ws/src/global_path_planner/route_planner/src/route_planner.cpp
+@@ -292,6 +292,17 @@
+ 	void RoutePlanner::initialize(std::string name, tf2_ros::Buffer* tf)
+ 	{
+ 		if(!initialized_){
++            et7_diagnostics::Work initialization(module_diagnostics_, "gp", "INITIALIZATION", 0.0, false);
++            const auto observe_initialization_failure = [&]() noexcept {
++                initialization.observe([&] {
++                    const auto code = current_fault_.code();
++                    et7_diagnostics::Evidence evidence = {{"original_stage", current_fault_.stage()}};
++                    for (const auto & item : current_fault_.evidence()) evidence.push_back(item);
++                    initialization.complete(diagnosticHealth(code), "INITIALIZATION_FAILED", "GP",
++                        std::to_string(static_cast<int>(code)), current_fault_.reason(),
++                        evidence, false, "initialization");
++                });
++            };
+ 			tf_ = tf;
+ 			
+ 			// ===== ROS2 interfaces (keep all names/topics/services) =====
+@@ -353,6 +364,7 @@
+                 current_fault_.adopt(config_failure);
+                 logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                 return;
+             }
+ 
+@@ -390,6 +402,7 @@
+                     current_fault_.put("allowed", "first_id-second_id+add_id");
+                     logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                     return;
+                 }
+                 replanRulers_.push_back(rule);
+@@ -429,6 +442,7 @@
+                     current_fault_.put("operation", "open");
+                     logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                     return;
+                 }
+ 
+@@ -449,6 +463,7 @@
+                         current_fault_.put("operation", "parse");
+                         logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                         return;
+                     }
+                     pathRulers_.push_back(rule);
+@@ -461,8 +476,7 @@
+ 				pathRulers_[i].check_id.c_str(),pathRulers_[i].add_id.c_str());
+ 			}
+ 			initialized_ = true;
+-            et7_diagnostics::Work initialized(module_diagnostics_, "gp", "INITIALIZATION", 0.0, false);
+-            initialized.complete("OK", "INITIALIZED");
++            initialization.complete("OK", "INITIALIZED", "", "", "", {}, false, "initialization");
+ 			LOG(INFO)<< "init over";
+ 			RCLCPP_INFO(this->get_logger(), "[route_planner] : <1>init over");
+ 		}
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -247,7 +247,9 @@
+                 safety_action='原场景状态机禁止控制；诊断不解除',
+                 recovery='仅按原场景重置/恢复条件处理'))
+         for name, ready in (('TRUTH', status.truth_ready), ('MAP', status.map_ready),
+-                            ('RUNTIME', status.carla_connected)):
++                            ('RUNTIME', status.carla_connected),
++                            ('TRACKER', status.tracker_ready),
++                            ('ALGORITHMS', status.algorithms_ready)):
+             if not ready:
+                 problems.append(Problem('SCENE', name + '_DEPENDENCY_UNREADY',
+                     '原SceneManager必要输入门未满足', severity=1, scope='scene'))
+@@ -259,6 +261,7 @@
+                 map_hash=status.map_hash, bundle_id=status.bundle_id,
+                 physical_edit=getattr(node, '_physical_edit', None),
+                 task_interlocked=node._task_interlocked,
++                tracker_ready=status.tracker_ready,
+                 algorithms_endpoint_ready=status.algorithms_ready),
+             capabilities=('actual_state_callback_completion', 'original_dependency_gates',
+                           'backend_fault_observation'),
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
+@@ -66,6 +66,39 @@
+         return SimpleNamespace(publish=self.sent.append)
+     def create_timer(self, *args, **kwargs):
+         return args[1]
++
++
++def test_scene_original_tracker_and_action_gates_fail_and_recover_independently(monkeypatch):
++    clock = [100.]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.time.monotonic', lambda: clock[0])
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_source.time.monotonic_ns',
++                        lambda: int(clock[0] * 1e9))
++    source = DiagnosticSource(Node(), 'scene', stale_after={'scene': 1.5})
++    node = SimpleNamespace(_state=SimpleNamespace(task_id=''), _odom_wall=100.,
++                           _map_wall=100., _task_interlocked=False)
++    status = SimpleNamespace(fault_reason='', truth_ready=True, map_ready=True,
++        carla_connected=True, tracker_ready=False, algorithms_ready=False,
++        state=1, scene_epoch=1, map_hash='map', bundle_id='bundle')
++    source.scene_status(node, status)
++    assert not source.error
++    active = lambda: {row['code'] for row in source.ledgers['scene'].active.values()}
++    assert active() == {'TRACKER_DEPENDENCY_UNREADY', 'ALGORITHMS_DEPENDENCY_UNREADY'}
++    assert source.snapshots(int(clock[0]*1e9))[0].health == 'DEGRADED'
++    status.tracker_ready = True
++    source.scene_status(node, status)
++    assert active() == {'ALGORITHMS_DEPENDENCY_UNREADY'}
++    status.algorithms_ready = True
++    source.scene_status(node, status)
++    assert not active()
++    assert source.snapshots(int(clock[0]*1e9))[0].health == 'UNKNOWN'
++    for _ in range(6):
++        clock[0] += .5
++        source.scene_status(node, status)
++        message = source.snapshots(int(clock[0]*1e9))[0]
++    assert message.health == 'OK'
++    assert {row['code'] for row in source.ledgers['scene'].history} == {
++        'TRACKER_DEPENDENCY_UNREADY', 'ALGORITHMS_DEPENDENCY_UNREADY'}
++    assert not node._task_interlocked  # observation did not authorize control
+ 
+ 
+ def test_missing_source_observations_never_become_healthy(monkeypatch):
+--- before/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
++++ after/ws/src/messages/carla_sim_msgs/diagnostic_source.cpp
+@@ -261,6 +261,8 @@
+     ++call.progress_sequence;
+   } catch (...) {state_->broken = true;}
+ }
++void Source::observation_failed() noexcept {state_->broken = true;}
++
+ void Source::condition(const std::string & id, const std::string & key, bool valid,
+                        const std::string & space, const std::string & code,
+                        const std::string & reason, const Evidence & evidence,
+--- before/ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp
++++ after/ws/src/messages/carla_sim_msgs/include/carla_sim_msgs/diagnostic_source.hpp
+@@ -32,7 +32,13 @@
+               const Evidence & evidence = {}, bool output = false,
+               const std::string & condition = "") noexcept;
+   void related_gid(const rmw_gid_t & gid) noexcept;
++  // For read-only observations that are not additional units of business work.
++  // Argument construction belongs inside this boundary too.
++  template<class Observation> void observe(Observation && observation) noexcept {
++    try {observation();} catch (...) {observation_failed();}
++  }
+ private:
++  void observation_failed() noexcept;
+   explicit Source(std::shared_ptr<State> state);
+   std::shared_ptr<State> state_;
+ };
+--- before/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
++++ after/ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp
+@@ -53,6 +53,22 @@
+   ASSERT_TRUE(await([&] { return latest.work_completed_sequence == 2 && active("WORK_PROGRESS_STALE") == 0; }));
+   EXPECT_EQ(latest.health, "UNKNOWN");
+   ASSERT_TRUE(await([&] { return latest.health == "OK"; }));
++}
++
++TEST_F(SourceTest, ReadOnlyObservationExceptionDoesNotFabricateWorkOrUnwind) {
++  const auto token = source->begin("gp", "INITIALIZATION", 0., false);
++  source->finish("gp", token, "OK", "INITIALIZED");
++  ASSERT_TRUE(await([&] { return latest.health == "OK"; }));
++  const auto completed = latest.work_completed_sequence;
++  const auto started = latest.work_started_sequence;
++  const auto output = latest.output_sequence;
++  source->observe([] { throw std::runtime_error("argument construction failed"); });
++  ASSERT_TRUE(await([&] { return latest.health == "UNKNOWN"; }));
++  EXPECT_EQ(latest.work_completed_sequence, completed);
++  EXPECT_EQ(latest.work_started_sequence, started);
++  EXPECT_EQ(latest.output_sequence, output);
++  EXPECT_TRUE(std::any_of(latest.limitations.begin(), latest.limitations.end(),
++    [](const std::string & value) { return value.find("诊断内部异常") != std::string::npos; }));
+ }
+ 
+ TEST_F(SourceTest, ConcurrentWorkNeverAppearsNewerThanItsSnapshot) {
+--- /dev/null
++++ after/ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_trajectory.hpp
+@@ -0,0 +1,47 @@
++#ifndef LOCAL_PATH_PLANNER_DIAGNOSTIC_TRAJECTORY_HPP
++#define LOCAL_PATH_PLANNER_DIAGNOSTIC_TRAJECTORY_HPP
++
++#include <carla_sim_msgs/diagnostic_source.hpp>
++#include <ld_planning_msgs/msg/trajectory_infos.hpp>
++#include <cmath>
++
++namespace local_path_planner_diagnostics {
++inline bool finitePose(const geometry_msgs::msg::Pose & pose) noexcept {
++  return std::isfinite(pose.position.x) && std::isfinite(pose.position.y) &&
++    std::isfinite(pose.position.z) && std::isfinite(pose.orientation.x) &&
++    std::isfinite(pose.orientation.y) && std::isfinite(pose.orientation.z) &&
++    std::isfinite(pose.orientation.w);
++}
++
++// Finite numeric fields only: this does not establish geometry, frame, quaternion
++// normalization, physical feasibility, or freshness of the trajectory.
++inline bool finiteTrajectory(const ld_planning_msgs::msg::TrajectoryInfos & message) noexcept {
++  if (!finitePose(message.destination_info.position) || !finitePose(message.rotate.rotate_center)) return false;
++  for (const auto & point : message.trajectory.points) {
++    if (!finitePose(point.pose) || !std::isfinite(point.kappa) ||
++        !std::isfinite(point.front_wheel_angle_rad) || !std::isfinite(point.rear_wheel_angle_rad) ||
++        !std::isfinite(point.heading_rate_rps) || !std::isfinite(point.longitudinal_velocity_mps) ||
++        !std::isfinite(point.lateral_velocity_mps) || !std::isfinite(point.longitudinal_acceleration_mps2) ||
++        !std::isfinite(point.lateral_acceleration_mps2) || !std::isfinite(point.longitudinal_jerk_mps3) ||
++        !std::isfinite(point.lateral_jerk_mps3)) return false;
++  }
++  for (const auto & point : message.rotate.rotate_points) {
++    if (!std::isfinite(point.rotate_angle_rad) || !std::isfinite(point.rotate_angle_rate_rps)) return false;
++  }
++  return true;
++}
++
++inline void observePublishedTrajectory(const std::shared_ptr<et7_diagnostics::Source> & source,
++    const ld_planning_msgs::msg::TrajectoryInfos & message) noexcept {
++  if (!source) return;
++  source->observe([&] {
++    source->condition("local_planner", "trajectory_output_finite", finiteTrajectory(message),
++      "LP", "NON_FINITE_TRAJECTORY_OUTPUT", "实际发布的TrajectoryInfos包含非有限数",
++      {{"point_count", std::to_string(message.trajectory.points.size())},
++       {"frame_id", message.header.frame_id},
++       {"stamp_sec", std::to_string(message.header.stamp.sec)},
++       {"stamp_nanosec", std::to_string(message.header.stamp.nanosec)}}, 2);
++  });
++}
++}
++#endif
+--- /dev/null
++++ after/ws/src/local_path_planner/local_path_planner/test/diagnostic_trajectory_test.cpp
+@@ -0,0 +1,101 @@
++#include <local_path_planner/diagnostic_trajectory.hpp>
++#include <carla_sim_msgs/msg/module_health.hpp>
++#include <gtest/gtest.h>
++#include <limits>
++#include <chrono>
++#include <thread>
++
++using ld_planning_msgs::msg::TrajectoryInfos;
++using local_path_planner_diagnostics::finiteTrajectory;
++using local_path_planner_diagnostics::observePublishedTrajectory;
++
++TEST(TrajectoryFinite, EveryPoseFieldAndTrajectoryScalarIsChecked) {
++  TrajectoryInfos message;
++  message.trajectory.points.resize(2);
++  message.rotate.rotate_points.resize(2);
++  ASSERT_TRUE(finiteTrajectory(message));
++  for (auto * pose : {&message.trajectory.points.back().pose,
++       &message.destination_info.position, &message.rotate.rotate_center}) {
++    for (double * field : {&pose->position.x, &pose->position.y, &pose->position.z,
++         &pose->orientation.x, &pose->orientation.y, &pose->orientation.z, &pose->orientation.w}) {
++      for (double invalid : {std::numeric_limits<double>::quiet_NaN(),
++           std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()}) {
++        *field = invalid;
++        EXPECT_FALSE(finiteTrajectory(message));
++      }
++      *field = 0.;
++      EXPECT_TRUE(finiteTrajectory(message));
++    }
++  }
++  auto & point = message.trajectory.points.back();
++  auto & rotation = message.rotate.rotate_points.back();
++  for (float * field : {&point.kappa, &point.front_wheel_angle_rad, &point.rear_wheel_angle_rad,
++       &point.heading_rate_rps, &point.longitudinal_velocity_mps, &point.lateral_velocity_mps,
++       &point.longitudinal_acceleration_mps2, &point.lateral_acceleration_mps2,
++       &point.longitudinal_jerk_mps3, &point.lateral_jerk_mps3,
++       &rotation.rotate_angle_rad, &rotation.rotate_angle_rate_rps}) {
++    for (float invalid : {std::numeric_limits<float>::quiet_NaN(),
++         std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()}) {
++      *field = invalid;
++      EXPECT_FALSE(finiteTrajectory(message));
++    }
++    *field = 0.;
++    EXPECT_TRUE(finiteTrajectory(message));
++  }
++}
++
++// This is the real observer/helper with a controlled message, not a claim that
++// the installed planner produced an invalid trajectory in a physical scenario.
++TEST(TrajectoryFinite, OutputFaultSurvivesOtherWorkAndRecoversOnlyOnValidOutput) {
++  if (!rclcpp::ok()) rclcpp::init(0, nullptr);
++  auto node = std::make_shared<rclcpp::Node>("et7_trajectory_observer_test");
++  carla_sim_msgs::msg::ModuleHealth latest;
++  auto subscription = node->create_subscription<carla_sim_msgs::msg::ModuleHealth>(
++    "/sim/module_health", 100, [&](carla_sim_msgs::msg::ModuleHealth::ConstSharedPtr message) {latest = *message;});
++  rclcpp::executors::SingleThreadedExecutor executor;
++  executor.add_node(node);
++  auto source = et7_diagnostics::Source::create(*node, "local_planner", {{"local_planner", 0.}});
++  ASSERT_TRUE(source);
++  const auto await = [&](const std::function<bool()> & predicate) {
++    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(6);
++    while (std::chrono::steady_clock::now() < end) {
++      executor.spin_some();
++      if (predicate()) return true;
++      std::this_thread::sleep_for(std::chrono::milliseconds(5));
++    }
++    return false;
++  };
++  const auto active = [&] {
++    for (const auto & issue : latest.issues)
++      if (issue.active && issue.code == "NON_FINITE_TRAJECTORY_OUTPUT") return true;
++    return false;
++  };
++  auto token = source->begin("local_planner", "INITIALIZATION", 0., false);
++  source->finish("local_planner", token, "OK", "INITIALIZED");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  TrajectoryInfos message;
++  message.trajectory.points.resize(1);
++  message.trajectory.points[0].longitudinal_velocity_mps = std::numeric_limits<float>::quiet_NaN();
++  observePublishedTrajectory(source, message);
++  ASSERT_TRUE(await([&] {return active() && latest.health == "FAULT";}));
++  EXPECT_EQ(latest.work_started_sequence, 1u);
++  EXPECT_EQ(latest.work_completed_sequence, 1u);
++  EXPECT_EQ(latest.output_sequence, 0u);
++  token = source->begin("local_planner", "CONTROL_REQUEST", .5);
++  source->finish("local_planner", token, "OK", "NORMAL_RETURN");
++  ASSERT_TRUE(await([&] {return latest.work_completed_sequence == 2;}));
++  EXPECT_TRUE(active());
++  EXPECT_EQ(latest.health, "FAULT");
++  message.trajectory.points[0].longitudinal_velocity_mps = 0.;
++  observePublishedTrajectory(source, message);
++  ASSERT_TRUE(await([&] {return !active();}));
++  EXPECT_EQ(latest.health, "UNKNOWN");
++  ASSERT_TRUE(await([&] {return latest.health == "OK";}));
++  EXPECT_EQ(latest.work_completed_sequence, 2u);
++  bool history = false;
++  for (const auto & issue : latest.issues)
++    if (!issue.active && issue.code == "NON_FINITE_TRAJECTORY_OUTPUT") history = true;
++  EXPECT_TRUE(history);
++  source.reset();
++  executor.remove_node(node);
++}

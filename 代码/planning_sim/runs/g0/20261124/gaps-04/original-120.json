@@ -1,0 +1,1908 @@
+[
+  {
+    "id": "SVC-001",
+    "source": "route_planner/src/route_planner.cpp:83",
+    "entry": "文件级状态",
+    "condition": "全进程加载",
+    "state": "公共路线和TSP路线消息、历史图和历史索引在文件作用域构造；节点对象共用",
+    "output": "后续服务可读取进程内的历史",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/shared-off-01/step-2.log#L64",
+      "runs/g0/20261124/full-01/deployment/shared-off-01/step-2.log#L39"
+    ],
+    "note": "同进程节点A已销毁，节点B仍借已有历史处理11；全局TSP消息未独立验证。",
+    "match_line": 2
+  },
+  {
+    "id": "SVC-002",
+    "source": "route_planner/src/route_planner.cpp:102",
+    "entry": "yawFromQuat",
+    "condition": "传入四元数",
+    "state": "构造 tf2 四元数",
+    "output": "返回 tf2::getYaw",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/response-fields/compare-01/deb-off-01.json"
+    ],
+    "note": "对比原始和逆向预录姿态验证最终偏航；未直接调用独立转换助手。",
+    "match_line": 3
+  },
+  {
+    "id": "SVC-003",
+    "source": "route_planner/src/route_planner.cpp:108",
+    "entry": "quatFromYaw",
+    "condition": "输入偏航角",
+    "state": "设置 roll、pitch 为零",
+    "output": "返回 Z 轴旋转四元数",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/response-fields/compare-01/deb-off-01.json"
+    ],
+    "note": "已核对反向旋转及生成姿态，未逐值独测助手。",
+    "match_line": 4
+  },
+  {
+    "id": "SVC-004",
+    "source": "route_planner/src/route_planner.cpp:120",
+    "entry": "logCurrentFault",
+    "condition": "当前无故障",
+    "state": "不修改故障",
+    "output": "直接返回",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L120"
+    ],
+    "note": "正常入口不会在成功时调用此仅打印函数；未以日志缺席证明其分支。",
+    "match_line": 5
+  },
+  {
+    "id": "SVC-006",
+    "source": "route_planner/src/route_planner.cpp:129",
+    "entry": "initializeDiagnostics",
+    "condition": "两种构建均创建旧日志发布器",
+    "state": "持有 reliable/transient_local、深度10发布器",
+    "output": "/system/logger 可发送旧业务错误",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/epoch-positive/trace.jsonl#L14",
+      "runs/g0/20261124/source-03/service/off-01/epoch-positive/trace.jsonl#L12"
+    ],
+    "note": "OFF/ON均实收旧日志；订阅回执未逐项查询QoS深度属性。",
+    "match_line": 7
+  },
+  {
+    "id": "SVC-007",
+    "source": "route_planner/src/route_planner.cpp:131",
+    "entry": "initializeDiagnostics",
+    "condition": "创建旧日志发布器抛标准异常",
+    "state": "记录错误，继续构造",
+    "output": "GP_LOGGER_INIT_ERROR",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L131"
+    ],
+    "note": "未人为破坏rclcpp日志发布器创建。",
+    "match_line": 8
+  },
+  {
+    "id": "SVC-008",
+    "source": "route_planner/src/route_planner.cpp:135",
+    "entry": "initializeDiagnostics",
+    "condition": "ON 创建模块健康源；抛任意异常",
+    "state": "异常被吞，仍尝试建快照",
+    "output": "健康源可以缺失",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/epoch-type-error/trace.jsonl#L1"
+    ],
+    "note": "健康源存在时实见一个健康发布者；未制造健康源构造抛异常。",
+    "match_line": 9
+  },
+  {
+    "id": "SVC-010",
+    "source": "route_planner/src/route_planner.cpp:143",
+    "entry": "initializeDiagnostics",
+    "condition": "ON，从内核取进程实例 UUID；缺失",
+    "state": "空值时回退 PID-单调开始时间",
+    "output": "快照实例 ID",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/epoch-positive/trace.jsonl#L1"
+    ],
+    "note": "快照可见UUID、boot_id和单调起始，未模拟内核UUID缺失。",
+    "match_line": 11
+  },
+  {
+    "id": "SVC-011",
+    "source": "route_planner/src/route_planner.cpp:149",
+    "entry": "initializeDiagnostics",
+    "condition": "ON，快照构造成功",
+    "state": "创建存储与深度1可靠持久发布器，健康源存在则关联GID；独立互斥组1秒定时器",
+    "output": "立即发一次快照并定期刷新",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/epoch-positive/trace.jsonl#L1",
+      "runs/g0/20261124/full-02/audit/cases.json"
+    ],
+    "note": "ON启动、周期与业务后三种快照有记录；GID关联、回调组对象未在观察端比较。",
+    "match_line": 12
+  },
+  {
+    "id": "SVC-014",
+    "source": "route_planner/src/route_planner.cpp:172",
+    "entry": "publishDiagnostics",
+    "condition": "ON，发布定时器或业务调用",
+    "state": "生成与发布共用一锁",
+    "output": "以单调时钟生成并发布快照",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/audit/cases.json",
+      "runs/g0/20261124/full-02/sdk-callbacks/deb-on-01/trace.jsonl"
+    ],
+    "note": "同一状态定时刷新与恢复后新快照可见；不以正常时序证明所有并发调度下锁序。",
+    "match_line": 15
+  },
+  {
+    "id": "SVC-015",
+    "source": "route_planner/src/route_planner.cpp:173",
+    "entry": "publishDiagnostics",
+    "condition": "ON，存储或发布器为空",
+    "state": "无写入",
+    "output": "直接返回",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L173"
+    ],
+    "note": "没有存储时recordDiagnosticFailure/Success先返回，无有效直接调用证明publishDiagnostics抵达其自身空值保护。",
+    "match_line": 16
+  },
+  {
+    "id": "SVC-016",
+    "source": "route_planner/src/route_planner.cpp:176",
+    "entry": "publishDiagnostics",
+    "condition": "ON，快照发布抛标准异常",
+    "state": "错误日志",
+    "output": "不向外抛标准异常",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L176"
+    ],
+    "note": "未人为让DDS快照发布抛异常。",
+    "match_line": 17
+  },
+  {
+    "id": "SVC-017",
+    "source": "route_planner/src/route_planner.cpp:185",
+    "entry": "recordDiagnosticFailure",
+    "condition": "传入故障仍为OK",
+    "state": "局部副本补GP8999；不改原始故障",
+    "output": "以service_failure上报",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L185"
+    ],
+    "note": "公开失败路径均带具体故障，未构造私有方法的无故障参数。",
+    "match_line": 18
+  },
+  {
+    "id": "SVC-018",
+    "source": "route_planner/src/route_planner.cpp:187",
+    "entry": "recordDiagnosticFailure",
+    "condition": "有旧发布器",
+    "state": "写ROS时间、ERROR、route_planner与码/原因",
+    "output": "公开主题旧错误消息",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/off-01/epoch-positive/trace.jsonl#L12",
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L190"
+    ],
+    "note": "旧消息代码与原因在独立订阅端实收；观察器仅记录消息正文，级别/来源/时间由源码明确。",
+    "match_line": 19
+  },
+  {
+    "id": "SVC-019",
+    "source": "route_planner/src/route_planner.cpp:195",
+    "entry": "recordDiagnosticFailure",
+    "condition": "旧发布器为空",
+    "state": "ROS/glog各写不可用",
+    "output": "继续ON诊断分支",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L195"
+    ],
+    "note": "正常接口已创建旧发布器，未注入空旧发布器。",
+    "match_line": 20
+  },
+  {
+    "id": "SVC-020",
+    "source": "route_planner/src/route_planner.cpp:199",
+    "entry": "recordDiagnosticFailure",
+    "condition": "旧发布抛标准异常",
+    "state": "ROS/glog各写异常",
+    "output": "继续ON诊断分支",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L199"
+    ],
+    "note": "未模拟旧日志中间件抛标准异常。",
+    "match_line": 21
+  },
+  {
+    "id": "SVC-022",
+    "source": "route_planner/src/route_planner.cpp:206",
+    "entry": "recordDiagnosticFailure",
+    "condition": "ON，局部错误仍为OK的二次兜底",
+    "state": "尝试再次赋GP8999",
+    "output": "前面185已处理该条件",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L206"
+    ],
+    "note": "在185行已对局部无故障补码，未出现第二次仍为OK的正常入口。",
+    "match_line": 23
+  },
+  {
+    "id": "SVC-024",
+    "source": "route_planner/src/route_planner.cpp:230",
+    "entry": "recordDiagnosticFailure",
+    "condition": "ON，捕获故障快照时抛标准异常",
+    "state": "记录诊断错误",
+    "output": "返回",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L230"
+    ],
+    "note": "未注入诊断存储或快照异常。",
+    "match_line": 25
+  },
+  {
+    "id": "SVC-028",
+    "source": "route_planner/src/route_planner.cpp:249",
+    "entry": "recordDiagnosticSuccess",
+    "condition": "ON，清除抛标准异常",
+    "state": "记录诊断错误",
+    "output": "返回",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L249"
+    ],
+    "note": "未触发清除存储时中间件标准异常。",
+    "match_line": 29
+  },
+  {
+    "id": "SVC-033",
+    "source": "route_planner/src/route_planner.cpp:280",
+    "entry": "~RoutePlanner",
+    "condition": "销毁节点",
+    "state": "ON重置诊断定时器；两模式重置心跳定时器",
+    "output": "释放定时器",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/shared-off-01/step-2.log#L40"
+    ],
+    "note": "正常析构后另一实例继续可用；未逐一定时对象销毁后比较。",
+    "match_line": 34
+  },
+  {
+    "id": "SVC-034",
+    "source": "route_planner/src/route_planner.cpp:291",
+    "entry": "checkstring",
+    "condition": "没有 '-' 或 '+'",
+    "state": "保留原输出字符串",
+    "output": "false",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/extended-off-02/param-parse/gp.log#L4",
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L291"
+    ],
+    "note": "非法规则导致GP2011，输出引用保持原值仅源码。",
+    "match_line": 35
+  },
+  {
+    "id": "SVC-036",
+    "source": "route_planner/src/route_planner.cpp:313",
+    "entry": "checkpathstring",
+    "condition": "缺一种分隔符",
+    "state": "保留原输出",
+    "output": "false",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/extended-off-02/rule-parse/gp.log#L4"
+    ],
+    "note": "非法文件行缺符号以parse和行号失败；输出引用保留只读源码。",
+    "match_line": 37
+  },
+  {
+    "id": "SVC-038",
+    "source": "route_planner/src/route_planner.cpp:339",
+    "entry": "initialize",
+    "condition": "首次进入",
+    "state": "保存TF，创建互斥规划组、Route和TSP服务；另建互斥客户端组",
+    "output": "配置失败前服务已创建",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/lifecycle-off-01/step-2.log#L11",
+      "runs/g0/20261124/full-01/service/extended-off-02/invalid-init/gp.log#L3",
+      "runs/g0/20261124/full-01/deployment/lifecycle-off-01/step-2.log#L18"
+    ],
+    "note": "先建端点再校验，坏配置的服务仍可调用；没有并发调度互斥性的试验。",
+    "match_line": 39
+  },
+  {
+    "id": "SVC-040",
+    "source": "route_planner/src/route_planner.cpp:382",
+    "entry": "initialize",
+    "condition": "初始化点云接口",
+    "state": "SensorDataQoS订阅与两个规划服务同组；变换后云发布器深度1",
+    "output": "接收障碍云，可发布规划云",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/lifecycle-off-01/step-2.log#L11",
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/CloudTransform.xml",
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/CloudTransform.log"
+    ],
+    "note": "公开订阅、真实接收与处理后点云发布可见；未从图查询QoS与回调组身份。",
+    "match_line": 41
+  },
+  {
+    "id": "SVC-043",
+    "source": "route_planner/src/route_planner.cpp:426",
+    "entry": "initialize",
+    "condition": "心跳单例为空",
+    "state": "错误日志",
+    "output": "本次不发送直接返回",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L426"
+    ],
+    "note": "SDK未初始化发布器只命中非空实例未就绪，没有得到空单例。",
+    "match_line": 44
+  },
+  {
+    "id": "SVC-045",
+    "source": "route_planner/src/route_planner.cpp:449",
+    "entry": "initialize",
+    "condition": "心跳已就绪",
+    "state": "调用sendHeartBeat原子状态，测耗时",
+    "output": "记录布尔返回与耗时",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/extended-off-02/map-service/gp.log#L10",
+      "runs/g0/20261124/full-01/service/extended-off-02/invalid-init/trace.jsonl#L29"
+    ],
+    "note": "实收发送成功及耗时；sendHeartBeat返回false未独测。",
+    "match_line": 46
+  },
+  {
+    "id": "SVC-046",
+    "source": "route_planner/src/route_planner.cpp:464",
+    "entry": "initialize",
+    "condition": "心跳发送或取实例抛标准异常/未知异常",
+    "state": "记录异常类型/序列",
+    "output": "重新抛出",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L464"
+    ],
+    "note": "未让心跳单例或发送抛标准/未知异常。",
+    "match_line": 47
+  },
+  {
+    "id": "SVC-048",
+    "source": "route_planner/src/route_planner.cpp:500",
+    "entry": "initialize",
+    "condition": "配置成功",
+    "state": "加载倒车限速、底盘、靠边和动态距离、首向/转角、贝塞尔因子和动态速度，重置重规划及两动态标识",
+    "output": "写配置摘要",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/grammar/gp.log#L3",
+      "runs/g0/20261124/source-03/service/sdk-off-01/step-2.log"
+    ],
+    "note": "原包日志含配置摘要，SDK可见底盘、正常/重规划标志；未把全部内部成员逐项回读。",
+    "match_line": 49
+  },
+  {
+    "id": "SVC-049",
+    "source": "route_planner/src/route_planner.cpp:518",
+    "entry": "initialize",
+    "condition": "相邻边规则列表",
+    "state": "清空旧列表，按参数序逐条解析，存已成功前缀",
+    "output": "成功时打印规则",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/semantics-off-01/multi-rule-order/gp.log#L4",
+      "runs/g0/20261124/full-01/service/semantics-off-01/multi-rule-order/trace.jsonl"
+    ],
+    "note": "规则参数顺序已打印，首条匹配后未触发后条；未在同一实例读出重载前后列表的清空。",
+    "match_line": 50
+  },
+  {
+    "id": "SVC-050",
+    "source": "route_planner/src/route_planner.cpp:521",
+    "entry": "initialize",
+    "condition": "任一相邻规则缺符号",
+    "state": "记录GP2011、索引、原文，余项不加载",
+    "output": "初始化提前返回",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/extended-off-02/param-parse/gp.log#L4"
+    ],
+    "note": "坏规则记录参数索引及文本并拒绝；首个错误前已有成功规则的成员内容未直接读。",
+    "match_line": 51
+  },
+  {
+    "id": "SVC-051",
+    "source": "route_planner/src/route_planner.cpp:550",
+    "entry": "initialize",
+    "condition": "终点规则文件参数为空",
+    "state": "先清空终点规则；跳过文件",
+    "output": "继续初始化",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/baseline-off-02/diff/trace.jsonl#L29",
+      "runs/g0/20261124/full-01/service/baseline-off-02/diff/gp.log#L3"
+    ],
+    "note": "无文件参数的组常规路线正常；独立进程对照未证明已有对象的规则列表清空。",
+    "match_line": 52
+  },
+  {
+    "id": "SVC-054",
+    "source": "route_planner/src/route_planner.cpp:587",
+    "entry": "initialize",
+    "condition": "文件规则缺分隔符",
+    "state": "保留先前已解析条目，GP1003记录物理行、文本及parse",
+    "output": "初始化返回",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/extended-off-02/rule-parse/gp.log#L4",
+      "runs/g0/20261124/full-01/service/extended-off-02/rule-parse/gp.log#L4"
+    ],
+    "note": "单个坏行物理行号及parse实测；坏行前已成功规则仍留在对象未直接观测。",
+    "match_line": 55
+  },
+  {
+    "id": "SVC-056",
+    "source": "route_planner/src/route_planner.cpp:610",
+    "entry": "initialize",
+    "condition": "所有配置和规则加载成功",
+    "state": "initialized_=true，ON初始化健康OK",
+    "output": "init over",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/on-01/grammar/gp.log#L6",
+      "runs/g0/20261124/source-03/service/on-01/grammar/trace.jsonl#L12",
+      "runs/g0/20261124/full-02/audit/on-01/requests/observation.jsonl#L6"
+    ],
+    "note": "初始化完成且可规划。源码内部对complete传OK和INITIALIZED；对外观察INITIALIZED阶段实际health=UNKNOWN。未从运行时直接读取内部调用参数。",
+    "match_line": 57
+  },
+  {
+    "id": "SVC-059",
+    "source": "route_planner/src/route_planner.cpp:641",
+    "entry": "processPointcloud",
+    "condition": "查询最新 map←base_link，与云头帧名和时间无关",
+    "state": "失败每轮睡眠、递增，超过100退出",
+    "output": "成功时得到3D旋转和平移",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/CloudTransform.xml",
+      "runs/g0/20261124/full-01/library/cloud_test.cpp",
+      "runs/g0/20261124/full-02/guards/guards-off-01/unavailable-tf/gp.log#L2285"
+    ],
+    "note": "非单位TF、过期时间/异名帧与成功输出均有直接断言；失败超过100次；未逐次测量20Hz睡眠。",
+    "match_line": 60
+  },
+  {
+    "id": "SVC-060",
+    "source": "route_planner/src/route_planner.cpp:684",
+    "entry": "processPointcloud",
+    "condition": "TF查询抛标准异常",
+    "state": "日志、累计重试，超过100退出",
+    "output": "余下重试循环继续",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L684"
+    ],
+    "note": "无TF走canTransform正常超时，未诱发lookupTransform抛标准异常。",
+    "match_line": 61
+  },
+  {
+    "id": "SVC-061",
+    "source": "route_planner/src/route_planner.cpp:696",
+    "entry": "processPointcloud",
+    "condition": "最终无可用变换，含shutdown提前终止",
+    "state": "GP1002，记原云帧、目标帧、车体帧和次数",
+    "output": "false，无转换点云发布",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/guards/guards-off-01/unavailable-tf/gp.log#L2285",
+      "runs/g0/20261124/full-02/guards/guards-off-01/unavailable-tf/trace.jsonl#L12"
+    ],
+    "note": "无变换实测第101次失败返回GP1002；shutdown提前终止未单独测试。",
+    "match_line": 62
+  },
+  {
+    "id": "SVC-063",
+    "source": "route_planner/src/route_planner.cpp:738",
+    "entry": "obsCB",
+    "condition": "收到任何点云",
+    "state": "原子序列+1，以完整消息覆盖上一帧",
+    "output": "5秒节流记录复制耗时及字节数；不在此处作规划",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml#L5",
+      "runs/g0/20261124/full-01/library/cloud_test.cpp",
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/CloudTransform.log"
+    ],
+    "note": "回调覆盖与序列/复制日志可见，未用时间序列独立核5秒节流边界。",
+    "match_line": 64
+  },
+  {
+    "id": "SVC-064",
+    "source": "route_planner/src/route_planner.cpp:756",
+    "entry": "dynamic_changemap",
+    "condition": "每次进入",
+    "state": "两动态标志置false，读起末位姿",
+    "output": "从当次图中查接驳",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml#L6",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L328"
+    ],
+    "note": "已验起/终分别创建时的两标志和几何，未单独读每次进入时两值。",
+    "match_line": 65
+  },
+  {
+    "id": "SVC-068",
+    "source": "route_planner/src/route_planner.cpp:871",
+    "entry": "dynamic_changemap",
+    "condition": "两索引齐全",
+    "state": "d_out和d_back方向设为d_out指向d_back",
+    "output": "用于后续控制点",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml",
+      "runs/g0/20261124/source-03/service/off-01/dynamic/trace.jsonl#L10"
+    ],
+    "note": "公开返回的贝塞尔与链接端已测；未单独读取局部d_out/d_back计算角。",
+    "match_line": 69
+  },
+  {
+    "id": "SVC-069",
+    "source": "route_planner/src/route_planner.cpp:875",
+    "entry": "dynamic_changemap",
+    "condition": "起终均未请求更新",
+    "state": "不改图",
+    "output": "返回true",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L875"
+    ],
+    "note": "在正常分支中，两个索引的填充伴随至少一个update标志，未得到875行true入口。",
+    "match_line": 70
+  },
+  {
+    "id": "SVC-070",
+    "source": "route_planner/src/route_planner.cpp:884",
+    "entry": "dynamic_changemap",
+    "condition": "要更新终点且命中type=1、name=d_plan_re的区域",
+    "state": "goal_dir_reserve置true",
+    "output": "目标控制点切向以及新节点朝向改变",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml#L12",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L352"
+    ],
+    "note": "已验d_plan_re使目标新节点角转π；未独立断言控制点pb2。",
+    "match_line": 71
+  },
+  {
+    "id": "SVC-072",
+    "source": "route_planner/src/route_planner.cpp:933",
+    "entry": "dynamic_changemap",
+    "condition": "起点到任意原节点XY曼哈顿距离<0.4",
+    "state": "取消更新起点，等于0.4不触发",
+    "output": "保留原节点",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/off-01/dynamic/trace.jsonl#L19",
+      "runs/g0/20261124/source-03/service/off-01/dynamic/trace.jsonl#L28"
+    ],
+    "note": "已验起点精确同节点取消接驳，与终点锚点对照；起点恰0.4边界未单独实测。",
+    "match_line": 73
+  },
+  {
+    "id": "SVC-075",
+    "source": "route_planner/src/route_planner.cpp:1010",
+    "entry": "dynamic_changemap",
+    "condition": "终点新增边以图第一边作模板",
+    "state": "改类型、采样位置姿态、权重=点数×0.05、direct=110及maxspeed、起终索引；其余字段沿用",
+    "output": "原路段标识/其他字段可出现在动态边",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/off-01/dynamic/trace.jsonl#L10",
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml"
+    ],
+    "note": "原图第一边left与末段新边同ID，直接验方向、步长与速度；未逐项标记比较所有未改字段。",
+    "match_line": 76
+  },
+  {
+    "id": "SVC-077",
+    "source": "route_planner/src/route_planner.cpp:1066",
+    "entry": "dynamic_changemap",
+    "condition": "起点新增边以首边作模板",
+    "state": "更改类型、样点、权重、方向、最高速度与端点索引，其他沿用",
+    "output": "新起点至d_back的type1边",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L40"
+    ],
+    "note": "起点新边的类型/权重/速度/索引有断言；其余模板字段未逐一对照。",
+    "match_line": 78
+  },
+  {
+    "id": "SVC-078",
+    "source": "route_planner/src/route_planner.cpp:1089",
+    "entry": "dynamic_changemap",
+    "condition": "近原节点后两端更新均取消",
+    "state": "不新增节点或边",
+    "output": "true",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml#L13",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L367"
+    ],
+    "note": "已验终点候选被近原点抑制时整图不变；双端同时抑制未逐一测。",
+    "match_line": 79
+  },
+  {
+    "id": "SVC-085",
+    "source": "route_planner/src/route_planner.cpp:1142",
+    "entry": "route_path_callback_impl",
+    "condition": "图客户端空或1秒内未发现",
+    "state": "GP1001，operation=wait_for_service",
+    "output": "失败",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/response-fields/deb-off-01/priority/gp.log#L32",
+      "runs/g0/20261124/full-02/response-fields/deb-off-01/priority/trace.jsonl#L45"
+    ],
+    "note": "无服务实测wait_for_service；客户端指针为null没有作为独立输入。",
+    "match_line": 86
+  },
+  {
+    "id": "SVC-089",
+    "source": "route_planner/src/route_planner.cpp:1212",
+    "entry": "route_path_callback_impl",
+    "condition": "初算索引数不足3",
+    "state": "不扫描相邻边规则",
+    "output": "保留初算",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/history/off-02/length/trace.jsonl#L10",
+      "runs/g0/20261124/full-01/service/baseline-off-02/diff/trace.jsonl#L10"
+    ],
+    "note": "两索引跳过终点匹配，未以同一两索引配置相邻边构成专门对照。",
+    "match_line": 90
+  },
+  {
+    "id": "SVC-096",
+    "source": "route_planner/src/route_planner.cpp:1293",
+    "entry": "route_path_callback_impl",
+    "condition": "相邻规则重算报告成功但索引空",
+    "state": "设置GP8999 replan_rule_result",
+    "output": "失败",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1293"
+    ],
+    "note": "unStopPlan成功却返回空，未观察到可从正常业务返回的输入。",
+    "match_line": 97
+  },
+  {
+    "id": "SVC-103",
+    "source": "route_planner/src/route_planner.cpp:1372",
+    "entry": "route_path_callback_impl",
+    "condition": "终点规则重算报告成功但索引空",
+    "state": "设置GP8999 path_rule_result",
+    "output": "失败",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1372"
+    ],
+    "note": "规则重算成功但结果为空的正常输入未出现。",
+    "match_line": 104
+  },
+  {
+    "id": "SVC-104",
+    "source": "route_planner/src/route_planner.cpp:1387",
+    "entry": "route_path_callback_impl",
+    "condition": "初算失败",
+    "state": "已有故障沿用；无故障时补GP8999 get_route_plan",
+    "output": "失败",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/semantics-off-01/diff-fail/gp.log#L16",
+      "runs/g0/20261124/full-01/service/semantics-off-01/ack-fail/gp.log#L16"
+    ],
+    "note": "已有具体故障从初算带回；无故障兜底GP8999未出现。",
+    "match_line": 105
+  },
+  {
+    "id": "SVC-106",
+    "source": "route_planner/src/route_planner.cpp:1400",
+    "entry": "route_path_callback_impl",
+    "condition": "路线组装失败",
+    "state": "有故障沿用，无故障补GP8999 reconfigure_plan",
+    "output": "失败",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/history/off-02/history/trace.jsonl#L22",
+      "runs/g0/20261124/full-01/service/semantics-off-01/weights/gp.log#L35"
+    ],
+    "note": "组装发生GP8004沿用；组装失败却没有底层故障的兜底未触发。",
+    "match_line": 107
+  },
+  {
+    "id": "SVC-109",
+    "source": "route_planner/src/route_planner.cpp:1425",
+    "entry": "route_path_callback",
+    "condition": "ON观测Route调用",
+    "state": "记录original_success和原阶段，例行业务失败health=OK时不使用planner_state键；其他使用该键",
+    "output": "完成健康动作并区分REQUEST_SUCCEEDED/FAILED",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/audit/on-01/requests/observation.jsonl",
+      "runs/g0/20261124/full-02/audit/cases.json",
+      "runs/g0/20261124/full-02/sdk-callbacks/deb-on-01/trace.jsonl"
+    ],
+    "note": "ON成功与例行业务失败健康结果已记录；工作对象内部planner_state键未逐值读。",
+    "match_line": 110
+  },
+  {
+    "id": "SVC-110",
+    "source": "route_planner/src/route_planner.cpp:1444",
+    "entry": "getRoutePlan",
+    "condition": "每次进入",
+    "state": "清空调用方输出及selected_segments_",
+    "output": "开始二次校验",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/service/sdk-off-01/step-2.log#L15"
+    ],
+    "note": "输出预置88在失败时清空；selected_segments_在该直接调用入口的清空未单独观察。",
+    "match_line": 111
+  },
+  {
+    "id": "SVC-115",
+    "source": "route_planner/src/route_planner.cpp:1465",
+    "entry": "getRoutePlan",
+    "condition": "转角阈值非有限或不在[0,π]",
+    "state": "GP2006",
+    "output": "false",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/AttachmentBounds.xml#L6",
+      "runs/g0/20261124/full-01/library/attachment_bounds_test.cpp#L69"
+    ],
+    "note": "通过超上界4实测，非有限/下界未在此层逐一构造。",
+    "match_line": 116
+  },
+  {
+    "id": "SVC-116",
+    "source": "route_planner/src/route_planner.cpp:1471",
+    "entry": "getRoutePlan",
+    "condition": "起始航向阈值非有限或不在[0,π]",
+    "state": "GP2007",
+    "output": "false",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/AttachmentBounds.xml#L6",
+      "runs/g0/20261124/full-01/library/attachment_bounds_test.cpp#L71"
+    ],
+    "note": "已验超上界，其余非法数类未从此公开入口逐项观察。",
+    "match_line": 117
+  },
+  {
+    "id": "SVC-118",
+    "source": "route_planner/src/route_planner.cpp:1491",
+    "entry": "getRoutePlan",
+    "condition": "dynamic_changemap报告false",
+    "state": "GP8999 dynamic_changemap",
+    "output": "false；当前函数只有true出口",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1491"
+    ],
+    "note": "dynamic_changemap实际各出口全为true，未改产品注入false。",
+    "match_line": 119
+  },
+  {
+    "id": "SVC-119",
+    "source": "route_planner/src/route_planner.cpp:1496",
+    "entry": "getRoutePlan",
+    "condition": "动态化后的地图再校验失败",
+    "state": "adopt after_dynamic_changemap",
+    "output": "false",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1496"
+    ],
+    "note": "尚无可重现的有效输入，先通过输入校验再由当前动态造边造成无效图。",
+    "match_line": 120
+  },
+  {
+    "id": "SVC-120",
+    "source": "route_planner/src/route_planner.cpp:1502",
+    "entry": "getRoutePlan",
+    "condition": "成功动态化及复检",
+    "state": "写robot_yaw_为起始航向",
+    "output": "继续类型分派",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/semantics-off-01/ack-fail/gp.log#L16",
+      "runs/g0/20261124/full-01/service/semantics-off-01/orientation/trace.jsonl#L20"
+    ],
+    "note": "首节点航向约束与结果已验；内部robot_yaw_成员未独立回读。",
+    "match_line": 121
+  },
+  {
+    "id": "SVC-124",
+    "source": "route_planner/src/route_planner.cpp:1522",
+    "entry": "getRoutePlan",
+    "condition": "类型11的云处理失败",
+    "state": "带原故障返回，无原故障补GP7003",
+    "output": "false；该处没有清除replan_flag_",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/guards/guards-off-01/unavailable-tf/gp.log#L2285",
+      "runs/g0/20261124/full-02/guards/guards-off-01/unavailable-tf/trace.jsonl#L31"
+    ],
+    "note": "TF失败时沿用GP1002；无底层故障触发GP7003的兜底未出现。",
+    "match_line": 125
+  },
+  {
+    "id": "SVC-126",
+    "source": "route_planner/src/route_planner.cpp:1549",
+    "entry": "getRoutePlan",
+    "condition": "类型12有停车候选",
+    "state": "用秒级time重设rand种子后抽一个索引，只替换p_goal.position",
+    "output": "后续规划指向停车点",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/semantics-off-01/park-reference/trace.jsonl#L10",
+      "runs/g0/20261124/full-01/service/thresholds-off-01/park-candidates/trace.jsonl"
+    ],
+    "note": "随机候选选择记录不同原包/插桩结果；重置种子至秒是源码细节，未测同秒种子序列。",
+    "match_line": 127
+  },
+  {
+    "id": "SVC-127",
+    "source": "route_planner/src/route_planner.cpp:1553",
+    "entry": "getRoutePlan",
+    "condition": "所选停车点与起点的x、y差分别严格小于0.1",
+    "state": "向后顺移一个候选，末尾回到首个；没有循环跳过其他同起点候选",
+    "output": "可能仍为同节点",
+    "group": "service",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/replay-acceptance-01-off-nodes/PlannerMethods.xml#L16",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L405",
+      "runs/g0/20261124/full-01/service/baseline-off-02/diff/trace.jsonl#L127"
+    ],
+    "note": "已测起点停车候选以及只有同起点候选；未逐一反演rand首个索引或验证各轴0.1边界。",
+    "match_line": 128
+  },
+  {
+    "id": "SVC-129",
+    "source": "route_planner/src/route_planner.cpp:1569",
+    "entry": "getRoutePlan",
+    "condition": "类型40的规划返回成功但输出空",
+    "state": "不写历史",
+    "output": "false",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1569"
+    ],
+    "note": "unStopPlan有序点成功返回空序列的正常入口尚未观察到。",
+    "match_line": 130
+  },
+  {
+    "id": "SVC-131",
+    "source": "route_planner/src/route_planner.cpp:1585",
+    "entry": "getRoutePlan",
+    "condition": "类型分派余支",
+    "state": "前置白名单已拦截",
+    "output": "false",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1585"
+    ],
+    "note": "已经通过类型白名单，合法残余类型集合为空。",
+    "match_line": 132
+  },
+  {
+    "id": "SVC-134",
+    "source": "route_planner/src/route_planner.cpp:1608",
+    "entry": "getRoutePlan",
+    "condition": "类型11，接图后点云标障失败",
+    "state": "沿用故障",
+    "output": "false",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1608"
+    ],
+    "note": "updatepointcloudobstacle正常路径均返回true；未证实此处收到false。",
+    "match_line": 135
+  },
+  {
+    "id": "SVC-138",
+    "source": "route_planner/src/route_planner.cpp:1647",
+    "entry": "getRoutePlan",
+    "condition": "底层搜索成功但路径空",
+    "state": "不写历史",
+    "output": "false",
+    "group": "service",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1647"
+    ],
+    "note": "有效搜索返回ok但节点序列空的正常输入未出现。",
+    "match_line": 139
+  },
+  {
+    "id": "L-R1760",
+    "source": "route_planner/src/route_planner.cpp:1760",
+    "entry": "unStopPlan",
+    "condition": "阿克曼后续段成功",
+    "state": "非首节点均建立占位选段，legacy direct=2才记倒车",
+    "output": "缺边报GP8003",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-03/trace.jsonl#L10",
+      "runs/g0/20261124/full-01/library/suite-on-nodes/AttachmentBounds.xml#L11",
+      "runs/g0/20261124/full-01/library/attachment_bounds_test.cpp#L77"
+    ],
+    "note": "后续占位段(1,2,3,-1)实测；缺边的本地GP8003未独立命中。",
+    "match_line": 11
+  },
+  {
+    "id": "L-R1777",
+    "source": "route_planner/src/route_planner.cpp:1777",
+    "entry": "unStopPlan",
+    "condition": "所有步骤结束却没点",
+    "state": "尝试GP8999",
+    "output": "false，受支持底盘成功首段已非空",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "runs/g0/20261124/full-02/guards/README.md#L35"
+    ],
+    "note": "支持底盘的成功首段必非空，后续段只追加；该守卫没有运行命中。",
+    "match_line": 12
+  },
+  {
+    "id": "L-R1824",
+    "source": "route_planner/src/route_planner.cpp:1824",
+    "entry": "tsp_path_callback_impl",
+    "condition": "收到地图",
+    "state": "复制并筛除边界边",
+    "output": "只对规划边吸附",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/ValidationBoundaries.xml#L4",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L201",
+      "runs/g0/20261124/full-01/service/map-on-02/map-faults/trace.jsonl#L26",
+      "runs/g0/20261124/full-01/service/map-on-02/map-faults/trace.jsonl#L35"
+    ],
+    "note": "边界边过滤函数独测，真实普通服务也测过；无TSP服务的边界专图。",
+    "match_line": 16
+  },
+  {
+    "id": "L-R1897",
+    "source": "route_planner/src/route_planner.cpp:1897",
+    "entry": "tsp_path_callback_impl",
+    "condition": "有效点均入图",
+    "state": "新建tsp并固定mode1/type0",
+    "output": "仅用求解器展开数组",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl#L184",
+      "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl#L192",
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl#L223",
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl#L231"
+    ],
+    "note": "服务测到固定起点重新排序、展开；mode/type字面量来自源码。",
+    "match_line": 21
+  },
+  {
+    "id": "L-R1940",
+    "source": "route_planner/src/route_planner.cpp:1940",
+    "entry": "tsp_path_callback",
+    "condition": "ON且失败但主故障为空",
+    "state": "诊断选GP8999备用标签",
+    "output": "不改主故障",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "runs/g0/20261124/full-02/guards/README.md#L36"
+    ],
+    "note": "所有false出口已设置主故障，ON诊断备用码未运行命中。",
+    "match_line": 26
+  },
+  {
+    "id": "L-R1969",
+    "source": "route_planner/src/route_planner.cpp:1969",
+    "entry": "start_heartbeat",
+    "condition": "单例指针空",
+    "state": "记故障并返回",
+    "output": "不初始化",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1969"
+    ],
+    "note": "固定实现调用单例，未观测空指针返回。",
+    "match_line": 27
+  },
+  {
+    "id": "L-R1976",
+    "source": "route_planner/src/route_planner.cpp:1976",
+    "entry": "start_heartbeat",
+    "condition": "单例可用",
+    "state": "以route_planner_node、PLANNING、版本初始化",
+    "output": "记isInitialized",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/gp.log#L7"
+    ],
+    "note": "初始化日志含identity与publisher_initialized；PLANNING枚举调用实参见源码。",
+    "match_line": 28
+  },
+  {
+    "id": "L-R1989",
+    "source": "route_planner/src/route_planner.cpp:1989",
+    "entry": "start_heartbeat",
+    "condition": "初始化抛出异常",
+    "state": "标准与其他异常分别记录",
+    "output": "原异常重抛",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-03/trace.jsonl#L20"
+    ],
+    "note": "用普通栈对象调用公共心跳方法，日志记录并重抛标准bad_weak_ptr；非标准异常分支无运行证据。",
+    "match_line": 29
+  },
+  {
+    "id": "L-R2007",
+    "source": "route_planner/src/route_planner.cpp:2007",
+    "entry": "set_node_status",
+    "condition": "设置状态",
+    "state": "原子exchange，记录旧值和新值",
+    "output": "心跳读取新值",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-nodes/PlannerMethods.xml#L24",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L434"
+    ],
+    "note": "明确读节点原子成员的往返状态；本例未同步订阅逐帧心跳。",
+    "match_line": 30
+  },
+  {
+    "id": "L-R2174",
+    "source": "route_planner/src/route_planner.cpp:2174",
+    "entry": "reconfigurePlan",
+    "condition": "少于两节点",
+    "state": "清曲线，记点数",
+    "output": "false GP8001",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-nodes/Assembly.xml#L22",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L110"
+    ],
+    "note": "实测GP8001、曲线为空；点数证据取自故障格式。",
+    "match_line": 42
+  },
+  {
+    "id": "L-R2290",
+    "source": "route_planner/src/route_planner.cpp:2290",
+    "entry": "reconfigurePlan",
+    "condition": "多段且动态起点",
+    "state": "首段直接继承第二段档位，不重新计算速度",
+    "output": "返回改后方向",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-nodes/Assembly.xml#L70",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L147"
+    ],
+    "note": "断言动态首段方向继承；未断言继承前后首段速度不重算。",
+    "match_line": 52
+  },
+  {
+    "id": "L-R2583",
+    "source": "route_planner/src/route_planner.cpp:2583",
+    "entry": "updatepointcloudobstacle",
+    "condition": "任意请求",
+    "state": "图变化置true，全局isObstacle置false，路径和姿态未参与计算",
+    "output": "true",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-nodes/PlannerMethods.xml#L5",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L290",
+      "runs/g0/20261124/full-01/library/suite-on-nodes/Attachment.xml#L6",
+      "ws/src/global_path_planner/route_planner/test/road_geometry_test.cpp#L137"
+    ],
+    "note": "更新标志与工作图变化有测试；形参路径和姿态在源码中未读。",
+    "match_line": 65
+  },
+  {
+    "id": "L-R2703",
+    "source": "route_planner/src/route_planner.cpp:2703",
+    "entry": "get_dyaw",
+    "condition": "有限角跨0或整周",
+    "state": "归一至0..2π并比较两条弧",
+    "output": "最小绝对角差",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L2703"
+    ],
+    "note": "本函数未导出安装头，前轮普通角阈值验证使用另一搜索器的角度实现；本项没有直接跨整周输入断言。",
+    "match_line": 72
+  },
+  {
+    "id": "L-R2733",
+    "source": "route_planner/src/route_planner.cpp:2733",
+    "entry": "updateGraph",
+    "condition": "投影无效或允许航向为空",
+    "state": "统计拒绝数且忽略",
+    "output": "只比剩余候选",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-nodes/Attachment.xml#L5",
+      "ws/src/global_path_planner/route_planner/test/road_geometry_test.cpp#L128",
+      "runs/g0/20261124/full-01/library/suite-on-nodes/AttachmentBounds.xml#L5",
+      "runs/g0/20261124/full-01/library/attachment_bounds_test.cpp#L53"
+    ],
+    "note": "道路不合格、无候选有实测；两种拒绝计数未逐类断言。",
+    "match_line": 74
+  },
+  {
+    "id": "L-D81",
+    "source": "route_planner/src/dji.cpp:81",
+    "entry": "setMap",
+    "condition": "旧方向3、4、其他值",
+    "state": "分别只加正、逆、无边",
+    "output": "与出入度一致",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/DirectDecoder.xml#L7",
+      "ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp#L107",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/SearchBounds.xml#L5",
+      "runs/g0/20261124/full-01/library/search_bounds_test.cpp#L35"
+    ],
+    "note": "旧3/4分别单向建边；其余旧值的无建边未直接断言。",
+    "match_line": 84
+  },
+  {
+    "id": "L-D98",
+    "source": "route_planner/src/dji.cpp:98",
+    "entry": "addedge(int,int,double)",
+    "condition": "私有重载",
+    "state": "加零航向前进边，原索引-1",
+    "output": "当前setMap无调用",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L98"
+    ],
+    "note": "旧私有重载没有由正式建图/搜索调用。",
+    "match_line": 86
+  },
+  {
+    "id": "L-D121",
+    "source": "route_planner/src/dji.cpp:121",
+    "entry": "normalizeAngle",
+    "condition": "角超出±π",
+    "state": "反复加减2π",
+    "output": "返回[-π,π]，边界自身保留",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L21",
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L22"
+    ],
+    "note": "越过π的反向航向已检验；函数孤立的±π等值未逐项断言。",
+    "match_line": 88
+  },
+  {
+    "id": "L-D131",
+    "source": "route_planner/src/dji.cpp:131",
+    "entry": "addedge(Edge)",
+    "condition": "行驶方向非2、3、5",
+    "state": "不加边",
+    "output": "返回",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L131"
+    ],
+    "note": "setMap给出的档位经固定解码只可能为2、3、5，未强制私有非法入参。",
+    "match_line": 89
+  },
+  {
+    "id": "L-D150",
+    "source": "route_planner/src/dji.cpp:150",
+    "entry": "addedge(Edge)",
+    "condition": "圆弧正反向",
+    "state": "正向取首尾切向，反向取尾首并加π",
+    "output": "保存归一后两端航向",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L22",
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L23"
+    ],
+    "note": "断言两组正反切向对消并记录四个原始角；未逐个对解析切向设阈值断言。",
+    "match_line": 91
+  },
+  {
+    "id": "L-D288",
+    "source": "route_planner/src/dji.cpp:288",
+    "entry": "findShortestPath(s,t)",
+    "condition": "未初始化、空图或任一索引非法",
+    "state": "不改已有成员长度",
+    "output": "空向量",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L12",
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L13",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/SearchBounds.xml#L4",
+      "runs/g0/20261124/full-01/library/search_bounds_test.cpp#L25"
+    ],
+    "note": "核验无效下标旧无引用接口空路径；未逐项核其未初始化/空图后的成员长度。",
+    "match_line": 96
+  },
+  {
+    "id": "L-D339",
+    "source": "route_planner/src/dji.cpp:339",
+    "entry": "findShortestPath(s,t)",
+    "condition": "旧队列项或封重边",
+    "state": "已定点略过、边权≥1e7略过",
+    "output": "只接受严格更短路径",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/DijkstraFailureResult.xml#L4",
+      "ws/src/global_path_planner/route_planner/test/dji_failure_test.cpp#L33",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/DijkstraFailureResult.xml#L5",
+      "ws/src/global_path_planner/route_planner/test/dji_failure_test.cpp#L50"
+    ],
+    "note": "正常最短路及阈值封边结果确定；缺少断言的内部过期队列项状态。",
+    "match_line": 98
+  },
+  {
+    "id": "L-D365",
+    "source": "route_planner/src/dji.cpp:365",
+    "entry": "outDegree/inDegree",
+    "condition": "无效点或有效点",
+    "state": "无效点返回0，有效点分别统计原/可通行的出入边数",
+    "output": "结构化诊断写计数",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L24",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/SearchBounds.xml#L5",
+      "runs/g0/20261124/full-01/library/search_bounds_test.cpp#L35"
+    ],
+    "note": "正常、封闭、无出入度实际读诊断；私有方法无效节点的防御返回未独立命中。",
+    "match_line": 100
+  },
+  {
+    "id": "L-D403",
+    "source": "route_planner/src/dji.cpp:403",
+    "entry": "isTopologicallyReachable",
+    "condition": "点索引非法",
+    "state": "expanded先清0",
+    "output": "false",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L403"
+    ],
+    "note": "结构化入口先对索引校验，未直接调用内部BFS传非法索引。",
+    "match_line": 102
+  },
+  {
+    "id": "L-D515",
+    "source": "route_planner/src/dji.cpp:515",
+    "entry": "findShortestPathResult",
+    "condition": "失败",
+    "state": "附源目标、度数、堵塞数和可达性",
+    "output": "结构化故障",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L24",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/DijkstraFailureResult.xml#L6",
+      "ws/src/global_path_planner/route_planner/test/dji_failure_test.cpp#L72"
+    ],
+    "note": "源原度/可用度、封闭数及可达性有断言；所有失败对象字段未对每种故障逐个断言。",
+    "match_line": 110
+  },
+  {
+    "id": "L-D638",
+    "source": "route_planner/src/dji.cpp:638",
+    "entry": "findAckermannPathResult",
+    "condition": "过期距离",
+    "state": "不扩展该项",
+    "output": "继续处理队列",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L638"
+    ],
+    "note": "未直接断言队列项过期后的continue；成功路径不能独证此分支。",
+    "match_line": 116
+  },
+  {
+    "id": "L-D650",
+    "source": "route_planner/src/dji.cpp:650",
+    "entry": "findAckermannPathResult",
+    "condition": "非起始目标首次弹出",
+    "state": "保存代价与目标键",
+    "output": "进入回溯",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/AckermannSearch.xml#L10",
+      "ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp#L242",
+      "runs/g0/20261124/full-02/guards/report-02/search-matrix.csv",
+      "runs/g0/20261124/full-02/guards/search-on-01/junit.xml"
+    ],
+    "note": "实测最短终值和原选边；目标弹出顺序从源码确认。",
+    "match_line": 117
+  },
+  {
+    "id": "L-D694",
+    "source": "route_planner/src/dji.cpp:694",
+    "entry": "findAckermannPathResult",
+    "condition": "新状态或严格更低代价",
+    "state": "先写距离及父状态，再入队",
+    "output": "等权不替换",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/guards/report-02/search-matrix.csv",
+      "runs/g0/20261124/full-02/guards/search-on-01/junit.xml",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/AckermannSearch.xml#L10",
+      "ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp#L242"
+    ],
+    "note": "等权、零权和竞争路径有结果对照；父状态写和队列操作顺序从源码确认。",
+    "match_line": 120
+  },
+  {
+    "id": "L-D715",
+    "source": "route_planner/src/dji.cpp:715",
+    "entry": "findAckermannPathResult",
+    "condition": "非法回溯入边、缺父或链超过2倍边数加一",
+    "state": "回溯失败",
+    "output": "GP6005",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "runs/g0/20261124/full-02/guards/README.md#L9",
+      "runs/g0/20261124/full-02/guards/report-02/search-matrix.csv",
+      "runs/g0/20261124/full-02/guards/search-on-01/junit.xml"
+    ],
+    "note": "合法非负图且搜索期间无写入时入边与父链均由搜索自身建立，三条损坏守卫未命中。",
+    "match_line": 121
+  },
+  {
+    "id": "L-D733",
+    "source": "route_planner/src/dji.cpp:733",
+    "entry": "findAckermannPathResult",
+    "condition": "父链回到根",
+    "state": "节点和选段翻转，保存原边索引与档位",
+    "output": "constrained_reachable=true，candidate_count=1",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/AckermannSearch.xml#L10",
+      "ws/src/global_path_planner/route_planner/test/direct_decoder_test.cpp#L242",
+      "runs/g0/20261124/full-02/guards/report-02/search-matrix.csv",
+      "runs/g0/20261124/full-02/guards/search-on-01/junit.xml"
+    ],
+    "note": "每个成功搜索验证边索引、端点、方向和成本；candidate_count等诊断字段未在每次矩阵中检查。",
+    "match_line": 122
+  },
+  {
+    "id": "L-D777",
+    "source": "route_planner/src/dji.cpp:777",
+    "entry": "minDistance",
+    "condition": "私有旧方法",
+    "state": "整数起始阈值1000且<=取点",
+    "output": "正式搜索不使用",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L777"
+    ],
+    "note": "正式搜索无调用，不干预私有函数。",
+    "match_line": 125
+  },
+  {
+    "id": "L-D787",
+    "source": "route_planner/src/dji.cpp:787",
+    "entry": "setPath",
+    "condition": "私有旧递归",
+    "state": "沿父链至-1",
+    "output": "正式getSolution使用迭代",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L787"
+    ],
+    "note": "私有递归旧方法不在现行回溯链。",
+    "match_line": 126
+  },
+  {
+    "id": "L-D830",
+    "source": "route_planner/src/dji.cpp:830",
+    "entry": "getSolution",
+    "condition": "正常父链",
+    "state": "回溯后反转；超节点总数或首节点不是源则丢弃",
+    "output": "返回完整路径或空",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/DijkstraFailureResult.xml#L4",
+      "ws/src/global_path_planner/route_planner/test/dji_failure_test.cpp#L33",
+      "runs/g0/20261124/full-01/library/suite-on-numeric/SearchPublic.xml#L4",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L490"
+    ],
+    "note": "正常父链返回顺序有直接断言；未制造畸形父链。",
+    "match_line": 128
+  },
+  {
+    "id": "L-T21",
+    "source": "route_planner/src/tsp.cpp:21",
+    "entry": "~tsp",
+    "condition": "结束对象生命周期",
+    "state": "析构体无额外操作",
+    "output": "成员正常析构",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L28"
+    ],
+    "note": "真实外部进程正常离开作用域；析构无额外副作用为源码观察。",
+    "match_line": 135
+  },
+  {
+    "id": "L-T57",
+    "source": "route_planner/src/tsp.cpp:57",
+    "entry": "findShortestPath",
+    "condition": "内部Dijkstra未初始化",
+    "state": "在清indexpath前返回",
+    "output": "空向量",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L29"
+    ],
+    "note": "默认空图实测空结果；此前indexpath清理顺序仅见源码。",
+    "match_line": 139
+  },
+  {
+    "id": "L-T82",
+    "source": "route_planner/src/tsp.cpp:82",
+    "entry": "findShortestPath",
+    "condition": "并行建立矩阵",
+    "state": "工作行不同，但内部Dijkstra成员length_亦被写入",
+    "output": "单次观察不能保证并行可重复性",
+    "group": "library",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/tsp.cpp#L82"
+    ],
+    "note": "按行写矩阵、共同写同一个Dijkstra成员可从调用读出；本执行OMP_NUM_THREADS=1，无并发交错实测。",
+    "match_line": 143
+  },
+  {
+    "id": "L-T166",
+    "source": "route_planner/src/tsp.cpp:166",
+    "entry": "findShortestPath",
+    "condition": "可动点足够",
+    "state": "以秒种子重置全局随机源，最多L次",
+    "output": "相同位置continue且不降温",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L36"
+    ],
+    "note": "对外温度有下降；未控制秒随机种子或直接计数相同位置continue。",
+    "match_line": 148
+  },
+  {
+    "id": "L-T179",
+    "source": "route_planner/src/tsp.cpp:179",
+    "entry": "findShortestPath",
+    "condition": "抽到两个不同位置",
+    "state": "翻转闭区间，仅df<0时接受",
+    "output": "等代价不替换",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/library/suite-on-numeric/TspLibrary.xml#L14",
+      "runs/g0/20261124/full-01/library/characterization_test.cpp#L484"
+    ],
+    "note": "等成本保持顺序有断言；各次随机翻转和df<0路径无逐步追踪。",
+    "match_line": 149
+  },
+  {
+    "id": "L-T224",
+    "source": "route_planner/src/tsp.cpp:224",
+    "entry": "findShortestPath",
+    "condition": "一次不同位置尝试完成",
+    "state": "T乘AT，小于E退出；下次调用未复位温度",
+    "output": "展开并返回最终点序",
+    "group": "library",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L36",
+      "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl#L37"
+    ],
+    "note": "同一对象两次循环温度继续下降；未逐次命中最小温度退出条件。",
+    "match_line": 150
+  },
+  {
+    "id": "CORE-V05",
+    "source": "route_planner/src/plan_validation.cpp:64",
+    "entry": "validateRouteMap",
+    "condition": "原始节点数大于INT_MAX、有边",
+    "state": "早于节点循环",
+    "output": "GP3003及node_count",
+    "group": "core",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/plan_validation.cpp#L64"
+    ],
+    "note": "原始工作图大于INT_MAX节点的内存开销超出本机资源；65536节点插点是另一条守卫。",
+    "match_line": 26
+  },
+  {
+    "id": "CORE-N03",
+    "source": "route_planner/src/route_planner_node.cpp:117",
+    "entry": "main",
+    "condition": "成功创建日志目录",
+    "state": "设10MB、立即刷新、安装signal writer",
+    "output": "日志落地；收到故障写入器时转录文字",
+    "group": "core",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/audit/on-01/bad-initialization/observation.jsonl",
+      "runs/g0/20261124/full-02/audit/on-01/bad-initialization/wire.jsonl",
+      "runs/g0/20261124/source-03/core/gcov-on-03/empty/node.log"
+    ],
+    "note": "已观察当日目录及 INFO 落地；日志滚动上限、崩溃信号写入和刷新策略未作独立运行判定。",
+    "match_line": 67
+  },
+  {
+    "id": "CORE-N04",
+    "source": "route_planner/src/route_planner_node.cpp:128",
+    "entry": "main",
+    "condition": "节点成功完成初始化或留下配置故障",
+    "state": "创建监听器，开启心跳，executor spin",
+    "output": "真实服务和心跳可达",
+    "group": "core",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/audit/on-01/bad-initialization/observation.jsonl",
+      "runs/g0/20261124/full-02/audit/on-01/bad-initialization/wire.jsonl",
+      "runs/g0/20261124/source-03/core/gcov-on-03/empty/node.log"
+    ],
+    "note": "观察到合法及非法初始化进程的服务与心跳；TF线程和执行器结构由源码确定。",
+    "match_line": 68
+  },
+  {
+    "id": "CORE-N06",
+    "source": "route_planner/src/route_planner_node.cpp:163",
+    "entry": "main",
+    "condition": "心跳单例为空或未初始化",
+    "state": "记录跳过及两种状态值",
+    "output": "仍执行退出清理",
+    "group": "core",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner_node.cpp#L163"
+    ],
+    "note": "本次正常节点均成功初始化心跳。暂未构造单例缺失/未初始化的正式退出路径。",
+    "match_line": 70
+  },
+  {
+    "id": "HDR-3",
+    "source": "route_planner/include/route_planner/route_planner.h:437",
+    "entry": "load_parameters_ / init_glog_ / params_",
+    "condition": "私有声明与正式八个编译文件",
+    "state": "没有这两个方法的定义或调用，私有 params_ 没有在实现中读取",
+    "output": "实际初始化使用 RoutePlannerConfig 和节点参数，不能按此私有接口另算一次规划功能",
+    "group": "interface",
+    "status": "仅源码",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h#L437",
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L490"
+    ],
+    "note": "正式包内检索只有头文件中的私有声明；初始化用配置装载方法，静态身份关系没有独立调用。",
+    "match_line": 4
+  },
+  {
+    "id": "D-16",
+    "source": "route_planner/tools/package_gp.py:135",
+    "entry": "main 运行平台",
+    "condition": "非 Humble、缺 setup、原生架构不在三项中",
+    "state": "打包前退出",
+    "output": "分别有对应的失败原因",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/delivery/observed-02.jsonl#L18",
+      "runs/g0/20261124/full-01/deployment/off-03/execution.json"
+    ],
+    "note": "非 Humble 已拒绝、amd64/Humble 实际成功。机器没有缺失系统 setup，也没有运行不支持的架构。",
+    "match_line": 17
+  },
+  {
+    "id": "D-18",
+    "source": "route_planner/tools/package_gp.py:151",
+    "entry": "main 构建环境",
+    "condition": "有或无继承的覆盖环境",
+    "state": "清理九个前缀变量、设 LC_ALL=C，再叠显式提取前缀",
+    "output": "仅构建两个 GP 包",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/off-03/build.log",
+      "runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json"
+    ],
+    "note": "日志及制品确认两个包；九个环境变量逐个传入干扰值尚无专门断言。",
+    "match_line": 19
+  },
+  {
+    "id": "D-21",
+    "source": "route_planner/tools/package_gp.py:177",
+    "entry": "main 依赖重定位",
+    "condition": "提取前缀下配置后缀匹配且含系统前缀",
+    "state": "只替换相应文字",
+    "output": "记录输入 SHA 和版本",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json",
+      "runs/g0/20261124/full-01/deployment/off-03/build.log"
+    ],
+    "note": "真实提取及 SHA 已记录，跨所有配置后缀逐字节替换选择未逐项测。",
+    "match_line": 22
+  },
+  {
+    "id": "D-22",
+    "source": "route_planner/tools/package_gp.py:187",
+    "entry": "main 依赖选择",
+    "condition": "诊断 ON 额外要求 module_diagnostics；缺显式依赖时向系统查找",
+    "state": "登记唯一 dpkg 所有者及版本",
+    "output": "缺包或归属有歧义时拒绝",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json",
+      "runs/g0/20261124/full-01/deployment/on-02/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json"
+    ],
+    "note": "两个制品的依赖提供者可查。系统归属歧义未在此主机制造。",
+    "match_line": 23
+  },
+  {
+    "id": "D-24",
+    "source": "route_planner/tools/package_gp.py:220",
+    "entry": "main payload",
+    "condition": "同一路径的字节冲突，或源包包含维护脚本",
+    "state": "暂存前缀内逐文件复制",
+    "output": "冲突或脚本出现时拒绝",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/inspect-off-02/payload-list.txt"
+    ],
+    "note": "正式 payload 有内容，未制造两个 GP 安装树同路径异内容或源码维护脚本。",
+    "match_line": 25
+  },
+  {
+    "id": "D-25",
+    "source": "route_planner/tools/package_gp.py:234",
+    "entry": "main payload 索引",
+    "condition": "元数据里含临时前缀或包集合不等于两个 GP 包",
+    "state": "把文字前缀还原为 /opt/ros/humble",
+    "output": "错误包集合拒绝",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/inspect-off-02/runtime.json",
+      "runs/g0/20261124/full-01/deployment/variants-01/installed-config.txt"
+    ],
+    "note": "实际索引和安装前缀有核验，索引多包/缺包拒绝没有回执。",
+    "match_line": 26
+  },
+  {
+    "id": "D-26",
+    "source": "route_planner/tools/package_gp.py:250",
+    "entry": "main ELF",
+    "condition": "非 ELF 跳过；ELF 的架构错误、RPATH 含输出根、找不到 NEEDED",
+    "state": "按 GP、显式包、系统的顺序记录运行库",
+    "output": "错误则在发布前拒绝",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json",
+      "runs/g0/20261124/full-01/deployment/inspect-off-02/ldd.txt"
+    ],
+    "note": "正常 amd64 ELF 和所需库可解析。未改变正式产物以制造错误 ELF、RPATH 或失联库。",
+    "match_line": 27
+  },
+  {
+    "id": "D-28",
+    "source": "route_planner/tools/package_gp.py:286",
+    "entry": "main / keep",
+    "condition": "源码归档遇 .git、__pycache__、.pytest_cache 或 deb_tmp",
+    "state": "过滤 tar 成员；回执 source_files 的排除项不含 deb_tmp",
+    "output": "源码压缩包和文件指纹两份清单口径不同",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/inspect-off-02/runtime.json",
+      "runs/g0/20261124/full-01/deployment/off-03/ros-humble-leador-route-planner-3.0.3_jammy_amd64.json",
+      "runs/g0/20261124/source-03/delivery/python-03/package-check.json"
+    ],
+    "note": "原生 OFF 归档排除了已知 deb_tmp 标记，但 JSON 收录其 SHA；其他三个过滤名称未分别放入标记。",
+    "match_line": 29
+  },
+  {
+    "id": "D-29",
+    "source": "route_planner/tools/package_gp.py:293",
+    "entry": "main 发布",
+    "condition": "打包完整后发布三件制品",
+    "state": "按源码包、JSON、DEB 顺序逐个 os.replace",
+    "output": "每一件替换独立执行，随后关闭锁",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/off-03/republication.json"
+    ],
+    "note": "重复发布及在重复提供者错误时保留旧包已有回执。三次替换之间发生错误的中间态仅源码。",
+    "match_line": 30
+  },
+  {
+    "id": "D-30",
+    "source": "route_planner/tools/package_gp.py:313",
+    "entry": "CLI 异常处理",
+    "condition": "构建或参数检查抛异常，或键盘中断",
+    "state": "写标准错误",
+    "output": "进程退出 1",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/delivery/observed-02.jsonl#L15",
+      "runs/g0/20261124/source-03/delivery/observed-02.jsonl#L18"
+    ],
+    "note": "普通异常打印前缀并返回 1；键盘中断单独入口未触发。",
+    "match_line": 31
+  },
+  {
+    "id": "D-35",
+    "source": "route_planner/launch/route_planner.launch.py:6",
+    "entry": "generate_launch_description",
+    "condition": "包索引能解析 route_planner",
+    "state": "创建一个 Node，用 share 下的配置文件",
+    "output": "返回 LaunchDescription，参数交给 route_planner_node",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/full-02/coverage-python/measure-02/launch.log",
+      "runs/g0/20261124/full-01/deployment/variants-01/launch-show-args.log"
+    ],
+    "note": "产生一个真实 Node 对象；此例未用 launch 启动节点并逐项读回参数。",
+    "match_line": 36
+  },
+  {
+    "id": "D-38",
+    "source": "route_planner/copy_extra.sh:5",
+    "entry": "旧式直接复制脚本",
+    "condition": "显式 ROS 发行版优先；否则只接受唯一安装；输入库必须存在",
+    "state": "在调用目录写 deb_tmp 下的库",
+    "output": "复制或返回错误；当前原生入口未调用",
+    "group": "delivery",
+    "status": "部分实测",
+    "evidence": [
+      "runs/g0/20261124/source-03/delivery/observed-02.jsonl#L25",
+      "runs/g0/20261124/source-03/delivery/observed-02.jsonl#L26"
+    ],
+    "note": "显式发行版下缺库拒绝，提供夹具后成功复制。未改变主机发行版安装数。",
+    "match_line": 39
+  }
+]

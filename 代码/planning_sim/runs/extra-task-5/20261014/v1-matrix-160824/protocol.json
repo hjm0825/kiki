@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "scope": "same direction l104 .3->.7 at .2/.4/.6; cross l46 .93 -> b26 .18 at .6/.2 then .2/.6, 3 each",
+  "tracker": 0.25,
+  "body_exception": true,
+  "gates": "native input and raw trajectory per-point cap+1e-6; identity, FORWARD, stage goal, wheel support, collision, failure stop and baseline restore unchanged",
+  "restoration": "normal stop, graph quiescence, exact baseline, normal start, fresh actual stationary duration+1s, public load and readback",
+  "obstacles": "separate frozen recipe after speed subset; not part of this script",
+  "preflight_failures": "wrong ROS localhost env retained; native l104-l105 recipe rejected before movement for unintended topology",
+  "per_point_binding": "Frozen GP geometry, per-input point projection to native GP segments at 1e-5m, source edge cap sequence, exact trajectory point/explicit native extension association; not just input cap set",
+  "deceleration_observation": "same trajectory >midpoint falling profile upstream within1m and low-edge<=.2; constant low speed not accepted; exclusive causal attribution not claimed"
+}

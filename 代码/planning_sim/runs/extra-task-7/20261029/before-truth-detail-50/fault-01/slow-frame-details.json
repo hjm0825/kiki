@@ -1,0 +1,164 @@
+{
+  "slow_frames": [
+    {
+      "sequence": 293,
+      "observed_monotonic_ns": 9911938980561,
+      "frame": 14777,
+      "sim_seconds": 29.216118850483326,
+      "tick_duration_seconds": 0.5480389739987004,
+      "scene_epoch": 1,
+      "task_id": "",
+      "backend_safety_lock": true,
+      "gate_accepted": false,
+      "gate_reason": "fault",
+      "slow_tick_stage_timing": {
+        "valid": true,
+        "started_monotonic_ns": 9911390936267,
+        "finished_monotonic_ns": 9911938963015,
+        "wall_ns": 548026748,
+        "thread_cpu_ns": 4775610,
+        "segments": [
+          {
+            "phase": "BEFORE_TRUTH",
+            "end_monotonic_ns": 9911938033530,
+            "wall_ns": 547097263,
+            "thread_cpu_ns": 4188218
+          },
+          {
+            "phase": "TRUTH_ACTOR_READS",
+            "end_monotonic_ns": 9911938132766,
+            "wall_ns": 99236,
+            "thread_cpu_ns": 99438
+          },
+          {
+            "phase": "TRUTH_ODOM_PUBLISH",
+            "end_monotonic_ns": 9911938198544,
+            "wall_ns": 65778,
+            "thread_cpu_ns": 65664
+          },
+          {
+            "phase": "TRUTH_LOCATION_PREPARE_PUBLISH",
+            "end_monotonic_ns": 9911938276513,
+            "wall_ns": 77969,
+            "thread_cpu_ns": 78229
+          },
+          {
+            "phase": "TRUTH_TF_PREPARE_PUBLISH",
+            "end_monotonic_ns": 9911938373080,
+            "wall_ns": 96567,
+            "thread_cpu_ns": 96276
+          },
+          {
+            "phase": "TRUTH_CHASSIS_PREPARE",
+            "end_monotonic_ns": 9911938398848,
+            "wall_ns": 25768,
+            "thread_cpu_ns": 25745
+          },
+          {
+            "phase": "TRUTH_LEFT_WHEEL_RPC",
+            "end_monotonic_ns": 9911938616037,
+            "wall_ns": 217189,
+            "thread_cpu_ns": 24435
+          },
+          {
+            "phase": "TRUTH_RIGHT_WHEEL_RPC",
+            "end_monotonic_ns": 9911938777717,
+            "wall_ns": 161680,
+            "thread_cpu_ns": 12268
+          },
+          {
+            "phase": "TRUTH_CHASSIS_FINISH_PUBLISH",
+            "end_monotonic_ns": 9911938818684,
+            "wall_ns": 40967,
+            "thread_cpu_ns": 40969
+          },
+          {
+            "phase": "TRUTH_DIAGNOSTIC",
+            "end_monotonic_ns": 9911938886225,
+            "wall_ns": 67541,
+            "thread_cpu_ns": 67634
+          },
+          {
+            "phase": "AFTER_TRUTH",
+            "end_monotonic_ns": 9911938963015,
+            "wall_ns": 76790,
+            "thread_cpu_ns": 76734
+          }
+        ],
+        "scope": "Wall includes original calls, observation overhead and scheduling; thread CPU excludes blocking and other threads. Before/after truth aggregate includes other tick work. No pure RPC or causal claim.",
+        "before_truth_detail": {
+          "valid": true,
+          "started_monotonic_ns": 9911390947962,
+          "finished_monotonic_ns": 9911938028697,
+          "wall_ns": 547080735,
+          "thread_cpu_ns": 4174880,
+          "segments": [
+            {
+              "phase": "MOTION_BEFORE_TICK",
+              "end_monotonic_ns": 9911391108662,
+              "wall_ns": 160700,
+              "thread_cpu_ns": 160441
+            },
+            {
+              "phase": "CONTROL_GATE_LOCK_AND_LEASE",
+              "end_monotonic_ns": 9911391153810,
+              "wall_ns": 45148,
+              "thread_cpu_ns": 45067
+            },
+            {
+              "phase": "EGO_CONTROL_BUILD_APPLY",
+              "end_monotonic_ns": 9911391173804,
+              "wall_ns": 19994,
+              "thread_cpu_ns": 20000
+            },
+            {
+              "phase": "EGO_CONTROL_READBACK",
+              "end_monotonic_ns": 9911391183041,
+              "wall_ns": 9237,
+              "thread_cpu_ns": 9003
+            },
+            {
+              "phase": "CONTROL_SIGNATURE_LOG",
+              "end_monotonic_ns": 9911391209197,
+              "wall_ns": 26156,
+              "thread_cpu_ns": 26060
+            },
+            {
+              "phase": "WORLD_TICK",
+              "end_monotonic_ns": 9911393872166,
+              "wall_ns": 2662969,
+              "thread_cpu_ns": 2243965
+            },
+            {
+              "phase": "WORLD_SNAPSHOT_VALIDATE",
+              "end_monotonic_ns": 9911393876369,
+              "wall_ns": 4203,
+              "thread_cpu_ns": 4003
+            },
+            {
+              "phase": "OBSTACLE_EDITS_CLOCK_PREPARE",
+              "end_monotonic_ns": 9911393895483,
+              "wall_ns": 19114,
+              "thread_cpu_ns": 19176
+            },
+            {
+              "phase": "MOTION_AFTER_TICK",
+              "end_monotonic_ns": 9911937945047,
+              "wall_ns": 544049564,
+              "thread_cpu_ns": 1564737
+            },
+            {
+              "phase": "CLOCK_PUBLISH",
+              "end_monotonic_ns": 9911938028697,
+              "wall_ns": 83650,
+              "thread_cpu_ns": 82428
+            }
+          ],
+          "scope": "Wall includes original calls, observation overhead and scheduling; thread CPU excludes blocking and other threads. Before/after truth aggregate includes other tick work. No pure RPC or causal claim."
+        }
+      }
+    }
+  ],
+  "source": "actual authority journal",
+  "unique_frames": 303
+}

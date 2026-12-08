@@ -1,0 +1,102 @@
+{
+  "record_id": "ET8-LP-BUILD-PROFILE-20261105",
+  "status": "BUILD_REGRESSION_AND_THREE_SCENARIOS_PASS_IN_DECLARED_SCOPE_ET8_NOT_ACCEPTED",
+  "production_change": "LP CMake default Release only when single-config and build type absent; explicit config preserved",
+  "tests": "3 targets passed 25.27s; 109 synthetic collision comparisons and one derived recorded input repeated24 times",
+  "cases": [
+    {
+      "name": "bypass",
+      "task_id": "s8-1-1793855811691-4",
+      "task_dir": "log/startup-20261105-131621/tasks/s8-1-1793855811691-4",
+      "outcome": "SUCCEEDED",
+      "original_aggregate_pass": false,
+      "original_failed_checks": [
+        "terminal_semantics",
+        "obstacle_stop_hold"
+      ],
+      "collision_count": 0,
+      "queue_dropped_records": 0,
+      "writer_error": "",
+      "cross_track_error_m": {
+        "max": 0.3840182097565496,
+        "mean": 0.015239644531845781,
+        "p95": 0.03515156788154994,
+        "samples": 1625
+      },
+      "final_goal_error": {
+        "heading_rad": 0.0015251923562882297,
+        "position_m": 0.012869252800842642
+      },
+      "minimum_bbox_gap_m": 0.8046055246117921,
+      "whole_vehicle_crossed_obstacle": true,
+      "injected_frames": 0,
+      "review_status": "PASS_IN_DECLARED_SCENARIO_SCOPE"
+    },
+    {
+      "name": "blocked_stop",
+      "task_id": "s8-1-1793855896207-17",
+      "task_dir": "log/startup-20261105-131621/tasks/s8-1-1793855896207-17",
+      "outcome": "CANCELED",
+      "original_aggregate_pass": true,
+      "original_failed_checks": [],
+      "collision_count": 0,
+      "queue_dropped_records": 0,
+      "writer_error": "",
+      "cross_track_error_m": {
+        "max": 0.023952547405357356,
+        "mean": 0.0031220468249907023,
+        "p95": 0.018207451807287063,
+        "samples": 88
+      },
+      "final_goal_error": {
+        "heading_rad": 0.0005840312270541936,
+        "position_m": 39.03623786462421
+      },
+      "minimum_bbox_gap_m": 14.223699272385083,
+      "whole_vehicle_crossed_obstacle": false,
+      "injected_frames": 0,
+      "review_status": "PASS_IN_DECLARED_SCENARIO_SCOPE"
+    },
+    {
+      "name": "clear_recovery",
+      "task_id": "s8-1-1793855904108-30",
+      "task_dir": "log/startup-20261105-131621/tasks/s8-1-1793855904108-30",
+      "outcome": "SUCCEEDED",
+      "original_aggregate_pass": true,
+      "original_failed_checks": [],
+      "collision_count": 0,
+      "queue_dropped_records": 0,
+      "writer_error": "",
+      "cross_track_error_m": {
+        "max": 0.025031509248660135,
+        "mean": 0.0055181232348528175,
+        "p95": 0.019995057543664024,
+        "samples": 942
+      },
+      "final_goal_error": {
+        "heading_rad": 0.0026381273758322443,
+        "position_m": 0.02076857611843036
+      },
+      "minimum_bbox_gap_m": null,
+      "whole_vehicle_crossed_obstacle": false,
+      "injected_frames": 462,
+      "review_status": "PASS_IN_DECLARED_SCENARIO_SCOPE"
+    }
+  ],
+  "source_unchanged": true,
+  "installed_hashes_match": true,
+  "stop_returncode": 0,
+  "launcher_returncode": 130,
+  "registry_empty": true,
+  "native_stop_review": "static-09/native-stop-causal-review.json",
+  "timing_review": "planning-timing-review.json",
+  "bypass_interpretation": "Original obstacle_stop-template aggregate remains FAIL (terminal_semantics and stop hold). Previously declared bypass-specific rules require natural SUCCEEDED, whole-vehicle passage, native bypass and safety/evidence; stopping for1s is not a bypass requirement. Do not amend raw metrics.",
+  "limitations": [
+    "post-stop stale episode about0.30s; no moving stale, no change to0.5s safety gate; no claim all scheduling timeouts cured",
+    "historical static02/03 wheel-angle RPC lease latch still requires disposition; ET7 recorder limitation does not cover it",
+    "uncommitted module changes and parent gitlinks; independent clean-clone build and remote obtainability unverified",
+    "parent historical HEAD TSD-wrapped blobs vs readable working files: existing recovery risk, no automatic overwrite or staging"
+  ],
+  "retention": "Raw static09 log/bags/observer data retained until ET8 acceptance and failure/recovery review complete; historical failures preserved; no archive/delete authorized",
+  "rpc_disposition": "User explicitly accepted independent known availability limitation on2026-11-05; preserve raw failures and unchanged safety gate, not fixed"
+}

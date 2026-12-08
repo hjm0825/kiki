@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-10",
+  "status": "PASS_FILE_MIGRATION_ONLY",
+  "checks": {
+    "source_backup_unchanged": {
+      "pass": true,
+      "files": 1459,
+      "failures": []
+    },
+    "functional_content_and_modes_identical": {
+      "pass": true,
+      "files": 769,
+      "failures": []
+    },
+    "imported_docs_and_evidence_identical": {
+      "pass": true,
+      "files": 254,
+      "failures": []
+    },
+    "flat_root": {
+      "pass": true
+    },
+    "restore_deferred": {
+      "pass": true
+    },
+    "shell_syntax": {
+      "pass": true,
+      "scripts": 3
+    },
+    "python_syntax": {
+      "pass": true,
+      "files": 56
+    },
+    "active_file_patch_whitespace": {
+      "pass": true,
+      "markdown_hard_breaks_allowed": true,
+      "historical_artifacts": "runs/ excluded from formatting check, verified by exact hashes; initial warnings retained in whitespace-initial.json"
+    },
+    "git_recovery_scope": {
+      "pass": true,
+      "tracked_files": 1064,
+      "forbidden_files": []
+    },
+    "required_recovery_and_state_files": {
+      "pass": true,
+      "missing": []
+    },
+    "clean_checkout_content": {
+      "pass": true,
+      "files": 769,
+      "failures": [],
+      "note": "Verified Git archive; no build/restore/runtime executed"
+    },
+    "all_preexisting_git_source_preserved": {
+      "pass": true,
+      "files": 738,
+      "changed": []
+    }
+  },
+  "not_executed": [
+    "environment restore",
+    "colcon build",
+    "CARLA/ROS runtime acceptance",
+    "git push"
+  ],
+  "remaining": [
+    "User uploads migration commit and rollback tag",
+    "User restores environment",
+    "Minimum runtime verification and S8 native obstacle braking re-acceptance remain pending"
+  ],
+  "review": "review.md"
+}

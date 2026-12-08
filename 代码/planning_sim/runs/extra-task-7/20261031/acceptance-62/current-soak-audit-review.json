@@ -1,0 +1,60 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-acceptance-62-current-soak-audit-review",
+  "reviewer": "acceptance_review",
+  "date": "2026-10-31",
+  "status": "LIMITED_REVIEW_REQUIRED_AUDIT_CORRECTIONS_NOT_ACCEPTANCE",
+  "scope": "Only offline audit of the currently running soak-01. No new experiment, production/probe change, simulation control, or acceptance standard. User requested stopping after this current test.",
+  "reviewed_sha256": {
+    "audit-soak.py": "3e4341cd4fac761730cda96ee7ddb32d99d597c5db927ca703248f3c583d4e44",
+    "run-final-soak.py": "a9236fbedc0bd456fd37826b6028c55f4d618665154119eee5892e749aaae971",
+    "probe-final-soak.py": "c619c323cff11db57437bd174f0061b4d2df66ff32c3e1f1901dcc3bb1a310d6",
+    "sample-resources-23.py": "730e3b49f75f2037cb84e4cd072ac72af86569842e51339ad994a23212a54fe9"
+  },
+  "authority": [
+    "docs/03_扩展任务/Extra-Task-7最终诊断与长稳预算建议.md",
+    "runs/extra-task-7/20261027/budget-approval-33/approval.json",
+    "runs/extra-task-7/20261029/recorder-readiness-60/approval-20261030.json"
+  ],
+  "limited_acceptance": [
+    "Audit has no ROS/CARLA/process-control, mutation of inputs, interpolation, or repair; its sole intended write is exclusive creation of fixed-window-audit.json.",
+    "Uses declared monotonic start/end, validates 60s warmup and first/last60s, full1800s, continuous <=1.5s resource intervals, weighted30s CPU and time-based5s RAM/VRAM windows, approved RSS and frame P95 thresholds.",
+    "Runtime frame dedup includes source identity and sequence, compares duplicates, requires frame/sequence continuity and window edge coverage; source/installed/probe freeze results and cleanup outcomes are checked.",
+    "Keeps short stall maxima as observations under the approved impact-based decision; does not convert collection or canceled tasks into arrival/whole-stage success.",
+    "PENDING_EVENT_ARCHIVE_AUDIT is appropriate even when all resource/frame checks pass."
+  ],
+  "required_corrections": [
+    {
+      "id": "LOG_TAIL_UPPER_BOUND",
+      "location": "audit-soak.py log_sizes/log_rate_upper",
+      "finding": "Latest inventory sampled at or before end omits up to the last inventory interval. Its total/duration is not a conservative upper bound on the full window.",
+      "correction": "Use first valid complete inventory at or after formal end as conservative upper bound (pre-window/extra bytes are allowed conservatism), or a verified end inventory; if unavailable retain GAP. Do not run new simulation.",
+      "standard": "Existing full-window average log-growth gate; no new threshold."
+    },
+    {
+      "id": "CPU_NECESSARY_TEMPERATURE_PATHS",
+      "location": "audit-soak.py resource_no_errors/cpu_sources_complete",
+      "finding": "CPU metric-source comparison covers frequency/throttle only. Sampler records error only if no coretemp channel remains; disappearance of one previously necessary coretemp path can be missed.",
+      "correction": "From existing prewarmup/first valid inventory establish CPU-temperature path identity and compare formal samples for presence and finite readable values; report missing necessary channels as GAP. No new sensors/test.",
+      "standard": "Existing required observation inventory in approved budget."
+    }
+  ],
+  "additional_review_boundaries": [
+    "Resource/RSS results require valid saved roots and nonempty attributable processes. The inspected beginning and current seq685 both contained the same three valid roots; final review should confirm full formal rows rather than relying on an empty stable-set possibility.",
+    "Eleven stable source count is useful but final identity audit should name expected modules/authorities from the recorded registry.",
+    "Ten cycles and active_seconds in scenario summary are collection assertions; independently recompute activity from existing events/bags, inspect all task/motion manifests and dropped/writer errors, classify active issues/native failures and collisions. This is the existing remaining raw audit, not a new test.",
+    "Log per-stage statistics/explanations and full safety/archive causality remain outside this resource/frame helper.",
+    "Frozen runner probe fingerprints predate new offline review/audit files; do not modify production or frozen collection probes while run is active."
+  ],
+  "observed_running_partial_only": {
+    "resource_sequence": 685,
+    "first_owned_processes": 17,
+    "current_owned_processes": 18,
+    "valid_roots_same": true,
+    "current_resource_errors": {},
+    "not_final": true
+  },
+  "stage_pass_claimed": false,
+  "simulation_or_test_started": false,
+  "inputs_modified": false
+}

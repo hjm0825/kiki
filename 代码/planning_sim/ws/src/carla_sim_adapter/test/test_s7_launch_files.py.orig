@@ -1,0 +1,36 @@
+"""Regression checks for S7 launch command construction."""
+
+from pathlib import Path
+
+
+def test_runtime_launch_has_no_empty_parameter_override():
+    launch_file = (
+        Path(__file__).resolve().parents[1]
+        / "launch"
+        / "s7_infrastructure.launch.py"
+    )
+    source = launch_file.read_text(encoding="utf-8")
+    assert '"task_id:="' not in source
+    assert '"task_id:=\'\'"' in source
+
+
+def test_scene_manager_uses_carla_simulation_clock():
+    launch_file = (
+        Path(__file__).resolve().parents[1]
+        / "launch"
+        / "s7_infrastructure.launch.py"
+    )
+    source = launch_file.read_text(encoding="utf-8")
+    assert 'parameters=[{"use_sim_time": True}]' in source
+
+
+def test_rviz_uses_interactive_marker_server_namespace():
+    rviz_config = (
+        Path(__file__).resolve().parents[2]
+        / "carla_sim_rviz_panel"
+        / "config"
+        / "s7_operator.rviz"
+    )
+    source = rviz_config.read_text(encoding="utf-8")
+    assert "Interactive Markers Namespace: /sim/obstacle_marker" in source
+    assert "Update Topic: /sim/obstacle_marker/update" not in source

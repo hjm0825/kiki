@@ -1,0 +1,91 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-independent-endpoint-final-review",
+  "date": "2026-11-02 Asia/Shanghai",
+  "reviewer": "native_attribution",
+  "status": "PASS_FINITE_CURRENT_10M_150M_ENDPOINTS",
+  "scope": "Current frozen production,one public10m and one public150m,real original native terminal/cause/control/archive chain; does not erase historical failures or prove arbitrary geometry/repeated reliability.",
+  "path_basis": "project root",
+  "inputs": {
+    "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/raw-audit-02.json": "85daa586020c3c0464bd5150a76882dab2f5f165b9639b85ea0fb61131a0edd3",
+    "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/archive-frame-audit.json": "c1e5af524d99359f008efac082e9f5b09149a468463fd41ea008b0008cabe23a",
+    "runs/extra-task-7/20261102/acceptance-63/endpoint-01/result.json": "3de89e4c96c6c754d5e901450fee0c811f83d03c0f038258da1e75783dd67c12",
+    "runs/extra-task-7/20261102/acceptance-63/endpoint-analysis/audit-endpoints.py": "088ca562ecb93c89fbea4d8d5522c1683e903c13c051532f486ecf037a1e0eb4"
+  },
+  "checks": {
+    "two_original_natural_successes": true,
+    "all_raw_checks": true,
+    "raw_frame_checks": true,
+    "source_fingerprint_current": true,
+    "owned_stop_recorded": true
+  },
+  "source_file_count": 858,
+  "source_changes": [],
+  "cases": [
+    {
+      "distance_m": 10,
+      "task_id": "s8-1-1793587783360-3",
+      "outcome": "SUCCEEDED",
+      "original_aggregate": true,
+      "original_stage_distance_m": 0.14111585098458412,
+      "original_stage_yaw_rad": 0.003075072289423275,
+      "requested_goal_error": {
+        "heading_rad": 0.003074885794605464,
+        "position_m": 0.17112316177293196
+      },
+      "exact_consumed_trajectory_stamp_ns": 38451726835,
+      "exact_consumed_odom_stamp_ns": 38551726837,
+      "actual_original_zero_trajectory_at_arrival": true,
+      "trajectory_points": 161,
+      "task_estop_commands": [
+        0,
+        0
+      ],
+      "lease_snapshots": {
+        "tracker": 47,
+        "runtime": 46
+      },
+      "unexpected_closed_while_expected": 0,
+      "three_original_paths_observed": true
+    },
+    {
+      "distance_m": 150,
+      "task_id": "s8-1-1793587806859-6",
+      "outcome": "SUCCEEDED",
+      "original_aggregate": true,
+      "original_stage_distance_m": 0.14253117110431268,
+      "original_stage_yaw_rad": 0.003002900624287541,
+      "requested_goal_error": {
+        "heading_rad": 0.0030027141290642763,
+        "position_m": 0.1725382395224051
+      },
+      "exact_consumed_trajectory_stamp_ns": 199551729236,
+      "exact_consumed_odom_stamp_ns": 199651729237,
+      "actual_original_zero_trajectory_at_arrival": true,
+      "trajectory_points": 161,
+      "task_estop_commands": [
+        0,
+        0
+      ],
+      "lease_snapshots": {
+        "runtime": 321,
+        "tracker": 322
+      },
+      "unexpected_closed_while_expected": 0,
+      "three_original_paths_observed": true
+    }
+  ],
+  "causal_conclusion": "Original positive decider outputs and accepted physical throttle are present; original consumed trajectory and odometry timestamps bind to source tracker stage-arrived feedback. Both exact original near-stage predicates hold, zero trajectory and stopped odometry satisfy existing arrival condition without planner emergency/task-stop command; production transitions STOPPING then SUCCEEDED, original bag/CSV/archive gates pass. Runtime/tracker current lease evidence shows no closed gate while control expected; terminal disable closes gates as designed. This is finite current endpoint evidence, not a proof of no scheduler influence or all-message DDS delivery.",
+  "historical_disposition": "27FAILED and60mixed native zero/platform lease latch remain unchanged and not root-cause repaired. Current same10m plus150m success demonstrates no reproduced endpoint/platform latch failure in these declared observations; retain old cases as historical known failures, do not force repeated favorable windows or claim all cases passed.",
+  "execution": {
+    "sandbox_attempt": "raw-audit-01.log records import permission failure, no result claimed",
+    "raw_audit_attempt": "raw-audit-02 completed exit0 within300second cap; full large-topic decode was expensive but completed, no timeout/failure reinterpreted",
+    "unused_process_candidate": "audit-endpoints-targeted.py was prepared near time cap, AST parsed, NOT_EXECUTED; not acceptance evidence",
+    "no_control_or_production_mutation": true
+  },
+  "limits": [
+    "Lease source snapshots are sparse compared with callbacks; all actual controls were read but source-level latch categorization is at recorded snapshot scope.",
+    "Owned stop check here uses parent result; parent owns PID/port lifecycle final audit.",
+    "Current success does not automatically close remaining road/dynamic/diagnostic/visual requirements."
+  ]
+}

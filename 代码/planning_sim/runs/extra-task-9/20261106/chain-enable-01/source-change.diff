@@ -1,0 +1,560 @@
+--- before/ws/src/carla_sim_adapter/launch/algorithm.launch.py
++++ ws/src/carla_sim_adapter/launch/algorithm.launch.py
+@@ -98,4 +98,16 @@
+                 overrides,
+             ],
+         ),
++        managed_node("local_decision",
++            package="local_decision",
++            executable="local_decision_node",
++            name="local_decision_node",
++            output="screen",
++            arguments=[["--glog_dir:=", log_root, "/local_decision_"]],
++            parameters=[
++                _share("local_decision", "config", "local_decision.yaml"),
++                overrides,
++                {"use_sim_time": True},
++            ],
++        ),
+     ])
+--- before/ws/src/carla_sim_adapter/config/simulation_overrides.yaml
++++ ws/src/carla_sim_adapter/config/simulation_overrides.yaml
+@@ -6,9 +6,9 @@
+ 
+ /local_path_planner:
+   ros__parameters:
+-    # ET8 uses the original static decision chain; enable the new chain in ET9.
+-    dynamic_decision_adapter.enabled: false
+-    narrow_adapter.enabled: false
++    # ET9 consumes the existing native dynamic and narrow-passage decisions.
++    dynamic_decision_adapter.enabled: true
++    narrow_adapter.enabled: true
+     use_sim_time: true
+     debug_enable_1: 0
+     debug_enable_2: 0
+@@ -27,10 +27,20 @@
+ 
+ /move_base:
+   ros__parameters:
+-    local_decision_bridge.enabled: false
++    local_decision_bridge.enabled: true
++    # Current Tesla / rear-axle baseline, consistent with the LP geometry above.
++    vehicle.chassis_length: 4.791780
++    vehicle.chassis_width: 2.163450
++    vehicle.rear_overhang: 1.009484
++    vehicle.front_overhang: 0.777650
++    vehicle.wheel_base: 3.004646
+     use_sim_time: true
+     just_for_plan: false
+     # Keep the existing stricter first-integration cap.
+     control.max_linear_drive: 1.0
+     route_map_server.edge.control_type: 0
+     route_map_server.edge.chassistype: 20
++
++/local_decision_node:
++  ros__parameters:
++    use_sim_time: true
+--- before/ws/src/carla_sim_adapter/package.xml
++++ ws/src/carla_sim_adapter/package.xml
+@@ -23,6 +23,7 @@
+   <exec_depend>ld_planning_msgs</exec_depend>
+   <exec_depend>location_msgs</exec_depend>
+   <exec_depend>local_path_planner</exec_depend>
++  <exec_depend>local_decision</exec_depend>
+   <exec_depend>move_base</exec_depend>
+   <exec_depend>move_base_msgs</exec_depend>
+   <exec_depend>nav_msgs</exec_depend>
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_identity.py
+@@ -17,6 +17,7 @@
+     'gp': ('gp',),
+     'move_base': ('move_base', 'decider'),
+     'local_planner': ('local_planner',),
++    'local_decision': ('local_decision',),
+     'tracker': ('tracker',),
+ }
+ COMMAND_MARKERS = {
+@@ -27,6 +28,7 @@
+     'gp': 'route_planner_node',
+     'move_base': 'move_base',
+     'local_planner': 'local_path_planner',
++    'local_decision': 'local_decision_node',
+     'tracker': 'carla-lightweight-tracker',
+ }
+ 
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
+@@ -55,6 +55,12 @@
+     "/local_planner/decider_output",
+     "/local_planner/planning_result",
+     "/trajectory_infos", "/control_feedback",
++    "/perception/prediction/objects", "/local_planner/dynamic_decision_trajectory",
++    "/local_decision/local_decision_frame", "/local_decision/local_scene_status",
++    "/local_decision/debug_output",
++    "/vehicle/state", "/planning/global_path", "/map/road_width_context",
++    "/map/map_element_context", "/environment/context",
++    "/perception/obstacle_map", "/perception/obstacles", "/planning/local_planner_status",
+     "/sim/control_cmd", "/sim/applied_control",
+     "/sim/task_context", "/sim/status", "/sim/obstacles",
+     "/sim/global_path", "/sim/local_path", "/sim/actual_path",
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_identity.py
++++ ws/src/carla_sim_adapter/test/test_diagnostic_identity.py
+@@ -7,12 +7,15 @@
+ from carla_sim_adapter.diagnostic_identity import LaunchRegistry, process_info
+ 
+ 
+-def ready():
++def ready(module="runtime"):
+     processes = {
+         10: dict(pid=10, ppid=1, start_ticks=100, executable='/python', argv=['ros2', 'launch']),
+         11: dict(pid=11, ppid=10, start_ticks=101, executable='/runtime',
+                  argv=['python', '-m', 'carla_sim_adapter.runtime_node']),
+     }
++    if module == 'local_decision':
++        processes[11].update(executable='/install/local_decision_node',
++                             argv=['/install/local_decision_node', '--ros-args'])
+     def lookup(pid):
+         if pid not in processes:
+             raise ProcessLookupError('no such process')
+@@ -20,13 +23,13 @@
+     r = LaunchRegistry('session', 'authority', 'boot', lookup=lookup)
+     plan = r.begin(1, 'operation', 'START')
+     r.attach_child(10)
+-    event = dict(sequence=1, generation=r.generation, module_id='runtime', launch_id=plan['runtime']['launch_id'],
++    event = dict(sequence=1, generation=r.generation, module_id=module, launch_id=plan[module]['launch_id'],
+                  kind='start', pid=11)
+     assert r.event(event)
+-    sample = {k: v for k, v in asdict(r.bindings['runtime']).items()
++    sample = {k: v for k, v in asdict(r.bindings[module]).items()
+               if k in ('schema_version', 'session_id', 'authority_instance', 'operation_id',
+                        'launch_id', 'scene_epoch', 'process_id', 'process_start_ticks', 'host_boot_id')}
+-    sample.update(process_module='runtime', module_id='runtime', source_instance_id='source',
++    sample.update(process_module=module, module_id=module, source_instance_id='source',
+                   snapshot_sequence=1, published_monotonic_ns=1_000_000_000)
+     return r, processes, event, sample
+ 
+@@ -171,3 +174,23 @@
+     assert not expected_entry('runtime', ['python', 'bad.py', '-m', 'carla_sim_adapter.runtime_node'])
+     assert not expected_entry('move_base', ['/bin/unrelated', '--log', '/tmp/move_base'])
+     assert expected_entry('tracker', ['/usr/bin/python3', '/project/lib/carla-lightweight-tracker'])
++
++
++def test_local_decision_launch_identity_and_process_exit():
++    registry, processes, _, sample = ready('local_decision')
++    assert registry.accept(sample, 'ld-gid', 1_100_000_000)
++    assert registry.bindings['local_decision'].state == 'VERIFIED'
++    del processes[11]
++    sample['snapshot_sequence'] += 1
++    assert not registry.accept(sample, 'ld-gid', 1_200_000_000)
++    assert registry.bindings['local_decision'].state == 'RETIRED'
++
++
++@pytest.mark.parametrize('field,value', [
++    ('module_id', 'decider'), ('process_module', 'move_base'),
++    ('launch_id', 'previous-ld'), ('process_start_ticks', 100),
++])
++def test_local_decision_cannot_borrow_other_identity(field, value):
++    registry, _, _, sample = ready('local_decision')
++    sample[field] = value
++    assert not registry.accept(sample, 'ld-gid', 1_100_000_000)
+--- before/ws/src/carla_sim_adapter/test/test_recording_preparation.py
++++ ws/src/carla_sim_adapter/test/test_recording_preparation.py
+@@ -214,8 +214,16 @@
+     assert not begin(recorder, req)[1].ready and recorder._archive is None
+ 
+ 
+-def test_missing_required_topic_is_rejected_before_archive(recorder):
+-    recorder.parameters['bag_topics'].remove('/local_planner/planning_input')
++@pytest.mark.parametrize('topic', [
++    '/local_planner/planning_input', '/perception/prediction/objects',
++    '/local_planner/dynamic_decision_trajectory', '/local_decision/local_decision_frame',
++    '/local_decision/local_scene_status', '/local_decision/debug_output',
++    '/vehicle/state', '/planning/global_path', '/map/road_width_context',
++    '/map/map_element_context', '/environment/context', '/perception/obstacle_map',
++    '/perception/obstacles', '/planning/local_planner_status',
++])
++def test_missing_required_topic_is_rejected_before_archive(recorder, topic):
++    recorder.parameters['bag_topics'].remove(topic)
+     assert not begin(recorder, request())[1].ready and recorder._archive is None
+ 
+ 
+--- before/ws/src/decision_planning/local_decision/src/local_decision_node.cpp
++++ ws/src/decision_planning/local_decision/src/local_decision_node.cpp
+@@ -11,6 +11,7 @@
+ #include <unistd.h>
+ 
+ #include <rclcpp/rclcpp.hpp>
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ #include <geometry_msgs/msg/point.hpp>
+ #include <visualization_msgs/msg/marker.hpp>
+ #include <visualization_msgs/msg/marker_array.hpp>
+@@ -37,9 +38,16 @@
+   LocalDecisionNode()
+       : Node("local_decision_node") {
+     LoadParams();
++    module_diagnostics_ = et7_diagnostics::Source::create(
++        *this, "local_decision", {{"local_decision", 2.0}});
++    et7_diagnostics::Work initialization(
++        module_diagnostics_, "local_decision", "INITIALIZE", 2.0, false);
+     InitEngine();
+     InitDynamicDecisionAdapter();
+     InitRos();
++    initialization.observe([&] {
++      initialization.complete("UNKNOWN", "WAITING_FOR_FIRST_INPUT");
++    });
+   }
+ 
+   // 返回已构造的动态决策适配器。
+@@ -663,6 +671,8 @@
+       return;
+     }
+ 
++    et7_diagnostics::Work work(
++        module_diagnostics_, "local_decision", "INPUT_ASSEMBLY", 2.0);
+     const auto cycle_start = std::chrono::steady_clock::now();
+     DynamicDecisionCycleResult dynamic_cycle;
+     const DynamicDecisionCycleResult* prepared = nullptr;
+@@ -695,8 +705,17 @@
+                    << ", has_obstacle_map=" << has_obstacle_map_context_
+                    << ", has_planner_status=" << has_planner_status_;
+       PublishInputFailure(input_error, prepared);
++      work.observe([&] {
++        work.complete("DEGRADED", "INPUT_WAIT", "LOCAL_DECISION", "INPUT_UNAVAILABLE",
++                      input_error, {{"decision_valid", "false"}}, true, "ld_input");
++      });
+       return;
+     }
++
++    work.observe([&] {
++      work.condition("ld_input", true, "LOCAL_DECISION", "INPUT_UNAVAILABLE", "");
++      work.phase("DECISION", 2.0);
++    });
+ 
+     LOG(INFO) << "[OnTimer] Input ready: vehicle_speed="
+               << input.vehicle_state.velocity
+@@ -727,6 +746,11 @@
+         dynamic_cycle.status = context.dynamic_decision_status;
+       }
+       PublishInputFailure("local decision engine process failed", &dynamic_cycle);
++      work.observe([&] {
++        work.complete("FAULT", "ENGINE_FAILED", "LOCAL_DECISION", "ENGINE_FAILED",
++                      "original engine returned false", {{"decision_valid", "false"}},
++                      true, "ld_engine");
++      });
+       return;
+     }
+ 
+@@ -757,8 +781,21 @@
+     dynamic_decision_adapter_->PublishVisualization(context.behavior_decision);
+     const auto debug_output = engine_->BuildDebugOutput(context);
+ 
++    work.observe([&] { work.phase("PUBLISH", 2.0); });
+     PublishOutput(output, debug_output);
+     PublishNarrowPassageMarkers(debug_output.narrow_passage_info);
++    work.observe([&] {
++      work.condition("ld_planner", !context.scene_status.local_planner_failed,
++                     "LOCAL_DECISION", "PLANNER_FAILURE", context.decision_reason);
++      work.complete(context.scene_status.local_planner_failed ? "DEGRADED" : "OK",
++                    "OUTPUT_PUBLISHED", "", "", "",
++                    {{"behavior", std::to_string(static_cast<int>(context.behavior_decision.behavior_type))},
++                     {"need_stop", context.behavior_decision.need_stop ? "true" : "false"},
++                     {"decision_valid", context.behavior_decision.decision_valid ? "true" : "false"},
++                     {"dynamic_called", context.dynamic_decision_called ? "true" : "false"},
++                     {"dynamic_status", context.dynamic_decision_status},
++                     {"reason", context.decision_reason}}, true, "ld_engine");
++    });
+   }
+ 
+   bool IsFresh(
+@@ -1222,6 +1259,7 @@
+   DynamicDecisionVisualizationConfig dynamic_visual_config_;
+   std::unique_ptr<DynamicDecisionRosAdapter> dynamic_decision_adapter_;
+ 
++  std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+   mutable std::mutex mutex_;
+   std::mutex processing_mutex_;
+ 
+--- before/ws/src/decision_planning/local_decision/CMakeLists.txt
++++ ws/src/decision_planning/local_decision/CMakeLists.txt
+@@ -16,6 +16,7 @@
+ 
+ find_package(ament_cmake REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ find_package(tf2 REQUIRED)
+ find_package(tf2_ros REQUIRED)
+ find_package(ld_planning_msgs REQUIRED)
+@@ -95,6 +96,7 @@
+   glog::glog
+ )
+ ament_target_dependencies(local_decision_node
++  carla_sim_msgs
+   ld_decider_msgs
+   rclcpp
+   ld_planning_msgs
+--- before/ws/src/decision_planning/local_decision/package.xml
++++ ws/src/decision_planning/local_decision/package.xml
+@@ -11,6 +11,7 @@
+   <buildtool_depend>ament_cmake</buildtool_depend>
+ 
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+   <depend>tf2</depend>
+   <depend>tf2_ros</depend>
+   <depend>ld_planning_msgs</depend>
+--- before/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
++++ ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
+@@ -186,6 +186,7 @@
+     {"move_base/任务网关", "任务阶段回读；请求诊断未接入"},
+     {"decider", "未接入"},
+     {"局部规划", "未接入独立诊断"},
++    {"local_decision/局部决策", "等待已核验的新决策源诊断"},
+     {"tracker/控制门", "集体状态回读；模块运行健康诊断尚未接入"},
+     {"场景/障碍", "基础观测：现有操作回读"},
+     {"记录器", "录包状态回读；写盘健康未完整接入"},
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -38,6 +38,7 @@
+     {"LP", {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "INPUT_STALE", "INPUT_FUTURE_STAMP", "NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
+             "3", "4", "5", "6", "7", "8", "12", "14", "18", "100"}},
+     {"MB", {"9", "TF_UNAVAILABLE"}},
++    {"LOCAL_DECISION", {"INPUT_UNAVAILABLE", "ENGINE_FAILED", "PLANNER_FAILURE"}},
+     {"TRACKER", {"SOURCE_FAULT", "TRUTH_STALE", "GEOMETRY_MISSING", "TRAJECTORY_STALE"}},
+     {"SCENE", {"BACKEND_FAULT_ACTIVE", "TRUTH_DEPENDENCY_UNREADY", "MAP_DEPENDENCY_UNREADY", "RUNTIME_DEPENDENCY_UNREADY",
+                "TRACKER_DEPENDENCY_UNREADY", "ALGORITHMS_DEPENDENCY_UNREADY"}},
+@@ -110,6 +111,7 @@
+     {"runtime/时钟", {"runtime"}}, {"真值", {"truth"}}, {"地图/换图", {"map_server"}},
+     {"全局规划", {"gp"}}, {"move_base/任务网关", {"move_base"}}, {"decider", {"decider"}},
+     {"局部规划", {"local_planner"}}, {"tracker/控制门", {"tracker"}},
++    {"local_decision/局部决策", {"local_decision"}},
+     {"场景/障碍", {"scene", "motions"}}, {"记录器", {"recorder"}}};
+   bool connected = true;
+   for (const auto & row : rows) {
+--- before/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/module_diagnostic_observer.hpp
++++ ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/module_diagnostic_observer.hpp
+@@ -97,12 +97,12 @@
+       {"runtime", "runtime"}, {"truth", "runtime"}, {"motions", "runtime"},
+       {"scene", "scene"}, {"recorder", "recorder"}, {"map_server", "map_server"},
+       {"gp", "gp"}, {"move_base", "move_base"}, {"decider", "move_base"},
+-      {"local_planner", "local_planner"}, {"tracker", "tracker"}};
++      {"local_planner", "local_planner"}, {"local_decision", "local_decision"}, {"tracker", "tracker"}};
+     return value;
+   }
+ private:
+   static const std::set<std::string> & processes() {
+-    static const std::set<std::string> value = {"runtime", "scene", "recorder", "map_server", "gp", "move_base", "local_planner", "tracker"};
++    static const std::set<std::string> value = {"runtime", "scene", "recorder", "map_server", "gp", "move_base", "local_planner", "local_decision", "tracker"};
+     return value;
+   }
+   static bool fresh(uint64_t stamp, uint64_t now) { return stamp && stamp <= now && now - stamp <= 1500000000ULL; }
+--- before/ws/src/carla_sim_rviz_panel/test/module_diagnostic_observer_test.cpp
++++ ws/src/carla_sim_rviz_panel/test/module_diagnostic_observer_test.cpp
+@@ -19,12 +19,12 @@
+   }
+   return value;
+ }
+-Observer::Health sample(const Observer::Declaration & declaration, uint64_t stamp, uint64_t seq=1) {
++Observer::Health sample(const Observer::Declaration & declaration, uint64_t stamp, uint64_t seq=1, const std::string & module="tracker") {
+   Observer::Binding b;
+-  for (const auto & entry : declaration.identities) if (entry.module_id=="tracker") b=entry;
++  for (const auto & entry : declaration.identities) if (entry.module_id==module) b=entry;
+   Observer::Health result;
+   result.schema_version=1; result.session_id=b.session_id; result.authority_instance=b.authority_instance;
+-  result.host_boot_id=b.host_boot_id; result.process_module="tracker"; result.module_id="tracker";
++  result.host_boot_id=b.host_boot_id; result.process_module=module; result.module_id=module;
+   result.operation_id=b.operation_id; result.launch_id=b.launch_id; result.scene_epoch=b.scene_epoch;
+   result.process_id=b.process_id; result.process_start_ticks=b.process_start_ticks;
+   result.source_instance_id=b.source_instance_id; result.health="OK";
+@@ -155,3 +155,16 @@
+     EXPECT_TRUE(value.view("tracker", expired, {"authority-gid"}, {"tracker-gid"}).verified);
+   }
+ }
++
++TEST(ModuleObserver, LocalDecisionIdentityRejectsForgeryAndLostPublisher) {
++  auto value=observer(); auto declared=declaration(200);
++  ASSERT_TRUE(value.declaration(declared,"authority-gid",200));
++  auto msg=sample(declared,201,1,"local_decision");
++  auto forged=msg; forged.process_module="move_base";
++  EXPECT_FALSE(value.health(forged,"local_decision-gid",201));
++  EXPECT_FALSE(value.health(msg,"tracker-gid",201));
++  ASSERT_TRUE(value.health(msg,"local_decision-gid",201));
++  EXPECT_TRUE(value.view("local_decision",202,{"authority-gid"},{"local_decision-gid"}).verified);
++  EXPECT_FALSE(value.view("local_decision",202,{"authority-gid"},{}).verified);
++  EXPECT_FALSE(value.view("local_decision",1500000202ULL,{"authority-gid"},{"local_decision-gid"}).verified);
++}
+--- before/ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
++++ ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
+@@ -65,6 +65,21 @@
+       return p;
+     };
+     using Access=carla_sim_rviz_panel::ScenePanelTestAccess;
++    for (const auto & code : {"INPUT_UNAVAILABLE", "ENGINE_FAILED", "PLANNER_FAILURE"}) {
++      const bool fault=std::string(code)=="ENGINE_FAILED";
++      auto p=issue("LOCAL_DECISION",code,fault ? 2 : 1);
++      auto rendered=Access::render({p},fault ? "FAULT" : "DEGRADED",
++                                  "local_decision","local_decision/局部决策");
++      if (rendered.first!=(fault ? "fault" : "unknown") ||
++          !rendered.second.contains(QString("LOCAL_DECISION/")+code))
++        throw std::runtime_error("local decision state or diagnostic code missing");
++      ++cases;
++      p.active=false;
++      if (Access::render({p},"OK","local_decision","local_decision/局部决策").first!="success")
++        throw std::runtime_error("local decision recovered issue remains active");
++      ++cases;
++    }
++
+     for (const auto & code : {"CPU_PRESSURE","RAM_PRESSURE","GPU_MEMORY_PRESSURE"}) {
+       auto p=issue("RESOURCE",code,2);
+       auto rendered=Access::render({p},"FAULT");
+--- before/ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py
++++ ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py
+@@ -0,0 +1,149 @@
++"""ET9 installed launch/config integration and native LD missing-input behavior.
++
++Runs only the local_decision executable, with a synthetic clock and no CARLA.
++The caller selects an isolated ROS domain and retains pytest's temporary files.
++"""
++import json
++import os
++from pathlib import Path
++import runpy
++import signal
++import subprocess
++import time
++
++import pytest
++import yaml
++from ament_index_python.packages import get_package_prefix, get_package_share_directory
++from launch import LaunchContext
++from launch.utilities import perform_substitutions, normalize_to_list_of_substitutions
++from launch_ros.utilities import evaluate_parameters
++
++
++def share(package):
++    return Path(get_package_share_directory(package))
++
++
++def test_installed_launch_resolves_native_ld_and_parameter_order(tmp_path, monkeypatch):
++    monkeypatch.setenv('PLANNING_SIM_ROOT', str(tmp_path))
++    description = runpy.run_path(str(share('carla_sim_adapter') / 'launch/algorithm.launch.py'))[
++        'generate_launch_description']()
++    nodes = [action for action in description.entities
++             if getattr(action, 'et7_module', '') == 'local_decision']
++    assert len(nodes) == 1
++    node = nodes[0]
++    context = LaunchContext()
++    context.launch_configurations.update(log_root=str(tmp_path / 'glog'), scene_epoch='7',
++                                         map_file=str(tmp_path / 'map.json'))
++    parameters = evaluate_parameters(context, node._Node__parameters)
++    assert Path(parameters[0]) == share('local_decision') / 'config/local_decision.yaml'
++    assert Path(parameters[1]) == share('carla_sim_adapter') / 'config/simulation_overrides.yaml'
++    assert parameters[2]['use_sim_time'] is True
++    assert perform_substitutions(context, normalize_to_list_of_substitutions(node.node_package)) == 'local_decision'
++    assert perform_substitutions(context, normalize_to_list_of_substitutions(node.node_executable)) == 'local_decision_node'
++    arguments = [perform_substitutions(context, normalize_to_list_of_substitutions(arg)) for arg in node._Node__arguments]
++    assert arguments == ['--glog_dir:=' + str(tmp_path / 'glog/local_decision_')]
++
++
++def test_installed_consumer_geometry_switches_and_prediction_contract():
++    overrides = yaml.safe_load((share('carla_sim_adapter') / 'config/simulation_overrides.yaml').read_text())
++    mb = overrides['/move_base']['ros__parameters']
++    lp = overrides['/local_path_planner']['ros__parameters']
++    assert mb['local_decision_bridge.enabled'] is True
++    assert lp['dynamic_decision_adapter.enabled'] is True
++    assert lp['narrow_adapter.enabled'] is True
++    for mb_key, lp_key in [('chassis_length', 'vehicle_length'), ('chassis_width', 'vehicle_width'),
++                           ('rear_overhang', 'base_link2back'), ('wheel_base', 'wheel_base')]:
++        assert mb['vehicle.' + mb_key] == pytest.approx(lp['vehicle.' + lp_key])
++    assert mb['vehicle.chassis_length'] == pytest.approx(sum(
++        mb['vehicle.' + key] for key in ('rear_overhang', 'front_overhang', 'wheel_base')))
++    assert mb['control.max_linear_drive'] == lp['control.max_linear_drive'] == 1.0
++    config = yaml.safe_load((share('local_decision') / 'config/local_decision.yaml').read_text())
++    params = config['local_decision_node']['ros__parameters']
++    assert params['dynamic_decision.enabled'] is True
++    from carla_sim_adapter.runtime_node import CarlaRuntime
++    defaults = {}
++    class Parameters:
++        def declare_parameter(self, name, value):
++            defaults[name] = value
++    CarlaRuntime._declare_parameters(Parameters())
++    assert params['dynamic_decision.prediction.dt'] == defaults['prediction.dt']
++    assert params['dynamic_decision.algorithm.horizon'] == defaults['prediction.horizon']
++
++
++def test_installed_ld_preserves_invalid_stop_and_reports_input_wait(tmp_path):
++    import rclpy
++    from rclpy.context import Context
++    from rclpy.executors import SingleThreadedExecutor
++    from carla_sim_msgs.msg import ModuleHealth
++    from ld_local_decision_output_msgs.msg import LocalDecisionFrameMsg
++    from rosgraph_msgs.msg import Clock
++
++    context = Context()
++    rclpy.init(context=context)
++    observer = rclpy.create_node('et9_ld_input_wait_probe', context=context)
++    executor = SingleThreadedExecutor(context=context)
++    executor.add_node(observer)
++    frames, health = [], []
++    observer.create_subscription(LocalDecisionFrameMsg, '/local_decision/local_decision_frame', frames.append, 10)
++    observer.create_subscription(ModuleHealth, '/sim/module_health', health.append, 100)
++    clock = observer.create_publisher(Clock, '/clock', 10)
++    env = dict(os.environ)
++    for key, value in dict(SESSION_ID='et9-c2-node-test', AUTHORITY_INSTANCE='test-authority',
++                           OPERATION_ID='test-operation', LAUNCH_ID='test-local-decision', SCENE_EPOCH='7').items():
++        env['ET7_SOURCE_' + key] = value
++    executable = Path(get_package_prefix('local_decision')) / 'lib/local_decision/local_decision_node'
++    command = [str(executable), '--glog_dir:=' + str(tmp_path / 'local_decision_'), '--ros-args',
++               '--params-file', str(share('local_decision') / 'config/local_decision.yaml'),
++               '-p', 'use_sim_time:=true']
++    process = None
++    try:
++        with (tmp_path / 'local_decision.log').open('wb') as output:
++            process = subprocess.Popen(command, env=env, stdout=output, stderr=subprocess.STDOUT,
++                                       start_new_session=True)
++            deadline = time.monotonic() + 10.0
++            tick = 0
++            while time.monotonic() < deadline:
++                assert process.poll() is None, (tmp_path / 'local_decision.log').read_text()
++                tick += 1
++                message = Clock()
++                message.clock.sec = 10 + tick // 10
++                message.clock.nanosec = (tick % 10) * 100_000_000
++                clock.publish(message)
++                executor.spin_once(timeout_sec=.05)
++                if frames and any(h.request_result == 'INPUT_WAIT' for h in health):
++                    break
++            assert frames, 'native LD produced no failure frame'
++            for frame in frames:
++                assert frame.behavior_decision.need_stop
++                assert not frame.behavior_decision.decision_valid
++                assert frame.behavior_decision.target_speed == 0.0
++                assert 'INPUT_NOT_READY' in frame.behavior_decision.decision_reason
++            waiting = [h for h in health if h.request_result == 'INPUT_WAIT']
++            assert waiting, 'no observed native input-wait diagnostic'
++            for state in waiting:
++                assert state.process_module == state.module_id == 'local_decision'
++                assert state.process_id == process.pid and state.process_start_ticks > 0
++                assert state.session_id == env['ET7_SOURCE_SESSION_ID'] and state.scene_epoch == 7
++                assert state.health == 'DEGRADED'
++                assert any(i.active and i.code_namespace == 'LOCAL_DECISION' and
++                           i.code == 'INPUT_UNAVAILABLE' for i in state.issues)
++            (tmp_path / 'observations.json').write_text(json.dumps({
++                'executable': str(executable), 'process_id': process.pid,
++                'failure_frame_count': len(frames), 'input_wait_count': len(waiting),
++                'native_decision_valid': frames[-1].behavior_decision.decision_valid,
++                'native_need_stop': frames[-1].behavior_decision.need_stop,
++                'native_reason': frames[-1].behavior_decision.decision_reason,
++                'health': waiting[-1].health, 'request_result': waiting[-1].request_result,
++                'scene_epoch': waiting[-1].scene_epoch,
++            }, indent=2) + '\n')
++    finally:
++        if process is not None and process.poll() is None:
++            os.killpg(process.pid, signal.SIGINT)
++            try:
++                process.wait(timeout=3)
++            except subprocess.TimeoutExpired:
++                os.killpg(process.pid, signal.SIGKILL)
++                process.wait(timeout=3)
++        executor.shutdown()
++        observer.destroy_node()
++        rclpy.shutdown(context=context)

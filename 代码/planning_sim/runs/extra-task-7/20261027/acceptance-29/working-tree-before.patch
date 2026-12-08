@@ -1,0 +1,2605 @@
+diff --git a/PROJECT_CONTRACT.md b/PROJECT_CONTRACT.md
+index 4ce93f2..6edf316 100644
+--- a/PROJECT_CONTRACT.md
++++ b/PROJECT_CONTRACT.md
+@@ -21,7 +21,7 @@
+ ## 2. 目标、当前任务与非目标
+ 
+ - 工程目标：运行 CARLA 0.9.16 + ROS2 Humble 决策规划仿真，如实展示声明源码版本的能力，保留输入、规划、执行与物理结果的可追溯证据。
+-- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。2026-10-14用户要求开始推进ET4，已按用户确认的单一比例缩放及最小ROS/v4方案实施，CARLA发行包不变；用户人工复验、连续手势修复、144样本时延及正常重启恢复原21对象已通过，ET4按记录有限范围验收关闭，见[ET4正式收尾](docs/03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。ET5现已按用户确认的仿真平台有限范围关闭，原生算法验收后续进行；tracker0.25保持，平台停机崩溃ET5-P01仍OPEN。详见本文件末节及ET5实施记录第25节。ET6已按末节确认范围实施中、未验收关闭；ET7未实施。
++- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。2026-10-14用户要求开始推进ET4，已按用户确认的单一比例缩放及最小ROS/v4方案实施，CARLA发行包不变；用户人工复验、连续手势修复、144样本时延及正常重启恢复原21对象已通过，ET4按记录有限范围验收关闭，见[ET4正式收尾](docs/03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。ET5现已按用户确认的仿真平台有限范围关闭，原生算法验收后续进行；ET5关闭时tracker0.25保持，ET6后续已清理正常速度干预；平台停机崩溃ET5-P01仍OPEN。详见本文件末节及ET5实施记录第25节。ET6已按2026-10-16末节记录关闭仿真平台有限范围。2026-10-19 ET7设计方向已批准；2026-10-26生产诊断接入与联机验证进行中，生命周期修复单独获批，新增数值门仍待标定确认，P01仍OPEN。最新状态见本文件末节及ET7实施记录。
+ - 后续阶段：按 [ET1～ET7 范围基线](docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)推进；本次契约确认不直接授权全部功能实施或业务算法扩展。
+ - 当前 ET2 非目标：修改业务算法、tracker、现有规划服务/TaskContext 或地图；迁移目录；安装系统依赖；提交或推送 Git。已批准新增 GP 诊断消息、工作区构建和隔离验证；真实 CARLA 仿真已在后续联机验收轮由正常入口启动，范围见 ET2 实施记录。
+ - 协作要求：保护用户资产、减少状态所有者和依赖、先可观测后扩大功能、以事实和证据判定完成。
+@@ -517,3 +517,24 @@ GUI、道路/障碍视觉、物理结果与用户品位由现场确认；交通
+ 最终适配器566项回归通过，消息/适配器/RViz已构建并加载，145项原生文件hash不变。2车+2行人混合生命周期/v5恢复、同源真实路径356点及取消制动尾段、快速启停身份、记录失效与碰撞/失支撑保护分别有证据。迟到碰撞使档案标记不完整，旧失败保留；不把这些负向案例写成无故障完成。兼容覆盖历史v2/v3/v4及显式v1夹具，不外推完整自车位姿/目标恢复验收。
+ 
+ 最终会话 `log/startup-20261016-150220/` 留运行：辅助日常地图保持、测试动态对象已删除、自车实际停稳、无自车任务。ET5-P01停机崩溃/残留问题仍OPEN，未修改生产生命周期。证据根 `runs/extra-task-6/20261016/`：`platform-final-acceptance.json`、`platform-evidence-index.json`（13组需求→实现→证据）、`independent-final-evidence-review.json`、`user-visual-acceptance.json`。关闭前控制面备份位于该目录 `preflight/before-user-confirmed-closure-*`。前文待确认/OPEN均为历史时点，最新范围和状态以本节为准。
++
++
++## 2026-10-19 ET7前置核验与设计启动
++
++用户要求确认当前进度、在ET6完成后推进ET7至可验收。Git基线为`b56cee8`（ET6完成），初始工作区干净；ET6用户有限平台关闭确认、独立review及45个证据引用均可定位。本轮重跑现有适配器566项测试全部通过，尚未进行ET7新功能验收。795个跟踪源码/包内文档完整指纹见`runs/extra-task-7/20261019/preflight/source-before-v2.json`。
++
++ET6旧会话三个记录PID已在宿主核验退出，旧“留运行”仅属2026-10-16交付时事实。本轮未启停仿真或更改地图/场景。ROS/CARLA导入在正常权限下可用，沙箱读取限制保留说明。
++
++[ET7模块审计与实施方案](docs/03_扩展任务/Extra-Task-7模块审计与实施方案.md)为待确认提案，涵盖真实模块矩阵、启动归属协议、原生纯观测埋点边界、候选健康预算及综合验收。ET7 H03/I01/2.3设计门仍适用；公共接口和验收范围尚未改变。原生算法失败与ET5-P01继续保留，不将既有有限关闭推导为ET7全场景通过。证据位于`runs/extra-task-7/20261019/preflight/`。
++
++
++## 2026-10-19 ET7设计方向批准并进入实施
++
++用户对已审阅方案明确回复“按推荐方案推进”：允许原生模块只读诊断埋点、新诊断消息及实际进程启动绑定；业务算法/业务接口保持。本轮交付完整诊断与平台综合验收，原生算法失败独立记录并移交后续，平台恢复缺陷不豁免。按候选阈值先标定再确认最终门，进行30分钟代表长稳。授权证据见`runs/extra-task-7/20261019/implementation/user-design-approval.json`。正式ET7实现/验收尚未完成；此前等待设计确认阻塞已解除。新增诊断接口/启动记录按方案兼容落地，原场景v5及GP业务服务不改变。控制面修改前副本见同目录`before-design-confirmation/`。
++
++
++2026-10-26 ET7续核：已沿用10月19日设计批准继续诊断源与RViz消费者实现；634项Python回归、6项C++库测试、4项消费者协议测试及全28包构建有本轮证据。首次真实启动因GP/map旧诊断库ABI失败，已全工作区重建、待再次联机；原入口停止再次CARLA Signal11，ET5-P01仍OPEN。停机顺序/信号与进程身份修复已准备具体候选，尚未应用，按ET7设计第2节待用户确认。最终数值门、综合矩阵、长稳和现场验收未完成；ET7尚不可验收。证据及后续入口见`docs/03_扩展任务/Extra-Task-7实施与验证记录.md`。
++
++### 2026-10-26 ET7 生命周期变更确认
++
++用户明确批准候选v4停机修复并继续验证。根目录现有launcher继续唯一拥有启停：只对launch父进程发送首次SIGINT，核验同会话所有ROS后代退出后才TERM自有CARLA；记录boot/PID/start_ticks/进程组/会话和归属token，原子目录锁防并发覆盖，超时/身份异常保留状态并拒绝宣告成功。无新增后台进程或外部服务；恢复文件为 `runs/extra-task-7/20261026/continuation-01/lifecycle-proposal/approved-before/`，批准及源码指纹见同目录 `user-approval-and-application.json`。新增 `tools/simulation_process.py` 为现有入口调用的无状态核验工具；会话目录新增身份JSON及空锁目录，旧无身份残留拒绝自动信号/覆盖，先只读核验。不改变地图/任务/控制数据格式；原算法与控制门不因此获得能力。实际重复启停和P01关闭仍待证据，不以批准或单测替代。
+diff --git "a/docs/03_\346\211\251\345\261\225\344\273\273\345\212\241/Extra-Task-7\345\256\214\346\225\264\346\250\241\345\235\227\350\257\212\346\226\255\344\270\216\347\273\274\345\220\210\351\252\214\346\224\266\351\234\200\346\261\202\344\270\216\351\252\214\346\224\266\346\240\207\345\207\206.md" "b/docs/03_\346\211\251\345\261\225\344\273\273\345\212\241/Extra-Task-7\345\256\214\346\225\264\346\250\241\345\235\227\350\257\212\346\226\255\344\270\216\347\273\274\345\220\210\351\252\214\346\224\266\351\234\200\346\261\202\344\270\216\351\252\214\346\224\266\346\240\207\345\207\206.md"
+index fd379f0..e34998e 100644
+--- "a/docs/03_\346\211\251\345\261\225\344\273\273\345\212\241/Extra-Task-7\345\256\214\346\225\264\346\250\241\345\235\227\350\257\212\346\226\255\344\270\216\347\273\274\345\220\210\351\252\214\346\224\266\351\234\200\346\261\202\344\270\216\351\252\214\346\224\266\346\240\207\345\207\206.md"
++++ "b/docs/03_\346\211\251\345\261\225\344\273\273\345\212\241/Extra-Task-7\345\256\214\346\225\264\346\250\241\345\235\227\350\257\212\346\226\255\344\270\216\347\273\274\345\220\210\351\252\214\346\224\266\351\234\200\346\261\202\344\270\216\351\252\214\346\224\266\346\240\207\345\207\206.md"
+@@ -2,7 +2,7 @@
+ 
+ 日期：2026-10-10；补充：2026-10-12  
+ 任务：ET7  
+-状态：**范围已确立；具体码表由模块审计补齐，验收参数待固定；未实施、未验收**  
++状态：**范围已确立；实施与验证进行中；完整码表及验收参数仍待补齐，未验收**
+ 控制面：[阶段基线](../01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)。前置：ET2–ET6。
+ 
+ ## 1 目标与非目标
+diff --git a/docs/README.md b/docs/README.md
+index 2b5b22a..010af93 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -1,6 +1,10 @@
+ # docs 文档导航
+ 
+-整理日期：2026-10-13；ET6需求入口更新：2026-10-16（Asia/Shanghai）
++整理日期：2026-10-13；最新进度核验：2026-10-26（Asia/Shanghai）
++
++2026-10-26最新状态：**ET7实施与验证中，尚不可验收**。检查点17为661项Python回归、28包构建通过，已补连续帧与CPU热计数/频率观测；第二轮30分钟代表标定已完成采集与审计，仍保留一次未解释LP超预算，CARLA停机Signal11仍开放。当前实现和未完成门见[ET7实施与验证记录](03_扩展任务/Extra-Task-7实施与验证记录.md)，124码源码索引与未覆盖项见[故障与健康目录](03_扩展任务/Extra-Task-7故障与健康目录.md)。以下旧时点“未实施”不能覆盖最新记录。
++
++2026-10-19最新状态：ET6有限平台关闭已核验，Git基线`b56cee8`，本轮适配器回归566项通过。**ET7已进入模块审计与设计，尚未编码、未可验收**；具体提案见[ET7模块审计与实施方案](03_扩展任务/Extra-Task-7模块审计与实施方案.md)。下文“ET7未启动”为历史时点；旧会话记录PID已退出，未启停仿真。
+ 
+ 2026-10-16最新状态：**ET6按已验证平台有限范围关闭**，用户已确认绿色轨迹与动态对象界面。见[正式关闭记录](03_扩展任务/Extra-Task-6实施设计与验证记录.md#2026-10-16-et6仿真平台有限范围正式关闭)及[证据索引](../runs/extra-task-6/20261016/platform-evidence-index.json)。原生算法缺陷、有限参数/路线边界及ET5-P01继续保留；ET7未启动。下列早期阶段进展仅为历史，不能覆盖ET5/ET6最新关闭结论。
+ 
+@@ -44,7 +48,8 @@
+ | [ET5 原生链审计与首轮方案](03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md) | 首轮方案已批准；原生算法缺口修复与V2/V3仍须单独确认 |
+ | [ET5 实施与验证记录](03_扩展任务/Extra-Task-5实施与验证记录.md) | 首轮变更、有限验证、V1观测失败及21对象恢复；ET5 OPEN |
+ | [ET6 独立动态车与停车避碰需求](03_扩展任务/Extra-Task-6独立动态车与停车避碰需求与验收标准.md) | 2026-10-16确认自车速度真实性、动态障碍原生反应、停稳清线与完整绿色轨迹；车/人统一自由路线、独立运动、速度真实性及完整轨迹已按有限平台范围关闭 |
+-| [ET7 完整模块诊断与综合验收需求](03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md) | 完整诊断与综合回归范围，未实施、未验收 |
++| [ET7 完整模块诊断与综合验收需求](03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md) | 设计方向已批准，实施/真实验证进行中；最终数值门、完整覆盖与阶段验收仍未关闭 |
++| [ET7 故障与健康目录](03_扩展任务/Extra-Task-7故障与健康目录.md) | 检查点18～24累计133码源码映射；失联与租约接收有限验证已完成，完整逐码验收未完成 |
+ 
+ ## 设计与使用参考
+ 
+@@ -98,3 +103,13 @@
+ 历史修复提案（当前已暂缓）：[原生延长轨迹限速缺陷与修复建议](03_扩展任务/Extra-Task-5延长轨迹限速缺陷与修复建议.md)，已按用户确认暂缓。新协议跨边降/升速各3次、障碍停车3次已有有限证据；已批准的5秒隔离等待试验3次触发现有重规划分支，原生结果均为plan failed，每次恢复5000并最终恢复21对象。模式1首轮发生轮下支撑缺失/车体倾斜并超时，未通过；后续重复停止，原21对象恢复通过。未新增改道能力。
+ 
+ 辅助面最新决定与实现：用户已批准A，每侧3m物理承载带及橙色边线/斜纹已实现，新旧环境独立保存；见[实施记录第13节](03_扩展任务/Extra-Task-5实施与验证记录.md#13-2026-10-15-a方案实施与首轮联机重验)。原生LP支撑包络与R1均暂缓，源码缺陷先登记，当前优先仿真构建；见上方最新入口。
++
++2026-10-26 ET7检查点19：补齐场景失联诊断码并完成单行人真实失联停车/锁存验证；662项Python、27项受影响gtest及28包构建通过。LP分段计时尚未从真实快照取证，0.979秒停顿与CARLA退出崩溃仍OPEN，完整ET7不可验收。详情见[实施记录](03_扩展任务/Extra-Task-7实施与验证记录.md)。
++
++2026-10-26 ET7检查点20：已修复原生阶段完成证据覆盖，真实快照及插件验证通过；31项受影响gtest、28包构建通过。LP偶发停顿尚未复现或解决，准备同版30分钟代表场景继续定位，ET7仍不可验收。见[实施记录](03_扩展任务/Extra-Task-7实施与验证记录.md)。
++
++2026-10-26 ET7检查点22：租约拒绝观测已落地并完成有限验证；692项Python、20项UI gtest及28包构建通过。30分钟标定已结束，发现一次GPU硬件热降频标志；LP历史停顿及CARLA退出崩溃仍开放，用户确认引擎仓库无权限。当前无仿真运行，ET7仍不可验收。见[实施记录](03_扩展任务/Extra-Task-7实施与验证记录.md)。
++
++2026-10-26 ET7检查点24：生产资源热证据/不可评估诊断接入，718项Python、20项UI gtest及28包构建通过，真实短回归完成。启动慢采样正确保持UNKNOWN；全资源数值门、完整覆盖、最终长稳及P01未关闭。见[实施记录](03_扩展任务/Extra-Task-7实施与验证记录.md)。
++
++2026-10-26 ET7检查点28：同生产版本6次原生基线实测，固定障碍3次物理停车因果有限通过；空到点2成功/1原越界停车FAILED，失败原门保留。第三次静态停车UI新事件未覆盖，最终数值门/完整矩阵/长稳/现场UI与P01仍开放；源码未改，全部仿真已正常收尾。见[最新覆盖与待办](03_扩展任务/Extra-Task-7验收覆盖与待办.md)及[基线摘要](../runs/extra-task-7/20261026/continuation-01/native-baseline-summary-28.json)。
+diff --git a/start_simulation.sh b/start_simulation.sh
+index 9f60545..debabf5 100755
+--- a/start_simulation.sh
++++ b/start_simulation.sh
+@@ -23,6 +23,8 @@ WORLD_REPORT="$RUN_DIR/world.json"
+ CARLA_PID=""
+ ROS_PID=""
+ CARLA_OWNED=0
++LOCK_OWNED=0
++LIFECYCLE="$PROJECT_ROOT/tools/simulation_process.py"
+ 
+ fail() {
+   printf '启动失败：%s\n' "$*" >&2
+@@ -37,35 +39,33 @@ pid_is_alive() {
+   [[ "$1" =~ ^[0-9]+$ ]] && kill -0 "$1" 2>/dev/null
+ }
+ 
+-stop_group() {
+-  local pid="$1"
+-  local signal="$2"
+-  if pid_is_alive "$pid"; then
+-    kill "-$signal" -- "-$pid" 2>/dev/null || \
+-      kill "-$signal" "$pid" 2>/dev/null || true
+-  fi
+-}
+-
+ cleanup() {
+   local status=$?
+-  trap - EXIT INT TERM
+-  if [[ -n "$ROS_PID" ]]; then
+-    printf '\n正在停止 ROS2 仿真组件……\n'
+-    stop_group "$ROS_PID" INT
++  trap - EXIT
++  trap '' INT TERM
++  local clean=1
++  if [[ -n "$ROS_PID" && ! -f "$STATE_DIR/ros.identity.json" ]]; then clean=0; fi
++  if [[ "$CARLA_OWNED" -eq 1 && ! -f "$STATE_DIR/carla.identity.json" ]]; then clean=0; fi
++  if [[ -n "$ROS_PID" && -f "$STATE_DIR/ros.identity.json" ]]; then
++    printf '\n正在等待 ROS2 仿真组件完整退出……\n'
++    python3 "$LIFECYCLE" signal "$STATE_DIR/ros.identity.json" --owner-token "$PLANNING_SIM_SESSION" --signal INT || clean=0
++    python3 "$LIFECYCLE" wait "$STATE_DIR/ros.identity.json" --owner-token "$PLANNING_SIM_SESSION" --seconds 80 --group || clean=0
+   fi
+-  if [[ "$CARLA_OWNED" -eq 1 && -n "$CARLA_PID" ]]; then
+-    printf '正在停止本次启动的 CARLA……\n'
+-    stop_group "$CARLA_PID" TERM
++  if [[ "$clean" -eq 1 && "$CARLA_OWNED" -eq 1 && -n "$CARLA_PID" ]]; then
++    printf 'ROS 已退出，正在停止本次 CARLA……\n'
++    python3 "$LIFECYCLE" signal "$STATE_DIR/carla.identity.json" --owner-token "$PLANNING_SIM_SESSION" --signal TERM --group || clean=0
++    python3 "$LIFECYCLE" wait "$STATE_DIR/carla.identity.json" --owner-token "$PLANNING_SIM_SESSION" --seconds 30 --group || clean=0
+   fi
+-  if [[ -f "$STATE_DIR/launcher.pid" ]] &&
++  if [[ "$clean" -eq 1 && -f "$STATE_DIR/launcher.pid" ]] &&
+       [[ "$(<"$STATE_DIR/launcher.pid")" == "$$" ]]; then
+     rm -f -- "$STATE_DIR/launcher.pid" "$STATE_DIR/ros.pid" \
+-      "$STATE_DIR/carla.pid" "$STATE_DIR/carla.owned" "$STATE_DIR/run_dir"
+-  fi
+-  if [[ "$status" -eq 0 ]]; then
+-    printf '仿真已停止。日志保存在 %s\n' "$RUN_DIR"
++      "$STATE_DIR/carla.pid" "$STATE_DIR/carla.owned" "$STATE_DIR/run_dir" \
++      "$STATE_DIR/launcher.identity.json" "$STATE_DIR/ros.identity.json" "$STATE_DIR/carla.identity.json"
++    if [[ "$LOCK_OWNED" -eq 1 ]]; then rmdir -- "$STATE_DIR/owner.lock"; fi
++    printf '本会话进程已退出。日志：%s\n' "$RUN_DIR"
+   else
+-    printf '仿真已退出（状态码 %s）。请查看 %s\n' "$status" "$LAUNCH_LOG" >&2
++    printf '停止未完整确认，保留会话记录；不继续关闭 CARLA 或清理状态。日志：%s\n' "$RUN_DIR" >&2
++    status=1
+   fi
+   exit "$status"
+ }
+@@ -107,13 +107,19 @@ require_file "$AUDIT_FILE"
+ require_file "$XODR_FILE"
+ 
+ mkdir -p -- "$RUN_DIR" "$STATE_DIR"
+-if [[ -f "$STATE_DIR/launcher.pid" ]]; then
+-  previous_pid="$(<"$STATE_DIR/launcher.pid")"
+-  if pid_is_alive "$previous_pid"; then
+-    fail "一键仿真已经在运行（PID $previous_pid）；请使用 stop_simulation.sh 或在原终端按 Ctrl+C"
+-  fi
++if ! mkdir -- "$STATE_DIR/owner.lock" 2>/dev/null; then
++  trap - EXIT INT TERM
++  fail "另一个会话持有启动/停止锁；拒绝并发覆盖"
++fi
++LOCK_OWNED=1
++if [[ -f "$STATE_DIR/launcher.pid" || -f "$STATE_DIR/run_dir" ]]; then
++  rmdir -- "$STATE_DIR/owner.lock"
++  trap - EXIT INT TERM
++  fail "已有尚未解决的会话记录；拒绝覆盖，请先核对原会话退出证据"
+ fi
++export PLANNING_SIM_SESSION="$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+ printf '%s\n' "$$" >"$STATE_DIR/launcher.pid"
++python3 "$LIFECYCLE" remember "$STATE_DIR/launcher.identity.json" --pid "$$"
+ printf '%s\n' "$RUN_DIR" >"$STATE_DIR/run_dir"
+ 
+ exec > >(tee -a "$LAUNCH_LOG") 2>&1
+@@ -149,10 +155,11 @@ else
+     -u LD_LIBRARY_PATH -u AMENT_PREFIX_PATH -u COLCON_PREFIX_PATH \
+     -u CMAKE_PREFIX_PATH -u PYTHONPATH -u QT_PLUGIN_PATH \
+     -u QML2_IMPORT_PATH \
+-    "$CARLA_LAUNCHER" -quality-level=Low -windowed -ResX=1280 -ResY=720 \
++    PLANNING_SIM_ROLE=carla "$CARLA_LAUNCHER" -quality-level=Low -windowed -ResX=1280 -ResY=720 \
+     -nosound >"$RUN_DIR/carla-server.log" 2>&1 &
+   CARLA_PID=$!
+   CARLA_OWNED=1
++  python3 "$LIFECYCLE" remember "$STATE_DIR/carla.identity.json" --pid "$CARLA_PID" --group --role carla
+   printf '%s\n' "$CARLA_PID" >"$STATE_DIR/carla.pid"
+   printf '1\n' >"$STATE_DIR/carla.owned"
+ fi
+@@ -177,7 +184,7 @@ export ROS_LOG_DIR="$RUN_DIR/ros-log"
+ mkdir -p -- "$ROS_LOG_DIR" "$RUN_DIR/glog"
+ 
+ printf '[3/4] 正在启动算法、控制器、场景管理和 RViz2……\n'
+-setsid ros2 launch carla_sim_adapter simulation.launch.py \
++setsid env PLANNING_SIM_ROLE=ros python3 "$LIFECYCLE" exec-child ros2 launch carla_sim_adapter simulation.launch.py \
+   map_file:="$MAP_FILE" \
+   audit_file:="$AUDIT_FILE" \
+   xodr_file:="$XODR_FILE" \
+@@ -188,6 +195,7 @@ setsid ros2 launch carla_sim_adapter simulation.launch.py \
+   python_executable:="$PYTHON_BIN" \
+   session_dir:="$RUN_DIR" &
+ ROS_PID=$!
++python3 "$LIFECYCLE" remember "$STATE_DIR/ros.identity.json" --pid "$ROS_PID" --group --role ros
+ printf '%s\n' "$ROS_PID" >"$STATE_DIR/ros.pid"
+ 
+ ready=0
+diff --git a/stop_simulation.sh b/stop_simulation.sh
+index 2dde90e..4d230c9 100755
+--- a/stop_simulation.sh
++++ b/stop_simulation.sh
+@@ -1,46 +1,24 @@
+ #!/usr/bin/env bash
+-# Stop only the processes owned by start_simulation.sh.
+-
++# The launcher remains the single shutdown owner; do not signal children twice.
+ set -Eeuo pipefail
+-
+ PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ STATE_DIR="$PROJECT_ROOT/runs/.simulation-session"
+-
+-read_pid() {
+-  local file="$1"
+-  if [[ -f "$file" ]]; then
+-    local value
+-    value="$(<"$file")"
+-    [[ "$value" =~ ^[0-9]+$ ]] && printf '%s\n' "$value"
++LIFECYCLE="$PROJECT_ROOT/tools/simulation_process.py"
++if [[ ! -f "$STATE_DIR/launcher.pid" ]]; then
++  if [[ -e "$STATE_DIR/owner.lock" || -f "$STATE_DIR/run_dir" || -f "$STATE_DIR/ros.pid" || -f "$STATE_DIR/carla.pid" ]]; then
++    printf '会话状态不完整，拒绝宣告已停止；请核验保留记录。\n' >&2
++    exit 1
+   fi
+-}
+-
+-signal_process() {
+-  local pid="$1"
+-  local signal="$2"
+-  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+-    kill "-$signal" -- "-$pid" 2>/dev/null || \
+-      kill "-$signal" "$pid" 2>/dev/null || true
+-  fi
+-}
+-
+-launcher_pid="$(read_pid "$STATE_DIR/launcher.pid" || true)"
+-ros_pid="$(read_pid "$STATE_DIR/ros.pid" || true)"
+-carla_pid="$(read_pid "$STATE_DIR/carla.pid" || true)"
+-carla_owned=0
+-[[ -f "$STATE_DIR/carla.owned" ]] && carla_owned="$(<"$STATE_DIR/carla.owned")"
+-
+-if [[ -z "$launcher_pid" && -z "$ros_pid" && -z "$carla_pid" ]]; then
+   printf '没有由一键脚本启动的活动会话。\n'
+   exit 0
+ fi
+-
+-signal_process "$ros_pid" INT
+-if [[ "$carla_owned" == "1" ]]; then
+-  signal_process "$carla_pid" TERM
++if [[ ! -f "$STATE_DIR/launcher.identity.json" ]]; then
++  printf '会话缺少实际启动身份；拒绝对仅有PID的旧记录发送信号，请先核对进程。\n' >&2
++  exit 1
+ fi
+-if [[ -n "$launcher_pid" ]] && kill -0 "$launcher_pid" 2>/dev/null; then
+-  kill -TERM "$launcher_pid" 2>/dev/null || true
++python3 "$LIFECYCLE" stop "$STATE_DIR/launcher.identity.json" --signal TERM --seconds 125
++if [[ -f "$STATE_DIR/launcher.pid" ]]; then
++  printf '停止未确认完整退出，保留状态和日志供检查。\n' >&2
++  exit 1
+ fi
+-
+-printf '已请求停止本次一键启动的仿真组件。\n'
++printf '本会话已顺序停止并确认退出。\n'
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py b/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+index e4d61c3..5812d56 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+@@ -12,12 +12,14 @@ import time
+ from pathlib import Path
+ from typing import Optional
+ 
++from .diagnostic_events import observe_service, operation_status, runtime_event
++
+ import rclpy
+ from carla_sim_msgs.msg import OperationStatus, SimStatus, RoadSegmentConfig
+ from carla_sim_msgs.srv import (ImportMap, LoadScene, ResetScene, GetRoadConfiguration,
+                                PreviewRoadConfiguration, ApplyRoadConfiguration)
+ from rosgraph_msgs.msg import Clock
+-from rclpy.executors import MultiThreadedExecutor
++from .diagnostic_executor import DiagnosticMetadataExecutor
+ from rclpy.node import Node
+ from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+ 
+@@ -28,6 +30,7 @@ from .map_bundle import (
+ from .road_bundle import prepare_road_bundle
+ from .road_config import RoadSetting, read_settings
+ from .world_loader import load_opendrive_world
++from .diagnostic_authority import DiagnosticAuthority
+ from .scene_core import SceneError, SceneStore
+ 
+ 
+@@ -127,6 +130,7 @@ class MapSwitchSupervisor(Node):
+         self._restore_result = None
+         self._road_candidate = None
+         self._lock = threading.RLock()
++        self._diagnostics = DiagnosticAuthority(self, self._session_dir)
+ 
+         transient = QoSProfile(
+             history=HistoryPolicy.KEEP_LAST,
+@@ -217,9 +221,11 @@ class MapSwitchSupervisor(Node):
+         with self._lock:
+             self._restore_result = message
+ 
++    @observe_service
+     def _load_scene(self, request, response):
+         return self._queue_restore(request.scene_path, None, response)
+ 
++    @observe_service
+     def _reset_scene(self, request, response):
+         return self._queue_restore(request.scene_path, request.scene_epoch, response)
+ 
+@@ -331,6 +337,7 @@ class MapSwitchSupervisor(Node):
+         status.message = message
+         status.report_path = report_path
+         self._operation_pub.publish(status)
++        operation_status(self, status)
+ 
+     def _publish_control_status(self, state: int, reason: str = "") -> None:
+         message = SimStatus()
+@@ -358,6 +365,7 @@ class MapSwitchSupervisor(Node):
+         value['maxspeed'] = float(value['maxspeed'])
+         return RoadSegmentConfig(**value)
+ 
++    @observe_service
+     def _get_road_configuration(self, request, response):
+         try:
+             with self._lock:
+@@ -389,6 +397,7 @@ class MapSwitchSupervisor(Node):
+         if self._switch_active:
+             raise SceneError("MAP_SWITCH_BUSY", "another switch or restore is active")
+ 
++    @observe_service
+     def _preview_road_configuration(self, request, response):
+         try:
+             with self._lock:
+@@ -422,6 +431,7 @@ class MapSwitchSupervisor(Node):
+             response.message = str(exc)
+         return response
+ 
++    @observe_service
+     def _apply_road_configuration(self, request, response):
+         try:
+             with self._lock:
+@@ -451,6 +461,7 @@ class MapSwitchSupervisor(Node):
+             return self._reject(response, getattr(exc, "code", "ROAD_APPLY_FAILED"), str(exc))
+         return response
+ 
++    @observe_service
+     def _import_map(self, request, response):
+         operation_id = self._operation_id()
+         response.operation_id = operation_id
+@@ -554,7 +565,7 @@ class MapSwitchSupervisor(Node):
+                 operation_id, OperationStatus.APPLYING,
+                 message="SWITCHING_ALGORITHMS: starting candidate data plane",
+             )
+-            self._start_data_plane(candidate, candidate_epoch)
++            self._start_data_plane(candidate, candidate_epoch, operation_id=operation_id)
+             self._wait_ready(candidate, candidate_epoch)
+ 
+             commit_active_map(self._project_root, candidate)
+@@ -591,7 +602,8 @@ class MapSwitchSupervisor(Node):
+                         self._last_status = None
+                         self._last_status_wall = -math.inf
+                         self._stationary_since = -math.inf
+-                    self._start_data_plane(previous, previous_epoch)
++                    self._start_data_plane(previous, previous_epoch, operation_id=operation_id,
++                                           launch_phase='ROLLBACK')
+                     self._wait_ready(previous, previous_epoch)
+                     self._active = previous
+                     self._scene_epoch = previous_epoch
+@@ -629,6 +641,7 @@ class MapSwitchSupervisor(Node):
+         self, activation: MapActivation, epoch: int, *,
+         clock_offset: Optional[float] = None,
+         restore_scene: str = "", restore_operation: str = "",
++        operation_id: str = "", launch_phase: str = "START",
+     ) -> None:
+         with self._lock:
+             if self._child is not None and self._child.poll() is None:
+@@ -645,12 +658,22 @@ class MapSwitchSupervisor(Node):
+                 restore_scene=restore_scene, restore_operation=restore_operation,
+             )
+             self.get_logger().info("starting managed data plane")
+-            self._child = subprocess.Popen(
+-                command,
+-                cwd=str(self._project_root),
+-                env=os.environ.copy(),
+-                start_new_session=True,
+-            )
++            env, read_fd, write_fd, generation = self._diagnostics.prepare_start(
++                epoch, restore_operation or operation_id or 'initial', launch_phase)
++            try:
++                self._child = subprocess.Popen(
++                    command, cwd=str(self._project_root), env=env,
++                    start_new_session=True, pass_fds=() if write_fd is None else (write_fd,),
++                )
++            except Exception as exc:
++                self._diagnostics.failed_start(read_fd, generation, exc)
++                raise
++            else:
++                if read_fd is not None:
++                    self._diagnostics.started(self._child, read_fd, generation)
++            finally:
++                if write_fd is not None:
++                    os.close(write_fd)
+ 
+     def _publish_committed_status(self) -> None:
+         """Replace this publisher's latched MAP_SWITCHING with verified state."""
+@@ -667,6 +690,7 @@ class MapSwitchSupervisor(Node):
+             child = self._child
+         if child is None:
+             return
++        self._diagnostics.retired('受管数据平面停止；旧启动身份不再有效')
+         if child.poll() is None:
+             self._signal_process_group(child, signal.SIGINT)
+             try:
+@@ -686,7 +710,10 @@ class MapSwitchSupervisor(Node):
+     def _signal_process_group(child: subprocess.Popen, sig: signal.Signals) -> None:
+         """Tolerate a child exiting between poll() and killpg()."""
+         try:
+-            os.killpg(child.pid, sig)
++            if sig == signal.SIGINT:
++                child.send_signal(sig)  # launch forwards once to its children
++            else:
++                os.killpg(child.pid, sig)
+         except ProcessLookupError:
+             pass
+ 
+@@ -768,20 +795,23 @@ class MapSwitchSupervisor(Node):
+ 
+     def destroy_node(self):
+         self._stop_data_plane()
++        self._diagnostics.close()
+         return super().destroy_node()
+ 
+ 
+ def main(args=None) -> None:
+     rclpy.init(args=args)
+     node = MapSwitchSupervisor()
+-    executor = MultiThreadedExecutor(num_threads=4)
++    executor = DiagnosticMetadataExecutor(num_threads=4)
+     executor.add_node(node)
+     try:
+         executor.spin()
++    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
++        pass
+     finally:
+         executor.shutdown()
+         node.destroy_node()
+-        rclpy.shutdown()
++        rclpy.try_shutdown()
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py b/ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py
+index 9d8c4bd..af55d3b 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/motion_runtime.py
+@@ -341,6 +341,8 @@ class ScenarioMotions:
+             item['last_state']=state
+         self._associate_collisions(result)
+         self.publisher.publish(result)
++        if getattr(r, '_module_diagnostics', None) is not None:
++            r._module_diagnostics.motion_frame(result)
+ 
+     def _advance_edit(self,snapshot,sim):
+         p,r=self.edit,self.r
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py b/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
+index ba62e5e..5a1f46e 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
+@@ -1,4 +1,6 @@
+ """Scene gateway for independent actors; runtime owns all motion state."""
++from .diagnostic_events import observe_service
++
+ import math
+ import time
+ 
+@@ -67,9 +69,11 @@ class SceneMotions:
+                 error_code='MOTION_OUTCOME_UNKNOWN',message=self.node._state.fault_reason)
+             # Fault retains the process interlock. A late reply must not commit.
+ 
++    @observe_service(owner_attribute='node')
+     def configure(self, request, response):
+         return self._submit(request, response, configure=True)
+ 
++    @observe_service(owner_attribute='node')
+     def control(self, request, response):
+         return self._submit(request, response, configure=False)
+ 
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py b/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+index 8aa8286..0b8cb92 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -11,6 +11,9 @@ import threading
+ import time
+ from typing import Optional
+ 
++from .diagnostic_events import (observe_service, operation_status, runtime_event,
++                                capture_lease_receipt, record_lease_receipt)
++
+ import rclpy
+ from builtin_interfaces.msg import Time
+ from carla_sim_msgs.msg import (
+@@ -122,6 +125,9 @@ class CarlaRuntime(Node):
+             origin_y=self.get_parameter("grid.origin_y").value,
+         )
+         self._grid_spec.validate()
++        from .diagnostic_source import DiagnosticSource
++        self._module_diagnostics = DiagnosticSource(self, 'runtime',
++            stale_after={'runtime': .5, 'truth': 1.0, 'motions': .5}, background=True, collect_resources=True)
+         try:
+             self._connect_carla()
+             self._create_publishers()
+@@ -146,6 +152,7 @@ class CarlaRuntime(Node):
+                 self.get_parameter("fixed_delta_seconds").value, self._tick
+             )
+         except Exception:
++            self._module_diagnostics.close()
+             self._cleanup_carla()
+             raise
+         self.get_logger().info(
+@@ -459,6 +466,8 @@ class CarlaRuntime(Node):
+         except Exception as exc:
+             self._faulted = True
+             self.get_logger().error(f"MOTION_COLLISION_RECORD_FAILED: {exc}")
++            runtime_event(self, 'COLLISION_RECORD_FAILED', '原碰撞记录失败分支置安全锁',
++                          collision=event, error=exc, source_actor=source_actor, ignored=ignored)
+         if ignored:
+             message.ignored = True
+             message.reason = "OpenDRIVE carrier mesh"
+@@ -476,6 +485,8 @@ class CarlaRuntime(Node):
+         message.reason = "vehicle collision"
+         self._collision_pub.publish(message)
+         self._faulted = True
++        runtime_event(self, 'COLLISION', '原非忽略碰撞分支置安全锁', collision=event,
++                      source_actor=source_actor, ignored=ignored)
+         self.get_logger().error(
+             f"collision at CARLA frame {event.frame} with {other_type} "
+             f"actor={event.other_actor.id} impulse={impulse_norm:.6f}"
+@@ -544,11 +555,13 @@ class CarlaRuntime(Node):
+             self._delete_obstacle, callback_group=self._obstacle_group,
+         )
+ 
++    @observe_service
+     async def _configure_motion(self, request, response):
+         future = Future()
+         self._motions.enqueue('configure', request, response, future)
+         return await future
+ 
++    @observe_service
+     async def _control_motion(self, request, response):
+         future = Future()
+         self._motions.enqueue('control', request, response, future)
+@@ -619,6 +632,7 @@ class CarlaRuntime(Node):
+         response.message = message
+         return response
+ 
++    @observe_service
+     async def _set_initial_pose(self, request, response):
+         response = self._submit_initial_pose(request, response)
+         if not response.accepted:
+@@ -736,11 +750,13 @@ class CarlaRuntime(Node):
+         verify_asset_files(self.get_parameter('obstacle_asset_root').value)
+         self._obstacle_assets_verified = True
+ 
++    @observe_service
+     async def _upsert_obstacle(self, request, response):
+         future = Future()
+         self._obstacle_edits.start(request, response, future)
+         return await future
+ 
++    @observe_service
+     async def _delete_obstacle(self, request, response):
+         future = Future()
+         self._obstacle_edits.start(request, response, future, delete=True)
+@@ -751,6 +767,7 @@ class CarlaRuntime(Node):
+             self.get_logger().warning(
+                 f"ignored stale task context epoch {message.scene_epoch}"
+             )
++            runtime_event(self, 'STALE_CONTEXT_REJECTED', '原上下文入口拒绝旧epoch', context=message)
+             return
+         changed = (
+             message.scene_epoch != self._scene_epoch
+@@ -761,11 +778,15 @@ class CarlaRuntime(Node):
+             if motions.edit is not None or motions.queue or not motions.all_stopped():
+                 self._faulted = True
+                 self.get_logger().error('rejected scene epoch change before all dynamic actors stopped')
++                runtime_event(self, 'EPOCH_CHANGE_WITH_ACTIVE_MOTIONS',
++                              '原入口拒绝动态对象未停稳时切换epoch并置安全锁', context=message)
+                 return
+             # A scene replacement must explicitly remove old objects first.
+             if motions.objects:
+                 self._faulted = True
+                 self.get_logger().error('rejected scene epoch change with old dynamic identities present')
++                runtime_event(self, 'EPOCH_CHANGE_WITH_OLD_IDENTITIES',
++                              '原入口拒绝遗留动态身份时切换epoch并置安全锁', context=message)
+                 return
+             motions.recording.clear()
+         if changed:
+@@ -779,6 +800,9 @@ class CarlaRuntime(Node):
+                     "rejected task context change while vehicle moves at "
+                     f"{speed:.3f} m/s"
+                 )
++                runtime_event(self, 'MOVING_CONTEXT_REJECTED',
++                              '原入口拒绝车辆行驶时切换任务上下文并置安全锁',
++                              context=message, speed=speed)
+                 return
+             with self._lock:
+                 self._scene_epoch = message.scene_epoch
+@@ -790,10 +814,13 @@ class CarlaRuntime(Node):
+     def _on_lease(self, message: ControlLease) -> None:
+         stamp = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+         with self._lock:
+-            self._lease.receive(
++            sim, wall = self._last_sim_seconds, time.monotonic()
++            accepted = self._lease.receive(
+                 message.scene_epoch, message.task_id, message.sequence,
+-                message.enabled, stamp, self._last_sim_seconds, time.monotonic(),
++                message.enabled, stamp, sim, wall,
+             )
++            receipt = capture_lease_receipt(self, message, self._lease, accepted, sim, wall)
++        record_lease_receipt(self, receipt)
+ 
+     def _on_control(self, message: ControlCommand) -> None:
+         seconds = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+@@ -814,6 +841,10 @@ class CarlaRuntime(Node):
+                 now_sim=self._last_sim_seconds,
+                 now_monotonic=time.monotonic(),
+             )
++            rejection = getattr(self._gate, "_rejection", "")
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.control_received(command, accepted, rejection,
++                                                       self._scene_epoch, self._task_id)
+         if not accepted:
+             self.get_logger().warning(f"rejected control sequence {message.sequence}")
+ 
+@@ -894,6 +925,11 @@ class CarlaRuntime(Node):
+                     self._auxiliary_display_warned = True
+             self._road_display_next = sim_seconds+1.0
+         elapsed = time.monotonic() - started
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.runtime_tick(frame=frame, sim_seconds=sim_seconds,
++                duration=elapsed, epoch=self._scene_epoch, task_id=self._task_id,
++                faulted=self._faulted, control=command, actual_control=actual_control)
++        elapsed = time.monotonic() - started  # Include observation overhead in the original budget warning.
+         self._last_tick_monotonic = started
+         period = self.get_parameter("fixed_delta_seconds").value
+         if elapsed > period * 1.5:
+@@ -973,6 +1009,11 @@ class CarlaRuntime(Node):
+         chassis.left_wheel_speed = chassis.real_speed
+         chassis.right_wheel_speed = chassis.real_speed
+         self._chassis_pub.publish(chassis)
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.truth_sample(epoch=self._scene_epoch, task_id=self._task_id,
++                sim_seconds=stamp.sec+stamp.nanosec*1e-9, pose=pose,
++                velocity=base_velocity, yaw_rate=yaw_rate,
++                published=(odom, location, transform, chassis))
+         return pose
+ 
+     def _publish_obstacles(self, stamp: Time, base_pose) -> None:
+@@ -1058,6 +1099,8 @@ class CarlaRuntime(Node):
+             self._world.apply_settings(self._original_settings)
+ 
+     def destroy_node(self):
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.close()
+         try:
+             self._cleanup_carla()
+         finally:
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py b/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+index 98dcf82..720b700 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -9,6 +9,8 @@ import re
+ import time
+ from pathlib import Path
+ 
++from .diagnostic_events import observe_service, operation_status, runtime_event
++
+ import rclpy
+ from action_msgs.msg import GoalStatus
+ from carla_sim_msgs.msg import (
+@@ -161,6 +163,8 @@ class SceneManager(Node):
+ 
+     def __init__(self) -> None:
+         super().__init__("carla_scene_manager")
++        from .diagnostic_source import DiagnosticSource
++        self._module_diagnostics = DiagnosticSource(self, 'scene', stale_after={'scene': 1.5}, background=True)
+         self._declare_parameters()
+         self._state = SceneState()
+         self._operation_sequence = 0
+@@ -390,6 +394,7 @@ class SceneManager(Node):
+             self._restore_status_pub.publish(status)
+         else:
+             self._operation_pub.publish(status)
++        operation_status(self, status)
+ 
+     def _map_record(self, effective: Path, report_path: Path, report: dict):
+         source = report["source"]
+@@ -436,6 +441,7 @@ class SceneManager(Node):
+             self._phase_clock.transition(PhaseCode.FAILED, str(exc))
+             self.get_logger().error(f"initial map failed: {exc}")
+ 
++    @observe_service
+     def _import_map(self, request, response):
+         operation_id = self._operation_id("import-map")
+         response.operation_id = operation_id
+@@ -490,6 +496,7 @@ class SceneManager(Node):
+             )
+             return rejected
+ 
++    @observe_service
+     def _set_goal(self, request, response):
+         operation_id = self._operation_id("set-goal")
+         response.operation_id = operation_id
+@@ -515,6 +522,7 @@ class SceneManager(Node):
+             )
+             return self._rejection(response, exc)
+ 
++    @observe_service
+     def _set_pose(self, request, response):
+         operation_id = self._operation_id("set-pose")
+         response.operation_id = operation_id
+@@ -630,6 +638,7 @@ class SceneManager(Node):
+                 self._release_scene_owner('physical')
+             self._publish_state()
+ 
++    @observe_service
+     def _upsert_obstacle(self, request, response):
+         operation_id = self._operation_id("upsert-obstacle")
+         response.operation_id = operation_id
+@@ -704,6 +713,7 @@ class SceneManager(Node):
+         finally:
+             self._end_physical_edit(operation_id)
+ 
++    @observe_service
+     def _delete_obstacle(self, request, response):
+         operation_id = self._operation_id("delete-obstacle")
+         response.operation_id = operation_id
+@@ -767,6 +777,7 @@ class SceneManager(Node):
+         finally:
+             self._end_physical_edit(operation_id)
+ 
++    @observe_service
+     def _save_scene(self, request, response):
+         operation_id = self._operation_id("save-scene")
+         response.operation_id = operation_id
+@@ -802,9 +813,11 @@ class SceneManager(Node):
+             )
+             return self._rejection(response, error)
+ 
++    @observe_service
+     def _load_scene(self, request, response):
+         return self._begin_restore(request.scene_path, None, response)
+ 
++    @observe_service
+     def _reset_scene(self, request, response):
+         return self._begin_restore(request.scene_path, request.scene_epoch, response)
+ 
+@@ -1070,6 +1083,7 @@ class SceneManager(Node):
+             error_code=code, message=str(error),
+         )
+ 
++    @observe_service
+     def _start_task(self, request, response):
+         operation_id = self._operation_id("start-task")
+         response.operation_id = operation_id
+@@ -1257,6 +1271,7 @@ class SceneManager(Node):
+         self._phase_clock.transition(PhaseCode.STOPPING, "waiting for verified stop")
+         self._publish_context(control_allowed=False)
+ 
++    @observe_service
+     def _cancel_task(self, request, response):
+         operation_id = self._operation_id("cancel-task")
+         response.operation_id = operation_id
+@@ -1813,6 +1828,8 @@ class SceneManager(Node):
+             message.actual_speed_mps = abs(self._odom.twist.twist.linear.x)
+         self._status_pub.publish(message)
+         self._publish_context()
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.scene_status(self, message)
+ 
+ 
+ def main(args=None) -> None:
+@@ -1823,6 +1840,7 @@ def main(args=None) -> None:
+     except KeyboardInterrupt:
+         pass
+     finally:
++        node._module_diagnostics.close()
+         node.destroy_node()
+         if rclpy.ok():
+             rclpy.shutdown()
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py b/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
+index dc39846..b6fcb36 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
+@@ -51,6 +51,7 @@ DEFAULT_BAG_TOPICS = [
+     "/sim/global_path", "/sim/local_path", "/sim/actual_path",
+     "/sim/collision_event", "/sim/operation_status",
+     "/sim/motions", "/sim/motion_recording_status", "/sim/motion_events",
++    "/sim/module_health", "/sim/module_launch_identities",
+ ]
+ 
+ 
+@@ -92,6 +93,8 @@ def path_record(message: NavPath, *, actual: bool = False) -> dict[str, Any]:
+ class TaskRecorderNode(Node):
+     def __init__(self) -> None:
+         super().__init__("carla_task_recorder")
++        from .diagnostic_source import DiagnosticSource
++        self._module_diagnostics = DiagnosticSource(self, 'recorder', stale_after={'recorder': 1.5}, background=True)
+         root = "/home/leador/planning_sim"
+         self.declare_parameter("session_dir", f"{root}/log/manual-session")
+         self.declare_parameter("project_root", root)
+@@ -185,6 +188,7 @@ class TaskRecorderNode(Node):
+             CollisionEvent, "/sim/collision_event", self._on_collision, 10
+         )
+         self._publish_recording(False, "", "", "")
++        self.create_timer(.5, lambda: self._module_diagnostics.recorder_poll(self))
+         self.get_logger().info(
+             f"S8 task recorder ready: session_dir={self._session_dir}"
+         )
+@@ -302,10 +306,14 @@ class TaskRecorderNode(Node):
+             )
+             if bag_error:
+                 self._archive.event("rosbag_start_failed", {"error": bag_error})
++                if getattr(self, '_module_diagnostics', None) is not None:
++                    self._module_diagnostics.recorder_failure(context.task_id, bag_error)
+         except Exception as exc:
+             self._archive = None
+             self._clearance = None
+             error = f"{type(exc).__name__}: {exc}"
++            if getattr(self, '_module_diagnostics', None) is not None:
++                self._module_diagnostics.recorder_failure(context.task_id, error)
+             self.get_logger().error(f"task recorder start failed: {error}")
+             self._publish_recording(False, context.task_id, "", error)
+ 
+@@ -450,6 +458,9 @@ class TaskRecorderNode(Node):
+         if archive is None:
+             return
+         bag = self._stop_bag()
++        if (getattr(self, '_module_diagnostics', None) is not None and bag.get('enabled') and
++                (not bag.get('started') or bag.get('forced_termination') or bag.get('return_code') != 0)):
++            self._module_diagnostics.recorder_failure(archive.task_id, 'rosbag final result: ' + repr(bag))
+         try:
+             archive.finalize(
+                 outcome, detail,
+@@ -458,6 +469,13 @@ class TaskRecorderNode(Node):
+             )
+         except Exception as exc:
+             self.get_logger().error(f"task recorder finalize failed: {exc}")
++            if getattr(self, '_module_diagnostics', None) is not None:
++                self._module_diagnostics.recorder_failure(archive.task_id, repr(exc))
++        if getattr(self, '_module_diagnostics', None) is not None:
++            if archive._writer_error or archive.dropped_records or archive._thread.is_alive():
++                self._module_diagnostics.recorder_failure(archive.task_id,
++                    f'writer_error={archive._writer_error}; dropped={archive.dropped_records}; '
++                    f'writer_alive={archive._thread.is_alive()}')
+         self._publish_recording(False, archive.task_id, str(archive.path), "")
+         self._archive = None
+         self._clearance = None
+@@ -642,6 +660,7 @@ def main(args=None) -> None:
+     except (KeyboardInterrupt, ExternalShutdownException):
+         pass
+     finally:
++        node._module_diagnostics.close()
+         node.shutdown()
+         node.destroy_node()
+         if rclpy.ok():
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py b/ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py
+index 7484eb2..549ebb3 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py
+@@ -466,6 +466,7 @@ class MotionArchive:
+         self.records=0
+         self.dropped_records=0
+         self.committed=None
++        self.diagnostic_started=time.monotonic()
+         self._finalization_lock=threading.Lock()
+         self._finalized=False
+         self._manifest=dict(manifest,motion_id=motion_id,started_utc=utc_now(),complete=False)
+@@ -584,6 +585,7 @@ class TaskArchive:
+         self._queue: queue.Queue[Any] = queue.Queue(maxsize=queue_size)
+         self._closed = False
+         self._writer_error = ""
++        self.diagnostic_committed = (time.monotonic(), 0)
+         self._stats: dict[str, Any] = {
+             "frame_count": 0,
+             "global_path_messages": 0,
+@@ -742,6 +744,7 @@ class TaskArchive:
+                             writers[relative].writeheader()
+                     writers[relative].writerow(payload)
+                 handle.flush()
++                self.diagnostic_committed = (time.monotonic(), self.diagnostic_committed[1] + 1)
+                 self._queue.task_done()
+         except Exception as exc:  # Preserve an explicit incomplete result.
+             self._writer_error = f"{type(exc).__name__}: {exc}"
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
+index 8ae3553..98ba3d9 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
+@@ -37,13 +37,27 @@ class LeaseGate:
+         self.enabled = False
+         self.started = False
+         self.closed = False
++        self.last_receipt_reason = 'no_receipt'
+ 
+     def reset(self, epoch, task):
+         self.__init__(epoch, task)
+ 
+     def receive(self, epoch, task, sequence, enabled, stamp, sim, wall):
+-        if (epoch != self.epoch or task != self.task or sequence <= self.sequence
+-                or not fresh(stamp, wall, sim, wall)):
++        # Source-owned observation of the original short-circuit guards.
++        # This field never participates in lease validity or control decisions.
++        if epoch != self.epoch or task != self.task:
++            self.last_receipt_reason = 'context_mismatch'
++            return False
++        if sequence <= self.sequence:
++            self.last_receipt_reason = 'sequence_not_increasing'
++            return False
++        if not fresh(stamp, wall, sim, wall):
++            if not all(math.isfinite(value) for value in (stamp, sim, wall)):
++                self.last_receipt_reason = 'non_finite'
++            elif sim - stamp < -1e-6:
++                self.last_receipt_reason = 'future_stamp'
++            else:
++                self.last_receipt_reason = 'stale_on_arrival'
+             return False
+         if self.started and not fresh(self.stamp, self.wall, sim, wall):
+             self.closed = True
+@@ -52,6 +66,7 @@ class LeaseGate:
+             self.closed = True
+         self.started |= enabled
+         self.enabled = enabled and not self.closed
++        self.last_receipt_reason = 'accepted'
+         return True
+ 
+     def valid(self, sim, wall):
+diff --git a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+index 8594850..9a210e3 100644
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -2,8 +2,8 @@
+ 
+ import json
+ import math
+-import os
+ import time
++from .diagnostic_events import capture_lease_receipt, record_lease_receipt
+ 
+ import rclpy
+ from rclpy.clock import Clock, ClockType
+@@ -43,6 +43,8 @@ def pose_tuple(pose):
+ class TrackerNode(Node):
+     def __init__(self):
+         super().__init__('carla_lightweight_tracker')
++        from .diagnostic_source import DiagnosticSource
++        self._module_diagnostics = DiagnosticSource(self, 'tracker', stale_after={'tracker': .5}, background=True)
+         self.declare_parameter('task_id', 's6_acceptance')
+         self.declare_parameter('scene_epoch', 1)
+         self.task = self.get_parameter('task_id').value
+@@ -69,13 +71,6 @@ class TrackerNode(Node):
+         self.fault = ''
+         self.last_reason = ''
+         self.last_wall = time.monotonic()
+-        self._diagnostic_receive_count = 0
+-        self._diagnostic_previous_receive = None
+-        self._diagnostic_receive_log_wall = -math.inf
+-        self._diagnostic_tick_log_wall = -math.inf
+-        self._diagnostic_receive_write_duration = 0.0
+-        self._diagnostic_tick_write_duration = 0.0
+-        self._diagnostic_receive_duration = 0.0
+         self.command_pub = self.create_publisher(ControlCommand, '/sim/control_cmd', 1)
+         self.feedback_pub = self.create_publisher(ControlFeedback, '/control_feedback', 10)
+         self.status_pub = self.create_publisher(String, '/sim/tracker_status', 10)
+@@ -126,8 +121,11 @@ class TrackerNode(Node):
+             self.cancel = True
+ 
+     def on_lease(self, msg):
+-        self.lease.receive(msg.scene_epoch, msg.task_id, msg.sequence, msg.enabled,
+-                           seconds(msg.header.stamp), self.now(), time.monotonic())
++        stamp, sim, wall = seconds(msg.header.stamp), self.now(), time.monotonic()
++        accepted = self.lease.receive(msg.scene_epoch, msg.task_id, msg.sequence, msg.enabled,
++                                      stamp, sim, wall)
++        receipt = capture_lease_receipt(self, msg, self.lease, accepted, sim, wall)
++        record_lease_receipt(self, receipt)
+ 
+     def on_geometry(self, msg):
+         values = [msg.wheelbase_m, msg.max_steer_rad, *msg.speed_kmh, *msg.steer_fraction]
+@@ -143,25 +141,11 @@ class TrackerNode(Node):
+     def on_odom(self, msg):
+         self.previous_odom, self.previous_odom_wall = self.odom, self.odom_wall
+         self.odom, self.odom_wall = msg, time.monotonic()
+-        # Observe the actual consumer; never drain, skip or replace inputs.
+-        wall, sim, stamp = self.odom_wall, self.now(), seconds(msg.header.stamp)
+-        self._diagnostic_receive_count += 1
+-        previous = self._diagnostic_previous_receive
+-        self._diagnostic_previous_receive = (wall, stamp)
+-        if wall - self._diagnostic_receive_log_wall >= 1.0:
+-            self._diagnostic_receive_log_wall = wall
+-            write_start = time.monotonic()
+-            self.get_logger().info('TRACKER_RECEIVE ' + json.dumps(dict(
+-                pid=os.getpid(), scene_epoch=self.epoch, task_id=self.task,
+-                wall=wall, sim_time=sim, stamp=stamp, sim_age=sim-stamp,
+-                count=self._diagnostic_receive_count,
+-                callback_gap=None if previous is None else wall-previous[0],
+-                stamp_delta=None if previous is None else stamp-previous[1],
+-                previous_write_duration=self._diagnostic_receive_write_duration,
+-                previous_callback_duration=self._diagnostic_receive_duration,
+-            )))
+-            self._diagnostic_receive_write_duration = time.monotonic()-write_start
+-        self._diagnostic_receive_duration = time.monotonic()-wall
++        # No synchronous console/file output on the control executor.
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.tracker_received(
++                wall=self.odom_wall, sim=self.now(), stamp=seconds(msg.header.stamp),
++                epoch=self.epoch, task=self.task)
+ 
+     def on_traj(self, msg):
+         self.previous_traj, self.previous_traj_wall = self.traj, self.traj_wall
+@@ -335,28 +319,20 @@ class TrackerNode(Node):
+                       received_odom_stamp=seconds(self.odom.header.stamp) if self.odom is not None else None,
+                       received_trajectory_stamp=seconds(self.traj.header.stamp) if self.traj is not None else None)
+         self.status_pub.publish(String(data=json.dumps(status)))
+-        if reason != self.last_reason:
+-            self.get_logger().info(f'tracker: {reason}')
+-            self.last_reason = reason
+-        finished = time.monotonic()
+-        if finished-self._diagnostic_tick_log_wall >= 1.0:
+-            self._diagnostic_tick_log_wall = finished
+-            write_start = time.monotonic()
+-            self.get_logger().info('TRACKER_TIMING ' + json.dumps(dict(
+-                pid=os.getpid(), scene_epoch=self.epoch, task_id=self.task,
+-                sequence=self.sequence, wall=wall, sim_time=sim, reason=reason,
+-                tick_gap=diagnostic_tick_gap, tick_duration_before_diagnostic=finished-wall,
+-                previous_write_duration=self._diagnostic_tick_write_duration,
+-                latest_receive_callback_duration=self._diagnostic_receive_duration,
+-                latest_receive_write_duration=self._diagnostic_receive_write_duration,
+-                odom_receive_count=self._diagnostic_receive_count,
+-                received_stamp=status['received_odom_stamp'],
+-                consumed_stamp=status['odom_stamp'],
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.tracker_status(status, timing=dict(
++                wall=wall, tick_gap=diagnostic_tick_gap,
++                tick_duration_before_observer=time.monotonic()-wall,
+                 received_wall_age=wall-self.odom_wall if math.isfinite(self.odom_wall) else None,
+                 consumed_wall_age=wall-odom_wall if math.isfinite(odom_wall) else None,
+                 trajectory_points=len(traj.trajectory.points) if traj is not None else 0,
+-            )))
+-            self._diagnostic_tick_write_duration = time.monotonic()-write_start
++            ))
++        self.last_reason = reason
++
++    def destroy_node(self):
++        if getattr(self, '_module_diagnostics', None) is not None:
++            self._module_diagnostics.close()
++        return super().destroy_node()
+ 
+ 
+ def main(args=None):
+diff --git a/ws/src/carla_sim_adapter/launch/algorithm.launch.py b/ws/src/carla_sim_adapter/launch/algorithm.launch.py
+index 5a46491..0d5fa84 100644
+--- a/ws/src/carla_sim_adapter/launch/algorithm.launch.py
++++ b/ws/src/carla_sim_adapter/launch/algorithm.launch.py
+@@ -4,7 +4,7 @@ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
+ from launch.substitutions import EnvironmentVariable, LaunchConfiguration
+ from launch.substitutions import PathJoinSubstitution
+-from launch_ros.actions import Node
++from carla_sim_adapter.diagnostic_launch import managed_node
+ from launch_ros.substitutions import FindPackageShare
+ from launch_ros.parameter_descriptions import ParameterValue
+ 
+@@ -45,7 +45,7 @@ def generate_launch_description():
+             description="Writable directory for algorithm glog files",
+         ),
+         SetEnvironmentVariable("ROS_LOG_DIR", log_root),
+-        Node(
++        managed_node("map_server",
+             package="route_map_server",
+             executable="route_map_server",
+             name="route_map_server",
+@@ -57,7 +57,7 @@ def generate_launch_description():
+                 "map_file": map_file,
+             }],
+         ),
+-        Node(
++        managed_node("gp",
+             package="route_planner",
+             executable="route_planner_node",
+             name="route_planner_node",
+@@ -73,7 +73,7 @@ def generate_launch_description():
+                 },
+             ],
+         ),
+-        Node(
++        managed_node("move_base",
+             package="move_base",
+             executable="move_base",
+             name="move_base",
+@@ -83,7 +83,7 @@ def generate_launch_description():
+                 overrides,
+             ],
+         ),
+-        Node(
++        managed_node("local_planner",
+             package="local_path_planner",
+             executable="local_path_planner",
+             name="local_path_planner",
+diff --git a/ws/src/carla_sim_adapter/launch/data_plane.launch.py b/ws/src/carla_sim_adapter/launch/data_plane.launch.py
+index ea4fa3e..770846a 100644
+--- a/ws/src/carla_sim_adapter/launch/data_plane.launch.py
++++ b/ws/src/carla_sim_adapter/launch/data_plane.launch.py
+@@ -1,6 +1,6 @@
+ """Managed ET1 data plane; lifecycle is owned by map_switch_supervisor."""
+ 
+-from launch import LaunchDescription
++from carla_sim_adapter.diagnostic_launch import observed_launch
+ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+ from launch.launch_description_sources import PythonLaunchDescriptionSource
+ from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+@@ -23,7 +23,7 @@ def generate_launch_description():
+     python_executable = LaunchConfiguration("python_executable")
+     session_dir = LaunchConfiguration("session_dir")
+     log_root = LaunchConfiguration("log_root")
+-    return LaunchDescription([
++    return observed_launch([
+         DeclareLaunchArgument("map_file"),
+         DeclareLaunchArgument("audit_file"),
+         DeclareLaunchArgument("map_origin_x"),
+diff --git a/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py b/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
+index 604c70f..8e4818a 100644
+--- a/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
++++ b/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
+@@ -3,7 +3,7 @@
+ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument, ExecuteProcess
+ from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+-from launch_ros.actions import Node
++from carla_sim_adapter.diagnostic_launch import managed_node, managed_process
+ from launch_ros.parameter_descriptions import ParameterValue
+ from launch_ros.substitutions import FindPackageShare
+ 
+@@ -49,7 +49,7 @@ def generate_launch_description():
+             "session_dir",
+             default_value="/home/leador/planning_sim/log/manual-session",
+         ),
+-        ExecuteProcess(
++        managed_process("runtime",
+             cmd=[
+                 python_executable, "-m", "carla_sim_adapter.runtime_node",
+                 "--ros-args", "--params-file", parameters,
+@@ -66,7 +66,7 @@ def generate_launch_description():
+             ],
+             output="screen",
+         ),
+-        Node(
++        managed_node("scene",
+             package="carla_sim_adapter",
+             executable="carla-scene-manager",
+             name="carla_scene_manager",
+@@ -81,7 +81,7 @@ def generate_launch_description():
+                 "restore_operation": ParameterValue(LaunchConfiguration("restore_operation"), value_type=str),
+             }],
+         ),
+-        Node(
++        managed_node("recorder",
+             package="carla_sim_adapter",
+             executable="carla-task-recorder",
+             name="carla_task_recorder",
+diff --git a/ws/src/carla_sim_adapter/launch/simulation.launch.py b/ws/src/carla_sim_adapter/launch/simulation.launch.py
+index 5833127..bead924 100644
+--- a/ws/src/carla_sim_adapter/launch/simulation.launch.py
++++ b/ws/src/carla_sim_adapter/launch/simulation.launch.py
+@@ -1,6 +1,7 @@
+ """Persistent ET1 control plane with RViz and a transactional map supervisor."""
+ 
+-from launch import LaunchDescription
++import uuid
++from carla_sim_adapter.diagnostic_launch import authority_launch
+ from launch.actions import DeclareLaunchArgument, ExecuteProcess
+ from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
+ from launch_ros.actions import Node
+@@ -20,7 +21,12 @@ def generate_launch_description():
+     map_origin_x = LaunchConfiguration("map_origin_x")
+     map_origin_y = LaunchConfiguration("map_origin_y")
+     scene_epoch = LaunchConfiguration("scene_epoch")
+-    return LaunchDescription([
++    session = uuid.uuid4().hex
++    authority = uuid.uuid4().hex
++    anchor = PathJoinSubstitution([session_dir, "authority-" + authority + ".json"])
++    identity_env = {"ET7_SESSION": session, "ET7_AUTHORITY": authority,
++                    "ET7_AUTHORITY_ANCHOR": anchor}
++    actions = [
+         DeclareLaunchArgument(
+             "map_file",
+             default_value=PathJoinSubstitution([
+@@ -55,6 +61,8 @@ def generate_launch_description():
+             default_value="/home/leador/planning_sim/venv/bin/python",
+         ),
+         ExecuteProcess(
++            sigterm_timeout="55", sigkill_timeout="15",
++            additional_env=identity_env,
+             cmd=[
+                 python_executable, "-m", "carla_sim_adapter.map_switch_supervisor",
+                 "--ros-args",
+@@ -72,6 +80,7 @@ def generate_launch_description():
+             output="screen",
+         ),
+         Node(
++            additional_env=identity_env,
+             package="rviz2",
+             executable="rviz2",
+             name="s7_rviz",
+@@ -84,4 +93,5 @@ def generate_launch_description():
+                 ]),
+             ],
+         ),
+-    ])
++    ]
++    return authority_launch(actions, actions[-2], anchor, session, authority)
+diff --git a/ws/src/carla_sim_adapter/launch/tracker.launch.py b/ws/src/carla_sim_adapter/launch/tracker.launch.py
+index 8c4105f..0dbe9ee 100644
+--- a/ws/src/carla_sim_adapter/launch/tracker.launch.py
++++ b/ws/src/carla_sim_adapter/launch/tracker.launch.py
+@@ -3,7 +3,7 @@ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument
+ from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+ from launch_ros.substitutions import FindPackageShare
+-from launch_ros.actions import Node
++from carla_sim_adapter.diagnostic_launch import managed_node
+ from launch_ros.parameter_descriptions import ParameterValue
+ 
+ 
+@@ -11,7 +11,7 @@ def generate_launch_description():
+     return LaunchDescription([
+         DeclareLaunchArgument('task_id', default_value='s6_acceptance'),
+         DeclareLaunchArgument('scene_epoch', default_value='1'),
+-        Node(package='carla_sim_adapter', executable='carla-lightweight-tracker',
++        managed_node('tracker', package='carla_sim_adapter', executable='carla-lightweight-tracker',
+              output='screen', parameters=[PathJoinSubstitution([
+                  FindPackageShare('carla_sim_adapter'), 'config', 's6_tracker.yaml'
+              ]), {
+diff --git a/ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py b/ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
+index 41abdae..6e7d28b 100644
+--- a/ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
++++ b/ws/src/carla_sim_adapter/test/test_map_switch_supervisor.py
+@@ -116,9 +116,9 @@ def transaction_fake(active):
+         _load_world=lambda item, op, phase: events.append(
+             ("world", item.map_sha256, phase)
+         ),
+-        _start_data_plane=lambda item, epoch: events.append(
+-            ("start", item.map_sha256, epoch)
+-        ),
++        _start_data_plane=lambda item, epoch, **kw: events.extend([
++            ("start", item.map_sha256, epoch), ("launch-identity", kw)
++        ]),
+         _wait_ready=lambda item, epoch: events.append(
+             ("ready", item.map_sha256, epoch)
+         ),
+@@ -149,6 +149,7 @@ def test_switch_transaction_success_commits_only_after_candidate_ready(
+ 
+     assert fake._active is candidate
+     assert fake._scene_epoch == 8
++    assert ("launch-identity", {"operation_id": "operation"}) in events
+     assert events.index(("ready", "new456", 8)) < events.index(("commit", "new456"))
+     assert events.index(("commit", "new456")) < events.index(("committed-status",))
+     assert events[-1][0] == "info"
+@@ -176,6 +177,7 @@ def test_switch_failure_after_quiesce_rolls_back_without_committing(
+     assert fake._active is previous
+     assert fake._scene_epoch == 7
+     assert ("start", previous.map_sha256, 7) in events
++    assert ("launch-identity", {"operation_id": "operation", "launch_phase": "ROLLBACK"}) in events
+     assert ("committed-status",) in events
+     terminal = [e for e in events if e[0] == "operation"][-1]
+     assert terminal[1] == OperationStatus.FAILED
+diff --git a/ws/src/carla_sim_adapter/test/test_motion_safety.py b/ws/src/carla_sim_adapter/test/test_motion_safety.py
+index 6e70580..67a6715 100644
+--- a/ws/src/carla_sim_adapter/test/test_motion_safety.py
++++ b/ws/src/carla_sim_adapter/test/test_motion_safety.py
+@@ -187,3 +187,38 @@ def test_vehicle_controller_does_not_treat_rollback_as_forward_speed(reverse_spe
+         assert applied[-1].brake==1.
+     assert motions._speed(actor)>.05  # Vertical/lateral/reverse motion is not a stop.
+ 
++
++
++def test_scene_loss_exact_boundary_is_coded_and_healthy_status_cannot_unlock(monkeypatch):
++    from carla_sim_msgs.msg import MotionState, MotionStateArray, SimStatus
++    from carla_sim_adapter.diagnostic_source import DiagnosticSource
++    now=[100.]
++    monkeypatch.setattr('carla_sim_adapter.motion_runtime.time.monotonic',lambda:now[0])
++    motions=runtime();definition,progress=motion();progress.prepare_start('loss-motion')
++    actor=NS(id=42);brakes=[]
++    motions.objects['ped']=dict(actor=actor,definition=definition,progress=progress,
++                                reference=0.,start_deadline=200.)
++    motions._brake_actor=lambda actor,kind:brakes.append(actor.id)
++    now[0]=101.499999;motions.before_tick()
++    assert not motions.r._faulted and progress.phase==MotionPhase.STARTING
++    now[0]=101.5;motions.before_tick()
++    assert motions.r._faulted and progress.phase==MotionPhase.FAULT
++    assert progress.error=='SCENE_AUTHORITY_LOST: no fresh scene status for 1.5 seconds'
++    assert brakes==[42,42]
++    source_node=NS(create_publisher=lambda *a:NS(publish=lambda m:None),
++                   create_timer=lambda *a,**kw:a[1])
++    source=DiagnosticSource(source_node,'runtime',stale_after={'motions':.5})
++    message=MotionStateArray(scene_epoch=1,objects=[MotionState(object_id='ped',actor_id=42,
++        motion_id=progress.motion_id,error=progress.error,phase=progress.phase.value)])
++    source.motion_frame(message)
++    snapshot=next(m for m in source.snapshots(time.monotonic_ns()) if m.module_id=='motions')
++    assert snapshot.health=='FAULT'
++    issue=next(i for i in snapshot.issues if i.active)
++    assert issue.code=='SCENE_AUTHORITY_LOST' and issue.severity==2
++    assert (issue.actor_id,issue.motion_id,issue.scope)==(42,'loss-motion','ped')
++    healthy=SimStatus(scene_epoch=1);healthy.header.stamp.sec=10
++    motions._scene_status(healthy);motions.before_tick()
++    source.motion_frame(message)
++    assert motions.r._faulted and progress.phase==MotionPhase.FAULT
++    assert source.ledgers['motions'].active  # healthy transport cannot clear original fault
++    assert not source.errors
+diff --git a/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py b/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
+index 9c894f9..6f64012 100644
+--- a/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
++++ b/ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py
+@@ -59,13 +59,6 @@ def node():
+     obj.geometry.speed_kmh = [0.0, 20.0]
+     obj.geometry.steer_fraction = [1.0, 0.5]
+     obj.odom_wall = obj.traj_wall = obj.last_wall = time.monotonic()
+-    obj._diagnostic_receive_count = 0
+-    obj._diagnostic_previous_receive = None
+-    obj._diagnostic_receive_log_wall = -math.inf
+-    obj._diagnostic_tick_log_wall = -math.inf
+-    obj._diagnostic_receive_write_duration = 0.0
+-    obj._diagnostic_tick_write_duration = 0.0
+-    obj._diagnostic_receive_duration = 0.0
+     obj.previous_odom = obj.previous_traj = None
+     obj.previous_odom_wall = obj.previous_traj_wall = -math.inf
+     obj.sequence = 0
+@@ -410,3 +403,56 @@ def test_native_positive_speed_is_not_replaced_by_arrival_or_destination_fault(n
+     node.tick()
+     assert not node.feedback_pub.messages and not node.fault
+     assert reason(node)=='tracking' and node.command_pub.messages[-1].throttle>0
++
++
++def test_blocked_diagnostic_publisher_cannot_block_tracker_callbacks(node):
++    """Exercise real callbacks while the actual source publish sink is stuck."""
++    import threading
++    from carla_sim_adapter.diagnostic_source import DiagnosticSource
++    entered, release, progressed = threading.Event(), threading.Event(), threading.Event()
++    errors = []
++
++    def blocked_publish(message):
++        entered.set()
++        if not release.wait(3):
++            raise RuntimeError('test sink release timed out')
++
++    source_node = SimpleNamespace(
++        create_publisher=lambda *a: SimpleNamespace(publish=blocked_publish),
++        create_timer=lambda *a, **kw: a[1])
++    source = DiagnosticSource(source_node, 'tracker', stale_after={'tracker': .5})
++    node._module_diagnostics = source
++
++    def forbidden_logger():
++        raise AssertionError('synchronous logger reached control callback')
++    node.get_logger = forbidden_logger
++    node.on_odom(copy.deepcopy(node.odom))
++    node.tick()
++    publisher = threading.Thread(target=source.publish)
++    publisher.start()
++    business = None
++    try:
++        assert entered.wait(1)
++        def run_callbacks():
++            try:
++                for _ in range(20):
++                    node.on_odom(copy.deepcopy(node.odom))
++                    node.tick()
++                progressed.set()
++            except Exception as exc:
++                errors.append(exc)
++        business = threading.Thread(target=run_callbacks)
++        business.start()
++        assert progressed.wait(.5), errors
++        assert node.sequence == 21
++        assert source.tracker_receipt['count'] == 21
++        assert len(node.command_pub.messages) == 21
++        assert source.observations['tracker']['count'] == 21
++        assert not source.errors
++    finally:
++        release.set()
++        publisher.join(1)
++        if business is not None:
++            business.join(1)
++    assert not publisher.is_alive()
++    assert not errors
+diff --git a/ws/src/carla_sim_rviz_panel/CMakeLists.txt b/ws/src/carla_sim_rviz_panel/CMakeLists.txt
+index 70a1f5d..93a53e6 100644
+--- a/ws/src/carla_sim_rviz_panel/CMakeLists.txt
++++ b/ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -21,6 +21,7 @@ find_package(visualization_msgs REQUIRED)
+ 
+ add_library(${PROJECT_NAME} SHARED
+   src/scene_panel.cpp
++  src/module_diagnostics.cpp
+   src/obstacle_tool.cpp
+   include/carla_sim_rviz_panel/obstacle_tool.hpp
+   src/road_editor.cpp
+@@ -63,6 +64,13 @@ ament_export_dependencies(rviz_common)
+ 
+ if(BUILD_TESTING)
+   find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(authority_event_history_test test/authority_event_history_test.cpp)
++  target_include_directories(authority_event_history_test PRIVATE include)
++  target_link_libraries(authority_event_history_test Qt5::Widgets)
++  ament_target_dependencies(authority_event_history_test carla_sim_msgs)
++  ament_add_gtest(module_diagnostic_observer_test test/module_diagnostic_observer_test.cpp)
++  target_include_directories(module_diagnostic_observer_test PRIVATE include)
++  ament_target_dependencies(module_diagnostic_observer_test carla_sim_msgs)
+   ament_add_gtest(obstacle_operation_results_test test/obstacle_operation_results_test.cpp)
+   target_include_directories(obstacle_operation_results_test PRIVATE include)
+   ament_target_dependencies(obstacle_operation_results_test carla_sim_msgs)
+diff --git a/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp b/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+index 12f9c6b..feade67 100644
+--- a/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
++++ b/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+@@ -10,6 +10,8 @@
+ 
+ #include "carla_sim_msgs/msg/operation_status.hpp"
+ #include "carla_sim_rviz_panel/gp_fault_observer.hpp"
++#include "carla_sim_rviz_panel/module_diagnostic_observer.hpp"
++#include "carla_sim_rviz_panel/authority_event_history.hpp"
+ #include "carla_sim_msgs/msg/sim_status.hpp"
+ #include "carla_sim_msgs/msg/task_context.hpp"
+ #include "carla_sim_msgs/srv/cancel_task.hpp"
+@@ -138,6 +140,8 @@ private:
+   void updateGpFault(const communication_msgs::msg::GlobalPlannerFault & message,
+     const std::string & gid);
+   void refreshDiagnostics();
++  void refreshModuleDiagnostics();
++  void refreshDiagnosticAnchor();
+   void connectRos();
+   void appendLog(const QString & text);
+   void updateEditingEnabled(bool enabled);
+@@ -158,6 +162,11 @@ private:
+   rclcpp::Subscription<carla_sim_msgs::msg::SimStatus>::SharedPtr status_sub_;
+   rclcpp::Subscription<communication_msgs::msg::GlobalPlannerFault>::SharedPtr gp_sub_;
+   std::unique_ptr<GpFaultObserver> gp_observer_;
++  std::unique_ptr<ModuleDiagnosticObserver> module_observer_;
++  AuthorityEventHistory authority_history_;
++  rclcpp::Subscription<carla_sim_msgs::msg::ModuleHealth>::SharedPtr module_health_sub_;
++  rclcpp::Subscription<carla_sim_msgs::msg::ModuleLaunchIdentityArray>::SharedPtr module_identity_sub_;
++  std::set<std::string> module_authority_endpoints_, module_health_endpoints_;
+   std::map<std::string, communication_msgs::msg::GlobalPlannerFault> gp_pending_;
+   QLabel * gp_fault_label_{nullptr};
+   QLabel * gp_detail_label_{nullptr};
+diff --git a/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp b/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
+index 922c89d..fdb96e2 100644
+--- a/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
++++ b/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
+@@ -231,6 +231,7 @@ void ScenePanel::buildUi()
+   addFoldedSection(status_page, modules)->setText("11 项");
+   gp_observer_.reset(new GpFaultObserver(
+     communication_msgs::diagnosticBootId(), communication_msgs::diagnosticMonotonicNs()));
++  module_observer_.reset(new ModuleDiagnosticObserver(communication_msgs::diagnosticMonotonicNs()));
+   diagnostic_timer_ = new QTimer(this);
+   diagnostic_timer_->setInterval(200);
+   connect(diagnostic_timer_, &QTimer::timeout, this, &ScenePanel::refreshDiagnostics);
+@@ -421,6 +422,32 @@ void ScenePanel::onInitialize()
+ void ScenePanel::connectRos()
+ {
+   const auto transient = rclcpp::QoS(1).reliable().transient_local();
++  refreshDiagnosticAnchor();
++  module_identity_sub_ = node_->create_subscription<carla_sim_msgs::msg::ModuleLaunchIdentityArray>(
++    "/sim/module_launch_identities", transient,
++    [this, life = callback_life_](carla_sim_msgs::msg::ModuleLaunchIdentityArray::ConstSharedPtr message,
++      const rclcpp::MessageInfo & info) {
++      std::lock_guard<std::mutex> callback_lock(life->mutex);
++      if (!life->alive) return;
++      const auto copy = *message;
++      const auto gid = gidText(info.get_rmw_message_info().publisher_gid.data).toStdString();
++      QMetaObject::invokeMethod(this, [this, copy, gid]() {
++        refreshDiagnosticAnchor();
++        module_observer_->declaration(copy, gid, communication_msgs::diagnosticMonotonicNs());
++      }, Qt::QueuedConnection);
++    });
++  module_health_sub_ = node_->create_subscription<carla_sim_msgs::msg::ModuleHealth>(
++    "/sim/module_health", rclcpp::QoS(100).reliable(),
++    [this, life = callback_life_](carla_sim_msgs::msg::ModuleHealth::ConstSharedPtr message,
++      const rclcpp::MessageInfo & info) {
++      std::lock_guard<std::mutex> callback_lock(life->mutex);
++      if (!life->alive) return;
++      const auto copy = *message;
++      const auto gid = gidText(info.get_rmw_message_info().publisher_gid.data).toStdString();
++      QMetaObject::invokeMethod(this, [this, copy, gid]() {
++        module_observer_->health(copy, gid, communication_msgs::diagnosticMonotonicNs());
++      }, Qt::QueuedConnection);
++    });
+   if (!node_->has_parameter("gp_diagnostics_soft_age_seconds")) {
+     node_->declare_parameter<double>("gp_diagnostics_soft_age_seconds", 2.5);
+   }
+@@ -553,7 +580,7 @@ void ScenePanel::updateModuleLamp(const std::string & module, const QString & st
+     state == "fault" ? (bright ? "#e53935" : "#922421") : (bright ? "#999999" : "#666666");
+   lamp->setProperty("diagnosticState", state);
+   lamp->setProperty("blinkBright", bright);
+-  lamp->setToolTip(state == "success" ? "最近规划成功" :
++  lamp->setToolTip(state == "success" ? (module == "全局规划" ? "最近规划成功" : "源健康证据有效，展开查看范围") :
+     state == "fault" ? "源头已有码故障" : "未知/尚未评估，展开详情查看");
+   lamp->setStyleSheet("background-color: " + color + "; border-radius: 7px;");
+ }
+@@ -562,6 +589,14 @@ void ScenePanel::refreshDiagnostics()
+ {
+   if (!node_ || !gp_observer_) {return;}
+   const auto now = communication_msgs::diagnosticMonotonicNs();
++  refreshDiagnosticAnchor();
++  module_authority_endpoints_.clear(); module_health_endpoints_.clear();
++  try {
++    for (const auto & endpoint : node_->get_publishers_info_by_topic("/sim/module_launch_identities"))
++      module_authority_endpoints_.insert(gidText(endpoint.endpoint_gid().data()).toStdString());
++    for (const auto & endpoint : node_->get_publishers_info_by_topic("/sim/module_health"))
++      module_health_endpoints_.insert(gidText(endpoint.endpoint_gid().data()).toStdString());
++  } catch (...) { module_authority_endpoints_.clear(); module_health_endpoints_.clear(); }
+   for (const auto & lamp : module_lamps_) {updateModuleLamp(lamp.first, "unknown");}
+   if (status_received_ns_ != 0) {
+     const auto & status = diagnostic_status_;
+@@ -638,8 +673,9 @@ void ScenePanel::refreshDiagnostics()
+   if (source_note.isEmpty() && !gp_protocol_error_.empty()) {
+     source_note = "协议拒绝：" + QString::fromStdString(gp_protocol_error_);
+   }
+-  const QString assessment = "模块运行健康尚未评估：当前仅反映最近规划结果，完整运行健康诊断将在 ET7 完善。"
+-    "\n尚未核实诊断是否来自本次启动的程序：还需与协调器指定的启动编号核对，将在 ET7 完善。";
++  const auto gp_health = module_observer_->view("gp", now, module_authority_endpoints_, module_health_endpoints_);
++  const QString assessment = "运行健康与规划结果分开；来源核验：" + QString::fromStdString(gp_health.reason) +
++    "\n健康恢复、规划成功均不解除后端安全锁。";
+   if (!gp_observer_->hasCurrent()) {
+     gp_fault_label_->setText("尚未评估：暂无规划结果");
+     gp_fault_label_->setStyleSheet("color: #707070;");
+@@ -648,6 +684,7 @@ void ScenePanel::refreshDiagnostics()
+     gp_detail_label_->setText("无当前源头证据\n" + assessment);
+     module_labels_["全局规划"]->setText("尚未评估：暂无规划结果\n" +
+       gp_freshness_label_->text() + "\n" + assessment);
++    refreshModuleDiagnostics();
+     return;
+   }
+   const auto & m = gp_observer_->current();
+@@ -663,6 +700,8 @@ void ScenePanel::refreshDiagnostics()
+   QString freshness;
+   bool trusted = gp_observer_->comparable() && endpoint_gid == gp_gid_ &&
+     source_note.isEmpty() && gp_protocol_error_.empty();
++  trusted = trusted && gp_health.verified && gp_health.sample &&
++    gp_health.sample->related_publisher_gid == endpoint_gid && gp_health.sample->scene_epoch == m.scene_epoch;
+   if (!gp_observer_->comparable()) {freshness = "新鲜度未知：源时钟域无法核验";}
+   else {
+     const double age = static_cast<double>(now - m.published_monotonic_ns) / 1e9;
+@@ -709,6 +748,7 @@ void ScenePanel::refreshDiagnostics()
+       .arg(m.fault_code).arg(m.state_sequence));
+     gp_last_log_key_ = log_key;
+   }
++  refreshModuleDiagnostics();
+ }
+ 
+ void ScenePanel::importMap()
+diff --git a/ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp b/ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp
+index 485211f..ec2fd8b 100644
+--- a/ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp
++++ b/ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp
+@@ -35,6 +35,19 @@ struct ScenePanelTestAccess
+       {"module_detail_visible", panel.module_labels_.at("全局规划")->isVisible()},
+       {"monotonic_ns", QString::number(communication_msgs::diagnosticMonotonicNs())}};
+   }
++  static QJsonObject modules(const ScenePanel & panel)
++  {
++    QJsonObject rows;
++    for (const auto & row : panel.module_labels_) {
++      const auto lamp = panel.module_lamps_.at(row.first);
++      rows[QString::fromStdString(row.first)] = QJsonObject{
++        {"text", row.second->text()},
++        {"lamp", lamp->property("diagnosticState").toString()},
++        {"visible", row.second->isVisible()}};
++    }
++    return {{"monotonic_ns", QString::number(communication_msgs::diagnosticMonotonicNs())},
++      {"modules", rows}};
++  }
+ };
+ }  // namespace carla_sim_rviz_panel
+ 
+@@ -64,6 +77,11 @@ int main(int argc, char ** argv)
+     create();
+     QFile events(output + "/ui-events.jsonl");
+     if (!events.open(QIODevice::WriteOnly | QIODevice::Append)) {throw std::runtime_error("UI evidence open failed");}
++    QFile module_events(output + "/module-ui-events.jsonl");
++    if (!module_events.open(QIODevice::WriteOnly | QIODevice::Append)) {
++      throw std::runtime_error("Module UI evidence open failed");
++    }
++    uint64_t next_module_sample = 0;
+     QString last_key;
+     int image_index = 0;
+     bool did_close = false;
+@@ -124,6 +142,13 @@ int main(int argc, char ** argv)
+         events.write("{\"event\":\"panel_reopened\"}\n"); events.flush();
+       }
+       if (panel) {
++        const auto sample_time = communication_msgs::diagnosticMonotonicNs();
++        if (sample_time >= next_module_sample) {
++          module_events.write(QJsonDocument(carla_sim_rviz_panel::ScenePanelTestAccess::modules(*panel))
++            .toJson(QJsonDocument::Compact) + '\n');
++          module_events.flush();
++          next_module_sample = sample_time + 500000000ULL;
++        }
+         // A label update posts a layout request; capture after Qt has recalculated
+         // geometry rather than recording the previous state's line count.
+         QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+diff --git a/ws/src/global_path_planner/route_planner/CMakeLists.txt b/ws/src/global_path_planner/route_planner/CMakeLists.txt
+index 56b5679..7d86213 100644
+--- a/ws/src/global_path_planner/route_planner/CMakeLists.txt
++++ b/ws/src/global_path_planner/route_planner/CMakeLists.txt
+@@ -18,6 +18,7 @@ endif()
+ find_package(ament_cmake REQUIRED)
+ find_package(planning_fault REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ 
+ find_package(geometry_msgs REQUIRED)
+ find_package(sensor_msgs REQUIRED)
+@@ -103,6 +104,7 @@ target_include_directories(${PROJECT_NAME}
+ ament_target_dependencies(${PROJECT_NAME}
+   planning_fault
+   rclcpp
++  carla_sim_msgs
+   geometry_msgs
+   sensor_msgs
+   std_srvs
+@@ -147,6 +149,7 @@ target_include_directories(${PROJECT_NAME}_node
+ 
+ ament_target_dependencies(${PROJECT_NAME}_node
+   rclcpp
++  carla_sim_msgs
+   communication_msgs
+ )
+ 
+@@ -219,6 +222,7 @@ ament_export_dependencies(
+   planning_fault
+   ament_cmake
+   rclcpp
++  carla_sim_msgs
+   geometry_msgs
+   sensor_msgs
+   std_srvs
+diff --git a/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h b/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h
+index 00cc36b..578e60d 100644
+--- a/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h
++++ b/ws/src/global_path_planner/route_planner/include/route_planner/route_planner.h
+@@ -1,3 +1,4 @@
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ /*********************************************************************
+ *
+ * Software License Agreement (BSD License)
+@@ -424,6 +425,7 @@ public:
+   ~RoutePlanner() override;
+ 
+ private:
++  std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+   void initializeDiagnostics();
+   void recordDiagnosticFailure(const planning_fault::PlanFault & fault);
+   void recordDiagnosticSuccess();
+diff --git a/ws/src/global_path_planner/route_planner/package.xml b/ws/src/global_path_planner/route_planner/package.xml
+index 5d59755..3d7b8b9 100644
+--- a/ws/src/global_path_planner/route_planner/package.xml
++++ b/ws/src/global_path_planner/route_planner/package.xml
+@@ -13,6 +13,7 @@
+   <!-- ROS2 core -->
+   <depend>planning_fault</depend>
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+ 
+   <!-- messages -->
+   <depend>geometry_msgs</depend>
+diff --git a/ws/src/global_path_planner/route_planner/src/route_planner.cpp b/ws/src/global_path_planner/route_planner/src/route_planner.cpp
+index a34df33..1e694a9 100644
+--- a/ws/src/global_path_planner/route_planner/src/route_planner.cpp
++++ b/ws/src/global_path_planner/route_planner/src/route_planner.cpp
+@@ -37,6 +37,7 @@
+ #include <route_planner/route_planner.h>
+ #include <route_planner/direct_decoder.h>
+ #include <route_planner/route_planner_config.h>
++#include <route_planner/diagnostic_classification.h>
+ // #include <pluginlib/class_list_macros.hpp>
+ 
+ #include <geometry_msgs/msg/point.hpp>
+@@ -113,6 +114,7 @@ using planning_fault::PlanFault;
+ 
+     void RoutePlanner::initializeDiagnostics()
+     {
++      try {module_diagnostics_ = et7_diagnostics::Source::create(*this, "gp", {{"gp", 0.0}});} catch (...) {}
+       try {
+         communication_msgs::msg::GlobalPlannerFault identity;
+         identity.schema_version = 1;
+@@ -129,6 +131,7 @@ using planning_fault::PlanFault;
+         diagnostic_store_.reset(new communication_msgs::GlobalPlannerFaultStore(identity));
+         diagnostic_pub_ = this->create_publisher<communication_msgs::msg::GlobalPlannerFault>(
+             "/diagnostics/global_planner", rclcpp::QoS(1).reliable().transient_local());
++        if (module_diagnostics_) {module_diagnostics_->related_gid(diagnostic_pub_->get_gid());}
+         diagnostic_group_ = this->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+         diagnostic_timer_ = this->create_wall_timer(
+             std::chrono::seconds(1), [this]() {publishDiagnostics();}, diagnostic_group_);
+@@ -289,6 +292,17 @@ using planning_fault::PlanFault;
+ 	void RoutePlanner::initialize(std::string name, tf2_ros::Buffer* tf)
+ 	{
+ 		if(!initialized_){
++            et7_diagnostics::Work initialization(module_diagnostics_, "gp", "INITIALIZATION", 0.0, false);
++            const auto observe_initialization_failure = [&]() noexcept {
++                initialization.observe([&] {
++                    const auto code = current_fault_.code();
++                    et7_diagnostics::Evidence evidence = {{"original_stage", current_fault_.stage()}};
++                    for (const auto & item : current_fault_.evidence()) evidence.push_back(item);
++                    initialization.complete(diagnosticHealth(code), "INITIALIZATION_FAILED", "GP",
++                        std::to_string(static_cast<int>(code)), current_fault_.reason(),
++                        evidence, false, "initialization");
++                });
++            };
+ 			tf_ = tf;
+ 			
+ 			// ===== ROS2 interfaces (keep all names/topics/services) =====
+@@ -350,6 +364,7 @@ using planning_fault::PlanFault;
+                 current_fault_.adopt(config_failure);
+                 logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                 return;
+             }
+ 
+@@ -387,6 +402,7 @@ using planning_fault::PlanFault;
+                     current_fault_.put("allowed", "first_id-second_id+add_id");
+                     logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                     return;
+                 }
+                 replanRulers_.push_back(rule);
+@@ -426,6 +442,7 @@ using planning_fault::PlanFault;
+                     current_fault_.put("operation", "open");
+                     logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                     return;
+                 }
+ 
+@@ -446,6 +463,7 @@ using planning_fault::PlanFault;
+                         current_fault_.put("operation", "parse");
+                         logCurrentFault();
+                     recordDiagnosticFailure(current_fault_);
++                    observe_initialization_failure();
+                         return;
+                     }
+                     pathRulers_.push_back(rule);
+@@ -458,6 +476,7 @@ using planning_fault::PlanFault;
+ 				pathRulers_[i].check_id.c_str(),pathRulers_[i].add_id.c_str());
+ 			}
+ 			initialized_ = true;
++            initialization.complete("OK", "INITIALIZED", "", "", "", {}, false, "initialization");
+ 			LOG(INFO)<< "init over";
+ 			RCLCPP_INFO(this->get_logger(), "[route_planner] : <1>init over");
+ 		}
+@@ -1250,9 +1269,21 @@ using planning_fault::PlanFault;
+ 	auto & req = *req_ptr;
+ 	auto & res = *res_ptr;
+ 
++    et7_diagnostics::Work work(module_diagnostics_, "gp", "ROUTE_REQUEST", 10.0);
+ 	const bool ok = this->route_path_callback_impl(req, res);
+     if (ok) {recordDiagnosticSuccess();}
+     else {recordDiagnosticFailure(current_fault_);}
++    work.observe([&] {
++      // Match the existing fault publisher's fallback without modifying its input.
++      const auto code = current_fault_.ok() && !ok ? PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE : current_fault_.code();
++      const auto health = ok ? "OK" : diagnosticHealth(code);
++      const bool routine_result = !ok && std::string(health) == "OK";
++      work.complete(health, ok ? "REQUEST_SUCCEEDED" : "REQUEST_FAILED",
++                    "GP", ok ? "" : std::to_string(static_cast<int>(code)),
++                    ok ? "" : planning_fault::planErrorReason(code),
++                    {{"original_success", ok ? "true" : "false"}, {"original_stage", current_fault_.stage()}},
++                    true, routine_result ? "" : "planner_state");
++    });
+ 	if (!ok) {
+ 		RCLCPP_ERROR(this->get_logger(), "[route_planner] route_path_callback_impl failed");
+ 	}
+@@ -1926,9 +1957,21 @@ using planning_fault::PlanFault;
+           : target(value), saved(value) {target.clear();}
+         ~RestoreFault() {target = std::move(saved);}
+     } restore(current_fault_);
++    et7_diagnostics::Work work(module_diagnostics_, "gp", "TSP_REQUEST", 10.0);
+ 	const bool ok = this->tsp_path_callback_impl(req, res);
+     if (ok) {recordDiagnosticSuccess();}
+     else {recordDiagnosticFailure(current_fault_);}
++    work.observe([&] {
++      // Match the existing fault publisher's fallback without modifying its input.
++      const auto code = current_fault_.ok() && !ok ? PlanErrorCode::GP8999_UNCLASSIFIED_FAILURE : current_fault_.code();
++      const auto health = ok ? "OK" : diagnosticHealth(code);
++      const bool routine_result = !ok && std::string(health) == "OK";
++      work.complete(health, ok ? "REQUEST_SUCCEEDED" : "REQUEST_FAILED",
++                    "GP", ok ? "" : std::to_string(static_cast<int>(code)),
++                    ok ? "" : planning_fault::planErrorReason(code),
++                    {{"original_success", ok ? "true" : "false"}, {"original_stage", current_fault_.stage()}},
++                    true, routine_result ? "" : "planner_state");
++    });
+ 	if (!ok) {
+ 		RCLCPP_ERROR(this->get_logger(), "[route_planner] tsp_path_callback_impl failed");
+ 	}
+diff --git a/ws/src/local_path_planner/local_path_planner/CMakeLists.txt b/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
+index d46667b..3b94833 100644
+--- a/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
++++ b/ws/src/local_path_planner/local_path_planner/CMakeLists.txt
+@@ -12,6 +12,7 @@ endif()
+ find_package(ament_cmake REQUIRED)
+ find_package(builtin_interfaces REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ find_package(geometry_msgs REQUIRED)  
+ find_package(tf2_geometry_msgs REQUIRED) 
+ find_package(tf2 REQUIRED) 
+@@ -61,6 +62,7 @@ add_executable(local_path_planner
+ 
+ ament_target_dependencies(local_path_planner 
+     PUBLIC
++  carla_sim_msgs
+     rclcpp
+     builtin_interfaces
+     geometry_msgs 
+@@ -134,6 +136,10 @@ install(DIRECTORY launch
+   DESTINATION share/${PROJECT_NAME})
+ 
+ if(BUILD_TESTING)
++  find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(diagnostic_trajectory_test test/diagnostic_trajectory_test.cpp TIMEOUT 30)
++  target_include_directories(diagnostic_trajectory_test PRIVATE include)
++  ament_target_dependencies(diagnostic_trajectory_test carla_sim_msgs ld_planning_msgs rclcpp)
+   find_package(ament_lint_auto REQUIRED)
+   set(ament_cmake_copyright_FOUND TRUE)
+   set(ament_cmake_cpplint_FOUND TRUE)
+diff --git a/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h b/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h
+index 7b0957a..e3336bc 100644
+--- a/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h
++++ b/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h
+@@ -3,6 +3,7 @@
+ #define AUTO_PURE_PURSUIT_PLANNER_H
+ 
+ #include <cstdint>
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ #include <builtin_interfaces/msg/time.hpp>
+ 
+ // ================================
+@@ -277,6 +278,7 @@ class LocalPathPlanner
+   rclcpp::Time now() const { return clock_->now(); }
+   communication_msgs::NodeStatus getHeartbeatStatus() const;
+  private:
++  std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+   // ================================
+   // 第五部分：私有函数声明
+   // 修改消息类型和回调函数签名
+diff --git a/ws/src/local_path_planner/local_path_planner/package.xml b/ws/src/local_path_planner/local_path_planner/package.xml
+index 4a21a25..dbb5357 100644
+--- a/ws/src/local_path_planner/local_path_planner/package.xml
++++ b/ws/src/local_path_planner/local_path_planner/package.xml
+@@ -9,6 +9,7 @@
+ 
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+   <depend>geometry_msgs</depend>
+   <depend>tf2</depend>
+   <depend>nav_msgs</depend>
+@@ -46,6 +47,7 @@
+ <depend>rosbag2_cpp</depend>
+ <depend>rosbag2_storage_default_plugins</depend>
+   <test_depend>ament_lint_auto</test_depend>
++  <test_depend>ament_cmake_gtest</test_depend>
+   <test_depend>ament_lint_common</test_depend>
+   <exec_depend>launch</exec_depend>
+   <exec_depend>launch_ros</exec_depend>
+diff --git a/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp b/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+index db172f7..7f0207f 100644
+--- a/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
++++ b/ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp
+@@ -2,6 +2,7 @@
+ #include <local_path_planner/hermite_curve.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/local_path_planner.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/strategy.h>  // 注意：这个头文件需要是ROS2版本
++#include <local_path_planner/diagnostic_trajectory.hpp>
+ 
+ #include <ld_planning_msgs/msg/trajectory_infos.hpp>
+ #include <ld_planning_msgs/msg/trajectory_point.hpp>
+@@ -257,6 +258,7 @@ void LocalPathPlanner::initialize(
+   // 即使没有调用 setPlan 也会被访问，必须在此处显式初始化，否则
+   // 读取垃圾值或越界访问 global_plan_ 导致段错误。
+   // ============================================================
++  try {module_diagnostics_ = et7_diagnostics::Source::create(*node, "local_planner", {{"local_planner", 0.0}});} catch (...) {}
+   first_control_               = true;
+   robot_real_speed_            = 0.0;
+   robot_raw_speed_             = 0.0;
+@@ -1041,6 +1043,8 @@ void LocalPathPlanner::initialize(
+         std::bind(&LocalPathPlanner::simSensorTimer, this));
+ 	LOG(INFO) << "[DEBUG_ENABLE_2=1] 仿真传感器定时器已启动(50ms/20Hz)";
+   }
++  et7_diagnostics::Work initialized(module_diagnostics_, "local_planner", "INITIALIZATION", 0.0, false);
++  initialized.complete("OK", "INITIALIZED_IDLE");
+ }
+ void LocalPathPlanner::tele_typeCB(
+     const std_msgs::msg::UInt8MultiArray::SharedPtr
+@@ -7789,6 +7793,29 @@ void LocalPathPlanner::controlFeedbackCallback(
+ // PlanningInput 话题回调
+ void LocalPathPlanner::onPlanningInput(
+ 	const ld_decider_msgs::msg::PlanningInput::SharedPtr msg) {
++  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "local_planner", "PLANNING_INPUT", 0.5);
++  diagnostic_work.observe([&] {
++    // Observe the delivered payload only. Never filter, repair, or re-order it.
++    const auto & p = msg->robot_pose.position;
++    const auto & q = msg->robot_pose.orientation;
++    bool finite = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
++      std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w) &&
++      std::isfinite(msg->nav_limit.maxspeed);
++    if (msg->has_curve) {
++      for (const auto & point : msg->curve.points) {
++        finite = finite && std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z);
++      }
++      for (const auto & orientation : msg->curve.orientations) {
++        finite = finite && std::isfinite(orientation.x) && std::isfinite(orientation.y) &&
++          std::isfinite(orientation.z) && std::isfinite(orientation.w);
++      }
++    }
++    diagnostic_work.condition("planning_input_finite", finite, "LP", "NON_FINITE_PLANNING_INPUT",
++      "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
++      {{"scope", "finite_geometry_and_speed_only; no_request_pairing_or_age_claim"},
++       {"source_stamp_sec", std::to_string(msg->header.stamp.sec)},
++       {"source_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)}});
++  });
+ 	std::lock_guard<std::mutex> lock(movebase_interface_mutex_);
+ 	// 处理用户任务类型
+ 	current_user_task_type_ = msg->user_task_type;
+@@ -7811,7 +7838,9 @@ void LocalPathPlanner::onPlanningInput(
+ 		task_pause_active_ = false;
+ 	}
+ 	// PAUSE 类型可按需求处理，这里暂不实现
++  const auto diagnostic_input_log_started = std::chrono::steady_clock::now();
+ 	LOG(INFO) << "[onPlanningInput] 收到规划输入: robot(" << std::fixed << std::setprecision(2) << msg->robot_pose.position.x << "," << msg->robot_pose.position.y << "), is_narrow=" << msg->is_narrow_channel << ", nav_limit(obstype=" << msg->nav_limit.obstype << ", direct=" << msg->nav_limit.direct << ", maxspeed=" << std::setprecision(2) << msg->nav_limit.maxspeed << ")";
++  const auto diagnostic_input_log_finished = std::chrono::steady_clock::now();
+ 
+ 	// 回放支持：如果携带了 curve 数据，先调用 setPlan 设入全局路径
+ 	if (msg->has_curve && !msg->curve.points.empty()) {
+@@ -7822,6 +7851,7 @@ void LocalPathPlanner::onPlanningInput(
+ 	// 检查global_plan是否为空
+ 	if (global_plan_.empty()) {
+ 		LOG(WARNING) << "[onPlanningInput] global_plan_为空! 可能还未收到全局路径(curve)";
++    diagnostic_work.complete("OK", "EMPTY_PATH_WAITING");
+     return;   // 提前结束回调，避免后续操作访问空路径
+ 	}
+ 
+@@ -7832,7 +7862,9 @@ void LocalPathPlanner::onPlanningInput(
+ 	// ===============================================================
+ 
+ 	// 1. 设置全局限制
++  const auto diagnostic_global_limit_started = std::chrono::steady_clock::now();
+ 	setGlobalLimit(msg->nav_limit);
++  const auto diagnostic_global_limit_finished = std::chrono::steady_clock::now();
+ 
+ 	// 2. 执行路径决策和规划
+ 	bool is_bypass = false;
+@@ -7899,11 +7931,44 @@ void LocalPathPlanner::onPlanningInput(
+ 	last_planning_result_ = result;
+ 	has_last_planning_result_ = true;
+ 	planning_result_pub_->publish(result);
++  diagnostic_work.observe([&] {
++    const bool valid = std::isfinite(result.plan_speed) && std::isfinite(result.obstacle_distance);
++    diagnostic_work.complete(valid ? "OK" : "FAULT", "PLANNING_RESULT_PUBLISHED", "LP",
++      valid ? "" : "NON_FINITE_OUTPUT", valid ? "" : "实际规划摘要含非有限数；原输出保持",
++      {{"input_log_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_input_log_finished - diagnostic_input_log_started).count())},
++       {"input_log_to_global_limit_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_global_limit_started - diagnostic_input_log_finished).count())},
++       {"global_limit_section_ns", std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(
++          diagnostic_global_limit_finished - diagnostic_global_limit_started).count())},
++       {"original_has_curve", msg->has_curve ? "true" : "false"},
++       {"input_stamp_sec", std::to_string(msg->header.stamp.sec)},
++       {"input_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)},
++       {"original_error_code_snapshot", std::to_string(result.error_code)},
++       {"original_compute_sequence", std::to_string(result.compute_sequence)},
++       {"plan_status", std::to_string(result.plan_status)},
++       {"scope", "planning_summary_only; control_snapshot_is_not_new_computation"}}, true, "planning_output");
++  });
+ }
+ 
+ // DeciderOutput 话题回调
+ void LocalPathPlanner::onDeciderOutput(
+     const ld_decider_msgs::msg::DeciderOutput::SharedPtr msg) {
++  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "local_planner", "CONTROL_COMPUTE", 0.5);
++  diagnostic_work.observe([&] {
++    const auto & p = msg->robot_pose.position;
++    const auto & q = msg->robot_pose.orientation;
++    const auto & target = msg->target_pose.position;
++    const bool finite = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
++      std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w) &&
++      std::isfinite(target.x) && std::isfinite(target.y) && std::isfinite(target.z) &&
++      std::isfinite(msg->target_speed);
++    diagnostic_work.condition("decider_input_finite", finite, "LP", "NON_FINITE_DECIDER_INPUT",
++      "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
++      {{"scope", "finite_geometry_and_speed_only; no_request_pairing_or_age_claim"},
++       {"source_stamp_sec", std::to_string(msg->header.stamp.sec)},
++       {"source_stamp_nanosec", std::to_string(msg->header.stamp.nanosec)}});
++  });
+   std::lock_guard<std::mutex> lock(movebase_interface_mutex_);
+ 
+   // 快照到达标志（短临界区，避免与 controlFeedbackCallback 死锁）
+@@ -7919,6 +7984,7 @@ void LocalPathPlanner::onDeciderOutput(
+   if (ctrl_reached_snap) {
+ 	  LOG(INFO) << "[onDeciderOutput] control_reached_=true，跳过 computeVelocityCommands "
+ 		  << "与 publishTrajectoryInfos（控制模块已自行停车）";
++    diagnostic_work.complete("OK", "CONTROL_REACHED_IDLE");
+     return;
+   }
+ 
+@@ -7931,6 +7997,7 @@ void LocalPathPlanner::onDeciderOutput(
+   // 检查global_plan是否为空
+   if (global_plan_.empty()) {
+ 	  LOG(WARNING) << "[onDeciderOutput] global_plan_为空! 跳过computeVelocityCommands";
++    diagnostic_work.complete("OK", "EMPTY_PATH_WAITING");
+     return;
+   }
+ 
+@@ -7987,6 +8054,21 @@ void LocalPathPlanner::onDeciderOutput(
+       LOG(WARNING) << "[onDeciderOutput] computeVelocityCommands失败, 已发布零速轨迹: error_code=" << error_code_ << ", goal_reached=" << goal_reached_ << ", e_stop=" << e_stop_ << ", risk=" << risk_ << ", locate_state=" << locate_state_;
+   }
+   publishControlResult(compute_ok);
++  diagnostic_work.observe([&] {
++    const int code = ctrl_error_code_snapshot_;
++    const bool known = code == 0 || code == 3 || code == 4 || code == 5 || code == 6 ||
++      code == 7 || code == 8 || code == 12 || code == 14 || code == 18 || code == 100;
++    const char * health = !known ? "UNKNOWN" : (code == 100 ? "FAULT" :
++      ((code == 3 || code == 12 || code == 14) ? "DEGRADED" : "OK"));
++    diagnostic_work.complete(health, compute_ok ? "COMPUTE_SUCCEEDED" : "COMPUTE_FAILED",
++      "LP", code == 0 || !known ? "" : std::to_string(code),
++      code ? "原控制计算错误快照；停车/取消与模块异常分别记录" : "",
++      {{"compute_sequence", std::to_string(ctrl_compute_sequence_)},
++       {"original_error_code", std::to_string(code)},
++       {"compute_success", compute_ok ? "true" : "false"},
++       {"cancel_active", task_cancel_active_ ? "true" : "false"},
++       {"pause_active", task_pause_active_ ? "true" : "false"}}, true, "control_result");
++  });
+ }
+ 
+ // ===========================================================================
+@@ -8186,6 +8268,7 @@ void LocalPathPlanner::publishTrajectoryInfos() {
+   traj_msg.task_type = task_type_msg;
+   // ========== 发布 ==========
+   trajectory_infos_pub_->publish(traj_msg);
++  local_path_planner_diagnostics::observePublishedTrajectory(module_diagnostics_, traj_msg);
+ }
+ 
+ void LocalPathPlanner::publishZeroVelocityTrajectory() {
+@@ -8253,6 +8336,7 @@ void LocalPathPlanner::publishZeroVelocityTrajectory() {
+ 	                     /*zero_velocity=*/true);
+ 
+ 	trajectory_infos_pub_->publish(traj_msg);
++	local_path_planner_diagnostics::observePublishedTrajectory(module_diagnostics_, traj_msg);
+ 	LOG(INFO) << "[publishZeroVelocityTrajectory] 已发布零速轨迹，on_extension="
+ 	          << on_extension << ", start_index=" << start_index
+ 	          << ", 点数=" << point_count;
+diff --git a/ws/src/messages/carla_sim_msgs/CMakeLists.txt b/ws/src/messages/carla_sim_msgs/CMakeLists.txt
+index 2a783a8..741b3d7 100644
+--- a/ws/src/messages/carla_sim_msgs/CMakeLists.txt
++++ b/ws/src/messages/carla_sim_msgs/CMakeLists.txt
+@@ -5,8 +5,20 @@ find_package(ament_cmake REQUIRED)
+ find_package(rosidl_default_generators REQUIRED)
+ find_package(geometry_msgs REQUIRED)
+ find_package(std_msgs REQUIRED)
++find_package(rcl REQUIRED)
++find_package(rmw REQUIRED)
++find_package(rclcpp REQUIRED)
++
++# Compatibility bridge for Humble rclpy's missing per-message publisher GID.
++add_library(et7_diagnostic_take SHARED diagnostic_take.c)
++ament_target_dependencies(et7_diagnostic_take rcl rmw)
++install(TARGETS et7_diagnostic_take LIBRARY DESTINATION lib)
+ 
+ rosidl_generate_interfaces(${PROJECT_NAME}
++  "msg/DiagnosticIssue.msg"
++  "msg/ModuleLaunchIdentity.msg"
++  "msg/ModuleLaunchIdentityArray.msg"
++  "msg/ModuleHealth.msg"
+   "msg/ControlCommand.msg"
+   "msg/AppliedControl.msg"
+   "msg/ControlLease.msg"
+@@ -39,5 +51,23 @@ rosidl_generate_interfaces(${PROJECT_NAME}
+   DEPENDENCIES geometry_msgs std_msgs
+ )
+ 
+-ament_export_dependencies(rosidl_default_runtime)
++rosidl_get_typesupport_target(et7_typesupport ${PROJECT_NAME} rosidl_typesupport_cpp)
++add_library(et7_diagnostic_source SHARED diagnostic_source.cpp)
++target_compile_features(et7_diagnostic_source PRIVATE cxx_std_17)
++target_include_directories(et7_diagnostic_source PUBLIC
++  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
++  $<INSTALL_INTERFACE:include>)
++ament_target_dependencies(et7_diagnostic_source rclcpp)
++target_link_libraries(et7_diagnostic_source "${et7_typesupport}")
++install(TARGETS et7_diagnostic_source EXPORT export_et7_source LIBRARY DESTINATION lib)
++install(DIRECTORY include/ DESTINATION include)
++ament_export_targets(export_et7_source HAS_LIBRARY_TARGET)
++ament_export_dependencies(rosidl_default_runtime rclcpp)
++if(BUILD_TESTING)
++  find_package(ament_cmake_gtest REQUIRED)
++  ament_add_gtest(diagnostic_source_test test/diagnostic_source_test.cpp TIMEOUT 60)
++  target_compile_features(diagnostic_source_test PRIVATE cxx_std_17)
++  target_link_libraries(diagnostic_source_test et7_diagnostic_source)
++  ament_target_dependencies(diagnostic_source_test rclcpp)
++endif()
+ ament_package()
+diff --git a/ws/src/messages/carla_sim_msgs/package.xml b/ws/src/messages/carla_sim_msgs/package.xml
+index ab760a3..db92b41 100644
+--- a/ws/src/messages/carla_sim_msgs/package.xml
++++ b/ws/src/messages/carla_sim_msgs/package.xml
+@@ -10,7 +10,11 @@
+   <build_depend>rosidl_default_generators</build_depend>
+   <depend>geometry_msgs</depend>
+   <depend>std_msgs</depend>
++  <depend>rcl</depend>
++  <depend>rclcpp</depend>
++  <depend>rmw</depend>
+   <exec_depend>rosidl_default_runtime</exec_depend>
++  <test_depend>ament_cmake_gtest</test_depend>
+   <member_of_group>rosidl_interface_packages</member_of_group>
+ 
+   <export>
+diff --git a/ws/src/move_base/CMakeLists.txt b/ws/src/move_base/CMakeLists.txt
+index 9408300..14d24ed 100755
+--- a/ws/src/move_base/CMakeLists.txt
++++ b/ws/src/move_base/CMakeLists.txt
+@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
+ # 查找依赖包
+ find_package(ament_cmake REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ find_package(rclcpp_action REQUIRED)
+ find_package(rclcpp_components REQUIRED)
+ find_package(tf2 REQUIRED)
+@@ -76,6 +77,7 @@ target_link_libraries(${PROJECT_NAME}_core
+ )
+ 
+ ament_target_dependencies(${PROJECT_NAME}_core
++  carla_sim_msgs
+   rclcpp
+   rclcpp_action
+   rclcpp_components
+@@ -158,4 +160,4 @@ endif()
+ # ament_export_dependencies(ld_planning_msgs)
+ 
+ # 导出
+-ament_package()
+\ No newline at end of file
++ament_package()
+diff --git a/ws/src/move_base/include/move_base/move_base.h b/ws/src/move_base/include/move_base/move_base.h
+index 2c2605b..3bb7ded 100755
+--- a/ws/src/move_base/include/move_base/move_base.h
++++ b/ws/src/move_base/include/move_base/move_base.h
+@@ -89,6 +89,7 @@
+ 
+ #include "heart_beat_publisher.h"
+ #include <rclcpp/rclcpp.hpp>
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ 
+ namespace move_base_ros2
+ {
+@@ -202,6 +203,7 @@ public:
+   void set_node_status(communication_msgs::NodeStatus status);
+ 
+ private:
++  std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+   // Action 服务器相关
+   rclcpp_action::Server<MoveBaseAction>::SharedPtr action_server_;
+   rclcpp_action::GoalResponse handle_goal(
+@@ -237,7 +239,7 @@ private:
+   };
+ 
+   // execute_cb 拆分出的子函数
+-  ExecAction check_interrupts(ExecuteContext & ctx);
++  ExecAction check_interrupts(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic);
+   bool plan_global_path(ExecuteContext & ctx);
+   bool update_local_plan(ExecuteContext & ctx);
+   ExecAction setup_control_plan(ExecuteContext & ctx);
+@@ -476,4 +478,4 @@ private:
+ 
+ }  // namespace move_base_ros2
+ 
+-#endif  // MOVE_BASE__MOVE_BASE_H_
+\ No newline at end of file
++#endif  // MOVE_BASE__MOVE_BASE_H_
+diff --git a/ws/src/move_base/package.xml b/ws/src/move_base/package.xml
+index 5d2f67a..2a91641 100755
+--- a/ws/src/move_base/package.xml
++++ b/ws/src/move_base/package.xml
+@@ -21,6 +21,7 @@
+ 
+   <!-- 编译和运行时依赖 -->
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+   <depend>rclcpp_action</depend>
+   <depend>rclcpp_components</depend>
+   <depend>tf2</depend>
+diff --git a/ws/src/move_base/src/move_base.cpp b/ws/src/move_base/src/move_base.cpp
+index 62ceaeb..8ca8cb5 100755
+--- a/ws/src/move_base/src/move_base.cpp
++++ b/ws/src/move_base/src/move_base.cpp
+@@ -221,6 +221,7 @@ bool addPoints(sta_nav_msgs::msg::Curve & curve)
+ MoveBase::MoveBase(const rclcpp::NodeOptions & options)
+ : Node("move_base", options)
+ {
++  try {module_diagnostics_ = et7_diagnostics::Source::create(*this, "move_base", {{"move_base", 0.0}, {"decider", 0.0}});} catch (...) {}
+   ispause_ = false;
+   isreset_ = true;
+   isstop_ = false;
+@@ -576,6 +577,10 @@ MoveBase::MoveBase(const rclcpp::NodeOptions & options)
+ 
+   RCLCPP_INFO(this->get_logger(), "init over");
+   LOG(INFO) << "init over";
++  et7_diagnostics::Work initialized(module_diagnostics_, "move_base", "INITIALIZATION", 0.0, false);
++  initialized.complete("OK", "INITIALIZED_IDLE");
++  et7_diagnostics::Work decider_idle(module_diagnostics_, "decider", "INITIALIZATION", 0.0, false);
++  decider_idle.complete("OK", "NOT_CALLED_IDLE");
+ }
+ 
+ MoveBase::~MoveBase()
+@@ -2406,12 +2411,13 @@ void MoveBase::finish_canceled_goal(ExecuteContext & ctx, const char * reason)
+   planning_input_pub_->publish(planning_input);
+ }
+ 
+-ExecAction MoveBase::check_interrupts(ExecuteContext & ctx)
++ExecAction MoveBase::check_interrupts(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic)
+ {
+   if (!get_robot_pose(ctx.robot_pose)) {
+     RCLCPP_INFO(this->get_logger(), "can not getRobotPose");
+     LOG(INFO) << "can not getRobotPose";
+     publish_zero_velocity("no_pose");
++    diagnostic.phase("TF_UNAVAILABLE", 0.0);
+     return ExecAction::SKIP_CYCLE;
+   }
+ 
+@@ -2442,6 +2448,7 @@ ExecAction MoveBase::check_interrupts(ExecuteContext & ctx)
+ 
+   if (nav_pause_signal_) {
+     publish_zero_velocity("nav_pause");
++    diagnostic.phase("LEGAL_NAV_PAUSE_LOOP", 0.5);
+     return ExecAction::SKIP_CYCLE;
+   }
+ 
+@@ -2688,6 +2695,9 @@ ExecAction MoveBase::setup_control_plan(ExecuteContext & ctx)
+ 
+ void MoveBase::run_control_cycle(ExecuteContext & ctx)
+ {
++  // The original 500 ms deadline bounds only the PlanningResult wait below,
++  // not this whole cycle (which also runs decider and other processing).
++  et7_diagnostics::Work diagnostic_work(module_diagnostics_, "move_base", "CONTROL_CYCLE", 0.0);
+   ctx.compute_velocity_command = false;
+   ctx.setlimitok = false;
+   ctx.error_code = ErrorCode::ERROR_NONE;
+@@ -2713,6 +2723,7 @@ void MoveBase::run_control_cycle(ExecuteContext & ctx)
+   nav_limit_pub_->publish(ctx.c_limit);
+ 
+   if (ctx.control_type != CONTROL_TYPE_AUTO_PURSUIT) {
++    diagnostic_work.complete("UNKNOWN", "UNIMPLEMENTED_CONTROL_TYPE");
+     return;
+   }
+ 
+@@ -2777,6 +2788,8 @@ void MoveBase::run_control_cycle(ExecuteContext & ctx)
+     RCLCPP_ERROR(this->get_logger(), "move_base:PlanningResult timeout, skip this cycle");
+     LOG(ERROR) << "move_base:PlanningResult timeout, skip this cycle";
+     ctx.error_code = ErrorCode::ERROR_PLANNING_TIMEOUT;
++    diagnostic_work.complete("DEGRADED", "DEPENDENCY_TIMEOUT", "MB", "9",
++      "原PlanningResult等待500ms超时；心跳不证明计算进展", {}, false, "planning_response");
+     return;
+   }
+ 
+@@ -2833,6 +2846,7 @@ void MoveBase::run_control_cycle(ExecuteContext & ctx)
+       // 设置 error_code 为特殊值让调用方知道需要 return
+       ctx.error_code = ErrorCode::ERROR_ACTION_OVER;
+     }
++    diagnostic_work.complete("OK", "STAGE_OR_TASK_FINISHED", "", "", "", {}, false, "planning_response");
+     return;
+   }
+ 
+@@ -2894,7 +2908,16 @@ void MoveBase::run_control_cycle(ExecuteContext & ctx)
+ 
+     RCLCPP_INFO(this->get_logger(), "move_base:setDeciderInput from PlanningResult");
+     LOG(INFO) << "move_base:setDeciderInput from PlanningResult";
++    et7_diagnostics::Work decider_work(module_diagnostics_, "decider", "SCENE_DECIDER", 0.5);
+     DecisionOutput decision_output = g_scene_decider.SceneDeciderProcess(); // 获取决策器处理结果
++    decider_work.observe([&] {
++      const bool valid = std::isfinite(decision_output.target_point_x) &&
++        std::isfinite(decision_output.target_point_y) && std::isfinite(decision_output.target_speed);
++      decider_work.complete(valid ? "OK" : "FAULT", "RETURNED", "DECIDER",
++        valid ? "" : "NON_FINITE_OUTPUT", valid ? "" : "实际决策输出非有限；未修改原输出",
++        {{"target_speed", std::to_string(decision_output.target_speed)},
++         {"emergency_brake", decision_output.emergency_brake ? "true" : "false"}}, true, "finite_output");
++    });
+     RCLCPP_INFO(this->get_logger(), "move_base:SceneDeciderProcess");
+     LOG(INFO) << "move_base:SceneDeciderProcess";
+ 
+@@ -2927,6 +2950,11 @@ void MoveBase::run_control_cycle(ExecuteContext & ctx)
+     RCLCPP_INFO(this->get_logger(), "move_base:published DeciderOutput");
+     LOG(INFO) << "move_base:published DeciderOutput";
+   }
++  diagnostic_work.observe([&] {
++    diagnostic_work.complete("OK", "CYCLE_COMPLETED", "", "", "",
++      {{"original_error_code", std::to_string(static_cast<int>(ctx.error_code))},
++       {"request_pairing", "NOT_PROVEN_OR_CHANGED"}}, true, "planning_response");
++  });
+ }
+ 
+ void MoveBase::handle_control_error(ExecuteContext & ctx)
+@@ -3083,6 +3111,10 @@ void MoveBase::handle_control_error(ExecuteContext & ctx)
+ 
+ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+ {
++  // Only this execution thread advances task stages. Unmeasured computation
++  // stays UNKNOWN; a long legal wait is assessed by real 10 Hz loop progress,
++  // not by its total duration. The 0.5 s loop gate remains a candidate budget.
++  et7_diagnostics::Work task_diagnostic(module_diagnostics_, "move_base", "TASK_EXECUTION", 0.0);
+   const auto goal = goal_handle->get_goal();
+ 
+   is_nav_ = true;
+@@ -3102,8 +3134,12 @@ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+ 
+   while (rclcpp::ok() && !goal_handle->is_canceling() && running_) {
+     // 1. 中断检查（位姿获取、取消、暂停等）
+-    auto action = check_interrupts(ctx);
+-    if (action == ExecAction::EXIT_FUNC) return;
++    task_diagnostic.phase("CHECK_INTERRUPTS_AND_TF", 0.0);
++    auto action = check_interrupts(ctx, task_diagnostic);
++    if (action == ExecAction::EXIT_FUNC) {
++      task_diagnostic.complete("OK", "TASK_RETURNED_FROM_INTERRUPT_BRANCH");
++      return;
++    }
+     if (action == ExecAction::SKIP_CYCLE) { 
+       r.sleep(); 
+       continue; 
+@@ -3113,6 +3149,7 @@ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+     if (ctx.need_delay_time) {
+       double obstime = (this->now() - ctx.delay_start_time).seconds();
+       if (obstime < ctx.delay_time) {
++        task_diagnostic.phase("LEGAL_DELAY_WAIT_LOOP", 0.5);
+         publish_zero_velocity("wait");
+         r.sleep();
+         continue;
+@@ -3123,15 +3160,21 @@ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+ 
+     // 3. 全局路径规划
+     if (ctx.updateglobalplan) {
+-      if (!plan_global_path(ctx)) return;
++      task_diagnostic.phase("GLOBAL_PLAN_SEQUENCE_UNMEASURED", 0.0);
++      if (!plan_global_path(ctx)) {
++        task_diagnostic.complete("OK", "TASK_RETURNED_FROM_GLOBAL_PLAN_BRANCH");
++        return;
++      }
+     }
+ 
+     // 4. 设置局部目标
++    task_diagnostic.phase("SET_LOCAL_GOAL_UNMEASURED", 0.0);
+     if (currentcurve_ < 0 || currentcurve_ >= static_cast<int>(ctx.global_path.curves.size())) {
+       RCLCPP_ERROR(this->get_logger(), "currentcurve_ out of range: %d / %zu",
+                    currentcurve_.load(), ctx.global_path.curves.size());
+       LOG(ERROR) << "currentcurve_ out of range: " << (currentcurve_.load()) << " / " << (ctx.global_path.curves.size());
+       ctx.goal_handle->abort(std::make_shared<MoveBaseAction::Result>());
++      task_diagnostic.complete("UNKNOWN", "TASK_ABORTED_CURVE_INDEX_OUT_OF_RANGE");
+       return;
+     }
+     ctx.local_goal.position = ctx.global_path.curves[currentcurve_].endnode.point;
+@@ -3139,7 +3182,11 @@ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+ 
+     // 5. 局部路径更新
+     if (ctx.updatelocalplan) {
+-      if (!update_local_plan(ctx)) return;
++      task_diagnostic.phase("LOCAL_PLAN_SEQUENCE_UNMEASURED", 0.0);
++      if (!update_local_plan(ctx)) {
++        task_diagnostic.complete("OK", "TASK_RETURNED_FROM_LOCAL_PLAN_BRANCH");
++        return;
++      }
+     }
+ 
+     // 6. 仅规划模式
+@@ -3151,39 +3198,53 @@ void MoveBase::execute_cb(const std::shared_ptr<GoalHandleMoveBase> goal_handle)
+       auto result = std::make_shared<MoveBaseAction::Result>();
+       result->finsh = true;
+       goal_handle->succeed(result);
++      task_diagnostic.complete("OK", "PLAN_ONLY_SUCCEEDED");
+       return;
+     }
+ 
+     // 7. 设置控制轨迹
+     if (ctx.setcontrolplan) {
++      task_diagnostic.phase("SET_CONTROL_PLAN_UNMEASURED", 0.0);
+       auto act = setup_control_plan(ctx);
+-      if (act == ExecAction::EXIT_FUNC) return;
++      if (act == ExecAction::EXIT_FUNC) {
++        task_diagnostic.complete("OK", "TASK_RETURNED_FROM_SET_CONTROL_BRANCH");
++        return;
++      }
+       if (act == ExecAction::SKIP_CYCLE) { 
++        task_diagnostic.phase("LEGAL_CONTROL_PLAN_WAIT_LOOP", 0.5);
+         r.sleep(); 
+         continue; 
+       }
+     }
+ 
+     // 8. 控制循环（PlanningInput → PlanningResult → Decider）
++    task_diagnostic.phase("CONTROL_CYCLE_UNMEASURED", 0.0);
+     run_control_cycle(ctx);
+     if (locate_reached_){
+       locate_reached_ = false;
+       continue;
+     }   // 到达局部终点
+-    if (ctx.error_code == ErrorCode::ERROR_ACTION_OVER) return;  // action over, 已在 run_control_cycle 中 succeed
++    if (ctx.error_code == ErrorCode::ERROR_ACTION_OVER) {
++      task_diagnostic.complete("OK", "ACTION_OVER_FROM_ORIGINAL_CONTROL_BRANCH");
++      return;  // action over, 已在 run_control_cycle 中 succeed
++    }
+ 
+     // 9. 错误处理与速度发布
++    task_diagnostic.phase("HANDLE_CONTROL_RESULT_UNMEASURED", 0.0);
+     handle_control_error(ctx);
+ 
++    task_diagnostic.phase("CONTROL_LOOP_SLEEP", 0.5);
+     r.sleep();
+   }
+ 
+   // 节点关闭或任务取消
++  task_diagnostic.phase("TASK_FINALIZATION_UNMEASURED", 0.0);
+   if (goal_handle->is_canceling()) {
+     finish_canceled_goal(ctx, "goal handle is canceling");
+   } else {
+     goal_handle->abort(std::make_shared<MoveBaseAction::Result>());
+   }
++  task_diagnostic.complete("OK", "TASK_TERMINAL_BRANCH_RETURNED");
+ }
+ 
+ bool MoveBase::request_unstop_path(
+diff --git a/ws/src/route_map_server/CMakeLists.txt b/ws/src/route_map_server/CMakeLists.txt
+index 1d27f22..7b74635 100755
+--- a/ws/src/route_map_server/CMakeLists.txt
++++ b/ws/src/route_map_server/CMakeLists.txt
+@@ -13,6 +13,7 @@ endif()
+ # Find dependencies
+ find_package(ament_cmake REQUIRED)
+ find_package(rclcpp REQUIRED)
++find_package(carla_sim_msgs REQUIRED)
+ find_package(geo_lib REQUIRED)
+ find_package(route_map_srvs REQUIRED)
+ find_package(communication_msgs REQUIRED)
+@@ -42,6 +43,7 @@ add_executable(route_map_server
+ 
+ ament_target_dependencies(route_map_server
+     rclcpp
++    carla_sim_msgs
+     geo_lib
+     route_map_srvs
+     communication_msgs
+@@ -89,6 +91,7 @@ if(BUILD_TESTING)
+     )
+     ament_target_dependencies(route_map_test
+         rclcpp
++        carla_sim_msgs
+         geo_lib
+         route_map_srvs
+         communication_msgs
+@@ -112,6 +115,7 @@ if(BUILD_TESTING)
+     )
+     ament_target_dependencies(map_server_test
+         rclcpp
++        carla_sim_msgs
+         geo_lib
+         route_map_srvs
+         communication_msgs
+diff --git a/ws/src/route_map_server/include/map_server.h b/ws/src/route_map_server/include/map_server.h
+index 06c6046..93e296d 100755
+--- a/ws/src/route_map_server/include/map_server.h
++++ b/ws/src/route_map_server/include/map_server.h
+@@ -2,6 +2,7 @@
+ #define __MAP_SERVER_H__
+ 
+ #include <rclcpp/rclcpp.hpp>
++#include <carla_sim_msgs/diagnostic_source.hpp>
+ #include <memory>
+ #include <vector>
+ #include "route_map.h"
+@@ -20,6 +21,7 @@ public:
+     MapServer();
+ 
+ private:
++    std::shared_ptr<et7_diagnostics::Source> module_diagnostics_;
+     // Map publisher
+     rclcpp::Publisher<sta_nav_msgs::msg::GeometryGraph>::SharedPtr _map_pub;
+ 
+diff --git a/ws/src/route_map_server/package.xml b/ws/src/route_map_server/package.xml
+index 6b796a2..e2cfa9a 100755
+--- a/ws/src/route_map_server/package.xml
++++ b/ws/src/route_map_server/package.xml
+@@ -9,6 +9,7 @@
+   <buildtool_depend>ament_cmake</buildtool_depend>
+ 
+   <depend>rclcpp</depend>
++  <depend>carla_sim_msgs</depend>
+   <depend>std_msgs</depend>
+   <depend>geometry_msgs</depend>
+   <depend>sta_nav_msgs</depend>
+diff --git a/ws/src/route_map_server/src/map_server.cpp b/ws/src/route_map_server/src/map_server.cpp
+index 5c7996c..8bb28e9 100755
+--- a/ws/src/route_map_server/src/map_server.cpp
++++ b/ws/src/route_map_server/src/map_server.cpp
+@@ -5,6 +5,8 @@
+ 
+ MapServer::MapServer() : rclcpp::Node("route_map_server")
+ {
++    try {module_diagnostics_ = et7_diagnostics::Source::create(*this, "map_server", {{"map_server", 2.0}});} catch (...) {}
++    et7_diagnostics::Work work(module_diagnostics_, "map_server", "LOAD_MAP", 2.0, false);
+     this->declare_parameter("continuously_pub_map", true);
+     this->declare_parameter("last_map_path", "/opt/leador/maps/last_map.txt");
+     this->declare_parameter("map_root", "/opt/leador/maps");
+@@ -46,18 +48,27 @@ MapServer::MapServer() : rclcpp::Node("route_map_server")
+ 
+     // 定时器：1秒周期，发布心跳 + 检测文件变更 + 发布地图
+     _1s_timer = this->create_wall_timer(std::chrono::milliseconds(1000), std::bind(&MapServer::heartbeatLoop, this));
++    work.observe([&] {
++    work.complete(_route_map && _route_map->isLoaded() ? "OK" : "FAULT", "INITIALIZED",
++                  "MAP", _route_map && _route_map->isLoaded() ? "" : "MAP_LOAD_FAILED",
++                  _route_map ? _route_map->getError() : "原地图对象不存在", {}, false, "map_availability");
++    });
+ }
+ 
+ bool MapServer::serverCallback(
+     const std::shared_ptr<route_map_srvs::srv::GetRouteMap::Request>,
+     std::shared_ptr<route_map_srvs::srv::GetRouteMap::Response> res)
+ {
++    et7_diagnostics::Work work(module_diagnostics_, "map_server", "GET_MAP", 2.0);
+     //std::cout << "[route_map_server]: 服务请求" << std::endl;
+     //LOG(INFO) << "[route_map_server]: 服务请求";
+     if (!_route_map)
+     {
+         std::cout << "[route_map_server]: 不存在地图" << std::endl;
+         LOG(ERROR) << "[route_map_server]: 不存在地图";
++        work.observe([&] {
++        work.complete("DEGRADED", "REQUEST_FAILED", "MAP", "MAP_UNAVAILABLE", "原地图服务无法返回已加载地图", {}, false, "map_availability");
++        });
+         return false;
+     }
+     if (!_route_map->isLoaded())
+@@ -65,16 +76,25 @@ bool MapServer::serverCallback(
+         std::cout << "[route_map_server]: 地图数据未加载成功: " << _route_map->getError() << std::endl;
+         LOG(ERROR) << "[route_map_server]: 地图数据未加载成功: " << _route_map->getError();
+         res->routemap = _route_map->getMapData().graph;
++        work.observe([&] {
++        work.complete("DEGRADED", "REQUEST_FAILED", "MAP", "MAP_UNAVAILABLE", "原地图服务无法返回已加载地图", {}, false, "map_availability");
++        });
+         return false;
+     }
+     //std::cout << "[route_map_server]: 返回地图数据" << std::endl;
+     //LOG(INFO) << "[route_map_server]: 返回地图数据";
+     res->routemap = _route_map->getMapData().graph;
++    work.observe([&] {
++    work.complete("OK", "REQUEST_SUCCEEDED", "", "", "",
++                  {{"nodes", std::to_string(res->routemap.nodes.size())},
++                   {"edges", std::to_string(res->routemap.edges.size())}}, true, "map_availability");
++    });
+     return true;
+ }
+ 
+ void MapServer::heartbeatLoop()
+ {
++    et7_diagnostics::Work work(module_diagnostics_, "map_server", "MAP_PUBLISH", 2.0, false);
+     auto hb = communication_msgs::HeartBeatPublisher::getInstance();
+     if (hb->isInitialized())
+     {
+@@ -90,6 +110,13 @@ void MapServer::heartbeatLoop()
+     {
+         _map_pub->publish(_route_map->getMapData().graph);
+     }
++    work.observe([&] {
++    work.complete(_route_map && _route_map->isLoaded() ? "OK" : "FAULT", "MAP_POLL_COMPLETE",
++                  "MAP", _route_map && _route_map->isLoaded() ? "" : "MAP_LOAD_FAILED",
++                  _route_map ? _route_map->getError() : "原地图对象不存在",
++                  {{"continuous_publish", _continuously_pub_map ? "true" : "false"}},
++                  _route_map && _continuously_pub_map, "map_availability");
++    });
+ }
+ 
+ communication_msgs::NodeStatus MapServer::getHeartbeatStatus() const

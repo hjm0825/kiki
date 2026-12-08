@@ -1,0 +1,19 @@
+...F.....                                                                [100%]
+=================================== FAILURES ===================================
+_ test_infeasible_vehicle_turns_rejected_before_spawning[route2-3.141592653589793] _
+
+route = ((0.0, 0.0), (5.0, 0.0)), yaw = 3.141592653589793
+
+    @pytest.mark.parametrize('route,yaw',[
+        (((0.,0.),(3.,0.),(3.,3.)),0.),
+        (((0.,0.),(5.,0.),(0.,0.)),0.),
+        (((0.,0.),(5.,0.)),math.pi),
+    ])
+    def test_infeasible_vehicle_turns_rejected_before_spawning(route,yaw):
+>       with pytest.raises(ValueError,match='MOTION_ROUTE_INFEASIBLE'):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+ws/src/carla_sim_adapter/test/test_motion_route.py:27: Failed
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_motion_route.py::test_infeasible_vehicle_turns_rejected_before_spawning[route2-3.141592653589793]
+1 failed, 8 passed in 0.49s

@@ -1,0 +1,71 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-closeout-proposal",
+  "date": "2026-11-02",
+  "status": "READY_PENDING_KNOWN_LIMIT_ACCEPTANCE",
+  "verified": {
+    "build": {
+      "packages": 28,
+      "result": "PASS",
+      "evidence": "final-build.log"
+    },
+    "adapter_tests": {
+      "passed": 1004,
+      "evidence": "repair-full-tests.xml"
+    },
+    "physical_and_services": [
+      "analysis/road02-independent-review.json",
+      "endpoint-analysis/independent-final-review.json",
+      "analysis/reverse01-independent-review.json",
+      "analysis/writer180-physical-review.json"
+    ],
+    "concurrent180": {
+      "seconds": 180.00291850300073,
+      "evidence": "writer180-analysis/independent-final-review.json"
+    },
+    "soak": {
+      "seconds": 1800.001229841,
+      "effective_activity_seconds": 601.4518849009992,
+      "continuous_frames": 36000,
+      "task_archives": 10,
+      "motion_archives": 4,
+      "evidence": [
+        "soak-final-01/fixed-window-audit.json",
+        "soak-final-01/archive-activity-audit.json",
+        "analysis/soak-final-raw-review.json",
+        "soak-final-analysis/independent-final-review.json",
+        "soak-final-01/final-review.json"
+      ]
+    },
+    "visual": "user-visual-acceptance.json",
+    "identity": "860source/254installed files unchanged across new180 and final30min; plan unchanged; owned session stopped"
+  },
+  "performance_policy": {
+    "completion_p95_ms": 80.998668,
+    "original75ms_met": false,
+    "current_result": "observation per user-approved2026-11-02 policy; no arbitrary replacement threshold",
+    "tick_p95_ms": 35.93350699975417,
+    "original_tick_gate_ms": 50
+  },
+  "known_limit_for_decision": {
+    "id": "ET7-63-MOTION-COMMIT-STALL",
+    "severity": "medium simulation availability/continuity",
+    "history": "combined02 motion commit progress stopped approximately0.75s; original0.5s safety gate stopped and latched affected motionFAULT; simultaneous7 ego stale_trajectory frames later recovered, common cause unproven",
+    "integrity_and_control": "motion archive complete2427continuous frames/zero drops; no dangerous-control or data-loss evidence; originalcleanup/objectdelete/maprestore succeeded",
+    "unknown": "internal delay cause and recurrence probability; cannot claim repaired by diagnostics or later passing tests",
+    "recovery": "retain failed archive, end affected work, use original stop/delete/reset-and-reconfigure or restart/load recovery; no automatic resume/no bypass of latchedFAULT; exact same-object fault-reset-restart not newly retested",
+    "current_scope": "new180concurrent and newfixed30min passed their declared checks; do not erase originalFAILED",
+    "policy_review": "acceptance-impact-review.json"
+  },
+  "other_boundaries": [
+    "Historical6lint failures retained;17native functional targets apply to unchanged sources",
+    "IntentionalCANCELED soak tasks are not natural arrival or obstacle-stop successes; those use dedicated evidence",
+    "Reverse current-service field exchange plus downstream unchanged code evidence; no claim of new reverse physical task",
+    "Historical native algorithm failures retain original attribution and approved separate scope",
+    "No new tests planned without new evidence or user direction; no raw deletion/archive/Git commit/push"
+  ],
+  "remaining": [
+    "One explicit user decision accepting known actual interruption scope"
+  ],
+  "retention": "README and future evidence-manifest.json; local raw evidence is not copied by Git indices"
+}

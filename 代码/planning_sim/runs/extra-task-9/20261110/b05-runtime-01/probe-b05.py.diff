@@ -1,0 +1,185 @@
+--- runs/extra-task-9/20261110/b04-runtime-04/probe-b04.py
++++ runs/extra-task-9/20261110/b05-runtime-01/probe-b05.py
+@@ -1,4 +1,4 @@
+-"""One authorized B04 road-narrowing run using the native decision/control chain.
++"""One authorized B05 obstacle-narrowing run using the native decision/control chain.
+ 
+ Only public scene/task service requests mutate simulation state. No publishers,
+ world ticks, decision injection, control commands or algorithm overrides.
+@@ -29,9 +29,9 @@
+ from ld_local_decision_output_msgs.msg import LocalDecisionFrameMsg, BehaviorDecisionMsg, RoadWidthContextMsg
+ from carla_sim_msgs.msg import (TaskContext, SimStatus, OperationStatus, AppliedControl,
+     MotionStateArray, ObstacleStateArray, VehicleGeometry, ModuleHealth, CollisionEvent)
+-from carla_sim_msgs.srv import StartTask, CancelTask, LoadScene, GetRoadConfiguration
++from carla_sim_msgs.srv import StartTask, CancelTask, LoadScene, SaveScene, UpsertObstacle, GetRoadConfiguration
+ from carla_sim_adapter.scene_core import SceneStore
+-from carla_sim_adapter.map_bundle import load_active_map, load_activation, verify_activation, commit_active_map
++from carla_sim_adapter.map_bundle import load_active_map, verify_activation
+ from carla_sim_adapter.task_recording import rosbag_complete
+ 
+ parser=argparse.ArgumentParser()
+@@ -41,19 +41,16 @@
+ assert os.environ.get('ROS_DOMAIN_ID')=='173' and os.environ.get('ROS_LOCALHOST_ONLY')=='1'
+ out=batch/'run-01';out.mkdir(exist_ok=False)
+ state=root/'runs/.simulation-session'
+-scene_file=root/'scenarios/ET9-B04/scene.json'
++scene_file=root/'scenarios/ET9-B05/scene.json'
+ base_scene=root/'scenarios/ET9-B01/scene.json'
+-assert scene_file.is_file(), 'existing B04 scene required'
+-assert (scene_file.parent/'route-source.json').is_file()
++assert not scene_file.parent.exists(), 'protect existing B05 scene'
+ base_document=SceneStore.load(base_scene)
+-document=SceneStore.load(scene_file)
+-saved=document
+-resources=json.loads((root/'runs/extra-task-9/20261109/b04-runtime-03/scenario-resources.json').read_text())
+-activation=load_activation(root/resources['manifest'])
++document=base_document
++activation=load_active_map(root)
+ verify_activation(activation)
+ assert (activation.identity,activation.map_sha256,activation.xodr_sha256)==(document.map.bundle_id,document.map.effective_sha256,document.map.world_sha256)
+ data={};received={};operations={};counts={};clients={}
+-report=dict(status='STARTING',cases=[],errors=[],scope='D4-R06 existing B04 replay, R05 width fix, one 60m task; separate stopped B01 recovery; no injection',
++report=dict(status='STARTING',cases=[],errors=[],scope='D5 six real cubes, native B05 save/load, one 40m task; separate B01 recovery; no injection',
+             limits=dict(wall_seconds=500,observation_seconds=300,total_bytes=10*1024**3,observation_bytes=512*1024**2))
+ raw=(out/'events.jsonl').open('x');requests=(out/'requests.jsonl').open('x')
+ raw_bytes=0;launcher=node=log=None;task='';epoch=0;case=None;cleanup=False
+@@ -288,7 +285,7 @@
+             sock.settimeout(.3)
+             assert sock.connect_ex(('127.0.0.1',port))==111, 'CARLA port not confirmed refused'
+     assert json.loads((root/'maps/active_map.json').read_text())==json.loads((batch/'active-map-before.json').read_text())
+-    rclpy.init();node=rclpy.create_node('et9_b04_r06_observer')
++    rclpy.init();node=rclpy.create_node('et9_b05_d5_observer')
+     qos=QoSProfile(depth=10,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+     for typ,kind,topic,policy in [
+         (SimStatus,'status','/sim/status',qos),(TaskContext,'context','/sim/task_context',qos),
+@@ -311,7 +308,6 @@
+     while time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.05)
+     assert not any(name in ('carla_runtime','map_switch_supervisor','local_decision_node','carla_scene_manager')
+                    for name,namespace in node.get_node_names_and_namespaces()), 'existing simulation nodes'
+-    commit_active_map(root,activation)
+     assert load_active_map(root)==activation
+     report['selected_map']=json.loads((root/'maps/active_map.json').read_text())
+     log=(out/'launcher.log').open('x');launcher=subprocess.Popen(['/bin/bash',str(root/'start_simulation.sh')],
+@@ -351,8 +347,7 @@
+     road=service(GetRoadConfiguration,'/sim/get_road_configuration',GetRoadConfiguration.Request(),False)
+     assert road.success and road.initialized
+     check_road_base(road)
+-    assert [(x.edge_id,x.left_count,x.right_count,x.lane_width) for x in road.settings]==[
+-        (f'l_{9001+i}',n,n,1.5) for i,n in enumerate((6,1,6))]
++    assert any(x.edge_id=='l_53' and x.left_count==6 and x.right_count==6 and x.lane_width==1.5 for x in road.settings)
+     report['applied_road']=dict(bundle=road.bundle_id,map_sha=road.effective_sha256,world_sha=road.world_sha256,settings=[doc(x) for x in road.settings])
+     client=carla.Client('127.0.0.1',2000);client.set_timeout(3.)
+     world=client.get_world();actors=[];actor_observations=[]
+@@ -374,43 +369,87 @@
+     wait_stationary()
+     physical_sample(client)
+     actual_xml=client.get_world().get_map().to_opendrive()
+-    physical=ET.fromstring(actual_xml);widths={}
+-    geometry=json.loads((activation.manifest_path.parent/'geometry.json').read_text())
+-    for mapping in geometry['edge_mapping']:
+-        road_element=physical.find("road[@id='%s']"%mapping['road_id'])
+-        assert road_element is not None
+-        values=[float(w.attrib['a']) for w in road_element.findall('./lanes/laneSection/left/lane/width')+
+-                road_element.findall('./lanes/laneSection/right/lane/width')]
+-        widths[mapping['edge_id']]=sum(values)
+-    assert widths=={'l_9001':19.5,'l_9002':4.5,'l_9003':19.5}, widths
+-    report['loaded_world_widths']=widths
+     report['loaded_world_xodr_sha256']=hashlib.sha256(actual_xml.encode()).hexdigest()
+     assert report['loaded_world_xodr_sha256']==road.world_sha256
+     current=load_active_map(root)
+     graph=service(GetRouteMap,'/callroutemap',GetRouteMap.Request(),False).routemap
+-    assert len(graph.nodes)==4 and len(graph.edges)==3
++    assert len(graph.nodes)==231 and len(graph.edges)==212
+     (out/'map-service-graph.json').write_text(json.dumps(doc(graph),ensure_ascii=False)+'\n')
+     map_params=service(GetParameters,'/route_map_server/get_parameters',GetParameters.Request(names=['map_file']),False)
+     assert Path(map_params.values[0].string_value).resolve()==current.effective_path
+     report['map_service']=dict(nodes=len(graph.nodes),edges=len(graph.edges),areas=len(graph.areas),map_file=str(current.effective_path),map_sha256=current.map_sha256,world_sha256=current.xodr_sha256)
+     report['scenario_resource_manifest']=str(current.manifest_path.relative_to(root))
+-    assert not saved.obstacles and not saved.dynamic_objects and not saved.task_start_motion_ids
++    report['status']='RESTORING_BASE'
++    wait_stationary()
++    service(LoadScene,'/sim/load_scene',LoadScene.Request(scene_path=str(base_scene)))
++    wait_stationary()
++    assert not data['motions'].objects and not data['obstacles'].obstacles
++    start=base_document.initial_pose;goal=base_document.goal_pose
++    distance=math.hypot(goal.x-start.x,goal.y-start.y)
++    assert abs(distance-40)<.1
++    dx,dy=(goal.x-start.x)/distance,(goal.y-start.y)/distance
++    yaw=math.atan2(dy,dx);expected={}
++    report['status']='CREATING_B05'
++    for longitudinal in (18,20,22):
++        for side in (-1,1):
++            oid=f'et9-b05-{longitudinal}-'+('left' if side==1 else 'right')
++            lateral=side*2.5
++            x,y=start.x+longitudinal*dx-lateral*dy,start.y+longitudinal*dy+lateral*dx
++            expected[oid]=(x,y)
++            request=UpsertObstacle.Request(scene_epoch=data['status'].scene_epoch,obstacle_id=oid,
++                blueprint_id='static.prop.mesh',shape_type='cube',uniform_scale=2.0)
++            request.pose.header.frame_id='map'
++            request.pose.pose.position.x=x;request.pose.pose.position.y=y
++            request.pose.pose.orientation.z=math.sin(yaw/2);request.pose.pose.orientation.w=math.cos(yaw/2)
++            service(UpsertObstacle,'/sim/upsert_obstacle',request)
++    def static_ready():
++        obstacles=data['obstacles']
++        if obstacles.scene_epoch!=data['status'].scene_epoch or len(obstacles.obstacles)!=6:return False
++        if time.monotonic()-received['prediction']>=1.5:return False
++        items={x.obstacle_id:x for x in obstacles.obstacles}
++        if set(items)!=set(expected):return False
++        objects={x.id:x for x in data['prediction'].objects}
++        if len(objects)!=6:return False
++        for oid,item in items.items():
++            if not item.applied or item.actor_id not in objects:return False
++            obj=objects[item.actor_id]
++            if not obj.valid or obj.predicted_trajectory:return False
++        return True
++    def verify_layout():
++        wait(static_ready,10,'six real static inputs')
++        for item in data['obstacles'].obstacles:
++            assert item.shape_type=='cube' and item.uniform_scale==2.0
++            assert all(abs(getattr(item.dimensions,k)-2.0)<1e-6 for k in ('x','y','z'))
++            x,y=expected[item.obstacle_id];p=item.pose.pose.position
++            assert math.hypot(p.x-x,p.y-y)<.01, 'obstacle differs from approved layout'
++            q=item.pose.pose.orientation
++            actual_yaw=math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
++            assert abs(math.atan2(math.sin(actual_yaw-yaw),math.cos(actual_yaw-yaw)))<.01
++        return [doc(x) for x in data['obstacles'].obstacles]
++    report['created_obstacles']=verify_layout()
++    report['layout']=dict(origin=[start.x,start.y],direction=[dx,dy],longitudinal=[18,20,22],
++                         lateral=[-2.5,2.5],cube_side=2.,clear_width=3.,length=6.)
++    scene_file.parent.mkdir(parents=True,exist_ok=False)
++    service(SaveScene,'/sim/save_scene',SaveScene.Request(scene_epoch=data['status'].scene_epoch,output_path=str(scene_file)))
++    saved=SceneStore.load(scene_file)
++    assert len(saved.obstacles)==6 and not saved.dynamic_objects and not saved.task_start_motion_ids
+     assert Path(saved.vehicle_spec_path).resolve()==actual_spec
+     assert saved.map.bundle_id==road.bundle_id
+     report['scene_file']=str(scene_file.relative_to(root));report['scene_sha256']=hashlib.sha256(scene_file.read_bytes()).hexdigest()
+-    report['status']='RESTORING_B04'
++    report['status']='RESTORING_B05'
+     wait_stationary()
+     service(LoadScene,'/sim/load_scene',LoadScene.Request(scene_path=str(scene_file)))
+     wait_stationary()
+     assert data['status'].bundle_id==road.bundle_id
++    report['restored_obstacles']=verify_layout()
+     physical_sample(client)
+-    assert not data['motions'].objects and not data['obstacles'].obstacles
+-    case=dict(name='road_narrow_passage',ld_allow={},lp_allow=set(),trajectory_stamps=set())
++    assert not data['motions'].objects
++    case=dict(name='obstacle_narrow_passage',ld_allow={},lp_allow=set(),trajectory_stamps=set())
+     restored=data['odom'].pose.pose.position
+     case['restored_xy']=[restored.x,restored.y];case['saved_xy']=[saved.initial_pose.x,saved.initial_pose.y]
+     case['restore_error_m']=math.hypot(restored.x-saved.initial_pose.x,restored.y-saved.initial_pose.y)
+     assert case['restore_error_m']<.1
+-    report['status']='RUNNING_B04'
++    report['status']='RUNNING_B05'
+     service(StartTask,'/sim/start_task',StartTask.Request(scene_epoch=data['status'].scene_epoch))
+     wait(terminal,180,'native task terminal observation budget')
+     result=finish_archive(TaskContext.SUCCEEDED)
+@@ -429,7 +468,7 @@
+             if case is not None and not report['cases']:
+                 finish_archive(data['context'].phase_code)
+         except BaseException:report['errors'].append('task cleanup: '+traceback.format_exc())
+-    # Cross-world recovery is a separate stopped/select/start/LoadScene phase.
++    # B01 recovery is a separate stopped/start/LoadScene phase on the same map.
+     if node is not None:node.destroy_node()
+     if rclpy.ok():rclpy.shutdown()
+     raw.close();requests.close()

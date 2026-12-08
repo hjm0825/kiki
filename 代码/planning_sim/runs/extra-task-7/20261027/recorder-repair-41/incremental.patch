@@ -1,0 +1,109 @@
+--- runs/extra-task-7/20261027/recorder-repair-41/before/ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py
+@@ -30,6 +30,7 @@
+     TaskArchive,
+     atomic_json,
+     load_vehicle_footprint,
++    rosbag_complete,
+     sha256_file,
+ )
+ 
+@@ -458,8 +459,7 @@
+         if archive is None:
+             return
+         bag = self._stop_bag()
+-        if (getattr(self, '_module_diagnostics', None) is not None and bag.get('enabled') and
+-                (not bag.get('started') or bag.get('forced_termination') or bag.get('return_code') != 0)):
++        if getattr(self, '_module_diagnostics', None) is not None and not rosbag_complete(bag):
+             self._module_diagnostics.recorder_failure(archive.task_id, 'rosbag final result: ' + repr(bag))
+         try:
+             archive.finalize(
+--- runs/extra-task-7/20261027/recorder-repair-41/before/ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py
+@@ -323,6 +323,15 @@
+         }
+ 
+ 
++def rosbag_complete(bag: dict[str, Any]) -> bool:
++    """Use the same recorder completion rule for diagnostics and saved evidence."""
++    return not bag.get("enabled", False) or bool(
++        bag.get("started", False)
++        and bag.get("return_code") == 0
++        and not bag.get("forced_termination", False)
++    )
++
++
+ def evaluate_acceptance(metrics: dict[str, Any]) -> dict[str, Any]:
+     """Evaluate one task using the fixed S8 per-scenario thresholds."""
+     thresholds = {
+@@ -344,10 +353,7 @@
+         f"dropped={metrics.get('queue_dropped_records')}",
+     )
+     bag = metrics.get("rosbag", {})
+-    bag_ok = not bag.get("enabled", False) or (
+-        bag.get("started", False) and bag.get("return_code") == 0
+-    )
+-    check("rosbag_complete", bag_ok, json.dumps(bag, sort_keys=True))
++    check("rosbag_complete", rosbag_complete(bag), json.dumps(bag, sort_keys=True))
+     check(
+         "no_collision", metrics.get("collision_count") == 0,
+         f"non_ignored={metrics.get('collision_count')}",
+@@ -725,8 +731,13 @@
+                 try:
+                     item = self._queue.get(timeout=0.1)
+                 except queue.Empty:
+-                    if self._closed:
+-                        break
++                    # Empty describes the earlier get(), not the current queue.
++                    # An admitted producer/finalizer may have enqueued meanwhile.
++                    # Once admission is closed under this lock, no new puts can
++                    # race the final empty check; this thread is the sole reader.
++                    with self._admission_lock:
++                        if self._closed and self._queue.empty():
++                            break
+                     continue
+                 if item is None:
+                     self._queue.task_done()
+@@ -809,7 +820,8 @@
+         self._manifest.update({
+             "finished_utc": utc_now(),
+             "outcome": outcome,
+-            "complete": not self._writer_error and self.dropped_records == 0,
++            "complete": (not self._writer_error and self.dropped_records == 0
++                         and rosbag_complete(metrics["rosbag"])),
+             "queue_dropped_records": self.dropped_records,
+         })
+         atomic_json(self.path / "manifest.json", self._manifest)
+--- runs/extra-task-7/20261027/recorder-repair-41/before/ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py
++++ ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py
+@@ -263,3 +263,30 @@
+     rows = [json.loads(row) for row in (archive.path / 'task_events.jsonl').read_text().splitlines()]
+     assert [row['event'] for row in rows] == ['archive_started', 'accepted-after-empty-result', 'archive_finalizing']
+     assert archive._queue.unfinished_tasks == 0
++
++
++@pytest.mark.parametrize('bag, complete', [
++    ({'enabled': False}, True),
++    ({'enabled': True, 'started': False}, False),
++    ({'enabled': True, 'started': True, 'return_code': None}, False),
++    ({'enabled': True, 'started': True, 'return_code': 1}, False),
++    ({'enabled': True, 'started': True, 'return_code': 0}, True),
++    ({'enabled': True, 'started': True, 'return_code': 0, 'forced_termination': True}, False),
++])
++def test_bag_completion_agrees_across_manifest_result_and_health(tmp_path, bag, complete):
++    archive = new_archive(tmp_path)
++    node, diagnostics = node_for(archive)
++    node._stop_bag = lambda: bag
++    TaskRecorderNode._finish_task(node, 'CANCELED', 'bag finalization boundary')
++    diagnostics.recorder_poll(node)
++    manifest = json.loads((archive.path / 'manifest.json').read_text())
++    metrics = json.loads((archive.path / 'metrics.json').read_text())
++    bag_check = next(item for item in metrics['acceptance']['checks']
++                     if item['name'] == 'rosbag_complete')
++    assert manifest['complete'] is complete
++    assert bag_check['passed'] is complete
++    assert ('ARCHIVE_INCOMPLETE' in codes(diagnostics)) is (not complete)
++    assert f"Evidence complete: {'yes' if complete else 'no'}" in (archive.path / 'result.md').read_text()
++    # Complete evidence is independent of whether the driving scenario passed.
++    assert not metrics['acceptance']['passed']
++    assert archive._queue.unfinished_tasks == 0 and not archive._thread.is_alive()

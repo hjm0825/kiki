@@ -1,0 +1,423 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-independent-integration-evidence-review",
+  "date": "2026-11-02",
+  "reviewer": "/root/diagnostic_review",
+  "status": "TEN_PENDING_REQUIREMENTS_SUPPORTED_APPROVED_PLATFORM_SCOPE_NOT_WHOLE_ET7_ACCEPTANCE",
+  "path_basis": "project root",
+  "scope": "T7-02/04/05/06/08/09/10/11/12/13 evidence join only; no production mutation/simulation",
+  "requirements": [
+    {
+      "id": "T7-02",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "32真实A/B三轮几何往返、load/reset/晚Marker；47真实失败→同epoch回滚→人工重试、clock/applied全局单调、8host启退。当前事务/Marker入口保留；62冻结857文件仍完全匹配。",
+      "evidence": [
+        "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+        "runs/extra-task-7/20261102/acceptance-63/baseline-reuse-check.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json"
+      ],
+      "production_callchain": [
+        "supervisor._switch_worker→_stop_data_plane→_start_data_plane(candidate);except→_start_data_plane(previous,previous_epoch,rollback)",
+        "_start_data_plane→DiagnosticAuthority.prepare_start;runtime仍唯一world.tick",
+        "route_visualization DELETEALL+replacement;32/47 late consumer核当前geometry"
+      ],
+      "limits": "停机重启分段，不称物理连续无间隙；历史功能场景+当前回归接线，不宣称旧二进制即当前。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-04",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "53四对象实际故障停稳/锁存拒绝；54重启LoadScene新actor/motion与独立停止；56原生到点后四motion连续5s；62正式四motion原始493/511/331/331帧FINISHED、无丢失且停稳。",
+      "evidence": [
+        "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json",
+        "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+        "runs/extra-task-7/20261029/arrival-motion-56/independent-review.json",
+        "runs/extra-task-7/20261029/arrival-motion-56/checkpoint-56.json",
+        "runs/extra-task-7/20261031/acceptance-62/soak-01/archive-activity-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml"
+      ],
+      "production_callchain": [
+        "ScenarioMotions.before_tick/after_tick独立生命周期；SceneManager.CancelTask仅ego action/context",
+        "通信健康不调用fault reset；新motion身份需显式public restore/start"
+      ],
+      "limits": "原S8 aggregate=false保留；动态障碍原生停车因果属T7-03/DELIVERY11另项。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-05",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "module_applicability落到已执行故障/恢复。45八宿主11源真实退出恢复；业务分支有真实生产方法、DDS、隔离原进程或物理证据，明确层级。",
+      "evidence": [
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml"
+      ],
+      "production_callchain": [
+        "63 tracker9和motion4原方法→Source；scene依赖3/recorder2是Source状态通道，非物理失败注入"
+      ],
+      "limits": "不等于GP52每码物理重注入；精确请求配对等未声明能力仍保留限制。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-06",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "新原包审计：10任务三路径非空→取消清空、无旧task控制；observer取消→下一task/窗末10段均有控制样本且无accepted/throttle/非空路径复活。8宿主跨10task身份相同。32/45–47/54旧源Marker与新actor，60/62档案补全。",
+      "evidence": [
+        "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-raw-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-observer-audit.json",
+        "runs/extra-task-7/20261031/acceptance-62/soak-01/archive-activity-audit.json"
+      ],
+      "production_callchain": [
+        "SceneManager._finish_task_if_stopped:odom/applied<0.5s、speed<0.05连续1s且action_done→_clear_task_paths→control_allowed=False",
+        "_clear_task_paths发三空Path/start_ns=inf/actual_recording=False；_planning_path_current拒旧stamp及终态；actual同起始门",
+        "62 scene_path_visualization9/scene_pose_flow21含旧路径/fresh-stop；真实10包+observer补集成"
+      ],
+      "limits": "CANCELED关档后bag控制零样本不作无复活证明，已由observer补；不推断任意恶意重放/每DDS消息无损。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-08",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "实际FIFO阻塞LOAD_MAP心跳继续、work未完FAULT；解除同进程OK保留历史。当前map Work入口/2s门仍在；62 Source/Panel实际对象覆盖健康结果灰红，用户视觉已确认。",
+      "evidence": [
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261026/continuation-01/map-work-stall-01/result.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json"
+      ],
+      "production_callchain": [
+        "route_map_server/src/map_server.cpp LOAD_MAP/GET_MAP/MAP_PUBLISH Work2s+actual loaded condition",
+        "C++ Source真实Work与独立heartbeat→WORK_PROGRESS_STALE；completed request/history分开",
+        "Panel.connectRos真实GID→module_observer→refreshModuleDiagnostics，verified+mapped active FAULT才红，缺证UNKNOWN"
+      ],
+      "limits": "旧隔离map authority明确非全栈绑定，只证明真实工作阻塞；当前协议由当前对象/DDS证据覆盖，候选标签不当当前门依据。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-09",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "module_applicability明确direct/indirect/N/A；共同process由45、恢复window由Python/C++生产Source边界；输入/工作/依赖声明均关联执行证据。",
+      "evidence": [
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261027/input-age-42/review-final.json",
+        "runs/extra-task-7/20261027/input-age-42/installed-step-audit.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261031/acceptance-62/build-01.log",
+        "runs/extra-task-7/20261031/acceptance-62/regression-01.xml",
+        "runs/extra-task-7/20261031/acceptance-62/targeted-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json"
+      ],
+      "production_callchain": [
+        "Source恢复>=2s/4unique snapshots/gap<=1.5s，重复过期乱序不恢复",
+        "各模块只有真实可测字段/适用阶段可评估，无测量UNKNOWN"
+      ],
+      "limits": "真值共runtime宿主；静态地图没有消息输入时年龄N/A，不硬套统一周期；无额外物理可行性算法。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-10",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "47同epoch回滚新launch与旧Apply拒绝；45原trackerGID跨启动、46旧session11载荷、当前字段对象边界与视觉补齐。",
+      "evidence": [
+        "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+        "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json",
+        "runs/extra-task-7/20261029/readiness-45/review-original-gid.json",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json"
+      ],
+      "production_callchain": [
+        "rollback _start_data_plane→fresh launch/PID/start；reconcile_sources actualGID/process拒旧",
+        "Panel current anchor/declaration+fresh health seq/time，不能latest赢"
+      ],
+      "limits": "旧业务请求有限ApplyRoadConfiguration，不泛化所有接口防重放。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-11",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "32noop/校验失败身份保持、load/reset新；47人工retry，45/46重启与Panel重开；新10包普通task/cancel不变8host绑定；62正常拥有者完整停止/空registry。",
+      "evidence": [
+        "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json",
+        "runs/extra-task-7/20261027/identity-matrix-32/audit.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/review-47.json",
+        "runs/extra-task-7/20261029/rollback-retry-47/README.md",
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261031/acceptance-62/soak-01/shutdown-audit.json",
+        "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json"
+      ],
+      "production_callchain": [
+        "仅supervisor初启/restore/switch/rollback→_start_data_plane→prepare_start",
+        "scene._start_task/_cancel_task仅业务operation/task/prepare/action，不持有LaunchRegistry",
+        "62 DeferredStopSignals仅等原single-thread callback返回→main finally关档"
+      ],
+      "limits": "旧active-goal move_base -6保留；62取消后clean不证明任意活动goal无缺陷。CARLA正常停Signal11原例外未扩大。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-12",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "真实Panel13代表+同GID生产消费者字段边界执行；当前协议字段/视觉已核。缺锚/错launch/多GID/过期/乱序拒绝，新鲜权威匹配才恢复。",
+      "evidence": [
+        "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json",
+        "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml",
+        "runs/extra-task-7/20261031/acceptance-62/native-test-results.json",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json"
+      ],
+      "production_callchain": [
+        "ModuleObserver declaration:actual anchor/GID/schema/session/authority/process/monotonic seq/time；health matching launch/module/source/freshness",
+        "Python LaunchRegistry30及C++ SameGidBadDeclarations/Sources执行原消费者"
+      ],
+      "limits": "非恶意本机认证；13代表不称所有任意异常组合。",
+      "remaining_blockers_in_this_requirement": []
+    },
+    {
+      "id": "T7-13",
+      "disposition": "SUPPORTED_APPROVED_PLATFORM_SCOPE",
+      "close_current_pending_join": true,
+      "reason": "当前调用链复核：GP/health/identity只observer/UI；原runtime gate先决策再诊断；原native成功不能解已fault Scene。60prepare/62stop保留所有者。",
+      "evidence": [
+        "runs/extra-task-7/20261030/acceptance-61/ownership-review.json",
+        "runs/extra-task-7/20261030/acceptance-61/safety-regression.xml",
+        "runs/extra-task-7/20261030/acceptance-61/diagnostic-regression.xml",
+        "runs/extra-task-7/20261030/acceptance-61/native-test-summary.json",
+        "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json",
+        "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml",
+        "runs/extra-task-7/20261031/acceptance-62/regression-01.xml",
+        "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json"
+      ],
+      "production_callchain": [
+        "scene_panel GP subscription→updateGpFault→observer/label；health→module_observer.health；refreshModuleDiagnostics只UI，不调StartTask/ResetScene/ControlMotion",
+        "runtime._tick:_control_allowed&&_context_control_allowed&&lease.valid→gate.output(faulted=_faulted)→apply_control→world.tick；_faulted=False仅构造初始化",
+        "scene._on_tracker fault→lease false/FAILED；_task_result成功/取消不能覆盖，62已执行19 task_phase_integration含late-success/cleanup-failure",
+        "_recording_prepared原request对象/generation/seq/deadline/epoch/task+editable/实际依赖→原_send_prepared_task",
+        "DeferredStopSignals→原executor.spin_once→原cleanup，无新控制/tick"
+      ],
+      "limits": "UI无后端已读解锁接口；不造不存在按钮试验；GP成功不是控制许可，未新增GP精确配对。",
+      "remaining_blockers_in_this_requirement": []
+    }
+  ],
+  "module_applicability": [
+    {
+      "module": "runtime",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct原control/lease非法过期、world/actor依赖、frame/time进展",
+      "executed_boundary_recovery": "test_runtime_diagnostic_wiring/current_lease_diagnostics；53物理故障54恢复",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "无GP结果输入；不能推唯一阻塞原因"
+    },
+    {
+      "module": "truth",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct实际包finite/quaternion/frame/stamp/units；共runtime宿主",
+      "executed_boundary_recovery": "test_runtime_diagnostic_wiring真实_publish_truth；diagnostic_source packet/tolerance；45",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "独立线程timeout N/A；不覆盖所有消费者/点云语义"
+    },
+    {
+      "module": "map_server",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct文件/map loaded、Work预算；静态输入消息age N/A",
+      "executed_boundary_recovery": "FIFO map-work-stall01；当前C++ Source stages；32/47",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "历史FIFO不是当前权威绑定"
+    },
+    {
+      "module": "gp",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct原参数/map/TF/request码和Work；idle无输出N/A",
+      "executed_boundary_recovery": "gp-initialization11非法parameter/rule→valid_defaults；route_planner_config/plan_validation/dji_failure；45",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "GP52 ET2静态/有限触发区别；不精确外部请求配对"
+    },
+    {
+      "module": "move_base",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct TF/service/work；action端点可用indirect",
+      "executed_boundary_recovery": "diagnostic_tf_dependency/service_budget/work_budget/cycle_timing tests；45",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "未调用阶段不推超时；原500ms wait未改"
+    },
+    {
+      "module": "decider",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct分支实际输入finite/age/work",
+      "executed_boundary_recovery": "diagnostic_decider_input_test；42 DDS36outputs；59非空",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "不是传感器原测量年龄证明"
+    },
+    {
+      "module": "local_planner",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct双输入各自合法/新鲜度、轨迹输出finite/work",
+      "executed_boundary_recovery": "diagnostic_input/trajectory_test；42 DDS25steps；59",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "空输入waiting；无新增物理可行性算法"
+    },
+    {
+      "module": "tracker",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct原odom/geometry/trajectory/lease/gate、workstall及锁存",
+      "executed_boundary_recovery": "62 tracker_core/readiness/callbacks/currentlease；63原tick9拒绝→Source→新task恢复",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "fixture非物理；无任务空闲无输出N/A"
+    },
+    {
+      "module": "scene",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct truth/map/runtime/tracker原status依赖、事务；action可用indirect",
+      "executed_boundary_recovery": "diagnostic_events/motion_scene/63dependency3；47/54真实transaction",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "63依赖是Source状态通道，不称物理杀进程"
+    },
+    {
+      "module": "motions",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct actor/frame/drive/recorder/endpoint/watchdog",
+      "executed_boundary_recovery": "53fault54恢复56到点后运动；62 watchdog/physical_transactions；63before-after4边界",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "无活动motion不判stall；健康不解锁"
+    },
+    {
+      "module": "recorder",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct writer/queue/bag/flush/backlog/prepare deadline；订阅图indirect",
+      "executed_boundary_recovery": "recorder_failure_chain真实writer/bag；recording_preparation；63通道2；60/62真实首包关档",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "flush非fsync；订阅不保证全部持久化；失败档案不由成功改写"
+    },
+    {
+      "module": "authority/RViz",
+      "process_exit_recovery": "45实际8hosts/11sources；Panel为46重开锚核对",
+      "direct_indirect_na": "direct process/launch/GID/seq/freshness；视觉用户",
+      "executed_boundary_recovery": "45process；46actualPanel；62observer/render/identity30；63visual",
+      "recovery_window": "公共Python/C++ Source消费者恢复边界已执行；backend lock须原显式操作",
+      "limits": "业务超时N/A，无控制所有权，非攻击者认证"
+    }
+  ],
+  "source_revalidation": {
+    "baseline": "runs/extra-task-7/20261031/acceptance-62/soak-01/source-before.json",
+    "count": 857,
+    "changed": [],
+    "new63test": "test_et7_diagnostic_branch_wiring.py additional test only"
+  },
+  "raw_audit": {
+    "bag_review": "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json",
+    "observer_review": "runs/extra-task-7/20261102/acceptance-63/repeat-observer-audit.json",
+    "postcancel_applied_samples": 21974,
+    "all_checks": true,
+    "correction": "初始抽取误期望11 launch声明；真实协议8host声明覆盖11logical source。保留原REVIEW_REQUIRED与独立更正，原数据/源码未改。",
+    "commands": [
+      "timeout 600 /usr/bin/python3 runs/extra-task-7/20261102/acceptance-63/audit-repeat-isolation.py",
+      "timeout 300 python3 runs/extra-task-7/20261102/acceptance-63/audit-repeat-observer.py"
+    ],
+    "environment": "bag读取需ROS Humble+ws/install；setup沙箱拒读后按授权正常escalation，无节点/播放/CARLA",
+    "budget": "10min/100MiB生成物；原298MiB observer只读、小消息提取"
+  },
+  "actual_remaining": [],
+  "whole_stage_not_in_this_review": [
+    "T7-01/03 current native/road/dynamic cause and native limitations parent owned",
+    "whole-delivery diff/index/freeze and final acceptance summary",
+    "old62P95 FAIL/native failures/active-goal shutdown limitation remain immutable"
+  ],
+  "policy": "仅批准75ms P95改观察；其余安全/数据/固定1800s与600s活动门不变",
+  "data_lifecycle": "小脚本/报告随63保留为关键可复核证据；62原包/observer原位引用，无复制删除迁移",
+  "evidence_sha256": {
+    "runs/extra-task-7/20261026/continuation-01/map-work-stall-01/result.json": "27f4b9c77efe2c4309c4b85eff0526430adcc51a7c2d1f6bedd7cb65a7e9d521",
+    "runs/extra-task-7/20261027/identity-matrix-32/audit.json": "e1587f5351005401e43e7f8fc2bfdc8e8a80f92bb2623c16ac20e971af8917b1",
+    "runs/extra-task-7/20261027/identity-matrix-32/final-review-32.json": "f9ed092731ecac2d017dab9d0c170e248dab82fd80a3bc859c346b71fc5d01b7",
+    "runs/extra-task-7/20261027/input-age-42/installed-step-audit.json": "6f1343cafa67f8e93a134fe961b7083f88bf3eef904b6d6c7070cdc3f39a17d0",
+    "runs/extra-task-7/20261027/input-age-42/review-final.json": "de0a274c88b280268e84aca354d26e0e180f168f07a5d2a2d0fa57dd58aaee4f",
+    "runs/extra-task-7/20261029/arrival-motion-56/checkpoint-56.json": "e8843d82e4b9c35c8de981a5bc88ace8958a4358ac5a27ae91c3ca1ff79354ca",
+    "runs/extra-task-7/20261029/arrival-motion-56/independent-review.json": "fae61e2e1abadbdc39b23fd80af7a398fa813f7b5ae3c9ab8b49731bfdc63eb7",
+    "runs/extra-task-7/20261029/bounding-box-detail-53/independent-review-fault-02.json": "6ca3ee9eea7fe3371e026c1d60e9891b70e43be17cd7674a46d57ebc454c93d8",
+    "runs/extra-task-7/20261029/explicit-recovery-54/independent-review.json": "2d6dee88171ef6d8922fea45d3b32d5397e34765e64c22f33eaa99cbbe29dfca",
+    "runs/extra-task-7/20261029/panel-identity-46/audit-panel-identities.json": "aac5ba311d784956397c635a48f4af9a15291a7f728002691ca8030e532695e0",
+    "runs/extra-task-7/20261029/panel-identity-46/review-panel-46.json": "6fbf3decdab064b1cd39172d4ac4deb01f710d866820a4f452fb3bd3f829c033",
+    "runs/extra-task-7/20261029/readiness-45/review-original-gid.json": "f64d3bac4122f50f11ba9921d3051e876f5190ebfcc1562c6152a266f5697222",
+    "runs/extra-task-7/20261029/readiness-45/review-process-exit-44.json": "f5ae7716b8d3785c50bcea5b9f4e2aad3d24e4c46022fba0a70aa835321a5170",
+    "runs/extra-task-7/20261029/rollback-retry-47/README.md": "39f52db371fedd62652a053f9635e0bd5f86988c3a6039d4864991e1499bca55",
+    "runs/extra-task-7/20261029/rollback-retry-47/review-47.json": "73189e00a99e3dda400f6f287a3c4c32c0ab7f72c61d6dd81a5ffe04033bc5d4",
+    "runs/extra-task-7/20261030/acceptance-61/diagnostic-regression.xml": "3de4bbe25d532bab6eac295dfc89bb1d89b991c9d562f7b399bfffacc7c26ff4",
+    "runs/extra-task-7/20261030/acceptance-61/native-test-summary.json": "0742693b42463eb69b3ee70f7ca947529ddc9318529fe6c90aa4b47b587351d2",
+    "runs/extra-task-7/20261030/acceptance-61/ownership-review.json": "d9357a0b9538b53d19b4e91af7229fb01fd77c799f9e48a2f26edfdb201fc01d",
+    "runs/extra-task-7/20261030/acceptance-61/safety-regression.xml": "2e74234d00955bf0bba187ac2d10acd91fcf0c0851444490c0ced1e161776100",
+    "runs/extra-task-7/20261031/acceptance-62/build-01.log": "201cc385ea738d56fe0526342192487591a3f4541f5d5356a68111c5017bf618",
+    "runs/extra-task-7/20261031/acceptance-62/carla_sim_msgs-ctest.xml": "6ba8254babc01da2b97b10a13005234fca1e60d363b126019afe5f7818ac4b2c",
+    "runs/extra-task-7/20261031/acceptance-62/carla_sim_rviz_panel-ctest.xml": "fdf0db62268d59894f8438a50645f2340645ee4c8a9c960f403bacb0a5569ebe",
+    "runs/extra-task-7/20261031/acceptance-62/local_path_planner-ctest.xml": "17d35c54da884da450928dececa080f75815585c51b37bd81b64c3ae8e5a36f7",
+    "runs/extra-task-7/20261031/acceptance-62/move_base-ctest.xml": "87839657fcd55b4ea293607825a846d2d67c447454b17c57d1e9182ae6b3122d",
+    "runs/extra-task-7/20261031/acceptance-62/native-test-results.json": "fe5cca2e16784c0ffec2e736a0683c15d4c63056419d15950177bbbfe72815f1",
+    "runs/extra-task-7/20261031/acceptance-62/regression-01.xml": "3fcea8106ea3fbd14b0e200897b3f064d71389647af654b91ab51e32afbee19e",
+    "runs/extra-task-7/20261031/acceptance-62/route_planner-all-ctest.xml": "926d8502d4f15e3dd819e8fc0565221897a25baa36c44d3a6495f45fbca8a9f8",
+    "runs/extra-task-7/20261031/acceptance-62/soak-01/archive-activity-audit.json": "cae1eda04061d6152decc9ee162c249b830a40ad141a5b8ea9ab4e963ca9d072",
+    "runs/extra-task-7/20261031/acceptance-62/soak-01/shutdown-audit.json": "a38d9ac11f2324e874071e4034e44f5706f4664ebc51a8466ad1589fb80b672b",
+    "runs/extra-task-7/20261031/acceptance-62/targeted-01.xml": "0c35f894d0adc1816cc46c1593d0092b6622ad7fc9abbf9a49aed688e32aa05d",
+    "runs/extra-task-7/20261102/acceptance-63/audit-repeat-isolation.py": "3ff93189db38398b93ee58c428a67b6a2e31a8cb916955e28b2ef88432f8523d",
+    "runs/extra-task-7/20261102/acceptance-63/audit-repeat-observer.py": "72e38c971720955f87c813dd276a2b007285a8b2cd65a179a916629e7f7f392f",
+    "runs/extra-task-7/20261102/acceptance-63/baseline-reuse-check.json": "5ad195f697c8cd566413ca53298a161bd360a2c4f05cd69e6a774ea6f59653b6",
+    "runs/extra-task-7/20261102/acceptance-63/diagnostic-branch-01.xml": "81d72a917ae5017779d930afc170e970176a2e807dd7be1fc7a0d2b008ba5dab",
+    "runs/extra-task-7/20261102/acceptance-63/diagnostic-final-review.json": "cd6f28798622a97bf9988af822006df71cad9cb16f4eed72d4f6720700b8bc3f",
+    "runs/extra-task-7/20261102/acceptance-63/diagnostic-motion-01.xml": "df51211653cb03924f92124b0b17888f8b1b7f579e8d4c6734499f8207d3c443",
+    "runs/extra-task-7/20261102/acceptance-63/policy-delivery-review.json": "222650e9faad8924c50b3c74e8b18b84eaa05883aaf27211f1758b41e5b70207",
+    "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-raw-audit.json": "521ca1b51bd6aab1181df3428d60abffc99495a80be020d69975fd1f7808ea1d",
+    "runs/extra-task-7/20261102/acceptance-63/repeat-isolation-review.json": "bd002ebacbd9800097a22cae729917148a4e7179c4a51af22443a5f2663cf787",
+    "runs/extra-task-7/20261102/acceptance-63/repeat-observer-audit.json": "6c146017e6b8377477d5b27d5391a4dee9b645b8b9224c1c5ce145f5b3741f5d",
+    "runs/extra-task-7/20261102/acceptance-63/user-visual-acceptance.json": "3b5b2ddc7c9604603afa3ab874be0d088497b09a9ff65417a8d23740b12e6631"
+  },
+  "post_review_version_change": {
+    "record": "runs/extra-task-7/20261102/acceptance-63/dynamic-stop-phase-repair.json",
+    "scope": "Subsequent authorized scene phase evidence repair changed scene_manager_node.py only among62 baseline857. This review original source_revalidation is pre-fix historical fact. Updated targeted125/fulladapter1002 pass; installed real dynamic verification parent pending.",
+    "original_dispositions": "Remain supporting historical/layered evidence, not final frozen current build acceptance after this repair."
+  }
+}

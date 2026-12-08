@@ -1,0 +1,155 @@
+{
+  "status": "CLOSED_SIMULATION_PLATFORM_FINITE_SCOPE",
+  "evidence_root": "runs/extra-task-6/20261016",
+  "requirements": [
+    {
+      "id": "ET6-S01",
+      "requirement": "原生速度执行，保留执行与故障保护",
+      "implementation": "tracker_core.py / tracker_node.py",
+      "evidence": [
+        "final-ego-long-history/native-speed-audit.json",
+        "preflight/native-source-check-7.json"
+      ],
+      "boundary": "1339匹配目标一致，51未匹配单列；不保证原生路段限速正确"
+    },
+    {
+      "id": "ET6-S02/C03/C04",
+      "requirement": "动态当前真实几何进入既有点云/栅格",
+      "implementation": "obstacle_runtime.py / motion_runtime.py",
+      "evidence": [
+        "moving-inputs-3/summary.json",
+        "moving-inputs-ped-1/summary.json"
+      ],
+      "boundary": "车辆66/行人26运动样本；不是原生避障成功证明"
+    },
+    {
+      "id": "ET6-P01/P02",
+      "requirement": "取消保留制动尾段，连续停稳同stamp清空，完整轨迹",
+      "implementation": "scene_manager_node.py / scene_core.py",
+      "evidence": [
+        "final-ego-cancel/summary.json",
+        "final-ego-long-history/full-history-prefix-audit.json",
+        "final-ego-long-history/actual-odom-audit.json"
+      ],
+      "boundary": "356点全匹配真实odom；自动成功/故障保留及新任务隔离另由路径回归覆盖"
+    },
+    {
+      "id": "ET6-P03",
+      "requirement": "绿色实际路径可见",
+      "implementation": "s7_operator.rviz / scene_manager_node.py",
+      "evidence": [
+        "ego-visual-history-1/rviz-moving.png",
+        "ego-visual-history-1/rviz-after-cancel.png",
+        "user-visual-acceptance.json"
+      ],
+      "boundary": "用户已确认"
+    },
+    {
+      "id": "ET6-M01/M02/M05/M06",
+      "requirement": "固定模型，自由路线，真实转向和停稳",
+      "implementation": "motion_core.py / motion_route.py / motion_runtime.py",
+      "evidence": [
+        "physical-car-curve-1/route-audit.json",
+        "physical-ped-curve-1/route-audit.json",
+        "final-gui-evidence-audit.json"
+      ],
+      "boundary": "有限路线；不保证任意折线可行"
+    },
+    {
+      "id": "ET6-M03/M04/T6-02",
+      "requirement": "有限匀速及加减速门",
+      "implementation": "motion_core.py / motion_runtime.py",
+      "evidence": [
+        "approved-speed-gates-plan.json",
+        "approved-speed-suite-results-v2.json",
+        "independent-speed-v2-review.json",
+        "approved-speed-position-diagnostic.json",
+        "watchdog-car-slow-3/analysis.json"
+      ],
+      "boundary": "六匀速及四代表加减速；起步/末端与位置差分独立披露"
+    },
+    {
+      "id": "ET6-L01/L02/L03/L04/L05/T6-01/03/04/05/08/10",
+      "requirement": "2车2人独立生命周期、编辑门、续跑及v5恢复",
+      "implementation": "motion_scene.py / motion_runtime.py / scene_core.py",
+      "evidence": [
+        "final-mixed-two/summary.json",
+        "final-mixed-two/archive-audit.json",
+        "final-ego-cancel/summary.json"
+      ],
+      "boundary": "公开接口与真实物理有限混合场景"
+    },
+    {
+      "id": "ET6-L06/C01/C02/T6-07",
+      "requirement": "身份与故障保护、唯一tick",
+      "implementation": "runtime_node.py / motion_runtime.py",
+      "evidence": [
+        "physical-identity-1/summary.json",
+        "physical-ped-collision-2/collision-association-audit.json",
+        "physical-moving-support-1/support-audit.json",
+        "gui-identity-race-1/result.json",
+        "preflight/adapter-regression-34.log"
+      ],
+      "boundary": "碰撞晚到档案诚实complete=false；失支撑未虚报停稳"
+    },
+    {
+      "id": "ET6-R01/R02/R03/T6-09",
+      "requirement": "独立操作/真值记录与写失败保护",
+      "implementation": "motion_recording.py / task_recording.py / task_recorder_node.py",
+      "evidence": [
+        "physical-operation-evidence/operation-journal-audit.json",
+        "physical-recording-loss-2/summary.json",
+        "final-mixed-two/archive-audit.json"
+      ],
+      "boundary": "旧缺口原档案保留，不追写成原版本通过"
+    },
+    {
+      "id": "ET6-EDIT",
+      "requirement": "真实GUI及失败事务恢复",
+      "implementation": "scene_panel.cpp / obstacle_tool.cpp / motion_runtime.py",
+      "evidence": [
+        "final-gui-evidence-audit.json",
+        "physical-unsupported-existing-3/summary.json",
+        "user-visual-acceptance.json"
+      ],
+      "boundary": "GUI车移动和行人三点创建；行人误删尝试不当作移动证据"
+    },
+    {
+      "id": "ET6-COMPAT",
+      "requirement": "v5写/v1-v4读兼容",
+      "implementation": "scene_core.py / motion_ros.py",
+      "evidence": [
+        "live-legacy-compatibility.json",
+        "final-mixed-two/summary.json"
+      ],
+      "boundary": "历史v2/v3/v4；v1为显式夹具；不扩为完整自车位姿/目标复验"
+    },
+    {
+      "id": "ET6-PHYSICS",
+      "requirement": "采用已批准0.005子步及有限负载观察",
+      "implementation": "runtime_node.py",
+      "evidence": [
+        "physics-default-restored.json",
+        "physics-comparison-review.json",
+        "physics-B-load/summary.json",
+        "final-gui-carla-baseline.json"
+      ],
+      "boundary": "主帧0.05不变；不承诺任意负载/无限长稳"
+    },
+    {
+      "id": "ET6-DELIVERY",
+      "requirement": "构建、回归、独立review、用户确认与空场景",
+      "implementation": "adapter / msgs / rviz",
+      "evidence": [
+        "preflight/adapter-regression-34.log",
+        "preflight/operation-evidence-build.log",
+        "preflight/verified-range-hint-build.log",
+        "independent-final-evidence-review.json",
+        "user-visual-acceptance.json",
+        "final-gui-baseline.json",
+        "final-gui-carla-baseline.json"
+      ],
+      "boundary": "566项通过；当前会话已加载最终版本"
+    }
+  ]
+}

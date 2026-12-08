@@ -1,0 +1,1085 @@
+--- before/PROJECT_CONTRACT.md
++++ current/PROJECT_CONTRACT.md
+@@ -19,7 +19,7 @@
+ ## 2. 目标、当前任务与非目标
+ 
+ - 工程目标：运行 CARLA 0.9.16 + ROS2 Humble 决策规划仿真，如实展示声明源码版本的能力，保留输入、规划、执行与物理结果的可追溯证据。
+-- 当前任务：ET2 GP→RViz 诊断及首页布局已满足批准范围验收，30分钟代表负载及最终文档审查已通过，批准范围已关闭；按用户最新决定将 GP 栏收窄为最新故障展示，暂不关联任务/请求、不改 move_base。正式契约建立工作已完成；具体阶段授权以最新决定及对应文档为准。
++- 当前任务：原 ET2 批准范围已关闭；2026-10-12 用户补充的三色灯/折叠、首次成功记录、原始选点与场景 v2 已实施，构建及限定验证通过，待旧会话重启及物理/现场验收。最新实现/边界见本文件末尾与 ET2 实施记录；不关联任务/请求、不改 move_base。
+ - 后续阶段：按 [ET2–ET7 范围基线](docs/01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)推进；本次契约确认不直接授权全部功能实施或业务算法扩展。
+ - 当前 ET2 非目标：修改业务算法、tracker、现有规划服务/TaskContext 或地图；迁移目录；安装系统依赖；提交或推送 Git。已批准新增 GP 诊断消息、工作区构建和隔离验证；真实 CARLA 仿真已在后续联机验收轮由正常入口启动，范围见 ET2 实施记录。
+ - 协作要求：保护用户资产、减少状态所有者和依赖、先可观测后扩大功能、以事实和证据判定完成。
+@@ -174,3 +174,12 @@
+ 用户选择30分钟代表负载A，第四轮独立完成0/5/20锥筒各600秒、各120可见转换，分段P95 100.878/100.392/95.521ms，满足已确认1秒阈值。[最终覆盖](runs/extra-task-2/20261010/load-stability-174849/et2-final-acceptance.json)、[独立审查](runs/extra-task-2/20261010/load-stability-174849/independent-final-review.json)、[实施记录](docs/03_扩展任务/Extra-Task-2实施与验证记录.md)为最新依据。源码761/6地图几何/保存布局未变，实际清理后仅原实体[24,25,26]、数组/点云0；当前正常 startup-20261010-163557 留运行，epoch1、EDITABLE/IDLE、无runtime故障/控制授权、实际制动、GP完整清除。用户当前未保存布局/相机调整保留，不覆盖保存配置或重启。
+ 
+ 批准ET2范围为最新GP故障/原成功清除、四页折叠/接入标识和声明的IDLE代表负载。未知/未接入独立健康保持灰色；没有任务/请求关联，不改move_base。前三轮失败及校准错误全部保留，仅修测试观察器，未补业务能力/放宽阈值。GP RSS+7.5MiB原因未知，后续跟踪；不宣称无泄漏、无限期稳定、活动行驶/LP/录包、整机容量或S8通过。锁存结论仍限原回调合成输入；当前字体/DPI及缩窄可读不等同跨DPI矩阵。下一项ET3A，接口/算法扩展仍须共创设计确认；ET3–ET7未实施。旧段落的开放状态是历史记录。
++
++
++## 2026-10-12 ET2 补充修订实施事实
++
++用户要求继续剩余开发，并在具体设计说明后明确选择“采用推荐的 v2 方案”，确认此场景持久化格式变化。新保存 schema_version=2，允许空目标路网元素、可选原始初始请求；读取 v1/v2，旧文件不批量改写，旧版程序明确拒绝 v2。其他业务服务、Action、TaskContext 和诊断字段保持原定义。首次成功由 GP 源头记录非零状态序号；面板使用工程既有 planning_fault 读取接口，无外部服务或新增故障目录/状态所有者。
++
++本次受影响源码为 communication_msgs 的诊断存储/测试、carla_sim_rviz_panel 的展示/依赖/探针，以及 carla_sim_adapter 的编辑/恢复/持久化/证据日志和测试。四包构建、43 项适配器检查和 7 项 C++ 检查通过；安装态原 GP/map→离屏 RViz 测试及差异审查见[实施记录](docs/03_扩展任务/Extra-Task-2实施与验证记录.md)末尾。当前正常会话 `log/startup-20261012-094145/` 仍运行旧版，未重启或覆盖 RViz 配置/未保存布局。新版 CARLA 物理选点、保存恢复、现场视觉及受影响运行回归仍待重启后验收，补充修订尚未关闭；旧 30 分钟记录仅用于原版。原算法、地图几何、tick 所有权和安全门未改。
++
++原始请求、runtime 接受变换、规划提交值和提交时真值分别留日志；现有 runtime actual_pose 是提交变换的接受响应，并非下一物理帧。不得把该响应当作实际物理落位证据。证据和恢复点位于 `runs/extra-task-2/20261012/revision-105555/`。
+--- before/docs/README.md
++++ current/docs/README.md
+@@ -2,11 +2,11 @@
+ 
+ 整理日期：2026-10-12（Asia/Shanghai）
+ 
+-原 ET2 批准范围已验收关闭；2026-10-12 确认的状态灯、折叠详情和原始选点补充修订待实施、待验收。ET3～ET7 尚未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
++原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订已实施并通过限定验证；当前会话重启与物理/现场验收待执行。ET3～ET7 尚未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
+ 
+ ## 快速入口
+ 
+-- 查看需求和决定：[ET2～ET7 阶段基线 v1.4](01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)。
++- 查看需求和决定：[ET2～ET7 阶段基线 v1.5](01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)。
+ - 继续 ET2 修订：[当前需求与验收标准](03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[配套实施约束](03_扩展任务/Extra-Task-2模块诊断来源审计与实施设计.md)。
+ - 恢复工程上下文：[工程迁移与当前开发状态](工程迁移与当前开发状态.md)、[项目契约](../PROJECT_CONTRACT.md)。迁移和旧运行状态按记录日期理解，ET2 新需求以本轮基线和修订文档为准。
+ - 日常操作：[一键启停](04_使用与维护/一键启动与停止使用说明.md)、[Git 克隆与环境恢复](04_使用与维护/Git克隆与环境恢复说明.md)。
+@@ -28,9 +28,9 @@
+ | 文档 | 状态与用途 |
+ | --- | --- |
+ | [算法真实性与仿真适配边界](01_总体与基线/算法真实性与仿真适配边界.md) | 各阶段共同约束，平台安全介入与原算法能力分别归因 |
+-| [ET2～ET7 阶段需求基线与决定记录](01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md) | v1.4，当前阶段顺序、决定与范围入口 |
++| [ET2～ET7 阶段需求基线与决定记录](01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md) | v1.5，当前阶段顺序、决定与范围入口 |
+ | [ET1 动态地图原子切换需求](03_扩展任务/Extra-Task-1动态地图原子切换需求与验收标准.md) | 已实施的需求基线；既有结论按追溯审计限定 |
+-| [ET2 模块状态首页与全局规划故障需求](03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md) | 原批准范围已关闭；2026-10-12 补充修订待实施、待验收 |
++| [ET2 模块状态首页与全局规划故障需求](03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md) | 原批准范围已关闭；2026-10-12 补充修订已实施、限定验证通过，待物理/现场验收 |
+ | [ET3 路段配置与物理道路需求](03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md) | 范围已确认，分 A/B 设计与实施；未实施、未验收 |
+ | [ET4 静态障碍形状与尺寸编辑需求](03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md) | 阶段需求，未实施、未验收 |
+ | [ET5 道路内静态绕障需求](03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md) | 原生能力待审计，算法缺口不自动授权改造；未实施、未验收 |
+--- before/docs/工程迁移与当前开发状态.md
++++ current/docs/工程迁移与当前开发状态.md
+@@ -77,3 +77,8 @@
+ 本轮没有修改生产源码、安全预算或业务判据；761 项源码、两张原图的六份 source/effective/XODR 几何及已保存 RViz 配置指纹不变。清理后独立 CARLA 全枚举仅有原实体 [24,25,26]，自有 49～69 交集为空；原障碍数组/点云为空，epoch 1、EDITABLE/IDLE、runtime fault=0、无控制授权、油门0/制动1、GP 完整清除。正常会话 `log/startup-20261010-163557/` 保持运行，用户当前未保存布局/相机调整保留，无需重启或重新构建。
+ 
+ 边界：GP RSS 从 173.691 增至 181.191 MiB（+7.5 MiB），原因未定位；不宣称资源恒定、无泄漏或无限期稳定。活动行驶/LP/任务录包、整机容量、物理碰撞检测、S8 原生障碍减速停车及全模块独立健康不由本轮证明。前三轮失败和原始日志均保留，不拼接不足 30 分钟的样本。ET3～ET7 尚未实施；下一项为 ET3A 原生宽度链审计与物理道路设计，接口/业务扩展仍须设计确认。此前“部分验证/阶段开放”段落为当时历史状态，最终状态以本节和最终覆盖报告为准。
++
++
++## 2026-10-12 ET2 补充修订开发更新
++
++用户已授权并确认场景 v2 兼容方案，三处名称、三色闪烁灯、详情/证据折叠、首次成功源状态、原始选点及 v1/v2 场景兼容均已实施。受影响构建、单元/回调及安装态原 GP→离屏面板验证结果见[ET2 实施记录](03_扩展任务/Extra-Task-2实施与验证记录.md)末尾。当前 `log/startup-20261012-094145/` 继续运行旧版，未重启、未覆盖布局；新版 CARLA 物理选点/保存恢复和现场验收待执行，补充修订尚未关闭。ET3–ET7 仍未实施。
+--- before/docs/03_扩展任务/Extra-Task-2实施与验证记录.md
++++ current/docs/03_扩展任务/Extra-Task-2实施与验证记录.md
+@@ -1,7 +1,7 @@
+ # Extra Task 2 实施与验证记录
+ 
+-日期：2026-10-10（Asia/Shanghai）  
+-状态：**ET2 已按批准范围验收关闭。历史分轮记录保留，最终声明及边界见末尾。**  
++建立日期：2026-10-10；修订日期：2026-10-12（Asia/Shanghai）  
++状态：**原 ET2 已按批准范围关闭；2026-10-12 补充修订已实施，构建及限定验证通过，待当前会话重启及物理/现场验收。历史分轮记录保留，最新边界见末尾。**  
+ 范围：[需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[基线 v1.3 / D14–D15](../01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)、[已确认设计](Extra-Task-2模块诊断来源审计与实施设计.md)。
+ 
+ 本轮授权：用户确认“成功后清除故障”，随后要求“方案定好了就开始修改代码”。按最小四包方案实施；不延伸到任务/请求关联、move_base、业务规划或控制能力。独立源码审查和主助手证据复核已执行。实现状态见[机器报告](../../runs/extra-task-2/20261010/implementation-141754/result.json)。
+@@ -166,3 +166,33 @@
+ [最终需求映射](../../runs/extra-task-2/20261010/load-stability-174849/et2-final-acceptance.json)覆盖T2-01～09。T2-01按批准的基础观测/未知灰色验收，独立健康灰色不是缺口伪装；T2-09仅现场字体/DPI、四页折叠/缩窄可读。此前28包正式构建、188业务/边界用例及colcon摘要总项437（包含业务用例、CTest包装和消息lint，0错误/失败、69跳过；不是另有437个独立用例）对应同一761源码版本，本轮无生产修改，复用其回归并新增真实安装态负载证据；跳过项不计通过。源故障九类/三次、真实换图回滚/取消及三次原回调输入锁存继续沿用前述限定证据。最终独立数据及文档审查均通过，审查所需直接证据引用和测试计数说明已补齐，已关闭批准的ET2范围。
+ 
+ 保留边界：全模块独立健康、冷启动事务代次、完整事件历史；活动驾驶/LP/录包、整机容量、跨DPI矩阵、无限期稳定；回调输入锁存不证明物理碰撞检测，S8原生障碍停车仍待重新验收。ET3～ET7未自动实施。执行版本与复现前提见 [命令归档](../../runs/extra-task-2/20261010/load-stability-174849/execution.md)；不要在既有证据目录覆盖重跑。此前“部分验证/阶段开放”为历史状态，最终以本节和最终覆盖报告为准。
++
++
++## 2026-10-12 补充修订实现与验证（尚未关闭）
++
++用户要求继续完成 ET2 待实施内容；具体场景兼容方案解释后，用户明确选择“采用推荐的 v2 方案”。[当前需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[具体兼容设计](Extra-Task-2模块诊断来源审计与实施设计.md)及[范围基线 v1.5](../01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)为本轮依据。修改前备份为 `runs/extra-task-2/20261012/revision-105555/before/`，未重置既有未提交修改。
++
++| 要求 | 实现 | 已取得证据与剩余门 |
++| --- | --- | --- |
++| UI-01/02/07、R01 | 全局规划故障/模块状态/连接状态；模块实际灰绿红灯每 500 ms 改变亮度；模块详情及独立证据默认折叠 | 安装态插件实际样式、亮暗两相、默认隐藏和点击展开；四页及 600 px 缩窄截图已检查；当前现场 GUI 待重启确认 |
++| UI-03、D01/02、R02 | 原 GP store 在首次真实成功时递增 state_sequence；无故障非零状态为绿，已有原码故障为红；仅心跳/初始零状态仍灰 | 首次非空真实规划、失败→成功、重开、源重启灰灯、未规划时原生初始化 GP2005 红灯；schema1 字段不变、旧源零序号不能证明成功 |
++| D03～09、R06 | 直接链接原 planning_fault 目录，未知码即使原因看似已知也保持灰；来源/版本拒绝、多源、超龄均灰；旧成功/故障标历史 | 原 GP4001/4002/6004 三类每类三次真实失败及成功清除；受控未知 GP999123、多发布者、版本拒绝单独留证；原观察器旧序号/换图/身份回归通过 |
++| P01～03、R03/04 | 编辑与初始回读不调用路网投影/方向校验；保留原姿态发给 runtime/原 MoveBase action | 原网关回调测试记录原请求、接受变换与原 Action 输入；隔离 GP 对离网起终点/朝向产生原码和证据，小幅离中心线/偏航由原生容差成功；完整 CARLA 摆车→规划入口仍待执行 |
++| P04、R05 | 场景写 v2、读 v1/v2；空目标路网元素允许，原始初始请求可选保留；恢复不吸附、不强制目标元素重匹配 | v2 离网往返、v1 不改写读取、原恢复回调原姿态与旧元数据保留；CARLA 物理保存/恢复仍待执行 |
++| P05、R07 | 保留原 frame/有限数值/四元数/epoch/编辑与物理安全门；未核验说明及 ID 等进入详情/证据 | 原 runtime 障碍重叠等回归通过；旧 epoch 的异步初始回读不写新场景。灯只表示 GP 最近调用结果；其余独立诊断未接入模块保持灰色 |
++
++真实读数分开留证：`SCENE_POSE` 包含 operation_id、epoch、stage、x/y/yaw，区分 initial_request、runtime_accepted_transform、goal_request、planning_start/goal 和恢复接受变换；`SCENE_VEHICLE_TRUTH` 记录提交时 /chassis/odom 的 frame、stamp、位置和原四元数。现有 runtime actual_pose 是同步世界提交变换的接受响应，下一物理帧才可回读，不能用接受响应代替真实落位。本轮不改 runtime 接口、tick、业务算法、原地图几何、MoveBase/TaskContext、安全锁存或控制权。
++
++验证记录：
++
++- 四个受影响包构建成功：[build-authorized.log](../../runs/extra-task-2/20261012/revision-105555/build-authorized.log)；最终面板审查修正重建：[build-review.log](../../runs/extra-task-2/20261012/revision-105555/build-review.log)。保留原 route_planner 编译警告，本轮不夹带算法修改。
++- 43 项适配器/原回调/原物理安全单元检查：[adapter-tests.log](../../runs/extra-task-2/20261012/revision-105555/adapter-tests.log)；加入实际真值日志断言后的 8 项受影响回调复核：[pose-flow-final.log](../../runs/extra-task-2/20261012/revision-105555/pose-flow-final.log)。后者为重复受影响检查，不累计为 51 项。
++- 诊断存储 3 项及观察器 4 项 C++ 检查：[cpp-tests-retry.log](../../runs/extra-task-2/20261012/revision-105555/cpp-tests-retry.log)。总计 50 项不同单元/回调检查通过。
++- 最终原 GP/map→安装态离屏插件为 ROS_DOMAIN_ID=87 的隔离实例，不连接 CARLA、不控制车辆；采用 [native-ui-reviewed/result.json](../../runs/extra-task-2/20261012/revision-105555/native-ui-reviewed/result.json)，37 项限定检查通过，22 个状态变化可见时延 P95=41.048 ms（门槛 1000 ms），由真实源变化快照时间至实际 Qt 状态探针记录计算；不宣称现场物理屏幕延迟或 30 分钟负载。
++- [默认折叠预览](../../runs/extra-task-2/20261012/revision-105555/native-ui-reviewed/ui/settled-fault.png)、[证据展开](../../runs/extra-task-2/20261012/revision-105555/native-ui-reviewed/ui/folded.png)、[窄窗口](../../runs/extra-task-2/20261012/revision-105555/native-ui-reviewed/ui/narrow.png)；原码/原因/请求/返回与 UI 分别保存在该目录 JSON/JSONL。测试探针的 folded.png 文件名沿用旧版，内容为实际展开后的截图。
++
++失败/重试均保留：首轮沙箱不能读取 /opt/ros/humble（build.log），授权读取后构建成功；首个 C++ 测试命令从根目录误发现证据备份中的同名包（cpp-tests.log），限定 --base-paths ws/src 后通过；native-ui-1 的真实规划检查通过，但受控消息连发循环没有等待 Qt 刷新而提前断言，修正为周期发布并保持判据后通过。native-ui-2 和 native-ui-final 为审查前版本的限定通过记录；仅 native-ui-reviewed 用于最终源版本。没有删除失败、改原生容差或伪造 GP 成功。
++
++复现目录为工程根；先 source /opt/ros/humble/setup.bash 和 ws/install/setup.bash，再运行 `ROS_DOMAIN_ID=87 PYTHONDONTWRITEBYTECODE=1 python3 runs/extra-task-2/20261012/revision-105555/probe_revision.py runs/extra-task-2/20261012/revision-105555/reproduce-<新标识>`。预计约一分钟，输出目录必须不存在；成功标志 result.json 的 PASSED_SCOPE_LIMITED，失败查看 traceback.txt/driver 日志。会启动并清理自己的 GP/map/离屏面板，未启动 CARLA 或第二 tick owner。主助手自审的[源码/文档差异](../../runs/extra-task-2/20261012/revision-105555/review-diff.patch)与[review](../../runs/extra-task-2/20261012/revision-105555/review.json)记录最终修改范围及文件指纹。
++
++当前 `log/startup-20261012-094145/` 的正常 CARLA/RViz 会话保持旧版运行，未重启、未覆盖配置或未保存布局。新版必须重启相关进程才能加载。关闭补充修订前仍须：保存用户当前布局并获准重启、现场三色灯/折叠确认、实际 CARLA 离网摆车及原始姿态→原规划入口→源诊断、离网场景保存/加载物理回读、受影响换图/取消/安全回归和追加代表运行稳定性证据。旧 30 分钟原版验收不覆盖新版；ET3–ET7 及 S8 待重新验收项状态不变。
+--- before/docs/03_扩展任务/Extra-Task-2模块诊断来源审计与实施设计.md
++++ current/docs/03_扩展任务/Extra-Task-2模块诊断来源审计与实施设计.md
+@@ -1,32 +1,43 @@
+ # Extra Task 2 模块诊断来源审计与实施设计
+ 
+ 建立日期：2026-10-10；修订日期：2026-10-12（Asia/Shanghai）  
+-状态：**原 ET2 批准范围已验收关闭；补充修订需求已确认，技术兼容设计待落定、实施与验收未执行；ET3–ET7 未实施、未验收。**
+-范围：[ET2 需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[阶段基线 v1.4](../01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)。  
++状态：**原 ET2 批准范围已验收关闭；2026-10-12 补充修订已实施并通过构建/离线及隔离诊断验证，待当前 CARLA/RViz 会话重启及物理/现场验收；ET3–ET7 未实施、未验收。**
++范围：[ET2 需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[阶段基线 v1.5](../01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)。  
+ 证据：[来源审计](../../runs/extra-task-2/20261010/design/source-audit.json)、[GP 源码码表](../../runs/extra-task-2/20261010/design/gp-code-catalog.csv)。
+ 
+ ## 2026-10-12 补充修订的实施约束
+ 
+-最新产品行为以[ET2 当前需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)为准。本次仅更新文档；下文 2026-10-10 来源审计、传输设计和验收记录描述原版本，保留用于追溯，其中旧标题、固定灰色和首次成功未记录的规则已被本节对应修订取代。
+-
+-| 修订 | 已确认行为 | 后续实施核对范围 |
++最新产品行为以[ET2 当前需求](Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)为准。本次已按用户后续实施指令及场景 v2 确认执行；下文 2026-10-10 来源审计、传输设计和验收记录描述原版本，保留用于追溯，其中旧标题、固定灰色和首次成功未记录的规则已被本节对应修订取代。
++
++| 修订 | 已确认行为 | 实施核对范围 |
+ | --- | --- | --- |
+ | 三处名称与折叠 | 全局规划故障、模块状态、连接状态；模块名称后为闪烁灯和默认折叠详情；故障默认仅中文原因，证据另行展开 | `carla_sim_rviz_panel` 的界面、刷新与原四页布局，折叠不停止观测 |
+ | 三色与故障对齐 | 正常新源未规划灰、真实成功绿、已有码故障红；未知码/无对应码异常及过期来源灰；只重开页面不重置源状态 | 接纳后的同一源快照驱动灯、原因与证据；复用源码故障目录，不另建手工码表，不凭非空原因判已映射 |
+-| 首次成功 | 首次直接成功必须有源头明确状态，区别于暂无结果；后续成功仍清除展示故障、保留日志 | `GlobalPlannerFaultStore::clearOnSuccess()` 当前在无故障时不改变状态；核对 `communication_msgs`、GP 源头、RViz 消费及兼容设计，不能只改 UI 为无故障即绿 |
++| 首次成功 | 首次直接成功必须有源头明确状态，区别于暂无结果；后续成功仍清除展示故障、保留日志 | 原版本 `GlobalPlannerFaultStore::clearOnSuccess()` 在无故障时不改变状态，本次已补首次成功记录；核对 `communication_msgs`、GP 源头、RViz 消费及兼容设计，不能只改 UI 为无故障即绿 |
+ | 原始选点 | 取消仿真路网距离/朝向拒绝和吸附，保留位置/朝向，既有业务入口交原规划器判断 | `scene_core.py`、`scene_manager_node.py` 的选择、应用回读、提交任务与恢复调用链；runtime 仍负责物理应用和原有安全检查 |
+-| 场景兼容 | 离网选点可保存/加载，恢复不再吸附，旧场景按明确兼容方案读取 | `SceneDocument`、`SceneStore.load()` 与恢复逻辑当前依赖非空目标路网元素；具体可选语义/格式变更须按项目契约设计门落定 |
++| 场景兼容 | 离网选点可保存/加载，恢复不再吸附，旧场景按明确兼容方案读取 | `SceneDocument`、`SceneStore.load()` 与恢复逻辑原版依赖非空目标路网元素；本次已按确认方案改为 v2 可空、兼容读取 v1 |
+ | 健康与事务说明 | 未评估含义与缺失证据放入详情；源 ID、epoch、状态序号放入证据 | 不扩充完整独立健康监控或权威事务归属；需要新增接口时另行共创确认 |
+ 
+ 当前仿真选点实现默认距离容差 0.75 m、朝向容差 45°，通过后也会投影位置并替换朝向。源码依据为 `carla_sim_adapter/scene_core.py` 的 `RouteMapIndex.select()`、`SceneState.select_pose()/confirm_initial_pose()/set_goal()`，以及 `scene_manager_node.py` 的 `_set_pose()`、`_set_goal()` 和恢复链。修订目标是取消这部分输入干预，不只是放宽两个阈值或仅修改 UI。
+ 
+ 原 GP 已有起点离网 `GP4001`、终点离网 `GP4002`、阿克曼起步朝向不匹配 `GP6004` 及对应证据路径。它们是否触发须由实际输入、底盘类型、原生容差和方向规则决定；不得在外围强制偏离即失败、伪造 GP 码或用新参数制造通过。缺失源证据只能标注缺失，不能由测试工具补充被验收代码的能力。
+ 
+-全局规划灯的已确认范围是调用结果/明确源故障，不是整体独立健康或控制就绪。已有故障快照在观测有效时驱动红灯；发生过期、来源不唯一或版本不确定时灰灯，历史故障注明边界。首次成功的编码及兼容方式尚未选定，本轮文档不修改既有消息定义，也不将原 `state_sequence=0` 误解为“确定从未规划”。
+-
+-新增用例 T2-R01～07 及原 T2 受影响回归见需求文档。旧最终验收仅适用于原批准版本；补充修订不得标为已实施/已通过，完整健康及权威事务代次核验仍留后续设计。
+-
+-## 2026-10-10 原版本范围与撤回方案
++全局规划灯的已确认范围是调用结果/明确源故障，不是整体独立健康或控制就绪。已有故障快照在观测有效时驱动红灯；发生过期、来源不唯一或版本不确定时灰灯，历史故障注明边界。首次成功的兼容方式见下一节，既有消息字段和 schema_version 不变；原 `state_sequence=0` 表示暂无可辨识结果，不能据此断言旧版源确定从未规划。
++
++新增用例 T2-R01～07 及原 T2 受影响回归见需求文档。旧最终验收仅适用于原批准版本；本次修订按实施记录限定声明；完整健康及权威事务代次核验仍留后续设计。
++
++## 2026-10-12 具体兼容方案（本次开发）
++
++用户已要求继续实施补充修订。修改前快照保存在 `runs/extra-task-2/20261012/revision-105555/before/`，保留已有未提交修改。
++
++1. 诊断保留 schema_version=1 和全部现有字段。源头第一次真实成功将 state_sequence 从 0 提升为 1；已有失败后的成功仍递增并清空故障字段；重复成功不重复制造状态变化。旧发布者的零序号只能表示“暂无可辨识规划结果”，不能推断健康或成功；旧正序号无故障仍有真实成功依据。无需重生成消息或改变业务服务。
++2. 面板直接链接工程已有 planning_fault，依据原 planErrorReason 映射判断已有码，中文首因取同一已接纳快照。正常/故障色只用于全局规划结果；其他模块未接入独立诊断继续灰灯，细节说明缺什么证据。闪烁只改变灯亮度；折叠不停止刷新。
++3. 场景方案已由用户明确选择“采用推荐的 v2 方案”，写 schema_version=2，保留原字段名，允许 goal.route_element_id 为空（表示尚未由业务规划确定归属）。增加可选 vehicle.requested_initial_pose_map_xy_yaw 保存原请求，原 initial_pose_map_xy_yaw 继续保存 runtime 接受的变换响应（现有 actual_pose 返回提交值，并非下一物理帧回读）。读取支持 v1/v2，v1 仍检查原必填字段，加载不再吸附或核对目标路网元素；已有文件不批量改写，另存才写 v2。旧版读者会明确拒绝 v2，不会悄悄错误恢复。方案已确认并实施。
++4. 编辑层只保留有限数值、坐标系、平面四元数、epoch、编辑状态和物理安全检查，不调用 RouteMapIndex.select。原始请求与 runtime 接受变换按 operation_id 留日志，提交任务时另记录当前 /chassis/odom 真值及其 frame/stamp/四元数，任务仍由既有入口提交原姿态；原生 GP 决定失败/成功，平台拒绝不生成 GP 码。
++
++验证：源头首次成功/失败/成功及新实例、实际原规划器 GP4001/4002/6004 与原生容差成功、安装态面板灰绿红/闪烁/折叠/未知码/停更/多源、场景 v1/v2 往返与原始位置朝向、编辑及物理安全回归。物理加载和现场视觉须分开记录，不能用受控消息替代真实 GP 故障。
++
++## 2026-10-10 原版本范围与撤回方案（历史）
+ 
+ 用户决定：move_base 暂不改；允许全局规划 GP 发布故障，RViz 接收；首页 GP 栏先只显示“GP 最新报了什么故障”。任务/请求归属暂不采用，其他分页、折叠和模块接入等级要求保留。
+ 
+--- before/docs/03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md
++++ current/docs/03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md
+@@ -2,10 +2,10 @@
+ 
+ 建立日期：2026-10-10；修订日期：2026-10-12（Asia/Shanghai）  
+ 任务：ET2  
+-状态：**原 ET2 批准范围已验收关闭；2026-10-12 补充修订需求已确认、待实施、待验收；ET3–ET7 未实施、未验收。**
++状态：**原 ET2 批准范围已验收关闭；2026-10-12 补充修订已实施并通过构建/离线及隔离诊断验证，待当前 CARLA/RViz 会话重启及物理/现场验收；ET3–ET7 未实施、未验收。**
+ 控制面：[阶段需求基线](../01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md)。前置：S0–S8、ET1。
+ 
+-第 1～7 节为当前需求，纳入用户本次确认的界面、状态灯和原始选点修订。后面的 2026-10-10 实施与验收记录保留原版本适用范围，不证明新增修订已完成。本次仅更新 `docs/`，不修改源码、安装版本或运行会话。
++第 1～7 节为当前需求，纳入用户本次确认的界面、状态灯和原始选点修订。后面的 2026-10-10 实施与验收记录保留原版本适用范围，不证明新增修订已完成。用户随后要求继续开发，并确认场景 v2 兼容方案；本次已实施，当前会话仍加载旧版，验证与剩余边界见[实施记录](Extra-Task-2实施与验证记录.md)末尾。
+ 
+ ## 1 目标与非目标
+ 
+@@ -97,7 +97,7 @@
+ 
+ 先完成来源审计、严重度/阶段表、传输与兼容设计，再实施。正式构建、适配器与相关算法回归、联机诊断链、负向恢复和文档review完成后才能关闭ET2。未接入模块仍灰色，完整接入在后续阶段完成；无需借ET2更改绕障或道路功能。
+ 
+-2026-10-12 补充修订单独登记为待实施/待验收。实施前核对首次成功诊断语义、现有场景格式兼容和原始选点全调用链；公共接口或持久化格式的具体变更仍按项目契约设计门处理。实施后验证受影响的 T2 原用例及 T2-R01～07、实际灯色/闪烁/展开、原生输入→规划结果链与保存恢复；已有显示通路预算不放宽。旧 30 分钟代表负载和原版本证据不自动覆盖新版本，所需追加验证按最终修改面登记。完整独立健康与事务代次权威归属不在本轮提前实现；本次更新文档不授权源码实施、重启或部署。
++2026-10-12 补充修订单独登记实现与验收状态，最新结果见实施记录末尾。实施前核对首次成功诊断语义、现有场景格式兼容和原始选点全调用链；公共接口或持久化格式的具体变更仍按项目契约设计门处理。实施后验证受影响的 T2 原用例及 T2-R01～07、实际灯色/闪烁/展开、原生输入→规划结果链与保存恢复；已有显示通路预算不放宽。旧 30 分钟代表负载和原版本证据不自动覆盖新版本，所需追加验证按最终修改面登记。完整独立健康与事务代次权威归属不在本轮提前实现；用户已授权本次源码实施并确认场景 v2；当前运行会话的未保存布局仍须保护，重启/物理验收未完成。
+ 
+ ## 7 状态说明和来源字段
+ 
+--- before/docs/01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md
++++ current/docs/01_总体与基线/Extra-Task-2至7阶段需求基线与决定记录.md
+@@ -1,8 +1,8 @@
+ # Extra Task 2 至 7 阶段需求基线与决定记录
+ 
+ 建立日期：2026-10-10；修订日期：2026-10-12（Asia/Shanghai）  
+-版本：范围基线 v1.4
+-状态：**原 ET2 批准范围已验收关闭；2026-10-12 补充修订需求已确认、待实施、待验收；ET3–ET7 未实施、未验收。**
++版本：范围基线 v1.5
++状态：**原 ET2 批准范围已验收关闭；2026-10-12 补充修订已实施并通过构建/离线及隔离诊断验证，待当前 CARLA/RViz 会话重启及物理/现场验收；ET3–ET7 未实施、未验收。**
+ 前置：S0–S8、ET1按[2026-10-10追溯审计](../05_审计与复盘/S0-S8及ET1算法真实性追溯审计.md)限定沿用；S8行驶中原生障碍减速停车待重新验收，不能当作已满足前置。  
+ 核验：[v1.1审查报告](../../runs/requirements/20261010/algorithm-fidelity/review.json)；[v1.0报告](../../runs/requirements/20261010/et2-et7-baseline-review.json)及修订前快照保留。
+ 
+@@ -18,11 +18,14 @@
+ 
+ 2026-10-12 v1.4 补充修订：用户确认三处名称、真实闪烁三色灯、模块详情与故障证据折叠、首次未规划灰灯，以及取消仿真路网选点拒绝/吸附，由原算法判断并展示真实故障。全局规划灯以源头调用结果/明确故障为声明范围，不再固定灰色；所有决策规划模块无对应故障码的异常保持灰色。正常首启未规划灰、真实成功绿、已有码故障红；首次成功须有明确源状态。离网选点须支持原样保存/恢复。完整健康诊断和权威事务代次核验继续留后续设计；原始日志、安全锁存、无任务/请求关联与阶段顺序保留。本轮授权仅为更新 `docs/`，技术兼容方案待落定，未实施源码、重启或部署。[当前需求与新增验收](../03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md)、[实施约束](../03_扩展任务/Extra-Task-2模块诊断来源审计与实施设计.md)是后续修订依据。
+ 
++
++2026-10-12 v1.5 实施更新：用户要求继续 ET2 剩余开发，并明确确认场景 v2 方案。诊断保留现有字段，首次真实成功产生非零状态序号；面板复用原故障目录显示三色灯和折叠详情；编辑/恢复不再路网吸附；场景写 v2、读 v1/v2。已完成构建及限定验证，当前运行会话未重启，物理选点/保存恢复与现场视觉验收仍待执行。旧负载不作为新版验收结论。[实施和证据](../03_扩展任务/Extra-Task-2实施与验证记录.md)末尾为最新状态。
++
+ ## 1 阶段索引
+ 
+ | 阶段 | 需求文件 | 主要交付与前置 |
+ | --- | --- | --- |
+-| ET2 | [模块状态首页与全局规划故障](../03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md) | 原批准范围已关闭；补充三色灯/折叠、首次成功源状态和原始选点修订待实施、待验收 |
++| ET2 | [模块状态首页与全局规划故障](../03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md) | 原批准范围已关闭；补充三色灯/折叠、首次成功源状态、原始选点及场景 v2 已实施；待当前会话重启及物理/现场验收 |
+ | ET3 | [路段配置与物理道路](../03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md) | 中央0.5m、左右独立宽度/数量、选边编辑、真实道路；分A契约/探针、B实施验收 |
+ | ET4 | [静态障碍形状与尺寸编辑](../03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md) | 方块长宽高与等比缩放，锥筒尺寸保留；实体/碰撞/规划一致 |
+ | ET5 | [道路内静态绕障](../03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md) | 道路内绕行、无通道停车、绕后回归到点；前置ET3/ET4 |
+@@ -56,6 +59,7 @@
+ | D19 | 仿真不按路网距离/车头方向拒绝或吸附初始位置、目标点；保留原始输入交原规划器，成功/失败照实展示，真实已有 GP 码失败红灯，不强制偏离即失败 | ET2 补充修订 |
+ | D20 | 离网选点及原始朝向可原样保存/恢复；现有目标路网元素必填约束须做兼容设计；有限数值、坐标系、编辑/epoch和原有物理安全检查按职责保留 | ET2 补充修订 |
+ | D21 | 全局规划灯表示调用结果/明确故障，首次直接成功须由源头明确表达；无故障不等于成功。完整独立健康、权威事务代次核验留后续设计，相关说明放入详情，不借灯色声称已核验 | ET2 补充修订及后续诊断设计 |
++| D22 | 场景新保存使用 v2，目标路网元素可空、原始初始请求可选保留；读取旧 v1，已有文件不批量转换，旧版拒绝 v2 | 用户明确确认兼容方案，ET2 补充修订 |
+ 
+ D01～D15 最初于 2026-10-10 确认；D07/D14 的对应产品行为按 2026-10-12 修订更新，D16～D21 由本次讨论及用户要求先更新 docs 确认。此前讨论与方案比较保留于[需求讨论记录](Extra-Task-2及后续阶段需求讨论稿.md)；历史版本与审查报告在 `runs/requirements/20261010/` 保留。本次修订前快照与文档 review 位于 `runs/requirements/20261012/et2-corrections-20261012-101333/`。本文与阶段需求文件是当前范围控制面，历史提案不覆盖已确认决定。
+ 
+@@ -78,11 +82,11 @@
+ 
+ 纯设计文档检查不构成功能通过。本文不自动授权后续阶段的新进程、world/接口或功能修改；进入新阶段须先读取本基线、对应需求并遵守设计门。ET2 已获得的执行授权与最终证据见末尾。
+ 
+-2026-10-10 原 ET2 关闭结论保留；本次补充修订单独标记“已确认需求、待实施、待验收”，不以旧验收结果覆盖 T2-R01～07。实施时须核对公共诊断语义及场景格式兼容设计、实际原始选点→原规划器→源故障/成功→灯色与证据链，按受影响范围完成回归，不能用测试工具补偿源代码能力。
++2026-10-10 原 ET2 关闭结论保留；本次补充修订单独标记“已实施、限定验证通过、物理/现场验收待执行”，不以旧验收结果覆盖 T2-R01～07。实施时须核对公共诊断语义及场景格式兼容设计、实际原始选点→原规划器→源故障/成功→灯色与证据链，按受影响范围完成回归，不能用测试工具补偿源代码能力。
+ 
+ ## 5 剩余设计门与后续候选
+ 
+-2026-10-12 新增待落定项：首次直接规划成功的源状态表达与旧消费者兼容、取消路网吸附后的原始输入全链路、离网场景保存/恢复及旧场景兼容。本轮先完成需求文档登记；后续获得实施指令时先落实 ET2 补充修订的设计与验收范围，再按既有阶段顺序推进。
++2026-10-12 新增兼容项已落定并实施：诊断保持原字段、首次成功非零序号；取消编辑/恢复的路网吸附；场景 v2 保存并兼容读取 v1。剩余门为当前会话重启、CARLA 物理选点/场景恢复及现场视觉验收；详细映射见实施记录。
+ 
+ ET2 的 GP 最新故障传输、源实例切换和显示通路预算已有确认及验证。后续剩余技术决策或参数门：其他模块新鲜度预算、旧车道字段转换及共享物理道路、道路生成/厚度/路口可行性、方块实际尺寸/碰撞能力、绕障边界表达及净距、动态车动力学跟踪误差和制动预算。GP任务/请求精确关联暂不采用，未来若需要另行讨论，不自动转成 ET7 实施项。
+ 
+--- before/ws/src/carla_sim_rviz_panel/CMakeLists.txt
++++ current/ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -9,6 +9,7 @@
+ find_package(ament_cmake REQUIRED)
+ find_package(carla_sim_msgs REQUIRED)
+ find_package(communication_msgs REQUIRED)
++find_package(planning_fault REQUIRED)
+ find_package(geometry_msgs REQUIRED)
+ find_package(interactive_markers REQUIRED)
+ find_package(pluginlib REQUIRED)
+@@ -27,7 +28,7 @@
+ )
+ target_link_libraries(${PROJECT_NAME} Qt5::Widgets)
+ ament_target_dependencies(${PROJECT_NAME}
+-  carla_sim_msgs communication_msgs geometry_msgs interactive_markers pluginlib rclcpp
++  carla_sim_msgs communication_msgs planning_fault geometry_msgs interactive_markers pluginlib rclcpp
+   rviz_common visualization_msgs
+ )
+ pluginlib_export_plugin_description_file(rviz_common plugin_description.xml)
+--- before/ws/src/carla_sim_rviz_panel/package.xml
++++ current/ws/src/carla_sim_rviz_panel/package.xml
+@@ -9,6 +9,7 @@
+   <buildtool_depend>ament_cmake</buildtool_depend>
+   <depend>carla_sim_msgs</depend>
+   <depend>communication_msgs</depend>
++  <depend>planning_fault</depend>
+   <depend>geometry_msgs</depend>
+   <depend>interactive_markers</depend>
+   <depend>pluginlib</depend>
+--- before/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
++++ current/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+@@ -72,6 +72,8 @@
+   std::shared_ptr<CallbackLife> callback_life_{std::make_shared<CallbackLife>()};
+   std::map<std::string, QLabel *> fold_summaries_;
+   std::map<std::string, QLabel *> module_labels_;
++  std::map<std::string, QLabel *> module_lamps_;
++  void updateModuleLamp(const std::string & module, const QString & state);
+   uint64_t status_received_ns_{0};
+   uint64_t task_received_ns_{0};
+   carla_sim_msgs::msg::SimStatus diagnostic_status_;
+--- before/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
++++ current/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
+@@ -24,6 +24,7 @@
+ #include <QSizePolicy>
+ #include <QVBoxLayout>
+ 
++#include "planning_fault/plan_fault.h"
+ #include "pluginlib/class_list_macros.hpp"
+ #include "rviz_common/display_context.hpp"
+ #include "rviz_common/ros_integration/ros_node_abstraction_iface.hpp"
+@@ -138,12 +139,23 @@
+   auto * obstacle_page = page("障碍");
+   auto * task_page = page("任务/记录");
+ 
+-  auto * gp_box = new QGroupBox("GP 故障", this);
++  auto * gp_header = new QHBoxLayout();
++  gp_header->addWidget(new QLabel("全局规划故障", this));
++  gp_fault_label_ = new QLabel("尚未评估：暂无规划结果", this);
++  gp_fault_label_->setWordWrap(true);
++  gp_fault_label_->setTextFormat(Qt::PlainText);
++  gp_header->addWidget(gp_fault_label_, 1);
++  auto * evidence_toggle = new QToolButton(this);
++  evidence_toggle->setText("证据");
++  evidence_toggle->setObjectName("gp_evidence_toggle");
++  evidence_toggle->setCheckable(true);
++  evidence_toggle->setArrowType(Qt::RightArrow);
++  evidence_toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
++  gp_header->addWidget(evidence_toggle);
++  status_page->addLayout(gp_header);
++  auto * gp_box = new QGroupBox(this);
+   auto * gp_form = new QFormLayout(gp_box);
+   gp_form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+-  gp_fault_label_ = new QLabel("未收到 GP 诊断", this);
+-  gp_fault_label_->setWordWrap(true);
+-  gp_fault_label_->setTextFormat(Qt::PlainText);
+   gp_freshness_label_ = new QLabel("新鲜度未知", gp_box);
+   gp_detail_label_ = new QLabel("无源头证据", gp_box);
+   gp_detail_label_->setTextFormat(Qt::PlainText);
+@@ -151,9 +163,14 @@
+   gp_detail_label_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+   gp_form->addRow("通路", gp_freshness_label_);
+   gp_form->addRow("阶段/证据", gp_detail_label_);
+-  addFoldedSection(status_page, gp_box, gp_fault_label_);
+-
+-  auto * modules = new QGroupBox("模块接入", this);
++  status_page->addWidget(gp_box);
++  gp_box->hide();
++  connect(evidence_toggle, &QToolButton::toggled, gp_box, [gp_box, evidence_toggle](bool open) {
++    gp_box->setVisible(open);
++    evidence_toggle->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
++  });
++
++  auto * modules = new QGroupBox("模块状态", this);
+   auto * modules_form = new QFormLayout(modules);
+   modules_form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+   const std::pair<const char *, const char *> rows[] = {
+@@ -170,17 +187,43 @@
+     {"RViz连接", "后端接收观测；版本/通路逐项核验"},
+   };
+   for (const auto & row : rows) {
+-    auto * label = new QLabel(QString("灰色/未评估 | ") + row.second +
+-      " | 阶段未知 | 新鲜度未知", modules);
++    auto * container = new QWidget(modules);
++    auto * column = new QVBoxLayout(container);
++    column->setContentsMargins(0, 0, 0, 0);
++    auto * controls = new QHBoxLayout();
++    auto * lamp = new QLabel(container);
++    lamp->setFixedSize(14, 14);
++    lamp->setObjectName(QString::fromUtf8(row.first) + "_lamp");
++    module_lamps_[row.first] = lamp;
++    controls->addWidget(lamp);
++    auto * toggle = new QToolButton(container);
++    toggle->setText("详情");
++    toggle->setObjectName(QString::fromUtf8(row.first) + "_details_toggle");
++    toggle->setArrowType(Qt::RightArrow);
++    toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
++    toggle->setCheckable(true);
++    controls->addWidget(toggle);
++    controls->addStretch(1);
++    column->addLayout(controls);
++    auto * label = new QLabel(QString::fromUtf8(row.second) +
++      "\n尚未评估：缺少独立健康诊断；阶段/新鲜度未知", container);
+     label->setWordWrap(true);
+-    label->setStyleSheet("color: #707070;");
++    label->setTextFormat(Qt::PlainText);
++    label->setTextInteractionFlags(Qt::TextSelectableByMouse);
++    label->hide();
++    column->addWidget(label);
+     module_labels_[row.first] = label;
++    connect(toggle, &QToolButton::toggled, label, [label, toggle](bool open) {
++      label->setVisible(open);
++      toggle->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
++    });
++    updateModuleLamp(row.first, "unknown");
+     auto * title = new QLabel(row.first, modules);
+     title->setWordWrap(true);
+     title->setMinimumWidth(title->fontMetrics().horizontalAdvance(title->text()) + 2);
+-    modules_form->addRow(title, label);
+-  }
+-  addFoldedSection(status_page, modules)->setText("11 项；接入范围见行内说明，独立健康未评估");
++    modules_form->addRow(title, container);
++  }
++  addFoldedSection(status_page, modules)->setText("11 项");
+   gp_observer_.reset(new GpFaultObserver(
+     communication_msgs::diagnosticBootId(), communication_msgs::diagnosticMonotonicNs()));
+   diagnostic_timer_ = new QTimer(this);
+@@ -188,7 +231,7 @@
+   connect(diagnostic_timer_, &QTimer::timeout, this, &ScenePanel::refreshDiagnostics);
+   diagnostic_timer_->start();
+ 
+-  auto * status_box = new QGroupBox("连接与就绪", this);
++  auto * status_box = new QGroupBox("连接状态", this);
+   auto * status_form = new QFormLayout(status_box);
+   connection_label_ = new QLabel("等待 /sim/status", status_box);
+   state_label_ = new QLabel("UNKNOWN", status_box);
+@@ -430,10 +473,24 @@
+   refreshDiagnostics();
+ }
+ 
++void ScenePanel::updateModuleLamp(const std::string & module, const QString & state)
++{
++  auto * lamp = module_lamps_.at(module);
++  const bool bright = (communication_msgs::diagnosticMonotonicNs() / 500000000ULL) % 2 == 0;
++  const QString color = state == "success" ? (bright ? "#26a645" : "#196a2d") :
++    state == "fault" ? (bright ? "#e53935" : "#922421") : (bright ? "#999999" : "#666666");
++  lamp->setProperty("diagnosticState", state);
++  lamp->setProperty("blinkBright", bright);
++  lamp->setToolTip(state == "success" ? "最近规划成功" :
++    state == "fault" ? "源头已有码故障" : "未知/尚未评估，展开详情查看");
++  lamp->setStyleSheet("background-color: " + color + "; border-radius: 7px;");
++}
++
+ void ScenePanel::refreshDiagnostics()
+ {
+   if (!node_ || !gp_observer_) {return;}
+   const auto now = communication_msgs::diagnosticMonotonicNs();
++  for (const auto & lamp : module_lamps_) {updateModuleLamp(lamp.first, "unknown");}
+   if (status_received_ns_ != 0) {
+     const auto & status = diagnostic_status_;
+     const QString age = QString("接收年龄 %1 s；源生成年龄未核验")
+@@ -509,30 +566,63 @@
+   if (source_note.isEmpty() && !gp_protocol_error_.empty()) {
+     source_note = "协议拒绝：" + QString::fromStdString(gp_protocol_error_);
+   }
++  const QString assessment = "健康未评估：仅反映最近规划结果；独立健康诊断尚未接入。"
++    "\n事务代次未核验：epoch 是源报告的场景代次；尚无权威启动事务绑定，不能证明任务归属。";
+   if (!gp_observer_->hasCurrent()) {
+-    gp_fault_label_->setText(source_note.isEmpty() ? "未收到可信 GP 诊断" : source_note);
++    gp_fault_label_->setText("尚未评估：暂无规划结果");
+     gp_fault_label_->setStyleSheet("color: #707070;");
+-    gp_freshness_label_->setText("新鲜度未知");
++    gp_freshness_label_->setText(source_note.isEmpty() ? "新鲜度未知" : source_note);
+     gp_freshness_label_->setStyleSheet("color: #707070;");
+-    gp_detail_label_->setText("无当前源头证据；不代表 GP 正常");
+-    module_labels_["全局规划"]->setText("GP故障接入 | 灰色/未知 | " +
+-      gp_fault_label_->text() + " | 阶段未知 | 新鲜度未知");
++    gp_detail_label_->setText("无当前源头证据\n" + assessment);
++    module_labels_["全局规划"]->setText("尚未评估：暂无规划结果\n" +
++      gp_freshness_label_->text() + "\n" + assessment);
+     return;
+   }
+   const auto & m = gp_observer_->current();
+   const auto log_key = m.source_instance_id + ":" + std::to_string(m.state_sequence);
+-  const QString fault = m.has_fault ? QString("GP%1 | %2").arg(m.fault_code).arg(
+-    m.reason_cn == "未知规划错误" || m.reason_cn.empty() ?
+-    "未映射：" + QString::fromStdString(m.reason_cn) : QString::fromStdString(m.reason_cn)) :
+-    (m.state_sequence == 0 ? "尚无故障记录" : "本次调用成功，故障已清除");
+-  gp_fault_label_->setText(fault);
+-  // A failed planning call does not diagnose a broken node; health stays unknown.
+-  gp_fault_label_->setStyleSheet("color: #707070;");
+-  QString evidence = QString("源 %1 | epoch %2 | 状态序号 %3\n健康未评估；事务代次未核验")
+-    .arg(QString::fromStdString(m.source_instance_id)).arg(m.scene_epoch).arg(m.state_sequence);
+-  if (m.scene_epoch == 0 || scene_epoch_ == 0) {evidence += "；地图归属未知";}
++  const auto catalog_reason = planning_fault::planErrorReason(
++    static_cast<planning_fault::PlanErrorCode>(m.fault_code));
++  const bool known_fault = m.has_fault && m.fault_code != 0 &&
++    std::string(catalog_reason) != "未知规划错误";
++  const QString fault = m.has_fault ?
++    (known_fault ? QString::fromStdString(m.reason_cn) :
++    "未映射故障：" + QString::fromStdString(m.reason_cn)) :
++    (m.state_sequence == 0 ? "尚未评估：暂无规划结果" : "本次规划成功，当前无故障");
++  QString freshness;
++  bool trusted = gp_observer_->comparable() && endpoint_gid == gp_gid_ &&
++    source_note.isEmpty() && gp_protocol_error_.empty();
++  if (!gp_observer_->comparable()) {freshness = "新鲜度未知：源时钟域无法核验";}
++  else {
++    const double age = static_cast<double>(now - m.published_monotonic_ns) / 1e9;
++    freshness = QString("源快照年龄 %1 s | %2").arg(age, 0, 'f', 2).arg(
++      age > gp_hard_age_s_ ? "停更/失联" : age > gp_soft_age_s_ ? "延迟" : "通路新鲜");
++    trusted = trusted && age <= gp_hard_age_s_;
++  }
++  if (endpoint_gid != gp_gid_ || !source_note.isEmpty()) {
++    freshness += " | " + (source_note.isEmpty() ? QString("当前端点尚未验证") : source_note);
++  }
++  if (!gp_protocol_error_.empty()) {
++    freshness += " | 协议拒绝：" + QString::fromStdString(gp_protocol_error_);
++  }
++  freshness += QString(" | reject=%1").arg(gp_observer_->rejected());
++  gp_freshness_label_->setText(freshness);
++  gp_freshness_label_->setStyleSheet(trusted ? "color: #287a38;" : "color: #707070;");
++  const QString state = !trusted ? "unknown" : m.has_fault ?
++    (known_fault ? "fault" : "unknown") : m.state_sequence > 0 ? "success" : "unknown";
++  updateModuleLamp("全局规划", state);
++  const QString historical = m.has_fault ? "历史故障" : "历史结果";
++  gp_fault_label_->setText(!trusted && m.state_sequence > 0 ?
++    historical + "（当前来源未核验）：" + fault : fault);
++  gp_fault_label_->setStyleSheet(state == "fault" ? "color: #c62828;" :
++    state == "success" ? "color: #287a38;" : "color: #707070;");
++  QString evidence = QString("源实例（区分进程重启）：%1\nepoch（源报告场景代次）：%2"
++    "\n状态序号（源结果变化计数）：%3\n快照序号（含周期刷新）：%4\n%5\n%6")
++    .arg(QString::fromStdString(m.source_instance_id)).arg(m.scene_epoch).arg(m.state_sequence)
++    .arg(m.snapshot_sequence).arg(freshness).arg(assessment);
++  if (m.scene_epoch == 0 || scene_epoch_ == 0) {evidence += "\n地图归属未知";}
+   if (m.has_fault) {
+-    evidence += "\n故障报告时间：" + QDateTime::fromMSecsSinceEpoch(
++    evidence += QString("\n原始故障码：GP%1").arg(m.fault_code) +
++      "\n故障报告时间：" + QDateTime::fromMSecsSinceEpoch(
+       m.fault_unix_ns / 1000000).toString("yyyy-MM-dd HH:mm:ss.zzz") +
+       "\n报告阶段：" + QString::fromStdString(m.stage);
+     for (size_t i = 0; i < m.evidence_keys.size(); ++i) {
+@@ -540,34 +630,11 @@
+         QString::fromStdString(m.evidence_values[i]);
+     }
+   }
+-  gp_detail_label_->setText(evidence.left(6000));
+-  QString freshness;
+-  if (!gp_observer_->comparable()) {
+-    freshness = "新鲜度未知：源时钟域无法核验";
+-    gp_freshness_label_->setStyleSheet("color: #707070;");
+-  }
+-  else {
+-    const double age = static_cast<double>(now - m.published_monotonic_ns) / 1e9;
+-    freshness = QString("源快照年龄 %1 s | %2").arg(age, 0, 'f', 2).arg(
+-      age > gp_hard_age_s_ ? "停更/失联" : age > gp_soft_age_s_ ? "延迟" : "通路新鲜");
+-    gp_freshness_label_->setStyleSheet(age > gp_hard_age_s_ ? "color: #c62828;" :
+-      age > gp_soft_age_s_ ? "color: #a66b00;" : "color: #287a38;");
+-  }
+-  if (endpoint_gid != gp_gid_ || !source_note.isEmpty()) {
+-    freshness += " | " + (source_note.isEmpty() ? QString("当前端点尚未验证") : source_note);
+-    gp_freshness_label_->setStyleSheet("color: #707070;");
+-  }
+-  if (!gp_protocol_error_.empty()) {
+-    freshness += " | 协议拒绝：" + QString::fromStdString(gp_protocol_error_);
+-    gp_freshness_label_->setStyleSheet("color: #707070;");
+-  }
+-  freshness += QString(" | reject=%1").arg(gp_observer_->rejected());
+-  gp_freshness_label_->setText(freshness);
+-  module_labels_["全局规划"]->setText("GP故障接入 | 灰色/健康未评估 | " + fault +
+-    " | 报告阶段：" + (m.has_fault ? QString::fromStdString(m.stage) : QString("无展示故障")) +
+-    " | " + freshness);
++  gp_detail_label_->setText(evidence);
++  module_labels_["全局规划"]->setText(gp_fault_label_->text() + "\n" + freshness + "\n" + assessment);
+   if (log_key != gp_last_log_key_) {
+-    appendLog("GP 诊断：" + fault + QString(" | 状态序号 %1").arg(m.state_sequence));
++    appendLog("全局规划诊断：" + fault + QString(" | GP%1 | 状态序号 %2")
++      .arg(m.fault_code).arg(m.state_sequence));
+     gp_last_log_key_ = log_key;
+   }
+ }
+@@ -648,8 +715,9 @@
+         appendLog(text);
+         if (response->accepted) {
+           goal_candidate_ = response->effective_pose.pose;
+-          goal_label_->setText(poseText(goal_candidate_) +
+-            "  [" + QString::fromStdString(response->route_element_id) + "]");
++          const QString route = response->route_element_id.empty() ? QString() :
++            "  [" + QString::fromStdString(response->route_element_id) + "]";
++          goal_label_->setText(poseText(goal_candidate_) + route);
+         }
+       }, Qt::QueuedConnection);
+     });
+--- before/ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp
++++ current/ws/src/carla_sim_rviz_panel/test/scene_panel_probe.cpp
+@@ -28,6 +28,11 @@
+     return {{"fault", panel.gp_fault_label_->text()},
+       {"freshness", panel.gp_freshness_label_->text()},
+       {"detail", panel.gp_detail_label_->text()},
++      {"lamp", panel.module_lamps_.at("全局规划")->property("diagnosticState").toString()},
++      {"lamp_style", panel.module_lamps_.at("全局规划")->styleSheet()},
++      {"blink_bright", panel.module_lamps_.at("全局规划")->property("blinkBright").toBool()},
++      {"evidence_visible", panel.gp_detail_label_->isVisible()},
++      {"module_detail_visible", panel.module_labels_.at("全局规划")->isVisible()},
+       {"monotonic_ns", QString::number(communication_msgs::diagnosticMonotonicNs())}};
+   }
+ };
+@@ -94,17 +99,20 @@
+         auto toggles = panel->findChildren<QToolButton *>();
+         QToolButton * gp_toggle = nullptr;
+         for (auto * toggle : toggles) {
+-          if (toggle->text() == "GP 故障") {gp_toggle = toggle; break;}
++          if (toggle->objectName() == "gp_evidence_toggle") {gp_toggle = toggle; break;}
+         }
+-        if (!gp_toggle || !gp_toggle->isChecked()) {
+-          throw std::runtime_error("GP fold control missing or already closed");
++        if (!gp_toggle || gp_toggle->isChecked()) {
++          throw std::runtime_error("Evidence control missing or not initially folded");
+         }
+         gp_toggle->click();
+         app.processEvents();
+         QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+-        if (gp_toggle->isChecked()) {throw std::runtime_error("GP fold did not close");}
++        if (!gp_toggle->isChecked()) {throw std::runtime_error("Evidence control did not open");}
++        auto * module_toggle = panel->findChild<QToolButton *>("全局规划_details_toggle");
++        if (!module_toggle || module_toggle->isChecked()) {throw std::runtime_error("Module detail not initially folded");}
++        module_toggle->click();
+         panel->grab().save(output + "/folded.png");
+-        events.write("{\"event\":\"gp_folded\"}\n"); events.flush();
++        events.write("{\"event\":\"details_opened\"}\n"); events.flush();
+         did_fold = true;
+       }
+       if (panel && !did_close && QFile::exists(output + "/close.request")) {
+@@ -122,7 +130,8 @@
+         auto state = carla_sim_rviz_panel::ScenePanelTestAccess::state(*panel);
+         QString freshness_key = state["freshness"].toString();
+         freshness_key.replace(QRegularExpression("源快照年龄 [0-9.]+ s"), "源快照年龄");
+-        const QString key = state["fault"].toString() + state["detail"].toString() + freshness_key;
++        const QString key = state["fault"].toString() + state["detail"].toString() + freshness_key + state["lamp"].toString() +
++          QString::number(state["blink_bright"].toBool()) + QString::number(state["evidence_visible"].toBool());
+         if (key != last_key) {
+           state["image"] = QString("state-%1.png").arg(image_index++);
+           events.write(QJsonDocument(state).toJson(QJsonDocument::Compact) + '\n');
+--- before/ws/src/messages/communication_msgs/include/communication_msgs/global_planner_fault_tools.hpp
++++ current/ws/src/messages/communication_msgs/include/communication_msgs/global_planner_fault_tools.hpp
+@@ -79,7 +79,9 @@
+   bool clearOnSuccess()
+   {
+     std::lock_guard<std::mutex> lock(mutex_);
+-    if (!state_.has_fault) {return false;}
++    // Zero means no observable planning result. Record the first real success,
++    // even when no fault preceded it; heartbeats must never create this state.
++    if (!state_.has_fault && state_.state_sequence != 0) {return false;}
+     ++state_.state_sequence;
+     state_.has_fault = false;
+     state_.fault_code = 0;
+--- before/ws/src/messages/communication_msgs/test/global_planner_fault_test.cpp
++++ current/ws/src/messages/communication_msgs/test/global_planner_fault_test.cpp
+@@ -2,6 +2,26 @@
+ #include "communication_msgs/global_planner_fault_tools.hpp"
+ 
+ using Message = communication_msgs::msg::GlobalPlannerFault;
++
++TEST(GlobalPlannerFault, FirstSuccessIsExplicitWithoutPriorFault)
++{
++  Message identity;
++  identity.schema_version = 1;
++  identity.source_instance_id = "source";
++  identity.source_started_monotonic_ns = 10;
++  communication_msgs::GlobalPlannerFaultStore store(identity);
++  EXPECT_EQ(store.snapshot(20).state_sequence, 0u);
++  EXPECT_EQ(store.snapshot(30).state_sequence, 0u);  // Refresh is not success.
++  EXPECT_TRUE(store.clearOnSuccess());
++  const auto success = store.snapshot(40);
++  EXPECT_FALSE(success.has_fault);
++  EXPECT_EQ(success.state_sequence, 1u);
++  EXPECT_TRUE(communication_msgs::validateGlobalPlannerFault(success).empty());
++  EXPECT_FALSE(store.clearOnSuccess());
++  EXPECT_EQ(store.snapshot(50).state_sequence, 1u);
++  communication_msgs::GlobalPlannerFaultStore restarted(identity);
++  EXPECT_EQ(restarted.snapshot(60).state_sequence, 0u);
++}
+ 
+ TEST(GlobalPlannerFault, ClearHasNewStateAndNeverResetsSequence)
+ {
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py
++++ current/ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py
+@@ -1,4 +1,4 @@
+-"""ROS-independent S7 scene state, route snapping, and persistence.
++"""ROS-independent S7 scene state, route geometry utilities, and persistence.
+ 
+ The UI and the ROS service node deliberately share this core so that RViz is
+ never the owner of applied scene state.  CARLA actor mutation remains in the
+@@ -19,7 +19,7 @@
+ from typing import Any, Iterable, Optional
+ 
+ 
+-SCENE_SCHEMA_VERSION = 1
++SCENE_SCHEMA_VERSION = 2
+ DEFAULT_ROUTE_TOLERANCE_M = 0.75
+ DEFAULT_HEADING_TOLERANCE_RAD = math.radians(45.0)
+ 
+@@ -81,7 +81,7 @@
+ class RouteCandidate:
+     pose: Pose2D
+     route_element_id: str
+-    distance_m: float
++    distance_m: Optional[float]
+     direction: str
+ 
+ 
+@@ -285,6 +285,7 @@
+     obstacles: list[ObstacleRecord] = field(default_factory=list)
+     fixed_delta_seconds: float = 0.05
+     max_speed_mps: float = 1.0
++    requested_initial_pose: Optional[Pose2D] = None
+ 
+     def to_dict(self) -> dict[str, Any]:
+         return {
+@@ -296,6 +297,10 @@
+                 "spec_path": self.vehicle_spec_path,
+                 "reference_point": "rear_axle_center",
+                 "initial_pose_map_xy_yaw": asdict(self.initial_pose),
++                "requested_initial_pose_map_xy_yaw": (
++                    asdict(self.requested_initial_pose)
++                    if self.requested_initial_pose is not None else None
++                ),
+             },
+             "goal": {
+                 "pose_map_xy_yaw": asdict(self.goal_pose),
+@@ -351,10 +356,12 @@
+             root = json.loads(path.expanduser().read_text(encoding="utf-8"))
+         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+             raise SceneError("SCENE_READ_FAILED", str(exc)) from exc
+-        if not isinstance(root, dict) or root.get("schema_version") != SCENE_SCHEMA_VERSION:
+-            raise SceneError("SCHEMA_VERSION_UNSUPPORTED", "scene schema_version must be 1")
++        if not isinstance(root, dict) or type(root.get("schema_version")) is not int or root["schema_version"] not in (1, 2):
++            raise SceneError("SCHEMA_VERSION_UNSUPPORTED", "scene schema_version must be 1 or 2")
+         try:
+             map_data, vehicle, goal = root["map"], root["vehicle"], root["goal"]
++            if not isinstance(goal.get("route_element_id"), str):
++                raise SceneError("SCHEMA_INVALID", "goal.route_element_id must be a string (empty allowed in v2)")
+             map_record = MapRecord(**map_data)
+             document = SceneDocument(
+                 scene_name=str(root["scene_name"]),
+@@ -364,6 +371,10 @@
+                 initial_pose=Pose2D.from_dict(vehicle["initial_pose_map_xy_yaw"], "vehicle.initial_pose"),
+                 goal_pose=Pose2D.from_dict(goal["pose_map_xy_yaw"], "goal.pose"),
+                 goal_route_element_id=str(goal["route_element_id"]),
++                requested_initial_pose=(
++                    Pose2D.from_dict(vehicle["requested_initial_pose_map_xy_yaw"], "vehicle.requested_initial_pose")
++                    if root["schema_version"] == 2 and vehicle.get("requested_initial_pose_map_xy_yaw") is not None else None
++                ),
+                 obstacles=[
+                     ObstacleRecord(
+                         str(item["obstacle_id"]), str(item["blueprint_id"]),
+@@ -376,7 +387,7 @@
+             )
+         except (KeyError, TypeError, ValueError) as exc:
+             raise SceneError("SCHEMA_INVALID", str(exc)) from exc
+-        if not document.scene_name or not document.goal_route_element_id:
++        if not document.scene_name or (root["schema_version"] == 1 and not document.goal_route_element_id):
+             raise SceneError("SCHEMA_INVALID", "scene_name and goal route element are required")
+         if document.fixed_delta_seconds <= 0.0 or document.max_speed_mps <= 0.0:
+             raise SceneError("SCHEMA_INVALID", "simulation/control limits must be positive")
+@@ -397,6 +408,7 @@
+         self.scene_epoch = 0
+         self.map_record: Optional[MapRecord] = None
+         self.route_index: Optional[RouteMapIndex] = None
++        self.requested_initial_pose: Optional[Pose2D] = None
+         self.initial_pose: Optional[Pose2D] = None
+         self.goal: Optional[RouteCandidate] = None
+         self.obstacles: dict[str, ObstacleRecord] = {}
+@@ -422,6 +434,7 @@
+         self.map_record = record
+         self.scene_epoch = next_epoch
+         self.initial_pose = None
++        self.requested_initial_pose = None
+         self.goal = None
+         self.obstacles.clear()
+         self.task_id = ""
+@@ -433,12 +446,16 @@
+         self._require_editable()
+         if self.route_index is None:
+             raise SceneError("MAP_NOT_READY", "no route map is loaded")
+-        return self.route_index.select(pose)
+-
+-    def confirm_initial_pose(self, epoch: int, actual_pose: Pose2D) -> RouteCandidate:
++        # Routing belongs to the native planner. No projection or yaw correction.
++        return RouteCandidate(pose, "", None, "")
++
++    def confirm_initial_pose(
++        self, epoch: int, actual_pose: Pose2D, requested_pose: Optional[Pose2D] = None
++    ) -> RouteCandidate:
+         self._require_editable(epoch)
+         candidate = self.select_pose(actual_pose)
+         self.initial_pose = candidate.pose
++        self.requested_initial_pose = requested_pose
+         return candidate
+ 
+     def set_goal(self, epoch: int, requested_pose: Pose2D) -> RouteCandidate:
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ current/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -34,7 +34,7 @@
+ from .task_phase import PhaseCode, TaskPhaseClock
+ from .scene_core import (
+     MapRecord, ObstacleRecord, Pose2D, SceneDocument, SceneError,
+-    SceneMode, SceneState, SceneStore,
++    SceneMode, SceneState, SceneStore, RouteCandidate,
+ )
+ 
+ 
+@@ -411,10 +411,11 @@
+             )
+             response.effective_pose = _pose_stamped(self, candidate.pose)
+             response.route_element_id = candidate.route_element_id
++            self._log_pose(operation_id, "goal_request", candidate.pose)
+             self._publish_context()
+             self._publish_operation(
+                 operation_id, OperationStatus.SUCCEEDED,
+-                message=f"goal snapped to {candidate.route_element_id}",
++                message="goal applied without route projection",
+                 pose=response.effective_pose,
+             )
+             return self._accepted(response, operation_id, "goal applied")
+@@ -432,6 +433,7 @@
+             if request.scene_epoch != self._state.scene_epoch:
+                 raise SceneError("STALE_SCENE_EPOCH", "request uses an old scene")
+             candidate = self._state.select_pose(_pose2d(request.pose))
++            self._log_pose(operation_id, "initial_request", candidate.pose)
+             if not self._runtime_pose.service_is_ready():
+                 raise SceneError("BACKEND_NOT_READY", "runtime pose service is unavailable")
+             forwarded = SetInitialPose.Request()
+@@ -440,7 +442,9 @@
+             self._publish_operation(operation_id, OperationStatus.APPLYING)
+             future = self._runtime_pose.call_async(forwarded)
+             future.add_done_callback(
+-                lambda result: self._finish_set_pose(operation_id, result)
++                lambda result: self._finish_set_pose(
++                    operation_id, result, request.scene_epoch, candidate.pose
++                )
+             )
+             return self._accepted(response, operation_id, "pose operation accepted")
+         except SceneError as exc:
+@@ -450,14 +454,21 @@
+             )
+             return self._rejection(response, exc)
+ 
+-    def _finish_set_pose(self, operation_id, future) -> None:
++    def _log_pose(self, operation_id, stage, pose: Pose2D) -> None:
++        self.get_logger().info("SCENE_POSE " + json.dumps({
++            "operation_id": operation_id, "scene_epoch": self._state.scene_epoch,
++            "stage": stage, "x": pose.x, "y": pose.y, "yaw": pose.yaw,
++        }, ensure_ascii=False, sort_keys=True))
++
++    def _finish_set_pose(self, operation_id, future, epoch, requested_pose) -> None:
+         try:
+             result = future.result()
+             if not result.accepted:
+                 raise SceneError(result.error_code, result.message)
+             candidate = self._state.confirm_initial_pose(
+-                self._state.scene_epoch, _pose2d(result.actual_pose)
+-            )
++                epoch, _pose2d(result.actual_pose), requested_pose
++            )
++            self._log_pose(operation_id, "runtime_accepted_transform", candidate.pose)
+             self._publish_operation(
+                 operation_id, OperationStatus.SUCCEEDED,
+                 message="initial pose transform submitted and accepted",
+@@ -567,6 +578,7 @@
+                 vehicle_blueprint_id=self.get_parameter("vehicle_blueprint").value,
+                 vehicle_spec_path=self.get_parameter("vehicle_spec_path").value,
+                 initial_pose=self._state.initial_pose,
++                requested_initial_pose=self._state.requested_initial_pose,
+                 goal_pose=self._state.goal.pose,
+                 goal_route_element_id=self._state.goal.route_element_id,
+                 obstacles=list(self._state.obstacles.values()),
+@@ -686,8 +698,9 @@
+             if not result.accepted:
+                 raise SceneError(result.error_code, result.message)
+             restore = self._restore
+-            candidate = self._state.route_index.select(_pose2d(result.actual_pose))
+-            self._state.initial_pose = candidate.pose
++            self._state.initial_pose = _pose2d(result.actual_pose)
++            self._state.requested_initial_pose = restore["document"].requested_initial_pose
++            self._log_pose(restore["operation_id"], "restore_runtime_accepted_transform", self._state.initial_pose)
+             restore["stage"] = "obstacles"
+             self._restore_obstacle_next()
+         except Exception as exc:
+@@ -701,15 +714,12 @@
+         index = restore["obstacle_index"]
+         if index >= len(obstacles):
+             try:
+-                candidate = self._state.route_index.select(
+-                    restore["document"].goal_pose
++                # Preserve the saved selection, including legacy metadata. The
++                # business planner decides whether these coordinates are routable.
++                self._state.goal = RouteCandidate(
++                    restore["document"].goal_pose,
++                    restore["document"].goal_route_element_id, None, "",
+                 )
+-                self._state.goal = candidate
+-                if candidate.route_element_id != restore["document"].goal_route_element_id:
+-                    raise SceneError(
+-                        "GOAL_ROUTE_CHANGED",
+-                        "saved goal now resolves to a different route element",
+-                    )
+                 operation_id = restore["operation_id"]
+                 self._restore = None
+                 self._state.mode = SceneMode.EDITABLE
+@@ -813,6 +823,19 @@
+             goal.start = _pose_stamped(self, self._state.initial_pose).pose
+             goal.goal = _pose_stamped(self, self._state.goal.pose).pose
+             self._publish_operation(operation_id, OperationStatus.APPLYING)
++            self._log_pose(operation_id, "planning_start", self._state.initial_pose)
++            self._log_pose(operation_id, "planning_goal", self._state.goal.pose)
++            if self._odom is not None:
++                truth = self._odom.pose.pose
++                self.get_logger().info("SCENE_VEHICLE_TRUTH " + json.dumps({
++                    "operation_id": operation_id, "scene_epoch": self._state.scene_epoch,
++                    "frame_id": self._odom.header.frame_id,
++                    "stamp_sec": self._odom.header.stamp.sec,
++                    "stamp_nanosec": self._odom.header.stamp.nanosec,
++                    "x": truth.position.x, "y": truth.position.y,
++                    "orientation_xyzw": [truth.orientation.x, truth.orientation.y,
++                                         truth.orientation.z, truth.orientation.w],
++                }, sort_keys=True))
+             future = self._action.send_goal_async(goal, feedback_callback=self._feedback)
+             future.add_done_callback(lambda result: self._goal_response(
+                 operation_id, task_id, result
+--- before/ws/src/carla_sim_adapter/test/test_scene_core.py
++++ current/ws/src/carla_sim_adapter/test/test_scene_core.py
+@@ -228,3 +228,71 @@
+     with pytest.raises(SceneError) as dimensions:
+         ObstacleRecord("cone", "static.prop.trafficcone01", Pose2D(0, 0, 0), (1, 0, 1))
+     assert dimensions.value.code == "DIMENSIONS_INVALID"
++
++
++@pytest.mark.parametrize('pose', [Pose2D(100, -50, 1.7), Pose2D(4, 0, math.pi), Pose2D(3, 0.25, 0.1)])
++def test_editor_preserves_raw_pose_for_native_planner(tmp_path, pose):
++    map_path = tmp_path / 'map.json'
++    write_map(map_path)
++    state = SceneState()
++    state.install_map(record_for(map_path))
++    candidate = state.select_pose(pose)
++    assert candidate.pose == pose
++    assert candidate.route_element_id == ''
++    assert candidate.distance_m is None
++    state.confirm_initial_pose(1, pose, pose)
++    state.set_goal(1, pose)
++    assert state.initial_pose == state.requested_initial_pose == state.goal.pose == pose
++    state.begin_task(1, 'off-road-task')  # Editor acceptance is not planning success.
++    assert state.mode == SceneMode.RUNNING
++
++
++def test_off_road_scene_v2_round_trip_keeps_request_and_runtime_response(tmp_path):
++    map_path, scene_path = tmp_path / 'map.json', tmp_path / 'scene.json'
++    write_map(map_path)
++    document = complete_document(map_path)
++    document.requested_initial_pose = Pose2D(-71.3, 84.2, 2.1)
++    document.initial_pose = Pose2D(-71.2, 84.1, 2.09)
++    document.goal_pose = Pose2D(200, -80, -1.3)
++    document.goal_route_element_id = ''
++    SceneStore.save(scene_path, document)
++    raw = json.loads(scene_path.read_text())
++    assert raw['schema_version'] == 2
++    assert raw['goal']['route_element_id'] == ''
++    loaded = SceneStore.load(scene_path)
++    assert loaded.requested_initial_pose == document.requested_initial_pose
++    assert loaded.initial_pose == document.initial_pose
++    assert loaded.goal_pose == document.goal_pose
++    SceneStore.save(scene_path, loaded)
++    assert json.loads(scene_path.read_text()) == raw
++
++
++def test_scene_v1_reads_without_migration_or_pose_correction(tmp_path):
++    map_path, scene_path = tmp_path / 'map.json', tmp_path / 'legacy.json'
++    write_map(map_path)
++    document = complete_document(map_path)
++    document.initial_pose = Pose2D(3, 0.2, 0.17)
++    raw = document.to_dict()
++    raw['schema_version'] = 1
++    raw['vehicle'].pop('requested_initial_pose_map_xy_yaw')
++    scene_path.write_text(json.dumps(raw))
++    before = scene_path.read_bytes()
++    loaded = SceneStore.load(scene_path)
++    assert loaded.initial_pose == document.initial_pose
++    assert loaded.requested_initial_pose is None
++    assert loaded.goal_route_element_id == 'l_1'
++    assert scene_path.read_bytes() == before
++    raw['goal']['route_element_id'] = ''
++    scene_path.write_text(json.dumps(raw))
++    with pytest.raises(SceneError) as invalid:
++        SceneStore.load(scene_path)
++    assert invalid.value.code == 'SCHEMA_INVALID'
++
++
++@pytest.mark.parametrize('invalid_version', [True, 0, 3, '2'])
++def test_scene_rejects_unknown_or_malformed_version(tmp_path, invalid_version):
++    scene_path = tmp_path / 'bad.json'
++    scene_path.write_text(json.dumps({'schema_version': invalid_version}))
++    with pytest.raises(SceneError) as invalid:
++        SceneStore.load(scene_path, verify_map_hash=False)
++    assert invalid.value.code == 'SCHEMA_VERSION_UNSUPPORTED'
+--- /dev/null
++++ ws/src/carla_sim_adapter/test/test_scene_pose_flow.py
+@@ -0,0 +1,118 @@
++"""Real gateway callbacks with controlled runtime/action responses; no CARLA tick."""
++import math
++import time
++from concurrent.futures import Future
++from types import SimpleNamespace
++
++import pytest
++from builtin_interfaces.msg import Time
++from nav_msgs.msg import Odometry
++from carla_sim_msgs.srv import SetGoal, SetInitialPose, StartTask
++from carla_sim_msgs.msg import OperationStatus
++from carla_sim_adapter.scene_core import Pose2D, SceneMode, SceneState
++from carla_sim_adapter.scene_manager_node import SceneManager, _pose2d, _pose_stamped
++from test_scene_core import record_for, write_map, complete_document
++
++
++@pytest.fixture
++def node(tmp_path):
++    path = tmp_path / 'map.json'
++    write_map(path)
++    obj = SceneManager.__new__(SceneManager)
++    obj._state = SceneState()
++    obj._state.install_map(record_for(path))
++    obj._operation_id = lambda prefix: prefix + '-test'
++    obj.get_clock = lambda: SimpleNamespace(now=lambda: SimpleNamespace(to_msg=lambda: Time(sec=7)))
++    obj.logs, obj.operations = [], []
++    obj.get_logger = lambda: SimpleNamespace(info=obj.logs.append)
++    obj._publish_operation = lambda *args, **kwargs: obj.operations.append((args, kwargs))
++    obj._publish_context = lambda **kwargs: None
++    obj._publish_obstacles = lambda: None
++    obj.future = Future()
++    obj.forwarded = []
++    obj._runtime_pose = SimpleNamespace(service_is_ready=lambda: True,
++        call_async=lambda request: obj.forwarded.append(request) or obj.future)
++    return obj
++
++
++def test_initial_pose_request_and_runtime_response_remain_distinct(node):
++    requested = Pose2D(-90.5, 120.7, 1.9)
++    request = SetInitialPose.Request(scene_epoch=1, pose=_pose_stamped(node, requested))
++    response = node._set_pose(request, SetInitialPose.Response())
++    assert response.accepted
++    assert _pose2d(node.forwarded[0].pose) == requested
++    actual = Pose2D(-90.4, 120.6, 1.89)
++    node.future.set_result(SetInitialPose.Response(accepted=True, actual_pose=_pose_stamped(node, actual)))
++    assert node._state.initial_pose == actual
++    assert node._state.requested_initial_pose == requested
++    assert node.operations[-1][0][1] == OperationStatus.SUCCEEDED
++    assert any('initial_request' in entry for entry in node.logs)
++    assert any('runtime_accepted_transform' in entry for entry in node.logs)
++
++
++def test_stale_pose_completion_cannot_apply_to_new_scene(node):
++    request = SetInitialPose.Request(scene_epoch=1, pose=_pose_stamped(node, Pose2D(100, 200, 2)))
++    assert node._set_pose(request, SetInitialPose.Response()).accepted
++    node._state.scene_epoch = 2
++    node.future.set_result(SetInitialPose.Response(accepted=True, actual_pose=request.pose))
++    assert node._state.initial_pose is None
++    assert node.operations[-1][1]['error_code'] == 'STALE_SCENE_EPOCH'
++
++
++@pytest.mark.parametrize('kind', ['frame', 'nonfinite', 'quaternion', 'running'])
++def test_removed_route_gate_preserves_platform_rejections(node, kind):
++    request = SetInitialPose.Request(scene_epoch=1, pose=_pose_stamped(node, Pose2D(100, 200, 2)))
++    if kind == 'frame': request.pose.header.frame_id = 'odom'
++    elif kind == 'nonfinite': request.pose.pose.position.x = float('nan')
++    elif kind == 'quaternion': request.pose.pose.orientation.w = 3.0
++    else: node._state.mode = SceneMode.RUNNING
++    assert not node._set_pose(request, SetInitialPose.Response()).accepted
++    assert not node.forwarded
++
++
++def test_off_road_goal_and_native_action_submission_keep_pose(node):
++    initial, goal = Pose2D(100, 200, 1.5), Pose2D(-70, 400, -2.0)
++    node._state.confirm_initial_pose(1, initial, initial)
++    response = node._set_goal(SetGoal.Request(scene_epoch=1, pose=_pose_stamped(node, goal)), SetGoal.Response())
++    assert response.accepted and response.route_element_id == ''
++    assert _pose2d(response.effective_pose) == goal
++    node._start_pending = False
++    node._operation_sequence = 1
++    node._odom_wall = node._applied_wall = node._map_wall = node._tracker_wall = time.monotonic()
++    node._odom = Odometry()
++    node._odom.header.frame_id = 'odom'
++    node._odom.pose.pose.position.x = 100.2
++    node._odom.pose.pose.orientation.w = 1.0
++    node._phase_clock = SimpleNamespace(transition=lambda *args: None)
++    sent = []
++    node._action = SimpleNamespace(server_is_ready=lambda: True,
++        send_goal_async=lambda request, **kwargs: sent.append(request) or Future())
++    response = node._start_task(StartTask.Request(scene_epoch=1), StartTask.Response())
++    assert response.accepted and len(sent) == 1
++    assert sent[0].start.position.x == initial.x
++    assert sent[0].goal.position.y == goal.y
++    assert sent[0].start.orientation.z == pytest.approx(math.sin(initial.yaw / 2))
++    assert sent[0].goal.orientation.z == pytest.approx(math.sin(goal.yaw / 2))
++    assert any('SCENE_VEHICLE_TRUTH' in entry and '100.2' in entry and 'odom' in entry for entry in node.logs)
++
++
++def test_restore_keeps_saved_off_road_pose_and_legacy_route_metadata(node, tmp_path):
++    path = tmp_path / 'saved-map.json'
++    write_map(path)
++    document = complete_document(path)
++    document.initial_pose = Pose2D(-90, 50, 1.4)
++    document.requested_initial_pose = Pose2D(-91, 51, 1.5)
++    document.goal_pose = Pose2D(70, -80, -1.2)
++    document.obstacles = []
++    node._restore = {'document': document, 'operation_id': 'restore-test', 'obstacle_index': 0}
++    node._phase_clock = SimpleNamespace(transition=lambda *args: None)
++    future = Future()
++    actual = Pose2D(-90.1, 50.1, 1.39)
++    future.set_result(SetInitialPose.Response(accepted=True, actual_pose=_pose_stamped(node, actual)))
++    node._restore_pose_done(future)
++    assert node._state.initial_pose == actual
++    assert node._state.requested_initial_pose == document.requested_initial_pose
++    assert node._state.goal.pose == document.goal_pose
++    assert node._state.goal.route_element_id == document.goal_route_element_id
++    assert node._state.mode == SceneMode.EDITABLE
++    assert node._restore is None

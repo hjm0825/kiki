@@ -1,0 +1,53 @@
+{
+  "historical_results_unchanged": true,
+  "cases": [
+    {
+      "path": "../edit-stall-125237/live-stress/result.json",
+      "original": "FAILED",
+      "classification": "OLD_PRODUCT_RAPID_GESTURE_FAILURE",
+      "interpretation": "当时缺前端轨迹；本轮复现并修复pending时第二段不受理机制，并用40组成对真实手势补测，不倒填原运行事实"
+    },
+    {
+      "path": "old-busy/result.json",
+      "original": "FAILED",
+      "classification": "OLD_PRODUCT_SECOND_SEGMENT_LOST_WITH_COARSE_EXPECTATION",
+      "interpretation": "实际仅约0.195m，后续地面射线给出两段0.390222m；早期目标0.4m粗算，非完全同版测试对照"
+    },
+    {
+      "path": "v3-small-array/result.json",
+      "original": "PASS_BUSY_GESTURE_PROTOCOL_ONLY",
+      "classification": "WEAK_PRECONDITION_COVERAGE",
+      "interpretation": "仅最终位移相等未发现提前放行，随后增强断言产生失败证据"
+    },
+    {
+      "path": "v3-small-array-assert/result.json",
+      "original": "FAILED",
+      "classification": "PRODUCT_PREMATURE_COMPLETION",
+      "interpretation": "在首个数组前错误发出第二请求；同一反例v4及final-small-array通过"
+    },
+    {
+      "path": "live-latency-1/result.json",
+      "original": "FAILED",
+      "classification": "TEST_RENDER_CRITERION_ERROR",
+      "interpretation": "旧TIMEOUT_OR_DROP标签不证明丢操作；实际回读通过，可见实体边缘被选中框遮挡，原截图保留"
+    },
+    {
+      "path": "live-latency-2/result.json",
+      "original": "FAILED",
+      "classification": "TEST_RENDER_MATCH_TIMEOUT",
+      "interpretation": "球形暗边漏识别，72成功样本仅是部分证据；调整色相识别，不放宽几何/时延门"
+    },
+    {
+      "path": "live-latency-3/result.json",
+      "original": "PASS_LIVE_LATENCY_AND_RAPID",
+      "classification": "FINAL_COMPLETE_FINITE_REAL_CHAIN",
+      "interpretation": "144完整样本，含40组15ms间隔快速手势，最终合并目标正确；原21对象不变"
+    },
+    {
+      "path": "restart-console.log",
+      "original": "RAW_LOG",
+      "classification": "KNOWN_SHUTDOWN_DIAGNOSTICS_DURING_LOAD_SCENE",
+      "interpretation": "LoadScene受控数据面重启含SIGINT退出-2、KeyboardInterrupt/重复shutdown；恢复后epoch2五ready无fault，不宣称生命周期无异常"
+    }
+  ]
+}

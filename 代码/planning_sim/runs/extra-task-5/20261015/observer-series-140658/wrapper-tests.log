@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/leador/planning_sim/runs/extra-task-5/20261015/observer-series-140658/test_series_wrapper.py", line 16, in <module>
+    root=Path(temp);d=root/'dynamic-b191';d.mkdir();script=b'synthetic probe';(d/'dynamic_probe.py').write_bytes(script);(d/'protocol.json').write_text(json.dumps({'scripts':{'dynamic_probe.py':hashlib.sha256(script).hexdigest()},'external_files':{}}));wrapper=root/'run_dynamic_and_restore.py';shutil.copy2(B/'run_dynamic_and_restore.py',wrapper);calls=[];trials=[]
+  File "/usr/lib/python3.10/pathlib.py", line 1143, in write_bytes
+    with self.open(mode='wb') as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+PermissionError: [Errno 13] Permission denied: '/tmp/et5-wrapper-test-gka1rcvx/dynamic-b191/dynamic_probe.py'

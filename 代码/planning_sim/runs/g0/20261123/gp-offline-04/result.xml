@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="37" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-11-23T14:15:28" name="AllTests">
+  <testsuite name="PlanFault" tests="6" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-11-23T14:15:28">
+    <testcase name="DefaultsToOkAndClearRestoresOk" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanFault" />
+    <testcase name="KeepsFirstFailureAndItsEvidence" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanFault" />
+    <testcase name="AdoptPreservesRootCauseAndRecordsSourceStage" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanFault" />
+    <testcase name="AdoptDoesNotOverwriteExistingFailureOrAdoptOk" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanFault" />
+    <testcase name="FormatsCharacterEvidenceAsNumbers" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanFault" />
+    <testcase name="UnknownCodeUsesFallbackReason" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanFault" />
+  </testsuite>
+  <testsuite name="DirectDecoder" tests="4" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-23T14:15:28">
+    <testcase name="DecodesAllNewDirectValues" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DirectDecoder" />
+    <testcase name="RejectsValuesOutsideNewEncodingRange" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DirectDecoder" />
+    <testcase name="DijkstraBuildsDecodedDirections" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DirectDecoder" />
+    <testcase name="DijkstraKeepsLegacyDirectionsCompatible" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DirectDecoder" />
+  </testsuite>
+  <testsuite name="AckermannSearch" tests="7" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-23T14:15:28">
+    <testcase name="ForwardOnlyUsesGeometricYaw" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+    <testcase name="ReverseOnlyAddsPiToGeometricYaw" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+    <testcase name="BothPermissionSelectsForwardAtStart" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+    <testcase name="BothPermissionSelectsReverseAtStart" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+    <testcase name="BothPassingStatesRemainDistinctForLaterExpansion" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+    <testcase name="MayReturnToSourceWithoutClosingItsEdges" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+    <testcase name="KeepsExactParallelEdgeSelection" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="AckermannSearch" />
+  </testsuite>
+  <testsuite name="DijkstraFailureResult" tests="6" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-23T14:15:28">
+    <testcase name="KeepsSuccessfulShortestPathUnchanged" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DijkstraFailureResult" />
+    <testcase name="ReportsObstacleClosureOnlyWhenRawTopologyIsReachable" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DijkstraFailureResult" />
+    <testcase name="KeepsDisconnectedTopologyDistinctFromObstacleClosure" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DijkstraFailureResult" />
+    <testcase name="ReportsObstacleClosureForAckermannSearch" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DijkstraFailureResult" />
+    <testcase name="ReportsAckermannSourceWithoutFirstEdge" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DijkstraFailureResult" />
+    <testcase name="AckermannIgnoresBlockedFirstEdgeWhenUsableRouteExists" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="DijkstraFailureResult" />
+  </testsuite>
+  <testsuite name="PlanValidation" tests="14" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-23T14:15:28">
+    <testcase name="AcceptsValidMap" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsEmptyNodes" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsEmptyEdges" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsInvalidNodePose" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsEdgeEndpointOutOfRange" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsInvalidEdgeWeight" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsInvalidDirect" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsInvalidEdgeType" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsType1TooFewPoints" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsType1SizeMismatch" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsType1InvalidSample" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsType2ZeroLength" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsType3TooFewParams" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+    <testcase name="ReportsType3InvalidParam" status="run" result="completed" time="0" timestamp="2026-11-23T14:15:28" classname="PlanValidation" />
+  </testsuite>
+</testsuites>

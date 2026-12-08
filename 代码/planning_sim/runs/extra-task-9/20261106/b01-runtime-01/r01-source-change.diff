@@ -1,0 +1,84 @@
+--- before/ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
++++ ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py
+@@ -80,6 +80,10 @@
+             parameters=[{
+                 "use_sim_time": True,
+                 "recording_generation": recording_generation,
++                "project_root": ParameterValue(project_root, value_type=str),
++                "vehicle_spec_path": ParameterValue(PathJoinSubstitution([
++                    FindPackageShare("carla_sim_adapter"), "config", "vehicle_spec.yaml",
++                ]), value_type=str),
+                 "initial_map_path": ParameterValue(map_file, value_type=str),
+                 "initial_audit_path": ParameterValue(audit_file, value_type=str),
+                 "initial_scene_epoch": ParameterValue(scene_epoch, value_type=int),
+--- before/ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py
++++ ws/src/carla_sim_adapter/test/test_et9_chain_wiring.py
+@@ -7,6 +7,7 @@
+ import os
+ from pathlib import Path
+ import runpy
++import shutil
+ import signal
+ import subprocess
+ import time
+@@ -17,10 +18,60 @@
+ from launch import LaunchContext
+ from launch.utilities import perform_substitutions, normalize_to_list_of_substitutions
+ from launch_ros.utilities import evaluate_parameters
++from launch_ros.substitutions import FindPackageShare
+ 
+ 
+ def share(package):
+     return Path(get_package_share_directory(package))
++
++
++@pytest.mark.parametrize('original_available', [True, False])
++def test_scene_launch_resource_binding_survives_relocation(tmp_path, monkeypatch, original_available):
++    from carla_sim_adapter.scene_core import SceneStore
++    from test_scene_core import complete_document, write_map
++
++    installed_share = share('carla_sim_adapter')
++    launch_path = installed_share / 'launch/s7_infrastructure.launch.py'
++    spec_bytes = (installed_share / 'config/vehicle_spec.yaml').read_bytes()
++    first = tmp_path / 'first'
++    second = tmp_path / 'second'
++    package_relative = Path('install/carla_sim_adapter/share/carla_sim_adapter')
++    spec_relative = package_relative / 'config/vehicle_spec.yaml'
++    (first / spec_relative).parent.mkdir(parents=True)
++    (first / spec_relative).write_bytes(spec_bytes)
++    write_map(first / 'map.json')
++    monkeypatch.chdir(tmp_path)
++
++    def scene_parameters(project):
++        monkeypatch.setenv('PLANNING_SIM_ROOT', str(project))
++        monkeypatch.setattr(FindPackageShare, 'find', lambda self, name: str(project / package_relative))
++        description = runpy.run_path(str(launch_path))['generate_launch_description']()
++        context = LaunchContext()
++        context.launch_configurations.update(
++            map_file=str(project / 'map.json'), audit_file=str(project / 'audit.json'),
++            scene_epoch='7', restore_scene='', restore_operation='', session_dir=str(project / 'session'))
++        parameters = {action.et7_module: evaluate_parameters(context, action._Node__parameters)[0]
++                      for action in description.entities if getattr(action, 'et7_module', '') in ('scene', 'recorder')}
++        for module in ('scene', 'recorder'):
++            assert parameters[module]['project_root'] == str(project)
++            assert parameters[module]['vehicle_spec_path'] == str(project / spec_relative)
++        return parameters['scene']
++
++    parameters = scene_parameters(first)
++    document = complete_document(first / 'map.json')
++    document.vehicle_spec_path = parameters['vehicle_spec_path']
++    SceneStore.save(first / 'scene.json', document)
++    shutil.copytree(first, second)
++    if not original_available:
++        first.rename(tmp_path / 'first-unavailable')
++    restored = SceneStore.load(second / 'scene.json')
++    assert Path(restored.vehicle_spec_path) == second / spec_relative
++    assert Path(restored.vehicle_spec_path).read_bytes() == spec_bytes
++    assert Path(restored.map.effective_path) == second / 'map.json'
++    parameters = scene_parameters(second)
++    restored.vehicle_spec_path = parameters['vehicle_spec_path']
++    SceneStore.save(second / 'resaved.json', restored)
++    assert SceneStore.load(second / 'resaved.json').vehicle_spec_path == str(second / spec_relative)
+ 
+ 
+ def test_installed_launch_resolves_native_ld_and_parameter_order(tmp_path, monkeypatch):

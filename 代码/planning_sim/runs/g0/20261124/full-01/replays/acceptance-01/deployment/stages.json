@@ -1,0 +1,95 @@
+[
+  {
+    "stage": "build-off",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/build.py",
+      "off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-off",
+      "--repeat"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "inspect-off",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/unpack.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "sdk-off",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/verify.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/sdk-off"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "build-on",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/build.py",
+      "on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-on"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "inspect-on",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/unpack.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "sdk-on",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/verify.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/sdk-on"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "bare-colcon",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/variants.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/build-on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/variants"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "interfaces",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/interfaces.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-off",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/interfaces"
+    ],
+    "exit": 0
+  }
+]

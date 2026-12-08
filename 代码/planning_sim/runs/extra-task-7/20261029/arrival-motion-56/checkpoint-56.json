@@ -1,0 +1,45 @@
+{
+  "project": "planning_sim",
+  "checkpoint": 56,
+  "date": "2026-10-29",
+  "et7_status": "OPEN_NOT_ACCEPTED",
+  "stage_status": "PASS_FINITE_T7_04_BEHAVIOR_WITH_OPEN_LIMITATIONS",
+  "execution_state": "STOPPED_AT_USER_REQUESTED_STAGE_BOUNDARY",
+  "user_instruction": "确认仿真ET7的状态，然后继续推进到可以验收，执行到下一阶段就先停止",
+  "scope": "One original 10m ego arrival followed by 5s continuous independent motion of two vehicles and two pedestrians; no final ET7 acceptance claim",
+  "production_changes_in_checkpoint56": false,
+  "source_files_frozen": 847,
+  "evidence": {
+    "independent": "independent-review.json",
+    "timing": "timing-audit-arrival-01.json",
+    "shutdown": "shutdown-audit.json",
+    "locations_and_hashes": "evidence-manifest.json",
+    "original_run": "arrival-01/run-result.json",
+    "original_probe": "arrival-01/probe/result.json"
+  },
+  "verified": [
+    "original ego SUCCEEDED and original goal error thresholds met",
+    "five-second ego stopped/control-forbidden window with four unchanged RUNNING identities",
+    "four motion archives continuous and equal to raw DDS; task and motion source/spec bindings current",
+    "11 current diagnostic source bindings and actual Panel scope matched",
+    "normal owned-session stop completed; processes gone and registry released"
+  ],
+  "open": [
+    "Original S8 mixed-arrival auto-classification remains obstacle_stop with aggregate false; five original failed checks unchanged",
+    "Runtime 48–52 timing/continuous-stop failures unresolved; finite recent no-reproduction is not a fix",
+    "Controlled shutdown message-conversion exceptions remain open; checkpoint56 tracker exit1 after SIGINT",
+    "Native algorithm historical arrival/bypass failures retain original attribution",
+    "Current changed-road/edit/save-restore/nonempty task combined coverage, full requirement/negative/recovery mapping, final frozen build/regression and 30min/600s activity gate, user visual acceptance remain"
+  ],
+  "next_when_user_resumes": [
+    "Read remaining-review-48.json plus checkpoints53–56; reconcile current coverage without rerunning already proven branches",
+    "Address current platform timing and controlled-exit/S8 scope gaps with bounded root-cause work",
+    "Run minimal unproven road combination and final frozen acceptance after prerequisites"
+  ],
+  "not_started_after_boundary": [
+    "checkpoint57",
+    "new road combination",
+    "final soak"
+  ],
+  "retention": "See README.md and evidence-manifest.json; no move/delete/archive/commit performed"
+}

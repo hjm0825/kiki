@@ -1,0 +1,16 @@
+.F................................................                       [100%]
+=================================== FAILURES ===================================
+__________________ test_exact_counter_delta_history_and_units __________________
+
+    def test_exact_counter_delta_history_and_units():
+        evaluator=stable();s=sample(3);s['cpu_counters']['package']=2
+        s['gpus']['GPU-test'][resource.GPU_COUNTERS[0]]='500'
+        result=evaluate(evaluator, s)
+>       assert result['health']=='DEGRADED' and not result['active']
+E       assert ('DEGRADED' == 'DEGRADED'
+E           DEGRADED and not [Problem(namespace='RESOURCE', code='OBSERVATION_UNAVAILABLE', reason='资源必要观测或比较区间不完整，不能判断资源正常', severity=1, safety_ac...rence_key='', evidence=(('cpu_pressure_window', '"complete30s interval unavailable; partial average is not final"'),))])
+
+ws/src/carla_sim_adapter/test/test_diagnostic_resources.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_diagnostic_resources.py::test_exact_counter_delta_history_and_units
+1 failed, 49 passed in 0.78s

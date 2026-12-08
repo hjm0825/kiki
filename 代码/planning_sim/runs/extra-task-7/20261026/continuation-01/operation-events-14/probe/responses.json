@@ -1,0 +1,131 @@
+[
+  {
+    "module": "scene",
+    "service": "/sim/set_goal",
+    "request": {
+      "scene_epoch": 0,
+      "pose": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "map"
+        },
+        "pose": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      }
+    },
+    "response": {
+      "accepted": false,
+      "operation_id": "s7-set-goal-1-1",
+      "error_code": "STALE_SCENE_EPOCH",
+      "message": "request epoch 0 != current 1",
+      "effective_pose": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "pose": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      },
+      "route_element_id": ""
+    }
+  },
+  {
+    "module": "runtime",
+    "service": "/sim/runtime/set_initial_pose",
+    "request": {
+      "scene_epoch": 0,
+      "pose": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": "map"
+        },
+        "pose": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      }
+    },
+    "response": {
+      "accepted": false,
+      "operation_id": "runtime-set-pose-1-1",
+      "error_code": "STALE_SCENE_EPOCH",
+      "message": "STALE_SCENE_EPOCH: request 0 != runtime 1",
+      "actual_pose": {
+        "header": {
+          "stamp": {
+            "sec": 0,
+            "nanosec": 0
+          },
+          "frame_id": ""
+        },
+        "pose": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 1.0
+          }
+        }
+      }
+    }
+  },
+  {
+    "module": "authority",
+    "service": "/sim/reset_scene",
+    "request": {
+      "scene_epoch": 0,
+      "scene_path": ""
+    },
+    "response": {
+      "accepted": false,
+      "operation_id": "et1-map-switch-1-1",
+      "error_code": "STALE_SCENE_EPOCH",
+      "message": "reset epoch is not current"
+    }
+  }
+]

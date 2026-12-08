@@ -1,0 +1,71 @@
+--- move_base.cpp before replan repair
++++ move_base.cpp after replan repair
+@@ -2601,11 +2601,6 @@
+ 
+ bool MoveBase::plan_global_path(ExecuteContext & ctx, et7_diagnostics::Work & diagnostic)
+ {
+-  {
+-    std::lock_guard<std::mutex> lock(route_mutex_);
+-    current_index_ = 0;
+-    global_path_.clear();
+-  }
+   ctx.feedback.statecode = 2;
+   ctx.goal_handle->publish_feedback(std::make_shared<MoveBaseAction::Feedback>(ctx.feedback));
+ 
+@@ -2644,10 +2639,6 @@
+   }
+ 
+   ctx.updateglobalplan = false;
+-  ctx.updatelocalplan = false;
+-  ctx.setcontrolplan = true;
+-  currentcurve_ = 0;
+-  lastcurve_ = -1;  // 重置 lastcurve_ 确保新曲线数据会发送给 local_planner
+ 
+   RCLCPP_INFO(this->get_logger(), "new_goal.actiontype: %d", ctx.new_goal.actiontype);
+   LOG(INFO) << "new_goal.actiontype: " << static_cast<int>(ctx.new_goal.actiontype);
+@@ -2679,8 +2670,7 @@
+         ctx.new_goal.actiontype = ACTION_TYPE_ROUTE_PLAN;
+         ctx.updateglobalplan = false;
+         wait_count_ = -1;
+-        // 恢复 lastcurve_ 避免路径数据未变时触发 has_curve=1，
+-        lastcurve_.store(currentcurve_.load());
++        // Keep the executing curve and its actual delivery state with the old path.
+         return true;
+       }
+       send_action_result(false);
+@@ -2721,6 +2711,13 @@
+     return false;
+   }
+ 
++  // Commit execution state only after a replacement path has been accepted.
++  ctx.updatelocalplan = false;
++  ctx.setcontrolplan = true;
++  currentcurve_ = 0;
++  lastcurve_ = -1;  // The new first curve must be delivered to local_planner.
++  isobs_ = false;
++  wait_count_ = -1;
+   ctx.feedback.statecode = 4;
+   ctx.goal_handle->publish_feedback(std::make_shared<MoveBaseAction::Feedback>(ctx.feedback));
+   return true;
+@@ -3426,13 +3423,6 @@
+         return;
+       }
+ 
+-      // 重规划成功后，清除障碍物等待状态
+-      isobs_ = false;
+-      // traffic_run_ = true;
+-      // traffic_wait_ = false;
+-      wait_count_ = -1;
+-      RCLCPP_INFO(this->get_logger(), "replan done, clear obs/traffic wait state");
+-      LOG(INFO) << "replan done, clear obs/traffic wait state";
+     }
+ 
+     // 4. 设置局部目标
+@@ -3740,6 +3730,7 @@
+   {
+     std::lock_guard<std::mutex> lock(route_mutex_);
+     global_path_ = std::move(path_points);
++    current_index_ = 0;
+   }
+ 
+   global_path_pub_->publish(gui_path);

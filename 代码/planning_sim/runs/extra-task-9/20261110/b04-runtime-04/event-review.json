@@ -1,0 +1,191 @@
+{
+  "date": "2026-11-10",
+  "status": "B04_WIDTH_INPUT_VERIFIED_NARROW_REFERENCE_NOT_GENERATED",
+  "task_id": "s8-2-1794276302550-1",
+  "archive": "log/startup-20261110-100432/tasks/s8-2-1794276302550-1",
+  "task_seconds": 140.277061147,
+  "source_count": 401,
+  "scene_restore_error_m": 7.748603820800781e-07,
+  "native_calls": {
+    "/move_base/get_parameters": 1,
+    "/local_path_planner/get_parameters": 1,
+    "/local_decision_node/get_parameters": 1,
+    "/carla_scene_manager/get_parameters": 1,
+    "/map_switch_supervisor/get_parameters": 1,
+    "/sim/get_road_configuration": 1,
+    "/callroutemap": 1,
+    "/route_map_server/get_parameters": 1,
+    "/sim/load_scene": 1,
+    "/sim/start_task": 1
+  },
+  "during_task_counts": {
+    "context": 290,
+    "operation": 3,
+    "lp_status": 2819,
+    "decision": 1410,
+    "narrow_centerline": 1410,
+    "motions": 2820,
+    "obstacles": 2819,
+    "odom": 2820,
+    "applied": 2820,
+    "prediction": 1410,
+    "health": 1692,
+    "status": 282,
+    "global_path": 2,
+    "dynamic_trajectory": 2763,
+    "road_width": 1375,
+    "narrow_fused": 1,
+    "narrow_route": 1
+  },
+  "road_width_counts": [
+    {
+      "width": 18.0,
+      "count": 847
+    },
+    {
+      "width": 3.0,
+      "count": 528
+    }
+  ],
+  "road_width_in_interior_of_narrow_segment": [
+    {
+      "width": 3.0,
+      "count": 522
+    }
+  ],
+  "width_first_last": {
+    "18.0": [
+      2112799832501,
+      2250112464536,
+      -2.710861575438942e-09,
+      59.99808892943133
+    ],
+    "3.0": [
+      2168215196705,
+      2220914351589,
+      19.98926680907374,
+      40.00088511845465
+    ]
+  },
+  "narrow_recognition": [
+    {
+      "is_narrow": false,
+      "passable": false,
+      "count": 31
+    },
+    {
+      "is_narrow": false,
+      "passable": true,
+      "count": 262
+    },
+    {
+      "is_narrow": true,
+      "passable": true,
+      "count": 1117
+    }
+  ],
+  "entry_path_observations": [
+    {
+      "entry_center_valid": false,
+      "entry_path_ready": false,
+      "centerline_points": 0,
+      "need_stop": false,
+      "count": 1410
+    }
+  ],
+  "native_narrow_path_observations": [
+    {
+      "kind": "narrow_centerline",
+      "nonempty": false,
+      "count": 1410
+    },
+    {
+      "kind": "narrow_fused",
+      "nonempty": true,
+      "count": 1
+    },
+    {
+      "kind": "narrow_route",
+      "nonempty": true,
+      "count": 1
+    }
+  ],
+  "progress_range_m": [
+    -2.710861575438942e-09,
+    59.99808892943133
+  ],
+  "phase_sequence": [
+    "IDLE",
+    "TASK_ACCEPTED",
+    "GLOBAL_PLANNING",
+    "WAITING_LOCAL_TRAJECTORY",
+    "CONTROLLER_ACTIVE",
+    "VEHICLE_MOVING",
+    "STOPPING",
+    "SUCCEEDED"
+  ],
+  "entry_gate_failures": {
+    "no_trusted_entry": 1115
+  },
+  "entry_gate_first_examples": {
+    "no_trusted_entry": {
+      "path": "log/startup-20261110-100432/glog/local_decision_20261110-100544.20168",
+      "line": "I1110 10:05:44.472993 20265 narrow_passage_detector.cpp:3507] [EntryGate] ATTRIBUTES_ONLY far=0 observed_ready=0 short_connection=0 distance=-1 approach=7 generation_failure_reason=no_trusted_entry reference_path_generated=0 point_count=0 history_reused=0"
+    }
+  },
+  "lp_log_counts": {
+    "NARROW_CONFIG": 2,
+    "NARROW_VIZ": 77,
+    "NARROW_RX": 76,
+    "NARROW_ENTRY_RX": 76,
+    "NARROW_RX_DELAY": 2,
+    "NARROW_RESET": 1,
+    "NARROW_WAIT": 1,
+    "NARROW_CENTERLINE_EMPTY_KEEP_PLAN": 56
+  },
+  "lp_log_first_examples": {
+    "NARROW_CONFIG": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100453.19776",
+      "line": "I1110 10:04:53.292033 19776 local_path_planner.cpp:1377] [NARROW_CONFIG] timeout=0.5 projection=5 heading=0.52 lateral=5 cycle_jump=0.2 blend(entry/hold/exit)=0/0/4 min_exit=1 vehicle_to_centerline=0.8 max_exit_curvature=0.5 confirm(enter/exit)=2/5 stop(invalid/timeout)=1/1 allow_reverse=0"
+    },
+    "NARROW_VIZ": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100453.19776",
+      "line": "I1110 10:04:53.360903 19885 local_path_planner.cpp:9166] [NARROW_VIZ] safe_centerline points=0"
+    },
+    "NARROW_RX": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100453.19776",
+      "line": "I1110 10:04:53.360930 19885 local_path_planner.cpp:9735] [NARROW_RX] frame=map, passage_id=, is_narrow=0, points=0, passable=0, geometry=0, kinematic=0, need_stop=0, static_blocked=0, recommended_speed=0, safe_speed=0"
+    },
+    "NARROW_ENTRY_RX": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100453.19776",
+      "line": "I1110 10:04:53.360945 19885 local_path_planner.cpp:9760] [NARROW_ENTRY_RX] passage_id=, center_valid=0, path_ready=0, entry_s=0, entry_distance=0, entry_xy_yaw=(0,0,0), path_start_s=0, observation_frames=0, first_centerline_gap=-1, finite=1, compatibility_mode=diagnostic_only"
+    },
+    "NARROW_RX_DELAY": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100453.19776",
+      "line": "W1110 10:04:54.860042 19883 local_path_planner.cpp:9718] [NARROW_RX_DELAY] callback_gap=7.16979, timeout=0.5, topic=/local_decision/local_decision_frame"
+    },
+    "NARROW_RESET": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100458.20166",
+      "line": "I1110 10:05:05.321941 20297 local_path_planner.cpp:9112] [NARROW_RESET] new route/reset, previous_state=NORMAL, previous_active=0, cached_frame=1, route_points=1364"
+    },
+    "NARROW_WAIT": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100458.20166",
+      "line": "W1110 10:05:05.332996 20295 local_path_planner.cpp:10266] [NARROW_WAIT] no centerline frame, active=0"
+    },
+    "NARROW_CENTERLINE_EMPTY_KEEP_PLAN": {
+      "path": "log/startup-20261110-100432/glog/20261110/local_path_planner/local_path_planner_20261110-100458.20166",
+      "line": "W1110 10:05:09.720911 20297 local_path_planner.cpp:10405] [NARROW_CENTERLINE_EMPTY_KEEP_PLAN] passage_id=road_boundary_narrow_passage, centerline_points=0, narrow_active=0, current_plan_points=1364, action=keep_latest_global_plan_update_speed, request_stop=0"
+    }
+  },
+  "task_metrics": {
+    "collision_count": 0,
+    "queue_dropped_records": 0,
+    "writer_error": "",
+    "final_goal_error": {
+      "heading_rad": 0.00043694537708161,
+      "position_m": 0.0019364817839725129
+    },
+    "final_speed_mps": null
+  },
+  "interpretation": "Natural arrival is separate from narrow fusion; no nonempty narrow centerline, no LP fusion/active/restore evidence. Counts include terminal closure observations; log counts include whole owned session."
+}

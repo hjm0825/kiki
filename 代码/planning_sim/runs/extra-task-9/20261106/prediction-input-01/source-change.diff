@@ -1,0 +1,492 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/adapter_core.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/adapter_core.py
+@@ -214,6 +214,69 @@
+             (-extent_x, extent_y),
+         )
+     ]
++
++
++@dataclass(frozen=True)
++class ObjectPrediction:
++    """Planar physical box and causal map-frame samples, not a decision."""
++
++    pose: Pose2D
++    z: float
++    dimensions: tuple[float, float, float]
++    velocity: tuple[float, float, float]
++    points: tuple[tuple[float, float], ...]
++
++
++def prediction_sample_count(dt: float, horizon: float) -> int:
++    """Keep the index-based consumer's time grid uniform, including t=0."""
++    if not all(math.isfinite(v) and v > 0.0 for v in (dt, horizon)):
++        raise ValueError("prediction dt and horizon must be positive and finite")
++    intervals = horizon / dt
++    if not math.isfinite(intervals) or intervals < 1.0:
++        raise ValueError("prediction horizon must cover at least one interval")
++    rounded = round(intervals)
++    if not math.isclose(intervals, rounded, rel_tol=0.0, abs_tol=1e-8):
++        raise ValueError("prediction horizon must be an integer multiple of dt")
++    return rounded + 1
++
++
++def object_prediction_from_carla(
++    transform: MapCarlaTransform,
++    *,
++    position: tuple[float, float, float],
++    yaw_degrees: float,
++    box_position: tuple[float, float, float],
++    box_yaw_degrees: float,
++    extents: tuple[float, float, float],
++    velocity: tuple[float, float, float],
++    dynamic: bool,
++    dt: float = 0.1,
++    horizon: float = 10.0,
++) -> ObjectPrediction:
++    """Use only the current observation; dynamic identity is not speed-based."""
++    count = prediction_sample_count(dt, horizon)
++    values = (*position, yaw_degrees, *box_position, box_yaw_degrees,
++              *extents, *velocity, transform.origin_x, transform.origin_y)
++    if not all(math.isfinite(v) for v in values):
++        raise ValueError("prediction observation must be finite")
++    if any(v <= 0.0 for v in extents):
++        raise ValueError("prediction box extents must be positive")
++    corners = box_corners_in_map(
++        transform, position[0], position[1], yaw_degrees,
++        box_position[0], box_position[1], box_yaw_degrees, extents[0], extents[1],
++    )
++    cx = sum(p[0] for p in corners) / 4.0
++    cy = sum(p[1] for p in corners) / 4.0
++    yaw = normalize_angle(transform.carla_yaw_to_map_radians(
++        yaw_degrees + box_yaw_degrees))
++    map_velocity = (velocity[0], -velocity[1], velocity[2])
++    points = tuple((cx + map_velocity[0] * i * dt,
++                    cy + map_velocity[1] * i * dt)
++                   for i in range(count)) if dynamic else ()
++    return ObjectPrediction(
++        Pose2D(cx, cy, yaw), position[2] + box_position[2],
++        tuple(2.0 * v for v in extents), map_velocity, points,
++    )
+ 
+ 
+ def convex_polygons_overlap(
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -22,9 +22,10 @@
+     VehicleGeometry,
+ )
+ from carla_sim_msgs.srv import ConfigureMotion, ControlMotion, DeleteObstacle, SetInitialPose, UpsertObstacle
+-from geometry_msgs.msg import PoseStamped, TransformStamped
++from geometry_msgs.msg import PointStamped, PoseStamped, TransformStamped
+ from location_msgs.msg import Location
+ from nav_msgs.msg import OccupancyGrid, Odometry
++from perception_fuse_msgs.msg import DetectedObject, DetectedObjectArray
+ from rclpy.node import Node
+ from rclpy.callback_groups import ReentrantCallbackGroup
+ from rclpy.task import Future
+@@ -43,6 +44,8 @@
+     GridSpec,
+     carla_actor_pose_from_rear_axle,
+     box_corners_in_map,
++    object_prediction_from_carla,
++    prediction_sample_count,
+     carla_velocity_to_base,
+     convex_polygons_overlap,
+     map_to_base,
+@@ -103,6 +106,10 @@
+         self._faulted = False
+         self._ignored_ground_collisions = 0
+         self._last_control_signature = None
++        self._prediction_dt = float(self.get_parameter("prediction.dt").value)
++        self._prediction_horizon = float(self.get_parameter("prediction.horizon").value)
++        prediction_sample_count(self._prediction_dt, self._prediction_horizon)
++        self._prediction_error = ""
+         self._clock_offset_seconds = float(
+             self.get_parameter("clock_offset_seconds").value
+         )
+@@ -202,6 +209,8 @@
+             "require_control_lease": False,
+             "control_timeout_seconds": 0.5,
+             "point_spacing": 0.1,
++            "prediction.dt": 0.1,
++            "prediction.horizon": 10.0,
+             "motion_throttle_limit": 0.15,
+             "grid.resolution": 0.05,
+             "grid.width": 600,
+@@ -503,6 +512,8 @@
+         self._chassis_pub = self.create_publisher(ChassisInfo, "/chassis_info", reliable)
+         self._grid_pub = self.create_publisher(OccupancyGrid, "/occupancy_grid", reliable)
+         self._cloud_pub = self.create_publisher(PointCloud2, "/segmented_cloud_pure", reliable)
++        self._prediction_pub = self.create_publisher(
++            DetectedObjectArray, "/perception/prediction/objects", reliable)
+         self._locate_pub = self.create_publisher(UInt8, "/locate_type", reliable)
+         self._state_pub = self.create_publisher(UInt8MultiArray, "/chassis/state", reliable)
+         self._stop_pub = self.create_publisher(UInt8, "/up_control_stop", reliable)
+@@ -935,7 +946,7 @@
+         base_pose = self._publish_truth(stamp, diagnostic_timing)
+         TickTiming.mark(diagnostic_timing, "AFTER_TRUTH")
+         if frame % 2 == 0:
+-            self._publish_obstacles(stamp, base_pose)
++            self._publish_obstacles(stamp, base_pose, snapshot)
+         if frame % 20 == 0:
+             self._publish_compatibility()
+         self._publish_applied(stamp, frame, command, actual_control)
+@@ -1053,7 +1064,7 @@
+                 published=(odom, location, transform, chassis))
+         return pose
+ 
+-    def _publish_obstacles(self, stamp: Time, base_pose) -> None:
++    def _publish_obstacles(self, stamp: Time, base_pose, snapshot) -> None:
+         polygons = []
+         points = []
+         for actor in self._obstacles:
+@@ -1092,6 +1103,66 @@
+         grid.data = rasterize_polygons(polygons, self._grid_spec)
+         self._grid_pub.publish(grid)
+         self._cloud_pub.publish(_point_cloud(stamp, points))
++        self._publish_predictions(stamp, snapshot)
++
++    def _publish_predictions(self, stamp: Time, snapshot) -> None:
++        message = DetectedObjectArray()
++        message.header = Header(stamp=stamp, frame_id="map")
++        dynamic_ids = {item['actor'].id for item in self._motions.objects.values()}
++        try:
++            for actor in self._obstacles:
++                if not actor.is_alive:
++                    continue
++                observed = snapshot.find(actor.id)
++                if observed is None:
++                    raise ValueError(f"actor {actor.id} missing from current snapshot")
++                pose, velocity, box = (
++                    observed.get_transform(), observed.get_velocity(), actor.bounding_box)
++                prediction = object_prediction_from_carla(
++                    self._map_transform,
++                    position=(pose.location.x, pose.location.y, pose.location.z),
++                    yaw_degrees=pose.rotation.yaw,
++                    box_position=(box.location.x, box.location.y, box.location.z),
++                    box_yaw_degrees=box.rotation.yaw,
++                    extents=(box.extent.x, box.extent.y, box.extent.z),
++                    velocity=(velocity.x, velocity.y, velocity.z),
++                    dynamic=actor.id in dynamic_ids,
++                    dt=self._prediction_dt, horizon=self._prediction_horizon,
++                )
++                obj = DetectedObject()
++                obj.header = Header(stamp=stamp, frame_id="map")
++                obj.space_frame = "map"
++                obj.id = actor.id
++                obj.label = actor.type_id
++                obj.valid = obj.pose_reliable = obj.velocity_reliable = True
++                obj.acceleration_reliable = False
++                obj.pose.position.x = prediction.pose.x
++                obj.pose.position.y = prediction.pose.y
++                obj.pose.position.z = prediction.z
++                obj.pose.orientation.z = math.sin(prediction.pose.yaw / 2.0)
++                obj.pose.orientation.w = math.cos(prediction.pose.yaw / 2.0)
++                obj.heading = prediction.pose.yaw
++                obj.dimensions.x, obj.dimensions.y, obj.dimensions.z = prediction.dimensions
++                (obj.velocity.linear.x, obj.velocity.linear.y,
++                 obj.velocity.linear.z) = prediction.velocity
++                for index, (x, y) in enumerate(prediction.points):
++                    point = PointStamped()
++                    point.header = Header(
++                        stamp=_stamp(stamp.sec + stamp.nanosec * 1e-9
++                                     + index * self._prediction_dt), frame_id="map")
++                    point.point.x, point.point.y, point.point.z = x, y, prediction.z
++                    obj.predicted_trajectory.append(point)
++                message.objects.append(obj)
++        except (ValueError, RuntimeError, AttributeError) as error:
++            reason = str(error)
++            if reason != self._prediction_error:
++                self.get_logger().warning(f"PREDICTION_INPUT_REJECTED: {reason}")
++            self._prediction_error = reason
++            return  # No fresh empty array or partial scene on a failed observation.
++        if self._prediction_error:
++            self.get_logger().info("PREDICTION_INPUT_RECOVERED: current snapshot valid")
++        self._prediction_error = ""
++        self._prediction_pub.publish(message)
+ 
+     def _publish_compatibility(self) -> None:
+         self._locate_pub.publish(UInt8(data=0))
+--- before/ws/src/carla_sim_adapter/package.xml
++++ after/ws/src/carla_sim_adapter/package.xml
+@@ -26,6 +26,7 @@
+   <exec_depend>move_base</exec_depend>
+   <exec_depend>move_base_msgs</exec_depend>
+   <exec_depend>nav_msgs</exec_depend>
++  <exec_depend>perception_fuse_msgs</exec_depend>
+   <exec_depend>rclpy</exec_depend>
+   <exec_depend>rosgraph_msgs</exec_depend>
+   <exec_depend>rviz2</exec_depend>
+--- before/ws/src/carla_sim_adapter/test/test_adapter_core.py
++++ after/ws/src/carla_sim_adapter/test/test_adapter_core.py
+@@ -14,6 +14,8 @@
+     carla_velocity_to_base,
+     map_to_base,
+     oriented_box_corners,
++    object_prediction_from_carla,
++    prediction_sample_count,
+     rasterize_polygons,
+     rear_axle_offset_from_world_wheels,
+     rear_axle_pose_from_carla,
+@@ -23,6 +25,63 @@
+ 
+ 
+ TRANSFORM = MapCarlaTransform(origin_x=100.0, origin_y=200.0)
++
++
++def prediction_observation(**changes):
++    values = dict(position=(12.0, -3.0, 1.0), yaw_degrees=90.0,
++                  box_position=(1.0, 2.0, 0.5), box_yaw_degrees=30.0,
++                  extents=(2.0, 1.0, 1.5), velocity=(3.0, 4.0, 0.0),
++                  dynamic=True)
++    values.update(changes)
++    return object_prediction_from_carla(TRANSFORM, **values)
++
++
++def test_prediction_uses_box_center_map_velocity_and_uniform_time_grid():
++    result = prediction_observation()
++    assert (result.pose.x, result.pose.y, result.pose.yaw) == pytest.approx(
++        (110.0, 202.0, -2.0 * math.pi / 3.0))
++    assert result.z == 1.5
++    assert result.dimensions == (4.0, 2.0, 3.0)
++    assert result.velocity == (3.0, -4.0, 0.0)
++    assert len(result.points) == 101
++    assert result.points[0] == pytest.approx((110.0, 202.0))
++    assert result.points[1] == pytest.approx((110.3, 201.6))
++    assert result.points[-1] == pytest.approx((140.0, 162.0))
++    # Reconstruct exactly the rectangle consumed by move_base, independent
++    # of the converter's use of the existing CARLA corner routine.
++    reconstructed = oriented_box_corners(
++        result.pose.x, result.pose.y, result.pose.yaw,
++        result.dimensions[0] / 2.0, result.dimensions[1] / 2.0)
++    original = box_corners_in_map(TRANSFORM, 12.0, -3.0, 90.0, 1.0, 2.0, 30.0, 2.0, 1.0)
++    for point in reconstructed:
++        assert any(point == pytest.approx(other) for other in original)
++
++
++def test_prediction_identity_is_independent_of_speed():
++    static = prediction_observation(dynamic=False)
++    stopped_dynamic = prediction_observation(velocity=(0.0, 0.0, 0.0))
++    assert static.points == ()
++    assert len(stopped_dynamic.points) == 101
++    assert all(p == stopped_dynamic.points[0] for p in stopped_dynamic.points)
++
++
++@pytest.mark.parametrize('changes', [
++    {'position': (math.nan, 0.0, 0.0)}, {'velocity': (0.0, math.inf, 0.0)},
++    {'box_position': (0.0, 0.0, math.nan)}, {'box_yaw_degrees': math.inf},
++    {'extents': (0.0, 1.0, 1.0)}, {'extents': (1.0, -1.0, 1.0)},
++])
++def test_prediction_rejects_invalid_physical_observation(changes):
++    with pytest.raises(ValueError):
++        prediction_observation(**changes)
++
++
++@pytest.mark.parametrize('dt,horizon', [
++    (0.0, 10.0), (-0.1, 10.0), (math.nan, 10.0), (0.1, math.inf),
++    (0.1, 0.0), (0.1, 0.05), (0.1, 0.25),
++])
++def test_prediction_rejects_invalid_consumer_time_grid(dt, horizon):
++    with pytest.raises(ValueError):
++        prediction_sample_count(dt, horizon)
+ 
+ 
+ def test_rear_axle_pose_reflects_y_and_yaw():
+--- /dev/null
++++ after/ws/src/carla_sim_adapter/test/test_prediction_input.py
+@@ -0,0 +1,195 @@
++"""Exercise the production publisher with real ROS messages and snapshots."""
++import math
++import time
++from types import MethodType, SimpleNamespace as NS
++
++import pytest
++import rclpy
++from builtin_interfaces.msg import Time
++from perception_fuse_msgs.msg import DetectedObjectArray
++from rclpy.executors import SingleThreadedExecutor
++
++from carla_sim_adapter.adapter_core import GridSpec, Pose2D
++from carla_sim_adapter.coordinates import MapCarlaTransform
++from carla_sim_adapter.runtime_node import CarlaRuntime
++
++
++def vector(x=0.0, y=0.0, z=0.0):
++    return NS(x=float(x), y=float(y), z=float(z))
++
++
++def pose(x=12.0, y=-3.0, yaw=90.0):
++    return NS(location=vector(x, y, 1.0), rotation=NS(yaw=float(yaw)))
++
++
++class Publisher:
++    def __init__(self):
++        self.messages = []
++
++    def publish(self, message):
++        self.messages.append(message)
++
++
++class Logger:
++    def __init__(self):
++        self.warnings, self.infos = [], []
++
++    def warning(self, message):
++        self.warnings.append(message)
++
++    def info(self, message):
++        self.infos.append(message)
++
++
++class ForbiddenFuture:
++    def __getattr__(self, name):
++        raise AssertionError('prediction must not read motion scripts: ' + name)
++
++
++def fixture(*, dynamic=True, velocity=(3.0, 4.0, 0.0)):
++    actor = NS(id=42, type_id='vehicle.test', is_alive=True,
++               bounding_box=NS(location=vector(1, 2, .5),
++                               rotation=NS(yaw=30.0), extent=vector(2, 1, 1.5)),
++               get_transform=lambda: pose(0, 0, 0))
++    # Live actor state is intentionally different; prediction must use snapshot.
++    actor.get_velocity = lambda: vector(999, 999, 999)
++    observed = NS(get_transform=pose, get_velocity=lambda: vector(*velocity))
++    snapshot = NS(frame=20, find=lambda actor_id: observed if actor_id == actor.id else None)
++    logger = Logger()
++    node = NS(_obstacles=[actor], _map_transform=MapCarlaTransform(100.0, 200.0),
++              _motions=NS(objects={'object': {'actor': actor, 'definition': ForbiddenFuture()}}
++                          if dynamic else {}),
++              _prediction_dt=.1, _prediction_horizon=10.0, _prediction_error='',
++              _prediction_pub=Publisher(), _grid_pub=Publisher(), _cloud_pub=Publisher(),
++              _grid_spec=GridSpec(resolution=1.0, width=12, height=12,
++                                  origin_x=-6.0, origin_y=-6.0),
++              get_logger=lambda: logger, get_parameter=lambda name: NS(value=.5))
++    node._publish_predictions = MethodType(CarlaRuntime._publish_predictions, node)
++    return node, actor, snapshot, logger
++
++
++STAMP = Time(sec=5, nanosec=500_000_000)
++
++
++def test_snapshot_fields_headers_and_future_points_are_published():
++    node, actor, snapshot, _ = fixture()
++    node._publish_predictions(STAMP, snapshot)
++    array = node._prediction_pub.messages[0]
++    obj = array.objects[0]
++    assert array.header.frame_id == obj.header.frame_id == obj.space_frame == 'map'
++    assert array.header.stamp == obj.header.stamp == STAMP
++    assert obj.id == actor.id and obj.valid and obj.pose_reliable and obj.velocity_reliable
++    assert not obj.acceleration_reliable
++    assert (obj.pose.position.x, obj.pose.position.y, obj.pose.position.z) == (110., 202., 1.5)
++    assert (obj.dimensions.x, obj.dimensions.y, obj.dimensions.z) == (4., 2., 3.)
++    assert (obj.velocity.linear.x, obj.velocity.linear.y) == (3., -4.)
++    assert obj.heading == pytest.approx(-2 * math.pi / 3)
++    assert obj.pose.orientation.z == pytest.approx(math.sin(-math.pi / 3))
++    assert obj.pose.orientation.w == pytest.approx(.5)
++    points = obj.predicted_trajectory
++    assert len(points) == 101 and points[0].header.stamp == STAMP
++    assert points[-1].header.stamp == Time(sec=15, nanosec=500_000_000)
++    assert all(p.header.frame_id == 'map' for p in points)
++    assert (points[0].point.x, points[0].point.y) == (110., 202.)
++    assert (points[-1].point.x, points[-1].point.y) == (140., 162.)
++
++
++@pytest.mark.parametrize('dynamic,count', [(False, 0), (True, 101)])
++def test_stopped_dynamic_identity_comes_from_registration(dynamic, count):
++    node, _, snapshot, _ = fixture(dynamic=dynamic, velocity=(0., 0., 0.))
++    node._publish_predictions(STAMP, snapshot)
++    points = node._prediction_pub.messages[0].objects[0].predicted_trajectory
++    assert len(points) == count
++    assert all(p.point.x == 110. and p.point.y == 202. for p in points)
++
++
++def test_no_objects_publishes_valid_empty_scene():
++    node, _, snapshot, _ = fixture()
++    node._obstacles = []
++    node._publish_predictions(STAMP, snapshot)
++    assert node._prediction_pub.messages[0].objects == []
++    assert node._prediction_pub.messages[0].header.stamp == STAMP
++
++
++def test_missing_snapshot_drops_whole_frame_then_recovers_with_new_observation():
++    node, _, snapshot, logger = fixture()
++    node._publish_predictions(STAMP, snapshot)
++    valid = node._obstacles[0]
++    missing = NS(id=43, is_alive=True)
++    node._obstacles = [valid, missing]
++    node._publish_predictions(Time(sec=6), snapshot)
++    assert len(node._prediction_pub.messages) == 1  # no partial or stale retimestamp
++    assert 'missing from current snapshot' in logger.warnings[-1]
++    node._obstacles = [valid]
++    node._publish_predictions(Time(sec=7), snapshot)
++    assert len(node._prediction_pub.messages) == 2
++    assert node._prediction_pub.messages[-1].header.stamp == Time(sec=7)
++    assert logger.infos and node._prediction_error == ''
++
++
++@pytest.mark.parametrize('invalid', ['speed', 'geometry'])
++def test_bad_observation_is_not_published_as_empty_scene(invalid):
++    node, actor, snapshot, logger = fixture(velocity=(math.nan, 0., 0.)
++                                          if invalid == 'speed' else (0., 0., 0.))
++    if invalid == 'geometry':
++        actor.bounding_box.extent.y = 0.0
++    node._publish_predictions(STAMP, snapshot)
++    assert node._prediction_pub.messages == [] and logger.warnings
++
++
++def test_destroyed_actor_is_not_kept_as_an_obstacle():
++    node, actor, snapshot, _ = fixture()
++    actor.is_alive = False
++    node._publish_predictions(STAMP, snapshot)
++    assert node._prediction_pub.messages[0].objects == []
++
++
++def test_existing_grid_and_cloud_publish_even_when_prediction_snapshot_missing():
++    node, _, _, logger = fixture()
++    CarlaRuntime._publish_obstacles(node, STAMP, Pose2D(100., 200., 0.),
++                                   NS(find=lambda _: None))
++    assert len(node._grid_pub.messages) == len(node._cloud_pub.messages) == 1
++    assert node._grid_pub.messages[0].header.frame_id == 'base_link'
++    assert any(value > 0 for value in node._grid_pub.messages[0].data)
++    assert node._cloud_pub.messages[0].width > 0
++    assert node._prediction_pub.messages == [] and logger.warnings
++
++
++def test_real_ros_publisher_and_subscription_deliver_the_prediction():
++    context = rclpy.context.Context()
++    rclpy.init(context=context)
++    producer = rclpy.create_node('prediction_input_test', context=context)
++    consumer = rclpy.create_node('prediction_input_consumer', context=context)
++    executor = SingleThreadedExecutor(context=context)
++    try:
++        sample, _, snapshot, _ = fixture()
++        for name in ('_obstacles', '_map_transform', '_motions', '_prediction_dt',
++                     '_prediction_horizon', '_prediction_error'):
++            setattr(producer, name, getattr(sample, name))
++        producer._reliable = CarlaRuntime._reliable
++        producer._measured_wheelbase = 3.004646
++        producer._steer_max = .758
++        producer._steer_curve = [(0.0, 1.0)]
++        producer._road_activation = None
++        CarlaRuntime._create_publishers(producer)
++        received = []
++        subscription = consumer.create_subscription(
++            DetectedObjectArray, '/perception/prediction/objects', received.append, 10)
++        executor.add_node(producer)
++        executor.add_node(consumer)
++        deadline = time.monotonic() + 3.0
++        while producer._prediction_pub.get_subscription_count() == 0 and time.monotonic() < deadline:
++            executor.spin_once(timeout_sec=.02)
++        assert producer._prediction_pub.get_subscription_count() == 1
++        CarlaRuntime._publish_predictions(producer, STAMP, snapshot)
++        while not received and time.monotonic() < deadline:
++            executor.spin_once(timeout_sec=.02)
++        assert len(received) == 1
++        assert received[0].header.stamp == STAMP
++        assert len(received[0].objects[0].predicted_trajectory) == 101
++        consumer.destroy_subscription(subscription)
++    finally:
++        executor.shutdown()
++        producer.destroy_node()
++        consumer.destroy_node()
++        context.shutdown()

@@ -1,0 +1,69 @@
+<div id="lp-offset-demo">
+  <h3>五点原地覆盖与五次连接</h3>
+  <div class="viz-controls">
+    <label class="form-label" for="lp-window-step">旧处理进度：<span id="lp-step-value" class="tabular-nums"></span>
+      <input id="lp-window-step" class="form-range" type="range" min="0" max="11" step="1" value="11">
+    </label>
+  </div>
+  <div id="lp-step-detail" class="text-small tabular-nums" aria-live="polite"></div>
+  <div id="lp-series" class="viz-row" aria-label="曲线图例"></div>
+  <div id="lp-plot" style="position:relative">
+    <svg class="lp-chart" role="img" aria-label="沿参考线距离与横向偏移：原线性输入、旧循环处理结果、新五次连接"></svg>
+    <div class="tooltip" role="tooltip" hidden style="position:absolute;pointer-events:none;background:var(--popover);color:var(--popover-foreground)"></div>
+  </div>
+  <div class="text-small">教学样本 · 1米采样 · 目标偏移2.4米 · 非实际行车验证</div>
+</div>
+<style>
+#lp-offset-demo .lp-chart{display:block;width:100%;overflow:visible}
+#lp-offset-demo .lp-chart text{fill:var(--foreground);font-size:12px}
+#lp-offset-demo .lp-chart .domain,#lp-offset-demo .lp-chart .tick line{stroke:var(--border)}
+#lp-offset-demo #lp-series button{background:transparent;border:0;color:var(--foreground);padding:6px 0;font:inherit;display:inline-flex;align-items:center;gap:6px}
+#lp-offset-demo #lp-series button[aria-pressed="false"]{opacity:.5}
+#lp-offset-demo .swatch{width:22px;height:0;border-top:2px solid}
+#lp-offset-demo .tooltip{padding:8px;max-width:230px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(()=>{
+ const root=document.getElementById('lp-offset-demo');
+ const range=root.querySelector('#lp-window-step'), detail=root.querySelector('#lp-step-detail');
+ const plot=root.querySelector('#lp-plot'), svg=d3.select(root.querySelector('svg')), tip=root.querySelector('.tooltip');
+ const raw=Array.from({length:15},(_,i)=>({x:i-2,y:Math.max(0,Math.min(2.4,(i-2)*.24))}));
+ const smooth=Array.from({length:281},(_,i)=>{const x=-2+i*.05,t=Math.max(0,Math.min(1,x/10));return {x,y:2.4*(10*t**3-15*t**4+6*t**5)};});
+ const series=[{name:'原线性输入',color:'var(--viz-series-3)',dash:'5 4',values:raw},{name:'旧循环处理',color:'var(--viz-series-2)',values:[]},{name:'新五次连接',color:'var(--viz-series-1)',values:smooth}];
+ let step=11,visible=[true,true,true],pin=null;
+ const saved=window.openai?.widgetState?.modelContent;
+ if(saved&&Number.isInteger(saved.step))step=Math.max(0,Math.min(11,saved.step));
+ if(saved&&Array.isArray(saved.visible)&&saved.visible.length===3)visible=saved.visible.map(Boolean);
+ const buttons=series.map((s,i)=>{const b=document.createElement('button');b.type='button';b.className='cursor-interaction';b.setAttribute('aria-pressed',String(visible[i]));b.innerHTML='<span class="swatch" style="border-color:'+s.color+';'+(s.dash?'border-top-style:dashed':'')+'"></span><span>'+s.name+'</span>';b.onclick=()=>{visible[i]=!visible[i];b.setAttribute('aria-pressed',String(visible[i]));draw();save();};root.querySelector('#lp-series').appendChild(b);return b;});
+ function save(){window.openai?.setWidgetState({modelContent:{step,visible},privateContent:null}).catch(()=>{});}
+ function recalc(){range.value=step;root.querySelector('#lp-step-value').textContent=step+' / 11';let a=raw.map(p=>p.y),mean=0;
+  for(let j=0;j<step;j++){mean=a.slice(j,j+5).reduce((x,y)=>x+y,0)/5;for(let k=j;k<j+5;k++)a[k]=mean;}
+  series[1].values=raw.map((p,i)=>({x:p.x,y:a[i]}));
+  detail.textContent=step===0?'尚未改写任何点':`最近覆盖：s=${step-3}～${step+1}米；五个值均为 ${mean.toFixed(4)}米`;
+ }
+ function interp(v,x){let i=d3.bisector(d=>d.x).center(v,x);if(v[i].x>x&&i>0)i--;if(i===v.length-1)return v[i].y;const a=v[i],b=v[i+1];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);}
+ function draw(){recalc();tip.hidden=true;svg.selectAll('*').remove();const w=plot.getBoundingClientRect().width;if(w<1)return;const h=300,m={left:68,right:18,top:18,bottom:57};svg.attr('viewBox',`0 0 ${w} ${h}`).attr('height',h);
+  const all=series.flatMap(s=>s.values),xe=d3.extent(all,d=>d.x),ye=d3.extent(all,d=>d.y),pad=(ye[1]-ye[0])*.09;
+  const x=d3.scaleLinear().domain(xe).range([m.left+5,w-m.right-5]);const y=d3.scaleLinear().domain([ye[0]-pad,ye[1]+pad]).range([h-m.bottom-5,m.top+5]);
+  svg.append('rect').attr('data-chart-frame','').attr('x',m.left).attr('y',m.top).attr('width',w-m.left-m.right).attr('height',h-m.top-m.bottom).attr('fill','none').attr('stroke','var(--border)');
+  if(step>0)svg.append('rect').attr('x',x(step-3)).attr('y',m.top+1).attr('width',x(step+1)-x(step-3)).attr('height',h-m.top-m.bottom-2).attr('fill','var(--muted)').attr('opacity',.6);
+  svg.append('g').attr('transform',`translate(0,${h-m.bottom})`).call(d3.axisBottom(x).ticks(w<400?4:7));
+  svg.append('g').attr('transform',`translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5));
+  svg.append('text').attr('class','axis-title').attr('data-axis','x').attr('x',(m.left+w-m.right)/2).attr('y',h-13).attr('text-anchor','middle').text('沿参考线距离 s（米）');
+  svg.append('text').attr('class','axis-title').attr('data-axis','y').attr('transform',`translate(16,${(m.top+h-m.bottom)/2}) rotate(-90)`).attr('text-anchor','middle').text('横向偏移 d（米）');
+  const line=d3.line().x(p=>x(p.x)).y(p=>y(p.y));
+  series.forEach((s,i)=>{if(!visible[i])return;svg.append('path').attr('d',line(s.values)).attr('fill','none').attr('stroke',s.color).attr('stroke-width',2).attr('stroke-dasharray',s.dash||null);if(i===1)svg.append('g').selectAll('circle').data(s.values).join('circle').attr('cx',p=>x(p.x)).attr('cy',p=>y(p.y)).attr('r',3).attr('fill',s.color);});
+  const guide=svg.append('line').attr('data-chart-hover-guide','').attr('y1',m.top).attr('y2',h-m.bottom).attr('stroke','var(--border)').attr('visibility','hidden');
+  const markers=series.map(s=>svg.append('circle').attr('data-chart-hover-marker','').attr('r',4).attr('fill',s.color).attr('visibility','hidden'));
+  function hover(px){px=Math.max(x(xe[0]),Math.min(x(xe[1]),px));const val=x.invert(px);guide.attr('x1',px).attr('x2',px).attr('visibility','visible');tip.innerHTML='<div>s = '+val.toFixed(2)+'米</div>'+series.map((s,i)=>{const v=interp(s.values,val);markers[i].attr('cx',px).attr('cy',y(v)).attr('visibility',visible[i]?'visible':'hidden');return visible[i]?'<div>'+s.name+'：'+v.toFixed(3)+'米</div>':'';}).join('');tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px+12))+'px';tip.style.top='25px';}
+  svg.append('rect').attr('data-chart-hit','').attr('data-chart-hover-overlay','cross-series').attr('x',m.left).attr('y',m.top).attr('width',w-m.left-m.right).attr('height',h-m.top-m.bottom).attr('fill','transparent').on('pointermove',function(e){if(pin===null)hover(d3.pointer(e,this)[0]);}).on('pointerleave',()=>{if(pin===null){tip.hidden=true;guide.attr('visibility','hidden');markers.forEach(v=>v.attr('visibility','hidden'));}}).on('click',function(e){pin=pin===null?d3.pointer(e,this)[0]:null;if(pin!==null)hover(pin);});
+  const labels=[...root.querySelectorAll('.lp-chart .tick text,.lp-chart .axis-title')];
+  const boxes=labels.map(n=>n.getBoundingClientRect());
+  if(boxes.some((b,i)=>boxes.some((c,j)=>j>i&&b.left<c.right+4&&b.right+4>c.left&&b.top<c.bottom+4&&b.bottom+4>c.top))){svg.selectAll('.tick text').filter((d,i)=>i%2===1).remove();}
+ }
+ range.addEventListener('input',()=>{step=Number(range.value);pin=null;draw();save();});
+ window.addEventListener('openai:set_globals',e=>{const s=e.detail?.globals?.widgetState?.modelContent;if(!s)return;if(Number.isInteger(s.step))step=Math.max(0,Math.min(11,s.step));if(Array.isArray(s.visible)&&s.visible.length===3){visible=s.visible.map(Boolean);buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(visible[i])));}draw();});
+ new ResizeObserver(()=>{pin=null;draw();}).observe(plot);draw();
+})();
+</script>

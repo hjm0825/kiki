@@ -1,0 +1,66 @@
+{
+  "workitem_id": "da4fb6ac2707c38f44658a2674",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2848",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/da4fb6ac2707c38f44658a2674/comments",
+  "fetched_at": "2026-11-13T16:59:43+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "22013997",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>原因分析：目前ROS2的/vehiclecontrol和/cmd_vel消息都是由控制发布给底盘，move_base也发布了/vehiclecontrol和/cmd_vel，导致车辆遇障后，底盘同时接收到move_base和控制的topic，车辆抖动。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>解决方案：/vehiclecontrol和/cmd_vel都由控制发布，move_base不发布/vehiclecontrol和/cmd_vel。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>测试验证：测试验证车辆无异常抖动。</span><span data-type=\\\"mention\\\" data-id=\\\"690d6688f95578dee466b2d9\\\" data-login=\\\"690d6688f95578dee466b2d9\\\">@杨智超</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"原因分析：目前ROS2的/vehiclecontrol和/cmd_vel消息都是由控制发布给底盘，move_base也发布了/vehiclecontrol和/cmd_vel，导致车辆遇障后，底盘同时接收到move_base和控制的topic，车辆抖动。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"解决方案：/vehiclecontrol和/cmd_vel都由控制发布，move_base不发布/vehiclecontrol和/cmd_vel。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"测试验证：测试验证车辆无异常抖动。\"]],[\"span\",{\"id\":\"690d6688f95578dee466b2d9\",\"login\":\"690d6688f95578dee466b2d9\",\"name\":\"杨智超\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113oa8513e23bf6b070a3eb536edd1584e5e/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "邱子威",
+        "id": "69fd8681c52e4f764329e788"
+      },
+      "gmtCreate": 1784029132000,
+      "gmtModified": 1784029132000
+    },
+    {
+      "id": "21988894",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span>move_base好像也输出/vehiclecontrol，你检查一下</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"move_base好像也输出/vehiclecontrol，你检查一下\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21987773",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "叶凌峡",
+        "id": "69cf79bcc52e4f76431c1f09"
+      },
+      "gmtCreate": 1783949445000,
+      "gmtModified": 1783949445000
+    },
+    {
+      "id": "21987773",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>mid_trans_node&nbsp;中发布/vehiclecontrol&nbsp;，主要作用是针对托挂钩任务时倒车时修正的速度控制。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>mcu_std_chassis_pkg代码中，并无对角度有地方处理，只对速度有处理，我和mcu组一起对过。</span><span data-type=\\\"mention\\\" data-id=\\\"690d6688f95578dee466b2d9\\\" data-login=\\\"690d6688f95578dee466b2d9\\\">@杨智超</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"69cf79bcc52e4f76431c1f09\\\" data-login=\\\"69cf79bcc52e4f76431c1f09\\\">@叶凌峡</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"mid_trans_node 中发布/vehiclecontrol ，主要作用是针对托挂钩任务时倒车时修正的速度控制。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"mcu_std_chassis_pkg代码中，并无对角度有地方处理，只对速度有处理，我和mcu组一起对过。\"]],[\"span\",{\"id\":\"690d6688f95578dee466b2d9\",\"login\":\"690d6688f95578dee466b2d9\",\"name\":\"杨智超\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113oa8513e23bf6b070a3eb536edd1584e5e/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"69cf79bcc52e4f76431c1f09\",\"login\":\"69cf79bcc52e4f76431c1f09\",\"name\":\"叶凌峡\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113t34abf6a0656f59740d05f12ce09db14c/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21947767",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "郭培信",
+        "id": "67b68fdc02260a3bc4d4c35c"
+      },
+      "gmtCreate": 1783939528000,
+      "gmtModified": 1783939528000
+    },
+    {
+      "id": "21947767",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>控制这边日志一直下发-21度左右的转角，未下发0度，见下图。/vehiclecontrol&nbsp;的发布者还有&nbsp;mid_trans_node。查看一下该节点有没有发布转角命令。</span><span data-type=\\\"mention\\\" data-id=\\\"67b68fdc02260a3bc4d4c35c\\\" data-login=\\\"67b68fdc02260a3bc4d4c35c\\\">@郭培信</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"69cf79bcc52e4f76431c1f09\\\" data-login=\\\"69cf79bcc52e4f76431c1f09\\\">@叶凌峡</span><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=396443976629a401910330d2d3\\\" style=\\\"width:720px;height:538px\\\"><span>&nbsp;</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=a86a55596c1a029fdef7d5be09\\\" style=\\\"width:720px;height:309px\\\"><span>&nbsp;&nbsp;</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"控制这边日志一直下发-21度左右的转角，未下发0度，见下图。/vehiclecontrol 的发布者还有 mid_trans_node。查看一下该节点有没有发布转角命令。\"]],[\"span\",{\"id\":\"67b68fdc02260a3bc4d4c35c\",\"login\":\"67b68fdc02260a3bc4d4c35c\",\"name\":\"郭培信\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113f7ce1d268529a6851d5a0dc4dfadba55b/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"69cf79bcc52e4f76431c1f09\",\"login\":\"69cf79bcc52e4f76431c1f09\",\"name\":\"叶凌峡\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113t34abf6a0656f59740d05f12ce09db14c/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"g34ggo\",\"name\":\"image.png\",\"size\":316596,\"width\":720,\"height\":538,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=396443976629a401910330d2d3\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"cm4cxe\",\"name\":\"image.png\",\"size\":117857,\"width\":720,\"height\":309,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=a86a55596c1a029fdef7d5be09\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"  \"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "杨智超",
+        "id": "690d6688f95578dee466b2d9"
+      },
+      "gmtCreate": 1783666020000,
+      "gmtModified": 1783666020000
+    }
+  ]
+}

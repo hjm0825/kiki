@@ -1,0 +1,148 @@
+--- runs/extra-task-5/20261015/dynamic-entry-130424/dynamic-b191/dynamic_probe.py	2026-10-15 13:13:05.639108108 +0800
++++ runs/extra-task-5/20261015/observer-profile-132831/dynamic-b191/dynamic_probe.py	2026-10-15 13:37:13.044533771 +0800
+@@ -68,35 +68,77 @@
+ def road_support(x,y):
+     return any(abs(h['z'])<.05 and h['label'] in ROAD_LABELS for h in road_hits(x,y))
+ def wheel_and_body_sample(tf):
++    times=[time.perf_counter()]
+     wheels=ego.get_physics_control().wheels
++    times.append(time.perf_counter())
+     bottoms=[(w.position.z-w.radius)/100.0 for w in wheels]
+     wheel_hits=[road_hits(w.position.x/100.0,w.position.y/100.0) for w in wheels]
+     supported=[any(abs(h['z'])<.05 and h['label'] in ROAD_LABELS for h in hits) for hits in wheel_hits]
++    times.append(time.perf_counter())
+     box=ego.bounding_box
+     corners=[tf.transform(carla.Location(box.location.x+sx*box.extent.x,box.location.y+sy*box.extent.y,box.location.z-box.extent.z)) for sx in(-1,1) for sy in(-1,1)]
+     corner_hits=[road_hits(p.x,p.y) for p in corners]
++    times.append(time.perf_counter())
+     wheel_xy=[[w.position.x/100.0,w.position.y/100.0] for w in wheels]
+     body_xy=[[p.x,p.y] for p in corners]
+-    return dict(wheel_bottom_z_m=bottoms,wheel_hits=wheel_hits,wheel_xy_m=wheel_xy,wheel_supported=supported,
+-                wheel_domains=domains.classify(wheel_xy) if domains else [],
+-                body_domains=domains.classify(body_xy) if domains else [],
++    return dict(read_timing_ms={'physics':(times[1]-times[0])*1000,'wheel_rays':(times[2]-times[1])*1000,'body_rays_and_bbox':(times[3]-times[2])*1000},wheel_bottom_z_m=bottoms,wheel_hits=wheel_hits,wheel_xy_m=wheel_xy,wheel_supported=supported,
++                wheel_domains=[],body_domains=[],domain_classification_pending=True,
+                 domain_model='sampled XODR polygon hulls; approximate curved domains, not physical support attribution',
+                 body_corners_xy_m=[[p.x,p.y] for p in corners],body_corners_hits=corner_hits,
+                 body_corners_supported=[any(abs(h['z'])<.05 and h['label'] in ROAD_LABELS for h in hits) for hits in corner_hits])
+-lease_events=[]
++lease_events=[];callback_timings=[]
++def event_raw(event):
++    raw=event['raw']
++    if not isinstance(raw,dict):
++        raw=asdict(raw);event['raw']=raw
++    return raw
++
++def classify_physical():
++    for row in physical:
++        if row.get('domain_classification_pending'):
++            row['wheel_domains']=domains.classify(row['wheel_xy_m'])
++            row['body_domains']=domains.classify(row['body_corners_xy_m'])
++            row['domain_classification_pending']=False
++
++def finish_postprocess():
++    # Preserve the first failure and all available evidence if deferred work fails.
++    errors=[]
++    try:classify_physical()
++    except Exception as exc:errors.append({'stage':'domain_classification','error':repr(exc)})
++    for name,stream in [('planning',planning),('planning_results',planning_results),('trajectories',trajectories)]:
++        for index,event in enumerate(stream):
++            try:event_raw(event)
++            except Exception as exc:
++                error={'stage':'message_expansion','stream':name,'index':index,'error':repr(exc)}
++                try:
++                    import base64
++                    from rclpy.serialization import serialize_message
++                    event['raw_cdr_base64']=base64.b64encode(serialize_message(event['raw'])).decode('ascii')
++                    event['raw_ros_type']=type(event['raw']).__module__+'.'+type(event['raw']).__name__
++                except Exception as backup_exc:error['cdr_backup_error']=repr(backup_exc)
++                event['raw']=None;event['raw_expansion_error']=error
++                errors.append(error)
++    if errors:
++        report['postprocess_errors']=errors
++        if report['status'].startswith('PASS') or report['status']=='RUNNING':
++            report['status']='FAILED_OBSERVER_POSTPROCESS'
++    return errors
++
+ def receive(name,msg):
++    callback_start=time.perf_counter()
+     latest[name]=msg
+     latest[name+'_received_wall']=time.monotonic()
+     if name=='lease':lease_events.append(dict(received_wall=time.monotonic(),raw=asdict(msg)))
+-    if name=='planning_result':planning_results.append({'received_monotonic':time.monotonic(),'raw':asdict(msg),'context':asdict(latest['task']) if 'task' in latest else None})
++    if name=='planning_result':planning_results.append({'received_monotonic':time.monotonic(),'raw':msg,'context':asdict(latest['task']) if 'task' in latest else None})
+     if name=='status' and guarded_identity and (msg.scene_epoch,msg.bundle_id,msg.world_sha256)!=guarded_identity:identity_errors.append(asdict(msg))
+     if name=='operation':ops[msg.operation_id]=msg
+-    if name=='planning':planning.append({'received_monotonic':time.monotonic(),'has_curve':msg.has_curve,'nav_limit':asdict(msg.nav_limit),'raw':asdict(msg)})
++    if name=='planning':planning.append({'received_monotonic':time.monotonic(),'has_curve':msg.has_curve,'nav_limit':asdict(msg.nav_limit),'raw':msg})
+     if name=='trajectory':
+-        event={'raw':asdict(msg),'received_monotonic':time.monotonic(),'stamp':asdict(msg.header.stamp),'point_count':len(msg.trajectory.points),'min_speed':min((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'max_speed':max((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'frame_id':msg.header.frame_id,'chassis_type':msg.chassis_type.type,'run_direction_type':msg.run_direction_type.type,'task_command':msg.task_type.command,'destination':asdict(msg.destination_info)}
++        event={'raw':msg,'received_monotonic':time.monotonic(),'stamp':asdict(msg.header.stamp),'point_count':len(msg.trajectory.points),'min_speed':min((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'max_speed':max((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'frame_id':msg.header.frame_id,'chassis_type':msg.chassis_type.type,'run_direction_type':msg.run_direction_type.type,'task_command':msg.task_type.command,'destination':asdict(msg.destination_info)}
+         event['context']=asdict(latest['task']) if 'task' in latest else None
+         trajectories.append(event)
+     if name=='collision':collisions.append(asdict(msg))
++    callback_timings.append({'topic':name,'elapsed_ms':(time.perf_counter()-callback_start)*1000})
+ for name,kind,topic,q in [('obstacles',ObstacleStateArray,'/sim/obstacles',qos),('status',SimStatus,'/sim/status',qos),('task',TaskContext,'/sim/task_context',qos),
+     ('planning_result',PlanningResult,'/local_planner/planning_result',100),('operation',OperationStatus,'/sim/operation_status',qos),('planning',PlanningInput,'/local_planner/planning_input',10),
+     ('lease',ControlLease,'/sim/control_lease',10),('odom',Odometry,'/chassis/odom',10),('tracker',String,'/sim/tracker_status',10),('trajectory',TrajectoryInfos,'/trajectory_infos',10),('collision',CollisionEvent,'/sim/collision_event',10)]:
+@@ -116,8 +158,10 @@
+     if time.monotonic()-last_sample>.04:
+         assert client.get_world().id==world_id,'world identity changed'
+         snapshot=world.wait_for_tick(2)  # runtime owns tick
++        read_started=time.perf_counter()
+         tf=ego.get_transform();v=ego.get_velocity();physical.append(dict(wall=time.monotonic(),x=tf.location.x,y=tf.location.y,z=tf.location.z,yaw=tf.rotation.yaw,pitch=tf.rotation.pitch,roll=tf.rotation.roll,frame=snapshot.frame,speed=math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z),**wheel_and_body_sample(tf)))
+         physical[-1]['end_frame']=world.get_snapshot().frame
++        physical[-1]['read_total_ms']=(time.perf_counter()-read_started)*1000
+         if (task_id or start_attempt) and not cleanup: assert physical[-1]['end_frame']-snapshot.frame<=1,'physical RPC frame span'
+         if obstacle_actor is not None:
+             from physical_clearance import polygon_gap
+@@ -376,12 +420,12 @@
+         assert len(trajectories)>t0,'no real LP output'
+         assert all(any(abs(v['maxspeed']-cap)<1e-9 for cap in expected_speeds) and v['obstype']==args.expected_mode for v in limits),'NavLimit native attributes mismatch'
+         if args.cross:
+-            assert any(set(v['raw']['curve']['vels'])==set(expected_speeds) for v in planning[p0:] if v['has_curve']),'missing native merged per-point caps'
++            assert any(set(event_raw(v)['curve']['vels'])==set(expected_speeds) for v in planning[p0:] if v['has_curve']),'missing native merged per-point caps'
+         observed=list(trajectories[t0:])
+         assert any(v is terminal_trajectory for v in observed),'terminal destination lacks checked trajectory'
+         assert not identity_errors,'runtime identity changed during series'
+         record['planning_results']=planning_results[r0:]
+-        stage_curves=[v['raw'] for v in planning[p0:] if v['has_curve'] and len(v['raw']['curve']['points'])>=3]
++        stage_curves=[event_raw(v) for v in planning[p0:] if v['has_curve'] and len(event_raw(v)['curve']['points'])>=3]
+         assert stage_curves,'missing native stage curve for trajectory association'
+         from point_limits import check_points
+         point_results=[]
+@@ -404,7 +448,7 @@
+             trajectory_seconds=stamp['sec']+stamp['nanosec']*1e-9
+             controls=[]
+             for i,raw_result in enumerate(planning_results[r0:]):
+-                rr=raw_result['raw'];rc=raw_result['context'];cs=rr['compute_stamp'];hs=rr['header']['stamp'];ps=rr['local_path']['header']['stamp']
++                rr=event_raw(raw_result);rc=raw_result['context'];cs=rr['compute_stamp'];hs=rr['header']['stamp'];ps=rr['local_path']['header']['stamp']
+                 compute_time=cs['sec']+cs['nanosec']*1e-9;publish_time=hs['sec']+hs['nanosec']*1e-9;path_time=ps['sec']+ps['nanosec']*1e-9
+                 if rr['result_stage']==1 and rr['compute_result_valid'] and rr['compute_sequence']>0 and rc and rc['task_id']==task_id and rc['scene_epoch']==epoch and start_seconds<=path_time<=compute_time and trajectory_seconds-path_time<1 and compute_time<=trajectory_seconds<=publish_time and publish_time-compute_time<.2:
+                     controls.append((r0+i,rr))
+@@ -412,7 +456,7 @@
+             matched=[]
+             for control_index,rr in controls:
+                 try:
+-                    checked=check_points(v['raw']['trajectory']['points'],candidates[-1]['curve'],goal_shift,expected_speeds,[asdict(c) for c in route.routepath.curves],rr['local_path']['poses'])
++                    checked=check_points(event_raw(v)['trajectory']['points'],candidates[-1]['curve'],goal_shift,expected_speeds,[asdict(c) for c in route.routepath.curves],rr['local_path']['poses'])
+                     checked['control_result_index']=control_index;checked['native_path_geometry']=[v['pose'] for v in rr['local_path']['poses']];matched.append(checked)
+                 except AssertionError as exc:
+                     if 'SPEED_LIMIT_VIOLATION' in str(exc):raise
+@@ -430,6 +474,7 @@
+         assert not collisions[c0:],'raw collision event (including carrier events)'
+         assert physical[h0:] and min(v['z'] for v in physical[h0:])>-.1,'physical falling'
+         assert all(len(v['wheel_bottom_z_m'])==4 and max(abs(z) for z in v['wheel_bottom_z_m'])<.05 and all(v['wheel_supported']) for v in physical[h0:]),'wheel bottom/contact surface outside 0.05m'
++        classify_physical()
+         record['body_boundary_excursion_samples']=sum(not all(p['task_business'] for p in v['body_domains']) for v in physical[h0:])
+         from cleanup_gate import domain_counts
+         record['wheel_geometric_domain_counts']=domain_counts(physical[h0:])
+@@ -479,6 +524,8 @@
+         except Exception as exc:report['cleanup_error']=repr(exc);report['status']='FAILED_CLEANUP'
+     report['lease_events']=lease_events
+     executor.shutdown();worker.join()
++    finish_postprocess()
++    report['callback_timings']=callback_timings
+     with (out/'telemetry.jsonl').open('x') as f:
+         for sample in telemetry:f.write(json.dumps(sample)+'\n')
+     report['telemetry_samples']=len(telemetry)

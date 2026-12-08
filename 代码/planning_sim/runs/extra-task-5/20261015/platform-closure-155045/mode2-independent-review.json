@@ -1,0 +1,42 @@
+{
+  "status": "FAILED_OBSERVER_PREVIEW_CARDINALITY_ORIGINAL_RESTORED",
+  "first_failure": "Traceback (most recent call last):\n  File \"/home/leador/planning_sim/runs/extra-task-5/20261015/platform-closure-155045/mode2_probe.py\", line 62, in <module>\n    assert len(preview.before)==len(preview.candidate)==1 and md(preview.before[0])==current_settings['l_104']\nAssertionError\n",
+  "actual_public_calls": [
+    "/sim/get_road_configuration",
+    "/sim/preview_road_configuration"
+  ],
+  "before_rows": 212,
+  "candidate_rows": 212,
+  "before_equals_current_get": true,
+  "candidate_changes": [
+    {
+      "edge_id": "l_104",
+      "fields": {
+        "obstype": [
+          0,
+          2
+        ]
+      }
+    }
+  ],
+  "not_run": [
+    "ApplyRoadConfiguration",
+    "SaveScene candidate",
+    "candidate normal restart",
+    "mode2 persisted readback"
+  ],
+  "original_restoration": "PASS_ACTUAL_BASELINE_RESTORED",
+  "restored_objects": 21,
+  "road_settings_count": 212,
+  "review_correction": {
+    "prior_report": "mode2-pre-execution-review.json",
+    "incorrect_claim": "before/candidate list has one row per edit",
+    "correct_semantics": "road_config.py derive_configuration builds preview for every sorted settings key; here212. Public supervisor returns full preview arrays.",
+    "reviewer_error": "Pre-execution review stopped at supervisor list mapping and failed to trace full preview cardinality. Old review retained as historical error, not valid evidence for this claim."
+  },
+  "recommended_new_version": "Fresh evidence directory; independently keyed/uniqueness-checked full212 before==current and candidate==expected where onlyl104 obstype0->2; do not change production API or rewrite this failure.",
+  "limitations": [
+    "Preview success is not Apply/persistence success.",
+    "FINISHED_ORIGINAL_RESTORED wrapper status is recovery only; mode2 probe remains FAILED."
+  ]
+}

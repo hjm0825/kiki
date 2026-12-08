@@ -1,0 +1,19 @@
+{
+  "status": "PASS_FINITE_LEASE_TRANSITIONS",
+  "checks": {
+    "all_observed_start_events_before_first_lease": true,
+    "all_observed_start_events_retired_to_history": true,
+    "no_closed_gate_while_control_expected": true,
+    "all_closed_gates_control_disabled": true
+  },
+  "input": "lease-event-audit.json",
+  "input_sha256": "c438376d8998491e2d591c4c9e33ce995d3dc7bce16a7ba6f3686660f74ded43",
+  "correction": "Initial read-only audit tested absence of any closed gate, which incorrectly flags the required cancel/idle safety gate. Raw result is retained UNRESOLVED. Existing contract requires gates closed when control is not requested, and no unexpected latch while control is required. This review separates those states without changing production or numerical thresholds.",
+  "closed_gate_samples": 4358,
+  "categories": {
+    "('runtime', False, False)": 2174,
+    "('tracker', False, False)": 2184
+  },
+  "unexpected_closed_gates": [],
+  "limits": "7169 observed lease-evaluation snapshots,10 observed first-lease transitions; not exact callback trace. Prior60 latch during control expected remains unresolved."
+}

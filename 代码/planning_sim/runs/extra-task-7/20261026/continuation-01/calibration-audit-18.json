@@ -1,0 +1,686 @@
+{
+  "status": "SECOND_CALIBRATION_AUDITED_NOT_ACCEPTANCE",
+  "ready_elapsed_seconds": 1802.5146689200192,
+  "active_seconds": 601.4115325871971,
+  "raw_false_positive_intervals": 0,
+  "resources": "calibration-17/resource-audit.json",
+  "frames": "calibration-17/frame-window-audit.json",
+  "archives": {
+    "tasks": 11,
+    "motions": 9,
+    "all_complete_no_write_error_or_drop": true
+  },
+  "events": [
+    {
+      "module": "tracker",
+      "source_instance": "5c7051cb624e41799c52ca0fd00d6958",
+      "event_id": "39c9538fdd464cb8a9a0ae947088f17c",
+      "first_issue": {
+        "event_id": "39c9538fdd464cb8a9a0ae947088f17c",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s7_idle",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508760413448198,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "508760713263152"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "39c9538fdd464cb8a9a0ae947088f17c",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s7_idle",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508760413448198,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "508760713263152"
+        ]
+      },
+      "classification": "Startup or v5-restore new tracker before first usable truth; no task input replaced; original braking/UNKNOWN period retained"
+    },
+    {
+      "module": "tracker",
+      "source_instance": "5c7051cb624e41799c52ca0fd00d6958",
+      "event_id": "bb180a6094b34bd982c0ee66154a41d9",
+      "first_issue": {
+        "event_id": "bb180a6094b34bd982c0ee66154a41d9",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508760713263152,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "508768713298298"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "bb180a6094b34bd982c0ee66154a41d9",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508760713263152,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "508768713298298"
+        ]
+      },
+      "classification": "Startup or v5-restore new tracker before first usable truth; no task input replaced; original braking/UNKNOWN period retained"
+    },
+    {
+      "module": "runtime",
+      "source_instance": "23dc1c4907c143bcada710ba26ffa728",
+      "event_id": "8dafc80c5796452aa0ded851635ca084",
+      "first_issue": {
+        "event_id": "8dafc80c5796452aa0ded851635ca084",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "stale_on_arrival",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508768692082558,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 160, \"stamp_seconds\": 0.0, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"stale_on_arrival\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 508768692017624}",
+          "508768713447079"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "8dafc80c5796452aa0ded851635ca084",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "stale_on_arrival",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508768692082558,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 160, \"stamp_seconds\": 0.0, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"stale_on_arrival\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 508768692017624}",
+          "508768713447079"
+        ]
+      },
+      "classification": "Observed original rejection of zero-simulation-stamp brake command during startup/restore; consistent with producer clock not yet caught up, precise callback ordering untraced. First receipt preserved."
+    },
+    {
+      "module": "tracker",
+      "source_instance": "5c7051cb624e41799c52ca0fd00d6958",
+      "event_id": "48b41141838f4df3a5b36ae31f837711",
+      "first_issue": {
+        "event_id": "48b41141838f4df3a5b36ae31f837711",
+        "code_namespace": "TRACKER",
+        "code": "TRAJECTORY_STALE",
+        "reason": "任务有许可但轨迹未通过原新鲜度门",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s8-1-1792997908372-15",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 508994018572086,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [],
+        "evidence_values": []
+      },
+      "latest_issue": {
+        "event_id": "48b41141838f4df3a5b36ae31f837711",
+        "code_namespace": "TRACKER",
+        "code": "TRAJECTORY_STALE",
+        "reason": "任务有许可但轨迹未通过原新鲜度门",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s8-1-1792997908372-15",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508994018572086,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "508994622681185"
+        ]
+      },
+      "classification": "OPEN_LP_OVERRUN_978545528NS; actual delay and associated stale trajectory, root cause not uniquely proved"
+    },
+    {
+      "module": "local_planner",
+      "source_instance": "43c8fecc-8563-49cf-a3e7-0454d4602007",
+      "event_id": "43c8fecc-8563-49cf-a3e7-0454d4602007:1",
+      "first_issue": {
+        "event_id": "43c8fecc-8563-49cf-a3e7-0454d4602007:1",
+        "code_namespace": "HEALTH",
+        "code": "WORK_PROGRESS_STALE",
+        "reason": "真实调用超过处理预算",
+        "severity": 2,
+        "scope": "local_planner/call/4366",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 508994301779681,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [],
+        "evidence_values": []
+      },
+      "latest_issue": {
+        "event_id": "43c8fecc-8563-49cf-a3e7-0454d4602007:1",
+        "code_namespace": "HEALTH",
+        "code": "WORK_PROGRESS_STALE",
+        "reason": "真实调用超过处理预算",
+        "severity": 2,
+        "scope": "local_planner/call/4366",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508994301779681,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "508994579793112"
+        ]
+      },
+      "classification": "OPEN_LP_OVERRUN_978545528NS; actual delay and associated stale trajectory, root cause not uniquely proved"
+    },
+    {
+      "module": "local_planner",
+      "source_instance": "43c8fecc-8563-49cf-a3e7-0454d4602007",
+      "event_id": "43c8fecc-8563-49cf-a3e7-0454d4602007:2",
+      "first_issue": {
+        "event_id": "43c8fecc-8563-49cf-a3e7-0454d4602007:2",
+        "code_namespace": "HEALTH",
+        "code": "WORK_BUDGET_EXCEEDED",
+        "reason": "结束点确认本次真实阶段超过预算",
+        "severity": 2,
+        "scope": "local_planner/PLANNING_INPUT/4366",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508994579793112,
+        "safety_action": "仅观测；保留原请求结果",
+        "recovery_condition": "独立调用结果不由其他请求恢复",
+        "evidence_keys": [
+          "event_kind",
+          "request_result",
+          "call_token",
+          "work_duration_ns"
+        ],
+        "evidence_values": [
+          "COMPLETED_CALL",
+          "PLANNING_RESULT_PUBLISHED",
+          "4366",
+          "978545528"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "43c8fecc-8563-49cf-a3e7-0454d4602007:2",
+        "code_namespace": "HEALTH",
+        "code": "WORK_BUDGET_EXCEEDED",
+        "reason": "结束点确认本次真实阶段超过预算",
+        "severity": 2,
+        "scope": "local_planner/PLANNING_INPUT/4366",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 508994579793112,
+        "safety_action": "仅观测；保留原请求结果",
+        "recovery_condition": "独立调用结果不由其他请求恢复",
+        "evidence_keys": [
+          "event_kind",
+          "request_result",
+          "call_token",
+          "work_duration_ns"
+        ],
+        "evidence_values": [
+          "COMPLETED_CALL",
+          "PLANNING_RESULT_PUBLISHED",
+          "4366",
+          "978545528"
+        ]
+      },
+      "classification": "OPEN_LP_OVERRUN_978545528NS; actual delay and associated stale trajectory, root cause not uniquely proved"
+    },
+    {
+      "module": "scene",
+      "source_instance": "ff550c9503ab4456a38b57a2b8fa563c",
+      "event_id": "da555813c82d4055a87f10f4e9cdeb46",
+      "first_issue": {
+        "event_id": "da555813c82d4055a87f10f4e9cdeb46",
+        "code_namespace": "REQUEST",
+        "code": "OPERATION_FAILED",
+        "reason": "MOTIONS_NOT_STOPPED: motion configure: wait until every dynamic object has actually stopped",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509423167885833,
+        "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+        "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+        "evidence_keys": [
+          "actual_epoch",
+          "actual_task_id",
+          "outcome_kind",
+          "original_status",
+          "operation_id",
+          "motion_id",
+          "actor_id"
+        ],
+        "evidence_values": [
+          "1",
+          "\"\"",
+          "\"operation_terminal\"",
+          "{\"operation_id\": \"s7-motion-1-52\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"MOTIONS_NOT_STOPPED\", \"message\": \"motion configure: wait until every dynamic object has actually stopped\", \"object_id\": \"et7-current-car-1\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}",
+          "\"s7-motion-1-52\"",
+          "\"\"",
+          "0"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "da555813c82d4055a87f10f4e9cdeb46",
+        "code_namespace": "REQUEST",
+        "code": "OPERATION_FAILED",
+        "reason": "MOTIONS_NOT_STOPPED: motion configure: wait until every dynamic object has actually stopped",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509423167885833,
+        "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+        "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+        "evidence_keys": [
+          "actual_epoch",
+          "actual_task_id",
+          "outcome_kind",
+          "original_status",
+          "operation_id",
+          "motion_id",
+          "actor_id"
+        ],
+        "evidence_values": [
+          "1",
+          "\"\"",
+          "\"operation_terminal\"",
+          "{\"operation_id\": \"s7-motion-1-52\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"MOTIONS_NOT_STOPPED\", \"message\": \"motion configure: wait until every dynamic object has actually stopped\", \"object_id\": \"et7-current-car-1\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}",
+          "\"s7-motion-1-52\"",
+          "\"\"",
+          "0"
+        ]
+      },
+      "classification": "Expected original MOTIONS_NOT_STOPPED negative request in mixed lifecycle probe; two projections of the same operation"
+    },
+    {
+      "module": "scene",
+      "source_instance": "ff550c9503ab4456a38b57a2b8fa563c",
+      "event_id": "dc14ecca7bf140cfa21e599c69486c65",
+      "first_issue": {
+        "event_id": "dc14ecca7bf140cfa21e599c69486c65",
+        "code_namespace": "REQUEST",
+        "code": "REJECTED",
+        "reason": "MOTIONS_NOT_STOPPED: wait until every dynamic object has actually stopped",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509423167964083,
+        "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+        "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+        "evidence_keys": [
+          "actual_epoch",
+          "actual_task_id",
+          "callback",
+          "request",
+          "response",
+          "operation_id",
+          "outcome_kind"
+        ],
+        "evidence_values": [
+          "1",
+          "\"\"",
+          "\"SceneMotions.configure\"",
+          "{\"scene_epoch\": 1, \"config\": {\"object_id\": \"et7-current-car-1\"}}",
+          "{\"accepted\": false, \"operation_id\": \"s7-motion-1-52\", \"error_code\": \"MOTIONS_NOT_STOPPED\", \"message\": \"wait until every dynamic object has actually stopped\", \"actor_id\": 0}",
+          "\"s7-motion-1-52\"",
+          "\"service_response\""
+        ]
+      },
+      "latest_issue": {
+        "event_id": "dc14ecca7bf140cfa21e599c69486c65",
+        "code_namespace": "REQUEST",
+        "code": "REJECTED",
+        "reason": "MOTIONS_NOT_STOPPED: wait until every dynamic object has actually stopped",
+        "severity": 1,
+        "scope": "scene",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509423167964083,
+        "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+        "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+        "evidence_keys": [
+          "actual_epoch",
+          "actual_task_id",
+          "callback",
+          "request",
+          "response",
+          "operation_id",
+          "outcome_kind"
+        ],
+        "evidence_values": [
+          "1",
+          "\"\"",
+          "\"SceneMotions.configure\"",
+          "{\"scene_epoch\": 1, \"config\": {\"object_id\": \"et7-current-car-1\"}}",
+          "{\"accepted\": false, \"operation_id\": \"s7-motion-1-52\", \"error_code\": \"MOTIONS_NOT_STOPPED\", \"message\": \"wait until every dynamic object has actually stopped\", \"actor_id\": 0}",
+          "\"s7-motion-1-52\"",
+          "\"service_response\""
+        ]
+      },
+      "classification": "Expected original MOTIONS_NOT_STOPPED negative request in mixed lifecycle probe; two projections of the same operation"
+    },
+    {
+      "module": "tracker",
+      "source_instance": "5329c5b634744057b87a16a45f13ff1e",
+      "event_id": "68b567eae96740b3b4e15e2eadcc3762",
+      "first_issue": {
+        "event_id": "68b567eae96740b3b4e15e2eadcc3762",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s7_idle",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 509449888443002,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [],
+        "evidence_values": []
+      },
+      "latest_issue": {
+        "event_id": "68b567eae96740b3b4e15e2eadcc3762",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "s7_idle",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509449888443002,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "509450637637584"
+        ]
+      },
+      "classification": "Startup or v5-restore new tracker before first usable truth; no task input replaced; original braking/UNKNOWN period retained"
+    },
+    {
+      "module": "tracker",
+      "source_instance": "5329c5b634744057b87a16a45f13ff1e",
+      "event_id": "acb02b74764b45f5a55d15a4b325f11a",
+      "first_issue": {
+        "event_id": "acb02b74764b45f5a55d15a4b325f11a",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 509450637637584,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [],
+        "evidence_values": []
+      },
+      "latest_issue": {
+        "event_id": "acb02b74764b45f5a55d15a4b325f11a",
+        "code_namespace": "TRACKER",
+        "code": "TRUTH_STALE",
+        "reason": "实际控制周期未得到满足原0.5秒安全门的真值",
+        "severity": 1,
+        "scope": "tracker",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509450637637584,
+        "safety_action": "原tracker该分支输出制动；不另发控制",
+        "recovery_condition": "必要源证据恢复且连续满足已声明健康预算",
+        "evidence_keys": [
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "509457688557638"
+        ]
+      },
+      "classification": "Startup or v5-restore new tracker before first usable truth; no task input replaced; original braking/UNKNOWN period retained"
+    },
+    {
+      "module": "runtime",
+      "source_instance": "cd263871bd744f918d3bf5ff0e81ade7",
+      "event_id": "12a562d8a53c4cee824bca734b330aa9",
+      "first_issue": {
+        "event_id": "12a562d8a53c4cee824bca734b330aa9",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "stale_on_arrival",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509457638233406,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 2, \"task_id\": \"\", \"sequence\": 141, \"stamp_seconds\": 0.0, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"stale_on_arrival\", \"actual_epoch\": 2, \"actual_task\": \"\", \"received_monotonic_ns\": 509457638166903}",
+          "509457689019216"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "12a562d8a53c4cee824bca734b330aa9",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "stale_on_arrival",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509457638233406,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 2, \"task_id\": \"\", \"sequence\": 141, \"stamp_seconds\": 0.0, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"stale_on_arrival\", \"actual_epoch\": 2, \"actual_task\": \"\", \"received_monotonic_ns\": 509457638166903}",
+          "509457689019216"
+        ]
+      },
+      "classification": "Observed original rejection of zero-simulation-stamp brake command during startup/restore; consistent with producer clock not yet caught up, precise callback ordering untraced. First receipt preserved."
+    },
+    {
+      "module": "runtime",
+      "source_instance": "cd263871bd744f918d3bf5ff0e81ade7",
+      "event_id": "6ce51f46cf9f4cb5884de56238591abf",
+      "first_issue": {
+        "event_id": "6ce51f46cf9f4cb5884de56238591abf",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "context_mismatch",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "s8-2-1792998416795-5",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": true,
+        "detected_monotonic_ns": 509473939814357,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 2, \"task_id\": \"s8-2-1792998416795-5\", \"sequence\": 1, \"stamp_seconds\": 1416.124788518, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"context_mismatch\", \"actual_epoch\": 2, \"actual_task\": \"\", \"received_monotonic_ns\": 509473939763965}"
+        ]
+      },
+      "latest_issue": {
+        "event_id": "6ce51f46cf9f4cb5884de56238591abf",
+        "code_namespace": "CONTROL_REJECT",
+        "code": "context_mismatch",
+        "reason": "原ControlGate.receive拒绝该输入；不代表上一合法输出立即失效",
+        "severity": 1,
+        "scope": "runtime/control",
+        "task_id": "s8-2-1792998416795-5",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 509473939814357,
+        "safety_action": "原控制门忽略此输入；沿用既有输出与超时制动逻辑",
+        "recovery_condition": "控制输入流出现后续合法输入；原拒绝请求不会被重新执行",
+        "evidence_keys": [
+          "first_rejected_receipt",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "{\"scene_epoch\": 2, \"task_id\": \"s8-2-1792998416795-5\", \"sequence\": 1, \"stamp_seconds\": 1416.124788518, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": false, \"rejection\": \"context_mismatch\", \"actual_epoch\": 2, \"actual_task\": \"\", \"received_monotonic_ns\": 509473939763965}",
+          "509473988629114"
+        ]
+      },
+      "classification": "Observed first new-task brake command while runtime actual task remained empty; original control gate rejected it. Consistent with asynchronous context delivery; exact TaskContext callback ordering was not directly traced."
+    }
+  ],
+  "remaining": [
+    "LP original 0.979sec stall unresolved; do not relax original safety gate or declare soak clean",
+    "All native tasks canceled; no arrival/obstacle-causality acceptance",
+    "Final numerical gates and production resource detection pending",
+    "Final evidence ends with observer; across source replacement/loading periods are not continuous single-source runtime execution",
+    "P01 CARLA Signal11 persists"
+  ],
+  "lifecycle": {
+    "stop_exit_code": 0,
+    "state_released": true,
+    "launcher_exit_code": 130,
+    "carla_signal11": true,
+    "source_changes_during_run": [],
+    "installed_changes_during_run": [],
+    "probe_changes_during_run": []
+  },
+  "source_freeze_released": true
+}

@@ -1,0 +1,29 @@
+{
+  "status": "FROZEN_BEFORE_RUN",
+  "source": "current production version; no native instrumentation or behavior changes",
+  "stage": "V1 retain tracker speed_limit_mps0.25",
+  "entry": "v1_single_edge.py",
+  "edge": "l_104",
+  "start": 0.3,
+  "end": 0.7,
+  "reverse": true,
+  "mode": 0,
+  "limits": [
+    0.2,
+    0.4,
+    0.6
+  ],
+  "trials_per_limit": 3,
+  "task_timeout_seconds": 60,
+  "acceptance": "all observed final forward trajectory speeds<=native edge maxspeed+1e-6; GP/all NavLimit match; real native phase8, collision0, wheel/body support existing probe gates",
+  "preconditions": [
+    "actual ready identity",
+    "Get full configuration",
+    "GP successful",
+    "real runtime tracker0.25 parameter",
+    "empty test scene via normal road transaction"
+  ],
+  "failure": "stop this series, cancel active task if needed, preserve failure and restore approved21objects via public LoadScene",
+  "scope_limit": "first V1 single-edge native-output subset; does not substitute cross-edge, bypass/obstacle, UI or V2/V3",
+  "following_cases": "full approved V1 matrix remains required; this recipe does not claim completion"
+}

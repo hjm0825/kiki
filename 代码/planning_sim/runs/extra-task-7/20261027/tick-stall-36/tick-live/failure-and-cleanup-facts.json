@@ -1,0 +1,99 @@
+{
+  "status": "DIAGNOSTIC_LOCALIZATION_ONLY_ORIGINAL_REGRESSION_FAILED",
+  "session": "/home/leador/planning_sim/log/startup-20261027-122052",
+  "task_id": "s8-1-1793074887579-4",
+  "archive": {
+    "complete": true,
+    "outcome": "CANCELED",
+    "queue_dropped_records": 0
+  },
+  "acceptance": {
+    "checks": [
+      {
+        "detail": "writer_error='', dropped=0",
+        "name": "structured_evidence_complete",
+        "passed": true
+      },
+      {
+        "detail": "{\"duration_wall_seconds\": 180.1992082910001, \"enabled\": true, \"return_code\": 0, \"started\": true}",
+        "name": "rosbag_complete",
+        "passed": true
+      },
+      {
+        "detail": "non_ignored=0",
+        "name": "no_collision",
+        "passed": true
+      },
+      {
+        "detail": "max=0.01698451162848949, limit=0.5",
+        "name": "cross_track_error",
+        "passed": true
+      },
+      {
+        "detail": "speed=2.368396042385538e-10, limit=0.05",
+        "name": "final_stop",
+        "passed": true
+      },
+      {
+        "detail": "sim_regressions=0, nonpositive_wall=0",
+        "name": "sim_time_monotonic",
+        "passed": true
+      },
+      {
+        "detail": "outcome=CANCELED; obstacle wait is archived by cancel",
+        "name": "terminal_semantics",
+        "passed": true
+      },
+      {
+        "detail": "max_speed=1.5653319234188652",
+        "name": "vehicle_moved",
+        "passed": true
+      },
+      {
+        "detail": "observed=False",
+        "name": "algorithm_obstacle_stop",
+        "passed": false
+      },
+      {
+        "detail": "samples=3597, invalid=0, missing_obstacle_frames=0, error=''",
+        "name": "obstacle_clearance_valid",
+        "passed": false
+      },
+      {
+        "detail": "stopped_min=None, limit=0.5",
+        "name": "obstacle_clearance_threshold",
+        "passed": false
+      },
+      {
+        "detail": "sim_duration=None, limit=1.0",
+        "name": "obstacle_stop_hold",
+        "passed": false
+      }
+    ],
+    "first_failure": "algorithm_obstacle_stop",
+    "passed": false,
+    "scenario": "obstacle_stop",
+    "schema_version": 1,
+    "thresholds": {
+      "cross_track_error_max_m": 0.5,
+      "final_heading_rad": 0.17453292519943295,
+      "final_position_m": 0.3,
+      "obstacle_clearance_m": 0.5,
+      "stopped_hold_seconds": 1.0,
+      "stopped_speed_mps": 0.05
+    }
+  },
+  "source_changes_during_run": [],
+  "installed_changes_during_run": [],
+  "probe_changes_during_run": [],
+  "stop_exit_code": 0,
+  "launcher_exit_code": 130,
+  "state_released": true,
+  "pre_stop": {
+    "monotonic_ns": 10381279401032,
+    "launcher_poll": null,
+    "carla_signal11": false,
+    "carla_log_bytes": 0
+  },
+  "post_stop_carla_signal11": true
+}

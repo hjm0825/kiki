@@ -1,0 +1,158 @@
+.................................FF...                                   [100%]
+=================================== FAILURES ===================================
+_ test_large_absolute_coordinates_never_emit_zero_or_distorted_seams[0-0.1-1000000000.0] _
+
+angle = 0, rotation = 0.1, offset = 1000000000.0
+
+    @pytest.mark.parametrize('angle,rotation,offset', [(0,.1,1e9),(1e-8,.35,1e7)])
+    def test_large_absolute_coordinates_never_emit_zero_or_distorted_seams(angle,rotation,offset):
+        data=chain(angle);co,si=math.cos(rotation),math.sin(rotation)
+        for feature in data['features']:
+            points=([feature['geometry']['coordinates']] if feature['geometry']['type']=='Point' else feature['geometry']['coordinates'])
+            for p in points:
+                x,y=p[:2];p[:2]=[offset+x*co-y*si,offset+x*si+y*co]
+>       xml,g=build_road_world(data,offset,offset)
+
+ws/src/carla_sim_adapter/test/test_road_seams.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py:444: in build_road_world
+    audit=line_equivalence_audit(geom,control[piece_index],control[piece_index+1],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+geometry = <Element 'geometry' at 0x7db02266e1b0>
+a = (1000000000.0, 1000000000.0), b = (1000000001.9900084, 1000000000.1996669)
+widths = (2.25, 2.25), origin = (1000000000.0, 1000000000.0)
+cubic = [(1000000000.0, 1000000000.0), (1000000000.6633363, 1000000000.0665557), (1000000001.3266723, 1000000000.1331112), (1000000001.9900084, 1000000000.1996669)]
+
+    def line_equivalence_audit(geometry, a, b, widths, origin, cubic):
+        """Bound serialized line and original straight strip without sampling.
+    
+        Both intended boundaries and serialized line boundaries are affine, so
+        their endpoint errors bound the whole segment. The elevated cubic's
+        derivative lies in its derivative-control hull; its numerical direction
+        error is also bounded, so short noisy cubics cannot pass on position alone.
+        """
+        length = math.dist(a, b)
+        expected_direction = tuple((b[j]-a[j])/length for j in (0, 1))
+        parsed = ET.fromstring(ET.tostring(geometry, encoding='unicode'))
+        heading, actual_length = float(parsed.get('hdg')), float(parsed.get('length'))
+        direction = (math.cos(heading), math.sin(heading))
+        start = (float(parsed.get('x')), float(parsed.get('y')))
+        actual = (start, tuple(start[j]+actual_length*direction[j] for j in (0, 1)))
+        expected = tuple(tuple(p[j]-origin[j] for j in (0, 1)) for p in (a, b))
+        business_actual = tuple(tuple(p[j]+origin[j] for j in (0, 1)) for p in actual)
+        business_center_error = max(math.dist(x, y) for x, y in zip(business_actual, (a, b)))
+        center_error = max(business_center_error,
+                           max(math.dist(x, y) for x, y in zip(actual, expected)))
+        boundary_error = max(
+            math.dist(tuple(x[j]+offset*(-direction[1], direction[0])[j] for j in (0, 1)),
+                      tuple(y[j]+offset*(-expected_direction[1], expected_direction[0])[j] for j in (0, 1)))
+            for x, y in zip(actual, expected) for offset in (widths[0], -widths[1]))
+        business_boundary_error = max(
+            math.dist(tuple(x[j]+offset*(-direction[1], direction[0])[j]+origin[j] for j in (0, 1)),
+                      tuple(y[j]+offset*(-expected_direction[1], expected_direction[0])[j] for j in (0, 1)))
+            for x, y in zip(actual, (a, b)) for offset in (widths[0], -widths[1]))
+        boundary_error = max(boundary_error, business_boundary_error)
+        direction_error = math.dist(direction, expected_direction)
+        recovered_length = math.dist(*business_actual)
+        recovered_direction_error = (math.dist(
+            tuple((business_actual[1][j]-business_actual[0][j])/recovered_length for j in (0, 1)),
+            expected_direction) if recovered_length else math.inf)
+        intended_controls = [tuple(a[j]+(b[j]-a[j])*i/3 for j in (0, 1)) for i in range(4)]
+        cubic_position_bound = max(math.dist(x, y) for x, y in zip(cubic, intended_controls))
+        derivative_residual = max(math.dist(tuple(3*(y[j]-x[j]) for j in (0, 1)),
+                                            tuple(b[j]-a[j] for j in (0, 1)))
+                                  for x, y in zip(cubic, cubic[1:]))
+        cubic_direction_bound = min(2.0, 2*derivative_residual/length)
+        cubic_boundary_bound = cubic_position_bound + max(widths)*cubic_direction_bound
+        length_error = max(abs(actual_length-length), abs(cubic_length(cubic)-length),
+                           abs(recovered_length-length))
+        maximum_error = max(center_error, boundary_error, max(widths)*direction_error,
+                            max(widths)*recovered_direction_error, length_error,
+                            boundary_error+cubic_boundary_bound)
+        if not math.isfinite(maximum_error) or maximum_error > LINE_EQUIVALENCE_TOLERANCE_M:
+>           raise RoadConfigError('LINE_NUMERIC_EQUIVALENCE',
+                                  f'straight strip equivalence error {maximum_error} exceeds 1e-10 m')
+E           carla_sim_adapter.road_config.RoadConfigError: straight strip equivalence error 1.509691884716125e-06 exceeds 1e-10 m
+
+ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py:178: RoadConfigError
+_ test_large_absolute_coordinates_never_emit_zero_or_distorted_seams[1e-08-0.35-10000000.0] _
+
+angle = 1e-08, rotation = 0.35, offset = 10000000.0
+
+    @pytest.mark.parametrize('angle,rotation,offset', [(0,.1,1e9),(1e-8,.35,1e7)])
+    def test_large_absolute_coordinates_never_emit_zero_or_distorted_seams(angle,rotation,offset):
+        data=chain(angle);co,si=math.cos(rotation),math.sin(rotation)
+        for feature in data['features']:
+            points=([feature['geometry']['coordinates']] if feature['geometry']['type']=='Point' else feature['geometry']['coordinates'])
+            for p in points:
+                x,y=p[:2];p[:2]=[offset+x*co-y*si,offset+x*si+y*co]
+>       xml,g=build_road_world(data,offset,offset)
+
+ws/src/carla_sim_adapter/test/test_road_seams.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py:444: in build_road_world
+    audit=line_equivalence_audit(geom,control[piece_index],control[piece_index+1],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+geometry = <Element 'geometry' at 0x7db02262ae30>, a = (10000000.0, 10000000.0)
+b = (10000001.878745425, 10000000.685795614), widths = (2.25, 2.25)
+origin = (10000000.0, 10000000.0)
+cubic = [(10000000.0, 10000000.0), (10000000.626248475, 10000000.228598539), (10000001.25249695, 10000000.457197076), (10000001.878745425, 10000000.685795614)]
+
+    def line_equivalence_audit(geometry, a, b, widths, origin, cubic):
+        """Bound serialized line and original straight strip without sampling.
+    
+        Both intended boundaries and serialized line boundaries are affine, so
+        their endpoint errors bound the whole segment. The elevated cubic's
+        derivative lies in its derivative-control hull; its numerical direction
+        error is also bounded, so short noisy cubics cannot pass on position alone.
+        """
+        length = math.dist(a, b)
+        expected_direction = tuple((b[j]-a[j])/length for j in (0, 1))
+        parsed = ET.fromstring(ET.tostring(geometry, encoding='unicode'))
+        heading, actual_length = float(parsed.get('hdg')), float(parsed.get('length'))
+        direction = (math.cos(heading), math.sin(heading))
+        start = (float(parsed.get('x')), float(parsed.get('y')))
+        actual = (start, tuple(start[j]+actual_length*direction[j] for j in (0, 1)))
+        expected = tuple(tuple(p[j]-origin[j] for j in (0, 1)) for p in (a, b))
+        business_actual = tuple(tuple(p[j]+origin[j] for j in (0, 1)) for p in actual)
+        business_center_error = max(math.dist(x, y) for x, y in zip(business_actual, (a, b)))
+        center_error = max(business_center_error,
+                           max(math.dist(x, y) for x, y in zip(actual, expected)))
+        boundary_error = max(
+            math.dist(tuple(x[j]+offset*(-direction[1], direction[0])[j] for j in (0, 1)),
+                      tuple(y[j]+offset*(-expected_direction[1], expected_direction[0])[j] for j in (0, 1)))
+            for x, y in zip(actual, expected) for offset in (widths[0], -widths[1]))
+        business_boundary_error = max(
+            math.dist(tuple(x[j]+offset*(-direction[1], direction[0])[j]+origin[j] for j in (0, 1)),
+                      tuple(y[j]+offset*(-expected_direction[1], expected_direction[0])[j] for j in (0, 1)))
+            for x, y in zip(actual, (a, b)) for offset in (widths[0], -widths[1]))
+        boundary_error = max(boundary_error, business_boundary_error)
+        direction_error = math.dist(direction, expected_direction)
+        recovered_length = math.dist(*business_actual)
+        recovered_direction_error = (math.dist(
+            tuple((business_actual[1][j]-business_actual[0][j])/recovered_length for j in (0, 1)),
+            expected_direction) if recovered_length else math.inf)
+        intended_controls = [tuple(a[j]+(b[j]-a[j])*i/3 for j in (0, 1)) for i in range(4)]
+        cubic_position_bound = max(math.dist(x, y) for x, y in zip(cubic, intended_controls))
+        derivative_residual = max(math.dist(tuple(3*(y[j]-x[j]) for j in (0, 1)),
+                                            tuple(b[j]-a[j] for j in (0, 1)))
+                                  for x, y in zip(cubic, cubic[1:]))
+        cubic_direction_bound = min(2.0, 2*derivative_residual/length)
+        cubic_boundary_bound = cubic_position_bound + max(widths)*cubic_direction_bound
+        length_error = max(abs(actual_length-length), abs(cubic_length(cubic)-length),
+                           abs(recovered_length-length))
+        maximum_error = max(center_error, boundary_error, max(widths)*direction_error,
+                            max(widths)*recovered_direction_error, length_error,
+                            boundary_error+cubic_boundary_bound)
+        if not math.isfinite(maximum_error) or maximum_error > LINE_EQUIVALENCE_TOLERANCE_M:
+>           raise RoadConfigError('LINE_NUMERIC_EQUIVALENCE',
+                                  f'straight strip equivalence error {maximum_error} exceeds 1e-10 m')
+E           carla_sim_adapter.road_config.RoadConfigError: straight strip equivalence error 8.381903394976502e-09 exceeds 1e-10 m
+
+ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py:178: RoadConfigError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_road_seams.py::test_large_absolute_coordinates_never_emit_zero_or_distorted_seams[0-0.1-1000000000.0]
+FAILED ws/src/carla_sim_adapter/test/test_road_seams.py::test_large_absolute_coordinates_never_emit_zero_or_distorted_seams[1e-08-0.35-10000000.0]
+2 failed, 36 passed in 0.22s

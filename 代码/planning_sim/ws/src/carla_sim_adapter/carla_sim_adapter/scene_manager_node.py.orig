@@ -1,0 +1,1247 @@
+"""S7 scene/task gateway between RViz services and the CARLA runtime."""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+import re
+import time
+from pathlib import Path
+
+import rclpy
+from action_msgs.msg import GoalStatus
+from carla_sim_msgs.msg import (
+    ControlLease, ObstacleState, ObstacleStateArray, OperationStatus,
+    SimStatus, TaskContext,
+)
+from carla_sim_msgs.srv import (
+    CancelTask, DeleteObstacle, ImportMap, LoadScene, ResetScene, SaveScene,
+    SetGoal, SetInitialPose, StartTask, UpsertObstacle,
+)
+from geometry_msgs.msg import PointStamped, PoseStamped
+from ld_planning_msgs.msg import TrajectoryInfos
+from move_base_msgs.action import MoveBase
+from nav_msgs.msg import Odometry, Path as NavPath
+from rclpy.action import ActionClient
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sta_nav_msgs.msg import GeometryGraph
+from std_msgs.msg import String
+
+from .map_import import audit_map, write_evidence_bundle
+from .route_visualization import build_route_markers
+from .task_phase import PhaseCode, TaskPhaseClock
+from .scene_core import (
+    MapRecord, ObstacleRecord, Pose2D, SceneDocument, SceneError,
+    SceneMode, SceneState, SceneStore,
+)
+
+
+def _yaw(pose) -> float:
+    quaternion = pose.orientation
+    values = (
+        pose.position.x, pose.position.y, quaternion.x, quaternion.y,
+        quaternion.z, quaternion.w,
+    )
+    if not all(math.isfinite(value) for value in values):
+        raise SceneError("POSE_NONFINITE", "pose contains a non-finite value")
+    norm = sum(value * value for value in (
+        quaternion.x, quaternion.y, quaternion.z, quaternion.w
+    ))
+    if abs(norm - 1.0) > 0.01:
+        raise SceneError("QUATERNION_INVALID", "pose quaternion is not normalized")
+    if abs(quaternion.x) > 1e-3 or abs(quaternion.y) > 1e-3:
+        raise SceneError("POSE_NONPLANAR", "only planar yaw poses are supported")
+    return math.atan2(
+        2.0 * (quaternion.w * quaternion.z + quaternion.x * quaternion.y),
+        1.0 - 2.0 * (quaternion.y ** 2 + quaternion.z ** 2),
+    )
+
+
+def _pose2d(message: PoseStamped) -> Pose2D:
+    if message.header.frame_id != "map":
+        raise SceneError("FRAME_INVALID", "pose frame must be map")
+    return Pose2D(message.pose.position.x, message.pose.position.y, _yaw(message.pose))
+
+
+def _pose_stamped(node: Node, pose: Pose2D) -> PoseStamped:
+    message = PoseStamped()
+    message.header.stamp = node.get_clock().now().to_msg()
+    message.header.frame_id = "map"
+    message.pose.position.x = pose.x
+    message.pose.position.y = pose.y
+    message.pose.orientation.z = math.sin(0.5 * pose.yaw)
+    message.pose.orientation.w = math.cos(0.5 * pose.yaw)
+    return message
+
+
+def _point_in_polygon(x: float, y: float, polygon) -> bool:
+    """Return true for points inside or on the edge of a polygon."""
+    inside = False
+    count = len(polygon)
+    for index in range(count):
+        x1, y1 = polygon[index]
+        x2, y2 = polygon[(index + 1) % count]
+        cross = (x - x1) * (y2 - y1) - (y - y1) * (x2 - x1)
+        if (
+            abs(cross) <= 1e-8
+            and min(x1, x2) - 1e-8 <= x <= max(x1, x2) + 1e-8
+            and min(y1, y2) - 1e-8 <= y <= max(y1, y2) + 1e-8
+        ):
+            return True
+        if (y1 > y) != (y2 > y):
+            intersection_x = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if intersection_x >= x:
+                inside = not inside
+    return inside
+
+
+def _traffic_area_id_for_pose(areas, stop_points, x, y, fallback):
+    """Mirror move_base's current-area/nearest-stop traffic-area lookup."""
+    selected = None
+    for area_id, polygon in areas:
+        if _point_in_polygon(x, y, polygon):
+            selected = area_id
+            break
+    if selected is None and stop_points:
+        nearest = min(
+            stop_points,
+            key=lambda point: (point[0] - x) ** 2 + (point[1] - y) ** 2,
+        )
+        distance_squared = (nearest[0] - x) ** 2 + (nearest[1] - y) ** 2
+        # This intentionally matches move_base's squared-distance comparison.
+        if distance_squared < 2.5:
+            for area_id, polygon in areas:
+                if _point_in_polygon(nearest[0], nearest[1], polygon):
+                    selected = area_id
+                    break
+    match = re.fullmatch(r"s_(\d+)", selected or "")
+    return int(match.group(1)) if match else int(fallback)
+
+
+class SceneManager(Node):
+    """Own S7 scene truth and asynchronously forward actor mutations."""
+
+    def __init__(self) -> None:
+        super().__init__("carla_scene_manager")
+        self._declare_parameters()
+        self._state = SceneState()
+        self._operation_sequence = 0
+        self._lease_sequence = 0
+        self._goal_handle = None
+        self._action_done = False
+        self._finish_after_stop = False
+        self._stopped_since = None
+        self._odom = None
+        self._odom_wall = -math.inf
+        self._applied_wall = -math.inf
+        self._tracker_wall = -math.inf
+        self._map_wall = -math.inf
+        self._local_path_wall = -math.inf
+        self._phase_clock = TaskPhaseClock()
+        self._reported_task_id = ""
+        self._cancel_requested = False
+        self._action_goal_uuid = ""
+        self._terminal_outcome = None
+        self._start_pending = False
+        self._tracker_reason = ""
+        self._ever_moved = False
+        self._last_speed = 0.0
+        self._last_task_result = ""
+        self._restore = None
+        self._restore_due = math.inf
+        self._traffic_areas = []
+        self._traffic_stop_points = []
+        self._recording = False
+        self._recording_run_id = ""
+        self._recording_error = ""
+
+        transient = QoSProfile(
+            depth=1, reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        self._operation_pub = self.create_publisher(
+            OperationStatus, "/sim/operation_status", transient
+        )
+        self._status_pub = self.create_publisher(
+            SimStatus, "/sim/status", transient
+        )
+        self._context_pub = self.create_publisher(
+            TaskContext, "/sim/task_context", transient
+        )
+        self._obstacles_pub = self.create_publisher(
+            ObstacleStateArray, "/sim/obstacles", transient
+        )
+        from visualization_msgs.msg import MarkerArray
+        self._route_markers_pub = self.create_publisher(
+            MarkerArray, "/sim/route_markers", transient
+        )
+        self._global_path_pub = self.create_publisher(
+            NavPath, "/sim/global_path", transient
+        )
+        self._lease_pub = self.create_publisher(
+            ControlLease, "/sim/control_lease", 1
+        )
+        self._cross_grant_pub = self.create_publisher(
+            PointStamped, "/crosscheck_control", 1
+        )
+        self._traffic_grant_pub = self.create_publisher(
+            PointStamped, "/ui/traffic_state", 1
+        )
+        self._local_path_pub = self.create_publisher(
+            NavPath, "/sim/local_path", transient
+        )
+
+        self._runtime_pose = self.create_client(
+            SetInitialPose, "/sim/runtime/set_initial_pose"
+        )
+        self._runtime_upsert = self.create_client(
+            UpsertObstacle, "/sim/runtime/upsert_obstacle"
+        )
+        self._runtime_delete = self.create_client(
+            DeleteObstacle, "/sim/runtime/delete_obstacle"
+        )
+        self._action = ActionClient(self, MoveBase, "/move_base_action")
+
+        self.create_subscription(Odometry, "/chassis/odom", self._on_odom, 10)
+        self.create_subscription(
+            GeometryGraph, "/json_route_map", self._on_map, 10
+        )
+        self.create_subscription(
+            String, "/sim/tracker_status", self._on_tracker, 10
+        )
+        self.create_subscription(
+            String, "/sim/recording_status", self._on_recording_status, transient
+        )
+        self.create_subscription(
+            TrajectoryInfos, "/trajectory_infos", self._on_trajectory, 10
+        )
+        self.create_subscription(
+            NavPath, "/move_base/GlobalPlanner/plan", self._on_global_path, 10
+        )
+        from carla_sim_msgs.msg import AppliedControl
+        self.create_subscription(
+            AppliedControl, "/sim/applied_control", self._on_applied, 10
+        )
+
+        self.create_service(ImportMap, "/sim/import_map", self._import_map)
+        self.create_service(SetInitialPose, "/sim/set_initial_pose", self._set_pose)
+        self.create_service(SetGoal, "/sim/set_goal", self._set_goal)
+        self.create_service(
+            UpsertObstacle, "/sim/upsert_obstacle", self._upsert_obstacle
+        )
+        self.create_service(
+            DeleteObstacle, "/sim/delete_obstacle", self._delete_obstacle
+        )
+        self.create_service(SaveScene, "/sim/save_scene", self._save_scene)
+        self.create_service(LoadScene, "/sim/load_scene", self._load_scene)
+        self.create_service(ResetScene, "/sim/reset_scene", self._reset_scene)
+        self.create_service(StartTask, "/sim/start_task", self._start_task)
+        self.create_service(CancelTask, "/sim/cancel_task", self._cancel_task)
+
+        self._install_initial_map()
+        self._publish_obstacles()
+        self._publish_route_markers()
+        self.create_timer(0.1, self._control_tick)
+        self.create_timer(0.5, self._publish_state)
+
+    def _declare_parameters(self) -> None:
+        root = "/home/leador/planning_sim"
+        self.declare_parameter("project_root", root)
+        self.declare_parameter(
+            "initial_map_path",
+            f"{root}/maps/imports/d6ec26c8798204ae/effective.json",
+        )
+        self.declare_parameter(
+            "initial_audit_path",
+            f"{root}/maps/imports/d6ec26c8798204ae/audit.json",
+        )
+        self.declare_parameter(
+            "coordinate_system",
+            "local Cartesian; JSON x/y unchanged; right-handed ROS map frame; "
+            "z up; yaw CCW from +x",
+        )
+        self.declare_parameter("linear_unit", "m")
+        self.declare_parameter(
+            "vehicle_spec_path", f"{root}/ws/src/carla_sim_adapter/config/vehicle_spec.yaml"
+        )
+        self.declare_parameter("vehicle_blueprint", "vehicle.tesla.model3")
+        self.declare_parameter("scene_name", "business_route")
+        self.declare_parameter("traffic_area_id", 48)
+
+    @staticmethod
+    def _rejection(response, error: Exception | str):
+        if isinstance(error, SceneError):
+            code, message = error.code, str(error)
+        else:
+            text = str(error)
+            code, _, message = text.partition(":")
+            if not message:
+                message = text
+        response.accepted = False
+        response.error_code = code
+        response.message = message.strip()
+        return response
+
+    @staticmethod
+    def _accepted(response, operation_id: str, message: str):
+        response.accepted = True
+        response.operation_id = operation_id
+        response.error_code = ""
+        response.message = message
+        return response
+
+    def _operation_id(self, name: str) -> str:
+        self._operation_sequence += 1
+        return f"s7-{name}-{self._state.scene_epoch}-{self._operation_sequence}"
+
+    def _publish_operation(
+        self, operation_id: str, state: int, *, error_code: str = "",
+        message: str = "", pose: PoseStamped | None = None,
+        report_path: str = "",
+    ) -> None:
+        status = OperationStatus()
+        status.header.stamp = self.get_clock().now().to_msg()
+        status.header.frame_id = "map"
+        status.operation_id = operation_id
+        status.state = state
+        status.scene_epoch = self._state.scene_epoch
+        status.error_code = error_code
+        status.message = message
+        status.report_path = report_path
+        if pose is not None:
+            status.effective_pose = pose
+        self._operation_pub.publish(status)
+
+    def _map_record(self, effective: Path, report_path: Path, report: dict):
+        source = report["source"]
+        return MapRecord(
+            original_path=source["path"],
+            original_sha256=source["sha256"],
+            effective_path=str(effective.resolve()),
+            effective_sha256=source["sha256"],
+            coordinate_system=report["summary"]["coordinate_metadata"]["coordinate_system"],
+            coordinate_unit=report["summary"]["coordinate_metadata"]["linear_unit"],
+            import_report=str(report_path.resolve()),
+        )
+
+    def _install_initial_map(self) -> None:
+        effective = Path(self.get_parameter("initial_map_path").value)
+        audit_path = Path(self.get_parameter("initial_audit_path").value)
+        try:
+            report = json.loads(audit_path.read_text(encoding="utf-8"))
+            if report.get("status") != "valid":
+                raise SceneError("MAP_AUDIT_INVALID", "initial map audit is not valid")
+            self._state.install_map(self._map_record(effective, audit_path, report))
+            self._reported_task_id = ""
+            self._phase_clock.transition(PhaseCode.IDLE, "scene editable")
+            self._clear_planning_paths()
+            self._publish_context()
+        except (OSError, KeyError, json.JSONDecodeError, SceneError) as exc:
+            self._state.fault(str(exc))
+            self._phase_clock.transition(PhaseCode.FAILED, str(exc))
+            self.get_logger().error(f"initial map failed: {exc}")
+
+    def _import_map(self, request, response):
+        operation_id = self._operation_id("import-map")
+        response.operation_id = operation_id
+        self._publish_operation(operation_id, OperationStatus.APPLYING)
+        try:
+            source = Path(request.file_path).expanduser().resolve()
+            coordinate_system = request.coordinate_system or self.get_parameter(
+                "coordinate_system"
+            ).value
+            linear_unit = request.linear_unit or self.get_parameter("linear_unit").value
+            report = audit_map(
+                source, coordinate_system=coordinate_system, linear_unit=linear_unit
+            )
+            if report["status"] != "valid":
+                codes = ", ".join(
+                    item["code"] for item in report["findings"]
+                    if item["level"] in ("error", "blocker")
+                )
+                raise SceneError("MAP_AUDIT_FAILED", codes or report["status"])
+            initial_hash = self._state.map_record.effective_sha256 if self._state.map_record else ""
+            if initial_hash and report["source"]["sha256"] != initial_hash:
+                raise SceneError(
+                    "ALGORITHM_RESTART_REQUIRED",
+                    "this S7 build only hot-loads the active CARLA/algorithm map; "
+                    "a different map requires the map/world restart transaction",
+                )
+            self._action_goal_uuid = ""
+            root = Path(self.get_parameter("project_root").value)
+            bundle = root / "maps" / "imports" / report["source"]["sha256"][:16]
+            write_evidence_bundle(source, bundle, report)
+            audit_path = bundle / "audit.json"
+            effective = bundle / "effective.json"
+            self._state.install_map(self._map_record(effective, audit_path, report))
+            self._reported_task_id = ""
+            self._phase_clock.transition(PhaseCode.IDLE, "scene editable")
+            self._clear_planning_paths()
+            self._publish_context()
+            self._publish_obstacles()
+            self._publish_route_markers()
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message="map audited and installed", report_path=str(audit_path),
+            )
+            return self._accepted(response, operation_id, "map imported")
+        except (OSError, SceneError) as exc:
+            rejected = self._rejection(response, exc)
+            rejected.operation_id = operation_id
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=rejected.error_code, message=rejected.message,
+            )
+            return rejected
+
+    def _set_goal(self, request, response):
+        operation_id = self._operation_id("set-goal")
+        response.operation_id = operation_id
+        try:
+            candidate = self._state.set_goal(
+                request.scene_epoch, _pose2d(request.pose)
+            )
+            response.effective_pose = _pose_stamped(self, candidate.pose)
+            response.route_element_id = candidate.route_element_id
+            self._publish_context()
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message=f"goal snapped to {candidate.route_element_id}",
+                pose=response.effective_pose,
+            )
+            return self._accepted(response, operation_id, "goal applied")
+        except SceneError as exc:
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=exc.code, message=str(exc),
+            )
+            return self._rejection(response, exc)
+
+    def _set_pose(self, request, response):
+        operation_id = self._operation_id("set-pose")
+        response.operation_id = operation_id
+        try:
+            if request.scene_epoch != self._state.scene_epoch:
+                raise SceneError("STALE_SCENE_EPOCH", "request uses an old scene")
+            candidate = self._state.select_pose(_pose2d(request.pose))
+            if not self._runtime_pose.service_is_ready():
+                raise SceneError("BACKEND_NOT_READY", "runtime pose service is unavailable")
+            forwarded = SetInitialPose.Request()
+            forwarded.scene_epoch = request.scene_epoch
+            forwarded.pose = _pose_stamped(self, candidate.pose)
+            self._publish_operation(operation_id, OperationStatus.APPLYING)
+            future = self._runtime_pose.call_async(forwarded)
+            future.add_done_callback(
+                lambda result: self._finish_set_pose(operation_id, result)
+            )
+            return self._accepted(response, operation_id, "pose operation accepted")
+        except SceneError as exc:
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=exc.code, message=str(exc),
+            )
+            return self._rejection(response, exc)
+
+    def _finish_set_pose(self, operation_id, future) -> None:
+        try:
+            result = future.result()
+            if not result.accepted:
+                raise SceneError(result.error_code, result.message)
+            candidate = self._state.confirm_initial_pose(
+                self._state.scene_epoch, _pose2d(result.actual_pose)
+            )
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message="initial pose applied and verified",
+                pose=_pose_stamped(self, candidate.pose),
+            )
+        except Exception as exc:
+            code = exc.code if isinstance(exc, SceneError) else "BACKEND_CALL_FAILED"
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=code, message=str(exc),
+            )
+
+    def _upsert_obstacle(self, request, response):
+        operation_id = self._operation_id("upsert-obstacle")
+        response.operation_id = operation_id
+        try:
+            self._state._require_editable(request.scene_epoch)
+            _pose2d(request.pose)
+            if not self._runtime_upsert.service_is_ready():
+                raise SceneError("BACKEND_NOT_READY", "runtime obstacle service is unavailable")
+            future = self._runtime_upsert.call_async(request)
+            future.add_done_callback(lambda result: self._finish_upsert(
+                operation_id, request.obstacle_id, request.blueprint_id, result
+            ))
+            self._publish_operation(operation_id, OperationStatus.APPLYING)
+            return self._accepted(response, operation_id, "obstacle operation accepted")
+        except SceneError as exc:
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=exc.code, message=str(exc),
+            )
+            return self._rejection(response, exc)
+
+    def _finish_upsert(self, operation_id, obstacle_id, blueprint_id, future):
+        try:
+            result = future.result()
+            if not result.accepted:
+                raise SceneError(result.error_code, result.message)
+            obstacle = ObstacleRecord(
+                obstacle_id, blueprint_id, _pose2d(result.actual_pose),
+                (result.dimensions.x, result.dimensions.y, result.dimensions.z),
+                result.actor_id,
+            )
+            self._state.confirm_obstacle(self._state.scene_epoch, obstacle)
+            self._publish_obstacles()
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message="obstacle applied", pose=result.actual_pose,
+            )
+        except Exception as exc:
+            code = exc.code if isinstance(exc, SceneError) else "BACKEND_CALL_FAILED"
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=code, message=str(exc),
+            )
+
+    def _delete_obstacle(self, request, response):
+        operation_id = self._operation_id("delete-obstacle")
+        response.operation_id = operation_id
+        try:
+            self._state._require_editable(request.scene_epoch)
+            if request.obstacle_id not in self._state.obstacles:
+                raise SceneError("OBSTACLE_NOT_FOUND", request.obstacle_id)
+            if not self._runtime_delete.service_is_ready():
+                raise SceneError("BACKEND_NOT_READY", "runtime delete service is unavailable")
+            future = self._runtime_delete.call_async(request)
+            future.add_done_callback(lambda result: self._finish_delete(
+                operation_id, request.obstacle_id, result
+            ))
+            self._publish_operation(operation_id, OperationStatus.APPLYING)
+            return self._accepted(response, operation_id, "delete operation accepted")
+        except SceneError as exc:
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=exc.code, message=str(exc),
+            )
+            return self._rejection(response, exc)
+
+    def _finish_delete(self, operation_id, obstacle_id, future):
+        try:
+            result = future.result()
+            if not result.accepted:
+                raise SceneError(result.error_code, result.message)
+            self._state.delete_obstacle(self._state.scene_epoch, obstacle_id)
+            self._publish_obstacles()
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message="obstacle deleted",
+            )
+        except Exception as exc:
+            code = exc.code if isinstance(exc, SceneError) else "BACKEND_CALL_FAILED"
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=code, message=str(exc),
+            )
+
+    def _save_scene(self, request, response):
+        operation_id = self._operation_id("save-scene")
+        response.operation_id = operation_id
+        try:
+            self._state._require_editable(request.scene_epoch)
+            if self._state.initial_pose is None or self._state.goal is None:
+                raise SceneError("SCENE_INCOMPLETE", "initial pose and goal are required")
+            document = SceneDocument(
+                scene_name=self.get_parameter("scene_name").value,
+                map=self._state.map_record,
+                vehicle_blueprint_id=self.get_parameter("vehicle_blueprint").value,
+                vehicle_spec_path=self.get_parameter("vehicle_spec_path").value,
+                initial_pose=self._state.initial_pose,
+                goal_pose=self._state.goal.pose,
+                goal_route_element_id=self._state.goal.route_element_id,
+                obstacles=list(self._state.obstacles.values()),
+            )
+            SceneStore.save(Path(request.output_path), document)
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message="scene saved", report_path=str(Path(request.output_path).resolve()),
+            )
+            return self._accepted(response, operation_id, "scene saved")
+        except (OSError, SceneError) as exc:
+            code = exc.code if isinstance(exc, SceneError) else "SCENE_WRITE_FAILED"
+            error = SceneError(code, str(exc))
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=code, message=str(exc),
+            )
+            return self._rejection(response, error)
+
+    def _load_scene(self, request, response):
+        return self._begin_restore(request.scene_path, None, response)
+
+    def _reset_scene(self, request, response):
+        return self._begin_restore(request.scene_path, request.scene_epoch, response)
+
+    def _begin_restore(self, scene_path, request_epoch, response):
+        operation_id = self._operation_id("restore-scene")
+        response.operation_id = operation_id
+        try:
+            if self._restore is not None:
+                raise SceneError("RESTORE_BUSY", "another restore is in progress")
+            self._state._require_editable(request_epoch)
+            if not all((
+                self._runtime_pose.service_is_ready(),
+                self._runtime_upsert.service_is_ready(),
+                self._runtime_delete.service_is_ready(),
+            )):
+                raise SceneError("BACKEND_NOT_READY", "runtime scene services are unavailable")
+            document = SceneStore.load(Path(scene_path))
+            if (self._state.map_record is not None and
+                document.map.effective_sha256 != self._state.map_record.effective_sha256):
+                raise SceneError(
+                    "ALGORITHM_RESTART_REQUIRED",
+                    "restoring a different map requires the map/world restart transaction",
+                )
+            self._restore = {
+                "operation_id": operation_id, "document": document,
+                "old_epoch": self._state.scene_epoch,
+                "old_obstacles": list(self._state.obstacles),
+                "obstacle_index": 0, "stage": "delete_old",
+            }
+            self._clear_planning_paths()
+            self._state.mode = SceneMode.STOPPING
+            self._phase_clock.transition(PhaseCode.IDLE, "restoring scene")
+            self._publish_context(control_allowed=False)
+            self._publish_operation(operation_id, OperationStatus.APPLYING)
+            self._restore_delete_next()
+            return self._accepted(response, operation_id, "scene restore accepted")
+        except (OSError, SceneError) as exc:
+            code = exc.code if isinstance(exc, SceneError) else "SCENE_READ_FAILED"
+            error = SceneError(code, str(exc))
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED, error_code=code, message=str(exc)
+            )
+            return self._rejection(response, error)
+
+    def _restore_delete_next(self):
+        restore = self._restore
+        if restore is None:
+            return
+        if restore["old_obstacles"]:
+            obstacle_id = restore["old_obstacles"].pop(0)
+            request = DeleteObstacle.Request()
+            request.scene_epoch = restore["old_epoch"]
+            request.obstacle_id = obstacle_id
+            future = self._runtime_delete.call_async(request)
+            future.add_done_callback(self._restore_delete_done)
+            return
+        try:
+            document = restore["document"]
+            self._state.mode = SceneMode.EDITABLE
+            self._state.install_map(document.map)
+            self._state.mode = SceneMode.STOPPING
+            restore["stage"] = "set_pose"
+            restore["new_epoch"] = self._state.scene_epoch
+            self._publish_context()
+            self._publish_obstacles()
+            self._publish_route_markers()
+            self._restore_due = time.monotonic() + 0.2
+        except Exception as exc:
+            self._restore_failed(exc)
+
+    def _restore_delete_done(self, future):
+        try:
+            result = future.result()
+            if not result.accepted and result.error_code != "OBSTACLE_NOT_FOUND":
+                raise SceneError(result.error_code, result.message)
+            self._restore_delete_next()
+        except Exception as exc:
+            self._restore_failed(exc)
+
+    def _continue_restore(self):
+        restore = self._restore
+        if restore is None:
+            return
+        self._restore_due = math.inf
+        if restore["stage"] == "set_pose":
+            request = SetInitialPose.Request()
+            request.scene_epoch = restore["new_epoch"]
+            request.pose = _pose_stamped(self, restore["document"].initial_pose)
+            future = self._runtime_pose.call_async(request)
+            future.add_done_callback(self._restore_pose_done)
+
+    def _restore_pose_done(self, future):
+        try:
+            result = future.result()
+            if not result.accepted:
+                raise SceneError(result.error_code, result.message)
+            restore = self._restore
+            candidate = self._state.route_index.select(_pose2d(result.actual_pose))
+            self._state.initial_pose = candidate.pose
+            restore["stage"] = "obstacles"
+            self._restore_obstacle_next()
+        except Exception as exc:
+            self._restore_failed(exc)
+
+    def _restore_obstacle_next(self):
+        restore = self._restore
+        if restore is None:
+            return
+        obstacles = restore["document"].obstacles
+        index = restore["obstacle_index"]
+        if index >= len(obstacles):
+            try:
+                candidate = self._state.route_index.select(
+                    restore["document"].goal_pose
+                )
+                self._state.goal = candidate
+                if candidate.route_element_id != restore["document"].goal_route_element_id:
+                    raise SceneError(
+                        "GOAL_ROUTE_CHANGED",
+                        "saved goal now resolves to a different route element",
+                    )
+                operation_id = restore["operation_id"]
+                self._restore = None
+                self._state.mode = SceneMode.EDITABLE
+                self._reported_task_id = ""
+                self._action_goal_uuid = ""
+                self._phase_clock.transition(PhaseCode.IDLE, "scene editable")
+                self._publish_context()
+                self._publish_obstacles()
+                self._publish_operation(
+                    operation_id, OperationStatus.SUCCEEDED,
+                    message="scene restored and all entities read back",
+                )
+            except Exception as exc:
+                self._restore_failed(exc)
+            return
+        obstacle = obstacles[index]
+        request = UpsertObstacle.Request()
+        request.scene_epoch = restore["new_epoch"]
+        request.obstacle_id = obstacle.obstacle_id
+        request.blueprint_id = obstacle.blueprint_id
+        request.pose = _pose_stamped(self, obstacle.pose)
+        future = self._runtime_upsert.call_async(request)
+        future.add_done_callback(self._restore_obstacle_done)
+
+    def _restore_obstacle_done(self, future):
+        try:
+            result = future.result()
+            if not result.accepted:
+                raise SceneError(result.error_code, result.message)
+            restore = self._restore
+            source = restore["document"].obstacles[restore["obstacle_index"]]
+            obstacle = ObstacleRecord(
+                source.obstacle_id, source.blueprint_id,
+                _pose2d(result.actual_pose),
+                (result.dimensions.x, result.dimensions.y, result.dimensions.z),
+            )
+            self._state.obstacles[obstacle.obstacle_id] = obstacle
+            restore["obstacle_index"] += 1
+            self._publish_obstacles()
+            self._restore_obstacle_next()
+        except Exception as exc:
+            self._restore_failed(exc)
+
+    def _restore_failed(self, error):
+        restore = self._restore
+        if restore is None:
+            return
+        operation_id = restore["operation_id"]
+        code = error.code if isinstance(error, SceneError) else "RESTORE_FAILED"
+        self._restore = None
+        self._restore_due = math.inf
+        self._state.fault(str(error))
+        self._phase_clock.transition(PhaseCode.FAILED, str(error))
+        self._publish_context(control_allowed=False)
+        self._publish_operation(
+            operation_id, OperationStatus.FAILED,
+            error_code=code, message=str(error),
+        )
+
+    def _start_task(self, request, response):
+        operation_id = self._operation_id("start-task")
+        response.operation_id = operation_id
+        try:
+            if self._start_pending:
+                raise SceneError("TASK_START_BUSY", "a task start is already pending")
+            self._state._require_editable(request.scene_epoch)
+            if self._state.initial_pose is None or self._state.goal is None:
+                raise SceneError("SCENE_INCOMPLETE", "initial pose and goal are required")
+            now = time.monotonic()
+            missing = []
+            if now - self._odom_wall >= 1.0:
+                missing.append("vehicle truth")
+            if now - self._applied_wall >= 1.0:
+                missing.append("CARLA control runtime")
+            if now - self._map_wall >= 2.0:
+                missing.append("route map")
+            if now - self._tracker_wall >= 1.0:
+                missing.append("tracker")
+            if missing:
+                raise SceneError(
+                    "PLATFORM_NOT_READY", "missing: " + ", ".join(missing)
+                )
+            if not self._action.server_is_ready():
+                raise SceneError("ALGORITHMS_NOT_READY", "move_base action is unavailable")
+            task_id = (
+                f"s8-{request.scene_epoch}-{int(time.time() * 1000)}-"
+                f"{self._operation_sequence}"
+            )
+            self._start_pending = True
+            response.task_id = task_id
+            self._reported_task_id = task_id
+            self._cancel_requested = False
+            self._action_goal_uuid = ""
+            self._terminal_outcome = None
+            self._tracker_reason = ""
+            self._ever_moved = False
+            self._phase_clock.transition(PhaseCode.TASK_ACCEPTED, "task request accepted")
+            self._publish_context(control_allowed=False)
+            goal = MoveBase.Goal()
+            goal.actiontype = 10
+            goal.start = _pose_stamped(self, self._state.initial_pose).pose
+            goal.goal = _pose_stamped(self, self._state.goal.pose).pose
+            self._publish_operation(operation_id, OperationStatus.APPLYING)
+            future = self._action.send_goal_async(goal, feedback_callback=self._feedback)
+            future.add_done_callback(lambda result: self._goal_response(
+                operation_id, task_id, result
+            ))
+            return self._accepted(response, operation_id, "task start accepted")
+        except Exception as exc:
+            pending = self._start_pending
+            self._start_pending = False
+            error = (
+                exc if isinstance(exc, SceneError)
+                else SceneError("TASK_START_FAILED", str(exc))
+            )
+            if pending:
+                self._terminal_outcome = (PhaseCode.FAILED, str(error))
+                self._phase_clock.transition(PhaseCode.FAILED, str(error))
+                self._publish_context(control_allowed=False)
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=error.code, message=str(error),
+            )
+            return self._rejection(response, error)
+
+    def _goal_response(self, operation_id, task_id, future):
+        try:
+            self._start_pending = False
+            handle = future.result()
+            if not handle.accepted:
+                raise SceneError("ACTION_REJECTED", "move_base rejected the task")
+            self._goal_handle = handle
+            self._action_goal_uuid = "".join(
+                f"{value:02x}" for value in handle.goal_id.uuid
+            )
+            self._clear_planning_paths()
+            self._state.begin_task(self._state.scene_epoch, task_id)
+            self._phase_clock.transition(PhaseCode.GLOBAL_PLANNING, "waiting for global path")
+            self._action_done = False
+            self._finish_after_stop = False
+            self._stopped_since = None
+            self._publish_context()
+            result_future = handle.get_result_async()
+            result_future.add_done_callback(self._task_result)
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message=f"task {task_id} started",
+            )
+        except Exception as exc:
+            code = exc.code if isinstance(exc, SceneError) else "ACTION_CALL_FAILED"
+            self._start_pending = False
+            self._terminal_outcome = (PhaseCode.FAILED, str(exc))
+            self._phase_clock.transition(PhaseCode.FAILED, str(exc))
+            self._publish_context(control_allowed=False)
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=code, message=str(exc),
+            )
+
+    def _feedback(self, message):
+        snapshot = self._phase_clock.snapshot()
+        self._phase_clock.transition(
+            snapshot.code, f"move_base state={message.feedback.statecode}"
+        )
+
+    def _task_result(self, future):
+        try:
+            wrapped = future.result()
+            succeeded = (
+                wrapped.status == GoalStatus.STATUS_SUCCEEDED
+                and bool(wrapped.result.finsh)
+            )
+            self._last_task_result = (
+                f"status={wrapped.status} finsh={wrapped.result.finsh}"
+            )
+            if self._cancel_requested or wrapped.status == GoalStatus.STATUS_CANCELED:
+                self._terminal_outcome = (
+                    PhaseCode.CANCELED, f"task canceled; {self._last_task_result}"
+                )
+            elif succeeded:
+                self._terminal_outcome = (
+                    PhaseCode.SUCCEEDED, f"goal stop verified; {self._last_task_result}"
+                )
+            else:
+                self._terminal_outcome = (PhaseCode.FAILED, self._last_task_result)
+        except Exception as exc:
+            self._last_task_result = f"result error: {exc}"
+            self._terminal_outcome = (PhaseCode.FAILED, self._last_task_result)
+        self._action_done = True
+        self._finish_after_stop = True
+        if self._state.mode == SceneMode.RUNNING:
+            self._state.begin_cancel(
+                self._state.scene_epoch, self._state.task_id
+            )
+        self._phase_clock.transition(PhaseCode.STOPPING, "waiting for verified stop")
+        self._publish_context(control_allowed=False)
+
+    def _cancel_task(self, request, response):
+        operation_id = self._operation_id("cancel-task")
+        response.operation_id = operation_id
+        try:
+            if self._goal_handle is None:
+                raise SceneError("ACTION_HANDLE_MISSING", "task action handle is unavailable")
+            self._state.begin_cancel(request.scene_epoch, request.task_id)
+            self._cancel_requested = True
+            self._terminal_outcome = (PhaseCode.CANCELED, "task canceled; vehicle stopped")
+            self._phase_clock.transition(PhaseCode.STOPPING, "cancel accepted; waiting for stop")
+            self._publish_context(control_allowed=False)
+            future = self._goal_handle.cancel_goal_async()
+            future.add_done_callback(lambda result: self._cancel_response(
+                operation_id, result
+            ))
+            self._publish_operation(operation_id, OperationStatus.APPLYING)
+            return self._accepted(response, operation_id, "cancel accepted")
+        except SceneError as exc:
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=exc.code, message=str(exc),
+            )
+            return self._rejection(response, exc)
+
+    def _cancel_response(self, operation_id, future):
+        try:
+            result = future.result()
+            if not result.goals_canceling:
+                raise SceneError("CANCEL_REJECTED", "action server rejected cancellation")
+            self._publish_operation(
+                operation_id, OperationStatus.SUCCEEDED,
+                message="action cancellation accepted; waiting for stop",
+            )
+        except Exception as exc:
+            code = exc.code if isinstance(exc, SceneError) else "CANCEL_CALL_FAILED"
+            self._publish_operation(
+                operation_id, OperationStatus.FAILED,
+                error_code=code, message=str(exc),
+            )
+
+    def _on_odom(self, message):
+        self._odom = message
+        self._odom_wall = time.monotonic()
+        self._last_speed = abs(message.twist.twist.linear.x)
+        if self._state.mode == SceneMode.RUNNING and self._last_speed >= 0.05:
+            self._ever_moved = True
+            if self._phase_clock.transition(
+                PhaseCode.VEHICLE_MOVING, "vehicle truth confirms motion"
+            ):
+                self._publish_context()
+        elif (
+            self._state.mode == SceneMode.RUNNING
+            and bool(self._state.obstacles)
+            and self._tracker_reason in ("trajectory_stop", "planner_stop")
+            and self._last_speed < 0.05
+        ):
+            if self._phase_clock.transition(
+                PhaseCode.OBSTACLE_STOPPED,
+                f"tracker={self._tracker_reason}; waiting without ARRIVE_DEST",
+            ):
+                self._publish_context()
+
+    def _on_applied(self, _message):
+        self._applied_wall = time.monotonic()
+
+    def _on_trajectory(self, message: TrajectoryInfos):
+        now = time.monotonic()
+        if (
+            not message.trajectory.points
+            or message.header.frame_id != "map"
+        ):
+            return
+        if (
+            self._state.mode == SceneMode.RUNNING
+            and self._phase_clock.code in (
+                PhaseCode.TASK_ACCEPTED, PhaseCode.GLOBAL_PLANNING,
+                PhaseCode.WAITING_LOCAL_TRAJECTORY,
+            )
+        ):
+            if self._phase_clock.transition(
+                PhaseCode.CONTROLLER_ACTIVE, "first local trajectory received"
+            ):
+                self._publish_context()
+        if now - self._local_path_wall < 0.18:
+            return
+        path = NavPath()
+        path.header = message.header
+        for point in message.trajectory.points:
+            pose = PoseStamped()
+            pose.header = message.header
+            pose.pose = copy.deepcopy(point.pose)
+            pose.pose.position.z = 0.18
+            path.poses.append(pose)
+        self._local_path_pub.publish(path)
+        self._local_path_wall = now
+
+    def _on_global_path(self, message: NavPath):
+        # move_base publishes an empty Path from reset_state() immediately
+        # after success/cancel.  Preserve the last useful plan for review;
+        # SceneManager clears it explicitly on the next task or scene reset.
+        if message.header.frame_id != "map" or not message.poses:
+            return
+        if (
+            self._state.mode == SceneMode.RUNNING
+            and self._phase_clock.code in (
+                PhaseCode.TASK_ACCEPTED, PhaseCode.GLOBAL_PLANNING
+            )
+            and self._phase_clock.transition(
+                PhaseCode.WAITING_LOCAL_TRAJECTORY,
+                "global path ready; waiting for local trajectory",
+            )
+        ):
+            self._publish_context()
+        path = copy.deepcopy(message)
+        path.header.frame_id = "map"
+        for pose in path.poses:
+            pose.header.frame_id = "map"
+            pose.pose.position.z = 0.12
+        self._global_path_pub.publish(path)
+
+    def _clear_planning_paths(self):
+        path = NavPath()
+        path.header.stamp = self.get_clock().now().to_msg()
+        path.header.frame_id = "map"
+        self._global_path_pub.publish(path)
+        self._local_path_pub.publish(path)
+        self._local_path_wall = -math.inf
+
+    def _on_tracker(self, _message):
+        self._tracker_wall = time.monotonic()
+        try:
+            status = json.loads(_message.data)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return
+        if not isinstance(status, dict):
+            return
+        task_id = str(status.get("task_id", ""))
+        if task_id and task_id != self._reported_task_id:
+            return
+        reason = str(status.get("reason", "unknown"))
+        self._tracker_reason = reason
+        if self._state.mode != SceneMode.RUNNING:
+            return
+        changed = False
+        if reason == "tracking":
+            if self._last_speed >= 0.05:
+                self._ever_moved = True
+                changed = self._phase_clock.transition(
+                    PhaseCode.VEHICLE_MOVING, "controller active; vehicle moving"
+                )
+            elif self._phase_clock.code.value < PhaseCode.CONTROLLER_ACTIVE.value:
+                changed = self._phase_clock.transition(
+                    PhaseCode.CONTROLLER_ACTIVE, "controller accepted the trajectory"
+                )
+        elif (
+            reason in ("trajectory_stop", "planner_stop")
+            and bool(self._state.obstacles)
+            and self._last_speed < 0.05
+        ):
+            changed = self._phase_clock.transition(
+                PhaseCode.OBSTACLE_STOPPED,
+                f"tracker={reason}; waiting without ARRIVE_DEST",
+            )
+        else:
+            snapshot = self._phase_clock.snapshot()
+            self._phase_clock.transition(snapshot.code, f"tracker={reason}")
+        if changed:
+            self._publish_context()
+
+    def _on_recording_status(self, message):
+        try:
+            status = json.loads(message.data)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return
+        if not isinstance(status, dict):
+            return
+        self._recording = bool(status.get("recording", False))
+        self._recording_run_id = str(status.get("run_id", ""))
+        self._recording_error = str(status.get("error", ""))
+
+    def _on_map(self, message):
+        self._map_wall = time.monotonic()
+        areas = []
+        for area in message.areas:
+            if area.name != "traffic" or len(area.points) < 3:
+                continue
+            areas.append((area.id, [(point.x, point.y) for point in area.points]))
+        stop_points = []
+        for node in message.nodes:
+            point = (node.point.x, node.point.y)
+            if node.name == "stop" and any(
+                _point_in_polygon(point[0], point[1], polygon)
+                for _, polygon in areas
+            ):
+                stop_points.append(point)
+        self._traffic_areas = areas
+        self._traffic_stop_points = stop_points
+
+    def _control_tick(self):
+        now = time.monotonic()
+        if self._restore is not None and now >= self._restore_due:
+            self._continue_restore()
+        active = self._state.mode in (SceneMode.RUNNING, SceneMode.STOPPING)
+        if active:
+            lease = ControlLease()
+            lease.header.stamp = self.get_clock().now().to_msg()
+            lease.header.frame_id = "base_link"
+            lease.scene_epoch = self._state.scene_epoch
+            lease.task_id = self._state.task_id
+            self._lease_sequence += 1
+            lease.sequence = self._lease_sequence
+            lease.enabled = self._state.mode == SceneMode.RUNNING
+            self._lease_pub.publish(lease)
+            if lease.enabled:
+                grant = PointStamped()
+                grant.header.stamp = lease.header.stamp
+                grant.header.frame_id = "map"
+                grant.point.x = 1.0
+                self._cross_grant_pub.publish(grant)
+                traffic_grant = PointStamped()
+                traffic_grant.header.stamp = lease.header.stamp
+                traffic_grant.header.frame_id = "map"
+                fallback_area_id = self.get_parameter("traffic_area_id").value
+                if self._odom is None:
+                    area_id = fallback_area_id
+                else:
+                    position = self._odom.pose.pose.position
+                    area_id = _traffic_area_id_for_pose(
+                        self._traffic_areas,
+                        self._traffic_stop_points,
+                        position.x,
+                        position.y,
+                        fallback_area_id,
+                    )
+                traffic_grant.point.x = float(area_id)
+                self._traffic_grant_pub.publish(traffic_grant)
+
+        if self._finish_after_stop and self._odom is not None:
+            speed = abs(self._odom.twist.twist.linear.x)
+            if speed < 0.05:
+                if self._stopped_since is None:
+                    self._stopped_since = now
+                elif now - self._stopped_since >= 1.0 and self._action_done:
+                    outcome = self._terminal_outcome
+                    if outcome is None:
+                        outcome = (PhaseCode.FAILED, "action ended without a classified result")
+                    self._state.finish_task()
+                    self._goal_handle = None
+                    self._finish_after_stop = False
+                    self._stopped_since = None
+                    self._phase_clock.transition(*outcome)
+                    self._publish_context(control_allowed=False)
+            else:
+        message.action_goal_uuid = self._action_goal_uuid
+                self._stopped_since = None
+
+    def _publish_context(self, control_allowed=None):
+        message = TaskContext()
+        message.header.stamp = self.get_clock().now().to_msg()
+        message.header.frame_id = "map"
+        message.scene_epoch = self._state.scene_epoch
+        message.task_id = self._reported_task_id or self._state.task_id
+        message.control_allowed = (
+            self._state.mode == SceneMode.RUNNING
+            if control_allowed is None else control_allowed
+        )
+        if self._state.goal is not None:
+            message.goal = _pose_stamped(self, self._state.goal.pose)
+        phase = self._phase_clock.snapshot()
+        message.phase_code = int(phase.code)
+        message.phase = phase.name
+        message.phase_elapsed_seconds = phase.elapsed_seconds
+        message.phase_detail = phase.detail
+        self._context_pub.publish(message)
+
+    def _publish_route_markers(self):
+        if self._state.map_record is None:
+            return
+        try:
+            markers = build_route_markers(
+                Path(self._state.map_record.effective_path),
+                self.get_clock().now().to_msg(),
+            )
+            self._route_markers_pub.publish(markers)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            self.get_logger().error(f"route marker generation failed: {exc}")
+
+    def _publish_obstacles(self):
+        message = ObstacleStateArray()
+        message.header.stamp = self.get_clock().now().to_msg()
+        message.header.frame_id = "map"
+        message.scene_epoch = self._state.scene_epoch
+        for record in sorted(
+            self._state.obstacles.values(), key=lambda item: item.obstacle_id
+        ):
+            item = ObstacleState()
+            item.obstacle_id = record.obstacle_id
+            item.blueprint_id = record.blueprint_id
+            item.actor_id = record.actor_id
+            item.pose = _pose_stamped(self, record.pose)
+            item.dimensions.x, item.dimensions.y, item.dimensions.z = record.dimensions
+            item.applied = True
+            message.obstacles.append(item)
+        self._obstacles_pub.publish(message)
+
+    def _publish_state(self):
+        now = time.monotonic()
+        message = SimStatus()
+        message.header.stamp = self.get_clock().now().to_msg()
+        message.header.frame_id = "map"
+        message.scene_epoch = self._state.scene_epoch
+        message.state = int(self._state.mode)
+        if self._state.map_record is not None:
+            message.map_name = Path(self._state.map_record.effective_path).stem
+            message.map_hash = self._state.map_record.effective_sha256
+        message.carla_connected = now - self._applied_wall < 1.0
+        message.truth_ready = now - self._odom_wall < 1.0
+        message.map_ready = self._state.map_record is not None and now - self._map_wall < 2.0
+        message.algorithms_ready = self._action.server_is_ready()
+        message.tracker_ready = now - self._tracker_wall < 1.0
+        message.recording = self._recording
+        message.run_id = self._recording_run_id
+        message.fault_reason = self._state.fault_reason
+        if self._odom is not None:
+            message.actual_speed_mps = abs(self._odom.twist.twist.linear.x)
+        self._status_pub.publish(message)
+        self._publish_context()
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node = SceneManager()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

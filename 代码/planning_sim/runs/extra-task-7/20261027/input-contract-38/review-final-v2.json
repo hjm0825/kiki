@@ -1,0 +1,156 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T13:06:56.057391+08:00",
+  "status": "PASS_V2_LIMITED_FIELDS_AND_INSTALLED_INPUT_CONTRACT",
+  "independent_errors": [],
+  "supersedes": "Overall PASS in review-final.json remains withdrawn by review-final-correction.json. This v2 review evaluates a new run and supersedes neither raw v1 false comparisons nor historical failures.",
+  "production_unchanged": {
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp": true,
+    "ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp": true,
+    "ws/src/local_path_planner/local_path_planner/CMakeLists.txt": true,
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true
+  },
+  "same_installed_binary_v1_v2_current": true,
+  "installed_run": {
+    "pid": 223272,
+    "exit_code": 0,
+    "raw_snapshots": 26,
+    "snapshot_range": [
+      1,
+      26
+    ],
+    "steps": 13,
+    "completed_final": 14,
+    "checks": {
+      "not_immediately_green_after_recheck": true,
+      "candidate_stability_window": true,
+      "source_pid_matches": true,
+      "all_failures_retained_as_history": true,
+      "original_empty_path_no_planning_output": true,
+      "all_thirteen_callback_returns_observed": true,
+      "no_completed_evidence_loss": true,
+      "all_input_objects_and_decoded_payloads_unchanged": true,
+      "binary_unchanged": true
+    },
+    "recovery": [
+      {
+        "step": "control_recovers",
+        "candidate_seq": 11,
+        "first_ok_seq": 15,
+        "span_seconds": 2.001552295
+      },
+      {
+        "step": "finite_control_recovers",
+        "candidate_seq": 22,
+        "first_ok_seq": 26,
+        "span_seconds": 2.002070182
+      }
+    ],
+    "history_scopes_final": [
+      "local_planner/recheck/decider_input_finite",
+      "local_planner/recheck/decider_output_frame",
+      "local_planner/recheck/decider_output_stamp",
+      "local_planner/recheck/planning_input_finite",
+      "local_planner/recheck/planning_input_frame",
+      "local_planner/recheck/planning_input_stamp"
+    ]
+  },
+  "semantic_payload_review": {
+    "object_fields_unchanged_all13": true,
+    "probe_both_wire_decodes_equal_original_all13": true,
+    "independent_manual_decoder": "All DeciderOutput buffers decoded independently using header int32/sec,uint32/nanosec,uint32/string length+NUL; align firstPose float64 to8-byte boundary relative to4-byte encapsulation; read15float64(robot7,target7,speed1), then1bool; exact total buffer length asserted. All decoded fields match captured original objects, including canonicalNaN/Inf handling. PlanningInput before/after byte buffers are identical in v2; full schema decoding asserted by reviewed rclpy deserialize_message probe.",
+    "changed_wire_cases": [
+      {
+        "step": "both_input_streams_invalid",
+        "frame": "odom",
+        "wire_length": 149,
+        "frame_string_length_with_NUL": 5,
+        "padding_offsets": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "changed_offsets": [
+          21,
+          24,
+          25,
+          26,
+          27
+        ],
+        "pose_first_double_offset": 28,
+        "changed_bytes_before": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed_bytes_after": [
+          85,
+          64,
+          64,
+          3,
+          139
+        ],
+        "manual_CDR_decode_equals_object": true
+      },
+      {
+        "step": "finite_control_recovers",
+        "frame": "",
+        "wire_length": 141,
+        "frame_string_length_with_NUL": 1,
+        "padding_offsets": [
+          17,
+          18,
+          19
+        ],
+        "changed_offsets": [
+          17,
+          18,
+          19
+        ],
+        "pose_first_double_offset": 20,
+        "changed_bytes_before": [
+          0,
+          0,
+          0
+        ],
+        "changed_bytes_after": [
+          81,
+          1,
+          139
+        ],
+        "manual_CDR_decode_equals_object": true
+      }
+    ],
+    "padding_proof": "For frame odom, string ends atabsolute21, next double at28, padding21..27; all changed bytes are there. Empty frame string ends17, double starts20, padding17..19; all changed bytes are there. No semantic-field bytes differ in these v2 cases. Byte equality is no longer conflated with field equality.",
+    "local_source_refs": [
+      "ws/src/messages/ld_decider_msgs/msg/DeciderOutput.msg",
+      "ws/build/ld_decider_msgs/rosidl_typesupport_fastrtps_cpp/ld_decider_msgs/msg/detail/dds_fastrtps/decider_output__type_support.cpp",
+      "/opt/ros/humble/include/fastcdr/fastcdr/Cdr.h:239"
+    ],
+    "v1_boundary": "v1 recordedfalse on both_input_streams_invalid andoriginal_cancel_empty_path, but no original differing buffers/field snapshots. Cannot retrospectively prove v1 had same padding-only cause; original byte-immutability failure remains unresolved/unsupported rather than rewritten."
+  },
+  "other_validation": {
+    "lp_corrected": "2/2 passed",
+    "ui_corrected": "5/5, actual productionPanel synthetic16cases, including6newLP row code/history/concurrentFAULT cases",
+    "quaternion": "Local Quaternion.msg defaultw1; oldbag target quaternion(0,0,0,1). Earlier allzero assumption withdrawn. No new targetorientation gate.",
+    "correction_history": "Oldtest-key failures, UIwronglamp expectation, v1expensiveparser, v1wirefalse and contradictory reviewerPASS all preserved."
+  },
+  "limits": [
+    "InstalledLP actual callbacks, synthetic messages and fixedROS clock, originalempty-path returns; noCARLA/physical input-age evidence.",
+    "No original input filtering/repair or business changes. Condition recovery/source history verified; noPlanningResult observed andsourceoutput_sequence0, not an audit of every outputtopic.",
+    "RealPanel synthetic rendering is a separate layer, not actualinstalledLP->UI liveDDS end-to-end or onsitevisual signoff.",
+    "Inputfreshness explicitlyUNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET; no newage/orderfault threshold or precise requestpairing.",
+    "Checkpoint35/36 blocking failures, fullH02/ET7 and finalrepresentative soak remain open."
+  ],
+  "evidence_sha256": {
+    "runs/extra-task-7/20261027/input-contract-38/probe-installed-lp-v2.py": "0e3d73fe0eb1ae221f3f5250d2b9260b46f5b263061c36152aa77b65f849099c",
+    "runs/extra-task-7/20261027/input-contract-38/installed-lp-inputs-v2/result.json": "c98cd25566b06d8353c3646d33cc8459fb0cabf15d407f9c465e7834ef5e3914",
+    "runs/extra-task-7/20261027/input-contract-38/installed-lp-inputs-v2/health.jsonl": "5f51b91e80d2dc54d7b95f1a3c41bdf40853056e2e6444eeae58e53fd255edf8"
+  }
+}

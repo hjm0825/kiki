@@ -1,0 +1,42 @@
+--- runs/extra-task-9/20261110/b05-runtime-01/restore-b01.py
++++ runs/extra-task-9/20261110/b05-runtime-02/restore-b01.py
+@@ -1,4 +1,4 @@
+-"""D5-B05: separate zero-task B01 recovery after the single B05 attempt.
++"""D5-R01-B05: separate zero-task B01 recovery after the single B05 attempt.
+ Production owns spawning and ticking. No task, control publisher or teleport.
+ Run B05 once, inspect its stopped result, then run recovery once.
+ """
+@@ -50,8 +50,8 @@
+ history=json.loads((batch/'preceding-budget.json').read_text())
+ sources = json.loads((batch / 'runtime-source.json').read_text())['files']
+ report = dict(date='2026-11-10', status='PREFLIGHT', errors=[], task_attempts=0,
+-              authorization='批准 B05 一次验证', source_count=len(sources),
+-              scope='D5-B05 ' + phase + '; zero task; native map/scene services only',
++              authorization='批准 D5-R01 布局补验', source_count=len(sources),
++              scope='D5-R01-B05 ' + phase + '; zero task; native map/scene services only',
+               limits=dict(wall_seconds=phase_limit, observation_seconds=100,
+                           total_bytes=10 * 1024**3, observer_bytes=512 * 1024**2))
+ raw = (out / 'events.jsonl').open('x')
+@@ -124,7 +124,7 @@
+         size = sum(p.stat().st_size for tree in trees for p in tree.rglob('*')
+                    if p.is_file() and not p.is_symlink())
+         if size + prior['session_bytes'] + prior['observer_bytes'] + history['session_bytes'] + history['observer_bytes'] > report['limits']['total_bytes']:
+-            raise RuntimeError('D5-B05 combined evidence capacity reached')
++            raise RuntimeError('D5-R01-B05 combined evidence capacity reached')
+     if now >= next_progress:
+         next_progress = now + 10
+         raw.flush()
+@@ -254,11 +254,11 @@
+     report['resource_verification'] = dict(bundle_id=activation.identity,
+         map_sha256=activation.map_sha256, world_sha256=activation.xodr_sha256)
+     assert prior['registry_empty'] and all(v == 111 for v in prior['ports_after'].values())
+-    assert prior['duration_seconds'] <= 500, 'prior stage exceeded reserved budget'
++    assert prior['duration_seconds'] + history['seconds'] <= 500, 'prior stage exceeded reserved budget'
+     assert load_active_map(root) == activation
+     report['recovery_selection'] = json.loads(pointer.read_text())
+     rclpy.init()
+-    node = rclpy.create_node('et9_d5_b05_' + phase + '_observer')
++    node = rclpy.create_node('et9_d5_r01_b05_' + phase + '_observer')
+     transient = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                            reliability=ReliabilityPolicy.RELIABLE)
+     for typ, kind, topic, qos in [

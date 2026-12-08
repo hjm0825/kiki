@@ -1,0 +1,67 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T10:19:42.291313+08:00",
+  "mode": "READ_ONLY_REVIEW_PLUS_NEW_REPORT_FILES",
+  "production_modified": false,
+  "status": "READ_ONLY_PROPOSAL_NOT_IMPLEMENTED_OR_APPROVED",
+  "problem": "Whole task and CONTROL_CYCLE have zero budgets; per-source heartbeat does not establish progress. Existing dependency deadlines cannot be relabeled whole-cycle limits.",
+  "source_locations": {
+    "cycle": "ws/src/move_base/src/move_base.cpp:2696",
+    "planning_wait": "ws/src/move_base/src/move_base.cpp:2778",
+    "decider_call": "ws/src/move_base/src/move_base.cpp:2911",
+    "parent_cycle": "ws/src/move_base/src/move_base.cpp:3221",
+    "service_waits": "ws/src/move_base/src/move_base.cpp:2200",
+    "source_aggregation": "ws/src/messages/carla_sim_msgs/diagnostic_source.cpp:132"
+  },
+  "pitfalls": [
+    "Any active budget0 parent makes health UNKNOWN even when child has finite budget",
+    "500ms PlanningResult wait excludes planning_mutex acquisition, preparation, decider mutex, input setters and publication",
+    "Generic nonzero Work timeout becomes severity2 FAULT; original dependency MB9 is DEGRADED. Do not convert ordinary dependency timeout into module damage.",
+    "Source.phase does not retain successful phase-duration cache, only phase progress/overrun; explicit per-cycle timing evidence needed",
+    "Global plan sequence contains existing retries and legal delays, so 10 seconds is a per-response deadline, not entire sequence"
+  ],
+  "minimal_steps": [
+    "Keep original calls/locks/waits/retries/control/terminal semantics exactly unchanged",
+    "Annotate real stages before and after operations including before lock construction: PREPARE_PLANNING_INPUT, WAIT_PLANNING_MUTEX, WAIT_PLANNING_RESULT, CONSUME_PLANNING_RESULT, WAIT_DECIDER_MUTEX, PREPARE_DECIDER_INPUT, DECIDER_CALL, PUBLISH_DECIDER_OUTPUT",
+    "Capture steady-clock phase spans in existing completion evidence including early return paths; retain unapproved budget0/UNKNOWN",
+    "Use original wait_for result for MB9 dependency timeout; observe service availability2s and response10s per actual call, not inferred module death",
+    "After calibration and explicit final gate approval, cover parent and child with declared whole-cycle budget and distinguish dependency-result deadline from execution/scheduling-progress watchdog",
+    "Check actual progress during legal pause/retry loops, never cap whole task duration"
+  ],
+  "existing_gates_unchanged": {
+    "service_available_seconds": 2,
+    "service_response_seconds": 10,
+    "planning_result_wait_seconds": 0.5,
+    "original_control_safety": "unchanged"
+  },
+  "requires_calibration_and_final_approval": [
+    "whole-cycle budget",
+    "lock/preparation/publication phase budgets",
+    "execution/scheduling allowance after dependency wait",
+    "candidate decider .5 second budget",
+    "candidate legal-loop .5 second progress budget"
+  ],
+  "tests_available": [
+    {
+      "path": "ws/src/messages/carla_sim_msgs/test/diagnostic_source_test.cpp",
+      "test": "RealStageProgressKeepsLongLegalWaitAliveButHeartbeatCannot",
+      "proves": "Generic real ROS Source heartbeat continues while worker stops progress, then fault and history; not actual move_base integration"
+    },
+    {
+      "path": "runs/extra-task-7/20261026/continuation-01/probe-map-work-stall.py",
+      "proves": "Installed map actual FIFO I/O blocks, heartbeat continues, same source recovers; cannot extrapolate move_base"
+    },
+    {
+      "path": "ws/src/move_base/CMakeLists.txt:154",
+      "proves": "Only lint currently registered; historical test sources are not evidence of executed diagnostics tests"
+    }
+  ],
+  "required_tests": [
+    "Nested parent/child zero-budget boundary",
+    "Ordinary original500ms dependency expiration retains MB9/DEGRADED semantics",
+    "Actual move_base work blocked while source heartbeat continues, then actual recovery and history",
+    "Legal long pause/retry does not become whole-task timeout",
+    "Early returns/exceptions preserve original behavior and accurate measurements"
+  ],
+  "fault_fixture_limit": "A test-owned lock or delayed dependency may exercise unchanged production entrypoint. No production sleep hook or synthetic ModuleHealth acceptance. SIGSTOP whole process stops heartbeat too and cannot prove heartbeat-present work stall."
+}

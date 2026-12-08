@@ -1,0 +1,93 @@
+# ET7 实施与验证记录
+
+2026-10-26（Asia/Shanghai）。状态：**实施与联机排障中，尚不可验收**。
+
+## 当前范围和恢复点
+
+沿用 2026-10-19 用户“按推荐方案推进”的批准：完整诊断与平台综合回归；原生能力失败分别留证，不由外围补算法。新增数值门须先标定再确认，30 分钟代表长稳已批准。原生文件本轮增加只读观测，不再沿用 ET6 的原生文件 hash 不变结论。
+
+本轮进入时 HEAD 为 `b56cee8`，已有 ET7 未提交实现。43 个原有修改/新增文件及完整初始 diff 已备份于 `runs/extra-task-7/20261026/continuation-01/before/`、`initial-diff.patch`，清单见同目录 `preflight.json`。未重置工作区、未提交或推送。不存在新的工程根或外部服务。
+
+## 本轮实现
+
+- 诊断连续接收失败现在始终留在观测异常边界内；普通业务订阅仍走原执行器路径。
+- move_base、内嵌 decider、LP 接入实际工作起止和原返回结果；LP 规划快照与控制计算序号分别记录。业务调用、返回值、控制输出和异常传播不改。move_base 未逐阶段标定的外层任务保持 UNKNOWN，避免拿上次完成的控制周期代表整个任务线程正常。
+- 场景源观测实际状态发布、必要输入门和后端锁；记录器观测实际 flush 进展、持续积压、丢弃、rosbag 退出、初始化和关档失败，以及已结束 motion 的异步最终化错误。flush 不声明为 fsync 耐久性。
+- C++ 持续条件只由明确重验成功清除，UNKNOWN 空码不清旧故障；普通请求结果保留历史，不自动作为模块损坏。
+- RViz 消费实际启动信任记录、协调器全量绑定和实际 DDS GID；缺失、过期、冲突和退休身份不显示已核验。GP 原灯继续表示最近规划结果，另列模块健康；所有显示无控制授权/解锁副作用。界面与协议测试不替代现场视觉验收。
+
+## 已取得的证据
+
+全部路径前缀为 `runs/extra-task-7/20261026/continuation-01/`。
+
+| 证据 | 结果及限制 |
+| --- | --- |
+| `baseline.log` / `baseline.xml` | 沙箱禁止读取 ROS，17 项收集错误；不计测试通过 |
+| `baseline-permitted.log` / XML | 获准读取系统 ROS 后，原 629 项回归通过 |
+| `regression-01.log` / XML | 631 通过、两条测试对象析构警告；后续修正测试夹具，保留原记录 |
+| `regression-02.log` / XML | 634 项 Python 回归通过，无前述析构警告 |
+| `native-source-tests-01.log` / XML | 6 项生产 C++ 诊断库测试通过：并发调用隔离、瞬时超预算历史、原异常传播、观测异常隔离、历史溢出、持续条件恢复 |
+| `ui-observer-tests-01.log` / XML | 4 项消费者协议测试通过；含晚订阅、错来源、过期、同 epoch 回滚、乱序和非法字段；纯协议层，不是实际 GUI |
+| `build-native-01.log` | FAILED：LP 的 ament PUBLIC 参数位置错误；已修正，不删除失败 |
+| `build-native-02.log` | 3 个选定包构建完成；未证明旧 GP/map 安装态已一致 |
+| `build-integration-01.log` | 5 包构建完成；保留原编译告警 |
+| `build-full-01.log` | 全工作区 28 包构建完成，修复漏重建消费者的 ABI 不一致；尚待再次真实启动核验 |
+
+## 第一次真实启动：FAILED
+
+正常入口启动 `log/startup-20261026-111831/`，30 秒只读订阅证据为 `live-observation-1792984767680176125/`。地图服务和 GP 因仍链接旧版 `Work::complete` 符号退出（127）；协调器将其标为 RETIRED，场景地图依赖不就绪。其余 9 个逻辑模块具有实际来源匹配证据。这轮不是综合平台通过，也不是全部模块接入完成。
+
+根因是前序未提交诊断库签名变更后，选包构建遗漏其两个已有消费者。后续执行正式全工作区构建，不能以该构建成功覆盖首次启动失败。此事说明库、生产源与安装消费者需一并冻结指纹。
+
+使用未修改的正常停止入口后，再次发现 CARLA `Signal 11` / `CommonUnixCrashHandler`；多个 Python 组件清理过程中遭遇第二次 `KeyboardInterrupt`，协调器又调用了已关闭的 rcl context。日志为上述启动目录 `carla-server.log`、本轮 `startup-01.log` / `stop-01.log`。ET5-P01 继续 OPEN。
+
+## 已批准、待实测的停机修复
+
+`lifecycle-proposal/proposed.patch` 候选v4经独立审查无新增阻断，用户明确批准后已应用生产入口。当前入口备份、批准及指纹见同目录 `approved-before/`、`user-approval-and-application.json`。改为现有 launcher 唯一停止入口、SIGINT 交给 launch 父进程转发一次、ROS 完整退出后才停止自有 CARLA；保存和核验 PID/start_ticks/进程组/会话，超时保留状态。候选 helper 的实际自有进程测试见 `lifecycle-proposal/proposal-validation.json`，不代表正式平台验证。
+
+该变更依 ET7 方案第 2 节已完成单独确认。候选helper实际身份/残留测试和原子锁测试见 `proposal-validation-v2.json`、`proposal-validation-v4.json`；协调器16项回归通过（`lifecycle-unit-01.log`）。正式会话 `log/startup-20261026-113754/` 已开始验证，未得出P01关闭结论。RViz实际插件探针已扩展记录所有模块实际label/lamp，构建见 `build-ui-probe-01.log`。
+
+## 未完成门
+
+完整逐码/逐模块输入、依赖、线程卡住、恢复与否定证据仍需补齐；move_base 全任务阶段预算尚未固定。新 RViz 消费者需要安装态真实来源与窗口检查；停机方案需要重复恢复实测；T7-01～13 的真实事务/混合运动矩阵、长稳、最终数值门确认、全量测试、版本指纹与独立收尾审查均未完成。原需求矩阵保持开放，不能从以上单元测试数推导 ET7 可验收。
+
+## 后续联机、停机与根因分离
+
+- `idle-source-ui-02-summary.json`：正式 `startup-20261026-113754` 的30秒空闲窗口，11个逻辑模块全部实际启动身份/GID匹配，无接收错误，最大接收间隔约0.511秒。实际安装插件的 `ui-live-02/module-ui-events.jsonl` 与截图显示已核验来源；GP规划结果仍灰色“尚未评估”，健康独立显示OK。仅为空闲来源/显示证据，不覆盖活动任务和全部健康条件。
+- `stop-02.log`：FAILED。后台父进程继承SIGINT忽略、扫描无关的预存sd-pam环境权限失败。保护逻辑未提前停CARLA，保留状态。随后仅按已核验身份回收该会话，`recovery-02-result.json`、`recovered-session-02-state/`保存结果和记录。此次恢复不是正式stop通过。
+- 在已批准方案内修正：`exec-child`在exec ROS前恢复INT/TERM默认处理；残留扫描不读取比本次启动更早且不属本组的进程环境。真exec测试见 `lifecycle-signal-reset-test.json`。旧实现备份 `lifecycle-proposal/failure-02-before/`。独立审查未发现新阻断。
+- `startup-20261026-114341` / `startup-03.log` / `stop-03.log`：正式启动五项就绪，正式停止确认全部ROS退出再停自有CARLA，状态清空；无重复KeyboardInterrupt或Python traceback。但CARLA仍Signal11，故P01整体仍FAIL，退出确认不等于无崩溃。
+- `carla-sigint-isolation-01/`：原版默认世界、无ROS、无业务换图，SIGINT停止仍Signal11。`carla-gdb-shutdown-01/gdb.log`捕获第一SIGSEGV，栈为Vulkan `FMemoryManager::DumpMemory` → resource heap析构 → memory manager/device/RHI shutdown → engine exit。仅证明本机首次故障位置，尚未证明导致资源残留的根因。
+- gdb在打印后续DWARF帧时自身内部断言失败并自动进入转储，已精确结束自有调试器/Engine，失败见 `debugger-failure.json`；未改vendor或系统配置。该诊断不能冒报完整gdb成功。
+- 真值埋点扩为读取真实已发布odom/location/TF/chassis对象，检查四元数、frame、同帧stamp、底盘速度单位与有限值，不修改消息；候选数值容差仍待确认，障碍点云/栅格语义尚不包含。`regression-03.log` / XML：636项通过。此前联机证据发生在该扩展之前，不代替扩展后的安装态验收。
+
+## 当前版本的阶段进展、停机与消费者验证
+
+- C++ 工作观测新增真实线程阶段进展，保留任务起点、阶段起点和进展序号；心跳不能推进工作。合法长等待与未标定阶段分开，缺预算保持UNKNOWN。move_base 在原分支中观测暂停、TF不可用、规划、控制和终态；未扩大业务超时、不重复执行有状态判据。`native-source-tests-04.xml`：9项通过，含并发时间戳、阶段进展中断与恢复历史。`build-full-04.log`：28包成功；后续 `build-move-base-05.log` 与 `build-ui-05.log` 成功。
+- `startup-20261026-120044` 的停止失败原因为退出瞬间读取新进程 `/proc/environ` 的权限竞态；不把不可读当作已退出。helper现将其视为待核验候选，下一轮重验，持续不可读则超时保留状态。自有进程单测 `lifecycle-unit-06.xml` 3项通过；前一轮夹具错误的 `lifecycle-unit-05.xml` 失败保留。恢复证据 `recovery-04-result.json` 不冒充正式停止通过。
+- 该轮只读观察器关闭文件早于执行器回调退出，`live-observation-1792987356312044457/observer-audit.json` 标为 INVALID_FOR_FINAL_ACCEPTANCE；现先关闭执行器再关文件。失败原始日志未改写。
+- `lifecycle-ui-05/result.json`：当前正常入口启动 `startup-20261026-121202`，11个源身份/GID均匹配、观察器正常退出；正常stop完成ROS回收后停止自有CARLA，状态释放；实际安装插件全部灯值在源退出后变UNKNOWN，旧样本标为历史。所有7项有限检查为true，但CARLA仍Signal11，`p01_pass=false`、总状态 `PARTIAL_WITH_CARLA_EXIT_FAILURE`。UI为offscreen且visible=false，只证明真实消费者状态，现场可见画面待确认。
+- 三个原版独立CARLA退出试验（norhithread/norenderthread/offscreen）均仍Signal11，见 `p01-isolation-summary.json`；未将试验参数引入生产。P01首次故障已定位到Vulkan资源销毁链，尚无根因修复。本地未找到匹配UE4.26完整源码/构建环境，CARLA发行包及引擎重建仍属受保护范围，不能以退出码或进程消失掩盖此失败。
+
+下一组证据为当前版本公共接口2车+2行人、v5保存恢复和自车取消链，源指纹在运行前冻结；这组任务未完成前不计入通过。
+
+## 当前物理场景与真实源负向测试
+
+- `regression-04.xml`：639项Python回归通过。
+- `mixed-ego-06`：公共协议检查通过，但归档审核发现4份运动INCOMPLETE；测试清理只等待stop操作回执，未等待实际停稳便关闭会话。`archive-audit.json` 明确FAILED，原档案保留，不改写成功。该轮只能支持所列协议结果。
+- `mixed-ego-07`：生产版本不变，测试补齐实际停止终态与原记录器异步关档等待后重跑。2车+2行人真实运动、单独停止/续跑、编辑拒绝、v5配置保存恢复及新actor身份；自车原生真实运动后取消，实际连续停稳后全局/局部/实际轨迹同一stamp清空，独立对象继续运行。9份运动档案和1份CANCELED任务档案complete，writer/drop为零。`rosbag-topic-audit.json` 只读核对含124条ModuleHealth、12条启动清单及路径/控制话题，不外推所有消息语义完整。运行前源码指纹与运行后零变化、239个安装ELF指纹同目录保存。
+- 两轮均从正常入口空场景开始。最初SaveScene因未配置初始位姿/目标被原服务以SCENE_INCOMPLETE拒绝，保存实际状态/odom证据，未伪造备份。测试只使用独立ET7对象ID和公开服务，不直接tick或写actor控制，不改变业务地图文件。正常停机释放状态；CARLA Signal11仍在。
+- `map-work-stall-01`：隔离ROS域176运行当前安装map节点，唯一测试FIFO阻塞其真实文件open；诊断快照继续递增而LOAD_MAP完成数为0，WORK_PROGRESS_STALE有效。释放FIFO后原解析失败保留MAP_LOAD_FAILED，再仅替换测试输入为原地图的字节副本，同一进程约3秒后恢复健康、历史保留、正常退出0。没有CARLA、权威绑定或UI主张；其状态名FINITE_CHECKS意为有限范围，不是浮点有限数测试。
+- 上述测试仍不证明原生到点/障碍停车/绕障全通过，亦不替代三轮关键组合、全部故障/事务矩阵、长稳、最终预算或现场验收。
+
+## LP输入观测与真实同epoch回滚
+
+- LP两条真实回调增加只读有限数检查：PlanningInput的位姿/速度及携带曲线几何，DeciderOutput的位姿/目标位置/速度。原消息、原分支、业务错误码和输出不变；不声称已覆盖输入年龄、请求精确配对、完整几何语义。两类条件独立恢复，severity=1为DEGRADED，界面灰灯带具体原因。
+- C++ `Source/Work::condition` 不推进输入/工作/输出计数，不假造阶段进展。独立审查发现恢复/替换会覆盖旧输入证据，现保留原键值并追加恢复/替换时间；两次快照之间发生并恢复的异常也保存来源证据。变更前5文件副本为 `native-input-before/`。最终静态review无新增阻断。
+- `build-full-08.log` 全28包通过；最后历史证据修复仅重建诊断库/测试，`build-source-09.log`通过。`native-source-tests-09.xml` 11项通过。`lp-inputs-01/result.json` 隔离域177启动真实安装LP，在原无路径分支向两条业务话题发送NaN/Inf，再分别恢复；实际源报告两个故障，一个恢复不清另一个，稳定窗口后健康，保留两个历史，原无路径分支未产生规划输出，进程正常退出0。这不是活动路径中非法输入的算法容错证明。
+- `map-identities-10/matrix/summary.json` 6项有限检查通过：公共同bundle操作不重启；缺地图文件在校验阶段失败不重启；严格核验本次候选launch父进程的PID/start_ticks、会话token、真实启动计划/操作号后，用pidfd仅向该父进程发SIGINT，实际事务触发MAP_SWITCH_ROLLED_BACK。同epoch恢复原bundle，各源重新分配launch/PID并标ROLLBACK；活动地图指针字节与备份完全一致。
+- 随后向生产协调器重放11条原启动捕获载荷，协调器实际拒绝日志覆盖11模块，新绑定保持。此项明确为**旧载荷/新DDS GID的合成负向流量**，不是原发布者存活的延迟消息，不能替代所有跨会话保留传输案例。实际权威拒绝原始记录和新旧绑定均在该目录。
+- `map-identities-10/result.json`：观察器/正常stop退出0，会话释放，源指纹运行中无变化；CARLA Signal11仍存在。测试候选只保存在新生成bundle中，未覆盖原地图/指针。
+- 用户已明确回复“没有现成源码或构建环境”。因此P01需要后续单独的匹配UE4.26源码获取、构建可行性及修复方案；现有授权不扩为修改受保护发行包、安装系统依赖或引擎重建。其余ET7工作可继续，不能把P01开放状态改成通过。
+
+当前剩余重点：完整逐码/逐模块必要输入、依赖、资源与恢复目录及真实边界；其余换图/重置/人工重试/晚订阅矩阵；原生能力独立实测、关键组合重复；当前最终版本30分钟代表长稳与标定后数值门确认；现场UI/时延及独立收尾审查。上述证据不是阶段验收关闭。

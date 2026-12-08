@@ -1,0 +1,14 @@
+--- runs/extra-task-3/20261013/closure-20261013-094333/readiness-20261013-123935/before/ws/src/carla_sim_adapter/test/test_scene_pose_flow.py	2026-10-12 12:56:22.383173313 +0800
++++ ws/src/carla_sim_adapter/test/test_scene_pose_flow.py	2026-10-13 12:41:43.308400968 +0800
+@@ -22,7 +22,10 @@
+     obj._state = SceneState()
+     obj._state.install_map(record_for(path))
+     obj._operation_id = lambda prefix: prefix + '-test'
+-    obj.get_clock = lambda: SimpleNamespace(now=lambda: SimpleNamespace(to_msg=lambda: Time(sec=7)))
++    obj.get_clock = lambda: SimpleNamespace(now=lambda: SimpleNamespace(nanoseconds=7_000_000_000, to_msg=lambda: Time(sec=7)))
++    obj._reported_task_id = ''
++    obj._tracker_status = dict(scene_epoch=1,task_id='',geometry_ready=True,
++        fault='',reason='no_task_lease',sim_time=7.,odom_stamp=7.,received_odom_stamp=7.)
+     obj.logs, obj.operations = [], []
+     obj.get_logger = lambda: SimpleNamespace(info=obj.logs.append)
+     obj._publish_operation = lambda *args, **kwargs: obj.operations.append((args, kwargs))

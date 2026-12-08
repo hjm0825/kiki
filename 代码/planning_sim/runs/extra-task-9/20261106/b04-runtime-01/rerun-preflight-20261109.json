@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-09",
+  "status": "D4_R03_PLAN_ONLY_NOT_IMPLEMENTED",
+  "parent": "fearture@9d3d3017",
+  "basis": "D4-R02 388 frozen entries rechecked unchanged; no live session; B04 scene.json absent",
+  "inputs": [
+    {
+      "path": "scenarios/ET9-B04/route-source.json",
+      "sha256": "1f7cbd9d70866d0f56f0d9a3dacccb870df89fc58dc3a1d53053bac6720ccb15"
+    },
+    {
+      "path": "scenarios/ET9-B01/scene.json",
+      "sha256": "40e0d724c0d0225a80b2cf5ae65016ea07c55bd357bf8a0b2ba6857224fd5603"
+    },
+    {
+      "path": "runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py",
+      "sha256": "5ae8f6f1dac7336e23435e74605d9c1ac99665bc3ce829f707fb01032664dfcf"
+    },
+    {
+      "path": "runs/extra-task-9/20261109/flat-startup-01/probe-flat-startup.py",
+      "sha256": "f100fc262e88c93eb81984f61020414d6b7373fd974a7b7e7b97b0e71e260322"
+    }
+  ],
+  "confirmed": [
+    "B04 source remains 4 points/3 edges, original 30/20/30m design",
+    "schema1 startup blocking defect fixed and physically verified in D4-R02",
+    "same-world LoadScene restores scene; cross-world recovery must stop/select/start/LoadScene",
+    "native LP narrow state logs and centerline/fused/exit path topics already exist"
+  ],
+  "scope": "one 60m original B04 task with actual save/load and separate B01 recovery; no algorithm, source geometry or threshold changes",
+  "not_proven": [
+    "B04 three-segment physical configuration runtime",
+    "new-map GP route and LD/LP narrow enter/pass/exit",
+    "natural B04 outcome and task recording",
+    "B04 replayable scene file"
+  ],
+  "source_references": [
+    "ws/src/messages/carla_sim_msgs/srv/PreviewRoadConfiguration.srv",
+    "ws/src/messages/carla_sim_msgs/srv/ApplyRoadConfiguration.srv",
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:980",
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp:9097",
+    "ws/src/decision_planning/ld_local_decision_output_msgs/msg/NarrowPassageInfoMsg.msg"
+  ]
+}

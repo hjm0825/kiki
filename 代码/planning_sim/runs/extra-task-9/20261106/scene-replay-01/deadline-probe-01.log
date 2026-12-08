@@ -1,0 +1,43 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_motion_preparation_does_not_extend_recorder_deadline[poll] ________
+
+gateway = (<carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7a07f70>, <carla_sim_adapter.motion_scene.SceneMotions object at 0x7815a7a05e70>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7815a7a04820>
+entry = 'poll'
+
+    @pytest.mark.parametrize('entry',['poll','ready'])
+    def test_motion_preparation_does_not_extend_recorder_deadline(gateway,monkeypatch,entry):
+        scene,motions=gateway;request=prepare(scene)
+        answer(motions,'car');answer(motions,'walker')
+        monkeypatch.setattr(time,'monotonic_ns',lambda:request.deadline_monotonic_ns)
+        if entry=='poll':scene._poll_recording_preparation()
+        else:running(motions)
+>       assert not scene.sent and motions.task_start['aborted']
+E       assert (not [] and False)
+E        +  where [] = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7a07f70>.sent
+
+ws/src/carla_sim_adapter/test/test_scene_task_motions.py:256: AssertionError
+_______ test_motion_preparation_does_not_extend_recorder_deadline[ready] _______
+
+gateway = (<carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7d0ff70>, <carla_sim_adapter.motion_scene.SceneMotions object at 0x7815a7d0fe50>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7815a7cd6e60>
+entry = 'ready'
+
+    @pytest.mark.parametrize('entry',['poll','ready'])
+    def test_motion_preparation_does_not_extend_recorder_deadline(gateway,monkeypatch,entry):
+        scene,motions=gateway;request=prepare(scene)
+        answer(motions,'car');answer(motions,'walker')
+        monkeypatch.setattr(time,'monotonic_ns',lambda:request.deadline_monotonic_ns)
+        if entry=='poll':scene._poll_recording_preparation()
+        else:running(motions)
+>       assert not scene.sent and motions.task_start['aborted']
+E       assert (not [move_base_msgs.action.MoveBase_Goal(actiontype=10, start=geometry_msgs.msg.Pose(position=geometry_msgs.msg.Point(x=0....sgs.msg.Point(x=0.0, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)), curves=[]))])
+E        +  where [move_base_msgs.action.MoveBase_Goal(actiontype=10, start=geometry_msgs.msg.Pose(position=geometry_msgs.msg.Point(x=0....sgs.msg.Point(x=0.0, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)), curves=[]))] = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7815a7d0ff70>.sent
+
+ws/src/carla_sim_adapter/test/test_scene_task_motions.py:256: AssertionError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-9/20261106/scene-replay-01/deadline-probe-01.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_scene_task_motions.py::test_motion_preparation_does_not_extend_recorder_deadline[poll]
+FAILED ws/src/carla_sim_adapter/test/test_scene_task_motions.py::test_motion_preparation_does_not_extend_recorder_deadline[ready]
+2 failed, 29 deselected in 0.47s

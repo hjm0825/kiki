@@ -1,0 +1,389 @@
+{
+  "status": "PASS_ORIGINAL_REFUSALS_AND_SOURCE_HISTORY",
+  "scope": "Actual scene/runtime/supervisor stale-epoch refusals; no accepted edits and no task",
+  "responses": [
+    {
+      "module": "scene",
+      "service": "/sim/set_goal",
+      "request": {
+        "scene_epoch": 0,
+        "pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "map"
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        }
+      },
+      "response": {
+        "accepted": false,
+        "operation_id": "s7-set-goal-1-1",
+        "error_code": "STALE_SCENE_EPOCH",
+        "message": "request epoch 0 != current 1",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "route_element_id": ""
+      }
+    },
+    {
+      "module": "runtime",
+      "service": "/sim/runtime/set_initial_pose",
+      "request": {
+        "scene_epoch": 0,
+        "pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": "map"
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        }
+      },
+      "response": {
+        "accepted": false,
+        "operation_id": "runtime-set-pose-1-1",
+        "error_code": "STALE_SCENE_EPOCH",
+        "message": "STALE_SCENE_EPOCH: request 0 != runtime 1",
+        "actual_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "module": "authority",
+      "service": "/sim/reset_scene",
+      "request": {
+        "scene_epoch": 0,
+        "scene_path": ""
+      },
+      "response": {
+        "accepted": false,
+        "operation_id": "et1-map-switch-1-1",
+        "error_code": "STALE_SCENE_EPOCH",
+        "message": "reset epoch is not current"
+      }
+    }
+  ],
+  "scene_epoch": 1,
+  "source_snapshots": {
+    "scene": {
+      "schema_version": 1,
+      "session_id": "aed6b0c3eb5a4f7080f9f64f77e54e9c",
+      "authority_instance": "bbcea5047c544d2780c8a9a10ef14263",
+      "operation_id": "initial",
+      "launch_id": "a0ac4af996764f4b9e6c36800b73d033",
+      "process_module": "scene",
+      "module_id": "scene",
+      "scene_epoch": 1,
+      "process_id": 2867179,
+      "process_start_ticks": 50475223,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "344d1e610afd45b384edfa8a87c6cc18",
+      "snapshot_sequence": 22,
+      "published_monotonic_ns": 504763913534535,
+      "work_phase": "1",
+      "health": "OK",
+      "request_result": "",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 6,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 504763897051862,
+      "output_sequence": 0,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_state_callback_completion",
+        "original_dependency_gates",
+        "backend_fault_observation"
+      ],
+      "limitations": [
+        "Action端点可用不证明算法工作健康；由各生产源另行观测"
+      ],
+      "evidence_keys": [
+        "truth_age",
+        "map_age",
+        "backend_fault",
+        "map_hash",
+        "bundle_id",
+        "physical_edit",
+        "task_interlocked",
+        "tracker_ready",
+        "algorithms_endpoint_ready",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "0.10304110799916089",
+        "0.003970602992922068",
+        "\"\"",
+        "\"e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc\"",
+        "\"bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0\"",
+        "null",
+        "false",
+        "true",
+        "true",
+        "0",
+        "504763897051862",
+        "{\"scene:work_timeout\": 0, \"scene\": 0, \"scene:completed_events\": 0}",
+        "{\"_initialize\": [1, 13985100, 13985100], \"snapshots\": [21, 4452857, 378297], \"publish\": [21, 7752935, 724812], \"observe\": [6, 81143, 26974], \"report\": [6, 242500, 81725], \"scene_status\": [6, 347621, 116927], \"completed_event\": [2, 113165, 82897]}"
+      ],
+      "issues": [
+        {
+          "event_id": "b32264e4441c4b1bbde06363749353a6",
+          "code_namespace": "REQUEST",
+          "code": "OPERATION_FAILED",
+          "reason": "STALE_SCENE_EPOCH: request epoch 0 != current 1",
+          "severity": 1,
+          "scope": "scene",
+          "task_id": "",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 504762927079577,
+          "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+          "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+          "evidence_keys": [
+            "actual_epoch",
+            "actual_task_id",
+            "outcome_kind",
+            "original_status",
+            "operation_id",
+            "motion_id",
+            "actor_id"
+          ],
+          "evidence_values": [
+            "1",
+            "\"\"",
+            "\"operation_terminal\"",
+            "{\"operation_id\": \"s7-set-goal-1-1\", \"scene_epoch\": 1, \"state\": 3, \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\", \"object_id\": \"\", \"actor_id\": 0, \"motion_id\": \"\", \"report_path\": \"\"}",
+            "\"s7-set-goal-1-1\"",
+            "\"\"",
+            "0"
+          ]
+        },
+        {
+          "event_id": "ea2a41a8e77640c7814ac1efb3d9cf96",
+          "code_namespace": "REQUEST",
+          "code": "REJECTED",
+          "reason": "STALE_SCENE_EPOCH: request epoch 0 != current 1",
+          "severity": 1,
+          "scope": "scene",
+          "task_id": "",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 504762927141160,
+          "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+          "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+          "evidence_keys": [
+            "actual_epoch",
+            "actual_task_id",
+            "callback",
+            "request",
+            "response",
+            "operation_id",
+            "outcome_kind"
+          ],
+          "evidence_values": [
+            "1",
+            "\"\"",
+            "\"SceneManager._set_goal\"",
+            "{\"scene_epoch\": 0}",
+            "{\"accepted\": false, \"operation_id\": \"s7-set-goal-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"request epoch 0 != current 1\"}",
+            "\"s7-set-goal-1-1\"",
+            "\"service_response\""
+          ]
+        }
+      ],
+      "related_publisher_gid": ""
+    },
+    "runtime": {
+      "schema_version": 1,
+      "session_id": "aed6b0c3eb5a4f7080f9f64f77e54e9c",
+      "authority_instance": "bbcea5047c544d2780c8a9a10ef14263",
+      "operation_id": "initial",
+      "launch_id": "14fd561125624b0c901bf3fca4d8ef74",
+      "process_module": "runtime",
+      "module_id": "runtime",
+      "scene_epoch": 1,
+      "process_id": 2867177,
+      "process_start_ticks": 50475223,
+      "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+      "source_instance_id": "3da86afd8b7d4a13a1124fde157ac397",
+      "snapshot_sequence": 22,
+      "published_monotonic_ns": 504763948301745,
+      "work_phase": "TICK_COMPLETE",
+      "health": "OK",
+      "request_result": "control_not_allowed",
+      "input_sequence": 0,
+      "work_started_sequence": 0,
+      "work_completed_sequence": 66,
+      "work_started_monotonic_ns": 0,
+      "work_completed_monotonic_ns": 504763893433416,
+      "output_sequence": 0,
+      "task_id": "",
+      "motion_id": "",
+      "actor_id": 0,
+      "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+      "capabilities": [
+        "actual_tick_completion",
+        "simulation_time_order",
+        "control_receive_result",
+        "control_gate_result",
+        "backend_lock_observation",
+        "carla_control_readback"
+      ],
+      "limitations": [
+        "安全锁根因关联尚需原事件；锁本身不证明runtime线程损坏"
+      ],
+      "evidence_keys": [
+        "frame",
+        "sim_seconds",
+        "tick_duration_seconds",
+        "backend_safety_lock",
+        "gate_accepted",
+        "gate_source_sequence",
+        "gate_reason",
+        "gate_output",
+        "actual_control_readback_before_tick",
+        "control_receipts",
+        "control_rejects",
+        "last_control_receipt",
+        "diagnostic_history_dropped",
+        "observation_monotonic_ns",
+        "diagnostic_history_losses",
+        "observer_method_cost_ns"
+      ],
+      "evidence_values": [
+        "12053",
+        "17.823353146202862",
+        "0.0025178120122291148",
+        "false",
+        "false",
+        "0",
+        "\"control_not_allowed\"",
+        "{\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}",
+        "{\"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0}",
+        "66",
+        "0",
+        "{\"scene_epoch\": 1, \"task_id\": \"\", \"sequence\": 215, \"stamp_seconds\": 17.773353145, \"throttle\": 0.0, \"brake\": 1.0, \"steer\": 0.0, \"accepted\": true, \"rejection\": \"\", \"actual_epoch\": 1, \"actual_task\": \"\", \"received_monotonic_ns\": 504763866436411}",
+        "0",
+        "504763893433416",
+        "{\"runtime:work_timeout\": 0, \"runtime:control_receive\": 0, \"runtime\": 0, \"runtime:completed_events\": 0}",
+        "{\"_initialize\": [1, 13728927, 13728927], \"snapshots\": [21, 9642771, 1460170], \"publish\": [21, 16043478, 2348012], \"control_received\": [67, 2350338, 84823], \"observe\": [200, 2318120, 34655], \"report\": [200, 5941005, 102851], \"motion_frame\": [67, 2716911, 65484], \"truth_sample\": [67, 4157142, 107904], \"runtime_tick\": [66, 2627322, 137136], \"completed_event\": [1, 82986, 82986]}"
+      ],
+      "issues": [
+        {
+          "event_id": "3b58801ee1924e7b9d1006971be0a88d",
+          "code_namespace": "REQUEST",
+          "code": "REJECTED",
+          "reason": "STALE_SCENE_EPOCH: STALE_SCENE_EPOCH: request 0 != runtime 1",
+          "severity": 1,
+          "scope": "runtime",
+          "task_id": "",
+          "motion_id": "",
+          "actor_id": 0,
+          "cause_event_id": "",
+          "active": false,
+          "detected_monotonic_ns": 504762929405366,
+          "safety_action": "保留原结果与后端安全动作；诊断不重试或授权",
+          "recovery_condition": "一次事件已记录；不表示原请求成功或后端故障解除",
+          "evidence_keys": [
+            "actual_epoch",
+            "actual_task_id",
+            "callback",
+            "request",
+            "response",
+            "operation_id",
+            "outcome_kind"
+          ],
+          "evidence_values": [
+            "1",
+            "\"\"",
+            "\"CarlaRuntime._set_initial_pose\"",
+            "{\"scene_epoch\": 0}",
+            "{\"accepted\": false, \"operation_id\": \"runtime-set-pose-1-1\", \"error_code\": \"STALE_SCENE_EPOCH\", \"message\": \"STALE_SCENE_EPOCH: request 0 != runtime 1\"}",
+            "\"runtime-set-pose-1-1\"",
+            "\"service_response\""
+          ]
+        }
+      ],
+      "related_publisher_gid": ""
+    }
+  }
+}

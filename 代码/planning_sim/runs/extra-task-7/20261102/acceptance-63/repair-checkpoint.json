@@ -1,0 +1,33 @@
+{
+  "status": "IMPLEMENTED_UNIT_TESTED_AFFECTED_BUILD_COMPLETE_LIVE_PENDING",
+  "sources": {
+    "scene_manager_node.py": {
+      "before_sha256": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+      "after_sha256": "ff5e0acdbacb6bcc25e86b2754123509bb134324ddf4934afa9dd5c101ed057b",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py",
+      "before": "repair-before/scene_manager_node.phase-before.py"
+    },
+    "task_recording.py": {
+      "before_sha256": "5ab6c4a24b39cd7d2a4f1aef2206973d63ba3721dbf58999631e089612bb7509",
+      "after_sha256": "0deafd28e89ac61420809f99d555123d80d9f29fe1f59e1a6b5060d2bba97944",
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py",
+      "before": "repair-before/task_recording.writer-observation-before.py"
+    }
+  },
+  "tests": {
+    "full": "repair-full-tests.xml",
+    "count": 1004,
+    "result": "passed",
+    "targeted": "writer-timing-tests.xml"
+  },
+  "build": {
+    "log": "repair-build.log",
+    "package": "carla_sim_adapter",
+    "result": "1 package finished in3.13s per colcon final summary"
+  },
+  "limitations": [
+    "writer timings diagnose only, old stall not repaired",
+    "phase physical verification and final changed-version soak pending",
+    "all pre-existing uncommitted changes preserved"
+  ]
+}

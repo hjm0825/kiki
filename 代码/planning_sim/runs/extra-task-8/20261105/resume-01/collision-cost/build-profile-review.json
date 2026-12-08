@@ -1,0 +1,23 @@
+{
+  "record_id": "ET8-LP-BUILD-PROFILE-20261105",
+  "status": "READ_ONLY_FINDING_NOT_YET_TESTED",
+  "facts": {
+    "current_cmake_build_type": "empty",
+    "production_cxx_flags": "CXX_FLAGS = -Wall -Wextra -Wpedantic -fPIC -std=gnu++17",
+    "test_cxx_flags": "CXX_FLAGS = -Wall -Wextra -Wpedantic -fPIC -std=gnu++17",
+    "module_make_entry": {
+      "file": "ws/src/local_path_planner/local_path_planner/make.sh",
+      "line": 120,
+      "setting": "--cmake-args -DCMAKE_BUILD_TYPE=Release"
+    },
+    "project_restore_entry": "colcon default build does not explicitly choose configuration; LP CMakeLists has no default build type."
+  },
+  "source_hashes": {
+    "ws/build/local_path_planner/CMakeFiles/local_path_planner.dir/flags.make": "71dbb03e5ecc5a6fb013e195b305cd1d7472ab9e500e778749dc6a658426fae9",
+    "ws/build/local_path_planner/CMakeFiles/candidate_behavior_test.dir/flags.make": "ca8f52a4d469defc1963a805a833deb12fe664fd549b6a415b1992cd2ae6a843",
+    "ws/src/local_path_planner/local_path_planner/make.sh": "a8a2758b25e3f7c39062881f605a4bbb899626df0c8f1273a372006ee9f2afe4",
+    "restore_environment.sh": "76e3a7a849839ee3859e57ac3f028fedef716f3bd0a3a1f90027c80eb6afd461"
+  },
+  "interpretation": "Current failing binary has no compiler optimization flag, whereas module make.sh explicitly requests Release. Could materially increase repeated search cost; not yet proven as complete cause or fix. Do not run make.sh because it also packages/cleans.",
+  "next_action": "Propose module-local explicit default Release when no build type supplied, preserve explicit user configurations; rebuild/test and a newly authorized runtime round before any acceptance claim."
+}

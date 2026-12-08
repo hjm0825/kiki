@@ -1,0 +1,33 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:36:38.124016+08:00",
+  "status": "READ_ONLY_PROBE_ACCEPTABLE_ORCHESTRATOR_OWNERSHIP_GUARD_REQUIRED",
+  "sha256": {
+    "sample-thread-waits.py": "4f8218a4635f249c52160316106994e0bf11c7018aea724cc983f96db98d76d3",
+    "verify-wait-live.py": "d4299fc7f26cdb9d9ddba6ad6d85f5bf7a6fb0f62610e0134cea293471fcecd3"
+  },
+  "positive": [
+    "Sampler only reads /proc for owned process roots and derived descendants/group/session; selects unique runtime/server by exact argv basename. No signals, ptrace, perf, sysctl writes, CARLA RPC, control or extra tick owner.",
+    "Boot/PID/start_ticks validation precedes root-derived selection; each sample revalidates process and thread start identity. Ambiguous process discovery fails. Initial thread inventory and selected targets retained; named threads capped per process.",
+    "Monotonic-clock sample bounds and actual intervals recorded.90-second requested sampling ends on stop file or deadline;15-second discovery deadline is additional. No catch-up samples after overrun. Disappeared/reused threads produce explicit errors rather than silently attaching another instance.",
+    "Normal production inputs/source/ELFs unchanged; original obstacle scenario remains required and separately reported."
+  ],
+  "required_before_run": [
+    {
+      "id": "OWNED_STOP",
+      "issue": "Orchestrator finally currently invokes global stop_simulation.sh unconditionally. That script safely handles its current recorded root, but does not know which root this orchestrator spawned; another current session could be stopped after a race/startup failure.",
+      "fix": "Capture spawned launcher boot/PID/startticks and compare current launcher identity and expected run_dir before normal stop. On mismatch preserve state/report ownership change; never stop replacement session. For startup failure before ready, use verified own launcher identity to locate its state rather than skipping legitimate cleanup."
+    },
+    {
+      "id": "CLOCK_UNITS",
+      "issue": "CPU utime/stime ticks lack recorded clock-tick conversion. read_thread read_started is after initial stat read.",
+      "fix": "Record sysconf SC_CLK_TCK. Move read_started before stat or explicitly label narrower boundary. For observation burden retain full sample-loop interval and sampler process CPU/elapsed including JSON/write/flush; current finished_ns excludes serialization/write."
+    }
+  ],
+  "limits": [
+    "Only selected main/named threads; absent RPC worker selection or unnamed blocked worker cannot be treated as absence of server work.",
+    "wchan is point-in-time; 0 or permission denial remains unknown. Disabled/unavailable schedstat cannot establish zero wait.",
+    "Actual10ms achieved interval must be audited. High runnable delay supports scheduler contention; sleeping/futex observation does not identify one RPC or lock.",
+    "No forced recurrence or performance gate change. Failed original task remains failed even if passive sampling succeeds."
+  ]
+}

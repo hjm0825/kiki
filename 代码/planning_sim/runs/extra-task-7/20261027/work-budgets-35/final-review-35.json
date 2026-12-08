@@ -1,0 +1,57 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:18:17.371378+08:00",
+  "status": "FAILED_OR_PARTIAL_CONFIRMED_ROOT_CAUSE_NOT_YET_IDENTIFIED",
+  "session": "/home/leador/planning_sim/log/startup-20261027-120732",
+  "evidence": [
+    "work-live/result.json",
+    "work-live/runtime-gap-facts.json",
+    "work-live/work-budget-audit.json",
+    "reviewer-failure-raw-extract.json",
+    "log/startup-20261027-120732/ros-log/python_156845_1793074073678.log",
+    "log/startup-20261027-120732/tasks/s8-1-1793074084204-4/metrics.json"
+  ],
+  "confirmed": [
+    "Original180s obstacle condition timed out; native metrics have no obstacle-stop, final clearance~49.913m, task canceled for cleanup. Failed physical regression, not obstacle acceptance.",
+    "Raw runtime289->290 gap.557651136s/frame14764->14765/sim+.05s; tick-body.532767845s. Next frame291 control_not_allowed. backend_safety_lock remains false: lease closure is not runtime collision/fault latch.",
+    "Tracker snapshot46 lease121 enabled/open wall9409.133646352 sim29.134031274; snapshot47 closed/disabled current decision; later receipt125 accepted and enabled=true request, rejection count0, gate staysclosed. Runtime same accepted-but-closed pattern. Existing LeaseGate receive() and valid() can latch .5s wall/sim expiry. Evidence supports tick-related pause then wall expiry, but snapshot sampling cannot identify exact first latch call or every missing receipt.",
+    "LP overruns .636623098s at9462.762251804,1.326459819s at9468.195310014,.970982611s at9486.273463723 occur after9409.x stall and cannot initiate it. Last event input_log_section=.967735612s narrows that separate event to a log-containing section, not necessarily logging I/O or pure algorithm time.",
+    "MB9 call696 completed1.330231960s; WAIT_PLANNING_RESULT1.329672461s. Original .5s condition-variable timeout includes potential rescheduling/lock reacquisition. No new whole-work fault because1.5s not exceeded. Sampled cache max.019922323s excludes historical event696 and must not be described as all-cycle maximum.",
+    "stop_exit0/state released/launcher130; source/install/probe freeze unchanged. CARLA Signal11 only after requested stop, not before task failure."
+  ],
+  "new_temporal_localization": {
+    "classification": "strong ordering inference, not unique root cause",
+    "clock_visible_by_monotonic_ns": 9409133646352,
+    "truth_snapshot_coherent_monotonic_ns": 9409658226984,
+    "truth_still_sim_seconds": 29.084031274,
+    "truth_previous_completion_monotonic_ns": 9409083245450,
+    "frame290_complete_monotonic_ns": 9409662365011,
+    "detail": "scene_manager lease stamp uses get_clock; tracker received current29.134 lease at9409.1336. Coherent runtime snapshot45 still has truth29.084 at9409.6582. Substantial delay is after _publish_clock and before truth_sample completion. Candidates: _publish_truth CARLA getters/wheel-steer RPC, DDS publish, or thread/GIL/host descheduling in this interval. Frame14765 odd and not divisible by20 excludes obstacle-grid and compatibility branches. world.tick precedes already-visible clock; road display follows truth completion, neither primary candidate for observed stall."
+  },
+  "diagnostic_overhead_limits": "Nearby measured observer maxima are milliseconds/submilliseconds; tick duration excludes final runtime_tick observation but includes nested motion/truth observers. These totals argue against a measured half-second observer method, but do not exclude background GIL/lock/scheduling effects or unmeasured native/logging paths. Do not declare diagnostic overhead innocent or causal.",
+  "audit_review": {
+    "result": "correctly retains FAILED_OR_PARTIAL for original task failure",
+    "positive": "Exact raw declaration/GID/freshness, phase-budget mapping, immutable whole anchors, completed-cycle full-record repeats, freeze/stop checks added.172 UI samples bound by verified title+launch/epoch+snapshot age;2 unverified and1 uncaptured snapshot excluded. Sampled-subset limit retained.",
+    "remaining": "TASK_EXECUTION repeated same-token full dictionary is still overwritten without equality assertion; cycle dictionary is checked. UI stage check proves key display, not numeric segment equality; use separate cycle-stage audit for that. Neither issue converts this failure to PASS.",
+    "sha256": "945965f4d97d85fb65352642620a328586ba9125943c82b42611c5014ceb585e"
+  },
+  "minimal_next_observation": [
+    {
+      "priority": 1,
+      "proposal": "Instrument only runtime tick/truth boundaries with monotonic wall+thread CPU deltas, native TID, frame/epoch/task and original outcome. Coarse preclock/posttruth totals plus transform/velocity/angular reads, odom+pose+TF publications, left and right wheel-steer RPC separately, chassis publish, existing truth diagnostic. Final runtime_tick observer/tail separate. No new safety threshold, validity call, wait or CARLA-source repair."
+    },
+    {
+      "priority": 2,
+      "proposal": "Fixed numeric storage/existing bounded frame window, no per-stage logs, synchronous file writes or extra RPC. Serialize outside original business operations. Record exception/incomplete state and retention limits; verify segment sum and excluded overhead against end-to-end duration."
+    },
+    {
+      "priority": 3,
+      "proposal": "Only if wall/threadCPU still ambiguous, short external read-only /proc PID/startticks/TID schedstat/switch-counter sampling. High runqueue delta supports scheduling; low CPU/low runqueue supports off-CPU/block/GIL class but does not uniquely distinguish GIL from native RPC. No unsupported server-root-cause assertion."
+    },
+    {
+      "priority": 4,
+      "proposal": "Verify original getter/publish order/exactly-once calls/exceptions preserved, isolated observation failures and timing sums, then one short normal-entry regression with newly frozen version. Preserve this failure. No recurrence is finite evidence, not historical root-cause repair."
+    }
+  ],
+  "acceptance": "Do not close35/ET7 on this failed run. Keep passed implementation/fixture evidence distinct from physical failure. Minimal truth-stage observation precedes deciding production correction; costly CARLA shutdown repair remains outside user scope."
+}

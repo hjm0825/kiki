@@ -1,0 +1,12 @@
+string query_id
+bool environment_valid
+int32 weather_type
+float64 rain_intensity
+float64 snow_intensity
+float64 visibility_distance
+float64 road_friction
+float64 wind_speed
+bool low_visibility
+bool slippery_road
+bool severe_weather
+string failure_reason

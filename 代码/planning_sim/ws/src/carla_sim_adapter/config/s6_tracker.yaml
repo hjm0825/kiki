@@ -1,0 +1,13 @@
+/carla_lightweight_tracker:
+  ros__parameters:
+    use_sim_time: true
+    # ET3 execution calibration candidate: reduce b_278 corner tracking error.
+    # ET6 executes native trajectory speeds; arrival tolerances remain unchanged.
+    lookahead_base: 0.5
+    lookahead_time: 0.8
+    lookahead_max: 2.5
+    speed_kp: 0.55
+    speed_ki: 0.25
+    # Existing actuator calibration; ET6 physical tracking must revalidate this.
+    throttle_limit: 0.15
+    steer_rate: 1.0

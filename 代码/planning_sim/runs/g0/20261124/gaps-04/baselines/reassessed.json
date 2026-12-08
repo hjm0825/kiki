@@ -1,0 +1,128 @@
+{
+  "inner": [
+    {
+      "line": 139,
+      "status": "完整运行验证",
+      "remaining": "",
+      "original_claim": "两底盘的 TSP 实际输出、内部搜索器底盘初值10",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L522",
+        "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L615"
+      ]
+    },
+    {
+      "line": 370,
+      "status": "完整运行验证",
+      "remaining": "",
+      "original_claim": "TSP带图构造与内部搜索器默认底盘10的源码",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L522",
+        "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L615"
+      ]
+    },
+    {
+      "line": 197,
+      "status": "完整运行验证",
+      "remaining": "",
+      "original_claim": "互斥规划/点云回调组，独立地图客户端回调组",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/node/on-04/normal/sdk.jsonl#L1",
+        "runs/g0/20261124/gaps-04/node/on-04/normal/sdk.jsonl#L2",
+        "runs/g0/20261124/gaps-04/node/on-04/normal/sdk.jsonl#L20"
+      ],
+      "judgement": "在固定运行对象中核对 Route、TSP、点云和两个取图客户端的回调组归属及互斥类型。"
+    },
+    {
+      "line": 380,
+      "status": "完整运行验证",
+      "remaining": "",
+      "original_claim": "回调组互斥和地图客户端独立组",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/node/on-04/normal/sdk.jsonl#L1",
+        "runs/g0/20261124/gaps-04/node/on-04/normal/sdk.jsonl#L2",
+        "runs/g0/20261124/gaps-04/node/on-04/normal/sdk.jsonl#L20"
+      ],
+      "judgement": "在固定运行对象中核对 Route、TSP、点云和两个取图客户端的回调组归属及互斥类型。"
+    },
+    {
+      "line": 242,
+      "status": "部分运行验证",
+      "remaining": "五条样本所有排列均覆盖。任意规则文本及任意注释排列只能限定在已列样本内。",
+      "original_claim": "配置规则顺序、无文件、解析错误、同类多条仅首条命中",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/rules/off-02/observed.jsonl",
+        "runs/g0/20261124/gaps-04/rules/on-02/observed.jsonl"
+      ]
+    },
+    {
+      "line": 241,
+      "status": "部分运行验证",
+      "remaining": "进入、离开动态区两组对照成立。所有可能输入的性质以固定源码的数据流为依据。",
+      "original_claim": "d_line 声明默认3、YAML为1、活动规划没有独立改变该参数的计算",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/service/dline-deb-off-01/comparison.json",
+        "runs/g0/20261124/gaps-04/service/dline-deb-on-01/comparison.json",
+        "runs/g0/20261124/gaps-04/node/on-03/launch/launch.jsonl"
+      ]
+    },
+    {
+      "line": 378,
+      "status": "完整运行验证",
+      "remaining": "",
+      "original_claim": "两处赋值和规则重算未赋值的精确代码路径",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L750",
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L779",
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L828",
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L901"
+      ]
+    },
+    {
+      "line": 379,
+      "status": "部分运行验证",
+      "remaining": "实际读取共享缓冲及多笔历史；并发写共享缓冲的输出未作定义。",
+      "original_claim": "同进程共享组装缓冲、选边属实例及其清空位置",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/node/on-03/normal/sdk.jsonl#L19",
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L750"
+      ]
+    }
+  ],
+  "outer": [
+    {
+      "line": 34,
+      "status": "运行验证",
+      "remaining": "",
+      "original_claim": "随机候选已采样；时间种子、X/Y 差恰好 0.1 的严格比较以及回绕索引逻辑依据源码，有限样本不能验证选择分布。",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L244",
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L261",
+        "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log#L329"
+      ],
+      "judgement": "时间种子初选、两轴严格 0.1 米阈值及下一候选回绕在实际停车输入中得到核对；分布未作为判断目标。"
+    },
+    {
+      "line": 40,
+      "status": "部分验证",
+      "remaining": "同笔两类规则、两/三节点边界和指定五条的 120 种排列均已实测；任意地图和规则表没有穷举。",
+      "original_claim": "终点规则两节点不触发、三节点触发，以及两规则前后命中有实测；任意规则表排列没有穷举。",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/rules/off-02/observed.jsonl",
+        "runs/g0/20261124/gaps-04/rules/on-02/observed.jsonl"
+      ],
+      "judgement": "终点规则的长度、命中先后和替换路线已运行验证。两类规则各选五条固定规则作全排列，第一命中项有错则直接返回失败。"
+    },
+    {
+      "line": 36,
+      "status": "运行验证",
+      "remaining": "",
+      "original_claim": "开放路径和等价代价有库测；排序内部默认差分搜索及只接受严格降本的每次随机提案，不能从最终服务回包逐步观察。",
+      "evidence": [
+        "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L522",
+        "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log#L615",
+        "runs/g0/20261124/gaps-04/library/random-summary.json"
+      ],
+      "judgement": "TSP 内部搜索器默认底盘 10；对应一次实际种子的抽取记录和提案重放覆盖严格降本、等价及劣化条件。"
+    }
+  ]
+}

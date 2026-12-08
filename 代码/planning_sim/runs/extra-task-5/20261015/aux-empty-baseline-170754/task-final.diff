@@ -1,0 +1,72 @@
+--- runs/extra-task-5/20261015/aux-empty-baseline-170754/before/README.md
++++ README.md
+@@ -36,3 +36,17 @@
+ 2026-10-10迁移只核验文件与恢复入口，未运行恢复、构建或联机仿真。先上传本次
+ 迁移版本，再按恢复说明运行 `./restore_environment.sh`。恢复 PASS 只证明离线环境
+ 和安装态，不代表 S8 原生障碍减速停车重新验收通过。
++
++
++## 日常静态绕障测试（2026-10-15）
++
++当前活动地图带有道路两侧各 3 m 的辅助承载带。直接在工程根目录运行
++`./start_simulation.sh` 即加载活动地图并启动空障碍物场景；不自动加载历史场景。
++正常停止后再次启动仍保留该地图。以后主动换图时，以最新活动地图选择为准。
++
++每次在 RViz 配置测试起终点和障碍物即可。道路原有宽度、绕障模式和速度属性保持，
++需要自由绕障时在道路编辑中选择模式 1，按预览、应用流程设置后再布置测试场景。
++辅助承载带用于仿真物理支撑，不改变算法业务道路边界；原生算法遗留问题仍按台账跟踪。
++
++本次首次启动及正常重启回读均确认空场景、辅助地图和 tracker 0.25 配置。
++详细证据见 [ET5 实施记录第 26 节](docs/03_扩展任务/Extra-Task-5实施与验证记录.md#26-日常辅助地图与空场景基线2026-10-15)。
+
+--- runs/extra-task-5/20261015/aux-empty-baseline-170754/before/PROJECT_CONTRACT.md
++++ PROJECT_CONTRACT.md
+@@ -472,3 +472,12 @@
+ 原生N01–N04、完整V1/V2/V3、S8原生停车归因、模式2独立改道及tracker撤限继续移交后续；原失败全部保留，tracker 0.25配置保持。**平台遗留ET5-P01仍OPEN：本轮6个已停止CARLA会话记录Signal 11，停机崩溃及ROS/Python退出异常未修复；本次恢复成功不等于无异常退出或停机可靠性已通过。** 有限采样不扩为全网连续无自交、辅助actor独占承载或无限长稳保证。
+ 
+ 最终会话`log/startup-20261015-164152/`留运行，原bundle/world、21对象/212道路、停稳无授权及用户保存布局恢复；713项受保护源码及77次冻结hash检查保持。本次没有原生/tracker/生产生命周期修复，不自动启动ET6/ET7。正式证据：`runs/extra-task-5/20261015/platform-closure-155045/platform-final-acceptance.json`、`platform-evidence-index.json`、`independent-final-evidence-review.json`；详细过程见ET5实施记录第25节。
++
++
++## 2026-10-15 日常测试基线变更：辅助地图与空障碍物场景
++
++用户明确选择“辅助地图＋空障碍物场景”作为日常测试基线，并授权修改。此前验收末次恢复原无辅助面地图/21对象的要求属于历史恢复范围，本次日常交付由新决定替代：启用已有每侧3m辅助承载带地图`8a433dcfa95a9e7bc91ca0bd16bbd6e366f6920b7ba40b0c61f3052289b5b30e`，不加载旧障碍物场景，用户每次在RViz重新配置障碍物及测试初终点。保留业务道路属性和tracker0.25；不修原生算法、不修ET5-P01停机崩溃。
++
++复用唯一活动指针`maps/active_map.json`和现有零参数`start_simulation.sh`；本次不新增配置所有者、不硬编码覆盖用户将来主动换图的选择，也不修改原始地图包。现有入口启动空场景，不自动重载历史对象；当前设置验证包含首次加载和不重新提交指针的正常重启回读。代码不变，不需重建。
++
++证据/修改前备份：`runs/extra-task-5/20261015/aux-empty-baseline-170754/`及`before/`。备份当前窗口前运行会话已退出，原因未确定；窗口守卫拒绝已失效窗口，没有捕获该时刻未保存布局；此前公开场景备份及已保存布局保留。本轮未把旧21对象备份当作新场景输入。首次启动和正常重启后的只读回读均已通过：辅助XODR完全匹配、1118条肩带lane、零障碍物、212条道路属性保持、tracker0.25、连续停稳无任务授权。重启未重新提交活动指针，指针字节保持。最终会话`log/startup-20261015-171205/`留运行，CARLA真实截图确认两侧辅助承载带可见。重启首次校验因新CARLA客户端未等首帧而读到空actor列表失败；原失败保留，仅校验工具加入等待真实首帧后在同一会话重新回读通过。713项受保护源码及正常启停入口hash不变；被停止的171047会话仍记录Signal 11，ET5-P01未修复。结论与证据索引见本轮`result.json`。
+
+--- runs/extra-task-5/20261015/aux-empty-baseline-170754/before/Extra-Task-5实施与验证记录.md
++++ docs/03_扩展任务/Extra-Task-5实施与验证记录.md
+@@ -810,3 +810,16 @@
+ 原生N01–N04、完整V1/V2/V3、S8原生停车归因、模式2独立改道及tracker撤限继续移交后续；原失败全部保留，tracker 0.25配置保持。**平台遗留ET5-P01仍OPEN：本轮6个已停止CARLA会话记录Signal 11，停机崩溃及ROS/Python退出异常未修复；本次恢复成功不等于无异常退出或停机可靠性已通过。** 有限采样不扩为全网连续无自交、辅助actor独占承载或无限长稳保证。
+ 
+ 最终会话`log/startup-20261015-164152/`留运行，原bundle/world、21对象/212道路、停稳无授权及用户保存布局恢复；713项受保护源码及77次冻结hash检查保持。本次没有原生/tracker/生产生命周期修复，不自动启动ET6/ET7。正式证据：`runs/extra-task-5/20261015/platform-closure-155045/platform-final-acceptance.json`、`platform-evidence-index.json`、`independent-final-evidence-review.json`；详细过程见ET5实施记录第25节。
++
++
++## 26. 日常辅助地图与空场景基线（2026-10-15）
++
++用户确认“只需要之前有辅助承载带的辅助地图，兼容绕障测试；所有旧障碍物对象不需要，每次在RViz重新配置”，并授权修改。此决定取代历史验收后恢复无辅助地图/21对象的日常交付要求，不改写此前恢复证据。
++
++复用现有地图包`8a433dcf…`（每侧3m、mesh采样0.05m）与唯一活动指针`maps/active_map.json`。无生产源码改动，无需重建；正常入口本来就不自动加载旧场景，因此无需新增启动开关或另一份默认配置。旧场景文件保留但未加载，用户未来主动换图仍受尊重。
++
++证据目录：`runs/extra-task-5/20261015/aux-empty-baseline-170754/`。首次启动`activate/readback.json`与正常重启后`restart-readback-synchronized/readback.json`均通过：实际CARLA XODR为`41eae72d…`，1118条shoulder lane，ROS障碍物0、实际无额外车辆/行人/prop，212道路属性与业务effective JSON保持，tracker0.25，连续至少2秒停稳、无任务、无控制授权。重启不重新提交活动指针，前后字节一致。最终会话`log/startup-20261015-171205/`留运行，`carla-aux-empty.png`为真实窗口截图，已目视确认两侧辅助面可见。
++
++负向证据：`restart/readback.json`保留首次校验失败（新CARLA客户端未等首帧，actor列表为空）；只读诊断等待真实帧后连续四次观察到同一自车及传感器。校验工具仅增加`wait_for_tick(5)`和帧/actor证据记录，没有放宽任何验收条件或改变运行场景；同一重启会话重新回读通过。原工具备份为`verify_empty-before-first-frame.py`。静态预检两次数据结构/配置hash假设失败见`preflight.json`，均发生在活动指针修改前。备份当前窗口前会话已退出，原因未确定；窗口守卫阻止向失效窗口输入，未保存该时刻未保存布局，已有场景和此前保存布局仍保留。
++
++自审：713项受保护源码和启停入口/活动指针实现hash保持；仅活动指针、使用说明和事实记录改变，修改前备份在`before/`。被停止的`startup-20261015-171047`仍记录Signal 11，本次地图重启保持通过不等于ET5-P01修复。未重新验收完整算法绕障，原生缺陷、业务道路边界及原有绕障模式不变；需要自由绕障时由用户在RViz选择模式1并应用，再布置场景。
+
+--- runs/extra-task-5/20261015/aux-empty-baseline-170754/before/active_map.json
++++ maps/active_map.json
+@@ -1,8 +1,8 @@
+ {
+-  "bundle_id": "6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1",
+-  "committed_at": "2026-10-15T08:41:52.505347+00:00",
+-  "manifest_path": "/home/leador/planning_sim/maps/imports/et3-6b24386608c97ba59da3f22aa44ccc89eb0af6d154e1eb8f0323ec2e9de0b1a1/map_manifest.json",
++  "bundle_id": "8a433dcfa95a9e7bc91ca0bd16bbd6e366f6920b7ba40b0c61f3052289b5b30e",
++  "committed_at": "2026-10-15T09:10:47.360221+00:00",
++  "manifest_path": "/home/leador/planning_sim/maps/imports/et3-8a433dcfa95a9e7bc91ca0bd16bbd6e366f6920b7ba40b0c61f3052289b5b30e/map_manifest.json",
+   "map_sha256": "036ce25acf191cff23b54a7ed436d2cf3978b6fe2d0fac25f0309d6d1174e0c3",
+   "schema_version": 1,
+-  "xodr_sha256": "3ecf0577bc227f56d405d3d135b9b476cbd7ca2b9cb15d31eb02f69cd17cc2e2"
++  "xodr_sha256": "41eae72d2b9c6563ac7dc873fde9c40d22402a0220cc45e63d915b3d0d0a53ab"
+ }

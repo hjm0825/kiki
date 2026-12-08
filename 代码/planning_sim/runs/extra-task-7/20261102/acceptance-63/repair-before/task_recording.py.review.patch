@@ -1,0 +1,83 @@
+--- task_recording.writer-observation-before.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py
+@@ -479,6 +479,13 @@
+         self.dropped_records=0
+         self.committed=None
+         self.diagnostic_started=time.monotonic()
++        # Bounded observation only: committed still advances after write/flush/decode.
++        self.writer_timing = dict(samples=0, slow_samples=[], max_seconds={},
++                                  clock='monotonic; thread CPU is separate',
++                                  slow_sample_limit=16, write_observation_seconds=.05,
++                                  inter_commit_observation_seconds=.1,
++                                  selection='16 largest write-to-commit/inter-commit durations',
++                                  scope='state records; inter-commit gaps can include event writes or waiting')
+         self._finalization_lock=threading.Lock()
+         self._finalized=False
+         self._manifest=dict(manifest,motion_id=motion_id,started_utc=utc_now(),complete=False)
+@@ -535,17 +542,56 @@
+                 raise
+ 
+     def _writer(self):
++        previous_commit_ns = None
++        previous_source_stamp = None
+         try:
+             while not self._closing.is_set() or not self._queue.empty():
++                dequeue_started = time.monotonic_ns()
++                pending_before = self._queue.qsize()
+                 try:
+                     line=self._queue.get(timeout=.1)
+                 except queue.Empty:
+                     continue
++                dequeued = time.monotonic_ns()
++                cpu_started = time.thread_time_ns()
+                 self._handle.write(line)
++                written = time.monotonic_ns()
+                 self._handle.flush()
++                flushed = time.monotonic_ns()
+                 payload=json.loads(line)
++                decoded = time.monotonic_ns()
+                 if 'state' in payload:
+                     self.committed=(time.monotonic(), payload)
++                    committed_ns = time.monotonic_ns()
++                    state = payload['state'] if isinstance(payload['state'], dict) else {}
++                    header = state.get('header')
++                    source_stamp = header.get('stamp') if isinstance(header, dict) else None
++                    timing = dict(
++                        dequeue=(dequeued-dequeue_started)/1e9,
++                        write=(written-dequeued)/1e9,
++                        flush=(flushed-written)/1e9,
++                        decode=(decoded-flushed)/1e9,
++                        write_to_commit=(committed_ns-dequeued)/1e9,
++                        thread_cpu=(time.thread_time_ns()-cpu_started)/1e9,
++                        inter_commit=(committed_ns-previous_commit_ns)/1e9
++                        if previous_commit_ns is not None else 0.)
++                    profile = self.writer_timing
++                    profile['samples'] += 1
++                    for stage, seconds in timing.items():
++                        profile['max_seconds'][stage] = max(
++                            profile['max_seconds'].get(stage, 0.), seconds)
++                    if timing['write_to_commit'] >= .05 or timing['inter_commit'] >= .1:
++                        profile['slow_samples'].append(dict(
++                            committed_monotonic_ns=committed_ns,
++                            source_stamp=source_stamp, previous_source_stamp=previous_source_stamp,
++                            pending_before=pending_before, pending_after=self._queue.qsize(),
++                            seconds=timing))
++                        profile['slow_samples'].sort(key=lambda sample: max(
++                            sample['seconds']['write_to_commit'],
++                            sample['seconds']['inter_commit']), reverse=True)
++                        del profile['slow_samples'][16:]
++                    previous_commit_ns = committed_ns
++                    previous_source_stamp = source_stamp
+                 self.records+=1
+                 self._queue.task_done()
+         except Exception as exc:
+@@ -556,7 +602,8 @@
+                     self._handle.close()
+                     self._manifest.update(finished_utc=utc_now(),outcome=self._outcome,
+                         complete=not self.error and self.dropped_records==0 and self._closing.is_set(),
+-                        writer_error=self.error,records=self.records,dropped_records=self.dropped_records)
++                        writer_error=self.error,records=self.records,dropped_records=self.dropped_records,
++                        diagnostic_writer_timing=self.writer_timing)
+                     atomic_json(self.path/'manifest.json',self._manifest)
+                 except Exception as exc:
+                     self.error=f'{type(exc).__name__}: {exc}'

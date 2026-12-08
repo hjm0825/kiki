@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const ROOT='/home/leador/hjm_ws/决策规划知识库';
+const WORK=ROOT+'/汇报材料/outputs/年终总结-01a1d2bc';
+const BUILD=WORK+'/support/deck';
+const SKILL='/home/leador/.codex/plugins/cache/openai-primary-runtime/presentations/26.1112.11217/skills/presentations';
+process.env.RUNTIME_NODE_MODULES='/home/leador/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules';
+const {finalizePresentation}=await import(pathToFileURL(SKILL+'/container_tools/artifact_tool_utils.mjs').href);
+const result=await finalizePresentation({workspaceDir:ROOT,candidatePath:BUILD+'/candidate-v3-video.pptx',finalPath:WORK+'/pptx/2026个人年终总结_价值重构v3.pptx',pythonExecutable:'/home/leador/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3',integrityValidatorPath:SKILL+'/container_tools/inspect_presentation_package_integrity.py',layoutValidatorPath:SKILL+'/container_tools/inspect_presentation_layout_geometry.py',explicitTotalSlideCount:23,requiredNativeChartOwnerSlides:[3,4,5,9],requiredNativeTableOwnerSlides:[6,17,20],materializeLiteralChartWorkbooks:true,fontPolicy:{basis:'design',families:['Noto Sans CJK SC']},layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-heading-fit','--require-native-table-slide','6','--require-native-table-slide','17','--require-native-table-slide','20'],verifyArtifactToolImport:true,receiptPath:BUILD+'/validation-v3.json'});
+console.log(JSON.stringify(result));

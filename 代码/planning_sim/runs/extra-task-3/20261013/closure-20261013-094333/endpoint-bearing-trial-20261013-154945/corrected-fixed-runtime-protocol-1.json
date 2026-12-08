@@ -1,0 +1,290 @@
+{
+  "status": "PROPOSED_NEW_INDEPENDENT_SERIES_NOT_AUTHORIZED_NOT_RUN",
+  "new_source_sha256": "9ed6f881ffd901ca44298509ed6b408e03928ffc8314f936d6c7580c49bb60b0",
+  "tests_sha256": "9afdc9de2286dc88d59e7711356d8a616f881d4610a1fde31ea1d8eaeb1fbe9c",
+  "generator": "native-lanes-cubic-v6-nonunique-line-end-bearing",
+  "old_wrong_protocol_preserved": "fixed-runtime-protocol-1.json",
+  "steps": [
+    {
+      "id": "install",
+      "action": "Byte restore reviewed frozen v6 and frozen tests; source365/install365/import28/protected112; generator only changed from v4."
+    },
+    {
+      "id": "cold_start",
+      "action": "Normal cold start once; raw-first resource observer2,1Hz bounded3600s; same actual engine, no per-case server restart.",
+      "resource_observer": "resource-observer-2.py"
+    },
+    {
+      "id": "dual_default",
+      "script": "restore-default-config-diagnostic-2.py",
+      "config": "212 settings all1/1/1.5; actual hash/public/pointer binding"
+    },
+    {
+      "id": "dual_default_independent_actual_gate",
+      "script": "actual-config-planning-gate-1.py",
+      "args": [
+        "--map",
+        "dual",
+        "--config",
+        "default",
+        "--generator",
+        "native-lanes-cubic-v6-nonunique-line-end-bearing"
+      ],
+      "gate": "Exact full source edge-ID set/count and expected actual Get settings, immutable config/effective properties, pointer/public/current/actualworld; reverse additionally hard native GP1/2/1.5 before any physical pose/start"
+    },
+    {
+      "id": "original_four",
+      "script": "original-four-exact-probe-1.py",
+      "gate": "exact original four coordinates distance0, no coordinate perturbation replacement"
+    },
+    {
+      "id": "dual_geometry",
+      "scripts": [
+        "surface_matrix_probe.py",
+        "geometry_boundary_probe.py",
+        "derived-regions-probe-1.py"
+      ],
+      "gate": "Original finite matrices/0.05m ordinary boundary and45 original interior rays each derived region; pending special classes remain disclosed"
+    },
+    {
+      "id": "dual_seam",
+      "native_args": [
+        "--seam",
+        "seam",
+        "--trials",
+        "3",
+        "--timeout",
+        "150"
+      ]
+    },
+    {
+      "id": "dual_bridge",
+      "native_args": [
+        "--seam",
+        "bridge",
+        "--trials",
+        "3",
+        "--timeout",
+        "150"
+      ]
+    },
+    {
+      "id": "dual_acute",
+      "native_args": [
+        "--edge",
+        "b_278",
+        "--start",
+        "0.1",
+        "--end",
+        "0.9",
+        "--trials",
+        "3",
+        "--timeout",
+        "150"
+      ]
+    },
+    {
+      "id": "budget_reject",
+      "script": "live-budget-reject-probe-1.py"
+    },
+    {
+      "id": "transition_config",
+      "script": "live_transition_apply.py",
+      "config": "l46=2/1/1.5,l104=1/1/1.5,others default"
+    },
+    {
+      "id": "transition_config_independent_actual_gate",
+      "script": "actual-config-planning-gate-1.py",
+      "args": [
+        "--map",
+        "dual",
+        "--config",
+        "transition",
+        "--generator",
+        "native-lanes-cubic-v6-nonunique-line-end-bearing"
+      ],
+      "gate": "Exact full source edge-ID set/count and expected actual Get settings, immutable config/effective properties, pointer/public/current/actualworld; reverse additionally hard native GP1/2/1.5 before any physical pose/start"
+    },
+    {
+      "id": "transition",
+      "native_args": [
+        "--seam",
+        "transition",
+        "--trials",
+        "3",
+        "--timeout",
+        "150"
+      ]
+    },
+    {
+      "id": "default_before_reverse",
+      "script": "restore-default-config-diagnostic-2.py",
+      "config": "All212 default; assert l46 and l104 both1/1/1.5"
+    },
+    {
+      "id": "default_before_reverse_independent_actual_gate",
+      "script": "actual-config-planning-gate-1.py",
+      "args": [
+        "--map",
+        "dual",
+        "--config",
+        "default",
+        "--generator",
+        "native-lanes-cubic-v6-nonunique-line-end-bearing"
+      ],
+      "gate": "Exact full source edge-ID set/count and expected actual Get settings, immutable config/effective properties, pointer/public/current/actualworld; reverse additionally hard native GP1/2/1.5 before any physical pose/start"
+    },
+    {
+      "id": "reverse_config",
+      "script": "live_bidirectional_apply.py",
+      "config": "l104=2/1/1.5,l53=1/1/1.5,l46 and all others default; verify full settings and actual world identity"
+    },
+    {
+      "id": "reverse_config_independent_actual_gate",
+      "script": "actual-config-planning-gate-1.py",
+      "args": [
+        "--map",
+        "dual",
+        "--config",
+        "reverse",
+        "--generator",
+        "native-lanes-cubic-v6-nonunique-line-end-bearing"
+      ],
+      "gate": "Exact full source edge-ID set/count and expected actual Get settings, immutable config/effective properties, pointer/public/current/actualworld; reverse additionally hard native GP1/2/1.5 before any physical pose/start"
+    },
+    {
+      "id": "reverse",
+      "native_args": [
+        "--edge",
+        "l_104",
+        "--start",
+        "0.3",
+        "--end",
+        "0.7",
+        "--reverse",
+        "--trials",
+        "3",
+        "--timeout",
+        "60"
+      ],
+      "expected_gp_and_move_base_limits": [
+        [
+          1,
+          2,
+          1.5
+        ]
+      ],
+      "pose_interpretation": "start at t=.7 with heading reversed, goal at t=.3 with heading reversed; native plantype10"
+    },
+    {
+      "id": "original180rollback",
+      "scripts": [
+        "live-rollback-probe.py",
+        "post-rollback-reject-probe.py"
+      ],
+      "gate": "Production candidate180sec/recovery120sec unchanged, physical oldworld/epoch/health/brake + stale epoch/bundle/candidate reject"
+    },
+    {
+      "id": "original_map",
+      "script": "one-map-v4-defaults-ready-probe-2.py",
+      "args": [
+        "original"
+      ],
+      "config": "111 settings all1/1/1.5, sourcev6; actual world binding"
+    },
+    {
+      "id": "original_map_independent_actual_gate",
+      "script": "actual-config-planning-gate-1.py",
+      "args": [
+        "--map",
+        "original",
+        "--config",
+        "default",
+        "--generator",
+        "native-lanes-cubic-v6-nonunique-line-end-bearing"
+      ],
+      "gate": "Exact full source edge-ID set/count and expected actual Get settings, immutable config/effective properties, pointer/public/current/actualworld; reverse additionally hard native GP1/2/1.5 before any physical pose/start"
+    },
+    {
+      "id": "original_geometry",
+      "scripts": [
+        "surface_matrix_probe.py",
+        "geometry_boundary_probe.py",
+        "derived-regions-probe-1.py"
+      ],
+      "gate": "Same original finite matrices/ordinary thresholds/all derived regions"
+    },
+    {
+      "id": "original_b170",
+      "script": "b170_formal_bearing_probe_v2.py",
+      "args": [
+        "--edge",
+        "b_170",
+        "--trials",
+        "3",
+        "--timeout",
+        "150"
+      ],
+      "gate": "Locked .1-.9, no reverse/seam; original wheels/no fall/raw collision/native phase8; body risk counted and disclosed"
+    },
+    {
+      "id": "dual_final_restore",
+      "script": "one-map-v4-defaults-ready-probe-2.py",
+      "args": [
+        "dual"
+      ],
+      "config": "212 defaults; public/current/actual world healthy IDLE/no control/throttle0/brake1"
+    },
+    {
+      "id": "dual_final_restore_independent_actual_gate",
+      "script": "actual-config-planning-gate-1.py",
+      "args": [
+        "--map",
+        "dual",
+        "--config",
+        "default",
+        "--generator",
+        "native-lanes-cubic-v6-nonunique-line-end-bearing"
+      ],
+      "gate": "Exact full source edge-ID set/count and expected actual Get settings, immutable config/effective properties, pointer/public/current/actualworld; reverse additionally hard native GP1/2/1.5 before any physical pose/start"
+    },
+    {
+      "id": "review",
+      "action": "Stop resource observer; independent sample coverage/source/failures/finite scope review; ET3 field UI still pending"
+    }
+  ],
+  "native_probe_sha256": "8e96e7e87a56938f5fd0e99ddb9407f6bb91abb9970cfbc54a9e2832dcdcd154",
+  "reverse_config_script_sha256": "81b75abd3e10f8d248a44a522e409ed4b7fd38ea1eb920fd7e4abb668e061b4b",
+  "frozen_script_hashes": {
+    "native_special_drive_probe.py": "8e96e7e87a56938f5fd0e99ddb9407f6bb91abb9970cfbc54a9e2832dcdcd154",
+    "b170_formal_bearing_probe_v2.py": "ceb2d2a720333d055f2262e7e3655c1e3a371f26a24b718c100dae7f97a77bf2",
+    "surface_matrix_probe.py": "1b128baf63f32fbed7cadd0ca4e60d5402aee4496c1f6ce48652d0966cb7ec4e",
+    "geometry_boundary_probe.py": "30aca31fa501bea372365728a0af82e6a15201603dc148613cb92258e3de3d2c",
+    "endpoint-bearing-trial-20261013-154945/restore-default-config-diagnostic-2.py": "a4b52faee9dddeaf015e61ab6a4499292801ac6a1ee4652db19ee83a7e134f6d",
+    "endpoint-bearing-trial-20261013-154945/original-four-exact-probe-1.py": "f9964b2204ddf3c95de291df0349f299fb7d9596e17ae571ba7acf18781989d4",
+    "endpoint-bearing-trial-20261013-154945/derived-regions-probe-1.py": "8a26109193bea948ebcc64e43ffbc2b422111ac25a1fd5fac17a8e5cb3a4086b",
+    "endpoint-bearing-trial-20261013-154945/live_transition_apply.py": "8e573a9ff9f3d96614998eb25002931c82030625605d02ff4d71ba6a972c9791",
+    "endpoint-bearing-trial-20261013-154945/live_bidirectional_apply.py": "81b75abd3e10f8d248a44a522e409ed4b7fd38ea1eb920fd7e4abb668e061b4b",
+    "endpoint-bearing-trial-20261013-154945/live-budget-reject-probe-1.py": "48127c05c58b4fa02c7d2cd3a0c199475c9ec032e840249c59171dc76938481b",
+    "endpoint-bearing-trial-20261013-154945/live-rollback-probe.py": "95e25cbaf219a8c418daab8df6c4c6c3608b3e409c429623ff0a8523095c1cb3",
+    "endpoint-bearing-trial-20261013-154945/post-rollback-reject-probe.py": "3aba154bd0b3c2d709fae6c3913b0ecc4466967c941e3d5607d73f9cbf738dad",
+    "endpoint-bearing-trial-20261013-154945/one-map-v4-defaults-ready-probe-2.py": "f4c8dd50192916a97dc4ad5b10390017426e832ec528a31961013a134b544991",
+    "endpoint-bearing-trial-20261013-154945/resource-observer-2.py": "df17f9e934d5789ff1285122dd07396a0d86eccf0ef64042a0a13ced37c01909",
+    "endpoint-bearing-trial-20261013-154945/actual-config-planning-gate-1.py": "b15b81a80e4a608f2ba33ea857c2d617ec0e9455c3a4a17e242f2e78ba0484ef"
+  },
+  "before_driving": "For each explicit map/config, planning-only GetRoutePath preflight exact start/goal and all expected limits before any SetInitialPose/SetGoal/Start; empty/mismatch stops, no automatic alternate edge/case. All assertions in original native probe retained.",
+  "failure_policy": "Any failed gate or invalid recipe stops entire new fixed series, archives raw, reverts exact v4 geometry/tests and independently recovers default actual world. No retry, success replacement, hidden enlargement or threshold relaxation.",
+  "boundaries": [
+    "No native algorithm/map/topology/width changes",
+    "1mm each side unchanged, budgets unchanged, BE unchanged",
+    "All steps repeated fresh; previous success cannot fill new unrun cases",
+    "No continuous geometry/all-route/full-body envelope/no-leak claim",
+    "ET3 closure still needs applicable field UI and disclosed scope confirmation"
+  ],
+  "resource_failure_policy": "Before every next step, verify observer running/fresh progress and after final stop marker. Bounded deadline before protocol completion, unexpected exit, missing observer progress or raw collection failure => RESOURCE_COVERAGE_INCOMPLETE, stop fixed series and revert. Preserve parse-unavailable raw indices, no filling; independent review coverage before any PASS. Parsing N/A never destroys original row.",
+  "observer_tool_verification": [
+    "resource-observer-2-parser-checks-1.json",
+    "actual-config-gate-pure-negative-checks-1.json",
+    "recovery-full-config-gate-1/result.json"
+  ]
+}

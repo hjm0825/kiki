@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.091" timestamp="2026-11-04T17:09:21.130478" hostname="leador-ThinkStation-P5"><testcase classname="move_base.src.move_base.test.test_local_decision_bridge" name="test_bridge_endpoints_and_read_only_setting[True]" time="0.571"><failure message="AttributeError: __enter__">tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-0/test_bridge_endpoints_and_read0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7d965006ff40&gt;
+disabled = True
+
+    @pytest.mark.parametrize('disabled', [True, False])
+    def test_bridge_endpoints_and_read_only_setting(tmp_path, monkeypatch, disabled):
+        # Isolate this finite, task-free process from any live simulation domain.
+        monkeypatch.setenv('ROS_DOMAIN_ID', str(201 + os.getpid() % 20))
+        monkeypatch.setenv('ROS_LOCALHOST_ONLY', '1')
+        monkeypatch.setenv('ROS_LOG_DIR', str(tmp_path / 'ros-log'))
+        context = rclpy.context.Context()
+        rclpy.init(context=context)
+        node = rclpy.create_node('bridge_probe', context=context)
+        name = 'bridge_disabled' if disabled else 'bridge_default'
+        binary = Path(get_package_prefix('move_base')) / 'lib/move_base/move_base'
+        args = [str(binary), '--ros-args', '-r', '__node:=' + name]
+        if disabled:
+            args += ['-p', 'local_decision_bridge.enabled:=false']
+        forced_exit = False
+        with (tmp_path / 'move-base.log').open('w') as log:
+            process = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
+            try:
+                getter = node.create_client(GetParameters, '/' + name + '/get_parameters')
+                setter = node.create_client(SetParameters, '/' + name + '/set_parameters')
+                assert getter.wait_for_service(timeout_sec=12), 'node did not initialize'
+                future = getter.call_async(GetParameters.Request(
+                    names=['local_decision_bridge.enabled']))
+&gt;               rclpy.spin_until_future_complete(node, future, timeout_sec=5)
+
+../../src/move_base/test/test_local_decision_bridge.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:252: in spin_until_future_complete
+    executor = get_global_executor() if executor is None else executor
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:106: in get_global_executor
+    __executor = SingleThreadedExecutor()
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py:794: in __init__
+    super().__init__(context=context)
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py:187: in __init__
+    self._guard = GuardCondition(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;rclpy.guard_condition.GuardCondition object at 0x7d9648415de0&gt;
+callback = None, callback_group = None
+context = &lt;rclpy.context.Context object at 0x7d965006c670&gt;
+
+    def __init__(self, callback, callback_group, context=None):
+        self._context = get_default_context() if context is None else context
+&gt;       with self._context.handle:
+E       AttributeError: __enter__
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/guard_condition.py:23: AttributeError</failure></testcase><testcase classname="move_base.src.move_base.test.test_local_decision_bridge" name="test_bridge_endpoints_and_read_only_setting[False]" time="0.372"><failure message="AttributeError: __enter__">tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-0/test_bridge_endpoints_and_read1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7d964c78c0d0&gt;
+disabled = False
+
+    @pytest.mark.parametrize('disabled', [True, False])
+    def test_bridge_endpoints_and_read_only_setting(tmp_path, monkeypatch, disabled):
+        # Isolate this finite, task-free process from any live simulation domain.
+        monkeypatch.setenv('ROS_DOMAIN_ID', str(201 + os.getpid() % 20))
+        monkeypatch.setenv('ROS_LOCALHOST_ONLY', '1')
+        monkeypatch.setenv('ROS_LOG_DIR', str(tmp_path / 'ros-log'))
+        context = rclpy.context.Context()
+        rclpy.init(context=context)
+        node = rclpy.create_node('bridge_probe', context=context)
+        name = 'bridge_disabled' if disabled else 'bridge_default'
+        binary = Path(get_package_prefix('move_base')) / 'lib/move_base/move_base'
+        args = [str(binary), '--ros-args', '-r', '__node:=' + name]
+        if disabled:
+            args += ['-p', 'local_decision_bridge.enabled:=false']
+        forced_exit = False
+        with (tmp_path / 'move-base.log').open('w') as log:
+            process = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
+            try:
+                getter = node.create_client(GetParameters, '/' + name + '/get_parameters')
+                setter = node.create_client(SetParameters, '/' + name + '/set_parameters')
+                assert getter.wait_for_service(timeout_sec=12), 'node did not initialize'
+                future = getter.call_async(GetParameters.Request(
+                    names=['local_decision_bridge.enabled']))
+&gt;               rclpy.spin_until_future_complete(node, future, timeout_sec=5)
+
+../../src/move_base/test/test_local_decision_bridge.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:252: in spin_until_future_complete
+    executor = get_global_executor() if executor is None else executor
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:106: in get_global_executor
+    __executor = SingleThreadedExecutor()
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py:794: in __init__
+    super().__init__(context=context)
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py:187: in __init__
+    self._guard = GuardCondition(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;rclpy.guard_condition.GuardCondition object at 0x7d964c7598a0&gt;
+callback = None, callback_group = None
+context = &lt;rclpy.context.Context object at 0x7d965006c670&gt;
+
+    def __init__(self, callback, callback_group, context=None):
+        self._context = get_default_context() if context is None else context
+&gt;       with self._context.handle:
+E       AttributeError: __enter__
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/guard_condition.py:23: AttributeError</failure></testcase></testsuite></testsuites>

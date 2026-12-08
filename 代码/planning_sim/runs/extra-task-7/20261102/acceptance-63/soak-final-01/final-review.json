@@ -1,0 +1,115 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-final-soak-independent-final-review",
+  "date": "2026-11-02",
+  "reviewer": "combined_review with independentnative_attribution health/lease/exit review",
+  "status": "PASS_CURRENT_FIXED_WINDOW_WITH_APPROVED_COMPLETION_P95_OBSERVATION",
+  "session": "log/startup-20261102-113643",
+  "scope": "Currentphase-repair+read-onlyMotionArchive-timing version fixed1800ssoak; finite activity/cancel/lifecycle/resources/archives/health/safety/ownership. Not unconditional wholeET7 acceptance or historicalrootcause resolution.",
+  "checks": {
+    "fixed_window_all29": true,
+    "independent_archive_activity_all5": true,
+    "independent_bounded_raw_all8": true,
+    "independent_health_lease_exit_all19": true,
+    "same_changed_version_as_writer180": true
+  },
+  "window": {
+    "formal_seconds": 1800.001229841,
+    "warmup_seconds": 60.017844974,
+    "first_idle_seconds": 60.000368469,
+    "last_idle_seconds": 1051.09970902,
+    "effective_activity_seconds": 601.4518849009992,
+    "native_tasks": 10,
+    "continuous_runtime_frames": 36000,
+    "same_actors": {
+      "soak-car-1": 27,
+      "soak-car-2": 29,
+      "soak-ped-1": 31,
+      "soak-ped-2": 33
+    },
+    "same_initial_final_owned_processes": 17,
+    "version_fingerprints": {
+      "source": 860,
+      "install": 254
+    }
+  },
+  "performance": {
+    "tick_p95_ms": 35.93350699975417,
+    "completion_p95_ms": 80.998668,
+    "completion_old75ms_result": false,
+    "policy": "OnlycompletionP95isobservation by2026-11-02userapproval; original75mscomparison remainsfalse. All otheroriginalbudget/safety/data/recoverygates retained.",
+    "runtime_max_completion_ms": 107.398579,
+    "rss_peak_bytes": 4328964096,
+    "rss_growth_bytes": 120979456.0,
+    "log_growth_upper_bytes_per_second": 3638387.506867706,
+    "no_thermal_counter_events": true
+  },
+  "archives": {
+    "task_manifests": "Exactly10, allCANCELED/complete/bag0/noqueue-drop/no-writererror/no-nonignoredcollision. Independentrawactivity60.10–60.17spertasktotals601.451884901s.",
+    "original_task_aggregates": "All10originalS8aggregatefalse preserved: onlyalgorithm_obstacle_stop,obstacle_clearance_valid,obstacle_clearance_threshold,obstacle_stop_hold failed. Predeclaredsoakrequiresactivitythenpubliccancel, not obstacle-stoporarrival. Noaggregationrewritten or canceledtaskcalledarrival.",
+    "motion_manifests": "Exactly4,2cars+2pedestrians, allFINISHED/physicallystopped/complete/zeroerrors, sourceframescontiguousandidentitystable.",
+    "raw_motion_record_counts": {
+      "soak-car-2": 520,
+      "soak-car-1": 493,
+      "soak-ped-1": 331,
+      "soak-ped-2": 331
+    },
+    "writer_timing_matches_raw_final_manifests": true,
+    "max_motion_inter_commit_seconds": 0.054791493,
+    "max_motion_write_to_commit_seconds": 0.002022892,
+    "writer_timing_limit": "Observedmaximaon4shortindependentmotionruns, notnewthreshold orproof of30mincontinuousmotionwriterreliability."
+  },
+  "health_safety_and_exit": {
+    "logical_sources": 11,
+    "actual_hosts": 8,
+    "lease_snapshots": 7169,
+    "unexpected_active_closed_gates": 0,
+    "idle_disabled_closed_snapshots": 4353,
+    "events": {
+      "active_seen": 8,
+      "active_seen_classification": "Each event is LEASE_CURRENT UNAVAILABLE before first lease: original sequence=-1,started=false,closed=false. Each later retired to inactive history. No established moving-task control lease loss shown.",
+      "inactive_only": 16,
+      "inactive_only_before_formal": 5,
+      "inactive_only_task_start_lease": 10,
+      "inactive_only_task_start_trajectory": 1,
+      "inactive_only_classification": "Five events predate formal window; eleven detected during starts were checked against original tracker/physical rows. All nearest physical states are stationary with throttle0/brake1. The sole trajectory event has received_trajectory_stamp=None and is followed by normal tracking. Exact original first-gate evidence is unavailable for inactive-only lease events; no exact callback trace is claimed.",
+      "unknown_health_snapshots": 315,
+      "unknown_classification": "All315 explicitly await existing2s/4snapshot recovery window after context changes; no unexplained UNKNOWN sample, final all sources free of active issues."
+    },
+    "backend_safety_lock_in_formal_window": false,
+    "actual_ros_processes_clean": 10,
+    "owned_original_process_survivors": 0,
+    "CARLA_port_result": 111,
+    "registry_empty": true,
+    "source_install_probe_unchanged": true,
+    "control_boundary": "Initialmissinglease/firsttrajectoryeventsare explicitlyretainedandclassified usingoriginalgates/physicalstationarybrake evidence; no establishedmovingtaskleasefailureobserved. Healthrecoveryreadinessdoesnotunlockcontrol."
+  },
+  "version_and_causality_join": "Currentwriter180same860source/254installfingerprintindependentlyproved180sdynamicnativeperception→LP→trajectory→tracker→physicalstopandcorrectphase. It remainsaseparaterun; noneofitsdurationaddedtosoakactivity orformalwindow.",
+  "historical_issue_disposition": "combined02MOTION_RECORDING_LOSTandpermanentmotionFAULT remaintruehistoricalfailure. Newwriter180andthisfixedwindowdidnotreproduceit; internalcause/recurrencerisknotprovenfixed. Peracceptance-impact-review, noautomaticpermanentrootcausegate and noautomaticwaiver: submitconcretesimulationavailabilitylimitationforfinalscopeacceptance.",
+  "recommendation": "Currentprescribedfixed-windowrequirementsmaybemarkedpassedwithcompletionP95observation. Completewhole-deliverymatrixreviewandexplicitknownwriterinterruptionriskdisposition; nonewtestorunboundedcauseinvestigationrequiredbythisreview. Do notclaimunconditionalwholeET7closurefromthisfile.",
+  "evidence_sha256": {
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-01/fixed-window-audit.json": "f410b0bd20ce75773cfca079cf761c2ad7bbf3581ad7a2f902b9f766a51556b3",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-01/archive-activity-audit.json": "44952b1a6af51098c5cbbcd531de90ecb19ce81f3f2a97216ed463d3927ebaa3",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/soak-final-raw-review.json": "9935d27845e76e47abc8286be3d782d1e1e166001c0d4b27a614df7ae5c6a5fb",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/independent-final-review.json": "cd26936a9156ae8934546e0151bfdee46aa6ac5ccc53a6968330d883f2941131",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/health-lease-exit-audit.json": "767f550b19ae51993c4e7306575973ad074c5944e83778bee63616aae7491a51",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/history-event-boundaries.json": "d3c21d3b86a53fc21805eed612241733f17de9c07f4a4a3940098949881303e6",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-analysis/unknown-health-classification.json": "5f660e3f4eb737ac3455d52d96094cfbbb3edafe1880652892c815363f181e39",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-01/result.json": "8479a611ca5ba90679dd50ccf4079419bf72a72da9c6a176a90a35ef62398feb",
+    "runs/extra-task-7/20261102/acceptance-63/soak-final-01/scenario/summary.json": "5cf33245d56e60af89379bb3d38caec0c36411190164a754c82ad91cf92e94a8",
+    "runs/extra-task-7/20261102/acceptance-63/analysis/writer180-physical-review.json": "a0795c725755741cce871ac7814f73af99f0d770588646ad24290f007f7b34be",
+    "runs/extra-task-7/20261102/acceptance-63/writer180-analysis/independent-final-review.json": "d1a4571949422b656ae83bb156f9bda0baa0f177656cfe08bbf7f25e0a52dfee",
+    "runs/extra-task-7/20261102/acceptance-63/acceptance-impact-review.json": "b181754a8dd258893faaa95a79950c1652f261bf48e6ea4b6f6df9e671d8b9b6"
+  },
+  "review_method": [
+    "Readfixed-windowandarchiveaudits; independentlycheckedall10rawmanifests/metrics, all4smallmotionframes/identity/continuity/finalstate/timingcounts.",
+    "Independentlychecked1798resourceownershipsamplesandfirst/last60sprocesscomposition; sameactorandversionfingerprints.",
+    "Mergedseparatewhole-windowhealth/leaseactualhostexitreviewandboundedstart-event/UNKNOWNclassification.",
+    "DidnotrerunlargeROSdecodes, startnewsimulation, alterproduction/frozenprobes, orrewriterawfailedresults."
+  ],
+  "retention": "Lightweightreviewandscriptsremain63; originalsession/rawfailureevidencepreserveduntilacceptance,rollbackanddisputeclosure;2026-11-30reviewonly, noautomaticdeletion.",
+  "review_actions": {
+    "new_test_started": false,
+    "production_changed": false
+  }
+}

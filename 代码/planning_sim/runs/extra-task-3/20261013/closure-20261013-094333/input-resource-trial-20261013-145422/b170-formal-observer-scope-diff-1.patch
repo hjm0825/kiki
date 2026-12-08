@@ -1,0 +1,40 @@
+--- runs/extra-task-3/20261013/closure-20261013-094333/native_special_drive_probe.py
++++ runs/extra-task-3/20261013/closure-20261013-094333/b170_formal_bearing_probe_v2.py
+@@ -1,4 +1,4 @@
+-"""Real native task/width chain and CARLA read-only motion measurements."""
++"""User-approved formal b170 wheel-bearing gate v2; body sweep retained as risk, old strict probe untouched."""
+ import copy
+ import json
+ import math
+@@ -34,6 +34,7 @@
+ parser.add_argument('--trials',type=int,default=3)
+ parser.add_argument('--timeout',type=float,default=90)
+ args=parser.parse_args()
++assert args.edge=='b_170' and args.trials==3 and args.seam is None and not args.reverse, 'fixed formal b170 three-trial recipe only'
+ out=Path(args.out);out.mkdir(exist_ok=False);(out/'script-used.py').write_text(Path(__file__).read_text())
+ report={'status':'RUNNING','cases':[]};latest={};ops={};planning=[];trajectories=[];collisions=[];task_id=''
+ rclpy.init();node=rclpy.create_node('et3_native_drive_probe')
+@@ -99,7 +100,9 @@
+     wait(lambda:'status' in latest and 'task' in latest,'initial readbacks')
+     assert latest['status'].bundle_id and latest['status'].state==SimStatus.EDITABLE
+     manifest=json.loads(Path(json.loads(Path('maps/active_map.json').read_text())['manifest_path']).read_text())
++    assert manifest['source_sha256']=='d6ec26c8798204ae3c519ac254af06a8096ff62484f696425d78f7a61b3e1f32', 'formal recipe requires original map'
+     data=json.loads(Path(manifest['files']['effective_path']).read_text())
++    report['formal_gate']={'approval':'input-resource-trial-20261013-145422/approval.json','hard_conditions':'same native task/GP/move_base/LP and 0 collision/fall; four wheel contact original0.05m; fixed3trials; no retry','body_policy':'sample/report unchanged, not independently approved global hard gate; old strict FAILED retained','finite_sampling':'0.25s read-only actor/ray snapshots, no continuous-envelope claim'}
+     feature=next(f for f in data['features'] if f['properties']['id']==args.edge)
+     control=feature['geometry']['coordinates']
+     props=feature['properties']
+@@ -170,10 +173,10 @@
+         assert not collisions[c0:],'raw collision event (including carrier events)'
+         assert physical[h0:] and min(v['z'] for v in physical[h0:])>-.1,'physical falling'
+         assert all(len(v['wheel_bottom_z_m'])==4 and max(abs(z) for z in v['wheel_bottom_z_m'])<.05 and all(v['wheel_supported']) for v in physical[h0:]),'wheel bottom/contact surface outside 0.05m'
+-        assert all(all(v['body_corners_supported']) for v in physical[h0:]),'sampled body corner leaves actual road surface'
++        record['body_sweep_risk']={'samples':len(physical[h0:]),'samples_without_all_body_support':sum(not all(v['body_corners_supported']) for v in physical[h0:]),'unsupported_corner_count':sum(sum(not hit for hit in v['body_corners_supported']) for v in physical[h0:]),'policy':'risk disclosure per explicit user approval; hard wheel/collision/fall/native assertions unchanged'}
+         task_id='';print('trial',trial,'completed',flush=True)
+-    report['status']='PASS_NATIVE_TASKS_AND_PHYSICAL_MOTION'
+-    report['limitations']=['Selected route interior only; junctions and seam dynamics require separate cases','LP subscription, embedded width, source call chain and real trajectory observed; no modified native instrumentation']
++    report['status']='PASS_FORMAL_B170_THREE_WHEEL_BEARING_TRIALS_WITH_BODY_RISK_DISCLOSED'
++    report['limitations']=['Fixed original b170 interior0.1to0.9 three trials, body risk disclosed; no global full-body envelope or all-junction claim','LP subscription, embedded width, source call chain and real trajectory observed; no modified native instrumentation']
+ except Exception as exc:
+     report['status']='FAILED';report['error']=repr(exc);(out/'traceback.txt').write_text(traceback.format_exc())
+ finally:

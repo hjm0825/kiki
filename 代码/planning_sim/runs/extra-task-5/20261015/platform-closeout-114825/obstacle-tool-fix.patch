@@ -1,0 +1,56 @@
+--- before/obstacle_tool.cpp
++++ ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
+@@ -200,7 +200,6 @@
+     bool map_frame=tool->context_->getFixedFrame()=="map";
+     visuals_dirty=visuals_dirty || changed || last_map_frame!=map_frame;
+     last_map_frame=map_frame;
+-    if (!map_frame) {note="障碍编辑需要 Fixed Frame = map";}
+     if(visuals_dirty) {
+       visuals.clear();
+       if(map_frame) for(auto & entry:states) body(entry.second,false);
+@@ -217,8 +216,17 @@
+         overlay->dimensions=QString("%1 × %2 × %3 m · %4 倍")
+           .arg(s.dimensions.x,0,'f',2).arg(s.dimensions.y,0,'f',2).arg(s.dimensions.z,0,'f',2).arg(s.uniform_scale,0,'f',2);
+       }
+-      overlay->note=active?note:QString();overlay->update();
+-      if(active) tool->setStatus(note+(overlay->editing?" | "+overlay->dimensions:QString()));
++      // Connection/view warnings are transient; do not overwrite the operation
++      // result, which must remain available after status or frame recovery.
++      const auto now=std::chrono::steady_clock::now();
++      QString visible_note=note;
++      if(pending && now-sent>std::chrono::seconds(10))
++        visible_note="操作结果未知，请等待后端回读或恢复场景";
++      else if(now-status_received>std::chrono::seconds(2)) visible_note="等待场景状态";
++      else if(!map_frame) visible_note="障碍编辑需要 Fixed Frame = map";
++      else if(visible_note.isEmpty()) visible_note="选择障碍编辑；空白处拖动视角；O 返回障碍编辑";
++      overlay->note=active?visible_note:QString();overlay->update();
++      if(active) tool->setStatus(visible_note+(overlay->editing?" | "+overlay->dimensions:QString()));
+     }
+     tool->context_->queueRender();
+   }
+@@ -232,7 +240,7 @@
+         if(s) {
+         status_received=std::chrono::steady_clock::now();
+         if(epoch!=s->scene_epoch) {epoch=s->scene_epoch;states.clear();visuals_dirty=true;selected.clear();creating=false;
+-          queued.reset();pending=false;inflight.reset();pending_result.reset();operation.clear();terminal.clear();drag=None;}
++          queued.reset();pending=false;inflight.reset();pending_result.reset();operation.clear();terminal.clear();drag=None;note.clear();}
+         editable=s->state==Status::EDITABLE && s->carla_connected && s->truth_ready && s->map_ready;
+         edit_gesture_allowed=s->carla_connected && s->truth_ready && s->map_ready &&
+           (s->state==Status::EDITABLE || s->state==Status::STOPPING);
+@@ -281,10 +289,14 @@
+       else note=creating?"左键连续摆放；右键退出候选":"拖动对象移动；拖角等比缩放；上方手柄旋转；× 删除";
+     }
+     auto now=std::chrono::steady_clock::now();
+-    if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;edit_gesture_allowed=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
++    if(now-status_received>std::chrono::seconds(2)) {
++      // Cancel the placement hint with the candidate, but preserve failures.
++      if(creating && note=="左键连续摆放；右键退出候选") note="摆放候选已取消；请重新选择形状";
++      visuals_dirty=visuals_dirty || creating;editable=false;edit_gesture_allowed=false;creating=false;queued.reset();drag=None;
++    }
+     if(pending && now-sent>std::chrono::seconds(10)) {
+       // Do not submit another request after an uncertain result.
+-      queued.reset();drag=None;editable=false;edit_gesture_allowed=false;visuals_dirty=visuals_dirty || creating;creating=false;note="操作结果未知，请等待后端回读或恢复场景";
++      queued.reset();drag=None;editable=false;edit_gesture_allowed=false;visuals_dirty=visuals_dirty || creating;creating=false;
+     }
+     if(!pending && editable && queued) {auto s=*queued;queued.reset();send(s);}
+     redraw(false);

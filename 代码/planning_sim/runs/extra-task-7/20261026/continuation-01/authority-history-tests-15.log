@@ -1,0 +1,111 @@
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from AuthorityHistory
+[ RUN      ] AuthorityHistory.VerifiedProducerRequiredAndExitRetainsOnlyHistory
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:36: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  1u
+    Which is: 1
+[  FAILED  ] AuthorityHistory.VerifiedProducerRequiredAndExitRetainsOnlyHistory (1 ms)
+[ RUN      ] AuthorityHistory.WrongIdentitySequenceAndFutureTimeAreRejected
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:56: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  2u
+    Which is: 2
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:56: Failure
+Expected equality of these values:
+  h.rejected()
+    Which is: 0
+  9u
+    Which is: 9
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:57: Failure
+Value of: h.text().contains("历史不完整")
+  Actual: false
+Expected: true
+[  FAILED  ] AuthorityHistory.WrongIdentitySequenceAndFutureTimeAreRejected (0 ms)
+[ RUN      ] AuthorityHistory.BoundedReadsPartialLinesAndDisplayLimit
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:67: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  9u
+    Which is: 9
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:69: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  10u
+    Which is: 10
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:69: Failure
+Value of: h.caughtUp()
+  Actual: false
+Expected: true
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:70: Failure
+Value of: h.text().contains("仅展示最近 8 项")
+  Actual: false
+Expected: true
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:71: Failure
+Value of: h.text().contains("op-10")
+  Actual: false
+Expected: true
+[  FAILED  ] AuthorityHistory.BoundedReadsPartialLinesAndDisplayLimit (4 ms)
+[ RUN      ] AuthorityHistory.MalformedAndOversizeDoNotHideFollowingEvent
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:78: Failure
+Expected equality of these values:
+  h.rejected()
+    Which is: 0
+  2u
+    Which is: 2
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:78: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  1u
+    Which is: 1
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:78: Failure
+Value of: h.caughtUp()
+  Actual: false
+Expected: true
+[  FAILED  ] AuthorityHistory.MalformedAndOversizeDoNotHideFollowingEvent (1 ms)
+[ RUN      ] AuthorityHistory.ReplacementAndTruncationAreNotSilentlyRestarted
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:83: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  1u
+    Which is: 1
+[  FAILED  ] AuthorityHistory.ReplacementAndTruncationAreNotSilentlyRestarted (1 ms)
+[ RUN      ] AuthorityHistory.RejectsSymlinkAndFifoWithoutReadingOtherFile
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:96: Failure
+Value of: h.failed()
+  Actual: false
+Expected: true
+[  FAILED  ] AuthorityHistory.RejectsSymlinkAndFifoWithoutReadingOtherFile (0 ms)
+[ RUN      ] AuthorityHistory.NewVerifiedAuthorityStartsSeparateHistory
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/test/authority_event_history_test.cpp:102: Failure
+Expected equality of these values:
+  h.accepted()
+    Which is: 0
+  1u
+    Which is: 1
+[  FAILED  ] AuthorityHistory.NewVerifiedAuthorityStartsSeparateHistory (0 ms)
+[----------] 7 tests from AuthorityHistory (7 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (7 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 7 tests, listed below:
+[  FAILED  ] AuthorityHistory.VerifiedProducerRequiredAndExitRetainsOnlyHistory
+[  FAILED  ] AuthorityHistory.WrongIdentitySequenceAndFutureTimeAreRejected
+[  FAILED  ] AuthorityHistory.BoundedReadsPartialLinesAndDisplayLimit
+[  FAILED  ] AuthorityHistory.MalformedAndOversizeDoNotHideFollowingEvent
+[  FAILED  ] AuthorityHistory.ReplacementAndTruncationAreNotSilentlyRestarted
+[  FAILED  ] AuthorityHistory.RejectsSymlinkAndFifoWithoutReadingOtherFile
+[  FAILED  ] AuthorityHistory.NewVerifiedAuthorityStartsSeparateHistory
+
+ 7 FAILED TESTS

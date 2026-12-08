@@ -1,0 +1,94 @@
+{
+  "workitem_id": "a4c2b19a8023439deb4334c46b",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2446",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/a4c2b19a8023439deb4334c46b/comments",
+  "fetched_at": "2026-11-13T17:02:29+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "21394836",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>目前解决办法是：直接修改&nbsp;docker.service&nbsp;文件本身，彻底移除对&nbsp;docker.socket&nbsp;的依赖和网络等待，让&nbsp;Docker&nbsp;独立开机自启。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"目前解决办法是：直接修改 docker.service 文件本身，彻底移除对 docker.socket 的依赖和网络等待，让 Docker 独立开机自启。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "李海蛟",
+        "id": "693aa0781a2f30e9eb20ff4c"
+      },
+      "gmtCreate": 1781056232000,
+      "gmtModified": 1781056232000
+    },
+    {
+      "id": "21396476",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=2093c34e84d26095c4121a3ba8\\\" style=\\\"width:664px;height:164px\\\"><span>&nbsp;域控上docker服务的启动逻辑是这样的；Docker&nbsp;启用了&nbsp;systemd&nbsp;Socket&nbsp;Activation（docker.socket&nbsp;+&nbsp;Requires=docker.socket），也就是说docker.service服务</span><span style=\\\"color:rgb(15, 17, 21);font-size:12pt;font-family:quote-cjk-patch, quote-cjk-patch, quote-cjk-patch, quote-cjk-patch\\\">不会开机自启，而是等到有程序连接&nbsp;socket&nbsp;时才启动。</span><span>唤醒&nbsp;Docker&nbsp;的程序（如&nbsp;GNOME&nbsp;扩展、监控脚本）依赖于&nbsp;network-online.target，而网络等待耗时&nbsp;2&nbsp;分钟。断电导致&nbsp;DHCP&nbsp;重新协商&nbsp;+&nbsp;可能的&nbsp;fsck，使网络就绪时间更不可控。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"kqe4so\",\"name\":\"image.png\",\"size\":22616,\"width\":664,\"height\":164,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=2093c34e84d26095c4121a3ba8\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" 域控上docker服务的启动逻辑是这样的；Docker 启用了 systemd Socket Activation（docker.socket + Requires=docker.socket），也就是说docker.service服务\"],[\"span\",{\"color\":\"rgb(15, 17, 21)\",\"fonts\":{\"ascii\":\"quote-cjk-patch\",\"hAnsi\":\"quote-cjk-patch\",\"cs\":\"quote-cjk-patch\",\"eastAsia\":\"quote-cjk-patch\"},\"sz\":12,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"不会开机自启，而是等到有程序连接 socket 时才启动。\"],[\"span\",{\"data-type\":\"leaf\"},\"唤醒 Docker 的程序（如 GNOME 扩展、监控脚本）依赖于 network-online.target，而网络等待耗时 2 分钟。断电导致 DHCP 重新协商 + 可能的 fsck，使网络就绪时间更不可控。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "李海蛟",
+        "id": "693aa0781a2f30e9eb20ff4c"
+      },
+      "gmtCreate": 1781056157000,
+      "gmtModified": 1781056157000
+    },
+    {
+      "id": "21391351",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=09862c69019d59ddda9d12134e\\\" style=\\\"width:968.4px;height:453.1490981963928px\\\"><span>&nbsp;排查发现是因为systemd-networkd-wait-online.service启动比较慢</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"twmbyb\",\"name\":\"8bf381e3b2cb983515eecf26f6f55796.png\",\"size\":390459,\"width\":968.4,\"height\":453.1490981963928,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=09862c69019d59ddda9d12134e\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" 排查发现是因为systemd-networkd-wait-online.service启动比较慢\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "李海蛟",
+        "id": "693aa0781a2f30e9eb20ff4c"
+      },
+      "gmtCreate": 1781055897000,
+      "gmtModified": 1781055897000
+    },
+    {
+      "id": "21395565",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>通信超时是因为leador-nav容器没起来，原因是docker服务启动的比较慢。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"通信超时是因为leador-nav容器没起来，原因是docker服务启动的比较慢。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "李海蛟",
+        "id": "693aa0781a2f30e9eb20ff4c"
+      },
+      "gmtCreate": 1781055607000,
+      "gmtModified": 1781055607000
+    },
+    {
+      "id": "21388281",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=5de25dc0c4d5df82e08eddb4ef\\\" style=\\\"width:309px;height:197.0211706102117px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"686b9f2219f260d93ea3f135\\\" data-login=\\\"686b9f2219f260d93ea3f135\\\">@黄助良</span><span>节点起的慢的问题，</span><span data-type=\\\"mention\\\" data-id=\\\"693aa0781a2f30e9eb20ff4c\\\" data-login=\\\"693aa0781a2f30e9eb20ff4c\\\">@李海蛟</span><span>海娇看一下</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"yqpdxa\",\"name\":\"image.png\",\"size\":27545,\"width\":309,\"height\":197.0211706102117,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=5de25dc0c4d5df82e08eddb4ef\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"686b9f2219f260d93ea3f135\",\"login\":\"686b9f2219f260d93ea3f135\",\"name\":\"黄助良\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113k346b89a8c91de814201b2d8d24c3da72/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"节点起的慢的问题，\"]],[\"span\",{\"id\":\"693aa0781a2f30e9eb20ff4c\",\"login\":\"693aa0781a2f30e9eb20ff4c\",\"name\":\"李海蛟\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113p452d1efc26e1407cac60851f49bb2ca5/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"海娇看一下\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21244249",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "郭培信",
+        "id": "67b68fdc02260a3bc4d4c35c"
+      },
+      "gmtCreate": 1780998369000,
+      "gmtModified": 1780998369000
+    },
+    {
+      "id": "21244249",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>培信确认一下这个问题，看看是不是底层上电后误报？</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"培信确认一下这个问题，看看是不是底层上电后误报？\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "黄助良",
+        "id": "686b9f2219f260d93ea3f135"
+      },
+      "gmtCreate": 1780370508000,
+      "gmtModified": 1780370508000
+    }
+  ]
+}

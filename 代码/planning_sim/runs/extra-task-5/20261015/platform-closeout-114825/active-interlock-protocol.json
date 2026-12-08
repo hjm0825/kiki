@@ -1,0 +1,10 @@
+{
+  "scope": "Actual active-task edit interlock and normal user cancellation only",
+  "environment": "auxiliary 8a433d .05m; same 21 user objects; l104 unchanged mode0/maxspeed1 and tracker .25. No V1 speed claim",
+  "recipe": "l104 .3 to .7; no road/property/native/tracker changes. Actual >=0.1m movement and speed>.05 before legal current-epoch own cube Upsert/Delete; require SCENE_NOT_EDITABLE with task still active before/after and own actor unchanged. Then immediate public Cancel.",
+  "gates": "Actual four wheel support, existing abs bottom z<.05, no raw collision; five ready and world hash baseline, actual map origin. Existing strict CleanupGate and actual brake/speed check.",
+  "stop": "Any fault, identity drift, timeout or physical issue cancels; no StartTask retry. Normal original scene restore regardless.",
+  "limits": "Not fault-induced cancel/entire V1/native speed or full support validation.",
+  "script_sha256": "8c5f9986d689a3ce1fc7f8e35a5006e775e7951236e2e98ca045fc253df4d5e5",
+  "review_additions": "Latch all physical/sampling failures through cleanup; sampling failure cannot interrupt ROS Cancel; PASS requires explicit independent own cleanup and fresh lease/tracker identity. Final negatives audited after callback thread stops."
+}

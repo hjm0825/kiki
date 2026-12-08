@@ -1,0 +1,70 @@
+<package format="3">
+  <name>move_base</name>
+  <version>2.0.128</version>
+  <description>
+    The move_base package provides an implementation of an action that,
+    given a goal in the world, will attempt to reach it with a mobile base.
+    The move_base node links together a global and local planner to accomplish
+    its global navigation task. This is the ROS2 version.
+  </description>
+  
+  <author>Eitan Marder-Eppstein</author>
+  <author>contradict@gmail.com</author>
+  <maintainer email="davidvlu@gmail.com">David V. Lu!!</maintainer>
+  <maintainer email="mferguson@fetchrobotics.com">Michael Ferguson</maintainer>
+  <license>BSD</license>
+  
+  <url>http://wiki.ros.org/move_base</url>
+
+  <!-- 构建工具依赖 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 编译和运行时依赖 -->
+  <depend>rclcpp</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>carla_sim_msgs</depend>
+  <depend>rclcpp_action</depend>
+  <depend>rclcpp_components</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>builtin_interfaces</depend>
+  <depend>ld_planning_msgs</depend>
+
+  <!-- 自定义消息包依赖 -->
+  <depend>move_base_msgs</depend>
+  <depend>sta_common_msgs</depend>
+  <depend>sta_control_msgs</depend>
+  <depend>sta_nav_msgs</depend>
+  <depend>sta_ui_msgs</depend>
+  <depend>ld_decider_msgs</depend>
+  <depend>sta_nav_srvs</depend>
+  <depend>geo_lib</depend>
+  <depend>decider</depend>
+  <depend>communication_msgs</depend>
+  <!-- local_decision 集成消息包 -->
+  <depend>ld_local_decision_output_msgs</depend>
+  <depend>perception_fuse_msgs</depend>
+
+  <!-- 第三方库依赖 -->
+  <depend>eigen</depend>
+  <depend>libgoogle-glog-dev</depend>
+  <depend>libboost-system-dev</depend>
+  <depend>libboost-thread-dev</depend>
+
+  <!-- 测试依赖 -->
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <!-- 导出 -->
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+  <test_depend>module_diagnostics</test_depend>
+</package>

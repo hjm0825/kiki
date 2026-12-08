@@ -1,0 +1,30 @@
+............................................................F........... [ 53%]
+...............................................................          [100%]
+=================================== FAILURES ===================================
+____ test_legacy_relative_resource_is_rejected_without_cwd_guess[vehicle-3] ____
+
+tmp_path = PosixPath('/home/leador/planning_sim-A/runs/extra-task-9/20261106/scene-replay-01/tmp/focused-01/test_legacy_relative_resource_7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d5529ef13c0>
+version = 3, resource = 'vehicle'
+
+    @pytest.mark.parametrize('version', [1,2,3,4,5])
+    @pytest.mark.parametrize('resource', ['map','vehicle'])
+    def test_legacy_relative_resource_is_rejected_without_cwd_guess(tmp_path, monkeypatch, version, resource):
+        map_path=tmp_path/'map.json';write_map(map_path)
+        raw=complete_document(map_path).to_dict();raw['schema_version']=version
+        if version<5:raw['control']={'forward_only':True,'max_speed_mps':1.}
+        if resource=='map':raw['map']['effective_path']='map.json'
+        else:raw['vehicle']['spec_path']='vehicle.yaml'
+        path=tmp_path/'scene.json';path.write_text(json.dumps(raw))
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(SceneError) as error:SceneStore.load(path,verify_map_hash=False)
+>       assert error.value.code=='SCENE_PATH_BASE_REQUIRED'
+E       AssertionError: assert 'WORLD_IDENTITY_INVALID' == 'SCENE_PATH_BASE_REQUIRED'
+E         - SCENE_PATH_BASE_REQUIRED
+E         + WORLD_IDENTITY_INVALID
+
+/home/leador/planning_sim-A/ws/src/carla_sim_adapter/test/test_scene_v5.py:87: AssertionError
+- generated xml file: /home/leador/planning_sim-A/runs/extra-task-9/20261106/scene-replay-01/focused-01.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_scene_v5.py::test_legacy_relative_resource_is_rejected_without_cwd_guess[vehicle-3]
+1 failed, 134 passed in 1.17s

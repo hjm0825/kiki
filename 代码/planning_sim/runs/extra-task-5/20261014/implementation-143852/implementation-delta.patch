@@ -1,0 +1,1076 @@
+--- before/PROJECT_CONTRACT.md
++++ PROJECT_CONTRACT.md
+@@ -21,7 +21,7 @@
+ ## 2. 目标、当前任务与非目标
+ 
+ - 工程目标：运行 CARLA 0.9.16 + ROS2 Humble 决策规划仿真，如实展示声明源码版本的能力，保留输入、规划、执行与物理结果的可追溯证据。
+-- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。2026-10-14用户要求开始推进ET4，已按用户确认的单一比例缩放及最小ROS/v4方案实施，CARLA发行包不变；用户人工复验、连续手势修复、144样本时延及正常重启恢复原21对象已通过，ET4按记录有限范围验收关闭，见[ET4正式收尾](docs/03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。ET5已确认道路直接选中、逐边模式/maxspeed及tracker分阶段撤限需求，见[ET5需求](docs/03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md)；ET5–ET7未实施。
++- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。2026-10-14用户要求开始推进ET4，已按用户确认的单一比例缩放及最小ROS/v4方案实施，CARLA发行包不变；用户人工复验、连续手势修复、144样本时延及正常重启恢复原21对象已通过，ET4按记录有限范围验收关闭，见[ET4正式收尾](docs/03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。ET5已确认道路直接选中、逐边模式/maxspeed及tracker分阶段撤限需求，见[ET5需求](docs/03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md)；ET5首轮选边/属性及兼容已实现并完成有限验证，V1未通过；ET6/ET7未实施。
+ - 后续阶段：按 [ET1～ET7 范围基线](docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)推进；本次契约确认不直接授权全部功能实施或业务算法扩展。
+ - 当前 ET2 非目标：修改业务算法、tracker、现有规划服务/TaskContext 或地图；迁移目录；安装系统依赖；提交或推送 Git。已批准新增 GP 诊断消息、工作区构建和隔离验证；真实 CARLA 仿真已在后续联机验收轮由正常入口启动，范围见 ET2 实施记录。
+ - 协作要求：保护用户资产、减少状态所有者和依赖、先可观测后扩大功能、以事实和证据判定完成。
+@@ -121,7 +121,7 @@
+ | 离线恢复 | `runs/restore/20261010-123939/` | 构建摘要、安装态入口和导入检查 | 既有恢复报告通过；本次未重跑 |
+ | 迁移后联机任务 | `log/startup-20261010-124350/` | 原始世界/任务与负向证据 | 有运行记录；所核对任务取消、未通过 |
+ | S8 原生障碍减速停车 | 追溯审计及后续专门场景 | 输入→障碍决策→规划零速→执行→实际减速停稳的完整因果链 | 待重新验收 |
+-| ET2–ET7 | 范围基线、各阶段需求及实现记录 | 对应设计门、需求映射、安装态/真实消费者、联机与回归 | ET2 已按批准范围验收关闭；ET3 已按用户确认的有限记录范围验收关闭；ET4 已按记录有限范围验收关闭；ET5需求已修订，ET5–ET7 未实施、未验收 |
++| ET2–ET7 | 范围基线、各阶段需求及实现记录 | 对应设计门、需求映射、安装态/真实消费者、联机与回归 | ET2 已按批准范围验收关闭；ET3 已按用户确认的有限记录范围验收关闭；ET4 已按记录有限范围验收关闭；ET5首轮选边/属性及兼容已实现，V1未通过、整体未验收；ET6/ET7未实施 |
+ 
+ 实质修改须建立“用户要求→实现→测试→原始证据”映射，按风险覆盖静态、单元、构建、安装态、真实消费者、联机及阶段回归。
+ 成功条件与 `fault/reject/drop/timeout/error` 同时检查；预期拒绝逐项解释，失败不删除。
+@@ -329,3 +329,12 @@
+ 用户授权核对ET4完成状态后开始推进ET5。ET4正式有限关闭证据已核对；ET5已进入审计/设计，功能尚未实施。道路默认ObstacleTool与InteractiveMarker事件链断点、交叉高亮/换epoch旧缓存问题、原生1横向绕障而0/2共用停车、最终轨迹速度链及完整车体道路约束风险已形成独立审计。25个现存地图包只读校验通过；纯Python基线首次67通过/1旧scene版本断言失败，已保留失败并修订测试明确核验v4写入及v3读取，生产未改。
+ 
+ 首轮建议仅UI、道路属性接口/manifest v3兼容和保留0.25m/s的V1验证；具体方案与待确认的字段/输入范围/输出门见[ET5首轮方案](docs/03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md)。本段登记审计事实，不将建议写成已批准契约；业务扩展、V2/V3及物理速度量化门未批准或执行。生产源码/地图/运行状态未变；第11节旧“下一项ET3A”等为历史状态，当前下一入口为上述ET5设计门。证据及修改前备份：`runs/extra-task-5/20261014/preflight-142747/`。
++
++
++## 2026-10-14 ET5首轮实施批准
++
++用户明确“按推荐”，批准ET5首轮方案的UI最小修复、原生模式标识及能力披露、RoadSegmentConfig新增obstype/maxspeed及set_*意图字段、道路manifest v3/旧包兼容、0.1–8m/s编辑范围及保留tracker0.25m/s的V1判据。沿用现有构建/启停/事务及场景v4，批准范围以ET5首轮方案第4节为准。用户同时要求独立改道和完整车体边界约束何时修复先确认；这两项及其他业务算法扩展不得夹带实施，V2/V3继续单独设计门。本次备份与授权：`runs/extra-task-5/20261014/implementation-143852/`。
++
++## 2026-10-14 ET5首轮实施结果
++
++选边及逐边原生属性接口/manifest v3兼容已实现；417项adapter测试、两个RViz CTest套件、隔离实际视口点击/编辑及真实属性事务通过有限验证。原生算法/tracker/几何生成器未改。V1观察器前置回读及目标关联失败已留证，实际参数回读仍超时，未通过V1或进入V2/V3。用户授权恢复ET4的21对象场景；精确旧地图选择与实际恢复证据、待验证项及未批准的算法修复排期见[ET5实施记录](docs/03_扩展任务/Extra-Task-5实施与验证记录.md)。ET5保持OPEN。
+--- before/docs/README.md
++++ docs/README.md
+@@ -2,7 +2,7 @@
+ 
+ 整理日期：2026-10-13（Asia/Shanghai）
+ 
+-原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订实现与受影响验收完成，真实加载代次问题已修复。ET3已按用户确认的有限记录范围验收关闭，原生身体扫掠与特殊几何/有限采样边界保留；ET4已按记录有限范围验收关闭，用户人工复验、连续手势修复、144样本时延和21对象恢复通过；ET5已确认直接选边、道路模式/maxspeed及tracker分阶段撤限需求，ET5～ET7未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
++原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订实现与受影响验收完成，真实加载代次问题已修复。ET3已按用户确认的有限记录范围验收关闭，原生身体扫掠与特殊几何/有限采样边界保留；ET4已按记录有限范围验收关闭，用户人工复验、连续手势修复、144样本时延和21对象恢复通过；ET5首轮选边/属性及兼容实现已完成有限验证，V1未通过，V2/V3未进入；ET6/ET7未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
+ 
+ ## 快速入口
+ 
+@@ -36,8 +36,9 @@
+ | [ET4 静态障碍形状与尺寸编辑需求](03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md) | 现有CARLA路线，四类0.5～2倍统一缩放；已按记录有限范围验收关闭 |
+ | [ET4 实体能力审计与实施方案](03_扩展任务/Extra-Task-4实体能力审计与实施方案.md) | 已批准最小ROS/v4方案；原生资产与有限真实服务探针已有证据 |
+ | [ET4 实施与验证记录](03_扩展任务/Extra-Task-4实施与验证记录.md) | 正式关闭记录；真实GUI/物理链、402ms P95时延、场景恢复、失败与边界保留 |
+-| [ET5 道路内静态绕障需求](03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md) | 已确认直接选边、逐边模式/maxspeed及tracker三步撤限；启动审计及首轮方案已形成，待设计确认；功能未实施、未验收 |
+-| [ET5 原生链审计与首轮方案](03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md) | 点击事件链、模式/速度真实消费与车体约束风险；接口/v3兼容及V1首轮方案待确认 |
++| [ET5 道路内静态绕障需求](03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md) | 首轮选边/属性及兼容已实现，有限验证通过；V1未通过，整体未验收 |
++| [ET5 原生链审计与首轮方案](03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md) | 首轮方案已批准；原生算法缺口修复与V2/V3仍须单独确认 |
++| [ET5 实施与验证记录](03_扩展任务/Extra-Task-5实施与验证记录.md) | 首轮变更、有限验证、V1观测失败及21对象恢复；ET5 OPEN |
+ | [ET6 独立动态车与停车避碰需求](03_扩展任务/Extra-Task-6独立动态车与停车避碰需求与验收标准.md) | 运动与交互分阶段设计；后续车辆/行人复用ET4交互，动态扩展细则待定；未实施、未验收 |
+ | [ET7 完整模块诊断与综合验收需求](03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md) | 完整诊断与综合回归范围，未实施、未验收 |
+ 
+--- before/docs/03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md
++++ docs/03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md
+@@ -1,6 +1,6 @@
+ # ET5 原生链审计与首轮实施方案
+ 
+-日期：2026-10-14（Asia/Shanghai）。状态：**审计完成，首轮方案待确认；功能未实施，V1/V2/V3未运行**。
++日期：2026-10-14（Asia/Shanghai）。状态：**首轮方案已批准；选边/属性及兼容已实现并完成有限验证，V1未通过、V2/V3未进入**。当前结果见[实施记录](Extra-Task-5实施与验证记录.md)，后文启动审计的“未实施”等为当时状态。
+ 
+ 用户本轮已授权确认状态并开始推进ET5。本记录是执行该授权产生的审计与具体方案；[ET5需求](Extra-Task-5道路内静态绕障需求与验收标准.md)明确保留的公共接口、持久化及量化判据设计门仍生效。未将启动授权解释成业务算法扩展或直接撤限批准。
+ 
+@@ -62,7 +62,7 @@
+ 
+ 上述为源码检查不足；尚未实测证明每个场景必然越界/碰撞。先保留当前业务版本验证有限场景；任何越界/碰撞记FAIL。若需实现完整车体约束，独立批准LP扩展、版本及重验，禁止tracker/runtime裁剪绕行路径来制造通过。
+ 
+-## 4 待确认的首轮具体方案
++## 4 已批准的首轮具体方案
+ 
+ 首轮目标：修复选边、逐边属性真实回读/编辑/事务持久化，建立现版原生V1证据。非目标：新增自车业务算法、模式2独立重规划能力、改CARLA/几何生成器、V2/V3撤限。
+ 
+@@ -100,3 +100,6 @@
+ 已备份并修订该一处测试为明确断言v4写入，增加v3读取成功断言，继续保留v2降级拒绝与world hash错误拒绝。新增v3读取样本采用既有锥筒及默认形状属性，结论仅限该兼容样本，不外推ET4新形状的降级兼容。本轮未改生产实现、地图、运行配置或历史失败。复测68项全部通过。复测和最终差异、要求映射、独立review摘要见证据根`review.json`。
+ 
+ ET5仍OPEN：当前只完成启动审计、具体设计及基线测试维护；UI/接口未实施，原生联机及V1/V2/V3均NOT_RUN，不宣称ET5通过。
++
++
++2026-10-14用户批准上述首轮方案，同时明确独立改道与完整车体边界约束的修复须先与用户确认。本轮仅实施已批准UI/属性及V1，不修改这些算法能力；首次审计结果与历史待确认文字保留为当时记录。
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/map_bundle.py
+@@ -121,12 +121,15 @@
+     path = manifest_path.resolve()
+     try:
+         manifest = json.loads(path.read_text(encoding="utf-8"))
+-        if type(manifest.get("schema_version")) is not int or manifest["schema_version"] not in (1, 2):
++        if type(manifest.get("schema_version")) is not int or manifest["schema_version"] not in (1, 2, 3):
+             raise MapBundleError(
+                 "MAP_MANIFEST_INVALID", "unsupported map manifest schema"
+             )
+-        if manifest["schema_version"] == 2 and not manifest.get("bundle_id"):
++        if manifest["schema_version"] in (2, 3) and not manifest.get("bundle_id"):
+             raise MapBundleError("MAP_MANIFEST_INVALID", "road bundle identity is required")
++        if manifest["schema_version"] == 1 and any(key in manifest for key in (
++                "bundle_id", "config_sha256", "geometry_sha256", "mesh_parameters")):
++            raise MapBundleError("MAP_MANIFEST_INVALID", "road bundle cannot downgrade to schema 1")
+         return _activation_from_manifest(path, manifest)
+     except MapBundleError:
+         raise
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+@@ -352,7 +352,11 @@
+ 
+     @staticmethod
+     def _road_message(setting):
+-        return RoadSegmentConfig(**setting.as_dict())
++        value = setting.as_dict()
++        # JSON permits integer numeric literals; ROS float64 setters do not.
++        # Convert only on the wire, preserving the immutable map/config bytes.
++        value['maxspeed'] = float(value['maxspeed'])
++        return RoadSegmentConfig(**value)
+ 
+     def _get_road_configuration(self, request, response):
+         try:
+@@ -392,7 +396,9 @@
+                 active = self._active
+                 # An invalid new preview must never leave the old candidate applicable.
+                 self._road_candidate = None
+-            edits = [RoadSetting(v.edge_id, v.left_count, v.right_count, v.lane_width) for v in request.edits]
++            edits = [RoadSetting(v.edge_id, v.left_count, v.right_count, v.lane_width,
++                                v.obstype if v.set_obstype else None,
++                                v.maxspeed if v.set_maxspeed else None) for v in request.edits]
+             candidate, preview, geometry = prepare_road_bundle(
+                 active, edits, self._project_root, initialize_defaults=request.initialize_defaults)
+             with self._lock:
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py
+@@ -15,9 +15,12 @@
+ 
+ 
+ def bundle_identity(manifest):
+-    return content_hash({key: manifest[key] for key in (
++    identity = {key: manifest[key] for key in (
+         'source_sha256', 'config_sha256', 'map_sha256', 'xodr_sha256',
+-        'geometry_sha256', 'transform', 'generator', 'mesh_parameters')})
++        'geometry_sha256', 'transform', 'generator', 'mesh_parameters')}
++    if manifest['schema_version'] == 3:
++        identity.update(schema_version=3, domain='planning_sim/road-configuration')
++    return content_hash(identity)
+ 
+ 
+ def verify_road_manifest(manifest):
+@@ -34,7 +37,15 @@
+     from .road_config import RoadSetting
+     original=json.loads(Path(files['source_path']).read_text())
+     settings=json.loads(Path(files['config_path']).read_text())
+-    effective, normalized, _=derive_configuration(original,[RoadSetting(**v) for v in settings])
++    schema = manifest['schema_version']
++    fields = {'edge_id', 'left_count', 'right_count', 'lane_width'}
++    if schema == 3:
++        fields |= {'obstype', 'maxspeed'}
++    if (schema not in (2, 3) or not isinstance(settings, list)
++            or any(not isinstance(v, dict) or set(v) != fields for v in settings)):
++        raise MapBundleError('ROAD_CONFIG_SCHEMA_INVALID', 'configuration fields disagree with schema')
++    effective, normalized, _=derive_configuration(original,[RoadSetting(**v) for v in settings],
++        schema_version=schema, validate_edits=False)
+     if normalized!=settings or canonical_bytes(effective)!=Path(files['effective_path']).read_bytes():
+         raise MapBundleError('ROAD_PROVENANCE_MISMATCH', 'effective map is not the declared source/configuration')
+ 
+@@ -43,7 +54,7 @@
+     """Prepare a candidate, never changing the active pointer or a prior bundle."""
+     verify_activation(active)
+     old=json.loads(active.manifest_path.read_text())
+-    if initialize_defaults and old['schema_version']==2:
++    if initialize_defaults and old['schema_version'] in (2, 3):
+         raise MapBundleError('ROAD_ALREADY_INITIALIZED', 'initial defaults cannot replace an existing ET3 configuration')
+     source_path=Path(old['files'].get('source_path',old['files']['effective_path']))
+     source=source_path.read_bytes()
+@@ -56,7 +67,7 @@
+     effective_bytes=canonical_bytes(effective);config_bytes=canonical_bytes(settings)
+     geometry_bytes=canonical_bytes(geometry);xml_bytes=xml.encode()
+     sha=lambda value:hashlib.sha256(value).hexdigest()
+-    manifest=dict(schema_version=2,source_sha256=sha(source),config_sha256=sha(config_bytes),
++    manifest=dict(schema_version=3,source_sha256=sha(source),config_sha256=sha(config_bytes),
+         map_sha256=sha(effective_bytes),xodr_sha256=sha(xml_bytes),geometry_sha256=sha(geometry_bytes),
+         display_name=active.display_name,transform=old['transform'],generator=geometry['generator'],
+         mesh_parameters=geometry['mesh_parameters'],source=old.get('source',{}))
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/world_loader.py
+@@ -78,7 +78,7 @@
+     manifest_path = path.parent / "map_manifest.json"
+     if manifest_path.is_file():
+         manifest = json.loads(manifest_path.read_text())
+-        if manifest.get("schema_version") == 2:
++        if manifest.get("schema_version") in (2, 3):
+             from .map_bundle import load_activation
+             road_activation = load_activation(manifest_path)
+             if road_activation.xodr_path != path:
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/road_config.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_config.py
+@@ -2,7 +2,7 @@
+ from __future__ import annotations
+ 
+ import copy
+-from dataclasses import asdict, dataclass
++from dataclasses import asdict, dataclass, replace
+ import hashlib
+ import json
+ import math
+@@ -29,6 +29,10 @@
+     left_count: int
+     right_count: int
+     lane_width: float
++    # None means preserve the native property in a width-only edit. Readbacks
++    # carry the original values, including legacy values outside the edit range.
++    obstype: int | None = None
++    maxspeed: float | None = None
+ 
+     def __post_init__(self):
+         if not isinstance(self.edge_id, str) or not self.edge_id:
+@@ -51,11 +55,15 @@
+     def right_extent(self):
+         return (self.right_count + .5) * self.lane_width
+ 
+-    def as_dict(self):
+-        return asdict(self)
++    def as_dict(self, *, schema_version=3):
++        value = asdict(self)
++        if schema_version == 2:
++            del value['obstype']
++            del value['maxspeed']
++        return value
+ 
+     def reversed(self):
+-        return RoadSetting(self.edge_id, self.right_count, self.left_count, self.lane_width)
++        return replace(self, left_count=self.right_count, right_count=self.left_count)
+ 
+ 
+ def normal_edges(document):
+@@ -77,16 +85,26 @@
+     return edges
+ 
+ 
+-def read_settings(document):
++def read_settings(document, *, schema_version=3):
+     return {edge_id: RoadSetting(edge_id, f["properties"]["leftlanenum"],
+-                                f["properties"]["rightlanenum"], f["properties"]["lanewidth"])
++                                f["properties"]["rightlanenum"], f["properties"]["lanewidth"],
++                                f["properties"].get("obstype") if schema_version == 3 else None,
++                                f["properties"].get("maxspeed") if schema_version == 3 else None)
+             for edge_id, f in normal_edges(document).items()}
+ 
+ 
+-def derive_configuration(document, edits, *, initialize_defaults=False):
+-    """Return a copy changing only the three native fields; never repair topology."""
+-    previous = read_settings(document)
+-    settings = {k: RoadSetting(k, 1, 1, 1.5) if initialize_defaults else v
++def derive_configuration(document, edits, *, initialize_defaults=False,
++                         schema_version=3, validate_edits=True):
++    """Change explicit native fields only. Schema 2 retains its exact old format.
++
++    validate_edits=False is only for reconstructing an immutable bundle's full
++    snapshot; it preserves legacy property values instead of treating them as
++    new editor requests. Hash and complete source reconstruction remain required.
++    """
++    if schema_version not in (2, 3):
++        raise RoadConfigError('ROAD_SCHEMA_INVALID', 'unsupported road configuration schema')
++    previous = read_settings(document, schema_version=schema_version)
++    settings = {k: replace(v, left_count=1, right_count=1, lane_width=1.5) if initialize_defaults else v
+                 for k, v in previous.items()}
+     seen = set()
+     for edit in edits:
+@@ -96,16 +114,34 @@
+             raise RoadConfigError("DUPLICATE_EDIT", edit.edge_id)
+         if edit.edge_id not in settings:
+             raise RoadConfigError("UNKNOWN_EDGE", edit.edge_id)
++        if schema_version == 2 and (edit.obstype is not None or edit.maxspeed is not None):
++            raise RoadConfigError('ROAD_SCHEMA_INVALID', 'schema 2 only contains widths')
++        if validate_edits and edit.obstype is not None:
++            if type(edit.obstype) is not int or edit.obstype not in (0, 1, 2):
++                raise RoadConfigError('OBSTYPE_INVALID', 'new mode must be 0, 1 or 2')
++        if validate_edits and edit.maxspeed is not None:
++            if (isinstance(edit.maxspeed, bool) or not isinstance(edit.maxspeed, (int, float))
++                    or not math.isfinite(edit.maxspeed) or not .1 <= edit.maxspeed <= 8.0):
++                raise RoadConfigError('MAXSPEED_INVALID', 'new maxspeed must be finite in [0.1, 8.0] m/s')
+         seen.add(edit.edge_id)
+-        settings[edit.edge_id] = edit
++        old = settings[edit.edge_id]
++        settings[edit.edge_id] = replace(edit,
++            obstype=old.obstype if edit.obstype is None else edit.obstype,
++            maxspeed=old.maxspeed if edit.maxspeed is None else edit.maxspeed)
+     effective = copy.deepcopy(document)
+     for edge_id, feature in normal_edges(effective).items():
+         value = settings[edge_id]
+         feature["properties"].update(leftlanenum=value.left_count,
+                                      rightlanenum=value.right_count, lanewidth=value.lane_width)
+-    preview = [{"before": previous[k].as_dict(), "candidate": settings[k].as_dict(),
++        if schema_version == 3:
++            for field in ('obstype', 'maxspeed'):
++                native = getattr(value, field)
++                if native is not None:
++                    feature['properties'][field] = native
++    preview = [{"before": previous[k].as_dict(schema_version=schema_version),
++                "candidate": settings[k].as_dict(schema_version=schema_version),
+                 "left_extent_m": settings[k].left_extent,
+                 "right_extent_m": settings[k].right_extent,
+                 "total_width_m": settings[k].left_extent + settings[k].right_extent}
+                for k in sorted(settings)]
+-    return effective, [settings[k].as_dict() for k in sorted(settings)], preview
++    return effective, [settings[k].as_dict(schema_version=schema_version) for k in sorted(settings)], preview
+--- before/ws/src/carla_sim_adapter/test/test_road_config.py
++++ ws/src/carla_sim_adapter/test/test_road_config.py
+@@ -252,3 +252,41 @@
+     data['features'][2]['geometry']['coordinates'][0]=[.500001,0]
+     with pytest.raises(RoadConfigError,match='l_1'):
+         build_road_world(data,0,0)
++
++
++@pytest.mark.parametrize('field,value,code', [
++    ('obstype',3,'OBSTYPE_INVALID'),('obstype',True,'OBSTYPE_INVALID'),
++    ('maxspeed',0,'MAXSPEED_INVALID'),('maxspeed',-.1,'MAXSPEED_INVALID'),
++    ('maxspeed',.099,'MAXSPEED_INVALID'),('maxspeed',8.01,'MAXSPEED_INVALID'),
++    ('maxspeed',math.nan,'MAXSPEED_INVALID'),('maxspeed',math.inf,'MAXSPEED_INVALID'),
++    ('maxspeed',True,'MAXSPEED_INVALID')])
++def test_explicit_behavior_edit_rejects_without_mutating_source(field,value,code):
++    data=_feature_collection();before=copy.deepcopy(data)
++    with pytest.raises(RoadConfigError) as error:
++        derive_configuration(data,[RoadSetting('l_1',1,1,1.5,**{field:value})])
++    assert error.value.code==code and data==before
++
++
++def test_behavior_edit_preserves_other_edges_and_all_unrelated_fields():
++    from carla_sim_adapter.road_config import read_settings
++    data=_feature_collection();other=copy.deepcopy(data['features'][2])
++    other['properties']['id']='other';other['properties']['maxspeed']=12
++    other['properties']['obstype']=3;data['features'].append(other)
++    before=copy.deepcopy(data)
++    effective,settings,_=derive_configuration(data,[RoadSetting('l_1',0,0,1,1,.4)])
++    p=effective['features'][2]['properties'];assert (p['obstype'],p['maxspeed'])==(1,.4)
++    p.update(obstype=0,maxspeed=1.0);assert effective==before and data==before
++    old=read_settings(data)['other']
++    effective,_,_=derive_configuration(data,[RoadSetting('other',2,0,1)])
++    assert effective['features'][-1]['properties']['maxspeed']==12
++    assert effective['features'][-1]['properties']['obstype']==3
++    assert old.reversed().obstype==3 and old.reversed().maxspeed==12
++    initialized,_,_=derive_configuration(data,[],initialize_defaults=True)
++    assert initialized['features'][-1]['properties']['maxspeed']==12
++    assert initialized['features'][-1]['properties']['obstype']==3
++
++
++def test_legacy_schema_keeps_exact_four_fields():
++    data=_feature_collection();effective,settings,_=derive_configuration(data,[],schema_version=2)
++    assert set(settings[0])=={'edge_id','left_count','right_count','lane_width'}
++    assert effective==data
+--- before/ws/src/carla_sim_adapter/test/test_world_loader.py
++++ ws/src/carla_sim_adapter/test/test_world_loader.py
+@@ -61,3 +61,31 @@
+         load_opendrive_world(
+             _Carla, tmp_path / "missing.xodr", "127.0.0.1", 2000, 1.0
+         )
++
++
++@pytest.mark.parametrize('wrong_world',[False,True])
++def test_v3_road_world_uses_declared_mesh_and_verifies_actual_hash(tmp_path,wrong_world):
++    import json
++    from carla_sim_adapter.map_bundle import prepare_map_bundle
++    from carla_sim_adapter.road_bundle import prepare_road_bundle
++    from test_map_import import _feature_collection, _write_map
++    active=prepare_map_bundle(_write_map(tmp_path,_feature_collection()),tmp_path/'project')
++    road,_,_=prepare_road_bundle(active,[],tmp_path/'project',initialize_defaults=True)
++    manifest=json.loads(road.manifest_path.read_text());seen={}
++    class Map:
++        name='Carla/Maps/OpenDriveMap'
++        def to_opendrive(self):return 'wrong' if wrong_world else road.xodr_path.read_text()
++    class World:
++        def get_map(self):return Map()
++    class Client(_Client):
++        def generate_opendrive_world(self,content,parameters):
++            seen.update(parameters.kwargs)
++            return World()
++    class Carla(_Carla):pass
++    Carla.Client=Client
++    if wrong_world:
++        with pytest.raises(RuntimeError,match='does not match'):
++            load_opendrive_world(Carla,road.xodr_path,'127.0.0.1',2000,1)
++    else:
++        assert load_opendrive_world(Carla,road.xodr_path,'127.0.0.1',2000,1)['status']=='loaded'
++    assert seen==manifest['mesh_parameters']
+--- before/ws/src/carla_sim_adapter/test/test_road_bundle.py
++++ ws/src/carla_sim_adapter/test/test_road_bundle.py
+@@ -1,4 +1,5 @@
+ import json
++from pathlib import Path
+ 
+ import pytest
+ 
+@@ -83,3 +84,64 @@
+     value['schema_version']=3;value['map']['world_sha256']='0'*64
+     path.write_text(json.dumps(value))
+     with pytest.raises(SceneError,match='exact saved road bundle'):SceneStore.load(path)
++
++
++def test_v3_attribute_only_edit_changes_identity_but_not_physical_world(tmp_path):
++    _,_,road=candidate(tmp_path)
++    updated,_,_=prepare_road_bundle(road,[RoadSetting('l_1',1,1,1.5,1,.4)],tmp_path/'project')
++    assert updated.bundle_id!=road.bundle_id and updated.map_sha256!=road.map_sha256
++    assert updated.xodr_sha256==road.xodr_sha256
++    assert json.loads(updated.manifest_path.read_text())['schema_version']==3
++    properties=json.loads(updated.effective_path.read_text())['features'][2]['properties']
++    assert (properties['obstype'],properties['maxspeed'])==(1,.4)
++    with pytest.raises(MapBundleError,match='initial defaults'):
++        prepare_road_bundle(updated,[],tmp_path/'project',initialize_defaults=True)
++
++
++def test_schema_downgrade_does_not_reuse_v3_identity(tmp_path):
++    _,_,road=candidate(tmp_path)
++    value=json.loads(road.manifest_path.read_text());value['schema_version']=2
++    road.manifest_path.write_text(json.dumps(value))
++    with pytest.raises(MapBundleError,match='identity'):
++        load_activation(road.manifest_path)
++
++
++def test_old_v2_four_field_bundle_reads_and_upgrades_without_rewriting(tmp_path):
++    from carla_sim_adapter.road_bundle import bundle_identity
++    from carla_sim_adapter.road_config import canonical_bytes, content_hash
++    _,_,road=candidate(tmp_path)
++    manifest=json.loads(road.manifest_path.read_text())
++    config=Path(manifest['files']['config_path'])
++    values=json.loads(config.read_text())
++    for v in values:
++        del v['obstype'];del v['maxspeed']
++    config.write_bytes(canonical_bytes(values))
++    manifest['schema_version']=2;manifest['config_sha256']=content_hash(values)
++    manifest['bundle_id']=bundle_identity(manifest)
++    road.manifest_path.write_bytes(canonical_bytes(manifest))
++    old=load_activation(road.manifest_path)
++    before={p:p.read_bytes() for p in old.manifest_path.parent.iterdir() if p.is_file()}
++    new,_,_=prepare_road_bundle(old,[RoadSetting('l_1',1,1,1.5,2,.2)],tmp_path/'project')
++    assert json.loads(new.manifest_path.read_text())['schema_version']==3
++    assert all(p.read_bytes()==v for p,v in before.items())
++    assert load_activation(old.manifest_path)==old
++
++
++def test_schema_one_cannot_hide_road_bundle_by_removing_identity(tmp_path):
++    _,_,road=candidate(tmp_path)
++    value=json.loads(road.manifest_path.read_text());value['schema_version']=1
++    del value['bundle_id'];road.manifest_path.write_text(json.dumps(value))
++    with pytest.raises(MapBundleError,match='downgrade'):
++        load_activation(road.manifest_path)
++
++
++def test_v3_config_requires_all_six_snapshot_fields(tmp_path):
++    from carla_sim_adapter.road_bundle import bundle_identity
++    from carla_sim_adapter.road_config import canonical_bytes, content_hash
++    _,_,road=candidate(tmp_path)
++    manifest=json.loads(road.manifest_path.read_text());config=Path(manifest['files']['config_path'])
++    values=json.loads(config.read_text());del values[0]['maxspeed']
++    config.write_bytes(canonical_bytes(values));manifest['config_sha256']=content_hash(values)
++    manifest['bundle_id']=bundle_identity(manifest);road.manifest_path.write_bytes(canonical_bytes(manifest))
++    with pytest.raises(MapBundleError,match='fields disagree'):
++        load_activation(road.manifest_path)
+--- before/ws/src/carla_sim_adapter/test/test_road_services.py
++++ ws/src/carla_sim_adapter/test/test_road_services.py
+@@ -88,3 +88,22 @@
+     assert not status_is_ready(status,road,7)
+     status.world_sha256=road.xodr_sha256
+     assert status_is_ready(status,road,7)
++
++
++def test_native_properties_readback_and_explicit_flags(tmp_path):
++    fake=backend(tmp_path)
++    # The real imported map contains integer maxspeed literals too.
++    from carla_sim_adapter.road_config import RoadSetting
++    wire=MapSwitchSupervisor._road_message(RoadSetting('integer',0,0,1,0,8))
++    assert wire.maxspeed==8.0 and not wire.set_obstype and not wire.set_maxspeed
++    base=RoadSegmentConfig(edge_id='l_1',left_count=0,right_count=0,lane_width=1.0,
++                           obstype=2,maxspeed=.4)
++    untouched=preview(fake,edits=[base]);assert untouched.success
++    assert untouched.candidate[0].obstype==0 and untouched.candidate[0].maxspeed==1.0
++    base.set_obstype=True;base.set_maxspeed=True
++    changed=preview(fake,edits=[base]);assert changed.success
++    assert changed.candidate[0].obstype==2 and changed.candidate[0].maxspeed==.4
++    assert not changed.candidate[0].set_obstype and not changed.candidate[0].set_maxspeed
++    base.maxspeed=0.0
++    failed=preview(fake,edits=[base])
++    assert not failed.success and failed.error_code=='MAXSPEED_INVALID' and fake._road_candidate is None
+--- before/ws/src/carla_sim_rviz_panel/CMakeLists.txt
++++ ws/src/carla_sim_rviz_panel/CMakeLists.txt
+@@ -38,6 +38,9 @@
+ pluginlib_export_plugin_description_file(rviz_common plugin_description.xml)
+ 
+ if(BUILD_TESTING)
++  add_executable(road_interaction_probe test/road_interaction_probe.cpp)
++  target_link_libraries(road_interaction_probe ${PROJECT_NAME} Qt5::Widgets)
++  ament_target_dependencies(road_interaction_probe rclcpp rviz_common rviz_rendering carla_sim_msgs)
+   add_executable(obstacle_tool_probe test/obstacle_tool_probe.cpp)
+   target_link_libraries(obstacle_tool_probe ${PROJECT_NAME} Qt5::Widgets)
+   ament_target_dependencies(obstacle_tool_probe rclcpp rviz_common rviz_rendering carla_sim_msgs)
+--- before/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
++++ ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp
+@@ -93,7 +93,11 @@
+   void previewRoads();
+   void applyRoads();
+   void selectRoad();
++  void refreshRoadDetails();
+   void editRoad();
++  void editRoadProperties(bool mode, bool speed);
++  void useRoadTool();
++  void clearRoads();
+   void refreshRoadMarkers();
+   void invalidateRoadCandidate();
+   void roadFeedback(visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr feedback);
+@@ -101,6 +105,11 @@
+   QSpinBox * road_left_{nullptr};
+   QSpinBox * road_right_{nullptr};
+   QLineEdit * road_width_{nullptr};
++  QComboBox * road_mode_{nullptr};
++  QLineEdit * road_speed_{nullptr};
++  QComboBox * road_candidates_{nullptr};
++  QLabel * road_tool_label_{nullptr};
++  bool road_speed_valid_{true};
+   QCheckBox * road_initialize_{nullptr};
+   QLabel * road_info_{nullptr};
+   QPushButton * road_preview_{nullptr};
+--- before/ws/src/carla_sim_rviz_panel/src/road_editor.cpp
++++ ws/src/carla_sim_rviz_panel/src/road_editor.cpp
+@@ -24,6 +24,8 @@
+ #include "rviz_common/view_manager.hpp"
+ #include "rviz_common/view_controller.hpp"
+ #include "rviz_common/render_panel.hpp"
++#include "rviz_common/tool.hpp"
++#include "rviz_common/tool_manager.hpp"
+ 
+ namespace carla_sim_rviz_panel
+ {
+@@ -33,6 +35,14 @@
+   auto * form = new QFormLayout(box);
+   auto * read = new QPushButton("读取当前道路 / 撤销候选", box);
+   form->addRow(read);
++  auto * pick = new QPushButton("点选道路", box);
++  pick->setObjectName("road_pick_button");
++  form->addRow(pick);
++  road_tool_label_ = new QLabel("点击“点选道路”后，直接点击绿色中心线。", box);
++  road_tool_label_->setWordWrap(true); form->addRow(road_tool_label_);
++  connect(pick, &QPushButton::clicked, this, [this]() {
++    useRoadTool(); if (road_bundle_id_.empty()) {readRoads();}
++  });
+   auto * views = new QHBoxLayout();
+   auto * whole = new QPushButton("查看全图", box);
+   auto * selected = new QPushButton("定位所选路段", box);
+@@ -44,11 +54,40 @@
+   road_edge_->setMinimumWidth(0);
+   road_edge_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+   form->addRow("点击道路或选择路段", road_edge_);
++  road_candidates_ = new QComboBox(box); road_candidates_->setVisible(false);
++  road_candidates_->setObjectName("road_candidates");
++  form->addRow(road_candidates_);
++  connect(road_candidates_, qOverload<int>(&QComboBox::activated), this, [this](int index) {
++    if (index < 0 || road_epoch_ != scene_epoch_) {return;}
++    const auto id = road_candidates_->itemData(index);
++    road_candidates_->hide(); road_edge_->setCurrentIndex(road_edge_->findData(id));
++  });
+   road_left_ = new QSpinBox(box); road_left_->setRange(0, 255);
+   road_right_ = new QSpinBox(box); road_right_->setRange(0, 255);
+   road_width_ = new QLineEdit("1.5", box);
+   form->addRow("左侧数量", road_left_); form->addRow("右侧数量", road_right_);
+   form->addRow("共用车道宽度（米）", road_width_);
++  road_mode_ = new QComboBox(box);
++  road_mode_->addItem("避停", 0);
++  road_mode_->addItem("自由绕障（道路内横向绕障）", 1);
++  road_mode_->addItem("路网绕障（独立行为待验证）", 2);
++  road_mode_->setToolTip("原生模式 0/2 的局部停车分支相同；模式 1 满足速度条件后进入横向绕障。能力以验证记录为准。");
++  form->addRow("绕障模式", road_mode_);
++  road_speed_ = new QLineEdit(box); road_speed_->setObjectName("road_maxspeed");
++  road_speed_->setToolTip("路段上限，非恒定目标速度。新编辑范围 0.1～8 m/s；其他原生约束仍生效。旧值不自动修改。");
++  auto * speed_row = new QHBoxLayout(); speed_row->addWidget(road_speed_);
++  for (const double delta : {-.05, .05}) {
++    auto * step = new QPushButton(delta < 0 ? "−0.05" : "+0.05", box);
++    speed_row->addWidget(step);
++    connect(step, &QPushButton::clicked, this, [this, delta]() {
++      if (!road_speed_->isEnabled()) {return;}
++      bool ok = false; const double value = road_speed_->text().toDouble(&ok);
++      if (!ok || !std::isfinite(value) || value+delta < .1-1e-12 || value+delta > 8+1e-12) {return;}
++      road_speed_->setText(QString::number(std::clamp(value+delta, .1, 8.0), 'g', 15));
++      editRoadProperties(false, true);
++    });
++  }
++  form->addRow("最大速度（m/s）", speed_row);
+   road_initialize_ = new QCheckBox("首次初始化全图：左右各 1，共用 1.5 m", box);
+   form->addRow(road_initialize_);
+   road_info_ = new QLabel("先读取道路；选择后显示方向、当前值与候选值。", box);
+@@ -66,11 +105,36 @@
+   connect(road_right_, qOverload<int>(&QSpinBox::valueChanged), this, [this](int) {editRoad();});
+   connect(road_width_, &QLineEdit::textEdited, this, [this](const QString &) {invalidateRoadCandidate();});
+   connect(road_width_, &QLineEdit::editingFinished, this, &ScenePanel::editRoad);
++  connect(road_mode_, qOverload<int>(&QComboBox::activated), this, [this](int) {editRoadProperties(true, false);});
++  connect(road_speed_, &QLineEdit::textEdited, this, [this](const QString &) {editRoadProperties(false, true);});
+   connect(road_initialize_, &QCheckBox::toggled, this, [this](bool) {
+     if (!road_populating_) {invalidateRoadCandidate(); selectRoad();}
+   });
+   connect(road_preview_, &QPushButton::clicked, this, &ScenePanel::previewRoads);
+   connect(road_apply_, &QPushButton::clicked, this, &ScenePanel::applyRoads);
++}
++
++void ScenePanel::useRoadTool()
++{
++  if (!getDisplayContext()) {return;}
++  auto * manager = getDisplayContext()->getToolManager();
++  rviz_common::Tool * interact = nullptr;
++  for (int i=0; i<manager->numTools(); ++i) {
++    if (manager->getTool(i)->getClassId() == "rviz_default_plugins/Interact") {interact=manager->getTool(i); break;}
++  }
++  if (!interact) {interact=manager->addTool("rviz_default_plugins/Interact");}
++  if (interact) {manager->setDefaultTool(interact); manager->setCurrentTool(interact);}
++}
++
++void ScenePanel::clearRoads()
++{
++  invalidateRoadCandidate(); ++road_read_sequence_;
++  road_bundle_id_.clear(); road_source_sha256_.clear(); road_epoch_=0;
++  road_settings_.clear(); road_edits_.clear(); road_points_.clear(); road_directions_.clear();
++  road_populating_=true; road_edge_->clear(); road_candidates_->clear(); road_candidates_->hide();
++  road_width_->clear(); road_speed_->clear(); road_mode_->setCurrentIndex(-1);
++  road_populating_=false; road_speed_valid_=true;
++  road_info_->setText("地图版本已变化，请读取当前道路。旧选择与候选已清除。");
+ }
+ 
+ void ScenePanel::focusRoadView(bool whole_map)
+@@ -117,6 +181,7 @@
+ 
+ void ScenePanel::readRoads()
+ {
++  useRoadTool();
+   invalidateRoadCandidate();
+   if (!road_get_client_ || !road_get_client_->service_is_ready()) {
+     appendLog("道路配置服务尚未就绪"); return;
+@@ -135,7 +200,7 @@
+           for (const auto & item : road_points_) {marker_server_->erase("road_" + item.first);}
+           marker_server_->erase("road_preview");
+         }
+-        road_populating_ = true;
++        road_populating_ = true; road_candidates_->clear(); road_candidates_->hide();
+         road_settings_.clear(); road_edits_.clear(); road_points_.clear(); road_directions_.clear(); road_edge_->clear();
+         road_bundle_id_ = response->bundle_id; road_epoch_ = response->scene_epoch;
+         road_source_sha256_ = response->source_sha256; road_initialized_ = response->initialized;
+@@ -181,7 +246,10 @@
+ {
+   if (road_populating_) {return;}
+   const auto id = road_edge_->currentData().toString().toStdString();
+-  if (!road_settings_.count(id)) {return;}
++  if (!road_settings_.count(id) || road_epoch_ != scene_epoch_) {
++    invalidateRoadCandidate(); refreshRoadMarkers(); updateEditingEnabled(editable_); return;
++  }
++  road_candidates_->hide();
+   const auto old = road_settings_.at(id);
+   auto value = old;
+   if (road_initialize_->isChecked()) {value.left_count = 1; value.right_count = 1; value.lane_width = 1.5;}
+@@ -189,7 +257,23 @@
+   road_populating_ = true;
+   road_left_->setValue(value.left_count); road_right_->setValue(value.right_count);
+   road_width_->setText(QString::number(value.lane_width, 'g', 17));
++  while (road_mode_->count() > 3) {road_mode_->removeItem(3);}
++  int mode_index=road_mode_->findData(value.obstype);
++  if (mode_index < 0) {road_mode_->addItem(QString("原值 %1（未支持，只读保留）").arg(value.obstype), value.obstype); mode_index=3;}
++  road_mode_->setCurrentIndex(mode_index);
++  road_speed_->setText(QString::number(value.maxspeed, 'g', 17)); road_speed_valid_=true;
+   road_populating_ = false;
++  refreshRoadDetails();
++}
++
++void ScenePanel::refreshRoadDetails()
++{
++  const auto id = road_edge_->currentData().toString().toStdString();
++  if (!road_settings_.count(id)) {return;}
++  const auto old = road_settings_.at(id);
++  auto value = old;
++  if (road_initialize_->isChecked()) {value.left_count=1; value.right_count=1; value.lane_width=1.5;}
++  if (road_edits_.count(id)) {value=road_edits_.at(id);}
+   const double left = (value.left_count+.5)*value.lane_width, right = (value.right_count+.5)*value.lane_width;
+   const QString current_source = road_initialized_ ?
+     "后台回读的已生效道路配置 / 有效图原生字段" :
+@@ -203,29 +287,70 @@
+     QString("\n当前值来源：%1\n源图 %2 | 版本 %3 | epoch %4\n候选值来源：%5")
+     .arg(current_source).arg(QString::fromStdString(road_source_sha256_).left(12))
+     .arg(QString::fromStdString(road_bundle_id_).left(12)).arg(road_epoch_).arg(candidate_source));
++  road_info_->setText(road_info_->text() + QString("\n已生效：模式 %1 / 最大速度 %2 m/s\n候选：模式 %3 / 最大速度 %4 m/s\n上限不等于目标速度；其他原生速度约束仍生效。")
++    .arg(old.obstype).arg(old.maxspeed,0,'g',17).arg(value.obstype).arg(value.maxspeed,0,'g',17));
+   road_info_->setToolTip(QString("源图 SHA256：%1\n道路版本：%2\n场景 epoch：%3")
+     .arg(QString::fromStdString(road_source_sha256_))
+     .arg(QString::fromStdString(road_bundle_id_)).arg(road_epoch_));
+   refreshRoadMarkers();
++  updateEditingEnabled(editable_);
+ }
+ 
+ void ScenePanel::editRoad()
+ {
+   if (road_populating_) {return;}
++  if (!road_speed_valid_) {
++    invalidateRoadCandidate(); road_info_->setText("请先修正无效速度，或读取当前道路撤销编辑。宽度输入尚未提交。"); return;
++  }
+   const auto id = road_edge_->currentData().toString().toStdString();
+   if (!road_settings_.count(id)) {return;}
+-  auto value = road_settings_.at(id);
++  auto value = road_edits_.count(id) ? road_edits_.at(id) : road_settings_.at(id);
+   bool valid = false; const double width = road_width_->text().toDouble(&valid);
+   if (!valid || !std::isfinite(width) || width <= 0) {
+     invalidateRoadCandidate(); road_info_->setText("共用宽度必须为有限正数（米）。"); return;
+   }
+   value.left_count = road_left_->value(); value.right_count = road_right_->value(); value.lane_width = width;
+-  road_edits_[id] = value; invalidateRoadCandidate(); selectRoad();
++  road_edits_[id] = value; invalidateRoadCandidate(); refreshRoadDetails();
++}
++
++void ScenePanel::editRoadProperties(bool mode, bool speed)
++{
++  if (road_populating_) {return;}
++  const auto id=road_edge_->currentData().toString().toStdString();
++  if (!road_settings_.count(id) || road_epoch_ != scene_epoch_) {return;}
++  invalidateRoadCandidate();
++  auto value=road_edits_.count(id) ? road_edits_.at(id) : road_settings_.at(id);
++  // The controls already represent initialization plus per-edge edits. Use the
++  // same candidate widths that are visible instead of reverting to native ones.
++  bool width_ok=false; const double width=road_width_->text().toDouble(&width_ok);
++  width_ok=width_ok && std::isfinite(width) && width>0;
++  if (width_ok) {
++    value.left_count=road_left_->value(); value.right_count=road_right_->value(); value.lane_width=width;
++  }
++  if (mode) {
++    const int selected=road_mode_->currentData().toInt();
++    if (selected < 0 || selected > 2) {return;}
++    value.obstype=selected; value.set_obstype=true;
++  }
++  if (speed) {
++    bool ok=false; const double number=road_speed_->text().toDouble(&ok);
++    road_speed_valid_=ok && std::isfinite(number) && number>=.1 && number<=8;
++    if (!road_speed_valid_) {
++      road_info_->setText("最大速度新编辑必须为 0.1～8 m/s 的有限数值；当前输入未提交。");
++      updateEditingEnabled(editable_); return;
++    }
++    value.maxspeed=number; value.set_maxspeed=true;
++  }
++  road_edits_[id]=value;
++  refreshRoadDetails();
++  if (!width_ok) {road_info_->setText("模式/速度草稿已保留；共用宽度必须为有限正数，修正后才能预览。");}
++  updateEditingEnabled(editable_);
+ }
+ 
+ void ScenePanel::previewRoads()
+ {
+   invalidateRoadCandidate();
++  if (road_edge_->currentIndex() < 0 || road_epoch_ != scene_epoch_ || !road_speed_valid_) {return;}
+   bool valid = false; const double width = road_width_->text().toDouble(&valid);
+   if (!valid || !std::isfinite(width) || width <= 0) {appendLog("共用宽度必须为有限正数（米）。"); return;}
+   if (road_bundle_id_.empty() || !road_preview_client_ || !road_preview_client_->service_is_ready()) {
+@@ -255,6 +380,7 @@
+ 
+ void ScenePanel::applyRoads()
+ {
++  if (road_edge_->currentIndex() < 0 || road_epoch_ != scene_epoch_ || !road_speed_valid_) {return;}
+   if (road_candidate_id_.empty() || !road_apply_client_ || !road_apply_client_->service_is_ready()) {return;}
+   auto request = std::make_shared<carla_sim_msgs::srv::ApplyRoadConfiguration::Request>();
+   request->expected_epoch = road_epoch_; request->expected_bundle_id = road_bundle_id_;
+@@ -323,7 +449,8 @@
+ 
+ void ScenePanel::roadFeedback(visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr feedback)
+ {
+-  if (feedback->event_type != feedback->BUTTON_CLICK || !editable_ || map_switch_active_) {return;}
++  if (feedback->event_type != feedback->BUTTON_CLICK || !editable_ || map_switch_active_ ||
++      road_epoch_ != scene_epoch_ || road_bundle_id_.empty() || feedback->marker_name.rfind("road_",0) != 0) {return;}
+   const auto clicked = feedback->marker_name.substr(5);
+   std::vector<std::string> candidates;
+   if (feedback->mouse_point_valid) {
+@@ -340,11 +467,15 @@
+     }
+   }
+   if (candidates.empty() && road_points_.count(clicked)) {candidates.push_back(clicked);}
+-  road_populating_ = true; road_edge_->clear();
+-  for (const auto & id : candidates) {road_edge_->addItem(QString::fromStdString(id) + " | " + road_directions_[id], QString::fromStdString(id));}
+-  if (candidates.size() > 1) {road_edge_->setCurrentIndex(-1);}
+-  road_populating_ = false;
+-  if (candidates.size() > 1) {road_info_->setText("此处有多条候选边，请从上方列表选择，未自动选边。");}
+-  else {selectRoad();}
++  invalidateRoadCandidate(); road_candidates_->clear();
++  if (candidates.size() > 1) {
++    road_populating_=true; road_edge_->setCurrentIndex(-1); road_populating_=false;
++    for (const auto & id : candidates) {road_candidates_->addItem(QString::fromStdString(id)+" | "+road_directions_[id],QString::fromStdString(id));}
++    road_candidates_->setCurrentIndex(-1); road_candidates_->show();
++    road_info_->setText("此处有多条候选边，请选择确认；当前没有选中道路，不能应用。");
++    refreshRoadMarkers(); updateEditingEnabled(editable_);
++  } else if (candidates.size() == 1) {
++    road_candidates_->hide(); road_edge_->setCurrentIndex(road_edge_->findData(QString::fromStdString(candidates.front()))); selectRoad();
++  }
+ }
+ }  // namespace carla_sim_rviz_panel
+--- before/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
++++ ws/src/carla_sim_rviz_panel/src/scene_panel.cpp
+@@ -16,6 +16,7 @@
+ #include <QDoubleSpinBox>
+ 
+ #include <QComboBox>
++#include <QCheckBox>
+ #include <QFileDialog>
+ #include <QFormLayout>
+ #include <QGroupBox>
+@@ -269,6 +270,14 @@
+   connect(browse_map, &QPushButton::clicked, this, &ScenePanel::chooseMap);
+   connect(import_button_, &QPushButton::clicked, this, &ScenePanel::importMap);
+   buildRoadUi(map_page);
++  connect(tabs, &QTabWidget::currentChanged, this, [this](int index) {
++    if (!getDisplayContext()) {return;}
++    if (index == 1) {useRoadTool(); if (road_bundle_id_.empty()) {readRoads();}}
++    else if (index == 2 && obstacle_tool_) {
++      auto * manager=getDisplayContext()->getToolManager();
++      manager->setDefaultTool(obstacle_tool_); manager->setCurrentTool(obstacle_tool_);
++    }
++  });
+ 
+   auto * pose_box = new QGroupBox("车辆与目标", this);
+   auto * pose_layout = new QFormLayout(pose_box);
+@@ -299,6 +308,13 @@
+   obstacle_form->addRow(hint);
+   fold_summaries_["obstacle"] = addFoldedSection(obstacle_page, obstacle_box);
+   connect(marker_button_, &QPushButton::clicked, this, &ScenePanel::createObstacleMarker);
++  auto * edit_obstacle=new QPushButton("选择 / 编辑已有障碍", obstacle_box);
++  obstacle_form->addRow(edit_obstacle);
++  connect(edit_obstacle, &QPushButton::clicked, this, [this]() {
++    if (!getDisplayContext() || !obstacle_tool_) {return;}
++    auto * manager=getDisplayContext()->getToolManager();
++    manager->setDefaultTool(obstacle_tool_); manager->setCurrentTool(obstacle_tool_);
++  });
+ 
+   auto * task_box = new QGroupBox("任务", this);
+   auto * task_layout = new QHBoxLayout(task_box);
+@@ -350,6 +366,13 @@
+   connectRos();
+   QTimer::singleShot(0, this, [this]() {
+   auto * manager = getDisplayContext()->getToolManager();
++  connect(manager, &rviz_common::ToolManager::toolChanged, this, [this](rviz_common::Tool * tool) {
++    const auto name=tool ? tool->getClassId() : QString();
++    road_tool_label_->setText(name=="rviz_default_plugins/Interact" ?
++      "当前：道路点选。点击中心线；交叉处请选择候选边。" :
++      name=="carla_sim_rviz_panel/ObstacleTool" ? "当前：障碍编辑。选路请点击“点选道路”。" :
++      "当前："+(tool ? tool->getName() : QString("无工具"))+"。选路请点击“点选道路”。");
++  });
+   for (int index=0; index<manager->numTools(); ++index) {
+     if (auto * tool=dynamic_cast<ObstacleTool *>(manager->getTool(index))) {obstacle_tool_=tool;break;}
+   }
+@@ -444,7 +467,9 @@
+   cancel_client_ = node_->create_client<carla_sim_msgs::srv::CancelTask>("/sim/cancel_task");
+ 
+   marker_server_ = std::make_shared<interactive_markers::InteractiveMarkerServer>(
+-    "/sim/obstacle_marker", node_);
++    // A mouse release publishes BUTTON_CLICK followed by pose/up feedback.
++    // Keep that short burst so the server cannot overwrite the discrete click.
++    "/sim/obstacle_marker", node_, rclcpp::QoS(100), rclcpp::QoS(10));
+   connectRoadRos();
+   appendLog("面板 ROS 接口已初始化；等待后端状态");
+ }
+@@ -862,8 +887,7 @@
+   const auto previous_epoch = scene_epoch_;
+   scene_epoch_ = message.scene_epoch;
+   if (previous_epoch != 0 && message.scene_epoch != previous_epoch) {
+-    invalidateRoadCandidate();
+-    road_bundle_id_.clear();
++    clearRoads();
+     have_initial_candidate_ = false;
+     have_goal_candidate_ = false;
+     task_id_.clear();
+@@ -981,9 +1005,12 @@
+ {
+   const bool can_edit = enabled && !map_switch_active_;
+   if (road_preview_) {
+-    road_preview_->setEnabled(can_edit && !road_bundle_id_.empty());
+-    road_apply_->setEnabled(can_edit && !road_candidate_id_.empty());
+-    road_left_->setEnabled(can_edit); road_right_->setEnabled(can_edit); road_width_->setEnabled(can_edit);
++    const bool selected=can_edit && road_epoch_==scene_epoch_ && !road_bundle_id_.empty() && road_edge_->currentIndex()>=0;
++    road_preview_->setEnabled(selected && road_speed_valid_);
++    road_apply_->setEnabled(selected && road_speed_valid_ && !road_candidate_id_.empty());
++    road_left_->setEnabled(selected); road_right_->setEnabled(selected); road_width_->setEnabled(selected);
++    road_mode_->setEnabled(selected); road_speed_->setEnabled(selected);
++    road_initialize_->setEnabled(can_edit && !road_bundle_id_.empty() && !road_initialized_);
+   }
+   fold_summaries_["pose"]->setText(can_edit ? "可编辑候选；应用后回读" : "编辑锁定");
+   if (map_switch_active_) {
+--- before/ws/src/messages/carla_sim_msgs/msg/RoadSegmentConfig.msg
++++ ws/src/messages/carla_sim_msgs/msg/RoadSegmentConfig.msg
+@@ -2,3 +2,10 @@
+ uint8 left_count
+ uint8 right_count
+ float64 lane_width
++# Native map properties; readbacks contain actual values, not editor defaults.
++uint8 obstype
++float64 maxspeed
++# Preview requests change these properties only when explicitly requested.
++# Get/Preview response snapshots leave both flags false.
++bool set_obstype
++bool set_maxspeed
+--- /dev/null
++++ ws/src/carla_sim_rviz_panel/test/road_interaction_probe.cpp
+@@ -0,0 +1,119 @@
++// Isolated protocol/viewport test. Synthetic configuration peer; no CARLA claims.
++#include "carla_sim_rviz_panel/scene_panel.hpp"
++#include <QApplication>
++#include <QCheckBox>
++#include <QComboBox>
++#include <QDir>
++#include <QFile>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QJsonArray>
++#include <QLineEdit>
++#include <QMouseEvent>
++#include <QSpinBox>
++#include <QPushButton>
++#include <QThread>
++#include <QTabWidget>
++#include <thread>
++#include <atomic>
++#include <cmath>
++#include <OgreCamera.h>
++#include "rviz_common/display.hpp"
++#include "rviz_common/render_panel.hpp"
++#include "rviz_common/visualization_manager.hpp"
++#include "rviz_common/view_manager.hpp"
++#include "rviz_common/view_controller.hpp"
++#include "rviz_common/tool_manager.hpp"
++#include "rviz_common/viewport_mouse_event.hpp"
++#include "rviz_common/ros_integration/ros_node_abstraction.hpp"
++#include "rviz_rendering/render_window.hpp"
++namespace carla_sim_rviz_panel {
++struct ScenePanelTestAccess {
++  static QJsonObject state(ScenePanel & p) {return {{"editable",p.editable_},{"busy",p.map_switch_active_},{"epoch",int(p.scene_epoch_)},{"road_epoch",int(p.road_epoch_)},{"selected",selected(p)},{"candidate_count",p.road_candidates_->count()}};}
++  static bool loaded(ScenePanel & p) {return !p.road_bundle_id_.empty();}
++  static void read(ScenePanel & p) {p.readRoads();}
++  static void select(ScenePanel & p, const char * id) {p.road_edge_->setCurrentIndex(p.road_edge_->findData(QString(id)));}
++  static QString selected(ScenePanel & p) {return p.road_edge_->currentData().toString();}
++  static int candidates(ScenePanel & p) {return p.road_candidates_->isVisible()?p.road_candidates_->count():0;}
++  static bool cleared(ScenePanel & p) {return p.road_points_.empty() && p.road_settings_.empty() && p.road_edits_.empty() && p.road_edge_->count()==0;}
++  static void preview(ScenePanel & p) {p.previewRoads();}
++  static void propertyCases(ScenePanel & p) {
++    select(p,"a");p.road_initialize_->setChecked(true);
++    p.road_speed_->setText("0.4");p.editRoadProperties(false,true);
++    auto value=p.road_edits_.at("a");
++    if(value.left_count!=1 || value.right_count!=1 || value.lane_width!=1.5 || !value.set_maxspeed || value.set_obstype)throw std::runtime_error("initialization/attribute candidate mismatch");
++    p.road_speed_->setText("nan");p.editRoadProperties(false,true);p.road_left_->setValue(2);
++    if(p.road_speed_valid_ || p.road_preview_->isEnabled() || p.road_speed_->text()!="nan")throw std::runtime_error("invalid speed was silently discarded");
++    p.road_speed_->setText("0.3");p.editRoadProperties(false,true);
++    if(p.road_edits_.at("a").left_count!=2)throw std::runtime_error("corrected speed lost visible width");
++    p.road_width_->setText("nan");p.editRoad();
++    p.road_mode_->setCurrentIndex(1);p.editRoadProperties(true,false);
++    p.road_speed_->setText("nan");p.editRoadProperties(false,true);
++    p.road_width_->setText("1.25");p.editRoad();
++    if(p.road_speed_valid_ || p.road_speed_->text()!="nan" || p.road_mode_->currentData().toInt()!=1)throw std::runtime_error("invalid width/property edit was discarded");
++    p.road_speed_->setText("0.3");p.editRoadProperties(false,true);
++    if(p.road_edits_.at("a").obstype!=1 || p.road_edits_.at("a").lane_width!=1.25)throw std::runtime_error("corrected width lost behavior intent");
++    select(p,"b");p.road_left_->setValue(2);
++    value=p.road_edits_.at("b");
++    if(value.set_maxspeed || value.set_obstype || value.maxspeed!=12 || value.obstype!=3)throw std::runtime_error("legacy properties not preserved");
++  }
++};
++}
++int main(int argc,char **argv) {
++  QApplication app(argc,argv);rclcpp::init(argc,argv);if(argc<2)return 2;
++  QString out=argv[1];QDir().mkpath(out);QJsonObject report;int result=0;
++  using Status=carla_sim_msgs::msg::SimStatus;using Get=carla_sim_msgs::srv::GetRoadConfiguration;
++  auto peer=std::make_shared<rclcpp::Node>("et5_road_synthetic_peer");
++  auto pub=peer->create_publisher<Status>("/sim/status",rclcpp::QoS(1).reliable().transient_local());
++  std::atomic<uint64_t> epoch{1};
++  auto timer=peer->create_wall_timer(std::chrono::milliseconds(100),[&](){Status s;s.scene_epoch=epoch;s.state=Status::EDITABLE;s.carla_connected=s.truth_ready=s.map_ready=s.algorithms_ready=s.tracker_ready=true;pub->publish(s);});
++  auto get=peer->create_service<Get>("/sim/get_road_configuration",[&](Get::Request::SharedPtr,Get::Response::SharedPtr r){
++    r->success=true;r->scene_epoch=epoch;r->bundle_id="synthetic-"+std::to_string(epoch);r->source_sha256="synthetic";
++    r->effective_map_json=R"({"features":[{"properties":{"id":"a","startid":"s","endid":"e"},"geometry":{"type":"LineString","coordinates":[[-3,0],[3,0]]}},{"properties":{"id":"b","startid":"s","endid":"e"},"geometry":{"type":"LineString","coordinates":[[0,-3],[0,3]]}},{"properties":{"id":"c","startid":"s","endid":"e"},"geometry":{"type":"MultiPoint","coordinates":[[-3,2],[0,4],[3,2]]}}]})";
++    for(const std::string id:{"a","b","c"}){carla_sim_msgs::msg::RoadSegmentConfig s;s.edge_id=id;s.lane_width=1.;s.maxspeed=id=="b"?12.:.6;s.obstype=id=="b"?3:0;r->settings.push_back(s);}
++  });
++  using Preview=carla_sim_msgs::srv::PreviewRoadConfiguration;
++  std::atomic<bool> request_ok{false};
++  auto preview=peer->create_service<Preview>("/sim/preview_road_configuration",[&](Preview::Request::SharedPtr q,Preview::Response::SharedPtr r){
++    bool a=false,b=false;
++    for(const auto & v:q->edits) {
++      if(v.edge_id=="a")a=v.left_count==2 && v.right_count==1 && v.lane_width==1.25 && v.obstype==1 && v.maxspeed==.3 && v.set_obstype && v.set_maxspeed;
++      if(v.edge_id=="b")b=v.left_count==2 && v.obstype==3 && v.maxspeed==12 && !v.set_obstype && !v.set_maxspeed;
++    }
++    request_ok=q->initialize_defaults && a && b;r->success=request_ok;r->can_apply=request_ok;
++    r->candidate_id="protocol-only";r->candidate=q->edits;r->geometry_report_json="{}";
++  });
++  rclcpp::executors::SingleThreadedExecutor executor;executor.add_node(peer);std::thread worker([&](){executor.spin();});
++  try {
++    auto abstraction=std::make_shared<rviz_common::ros_integration::RosNodeAbstraction>("et5_road_rviz_probe");
++    rviz_common::RenderPanel render;render.resize(900,700);render.show();render.getRenderWindow()->initialize();
++    rviz_common::VisualizationManager manager(&render,abstraction,nullptr,abstraction->get_raw_node()->get_clock());
++    render.initialize(&manager);manager.initialize();manager.setFixedFrame("map");manager.startUpdate();
++    manager.getViewManager()->setCurrentViewControllerType("rviz_default_plugins/TopDownOrtho");
++    auto * view=manager.getViewManager()->getCurrent();view->subProp("Scale")->setValue(70.);
++    auto * display=manager.createDisplay("rviz_default_plugins/InteractiveMarkers","Road controls",true);
++    display->subProp("Interactive Markers Namespace")->setValue("/sim/obstacle_marker");
++    carla_sim_rviz_panel::ScenePanel panel;panel.initialize(&manager);panel.resize(680,1000);panel.show();
++    using Access=carla_sim_rviz_panel::ScenePanelTestAccess;
++    int feedback_count=0;QJsonArray feedback_events;
++    auto feedback=abstraction->get_raw_node()->create_subscription<visualization_msgs::msg::InteractiveMarkerFeedback>("/sim/obstacle_marker/feedback",10,[&](visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr msg){++feedback_count;report["last_feedback"]=QString::fromStdString(msg->marker_name);report["feedback_event"]=msg->event_type;feedback_events.append(QJsonObject{{"event",msg->event_type},{"valid",msg->mouse_point_valid},{"x",msg->mouse_point.x},{"y",msg->mouse_point.y}});report["events"]=feedback_events;});
++    auto pump=[&](int ms){auto end=std::chrono::steady_clock::now()+std::chrono::milliseconds(ms);while(std::chrono::steady_clock::now()<end){app.processEvents();QThread::msleep(10);}};
++    auto wait=[&](auto condition,const char * error){for(int i=0;i<150;++i){pump(50);if(condition())return;}throw std::runtime_error(error);};
++    pump(1500);panel.findChild<QTabWidget *>()->setCurrentIndex(1);Access::read(panel);wait([&](){return Access::loaded(panel);},"read configuration timeout");pump(2000);
++    if(manager.getToolManager()->getCurrentTool()->getClassId()!="rviz_default_plugins/Interact")throw std::runtime_error("reading roads did not select Interact");
++    auto mouse=[&](QEvent::Type type,int x,int y,Qt::MouseButton button,Qt::MouseButtons down){QMouseEvent q(type,QPointF(x,y),button,down,Qt::NoModifier);rviz_common::ViewportMouseEvent event(&render,&q,x,y);manager.handleMouseEvent(event);pump(200);};
++    auto clickWorld=[&](double x,double y){pump(300);auto camera=view->getCamera();auto v=camera->getProjectionMatrix()*camera->getViewMatrix()*Ogre::Vector3(x,y,.04);const double ratio=render.devicePixelRatioF();int px=std::lround((v.x+1)*.5*render.getRenderWindow()->width()*ratio),py=std::lround((1-v.y)*.5*render.getRenderWindow()->height()*ratio);report["click_x"]=px;report["click_y"]=py;render.getRenderWindow()->captureScreenShot((out+"/before-click.png").toStdString());mouse(QEvent::MouseMove,px,py,Qt::NoButton,Qt::NoButton);mouse(QEvent::MouseButtonPress,px,py,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,px,py,Qt::LeftButton,Qt::NoButton);report["feedback_count"]=feedback_count;report["panel"]=Access::state(panel);};
++    Access::select(panel,"b");clickWorld(2,0);wait([&](){return Access::selected(panel)=="a";},"straight line click did not select a");
++    clickWorld(0,0);wait([&](){return Access::candidates(panel)>=2 && Access::selected(panel).isEmpty();},"crossing did not require disambiguation");
++    Access::select(panel,"b");if(Access::candidates(panel)!=0)throw std::runtime_error("stale candidate selector survived explicit selection");
++    clickWorld(0,3);wait([&](){return Access::candidates(panel)>=2;},"curve crossing candidates missing");
++    Access::select(panel,"a");clickWorld(1.5,2.75);wait([&](){return Access::selected(panel)=="c";},"Bezier click failed");
++    view->subProp("Scale")->setValue(35.);pump(300);Access::select(panel,"b");clickWorld(2,0);wait([&](){return Access::selected(panel)=="a";},"zoomed click failed");
++    Access::propertyCases(panel);report["property_cases"]="PASS";
++    Access::preview(panel);wait([&](){return request_ok.load();},"serialized Preview request does not match visible intent");report["serialized_request"]="PASS";
++    render.getRenderWindow()->captureScreenShot((out+"/roads.png").toStdString());
++    epoch=2;wait([&](){return Access::cleared(panel);},"epoch retained road cache");
++    report["status"]="PASS_ISOLATED_VIEWPORT_AND_PROPERTIES_ONLY";report["device_pixel_ratio"]=render.devicePixelRatioF();manager.stopUpdate();
++  } catch(const std::exception & e){report["status"]="FAILED";report["error"]=e.what();result=1;}
++  QFile file(out+"/result.json");file.open(QIODevice::WriteOnly);file.write(QJsonDocument(report).toJson());executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return result;
++}
+--- /dev/null
++++ docs/03_扩展任务/Extra-Task-5实施与验证记录.md
+@@ -0,0 +1,61 @@
++# ET5 实施与验证记录
++
++2026-10-14。**ET5 OPEN：首轮选边、逐边属性及兼容实现已完成，有限验证通过；V1 未通过，V2/V3 未进入。**
++
++本轮依据用户“按推荐”批准的[首轮方案](Extra-Task-5原生链审计与首轮实施方案.md)第4节。用户另要求独立改道、完整车体边界约束的修复时间先确认；本轮未修改原生规划算法、tracker 或几何生成器。
++
++证据根：`runs/extra-task-5/20261014/implementation-143852/`。修改前恢复点在 `before/`、`before-manifest.json`；差异以该基线为准，不能将工作树原有修改算入 ET5。
++
++## 1. 实现与证据映射
++
++| 需求 | 实现 | 本轮证据与限制 |
++| --- | --- | --- |
++| 道路线直接选中、明确工具、交叉消歧 | 道路页/点选按钮使用现有 RViz Interact；保留障碍工具入口；单边高亮、交叉单独候选、epoch 清缓存 | `gui-8/result.json`：实际视口直线、曲线、交叉、两档缩放通过；合成服务端，DPR=1，不能外推真实全地图或 HiDPI |
++| 点击反馈可靠接收 | 现有 InteractiveMarkerServer feedback QoS 深度从1改为10；保留 BUTTON_CLICK 判据 | gui-6 收到发布事件1/4/3/1/5而面板未选；改队列后 gui-7/8选中。仅证明该短事件串，不承诺任意负载零丢失 |
++| 逐边模式/速度回读与编辑 | RoadSegmentConfig 增加 obstype/maxspeed 和 set_* 意图位；UI mode0/1/2、旧异常值显示、速度直接输入及0.05步进 | `gui-8`实际 Preview 请求核验；初始化宽度、组合无效输入、只改宽度保留旧3/12值通过 |
++| 编辑范围及兼容 | 新速度0.1–8m/s且有限，模式0–2；未编辑属性保持原值，Get意图位false | `adapter-tests-1.log`：417 passed；25旧包、4896条安装态 ROS 消息序列化通过 |
++| 持久化身份 | 新道路manifest v3，六字段配置；schema2保持旧四字段/旧hash；拒绝降级字段绕过；场景仍v4 | `existing-bundles.json`、道路配置/包与world_loader测试；真实v3属性事务及旧v2场景恢复另见下文 |
++| 真实属性事务 | l_104只改maxspeed为0.2；保留模式、宽度、其他边及物理路面；旧epoch拒绝 | `v1-series/result.json`保留 Preview/Apply/Operation/Get；新bundle `d092044c…`，物理xodr hash仍`3ecf0577…`；事务通过不等于V1通过 |
++| 原生限速 V1 | 保持tracker0.25；通过公共服务设置起终点/任务，原始PlanningInput及TrajectoryInfos留存 | 本轮系列失败，详见第3节；不能宣称原生严格限速、绕障或车体约束通过 |
++
++构建：`build-3.log`三个受影响包成功，后续 RViz 最终为`build-10.log`。`rviz-tests-final.log`的两个 CTest 套件通过。独立 UI/backend review 的已发现问题已修复，当前未发现 UI/backend 阻塞项；V1观察器与恢复问题仍如实登记。
++
++## 2. 失败记录与适用边界
++
++- `build-1/2/5.log`分别保留缺少Qt头及新探针回调签名编译失败；后续成功不覆盖它们。
++- gui-1 缺少 xvfb-run，未安装系统组件；改用现有 DISPLAY=:1、隔离 ROS 域75。
++- gui-2/4投影误用了带边距父窗口尺寸；gui-3使用旧二进制；对应 classification 文件记录证据无效原因。
++- gui-5/6为实际点击发布正常而面板漏选；现有反馈队列修复后消除。gui-7候选实际生成，但测试未显示道路页导致可见性断言失败；gui-8显示正确页面，原判据保留后通过。
++- `save-scene-result.json`为旧 ROS 数据面已退出后的保存超时。用户明确确认之后没有新场景修改，并授权“恢复 ET4 的21对象场景”；使用 ET4 原保存文件，未覆盖它。
++- 当前仍缺真实道路/障碍反复切换与完整ET4手势回归、候选控件手工确认、HiDPI及用户现场体验。隔离探针不替代这些验收。
++
++## 3. V1 首次有限试验：未通过
++
++冻结配方：l_104反向遍历（车辆仍前进），参数位置0.7→0.3，mode0；计划0.2/0.4/0.6m/s各3次，单任务60秒，tracker0.25保持。首档未通过，0.4/0.6未运行；跨边、模式1绕障及低速障碍停车交叠均待验证。
++
++1. `v1-series/speed-0.2/`在Get前置回读超时，未启动驾驶任务。观察器串行执行CARLA采样与ROS接收，阻碍响应处理；不能归为原生限速失败。实际属性事务已成功。
++2. `v1-single-retry/`改成持续ROS接收后，取得1次真实SUCCEEDED、204条轨迹、峰值0.20000000298023224m/s、零捕获collision事件及无身份变化。但脚本将LP目的地直接与请求目标比较，忽略原生goal_location_shift，故原结果仍FAILED，不追改成PASS。
++3. 原生源码LP1523–1544用阶段路径末段切线及goal_location_shift移动目的地；该次204条记录的偏移均约0.03m，基于原始PlanningInput的诊断残差最大约1.36e-14m。观察器修正为“任务goal严格匹配 + 实际阶段终点/切线/参数关联”，未改变被测输出或速度门。
++4. `v1-single-final/`在`/local_path_planner/get_parameters`实际参数回读超时，零新任务样本。分类为PRECONDITION_TASK_OR_EVIDENCE_FAILURE；未用硬编码0.03冒充实际回读，停止该系列。
++
++因此当前既无完整V1通过结论，也无已确认的原生速度超限反例。一次峰值诊断不能代替三次及完整矩阵。后续先查明参数响应超时并完成观察器/恢复流程验证，再建立新的试验版本。所有旧失败和各次 `script-used.py` 保留。
++
++观察器新增逐点有限性、符号/幅值、实际manifest/Get/world/tracker/空场景、FORWARD、任务epoch/目标/时间等门；身份变化立即阻止进一步测试操作，安全取消独立允许。StartTask响应不确定时尝试从新TaskContext识别本轮任务，否则记UNKNOWN停止。通过状态只能用于捕获样本，不能证明无ROS丢包或未采样物理帧全部安全。
++
++## 4. 场景恢复
++
++首轮正常启动后，`restore-scene-result.json`确认ET4的21对象恢复通过。V1属性事务会提交新的精确bundle，旧场景随后直接LoadScene被既有SCENE_WORLD_MISMATCH规则拒绝，记录于`v1-series/restore-scene-result.json`。这暴露了测试恢复流程缺步骤，不能算原场景丢失或恢复成功。
++
++修正路径为正常停机→核验原manifest与场景中bundle/map/world三身份→备份当前指针→使用既有commit_active_map恢复原启动配置→正常启动→公共LoadScene并SaveScene逐项回读。恢复证据位于`final-restoration/`；最终状态须以该目录的实际恢复结果为准，不能只以指针写入为准。
++
++最终 `final-restoration/restore-scene-result.json` 为PASS、21对象逐项匹配；`final-readback.json`独立核对实际CARLA OpenDRIVE哈希、原bundle/map身份、21个稳定ID、EDITABLE/停稳/无任务控制授权（TaskContext.control_allowed=false；未单独读取ControlLease）及tracker0.25均通过。正常仿真保持运行，加载的是新UI与原ET4场景。后续参数回读诊断与V1仍需新一轮证据。
++
++## 5. 能力缺口与下一设计门
++
++独立改道指遇阻后在路网中选择另一条可行路线。当前mode0/2共用局部停车，move_base后续重规划没有按这两种mode区别，故不能承诺mode2独有改道能力。
++
++完整车体边界要求整个车身及转弯扫掠留在可行驶道路内。当前候选横向偏移检查未扣除车体半宽，障碍轮廓检查也不能代替道路包含检查；车头/车尾转弯扫掠缺完整约束。属于源码能力缺口，尚未证明所有场景都会越界。
++
++建议先排除V1观测阻塞并完成现版有限验证；完整车体约束在ET5内单独原生版本、V2撤限之前修复并重验；模式2独立改道单列后续阶段。**此排期为建议，待用户确认，不构成算法修改授权。** V2/V3继续独立设计门，当前0.25限速及所有故障保护保持。
++
++继续入口：本记录→首轮方案第4节→`v1-single-edge-protocol.json`与失败原始证据。旧 `run_v1_series.py`的直接LoadScene finally已证实不足，不应直接重跑；后续使用新版本恢复流程并独立review。

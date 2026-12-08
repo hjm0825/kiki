@@ -1,0 +1,31 @@
+{
+  "project": "planning_sim",
+  "date": "2026-11-02",
+  "record": "ET7-63-road01-stationary-precondition-audit",
+  "status": "PROBE_PRECONDITION_UNSATISFIED_ORIGINAL_REJECT_CORRECT",
+  "scope": "Independent read-only audit of completed road01; no retest or production change. Exact supervisor receive timestamp not exposed; probe receive window bounds are corroborating evidence, not reconstructed private state.",
+  "raw_error": "RuntimeError('load_scene: VEHICLE_NOT_STOPPED: restore requires a stationary vehicle')",
+  "original_map_restored": true,
+  "owned_cube_absent": true,
+  "cycles": 0,
+  "source": {
+    "file": "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py",
+    "gate": "_queue_restore: time.monotonic()-_stationary_since < stationary_seconds => VEHICLE_NOT_STOPPED",
+    "parameter_default_seconds": 1.0,
+    "observation": "_on_status: abs(actual_speed_mps)<0.05 starts continuous wall-monotonic window; map switch resets prior window"
+  },
+  "observed": {
+    "first_new_epoch_status_monotonic": 3258.039811697,
+    "edit_complete_monotonic": 3259.001034234,
+    "cleanup_delete_started_monotonic": 3259.006196316,
+    "max_possible_probe_observed_stationary_before_load_s": 0.9663846190001095,
+    "max_observed_speed": 7.200328582257498e-06
+  },
+  "finding": "The probe did not wait for the original1s stationary window after restarting the data plane. LoadScene was rejected before one full observed second; no task ran. Correct the test precondition and retain original rejected attempt; do not lower the original safety gate.",
+  "recommended_next_precondition": "Wait for same-epoch fresh SimStatus with readyEDITABLE and abs(actual_speed)<0.05 continuously at least1.5s, resetting on interruption; then issue a new explicitLoadScene. This is only a client wait and cannot manufacture a stationary vehicle.",
+  "original_files": {
+    "runs/extra-task-7/20261102/acceptance-63/combined-01/road/summary.json": "7d0e3eeece87243482963f6bb39a318e70f2ce75e7e35e64e91fc63d4408625d",
+    "runs/extra-task-7/20261102/acceptance-63/combined-01/road/requests.jsonl": "2ee1d155bab6fe1a1e86500cfcf9ad007616166014c1e6dccbfd6c8402294da5",
+    "runs/extra-task-7/20261102/acceptance-63/combined-01/road/events.jsonl": "9aa3e783d2e37cf4a89d2398709db6ed61a71d44a50e19dcefcb34f308542f22"
+  }
+}

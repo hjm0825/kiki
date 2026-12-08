@@ -1,0 +1,600 @@
+{
+  "status": "PASS_ISOLATED_GP_INITIALIZATION",
+  "scope": "Installed isolated GP initialization; no CARLA/authority/UI claim",
+  "cases": [
+    {
+      "name": "invalid_parameter",
+      "pid": 2744617,
+      "args": [
+        "/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node",
+        "--ros-args",
+        "-p",
+        "route_planner.glog_dir:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/invalid_parameter/glog",
+        "-p",
+        "move_base.vehicle.chassis_type:=99"
+      ],
+      "checks": {
+        "single_real_initialization": true,
+        "actual_result": true,
+        "original_code_preserved": true,
+        "phase_evidence": true
+      },
+      "health": {
+        "schema_version": 1,
+        "session_id": "bfc00239b19044449b5527a8c1c3b306",
+        "authority_instance": "isolated-test",
+        "operation_id": "invalid_parameter",
+        "launch_id": "da9e848e7534430cbbc1cca1c75c212e",
+        "process_module": "gp",
+        "module_id": "gp",
+        "scene_epoch": 1,
+        "process_id": 2744617,
+        "process_start_ticks": 50123730,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "f1d0f7b4-afdf-4ee1-8884-b6e19aa2e797",
+        "snapshot_sequence": 1,
+        "published_monotonic_ns": 501237904393499,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "INITIALIZATION_FAILED",
+        "input_sequence": 0,
+        "work_started_sequence": 1,
+        "work_completed_sequence": 1,
+        "work_started_monotonic_ns": 501237482075598,
+        "work_completed_monotonic_ns": 501237488298294,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "original_stage",
+          "allowed",
+          "parameter",
+          "value",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "6222696",
+          "6222696",
+          "1",
+          "planner_config_load",
+          "10 or 20",
+          "move_base.vehicle.chassis_type",
+          "99",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "f1d0f7b4-afdf-4ee1-8884-b6e19aa2e797:1",
+            "code_namespace": "GP",
+            "code": "2005",
+            "reason": "不支持的底盘类型",
+            "severity": 1,
+            "scope": "gp/initialization",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 501237488298294,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [],
+            "evidence_values": []
+          }
+        ],
+        "related_publisher_gid": "010f8f5e29e1458000000000000013030000000000000000"
+      },
+      "faults": [
+        {
+          "schema_version": 1,
+          "source_instance_id": "d8d221c5-b38c-4300-a6d7-11727f6f157d",
+          "scene_epoch": 0,
+          "boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+          "source_started_monotonic_ns": 501237404359785,
+          "snapshot_sequence": 2,
+          "published_monotonic_ns": 501237488223407,
+          "has_fault": true,
+          "state_sequence": 1,
+          "fault_code": 2005,
+          "reason_cn": "不支持的底盘类型",
+          "stage": "planner_config_load",
+          "fault_unix_ns": 1792990180373227980,
+          "fault_ros_ns": 1792990180373228822,
+          "evidence_keys": [
+            "allowed",
+            "parameter",
+            "value"
+          ],
+          "evidence_values": [
+            "10 or 20",
+            "move_base.vehicle.chassis_type",
+            "99"
+          ]
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "name": "invalid_inline_rule",
+      "pid": 2744830,
+      "args": [
+        "/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node",
+        "--ros-args",
+        "-p",
+        "route_planner.glog_dir:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/invalid_inline_rule/glog",
+        "-p",
+        "route_planner_node.ruler1:=invalid-rule"
+      ],
+      "checks": {
+        "single_real_initialization": true,
+        "actual_result": true,
+        "original_code_preserved": true,
+        "phase_evidence": true
+      },
+      "health": {
+        "schema_version": 1,
+        "session_id": "45ce8eeefbe945f4972f5d5139422ecd",
+        "authority_instance": "isolated-test",
+        "operation_id": "invalid_inline_rule",
+        "launch_id": "4989a1af0cb342af9562052818c77a72",
+        "process_module": "gp",
+        "module_id": "gp",
+        "scene_epoch": 1,
+        "process_id": 2744830,
+        "process_start_ticks": 50123802,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "acee8e03-5c12-40fd-8a68-20b957602aa4",
+        "snapshot_sequence": 1,
+        "published_monotonic_ns": 501238636302231,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "INITIALIZATION_FAILED",
+        "input_sequence": 0,
+        "work_started_sequence": 1,
+        "work_completed_sequence": 1,
+        "work_started_monotonic_ns": 501238215589849,
+        "work_completed_monotonic_ns": 501238221728115,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "original_stage",
+          "allowed",
+          "parameter",
+          "rule_index",
+          "value",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "6138266",
+          "6138266",
+          "1",
+          "planner_config_load",
+          "first_id-second_id+add_id",
+          "route_planner_node.ruler",
+          "0",
+          "invalid-rule",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "acee8e03-5c12-40fd-8a68-20b957602aa4:1",
+            "code_namespace": "GP",
+            "code": "2011",
+            "reason": "全局规划参数无效",
+            "severity": 1,
+            "scope": "gp/initialization",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 501238221728115,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [],
+            "evidence_values": []
+          }
+        ],
+        "related_publisher_gid": "010f8f5efee196f500000000000013030000000000000000"
+      },
+      "faults": [
+        {
+          "schema_version": 1,
+          "source_instance_id": "a7c22d15-90c0-437a-a727-28a1b235a99d",
+          "scene_epoch": 0,
+          "boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+          "source_started_monotonic_ns": 501238136238336,
+          "snapshot_sequence": 2,
+          "published_monotonic_ns": 501238221652302,
+          "has_fault": true,
+          "state_sequence": 1,
+          "fault_code": 2011,
+          "reason_cn": "全局规划参数无效",
+          "stage": "planner_config_load",
+          "fault_unix_ns": 1792990181106672405,
+          "fault_ros_ns": 1792990181106673219,
+          "evidence_keys": [
+            "allowed",
+            "parameter",
+            "rule_index",
+            "value"
+          ],
+          "evidence_values": [
+            "first_id-second_id+add_id",
+            "route_planner_node.ruler",
+            "0",
+            "invalid-rule"
+          ]
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "name": "missing_rule_file",
+      "pid": 2745060,
+      "args": [
+        "/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node",
+        "--ros-args",
+        "-p",
+        "route_planner.glog_dir:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/missing_rule_file/glog",
+        "-p",
+        "route_planner_node.file_path:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/missing-rule.txt"
+      ],
+      "checks": {
+        "single_real_initialization": true,
+        "actual_result": true,
+        "original_code_preserved": true,
+        "phase_evidence": true
+      },
+      "health": {
+        "schema_version": 1,
+        "session_id": "a9286df8ec7a4b76a38878b7edd4e79f",
+        "authority_instance": "isolated-test",
+        "operation_id": "missing_rule_file",
+        "launch_id": "fa154eb8be044772a7cf6cc73f5cc49b",
+        "process_module": "gp",
+        "module_id": "gp",
+        "scene_epoch": 1,
+        "process_id": 2745060,
+        "process_start_ticks": 50123875,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "94de4668-05a6-404b-bd03-06ddd8a269c4",
+        "snapshot_sequence": 1,
+        "published_monotonic_ns": 501239357818299,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "INITIALIZATION_FAILED",
+        "input_sequence": 0,
+        "work_started_sequence": 1,
+        "work_completed_sequence": 1,
+        "work_started_monotonic_ns": 501238934381871,
+        "work_completed_monotonic_ns": 501238940889240,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "original_stage",
+          "file_path",
+          "operation",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "6507369",
+          "6507369",
+          "1",
+          "planner_config_load",
+          "/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/missing-rule.txt",
+          "open",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "94de4668-05a6-404b-bd03-06ddd8a269c4:1",
+            "code_namespace": "GP",
+            "code": "1003",
+            "reason": "路径规则文件读取失败",
+            "severity": 1,
+            "scope": "gp/initialization",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 501238940889240,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [],
+            "evidence_values": []
+          }
+        ],
+        "related_publisher_gid": "010f8f5ee4e20a9600000000000013030000000000000000"
+      },
+      "faults": [
+        {
+          "schema_version": 1,
+          "source_instance_id": "0790a4a5-3b6c-448a-ab3a-96d47621cb15",
+          "scene_epoch": 0,
+          "boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+          "source_started_monotonic_ns": 501238857765849,
+          "snapshot_sequence": 2,
+          "published_monotonic_ns": 501238940804946,
+          "has_fault": true,
+          "state_sequence": 1,
+          "fault_code": 1003,
+          "reason_cn": "路径规则文件读取失败",
+          "stage": "planner_config_load",
+          "fault_unix_ns": 1792990181825822991,
+          "fault_ros_ns": 1792990181825823709,
+          "evidence_keys": [
+            "file_path",
+            "operation"
+          ],
+          "evidence_values": [
+            "/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/missing-rule.txt",
+            "open"
+          ]
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "name": "invalid_rule_file",
+      "pid": 2745295,
+      "args": [
+        "/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node",
+        "--ros-args",
+        "-p",
+        "route_planner.glog_dir:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/invalid_rule_file/glog",
+        "-p",
+        "route_planner_node.file_path:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/invalid-rule.txt"
+      ],
+      "checks": {
+        "single_real_initialization": true,
+        "actual_result": true,
+        "original_code_preserved": true,
+        "phase_evidence": true
+      },
+      "health": {
+        "schema_version": 1,
+        "session_id": "c57a0b709263428c890bdbce287e6eb7",
+        "authority_instance": "isolated-test",
+        "operation_id": "invalid_rule_file",
+        "launch_id": "a36f3e19ad504e50b8bacfdbd5efd5ca",
+        "process_module": "gp",
+        "module_id": "gp",
+        "scene_epoch": 1,
+        "process_id": 2745295,
+        "process_start_ticks": 50123947,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "9ebadd96-0530-4754-b983-74129b268e00",
+        "snapshot_sequence": 1,
+        "published_monotonic_ns": 501240082675585,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "INITIALIZATION_FAILED",
+        "input_sequence": 0,
+        "work_started_sequence": 1,
+        "work_completed_sequence": 1,
+        "work_started_monotonic_ns": 501239663461512,
+        "work_completed_monotonic_ns": 501239669756149,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "original_stage",
+          "file_path",
+          "line",
+          "line_number",
+          "operation",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "6294637",
+          "6294637",
+          "1",
+          "planner_config_load",
+          "/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/invalid-rule.txt",
+          "invalid rule line",
+          "1",
+          "parse",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "9ebadd96-0530-4754-b983-74129b268e00:1",
+            "code_namespace": "GP",
+            "code": "1003",
+            "reason": "路径规则文件读取失败",
+            "severity": 1,
+            "scope": "gp/initialization",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 501239669756149,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [],
+            "evidence_values": []
+          }
+        ],
+        "related_publisher_gid": "010f8f5ecfe352de00000000000013030000000000000000"
+      },
+      "faults": [
+        {
+          "schema_version": 1,
+          "source_instance_id": "e5abf8f7-e547-4b97-86e1-0762bada9061",
+          "scene_epoch": 0,
+          "boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+          "source_started_monotonic_ns": 501239582586235,
+          "snapshot_sequence": 2,
+          "published_monotonic_ns": 501239669678031,
+          "has_fault": true,
+          "state_sequence": 1,
+          "fault_code": 1003,
+          "reason_cn": "路径规则文件读取失败",
+          "stage": "planner_config_load",
+          "fault_unix_ns": 1792990182554693150,
+          "fault_ros_ns": 1792990182554694390,
+          "evidence_keys": [
+            "file_path",
+            "line",
+            "line_number",
+            "operation"
+          ],
+          "evidence_values": [
+            "/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/invalid-rule.txt",
+            "invalid rule line",
+            "1",
+            "parse"
+          ]
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "name": "valid_defaults",
+      "pid": 2745527,
+      "args": [
+        "/home/leador/planning_sim/ws/install/route_planner/lib/route_planner/route_planner_node",
+        "--ros-args",
+        "-p",
+        "route_planner.glog_dir:=/home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/gp-initialization-11/valid_defaults/glog"
+      ],
+      "checks": {
+        "single_real_initialization": true,
+        "actual_result": true,
+        "original_code_preserved": true,
+        "phase_evidence": true
+      },
+      "health": {
+        "schema_version": 1,
+        "session_id": "5226df6ee2d147eea5bfac2a4bdc9e73",
+        "authority_instance": "isolated-test",
+        "operation_id": "valid_defaults",
+        "launch_id": "e1b6b962a6ff450c8509f37581db9da2",
+        "process_module": "gp",
+        "module_id": "gp",
+        "scene_epoch": 1,
+        "process_id": 2745527,
+        "process_start_ticks": 50124019,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "bf285f87-eb7a-400f-8b08-ce0f9fdc0418",
+        "snapshot_sequence": 5,
+        "published_monotonic_ns": 501242807295646,
+        "work_phase": "IDLE",
+        "health": "OK",
+        "request_result": "INITIALIZED",
+        "input_sequence": 0,
+        "work_started_sequence": 1,
+        "work_completed_sequence": 1,
+        "work_started_monotonic_ns": 501240383667230,
+        "work_completed_monotonic_ns": 501240390800682,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "7133452",
+          "7133452",
+          "1",
+          "0",
+          "0"
+        ],
+        "issues": [],
+        "related_publisher_gid": "010f8f5eb7e4b63800000000000013030000000000000000"
+      },
+      "faults": [],
+      "status": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "binary_sha256": "8350602f41516fe8afa38ef8d36f88e229983d843459ece8aaa56da78fb3c9e7"
+}

@@ -1,0 +1,1060 @@
+{
+  "date": "2026-11-06",
+  "status": "PREPARATION_FAILED; B04 NOT RUN; B01 ACTIVE MAP NOT RESTORED",
+  "task_attempts": 0,
+  "scene_file_created": false,
+  "preview_apply_calls": 0,
+  "batch_seconds": 106.62475188600001,
+  "session": "log/startup-20261106-182020",
+  "source_count": 384,
+  "source_mismatches": [],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 297, in <module>\n    wait_stationary()\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 173, in wait_stationary\n    wait(stable,30,'original stationary readiness window')\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 130, in wait\n    raise TimeoutError(label)\nTimeoutError: original stationary readiness window\n",
+    "B01 restoration: Traceback (most recent call last):\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 379, in <module>\n    service(LoadScene,'/sim/load_scene',LoadScene.Request(scene_path=str(base_scene)))\n  File \"/home/leador/planning_sim-A/runs/extra-task-9/20261106/b04-runtime-01/probe-b04.py\", line 147, in service\n    if event.state!=OperationStatus.SUCCEEDED:raise RuntimeError(name+': '+event.error_code+': '+event.message)\nRuntimeError: /sim/load_scene: SCENE_WORLD_MISMATCH: select the exact saved road bundle before restoring\n"
+  ],
+  "original_active": {
+    "bundle_id": "bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0",
+    "committed_at": "2026-11-02T03:31:59.584063+00:00",
+    "manifest_path": "maps/imports/et3-bb4ef84e934f540a5949cc2d3cb70c4cc49bcac8c1a8c082ee64445520fe0ff0/map_manifest.json",
+    "map_sha256": "e39b805675fb7c0e352c24fa2b59a6b9e5a1fa8ceb3e5813437497b9939920bc",
+    "schema_version": 1,
+    "xodr_sha256": "f1fb3f00906d8522b291ea7ab5b95f9f3183fca57a7bf930cd55a0c26392b4a8"
+  },
+  "current_active": {
+    "bundle_id": "c946ed9f645f590f4bcace6643917bbd65697c4b4625d9798426d1c113a14278",
+    "committed_at": "2026-11-06T10:21:18.213637+00:00",
+    "manifest_path": "maps/imports/1f7cbd9d70866d0f/map_manifest.json",
+    "map_sha256": "1f7cbd9d70866d0f56f0d9a3dacccb870df89fc58dc3a1d53053bac6720ccb15",
+    "schema_version": 1,
+    "xodr_sha256": "cf010500bf78292ad037d53c80d890308a4839e2853b6b8a9203e37fce99144b"
+  },
+  "loaded_candidate_schema": 1,
+  "flat_ground_bounds_carla": {
+    "x": [
+      -59.999755208054324,
+      59.999755208054324
+    ],
+    "y": [
+      -20.139940329179908,
+      20.139940329179908
+    ]
+  },
+  "runtime_default_spawn_carla": {
+    "x": -37.088904855142125,
+    "y": 38.26966183846173,
+    "z": 1.0
+  },
+  "spawn_outside_ground_y": true,
+  "observed_min_z_m": -10504.408203125,
+  "observed_max_abs_vertical_speed_mps": 453.7182312011719,
+  "failure_evidence": {
+    "first_epoch3_odom": {
+      "received_monotonic_ns": 31987572363820,
+      "kind": "odom",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 60,
+            "nanosec": 83650791
+          },
+          "frame_id": "odom"
+        },
+        "child_frame_id": "base_link",
+        "pose": {
+          "pose": {
+            "position": {
+              "x": 314.51878494242357,
+              "y": -266.6698426820934,
+              "z": -2.99105167388916
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.011987684923441577,
+              "w": 0.9999281451235265
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "twist": {
+          "twist": {
+            "linear": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -8.820013999938965
+            },
+            "angular": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.0
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "minimum_z": {
+      "received_monotonic_ns": 32032973524016,
+      "kind": "odom",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 105,
+            "nanosec": 483651467
+          },
+          "frame_id": "odom"
+        },
+        "child_frame_id": "base_link",
+        "pose": {
+          "pose": {
+            "position": {
+              "x": 314.51878494242357,
+              "y": -266.6698426820934,
+              "z": -10504.408203125
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.011987684923441577,
+              "w": 0.9999281451235265
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "twist": {
+          "twist": {
+            "linear": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -453.7182312011719
+            },
+            "angular": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.0
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "max_vertical_speed": {
+      "received_monotonic_ns": 32032973524016,
+      "kind": "odom",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 105,
+            "nanosec": 483651467
+          },
+          "frame_id": "odom"
+        },
+        "child_frame_id": "base_link",
+        "pose": {
+          "pose": {
+            "position": {
+              "x": 314.51878494242357,
+              "y": -266.6698426820934,
+              "z": -10504.408203125
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.011987684923441577,
+              "w": 0.9999281451235265
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "twist": {
+          "twist": {
+            "linear": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -453.7182312011719
+            },
+            "angular": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.0
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "last_epoch3_odom": {
+      "received_monotonic_ns": 32034223033282,
+      "kind": "odom",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 106,
+            "nanosec": 733651486
+          },
+          "frame_id": "odom"
+        },
+        "child_frame_id": "base_link",
+        "pose": {
+          "pose": {
+            "position": {
+              "x": 351.6072918109498,
+              "y": -228.43341895185677,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "twist": {
+          "twist": {
+            "linear": {
+              "x": 0.0,
+              "y": -0.0,
+              "z": 0.0
+            },
+            "angular": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -0.0
+            }
+          },
+          "covariance": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "operations": [
+    {
+      "received_monotonic_ns": 31963459372173,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960453,
+            "nanosec": 882063052
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-1-1",
+        "state": 0,
+        "scene_epoch": 1,
+        "error_code": "",
+        "message": "scene restore queued",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31963548549008,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960453,
+            "nanosec": 970977287
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-1-1",
+        "state": 1,
+        "scene_epoch": 1,
+        "error_code": "",
+        "message": "stopping data plane for scene restore",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31981907880017,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960472,
+            "nanosec": 330254819
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-1-1",
+        "state": 2,
+        "scene_epoch": 2,
+        "error_code": "",
+        "message": "scene restored; physical pose and component epoch verified",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "/home/leador/planning_sim-A/log/startup-20261106-182020/scene-restores/et1-map-switch-1-1/scene.json",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31983404771819,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960473,
+            "nanosec": 827499521
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-2-2",
+        "state": 0,
+        "scene_epoch": 2,
+        "error_code": "",
+        "message": "map switch queued",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31983405426869,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960473,
+            "nanosec": 828138902
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-2-2",
+        "state": 1,
+        "scene_epoch": 2,
+        "error_code": "",
+        "message": "VALIDATING: auditing and staging candidate map",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31983408755258,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960473,
+            "nanosec": 831186356
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-2-2",
+        "state": 1,
+        "scene_epoch": 2,
+        "error_code": "",
+        "message": "QUIESCING: stopping the managed data plane",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31983673306732,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960474,
+            "nanosec": 95587106
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-2-2",
+        "state": 1,
+        "scene_epoch": 2,
+        "error_code": "",
+        "message": "SWITCHING_WORLD: loading candidate OpenDRIVE ground",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31985485404679,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960475,
+            "nanosec": 907668861
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-2-2",
+        "state": 1,
+        "scene_epoch": 2,
+        "error_code": "",
+        "message": "SWITCHING_ALGORITHMS: starting candidate data plane",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 31987791782517,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960478,
+            "nanosec": 214479952
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-2-2",
+        "state": 2,
+        "scene_epoch": 3,
+        "error_code": "",
+        "message": "map switch committed; warnings=2; tolerated_endpoints=0; max_endpoint_mismatch=0.000000 m",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "/home/leador/planning_sim-A/maps/imports/1f7cbd9d70866d0f/audit.json",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 32034170852673,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960524,
+            "nanosec": 593549197
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-3-3",
+        "state": 0,
+        "scene_epoch": 3,
+        "error_code": "",
+        "message": "scene restore queued",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    },
+    {
+      "received_monotonic_ns": 32034255058342,
+      "kind": "operation",
+      "message": {
+        "header": {
+          "stamp": {
+            "sec": 1793960524,
+            "nanosec": 677709552
+          },
+          "frame_id": "map"
+        },
+        "operation_id": "et1-map-switch-3-3",
+        "state": 3,
+        "scene_epoch": 3,
+        "error_code": "SCENE_WORLD_MISMATCH",
+        "message": "select the exact saved road bundle before restoring",
+        "effective_pose": {
+          "header": {
+            "stamp": {
+              "sec": 0,
+              "nanosec": 0
+            },
+            "frame_id": ""
+          },
+          "pose": {
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "orientation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          }
+        },
+        "report_path": "",
+        "object_id": "",
+        "actor_id": 0,
+        "motion_id": ""
+      }
+    }
+  ],
+  "source_basis": [
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py:197",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py:65",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py:263"
+  ],
+  "session_bytes": 27241625,
+  "observer_bytes": 7301368,
+  "stop_returncode": 0,
+  "launcher_returncode": 130,
+  "registry_empty": true,
+  "map_assets": [
+    {
+      "path": "maps/imports/1f7cbd9d70866d0f/audit.json",
+      "size": 3143,
+      "sha256": "c438257580274e7aa763c23f1527bf223a0108090a6dd77f15fceced54c2e03d"
+    },
+    {
+      "path": "maps/imports/1f7cbd9d70866d0f/effective.json",
+      "size": 4655,
+      "sha256": "1f7cbd9d70866d0f56f0d9a3dacccb870df89fc58dc3a1d53053bac6720ccb15"
+    },
+    {
+      "path": "maps/imports/1f7cbd9d70866d0f/ground/route_ground_120x41.xodr",
+      "size": 1409,
+      "sha256": "cf010500bf78292ad037d53c80d890308a4839e2853b6b8a9203e37fce99144b"
+    },
+    {
+      "path": "maps/imports/1f7cbd9d70866d0f/map_manifest.json",
+      "size": 1588,
+      "sha256": "c92ddf433772068f7ea41dcd85965fb682c4fdd9cd4697bf42e69daeb9e57fb6"
+    },
+    {
+      "path": "maps/imports/1f7cbd9d70866d0f/source.json",
+      "size": 4655,
+      "sha256": "1f7cbd9d70866d0f56f0d9a3dacccb870df89fc58dc3a1d53053bac6720ccb15"
+    }
+  ],
+  "pending": "D4-R00 recovery approval; production fixes and B04 rerun not authorized",
+  "ports_connect_ex": {
+    "2000": 111,
+    "2001": 111,
+    "2002": 111
+  },
+  "original_B01_resources_verified": true,
+  "current_pointer_valid": true,
+  "active_identity": "c946ed9f645f590f4bcace6643917bbd65697c4b4625d9798426d1c113a14278"
+}

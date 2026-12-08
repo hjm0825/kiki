@@ -1,0 +1,29 @@
+{
+  "status": "NOT_RUN_STOPPED_AFTER_CROSS_EDGE_NATIVE_SPEED_FAILURE",
+  "case": "lowcap_obstacle_stop_only",
+  "trials": 3,
+  "edge": "l_46",
+  "start_t": 0.1,
+  "goal_t": 0.65,
+  "obstacle_t": 0.4,
+  "shape": "cone",
+  "scale": 1.0,
+  "mode": 0,
+  "maxspeed": 0.2,
+  "tracker": 0.25,
+  "timeout_seconds": 100,
+  "wait_override_seconds": null,
+  "wait_restore_seconds": null,
+  "source_only": "PlanningResult CONTROL_STAGE task/epoch/compute_stamp/sequence; raw trajectory task/epoch/stamp; actualphysical",
+  "gates": "native input/output per-point caps, approach measured displacement>.1m and speed>.05, same3s window fresh error4+zero non-estop trajectory+actualspeed<.05+normal authorization; no collision/fall/wheel loss",
+  "mutation": "public road config and UpsertObstacle/Task services only; no production edits",
+  "failure": "cancel own task, normal baseline bundle/scenerestore",
+  "existing_wait_seconds": 5000,
+  "stop_gate": "native CONTROL compute_valid true, success false error4 fresh1s, actualspeed<.05 for3s; some positive approach output and zerooutput",
+  "replanning": "separate follow-up protocol with user-approved5s, not run by stop_probe",
+  "actual_obstacle": "epoch/id/shape/scale/pose+actualCARLA actor transform/dimensions; actual origin params read",
+  "pending_observer_review_items": [
+    "tracker message must be fresh and same task/epoch",
+    "native estop flag must be recorded, not automatically treated as platformfault"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "purpose": "Comparison tool control only. In a temporary copy replace the normal-write response with the observed same-after-normal response.",
+  "command": [
+    "/usr/bin/python3",
+    "-B",
+    "/home/leador/planning_sim-A/runs/g0/20261124/full-01/deployment/compare_cdr.py",
+    "runs/g0/20261124/full-01/deployment/inspect-off-02/runtime.json",
+    "/tmp/g0-cdr-control-0eb3mw07/left",
+    "/tmp/g0-cdr-control-0eb3mw07/right",
+    "runs/g0/20261124/full-01/deployment/cdr-control-01/delta",
+    "--left-mode",
+    "off",
+    "--right-mode",
+    "off"
+  ],
+  "source": "/home/leador/planning_sim-A/runs/g0/20261124/full-01/service/baseline-off-02/diff/trace.jsonl",
+  "returncode": 0,
+  "changes_detected": [
+    {
+      "suite": "baseline",
+      "group": "diff",
+      "label": "normal-write",
+      "same_context": true,
+      "same_request": true,
+      "same_map_responses": true,
+      "same_response_except_route_header_stamp": false
+    }
+  ]
+}

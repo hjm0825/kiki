@@ -1,0 +1,58 @@
+[
+  {
+    "name": "build",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/build.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/build"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "observer",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/build_observer.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/build/build.json",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/observer-build"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "chain",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/run.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/build/build.json",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on/runtime.json",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/chain",
+      "cpp",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/observer-build/result.json",
+      "reference",
+      "station",
+      "rules",
+      "profile-diff",
+      "profile-ack"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "caller-fixtures",
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/run.py",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/build/build.json",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/replays/acceptance-01/deployment/install-on/runtime.json",
+      "/home/leador/planning_sim-A/runs/g0/20261124/full-01/caller/replay-acceptance-01/caller-tests",
+      "fixtures",
+      "replan_state_test",
+      "road_width_conversion_test",
+      "diagnostic_service_budget_test"
+    ],
+    "exit": 0
+  }
+]

@@ -1,0 +1,680 @@
+{
+  "status": "CLOSED_SIMULATION_PLATFORM_FINITE_SCOPE",
+  "scope": "Confirmed simulation-platform-only scope; native defects and completeV1/V2/V3 deferred; .25 retained configuration, not physical hard cap.",
+  "method": "Historical build/install/finite test artifacts plus current real GUI, command-timeout and mode2 public persistence/restoration; independent raw evidence reviews.",
+  "items": [
+    {
+      "id": "P-BUILD",
+      "requirements": [
+        "正式构建",
+        "安装态"
+      ],
+      "evidence_kind": "build_logs",
+      "status": "PASS_EXISTING",
+      "supported_claim": "初始3包构建、最终RViz构建、辅助adapter构建/431检查、状态提示修复RViz构建及CTest。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/build-3.log",
+          "size_bytes": 248
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/build-10.log",
+          "size_bytes": 1004
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/rviz-tests-final.log",
+          "size_bytes": 525
+        },
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/build-adapter-2.log",
+          "size_bytes": 107
+        },
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/adapter-regression-final-ros.log",
+          "size_bytes": 500
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/build-after-fix.log",
+          "size_bytes": 1004
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/ctest.log",
+          "size_bytes": 6429
+        }
+      ],
+      "gaps": [
+        "旧日志只覆盖当时记录版本，后续改动须按影响补验。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-MESSAGES",
+      "requirements": [
+        "UI03",
+        "C01",
+        "C02",
+        "公共消息"
+      ],
+      "evidence_kind": "installed_serialization_and_unit",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "25旧bundle、4896安装态ROS道路行序列化；意图位避免未编辑属性被重写。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/installed-old-map-serialization.json",
+          "size_bytes": 4849
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/existing-bundles.json",
+          "size_bytes": 3524
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/adapter-tests-1.log",
+          "size_bytes": 500
+        },
+        {
+          "path": "ws/src/messages/carla_sim_msgs/msg/RoadSegmentConfig.msg",
+          "size_bytes": 346
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_services.py",
+          "size_bytes": 6337
+        }
+      ],
+      "gaps": [],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-UI",
+      "requirements": [
+        "UI01",
+        "UI02",
+        "T5-08"
+      ],
+      "evidence_kind": "mixed_historical_synthetic_and_current_real_UI",
+      "status": "PASS_REAL_USER_CONFIRMED",
+      "supported_claim": "实际原地图/安装态RViz代表直线曲线点选、参数与方向、高亮、交叉候选消歧、全图/定位缩放、道路/障碍切换及用户明确确认。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/gui-8/result.json",
+          "size_bytes": 4155
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/gui-8/roads.png",
+          "size_bytes": 19656
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/final-installed-rviz-library.json",
+          "size_bytes": 1319
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/gui-real-validation.json",
+          "size_bytes": 5270
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/gui-user-confirmation.json",
+          "size_bytes": 273
+        }
+      ],
+      "gaps": [
+        "代表交互，非全部212边逐条点击"
+      ],
+      "next_minimal_action": "无；证据有限范围保持"
+    },
+    {
+      "id": "P-MODE0",
+      "requirements": [
+        "C01",
+        "T5-10"
+      ],
+      "evidence_kind": "real_runtime_and_transactions",
+      "status": "PASS_CONFIGURATION_CONSUMPTION_FINITE",
+      "supported_claim": "原地图mode0恢复与实际原生任务消费；原生算法成功范围仍独立。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/v1-series/result.json",
+          "size_bytes": 1420329
+        },
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/restore-original/final-readback.json",
+          "size_bytes": 2082
+        },
+        {
+          "path": "runs/extra-task-5/20261015/observer-series-executor-143930/independent-series-review.json",
+          "size_bytes": 10723
+        }
+      ],
+      "gaps": [],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-MODE1",
+      "requirements": [
+        "C01",
+        "T5-10"
+      ],
+      "evidence_kind": "real_runtime_plus_unit_persistence",
+      "status": "PASS_CONFIGURATION_CONSUMPTION_ONLY",
+      "supported_claim": "实际l46模式1进入绕障分支；v3模式1/.4属性持久化与world保持测试存在。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/mode1/v1-series/mode1-bypass/result.json",
+          "size_bytes": 3613246
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_bundle.py",
+          "size_bytes": 7296
+        },
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/adapter-regression-final-ros.log",
+          "size_bytes": 500
+        }
+      ],
+      "gaps": [
+        "原任务终态/速度失败保留，不能把配置消费写为算法通过。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-MODE2",
+      "requirements": [
+        "C01",
+        "T5-10",
+        "UI04"
+      ],
+      "evidence_kind": "source_mapping_and_synthetic_backend",
+      "status": "PASS_PUBLIC_PERSISTENCE_FINITE",
+      "supported_claim": "仅l104模式0→2，全212属性及effective唯一差异；公开Apply→显式Load原21和初终点→Save→正常候选重启→Get一致；最终原地图/21恢复。",
+      "evidence": [
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_services.py",
+          "size_bytes": 6337
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/adapter-tests-1.log",
+          "size_bytes": 500
+        },
+        {
+          "path": "docs/03_扩展任务/Extra-Task-5原生链审计与首轮实施方案.md",
+          "size_bytes": 17467
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/mode2-v4/mode2-check/apply-result.json",
+          "size_bytes": 1517270
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/mode2-v4/mode2-check/verify-result.json",
+          "size_bytes": 331462
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/mode2-v4/mode2-execution-result.json",
+          "size_bytes": 1243
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/mode2-v4/mode2-independent-review.json",
+          "size_bytes": 2788
+        }
+      ],
+      "gaps": [
+        "不证明模式2独立改道，Apply自身重置场景；显式Load不算自动保留。",
+        "v1探针错误、v2空场景Save拒绝、v3未连续停稳Load拒绝均保留。"
+      ],
+      "next_minimal_action": "无；算法行为移交后续验收"
+    },
+    {
+      "id": "P-PROPERTIES",
+      "requirements": [
+        "UI03",
+        "UI04",
+        "C02",
+        "C03",
+        "T5-09"
+      ],
+      "evidence_kind": "real_transaction_plus_unit_negative",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "真实l104 maxspeed.2事务before/Preview/Apply/Operation/Get；非法速度/模式、其他边保持、旧schema由417测试覆盖。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/v1-series/result.json",
+          "size_bytes": 1420329
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_config.py",
+          "size_bytes": 13365
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_services.py",
+          "size_bytes": 6337
+        },
+        {
+          "path": "runs/extra-task-5/20261014/implementation-143852/adapter-tests-1.log",
+          "size_bytes": 500
+        }
+      ],
+      "gaps": [
+        "父系列FAILED_RESTORE保留；子事务成功不使旧系列PASS。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-COMPAT",
+      "requirements": [
+        "UI04",
+        "辅助A版本"
+      ],
+      "evidence_kind": "unit_installed_and_real_restore",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "schema2四字段原身份、v3降级拒绝、scenev4身份、环境/mesh继承、新旧新marker清理及实际原bundle恢复。",
+      "evidence": [
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_bundle.py",
+          "size_bytes": 7296
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_auxiliary_surface.py",
+          "size_bytes": 5923
+        },
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/adapter-regression-final-ros.log",
+          "size_bytes": 500
+        },
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/installed-display-final-3.json",
+          "size_bytes": 645
+        },
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/restore-original/restoration-result.json",
+          "size_bytes": 5574
+        }
+      ],
+      "gaps": [
+        "安装态marker检查只证发布，不替GUI实际可见。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-VISUAL",
+      "requirements": [
+        "辅助A实际显示"
+      ],
+      "evidence_kind": "real_GUI_user_confirmation",
+      "status": "PASS_ACCEPTED_FINITE",
+      "supported_claim": "用户已接受实际RViz/CARLA辅助标线颜色/区分度；橙线方案非整片材质。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/decision.json",
+          "size_bytes": 743
+        },
+        {
+          "path": "docs/03_扩展任务/Extra-Task-5实施与验证记录.md",
+          "size_bytes": 115798
+        }
+      ],
+      "gaps": [],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-TOOL-STATE",
+      "requirements": [
+        "UI02",
+        "状态反馈"
+      ],
+      "evidence_kind": "synthetic_GUI_protocol_and_installed_binary",
+      "status": "PASS_EXISTING",
+      "supported_claim": "等待提示复现修复，旧epoch/stale/超时/晚到终态不重复请求；真实加载已修复库。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/status-before/result.json",
+          "size_bytes": 256
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/status-after-final/result.json",
+          "size_bytes": 322
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/timeout-after/result.json",
+          "size_bytes": 534
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/epoch-after/result.json",
+          "size_bytes": 314
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/stale-after/result.json",
+          "size_bytes": 294
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/final-installed-rviz-library.json",
+          "size_bytes": 1319
+        }
+      ],
+      "gaps": [],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-CRUD",
+      "requirements": [
+        "A06",
+        "UI04",
+        "保存恢复"
+      ],
+      "evidence_kind": "real_public_scene_and_CARLA",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "自有对象创建/位姿比例修改、非法比例和旧epoch拒绝、22对象保存加载、删除及原21恢复；独立客户端查无自有actor。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/scene-workflow-independent-cleanup/result.json",
+          "size_bytes": 27372
+        }
+      ],
+      "gaps": [
+        "用户全部actor位姿不是逐项CARLA实测；保存态按既有容差比较。旧查询残留失败保留。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-INTERLOCK",
+      "requirements": [
+        "A06",
+        "T5-05",
+        "Cancel"
+      ],
+      "evidence_kind": "real_active_task",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "活动任务中编辑/删除拒绝，自有actor保持；公共Cancel撤lease连续停稳。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/active-interlock/result.json",
+          "size_bytes": 1355694
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/active-interlock-protocol.json",
+          "size_bytes": 1266
+        }
+      ],
+      "gaps": [
+        "不是原生封堵后新任务必成功。算法矩阵已后移。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-NEGATIVE",
+      "requirements": [
+        "UI04",
+        "T5-09",
+        "身份拒绝"
+      ],
+      "evidence_kind": "real_rejections_and_unit",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "错误world加载/旧epoch保存真实拒绝；非法配置、hash篡改、schema降级、环境未知值测试。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-validation-110024/rejections.json",
+          "size_bytes": 3596
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_config.py",
+          "size_bytes": 13365
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_road_bundle.py",
+          "size_bytes": 7296
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/test/test_auxiliary_surface.py",
+          "size_bytes": 5923
+        },
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/adapter-regression-final-ros.log",
+          "size_bytes": 500
+        }
+      ],
+      "gaps": [],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-SUPPORT",
+      "requirements": [
+        "A03",
+        "辅助A物理"
+      ],
+      "evidence_kind": "real_sampled_rays_static_motion",
+      "status": "PASS_EXISTING_FINITE",
+      "supported_claim": "33784射线、36代表静态目标/37控制、b191三任务、3780见证邻域射线/9近见证目标与10控制；均有独立审查。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/auxiliary-surface-preflight/live-refined/mesh-probe/result.json",
+          "size_bytes": 1284
+        },
+        {
+          "path": "runs/extra-task-5/20261015/curve-support-124005/static-series/result.json",
+          "size_bytes": 444546
+        },
+        {
+          "path": "runs/extra-task-5/20261015/observer-series-executor-143930/independent-series-review.json",
+          "size_bytes": 10723
+        },
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/independent-physical-review.json",
+          "size_bytes": 8505
+        }
+      ],
+      "gaps": [
+        "不证明全网连续/无折返/独占actor承载；134片几何反向和历史失支撑失败保留。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-FAULT",
+      "requirements": [
+        "T5-06",
+        "失效命令保护"
+      ],
+      "evidence_kind": "real_tracker_STOP_and_raw_recompute",
+      "status": "PASS_NEW_BOUNDED",
+      "supported_claim": "同world/epoch/tracker3任务，STOP期间无新control接收，runtime timeout+实际全刹停稳先于Cancel；context撤权后CONT、随后lease撤销且连续停稳。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/independent-fault-review.json",
+          "size_bytes": 6097
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/fault-probe-review-v2.json",
+          "size_bytes": 2233
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/guardian-tests-v2.json",
+          "size_bytes": 1969
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/wrapper-tests.json",
+          "size_bytes": 2166
+        }
+      ],
+      "gaps": [
+        "disabled lease接收在CONT之后，不能说lease先撤。不是永久锁存、原生停车、任意非法包或物理碰撞传感认证。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-PERFORMANCE",
+      "requirements": [
+        "辅助A预算"
+      ],
+      "evidence_kind": "real_finite_idle_and_bounded_activity",
+      "status": "PASS_FINITE_OBSERVATION_ONLY",
+      "supported_claim": "新旧各300秒空闲、加载/资源；源码每次至多512显示段；runtime告警阈值1.5×fixed_delta。另有有限实际动态/静态/故障窗口。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/idle-comparison-300.json",
+          "size_bytes": 1587
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/old-idle-300/result.json",
+          "size_bytes": 250468
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closeout-114825/aux-idle-300/result.json",
+          "size_bytes": 250749
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/carla_sim_adapter/surface_display.py",
+          "size_bytes": 9066
+        },
+        {
+          "path": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+          "size_bytes": 45971
+        }
+      ],
+      "gaps": [
+        "不是无限长稳/任意负载；无已批准零warning门；GPU全机归因限制，未得server三角形数。"
+      ],
+      "next_minimal_action": "复用既有证据，无变化时不重复运行"
+    },
+    {
+      "id": "P-RECOVERY",
+      "requirements": [
+        "UI04",
+        "T5-07",
+        "用户资产"
+      ],
+      "evidence_kind": "real_normal_lifecycle_and_readback",
+      "status": "PASS_CURRENT_NORMAL_RECOVERY",
+      "supported_claim": "正常启停并公开恢复原bundle/world、21对象/212道路、tracker0.25；连续IDLE无授权和实际brake1；原用户布局加载。",
+      "evidence": [
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/execution-result.json",
+          "size_bytes": 1229
+        },
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/final-continuous-readback.json",
+          "size_bytes": 71263
+        },
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/final-layout-readback.json",
+          "size_bytes": 597
+        },
+        {
+          "path": "runs/extra-task-5/20261015/witness-physical-151349/final-asset-check.json",
+          "size_bytes": 315
+        },
+        {
+          "path": "runs/extra-task-5/20261015/stop-lifecycle-142825/stop-reviewed-summary.json",
+          "size_bytes": 1466
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/mode2-v4/restore-final/restoration-result.json",
+          "size_bytes": 6717
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/mode2-v4/restore-final/final-readback.json",
+          "size_bytes": 2085
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/final-continuous-readback.json",
+          "size_bytes": 91425
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/final-layout-readback.json",
+          "size_bytes": 599
+        },
+        {
+          "path": "runs/extra-task-5/20261015/platform-closure-155045/final-asset-check.json",
+          "size_bytes": 1010
+        }
+      ],
+      "gaps": [
+        "本次正常入口恢复通过；6个已停止CARLA会话有Signal11，停机崩溃未修复。非无异常退出保证。"
+      ],
+      "next_minimal_action": "无；保留已知生命周期日志问题"
+    }
+  ],
+  "current_source_install_byte_checks": [
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/auxiliary_surface.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/auxiliary_surface.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/auxiliary_surface.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "596a294f431fc9f16d6816a6c99dc50afd2b6ddb69a7cf00825dcb4d41617dd5"
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/surface_display.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/surface_display.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/surface_display.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "ac5271b9e96cae5ef1cee5a2a80039461f1d3aac6c6d539caa66b8964aa6f1d4"
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/road_geometry.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "3461ab5d9d59f8d99f9e94767bdae583275afb825f85a63f23effb8888b963d1"
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/road_bundle.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "a46ef081ba99b8beaa0936f1cbb523df8d3cd1f3adf736359fbc79e1cc2e1f0c"
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "c4f93575bb85af4fcd4e2d7750eea3f870063fa29b66ec9d91ee5de30ecab998"
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/route_visualization.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "83aeb4cd3174f47d158e8467b29b7982d051b18ebb0f4e8dac01495634dfee54"
+    },
+    {
+      "source": "ws/src/carla_sim_adapter/carla_sim_adapter/road_config.py",
+      "installed": "ws/build/carla_sim_adapter/carla_sim_adapter/road_config.py",
+      "resolved_installed": "/home/leador/planning_sim/ws/src/carla_sim_adapter/carla_sim_adapter/road_config.py",
+      "installation_mechanism": "installed egg-link -> build package symlink -> source; static resolution, not new process import",
+      "same_bytes": true,
+      "sha256": "4934f7742bff165b350e47208a5a2fc94c951508767f698f6141ae130eb55d44"
+    }
+  ],
+  "current_rviz_library": {
+    "path": "ws/install/carla_sim_rviz_panel/lib/libcarla_sim_rviz_panel.so",
+    "exists": true,
+    "resolved": "/home/leador/planning_sim/ws/build/carla_sim_rviz_panel/libcarla_sim_rviz_panel.so",
+    "sha256": "a187759bcad830d71f237da0e3d8d677225b68d6771b7aca806e975da5a9460c",
+    "matches_114825": true
+  },
+  "remaining_platform_items": [],
+  "deferred": [
+    "N01/N02/N03/N04 algorithm defects",
+    "complete V1/V2/V3",
+    "S8 full native-parking provenance"
+  ],
+  "not_added_as_requirements": [
+    "global no-fold proof",
+    "exclusive supporting actor via removal of business surface",
+    "infinite stability",
+    "mode2 independent reroute"
+  ],
+  "final_session": "log/startup-20261015-164152",
+  "user_gui_confirmation": "gui-user-confirmation.json",
+  "closure_boundary": "ET5仿真平台范围；完整V1/V2/V3、原生缺陷/无通道停车归因/独立改道后续；旧失败不追改。",
+  "known_platform_defects": [
+    {
+      "id": "ET5-P01",
+      "issue": "CARLA Signal11 on stop plus Python/ROS shutdown exceptions",
+      "status": "OPEN_RECORDED",
+      "evidence": "log-negative-scan-v2.json",
+      "effect": "Current tested restores succeeded; clean exit not proven, no lifecycle fix performed."
+    }
+  ]
+}

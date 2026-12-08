@@ -1,0 +1,74 @@
+"""Run bounded public-service cases in an owned normal empty startup session."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+root = Path('/home/leador/planning_sim')
+base = Path(__file__).parent
+out = base/'run'
+out.mkdir(exist_ok=False)
+env = dict(os.environ, TZ='Asia/Shanghai', ROS_DOMAIN_ID='173', ROS_LOCALHOST_ONLY='1')
+state = root/'runs/.simulation-session'
+assert not (state/'run_dir').exists() and not (state/'owner.lock').exists()
+report = dict(status='INCOMPLETE', scope='Three public geometry roundtrips; same-map no-op, repeated invalid restores, load/reset and late UI/Marker identity observations; no injected process signals', cases={})
+paths = subprocess.check_output(['git','ls-files','-z','--','ws/src','tools','start_simulation.sh','stop_simulation.sh'],cwd=root).split(b'\0')
+paths += subprocess.check_output(['git','ls-files','-z','--others','--exclude-standard','--','ws/src','tools'],cwd=root).split(b'\0')
+fingerprints = {os.fsdecode(p):hashlib.sha256((root/os.fsdecode(p)).read_bytes()).hexdigest() for p in paths if p and (root/os.fsdecode(p)).is_file()}
+(out/'source-fingerprints.json').write_text(json.dumps(fingerprints,indent=2))
+installed_paths=json.loads((root/'runs/extra-task-7/20261026/continuation-01/installed-elf-fingerprints-11.json').read_text())
+installed={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in installed_paths}
+probes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [base/'probe-matrix.py',base/'verify-matrix.py']}
+(out/'installed-fingerprints.json').write_text(json.dumps(installed,indent=2)+'\n')
+(out/'probe-fingerprints.json').write_text(json.dumps(probes,indent=2)+'\n')
+log = (out/'startup.log').open('x')
+launcher = subprocess.Popen([str(root/'start_simulation.sh')],env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+observer = None
+(out/'orchestrator-state.json').write_text(json.dumps({'orchestrator_pid':os.getpid(),'launcher_pid':launcher.pid,'status':'RUNNING'})+'\n')
+try:
+    deadline = time.monotonic()+180
+    while time.monotonic()<deadline:
+        if launcher.poll() is not None:raise RuntimeError('launcher exited during startup')
+        if '[4/4] 五项状态均已就绪' in (out/'startup.log').read_text(errors='replace'):break
+        time.sleep(.2)
+    else:raise TimeoutError('startup readiness')
+    session = Path((state/'run_dir').read_text().strip())
+    report['session'] = str(session)
+    report['state'] = {p.name:json.loads(p.read_text()) for p in state.glob('*.identity.json')}
+    observer_log = (out/'observer.log').open('x')
+    observer = subprocess.Popen([str(root/'venv/bin/python'),str(root/'runs/extra-task-7/20261026/continuation-01/observe_live.py'),'--seconds','1800','--stop-file',str(out/'observer.stop')],env=env,stdout=observer_log,stderr=subprocess.STDOUT)
+    for name,script,budget in [('matrix','probe-matrix.py',1500)]:
+        with (out/(name+'.log')).open('x') as case_log:
+            case = subprocess.run([str(root/'venv/bin/python'),str(base/script)],env=env,stdout=case_log,stderr=subprocess.STDOUT,timeout=budget)
+        path = base/name/'summary.json'
+        result = json.loads(path.read_text()) if path.exists() else dict(status='FAILED_NO_SUMMARY')
+        report['cases'][name] = dict(exit_code=case.returncode,summary=result)
+        (out/'checkpoint.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+        if case.returncode or not result['status'].startswith('PASS_'):break
+    report['status'] = 'PASS_FINITE_PUBLIC_CASES' if len(report['cases'])==1 and all(c['summary']['status'].startswith('PASS_') for c in report['cases'].values()) else 'FAILED_OR_PARTIAL'
+except Exception as exc:
+    report['error'] = repr(exc)
+    report['status'] = 'FAILED_OR_PARTIAL'
+finally:
+    if observer is not None:
+        (out/'observer.stop').touch()
+        try:report['observer_exit_code'] = observer.wait(timeout=20)
+        except subprocess.TimeoutExpired:report['observer_error'] = 'observer shutdown timeout; preserve process for inspection'
+        observer_log.close()
+    with (out/'stop.log').open('x') as stop_log:
+        stopped = subprocess.run([str(root/'stop_simulation.sh')],env=env,stdout=stop_log,stderr=subprocess.STDOUT,timeout=130)
+    report['stop_exit_code'] = stopped.returncode
+    report['state_released'] = not (state/'run_dir').exists() and not (state/'owner.lock').exists()
+    try:report['launcher_exit_code'] = launcher.wait(timeout=20)
+    except subprocess.TimeoutExpired:report['launcher_error'] = 'launcher shutdown timeout'
+    log.close()
+    if report.get('session'):
+        report['carla_signal11'] = b'Signal 11' in (Path(report['session'])/'carla-server.log').read_bytes()
+    (out/'orchestrator-state.json').write_text(json.dumps({'orchestrator_pid':os.getpid(),'launcher_pid':launcher.pid,'status':'TERMINAL'})+'\n')
+    report['source_changes_during_run'] = [p for p,h in fingerprints.items() if not (root/p).is_file() or hashlib.sha256((root/p).read_bytes()).hexdigest()!=h]
+    report['installed_changes_during_run']=[p for p,h in installed.items() if hashlib.sha256((root/p).read_bytes()).hexdigest()!=h]
+    report['probe_changes_during_run']=[p for p,h in probes.items() if hashlib.sha256((base/p).read_bytes()).hexdigest()!=h]
+    (out/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in report.items() if k not in ('state','cases')},ensure_ascii=False))

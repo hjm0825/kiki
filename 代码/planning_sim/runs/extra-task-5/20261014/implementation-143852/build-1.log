@@ -1,0 +1,23 @@
+Starting >>> carla_sim_msgs
+Finished <<< carla_sim_msgs [17.0s]
+Starting >>> carla_sim_rviz_panel
+--- stderr: carla_sim_rviz_panel
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp: In member function ‘void carla_sim_rviz_panel::ScenePanel::updateEditingEnabled(bool)’:
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp:1010:21: error: invalid use of incomplete type ‘class QCheckBox’
+ 1010 |     road_initialize_->setEnabled(can_edit && !road_bundle_id_.empty() && !road_initialized_);
+      |                     ^~
+In file included from /home/leador/planning_sim/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp:3:
+/home/leador/planning_sim/ws/src/carla_sim_rviz_panel/include/carla_sim_rviz_panel/scene_panel.hpp:33:7: note: forward declaration of ‘class QCheckBox’
+   33 | class QCheckBox;
+      |       ^~~~~~~~~
+gmake[2]: *** [CMakeFiles/carla_sim_rviz_panel.dir/build.make:90：CMakeFiles/carla_sim_rviz_panel.dir/src/scene_panel.cpp.o] 错误 1
+gmake[2]: *** 正在等待未完成的任务....
+gmake[1]: *** [CMakeFiles/Makefile2:173：CMakeFiles/carla_sim_rviz_panel.dir/all] 错误 2
+gmake: *** [Makefile:146：all] 错误 2
+---
+Failed   <<< carla_sim_rviz_panel [14.9s, exited with code 2]
+
+Summary: 1 package finished [32.4s]
+  1 package failed: carla_sim_rviz_panel
+  1 package had stderr output: carla_sim_rviz_panel
+  1 package not processed

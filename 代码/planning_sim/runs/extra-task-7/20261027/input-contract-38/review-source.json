@@ -1,0 +1,85 @@
+{
+  "reviewer": "independent /root/et7_review",
+  "created_at": "2026-10-27T12:56:29.067428+08:00",
+  "status": "PASS_STATIC_READ_ONLY_INPUT_OBSERVATION_BUILD_AND_INSTALLED_TESTS_PENDING",
+  "scope": "Review only; no production/source/evidence changes. Bag analysis not required for this static conclusion.",
+  "source_sha256": {
+    "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp": "8b19eef6c567fdd86928b26560d0a5406e3747c95f37039f4158e980c29ce4ed",
+    "ws/src/local_path_planner/local_path_planner/include/local_path_planner/diagnostic_input.hpp": "a4a509c8a73b63a6103869a8e41e8ecb65e38f5596fbf4f6a95efc2915eb12f0",
+    "ws/src/local_path_planner/local_path_planner/test/diagnostic_input_test.cpp": "6da045e9b2d87c638181871971b652d5b28fbf324e76611ed35d8fe9297e08ba",
+    "ws/src/local_path_planner/local_path_planner/CMakeLists.txt": "10de74663269f8a604c060d0c329afd683797d2d09ea1021235d6fbe96451805",
+    "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": "baf1a30183c4732af195a6c00e4c72a14a2af7405bba29fdb27611b763f43642"
+  },
+  "business_invariant_checks": {
+    "original_mutex_statements": {
+      "before": 19,
+      "after": 19,
+      "same_order": true
+    },
+    "original_business_node_now_calls": {
+      "before": 19,
+      "after": 19,
+      "same_order": true
+    }
+  },
+  "findings": [
+    {
+      "id": "BUSINESS",
+      "verdict": "PASS_STATIC",
+      "detail": "Diff adds local InputObservation before original mutex and augments diagnostic evidence at existing completions. No payload write, branch predicate, output, retry, safety gate, original business clock call, return or original lock statement changes. All original business exceptions still propagate; new evidence allocations/time reads are inside Work.observe guards. Header capture has its own observe guard; nesting is redundant but does not alter control."
+    },
+    {
+      "id": "FRAME",
+      "verdict": "PASS_CURRENT_CONTRACT",
+      "detail": "Empty header frame remains legal implicit map; explicit map legal; other declared frame emits scoped DEGRADED without transforming/rejecting message. Current MoveBase global_frame config ismap, TF pose is that frame, LP consumes map coordinates and publishes map results. This is current fixed producer/consumer contract, not universal frame equivalence; /map/base_link are not silently normalized. Default cancel target quaternion is not evaluated as validity gate."
+    },
+    {
+      "id": "TIME",
+      "verdict": "PASS_NO_INVENTED_GATE",
+      "detail": "Only ROS nanosec field upper bound1e9 is checked; signed sec, equal/future stamp and aged message remain measurements without borrowed .5s fault. Callback observation steady timestamp plus one diagnostic clock->now read and ROS-active state recorded. Inactive/system clock ageUNASSESSED; active ROS age measured. No original business clock or simulation time advancement. Concurrent clock activation change between separate now/active reads is not an atomic clock-state snapshot; measured age is not safety authorization."
+    },
+    {
+      "id": "UNITS",
+      "verdict": "PASS_DECLARED_CONVENTION_ONLY",
+      "detail": "Positions/speeds/quaternion contract is descriptive producer-consumer mapping. Numeric values cannot prove units and no numeric magnitude gate is invented. Planning maxspeed participates in original linear-speed limit; decider target speed is directly cached/used for trajectory speed. Existing finite checks remain; no new finite range or quaternion norm gate."
+    },
+    {
+      "id": "ISSUES_RECOVERY",
+      "verdict": "PASS_STATIC_AND_HELPER_TEST_DESIGN",
+      "detail": "planning_input_frame/stamp and decider_output_frame/stamp are distinct existing Source condition keys; valid independent stream cannot clear other stream issue. Bad input remains original business input; health changes only observation. A later valid same-stream callback clears with original2s/4-snapshot recovery; no new state owner, request pairing or history reset."
+    },
+    {
+      "id": "CACHE",
+      "verdict": "PASS_NORMAL_PAYLOAD_BOUND",
+      "detail": "Base input evidence14pairs; full planning14+8=22, control14+5=19, early-return14, all below Source32pair cap. Removed duplicate old input_stamp keys. Existing fixed PLANNING_INPUT/CONTROL_COMPUTE completed-phase keys unchanged, no new16-phase pressure. Normal frame strings/evidence are well within8192bytes; arbitrary oversized input frame may correctly trip existing evidence-loss UNKNOWN rather than proving lossless diagnosis of unlimited payloads."
+    },
+    {
+      "id": "UI",
+      "verdict": "PASS_STATIC",
+      "detail": "Two exact LP namespace code strings added to existing catalog only. No lamp logic or model behavior changed; negative installed callback tests remain necessary to establish actual producer/consumer path."
+    }
+  ],
+  "test_review": {
+    "designed_coverage": [
+      "empty/map and wrongframe",
+      "nanosec1e9 invalid",
+      "ROS age2s measured butnoagefault",
+      "future/equal stamp legitimate measurement",
+      "different stream cannot recover first stream",
+      "same-stream recovery and historical inactive records",
+      "ROS override inactive ageUNASSESSED",
+      "input header unchanged",
+      "completed cache losses remain0"
+    ],
+    "classification": "Actual Source/DDS + new helper, not actual LP callback or CARLA. Build/test execution still pending at review.",
+    "test_key_correction": "Reviewer initially found nonexistent completed_evidence_losses assertion key. Parent corrected to actual completed_phase_evidence_dropped before first execution; no failed test run is invented.",
+    "needed_next": "Build affected LP/UI; execute helper test and existing regressions; planned actual installed LP empty-path DDS negative/recovery must prove two callback early-return paths retain evidence, defaults remain legal and exact new codes reach consumer. Full nonempty original callback completion remains separate actual-run evidence; helper alone cannot claim it."
+  },
+  "limits": [
+    "No approved message-age or ordering-fault budget exists for these two inputs. Evidence explicitlyUNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET; this observation does not close an undefined freshness gate by implication.",
+    "No exact request-output pairing possible from these messages; no sequence number added. Same ROS stamp can be legitimate.",
+    "Header checks only; existing finite checks observe selected consumed geometry/speed fields, not every possible field of recursive Curve/NavLimit. Do not describe this as exhaustive full-schema semantic validation.",
+    "A Source observation exception becomes unknown according to existing Source behavior; no diagnostic exception should bypass original callback.",
+    "No statement of checkpoint38/fullET7 acceptance before installed/runtime evidence."
+  ]
+}

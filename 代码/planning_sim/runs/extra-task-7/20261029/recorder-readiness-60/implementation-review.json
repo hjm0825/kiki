@@ -1,0 +1,36 @@
+{
+  "type": "primary_agent_self_review",
+  "date": "2026-10-30",
+  "before_backups_verified": true,
+  "source_sha256": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": "d0948d0411cf6939dfa606c5c0c3520af3d6ce2826416c8f06cca93b4c17daea",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recorder_node.py": "4ddc1c9e4d83c517280c3d0069999465ebb0935bdf8c40f7fa4ff5e18b13f8d0",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/task_recording.py": "5ab6c4a24b39cd7d2a4f1aef2206973d63ba3721dbf58999631e089612bb7509",
+    "ws/src/carla_sim_adapter/launch/s7_infrastructure.launch.py": "365d5aff68e7a885b225996b9bf62fb009ffb0032db9daf1b158e6882bbe91ca",
+    "ws/src/messages/carla_sim_msgs/CMakeLists.txt": "70af5215e4c2a82cc421726ac3e2997bc764567d341f5b4f427c6ec0953820d6",
+    "ws/src/carla_sim_adapter/test/test_scene_pose_flow.py": "0c604534245d5878dbd22e26daf99180aa9c496f545b35ec65b6296142844178",
+    "ws/src/carla_sim_adapter/carla_sim_adapter/recording_preparation.py": "2d2314785589980f93ba5b04ac7bf25747bc76c2fb548bc34aa6b942790cc005",
+    "ws/src/carla_sim_adapter/test/test_recording_preparation.py": "7f4f6698a9cdd0690af80afdb5433b76cd7ecbead38c13fce9e7ce1b6245d1af",
+    "ws/src/messages/carla_sim_msgs/srv/PrepareTaskRecording.srv": "7f4cdb3ba3524190f4cf1a4cb2f013b30cb25864cde071c10c078c8e01508b8d"
+  },
+  "checks": [
+    "Original scene ownership, action goal construction, control/safety gates retained; only recording preparation precedes original dispatch.",
+    "Replies require generation, sequence, scene epoch and task identity; cancellation/deadline invalidate pending request before callback.",
+    "Launch supplies same UUID to scene and recorder; no separate process or control owner.",
+    "All 36 declared topics observed with compatible types/QoS before readiness; graph alone not treated as persisted-message proof.",
+    "Preparation excluded from execution metrics; schema2 completeness requires actual execution and prior bag/writer checks; old files untouched.",
+    "Real prefix payload comparison: TASK_ACCEPTED and 20 messages per each of three algorithm streams matched original bag.",
+    "No business algorithm changes or task-success claims based on recorder success."
+  ],
+  "validation": {
+    "build": "build-01.log: carla_sim_msgs and carla_sim_adapter passed",
+    "final_adapter_regression": "regression-02.xml: 921 passed",
+    "live": "live-02/offline-prefix-audit.json: 61 payloads matched"
+  },
+  "limits": [
+    "Live-02 task never reached goal before observation limit; original outcome FAILED retained.",
+    "Normal stop emptied session registry but move_base goal-abort and recorder invalid-context exceptions occurred; normal cleanup does not mean all child exits were clean.",
+    "Canceled/timeout/mismatched/writer-failure paths verified with real methods and controlled transport, not a full live fault matrix.",
+    "One live startup only; no general guarantee for all scheduling or failure scenarios; final ET7 integration/soak still outstanding."
+  ]
+}

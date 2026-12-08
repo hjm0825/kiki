@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-02",
+  "reviewer": "combined_review",
+  "status": "FINITE_EDIT_PERSISTENCE_AND_NATIVE_STATIC_STOP_PASS",
+  "scope": "l53 straight-road edit7/6width1.5obstype0 plus2m physical cube, move/scale/save/load/restore and original physical native stop; not all road combinations",
+  "raw_checks": {
+    "manifest_complete_canceled": true,
+    "no_record_loss": true,
+    "no_collision": true,
+    "moved_before_stop": true,
+    "projection_matches_tracker": true,
+    "no_safety_or_stage_arrival_before_cancel": true,
+    "stop_control_allowed": true,
+    "continuous_physical_stop": true,
+    "no_native_estop_or_task_stop": true,
+    "far_from_destination": true,
+    "valid_clearance_at_least_original_half_metre": true
+  },
+  "native_plan": {
+    "first_braking_sim": 129.675866322,
+    "first_error4_sim": 136.525866424,
+    "is_bypass": false,
+    "actual_nav_limit": "all577noncancel PlanningInput obstype0 left7 right6 width1.5, one has_curve"
+  },
+  "physical": {
+    "first_zero_tracker": {
+      "along_destination_m": 103.02264331255921,
+      "cancel_feedback": false,
+      "cross_track_error": 0.004072180804883875,
+      "destination_distance_m": 103.02264339303986,
+      "destination_yaw_error_rad": 0.004527294032248719,
+      "fault": "",
+      "geometry_ready": true,
+      "odom_stamp": 136.525866424,
+      "reason": "trajectory_stop",
+      "received_odom_stamp": 136.525866424,
+      "received_trajectory_stamp": 136.525866424,
+      "scene_epoch": 3,
+      "sequence": 1126,
+      "sim_time": 136.52586642400001,
+      "stage_arrived": false,
+      "stage_stamp": 81.925865611,
+      "stop_reason": "trajectory_zero_speed",
+      "target_speed": 0.0,
+      "task_id": "s8-3-1793588079921-1",
+      "trajectory_stamp": 136.525866424,
+      "wall_monotonic": 3927.766842624
+    },
+    "continuous_hold_seconds": 2.9500000440000065,
+    "exact_stamp_projection_comparisons": 139,
+    "max_error": 0.0,
+    "minimum_clearance": {
+      "clearance_m": 8.205581768622485,
+      "obstacle_id": "et7-road-combination-63",
+      "sim_time": 137.075866433,
+      "vehicle_pose": {
+        "x": 337.37279676405683,
+        "y": -228.48399146639582,
+        "yaw": -3.1335677502770576
+      }
+    }
+  },
+  "cleanup": {
+    "stop_exit_code": 0,
+    "registry_empty": true,
+    "source_unchanged": true,
+    "installed_changes": [],
+    "probe_changes": []
+  },
+  "original_run_status_preserved": "FAILED_OR_PARTIAL",
+  "independent_raw_evidence": {
+    "road02-physical-cause.json": "daed12ff4efc143ce845a6a53df78c9c81379d16f14a73ea695ff729b0c84782",
+    "road02-persistence-raw.json": "4637b7e7c2ef662d787537c9bdf124ee7650bf5e195a34d052c003c7f8657356",
+    "road02-planning-fast.json": "7b7d098e3ccbf932fb4ebf3ca616e041dde72b42490c2448a54961ce9bbd4b28"
+  },
+  "remaining": [
+    "Combined bend/junction/gap/reroutable blockage not newly exercised here.",
+    "Historical ET3/ET5 finite native road evidence remains bounded by its recorded version; no whole-current-map applicability assertion."
+  ],
+  "limits": [
+    "Actual nav-limit consumers and trajectory/physics audited; original collision/clearance metrics are producer evidence, not an independent geometry resimulation.",
+    "CANCELED is deliberate public stop after observation, not natural endpoint completion."
+  ]
+}

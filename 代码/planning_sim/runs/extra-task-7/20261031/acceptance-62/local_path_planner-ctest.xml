@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="8"
+	failures="3"
+	disabled="0"
+	skipped="0"
+	hostname="leador-ThinkStation-P5"
+	time="33"
+	timestamp="2026-10-31T15:42:59"
+	>
+	<testcase name="diagnostic_trajectory_test" classname="diagnostic_trajectory_test" time="6.26765" status="run">
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/build/local_path_planner':
+ - /home/leador/planning_sim-A/ws/build/local_path_planner/diagnostic_trajectory_test --gtest_output=xml:/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from TrajectoryFinite
+[ RUN      ] TrajectoryFinite.EveryPoseFieldAndTrajectoryScalarIsChecked
+[       OK ] TrajectoryFinite.EveryPoseFieldAndTrajectoryScalarIsChecked (0 ms)
+[ RUN      ] TrajectoryFinite.OutputFaultSurvivesOtherWorkAndRecoversOnlyOnValidOutput
+[       OK ] TrajectoryFinite.OutputFaultSurvivesOtherWorkAndRecoversOnlyOnValidOutput (6038 ms)
+[----------] 2 tests from TrajectoryFinite (6038 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (6038 ms total)
+[  PASSED  ] 2 tests.
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml'
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_trajectory_test.gtest.xml'
+</system-out>
+	</testcase>
+	<testcase name="diagnostic_input_test" classname="diagnostic_input_test" time="13.2822" status="run">
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/build/local_path_planner':
+ - /home/leador/planning_sim-A/ws/build/local_path_planner/diagnostic_input_test --gtest_output=xml:/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 2 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from InputObservation
+[ RUN      ] InputObservation.IndependentStreamChecksRecoveryAndMeasuredClockScope
+[       OK ] InputObservation.IndependentStreamChecksRecoveryAndMeasuredClockScope (13047 ms)
+[----------] 1 test from InputObservation (13047 ms total)
+
+[----------] 1 test from InputAge
+[ RUN      ] InputAge.ApprovedNanosecondEdgesAndClockPrerequisites
+[       OK ] InputAge.ApprovedNanosecondEdgesAndClockPrerequisites (0 ms)
+[----------] 1 test from InputAge (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 2 test suites ran. (13047 ms total)
+[  PASSED  ] 2 tests.
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml'
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/diagnostic_input_test.gtest.xml'
+</system-out>
+	</testcase>
+	<testcase name="cppcheck" classname="cppcheck" time="0.32612" status="run">
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_cppcheck --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/cppcheck.xunit.xml --include_dirs /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include
+cppcheck 2.7 has known performance issues and therefore will not be used, set the AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS environment variable to override this.
+-- run_test.py: return code 0
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/cppcheck.xunit.xml'
+</system-out>
+	</testcase>
+	<testcase name="flake8" classname="flake8" time="0.407249" status="fail">
+		<failure message=""/>
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_flake8 --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/flake8.xunit.xml
+from datetime import datetime
+^
+def generate_launch_description():
+^
+    ])      ^
+1     E302 expected 2 blank lines, found 1
+1     F401 'datetime.datetime' imported but unused
+1     W292 no newline at end of file
+
+./launch/local_path_planner.launch.py:2:1: F401 'datetime.datetime' imported but unused
+
+./launch/local_path_planner.launch.py:9:1: E302 expected 2 blank lines, found 1
+
+./launch/local_path_planner.launch.py:63:7: W292 no newline at end of file
+
+
+1 files checked
+3 errors
+
+'E'-type errors: 1
+'F'-type errors: 1
+'W'-type errors: 1
+
+Checked files:
+
+* ./launch/local_path_planner.launch.py
+-- run_test.py: return code 1
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/flake8.xunit.xml'
+</system-out>
+	</testcase>
+	<testcase name="lint_cmake" classname="lint_cmake" time="0.262778" status="fail">
+		<failure message=""/>
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_lint_cmake --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/lint_cmake.xunit.xml
+CMakeLists.txt:16: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:17: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:18: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:51: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:63: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:68: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:69: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:72: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:73: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:74: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:85: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:86: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:88: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:89: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:90: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:91: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:98: Tab found; please use spaces [whitespace/tabs]
+CMakeLists.txt:113: Line ends in whitespace [whitespace/eol]
+
+
+18 errors
+-- run_test.py: return code 1
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/lint_cmake.xunit.xml'
+</system-out>
+	</testcase>
+	<testcase name="pep257" classname="pep257" time="0.364926" status="run">
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_pep257 --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/pep257.xunit.xml
+checking ./launch/local_path_planner.launch.py
+No problems found
+-- run_test.py: return code 0
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/pep257.xunit.xml'
+</system-out>
+	</testcase>
+	<testcase name="uncrustify" classname="uncrustify" time="0.36743" status="fail">
+		<failure message=""/>
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_uncrustify --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/uncrustify.xunit.xml
+/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg:66: option 'sp_cpp_lambda_paren' is deprecated; use 'sp_cpp_lambda_square_paren' instead
+/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg:519: option 'sp_word_brace' is deprecated; did you want to use 'sp_type_brace_init_lst' instead?
+Output prefix: /tmp/uncrustify_gfh7hecv/
+Output suffix: .uncrustify
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/debug.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/hermite_curve.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h as language C
+combine_labels(412): /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h:122 unexpected colon in col 5 n-parent=NONE c-parent=NONE l=1 bl=1
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/object_collision.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/rolling_log.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/strategy.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/transform_global_plan.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/utils.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/velocity_set.h as language C
+
+The invocation of 'uncrustify' failed with error code 1: Command '['/usr/bin/uncrustify', '-c', '/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg', '-l', 'C', '--prefix', '/tmp/uncrustify_gfh7hecv', '--suffix', '.uncrustify', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/debug.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/hermite_curve.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/object_collision.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/rolling_log.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/strategy.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/transform_global_plan.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/utils.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/velocity_set.h']' returned non-zero exit status 1.
+-- run_test.py: return code 1
+-- run_test.py: generate result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/uncrustify.xunit.xml' with failed test
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/uncrustify.xunit.xml'
+</system-out>
+	</testcase>
+	<testcase name="xmllint" classname="xmllint" time="11.7938" status="run">
+		<system-out>-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_xmllint --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/xmllint.xunit.xml
+File 'package.xml' is valid
+
+No problems found
+-- run_test.py: return code 0
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/xmllint.xunit.xml'
+</system-out>
+	</testcase>
+</testsuite>

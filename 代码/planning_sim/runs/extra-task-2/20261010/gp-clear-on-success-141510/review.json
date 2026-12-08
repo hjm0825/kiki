@@ -1,0 +1,42 @@
+{
+  "status": "CLEAR_ON_SUCCESS_REQUIREMENT_CONFIRMED_IMPLEMENTATION_PENDING",
+  "user_decision": "成功后清除故障吧",
+  "semantics": [
+    "Any original GP planning service true return clears display fault; no caller/task association",
+    "Initial false/sequence=0; failure increments state sequence; successful clear increments again without resetting",
+    "Same-state payload frozen; stale state cannot restore cleared fault",
+    "Cancel/timeout events alone do not clear; later original GP true still clears",
+    "Original logs, PlanFault and backend safety locks preserved"
+  ],
+  "source_files_checked": 755,
+  "source_changes": [],
+  "broken_local_links": [],
+  "documents": [
+    {
+      "path": "docs/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md",
+      "sha256": "5499ed352f2d5bbfe41452b6acdfba36beb80403e86b13840bbc77c759406121"
+    },
+    {
+      "path": "docs/Extra-Task-2模块诊断来源审计与实施设计.md",
+      "sha256": "b120e6d8b9902416470f109da361e2cb2d9a22ee661b2c02e2f51e6f064765a2"
+    },
+    {
+      "path": "docs/Extra-Task-2至7阶段需求基线与决定记录.md",
+      "sha256": "b9c1ccddf77ac29a9a5d99690743d2bd6ded94101f43c7e54b83008e91cb5cbf"
+    },
+    {
+      "path": "PROJECT_CONTRACT.md",
+      "sha256": "9edcde59edfe11c01beff5ee77ec891ad2de96b939516bb8edbda3033cd015d8"
+    }
+  ],
+  "independent_review": {
+    "agent": "/root/et2_design_review",
+    "result": "Core rules consistent; state sequencing and late subscription have no blockers",
+    "minor_fixes": "Baseline label updated to v1.3; late true return after caller timeout/cancel explicitly covered"
+  },
+  "limits": [
+    "Only requirements/design updated",
+    "No implementation/build/runtime/UI tests",
+    "New public message interface remains pending final confirmation"
+  ]
+}

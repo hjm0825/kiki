@@ -1,0 +1,243 @@
+{
+  "label": "invalid-init",
+  "tf": true,
+  "params": {
+    "move_base.vehicle.chassis_type": 99
+  },
+  "rule": null,
+  "calls": [
+    {
+      "label": "invalid-init-route",
+      "expected": "GP2005",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "invalid-init-tsp-fault",
+      "expected": "GP2008 independent TSP event",
+      "points": [],
+      "ids": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "init-fault-restored",
+      "expected": "GP2005 after TSP failure",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      },
+      "settle_ms": 1300
+    }
+  ]
+}

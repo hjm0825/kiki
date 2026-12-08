@@ -1,0 +1,14 @@
+--- before/CMakeLists.txt
++++ after/CMakeLists.txt
+@@ -1,5 +1,11 @@
+ cmake_minimum_required(VERSION 3.8)
+ project(local_path_planner)
++
++# Match the module's native make.sh entry while keeping explicit developer
++# configurations and multi-config generators under the caller's control.
++if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
++  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build configuration" FORCE)
++endif()
+ 
+ set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)

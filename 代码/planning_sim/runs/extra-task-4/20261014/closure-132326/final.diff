@@ -1,0 +1,547 @@
+--- before/PROJECT_CONTRACT.md
++++ after/PROJECT_CONTRACT.md
+@@ -1,4 +1,6 @@
+ # planning_sim 项目契约
++
++2026-10-14 ET4收尾验收参数补记：用户明确批准当前正常编辑场景下“鼠标事件发出→实际对象回读确认→RViz对应画面更新”的P95≤0.5秒、单次≤2秒；超时、丢操作分别留证，不作为成功样本。该批准只固定ET4本轮时延门，不承诺无限高频、任意负载或其他阶段时延。审批原文、修改前备份及收尾证据见`runs/extra-task-4/20261014/closure-132326/`；阶段结论以ET4实施记录最新章节为准。
+ 
+ ## 1. 契约状态与适用范围
+ 
+@@ -19,7 +21,7 @@
+ ## 2. 目标、当前任务与非目标
+ 
+ - 工程目标：运行 CARLA 0.9.16 + ROS2 Humble 决策规划仿真，如实展示声明源码版本的能力，保留输入、规划、执行与物理结果的可追溯证据。
+-- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。2026-10-14用户要求开始推进ET4，已按用户确认的单一比例缩放及最小ROS/v4方案实施，CARLA发行包不变；完成有限后端与GUI协议验证，完整联合验收仍按记录推进，见[ET4实体能力审计与实施方案](docs/03_扩展任务/Extra-Task-4实体能力审计与实施方案.md)。ET5–ET7未实施。
++- 当前任务：ET2原范围及补充修订完成；2026-10-13 ET3按用户确认的有限记录范围验收关闭，原生左右数量/共用宽度/原公式及算法保护保持，边界与证据见[ET3正式关闭记录](docs/03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。2026-10-14用户要求开始推进ET4，已按用户确认的单一比例缩放及最小ROS/v4方案实施，CARLA发行包不变；用户人工复验、连续手势修复、144样本时延及正常重启恢复原21对象已通过，ET4按记录有限范围验收关闭，见[ET4正式收尾](docs/03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。ET5–ET7未实施。
+ - 后续阶段：按 [ET1～ET7 范围基线](docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)推进；本次契约确认不直接授权全部功能实施或业务算法扩展。
+ - 当前 ET2 非目标：修改业务算法、tracker、现有规划服务/TaskContext 或地图；迁移目录；安装系统依赖；提交或推送 Git。已批准新增 GP 诊断消息、工作区构建和隔离验证；真实 CARLA 仿真已在后续联机验收轮由正常入口启动，范围见 ET2 实施记录。
+ - 协作要求：保护用户资产、减少状态所有者和依赖、先可观测后扩大功能、以事实和证据判定完成。
+--- before/ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
++++ after/ws/src/carla_sim_rviz_panel/src/obstacle_tool.cpp
+@@ -132,6 +132,10 @@
+   uint64_t request_sequence{0};
+   uint64_t epoch{0}; bool editable{false}; bool active{false}; bool creating{false};
+   bool pending{false}; bool have_cursor{false}; std::string operation; std::string selected;
++  enum PendingKind {Create,Edit,DeleteObject}; PendingKind pending_kind{Create};
++  std::optional<State> inflight;
++  std::optional<Operation> pending_result;
++  bool edit_gesture_allowed{false}; bool left_owned{false};
+   State candidate, start; std::optional<State> queued;
+   Ogre::Vector3 cursor, drag_origin;
+   QPointF drag_pixel; double drag_radius{1.};
+@@ -207,7 +211,7 @@
+       overlay->setGeometry(panel->rect());
+       overlay->setVisible(map_frame && active && panel->isVisible() && !panel->window()->isMinimized());
+       if(panel->window()->isActiveWindow()) overlay->raise();
+-      overlay->editing=active && (editable || pending) && states.count(selected);
++      overlay->editing=active && (editable || pending || (queued && edit_gesture_allowed)) && states.count(selected);
+       if(overlay->editing) {
+         const auto & s=states.at(selected); overlay->box=screenBox(s);
+         overlay->dimensions=QString("%1 × %2 × %3 m · %4 倍")
+@@ -228,48 +232,73 @@
+         if(s) {
+         status_received=std::chrono::steady_clock::now();
+         if(epoch!=s->scene_epoch) {epoch=s->scene_epoch;states.clear();visuals_dirty=true;selected.clear();creating=false;
+-          queued.reset();pending=false;operation.clear();terminal.clear();drag=None;}
++          queued.reset();pending=false;inflight.reset();pending_result.reset();operation.clear();terminal.clear();drag=None;}
+         editable=s->state==Status::EDITABLE && s->carla_connected && s->truth_ready && s->map_ready;
+-        if(!editable && !pending) {visuals_dirty=visuals_dirty || creating;creating=false;queued.reset();drag=None;}
++        edit_gesture_allowed=s->carla_connected && s->truth_ready && s->map_ready &&
++          (s->state==Status::EDITABLE || s->state==Status::STOPPING);
++        if(!edit_gesture_allowed || (!editable && !pending && !queued)) {
++          visuals_dirty=visuals_dirty || creating;creating=false;queued.reset();drag=None;
++        }
+         }
+       }
+       if(inbox->array) {
+         auto a=inbox->array;inbox->array.reset();
+-        if(a->scene_epoch==epoch) {visuals_dirty=true;states.clear();for(auto & s:a->obstacles) states[s.obstacle_id]=s;}
++        if(a->scene_epoch==epoch) {
++          visuals_dirty=true;states.clear();for(auto & s:a->obstacles) states[s.obstacle_id]=s;
++          if(queued && !states.count(queued->obstacle_id)) {queued.reset();drag=None;note="对象已移除，后续编辑已取消";}
++        }
+       }
+       while(!inbox->responses.empty()) {
+         auto response=inbox->responses.front();inbox->responses.pop_front();
+         if(pending && response.epoch==epoch && response.sequence==request_sequence) {
+           if(response.accepted) operation=response.value;
+-          else {pending=false;queued.reset();drag=None;note=QString::fromStdString(response.value);}
++          else {pending=false;inflight.reset();pending_result.reset();queued.reset();drag=None;note=QString::fromStdString(response.value);}
+         }
+       }
+       ops.swap(inbox->operations);
+     }
+     for(auto & op:ops) if(op.scene_epoch==epoch) terminal.remember(op);
+-    if(pending) if(auto completed=terminal.take(operation,epoch)) {
+-      const auto & op=*completed;
++    if(pending && !pending_result)pending_result=terminal.take(operation,epoch);
++    bool readback_matches=false;
++    if(pending && inflight) {
++      auto found=states.find(inflight->obstacle_id);
++      if(pending_kind==DeleteObject)readback_matches=found==states.end();
++      else if(found!=states.end()) {
++        const auto & actual=found->second;const auto & target=*inflight;
++        const auto & confirmed=pending_result?pending_result->effective_pose.pose:target.pose.pose;
++        readback_matches=actual.applied && actual.shape_type==target.shape_type &&
++          std::abs(actual.uniform_scale-target.uniform_scale)<1e-6 &&
++          std::hypot(actual.pose.pose.position.x-confirmed.position.x,
++                     actual.pose.pose.position.y-confirmed.position.y)<=1e-6 &&
++          std::abs(std::remainder(yaw(actual)-2*std::atan2(confirmed.orientation.z,confirmed.orientation.w),2*M_PI))<=1e-6;
++      }
++    }
++    if(pending && pending_result && (pending_result->state!=Operation::SUCCEEDED || readback_matches)) {
++      const auto op=*pending_result;pending_result.reset();
+       pending=false; operation.clear();
++      inflight.reset();
+       if(op.state!=Operation::SUCCEEDED) {queued.reset();drag=None;note=QString::fromStdString(op.error_code+": "+op.message);}
+       else note=creating?"左键连续摆放；右键退出候选":"拖动对象移动；拖角等比缩放；上方手柄旋转；× 删除";
+     }
+     auto now=std::chrono::steady_clock::now();
+-    if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
++    if(now-status_received>std::chrono::seconds(2)) {visuals_dirty=visuals_dirty || creating;editable=false;edit_gesture_allowed=false;creating=false;queued.reset();drag=None;note="等待场景状态";}
+     if(pending && now-sent>std::chrono::seconds(10)) {
+       // Do not submit another request after an uncertain result.
+-      queued.reset();drag=None;editable=false;visuals_dirty=visuals_dirty || creating;creating=false;note="操作结果未知，请等待后端回读或恢复场景";
++      queued.reset();drag=None;editable=false;edit_gesture_allowed=false;visuals_dirty=visuals_dirty || creating;creating=false;note="操作结果未知，请等待后端回读或恢复场景";
+     }
+     if(!pending && editable && queued) {auto s=*queued;queued.reset();send(s);}
+     redraw(false);
+   }
+-  void send(const State & s) {
++  void send(const State & s, bool is_creation=false) {
+     if(!editable || !upsert->service_is_ready()) {note="场景忙或障碍服务不可用";return;}
++    if(!is_creation && !states.count(s.obstacle_id)) {queued.reset();drag=None;note="对象已移除，后续编辑已取消";return;}
+     if(pending) {queued=s;return;}
+     auto request=std::make_shared<Upsert::Request>();
+     request->scene_epoch=epoch;request->obstacle_id=s.obstacle_id;request->shape_type=s.shape_type;
+     request->blueprint_id=s.shape_type.empty()?s.blueprint_id:"";request->uniform_scale=s.uniform_scale;
+     request->pose=s.pose;request->pose.header.frame_id="map";request->pose.header.stamp=node->now();
+     ++request_sequence;pending=true;sent=std::chrono::steady_clock::now();note="正在应用…";
++    pending_kind=is_creation?Create:Edit;inflight=s;pending_result.reset();
+     upsert->async_send_request(request,[box=inbox, epoch=epoch, sequence=request_sequence](rclcpp::Client<Upsert>::SharedFuture f){
+       auto r=f.get();std::lock_guard<std::mutex> lock(box->mutex);
+       box->responses.push_back(Inbox::Response{epoch,sequence,r->accepted,r->accepted?r->operation_id:r->error_code+": "+r->message});
+@@ -279,6 +308,7 @@
+     if(pending || !editable || !remove->service_is_ready()) return;
+     auto request=std::make_shared<Delete::Request>();request->scene_epoch=epoch;request->obstacle_id=selected;
+     ++request_sequence;pending=true;sent=std::chrono::steady_clock::now();queued.reset();drag=None;note="正在删除…";
++    pending_kind=DeleteObject;inflight=states.at(selected);pending_result.reset();
+     remove->async_send_request(request,[box=inbox, epoch=epoch, sequence=request_sequence](rclcpp::Client<Delete>::SharedFuture f){
+       auto r=f.get();std::lock_guard<std::mutex> lock(box->mutex);
+       box->responses.push_back(Inbox::Response{epoch,sequence,r->accepted,r->accepted?r->operation_id:r->error_code+": "+r->message});
+@@ -318,7 +348,7 @@
+ }
+ void ObstacleTool::create(const std::string & type) {
+   auto & i=*impl_;if(!i.editable || i.pending) {setStatus("场景忙，等待回读后再创建");return;}
+-  i.creating=true;i.selected.clear();i.drag=Impl::None;i.candidate=State();
++  i.creating=true;i.selected.clear();i.drag=Impl::None;i.queued.reset();i.candidate=State();
+   i.candidate.shape_type=type;i.candidate.uniform_scale=1.;i.candidate.pose.pose.orientation.w=1.;
+   i.candidate.dimensions.x=type=="cone"?.8825:type=="cuboid"?.6525:1.;
+   i.candidate.dimensions.y=i.candidate.dimensions.x;
+@@ -337,20 +367,46 @@
+   if(event.rightDown() && i.creating) {i.creating=false;i.have_cursor=false;i.queued.reset();i.note="已退出候选；点击已有障碍可编辑";i.redraw();return Render;}
+   if(context_->getFixedFrame()!="map") return Render;
+   Ogre::Vector3 point;bool hit=i.ground(event.x,event.y,point);
++  QPointF pixel(event.x,event.y);
++  if(event.leftDown())i.left_owned=false;
++  if(event.leftDown() && (i.pending || !i.editable)) {
++    // Only record intent for the same in-flight edit. World writes remain
++    // serialized behind its completion and the authoritative EDITABLE gate.
++    const auto intent=i.queued?i.queued:(i.pending && i.pending_kind==Impl::Edit?i.inflight:std::nullopt);
++    bool same_handle=false;
++    if(i.overlay->editing && intent && i.selected==intent->obstacle_id) {
++      for(auto corner:{i.overlay->box.topLeft(),i.overlay->box.topRight(),i.overlay->box.bottomLeft(),i.overlay->box.bottomRight()})
++        same_handle=same_handle || QLineF(pixel,corner).length()<12;
++      same_handle=same_handle || QLineF(pixel,i.overlay->rotation()).length()<12;
++    }
++    bool continue_edit=intent && (!i.pending || i.pending_kind==Impl::Edit) &&
++      i.edit_gesture_allowed && !i.creating && hit &&
++      (i.pick(event.x,event.y)==intent->obstacle_id || same_handle) &&
++      !i.overlay->remove().contains(pixel);
++    i.left_owned=true;
++    if(!continue_edit) {i.drag=Impl::None;i.note="场景忙，当前手势未受理；等待回读后重试";i.redraw();return Render;}
++  }
++  // Keep ownership until release even if a failure/epoch/status update aborts
++  // this gesture; never turn its remaining events into camera manipulation.
++  if(i.left_owned && i.drag==Impl::None && !event.leftDown()) {
++    if(event.leftUp())i.left_owned=false;
++    return Render;
++  }
+   if(i.creating && event.leftDown() && i.editable && !i.pending) {
+     auto picked=i.pick(event.x,event.y);
+     if(!picked.empty()) {i.creating=false;i.selected=picked;i.note="拖动对象移动；拖角整体缩放；× 删除";}
+   }
+   if(i.creating) {
++    if(event.leftDown())i.left_owned=true;
++    if(event.leftUp())i.left_owned=false;
+     if(hit) {i.cursor=point;i.have_cursor=true;i.candidate.pose.pose.position.x=point.x;i.candidate.pose.pose.position.y=point.y;}
+     if(event.leftDown() && hit && i.editable && !i.pending) {
+-      auto s=i.candidate;s.obstacle_id=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();i.send(s);
++      auto s=i.candidate;s.obstacle_id=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();i.send(s,true);
+     }
+     i.redraw();return Render;
+   }
+-  QPointF pixel(event.x,event.y);
+-  if(event.leftDown() && i.editable && !i.pending) {
+-    if(i.overlay->editing && i.overlay->remove().contains(pixel)) {i.erase();return Render;}
++  if(event.leftDown() && (i.editable || ((i.pending || i.queued) && i.edit_gesture_allowed))) {
++    if(!i.pending && i.overlay->editing && i.overlay->remove().contains(pixel)) {i.left_owned=true;i.erase();return Render;}
+     i.drag=Impl::None;
+     if(i.overlay->editing) {
+       auto box=i.overlay->box;
+@@ -362,7 +418,13 @@
+       auto best=i.pick(event.x,event.y);
+       i.selected=best;if(!best.empty()) i.drag=Impl::Move;
+     }
+-    if(i.drag!=Impl::None && hit && i.states.count(i.selected)) {i.start=i.states.at(i.selected);i.drag_origin=point;i.drag_pixel=pixel;}
++    if(i.drag!=Impl::None && hit && i.states.count(i.selected)) {
++      i.left_owned=true;
++      i.start=i.queued && i.queued->obstacle_id==i.selected?*i.queued:
++        i.pending && i.inflight && i.inflight->obstacle_id==i.selected?*i.inflight:i.states.at(i.selected);
++      if(i.drag==Impl::Scale)i.drag_radius=std::max(10.,QLineF(i.screenBox(i.start).center(),pixel).length());
++      i.drag_origin=point;i.drag_pixel=pixel;
++    }
+     else i.drag=Impl::None;
+     i.redraw();
+   }
+@@ -380,10 +442,11 @@
+       double angle=yaw(i.start)+a-b;s.pose.pose.orientation.z=std::sin(angle/2);s.pose.pose.orientation.w=std::cos(angle/2);
+     }
+     if(event.type==QEvent::MouseMove || event.leftUp()) {i.queued=s;if(!i.pending && i.editable){i.queued.reset();i.send(s);}}
+-    if(event.leftUp()) i.drag=Impl::None;
++    if(event.leftUp()) {i.drag=Impl::None;i.left_owned=false;}
+     return Render;
+   }
+   if(i.drag!=Impl::None) return Render;
++  if(i.left_owned) {if(event.leftUp())i.left_owned=false;return Render;}
+   if(event.panel->getViewController()) event.panel->getViewController()->handleMouseEvent(physical_event);
+   return Render;
+ }
+--- before/ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp
++++ after/ws/src/carla_sim_rviz_panel/test/obstacle_tool_probe.cpp
+@@ -10,10 +10,12 @@
+ #include <QThread>
+ #include <QScreen>
+ #include <OgreCamera.h>
++#include <OgreRay.h>
+ #include "rviz_rendering/render_window.hpp"
+ #include <atomic>
+ #include <mutex>
+ #include <thread>
++#include <deque>
+ #include "rviz_common/render_panel.hpp"
+ #include "rviz_common/visualization_manager.hpp"
+ #include "rviz_common/view_manager.hpp"
+@@ -41,23 +43,45 @@
+   auto operation_pub=peer->create_publisher<Operation>("/sim/operation_status",rclcpp::QoS(50).reliable());
+   Array array;array.scene_epoch=1;array.header.frame_id="map";
+   std::atomic<int> requests{0},deletes{0};std::mutex mutex;double last_scale=1.;
++  std::atomic<bool> delayed{false};
++  std::atomic<bool> heartbeat_enabled{true},reject_next{false};std::atomic<uint64_t> peer_epoch{1};
++  std::atomic<bool> hold_status{false},hold_array{false},recording{false},long_delay{false};
++  std::atomic<bool> accepted_offset{false};
++  auto editable_after=std::chrono::steady_clock::now();
++  std::deque<std::pair<std::chrono::steady_clock::time_point,Array>> arrays;
++  std::deque<std::pair<std::chrono::steady_clock::time_point,Operation>> notifications;
+   auto service=peer->create_service<Upsert>("/sim/upsert_obstacle",[&](Upsert::Request::SharedPtr q,Upsert::Response::SharedPtr r){
+     std::lock_guard<std::mutex> lock(mutex);r->accepted=true;r->operation_id="gui-"+std::to_string(++requests);
++    bool reject=reject_next.exchange(false);
++    Array prior=array;
++    if(!reject) {
+     auto found=std::find_if(array.obstacles.begin(),array.obstacles.end(),[&](const auto & s){return s.obstacle_id==q->obstacle_id;});
+     if(found==array.obstacles.end()){array.obstacles.emplace_back();found=std::prev(array.obstacles.end());}
+     found->obstacle_id=q->obstacle_id;found->shape_type=q->shape_type;found->pose=q->pose;found->uniform_scale=q->uniform_scale;
++    if(accepted_offset)found->pose.pose.position.x+=.007;
+     found->dimensions.x=found->dimensions.y=found->dimensions.z=q->uniform_scale;found->applied=true;
+-    last_scale=q->uniform_scale;array_pub->publish(array);
+-    Operation op;op.scene_epoch=1;op.operation_id=r->operation_id;op.state=Operation::SUCCEEDED;operation_pub->publish(op);
++    last_scale=q->uniform_scale;
++    if(delayed && hold_array){arrays.emplace_back(std::chrono::steady_clock::now()+std::chrono::milliseconds(1100),array);array=prior;}
++    else array_pub->publish(array);
++    }
++    Operation op;op.scene_epoch=q->scene_epoch;op.operation_id=r->operation_id;op.state=reject?Operation::FAILED:Operation::SUCCEEDED;op.error_code=reject?"TEST_REJECT":"";
++    op.effective_pose=q->pose;if(accepted_offset)op.effective_pose.pose.position.x+=.007;
++    if(delayed)notifications.emplace_back(std::chrono::steady_clock::now()+std::chrono::milliseconds(long_delay?12000:700),op);
++    else operation_pub->publish(op);
+   });
+   auto delete_service=peer->create_service<Delete>("/sim/delete_obstacle",[&](Delete::Request::SharedPtr q,Delete::Response::SharedPtr r){
+     std::lock_guard<std::mutex> lock(mutex);r->accepted=true;r->operation_id="delete-"+std::to_string(++deletes);
+     array.obstacles.erase(std::remove_if(array.obstacles.begin(),array.obstacles.end(),[&](auto & s){return s.obstacle_id==q->obstacle_id;}),array.obstacles.end());
+-    array_pub->publish(array);Operation op;op.scene_epoch=1;op.operation_id=r->operation_id;op.state=Operation::SUCCEEDED;operation_pub->publish(op);
++    array_pub->publish(array);Operation op;op.scene_epoch=peer_epoch;op.operation_id=r->operation_id;op.state=Operation::SUCCEEDED;
++    if(delayed)notifications.emplace_back(std::chrono::steady_clock::now()+std::chrono::milliseconds(700),op);else operation_pub->publish(op);
+   });
+   auto heartbeat=peer->create_wall_timer(std::chrono::milliseconds(100),[&](){
+-    Status s;s.scene_epoch=1;s.state=Status::EDITABLE;s.carla_connected=s.truth_ready=s.map_ready=true;status_pub->publish(s);
+-    std::lock_guard<std::mutex> lock(mutex);array_pub->publish(array);
++    if(!heartbeat_enabled)return;
++    std::lock_guard<std::mutex> lock(mutex);
++    while(!notifications.empty() && notifications.front().first<=std::chrono::steady_clock::now()) {operation_pub->publish(notifications.front().second);notifications.pop_front();if(hold_status)editable_after=std::chrono::steady_clock::now()+std::chrono::milliseconds(600);}
++    while(!arrays.empty() && arrays.front().first<=std::chrono::steady_clock::now()){array=arrays.front().second;arrays.pop_front();}
++    Status s;s.scene_epoch=peer_epoch;s.state=notifications.empty()&&std::chrono::steady_clock::now()>=editable_after?Status::EDITABLE:Status::STOPPING;s.run_id=recording?"test-recording":"";s.carla_connected=s.truth_ready=s.map_ready=true;status_pub->publish(s);
++    array_pub->publish(array);
+   });
+   rclcpp::executors::SingleThreadedExecutor executor;executor.add_node(peer);
+   std::thread worker([&](){executor.spin();});int result=0;
+@@ -99,6 +123,78 @@
+     int before=requests;click(350,350);pump(300);
+     {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=2)throw std::runtime_error("candidate did not select existing object");}
+     panel.getRenderWindow()->captureScreenShot((out+"/selected.png").toStdString());
++    if(argc>2 && std::string(argv[2]).rfind("--busy-",0)==0) {
++      std::string mode=argv[2];report["case"]=QString::fromStdString(mode);
++      double baseline;{std::lock_guard<std::mutex> lock(mutex);baseline=array.obstacles.front().pose.pose.position.x;}
++      int start_x=350,step_x=16;
++      if(mode=="--busy-small-array") {view->subProp("Scale")->setValue(250.);view->subProp("X")->setValue(baseline);pump(300);start_x=450;step_x=2;}
++      double camera_before=view->subProp("X")->getValue().toDouble();
++      auto ground=[&](int x){auto ray=view->getCamera()->getCameraToViewportRay(float(x)/panel.width(),350.F/panel.height());return ray.getPoint(ray.intersects(Ogre::Plane(Ogre::Vector3::UNIT_Z,0)).second);};
++      double expected=ground(start_x+2*step_x).x-ground(start_x).x;delayed=true;
++      if(mode=="--busy-reject")reject_next=true;
++      hold_status=mode=="--busy-status-order" || mode=="--busy-removed" || mode=="--busy-status-scale";
++      hold_array=mode=="--busy-array-order" || mode=="--busy-move-scale" || mode=="--busy-small-array";recording=mode=="--busy-recording";long_delay=mode=="--busy-timeout";
++      accepted_offset=mode=="--busy-actual-offset";
++      int count_before=requests;
++      if(mode=="--busy-create" || mode=="--busy-delete") {
++        int deletes_before=deletes;
++        if(mode=="--busy-create") {tool->create("sphere");click(650,550);click(760,550);}
++        else {click(296,296);mouse(QEvent::MouseButtonPress,350,350,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);}
++        pump(1400);report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
++        if(std::abs(report["camera_x_delta"].toDouble())>.001 || requests!=count_before+(mode=="--busy-create"?1:0) || deletes!=deletes_before+(mode=="--busy-delete"?1:0))throw std::runtime_error("busy create/delete gesture leaked to camera or extra request");
++        report["status"]="PASS_BUSY_CREATE_DELETE_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++      }
++      mouse(QEvent::MouseButtonPress,start_x,350,Qt::LeftButton,Qt::LeftButton);
++      mouse(QEvent::MouseMove,start_x+step_x,350,Qt::NoButton,Qt::LeftButton);
++      if(mode=="--busy-stale" || mode=="--busy-epoch" || mode=="--busy-timeout") {
++        if(mode=="--busy-stale") {heartbeat_enabled=false;pump(2300);}
++        else if(mode=="--busy-epoch") {peer_epoch=2;{std::lock_guard<std::mutex> lock(mutex);array.scene_epoch=2;}pump(300);}
++        else pump(10400);
++        report["status_at_abort"]=report["last_tool_status"];
++        mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);
++        mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);pump(1000);
++        report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
++        report["requests_after_abort"]=requests.load()-count_before;
++        if(std::abs(report["camera_x_delta"].toDouble())>.001 || requests!=count_before+1)throw std::runtime_error("aborted gesture leaked to camera or resubmitted stale intent");
++        report["status"]="PASS_ABORT_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++      }
++      mouse(QEvent::MouseButtonRelease,start_x+step_x,350,Qt::LeftButton,Qt::NoButton);
++      if(hold_status || mode=="--busy-small-array")pump(600);
++      if(mode=="--busy-small-array") {report["requests_before_first_array"]=requests.load()-count_before;if(requests!=count_before+1)throw std::runtime_error("stale small-move array completed inflight request prematurely");}
++      if(mode=="--busy-removed") {
++        {std::lock_guard<std::mutex> lock(mutex);array.obstacles.erase(array.obstacles.begin());array_pub->publish(array);}
++        pump(100);mouse(QEvent::MouseButtonPress,366,350,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseMove,382,350,Qt::NoButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,382,350,Qt::LeftButton,Qt::NoButton);pump(1700);
++        report["requests_after_removal"]=requests.load()-count_before;
++        if(requests!=count_before+1)throw std::runtime_error("removed object was recreated by stale queued intent");
++        {std::lock_guard<std::mutex> lock(mutex);if(array.obstacles.size()!=1)throw std::runtime_error("removed object resurrected");}
++        report["status"]="PASS_REMOVAL_PROTOCOL_ONLY";QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++      }
++      report["status_before_second_press"]=report["last_tool_status"];
++      int next=mode=="--busy-other"?570:start_x+step_x;
++      if(mode=="--busy-move-scale" || mode=="--busy-status-scale") {
++        int px=mode=="--busy-move-scale"?390:411,py=mode=="--busy-move-scale"?310:305;
++        int d=mode=="--busy-move-scale"?0:5;
++        mouse(QEvent::MouseButtonPress,px,py,Qt::LeftButton,Qt::LeftButton);mouse(QEvent::MouseMove,px+d,py-d,Qt::NoButton,Qt::LeftButton);mouse(QEvent::MouseButtonRelease,px+d,py-d,Qt::LeftButton,Qt::NoButton);pump(2500);expected/=2;
++        double expected_scale=mode=="--busy-move-scale"?1.:50./45.;report["expected_scale"]=expected_scale;report["actual_scale"]=last_scale;
++        if(std::abs(last_scale-expected_scale)>.001)throw std::runtime_error("move-to-scale changed scale origin or lost queued handle");
++      } else {
++        mouse(QEvent::MouseButtonPress,next,350,Qt::LeftButton,Qt::LeftButton);
++        mouse(QEvent::MouseMove,next+step_x,350,Qt::NoButton,Qt::LeftButton);
++        mouse(QEvent::MouseButtonRelease,next+step_x,350,Qt::LeftButton,Qt::NoButton);pump(2200);
++      }
++      if(mode=="--busy-other")expected/=2;
++      if(mode=="--busy-reject")expected=0;
++      if(mode=="--busy-actual-offset")expected+=.007;
++      double actual;{std::lock_guard<std::mutex> lock(mutex);actual=array.obstacles.front().pose.pose.position.x;}
++      report["requested_x_delta"]=expected;report["actual_x_delta"]=actual-baseline;
++      report["camera_x_delta"]=view->subProp("X")->getValue().toDouble()-camera_before;
++      if(std::abs(report["camera_x_delta"].toDouble())>.001)throw std::runtime_error("busy object gesture leaked into camera control");
++      if(std::abs(actual-baseline-expected)>.005)throw std::runtime_error("busy same-object gesture lost latest target");
++      if(mode=="--busy-reject" && requests!=count_before+1)throw std::runtime_error("queued intent survived rejection");
++      report["status"]="PASS_BUSY_GESTURE_PROTOCOL_ONLY";
++      QFile f(out+"/result.json");f.open(QIODevice::WriteOnly);f.write(QJsonDocument(report).toJson());
++      manager.stopUpdate();executor.cancel();worker.join();executor.remove_node(peer);rclcpp::shutdown();return 0;
++    }
+     // In the top-down view a unit cube is 80 pixels wide. Drag its upper-right corner.
+     mouse(QEvent::MouseButtonPress,390,310,Qt::LeftButton,Qt::LeftButton);
+     mouse(QEvent::MouseMove,410,290,Qt::NoButton,Qt::LeftButton);
+--- before/docs/README.md
++++ after/docs/README.md
+@@ -2,7 +2,7 @@
+ 
+ 整理日期：2026-10-13（Asia/Shanghai）
+ 
+-原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订实现与受影响验收完成，真实加载代次问题已修复。ET3已按用户确认的有限记录范围验收关闭，原生身体扫掠与特殊几何/有限采样边界保留；ET4缓存修复后用户人工复验通过，量化时延及快速操作失败分析仍待收尾，尚未正式关闭；ET5～ET7未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
++原 ET2 批准范围已验收关闭；2026-10-12 状态灯、折叠详情、原始选点及场景 v2 补充修订实现与受影响验收完成，真实加载代次问题已修复。ET3已按用户确认的有限记录范围验收关闭，原生身体扫掠与特殊几何/有限采样边界保留；ET4已按记录有限范围验收关闭，用户人工复验、连续手势修复、144样本时延和21对象恢复通过；ET5～ET7未实施。当前需求与决定按最新阶段基线读取，历史讨论、原版设计和验收报告保留各自版本与适用范围。
+ 
+ ## 快速入口
+ 
+@@ -33,9 +33,9 @@
+ | [ET2 模块状态首页与全局规划故障需求](03_扩展任务/Extra-Task-2模块状态首页与全局规划故障需求与验收标准.md) | 原批准范围已关闭；2026-10-12 补充修订实现与受影响验收完成；真实加载代次问题已修复 |
+ | [ET3 路段配置与物理道路需求](03_扩展任务/Extra-Task-3路段配置与物理道路需求与验收标准.md) | 已按记录有限范围验收关闭；复用左右数量、共用宽度及原公式，不改原生算法；最新结论/旧失败/边界见ET3实施记录 |
+ | [ET3A 宽度链审计与实施设计](03_扩展任务/Extra-Task-3A宽度链审计与实施设计.md) | 原字段消费链、原公式与4.5m初始候选；原接口扩展提案已撤回；设计历史与最终v6有限验收分别见设计/实施记录 |
+-| [ET4 静态障碍形状与尺寸编辑需求](03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md) | 交互及三轴单一比例缩放已实施；现有CARLA路线，尚未验收关闭 |
++| [ET4 静态障碍形状与尺寸编辑需求](03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md) | 现有CARLA路线，四类0.5～2倍统一缩放；已按记录有限范围验收关闭 |
+ | [ET4 实体能力审计与实施方案](03_扩展任务/Extra-Task-4实体能力审计与实施方案.md) | 已批准最小ROS/v4方案；原生资产与有限真实服务探针已有证据 |
+-| [ET4 实施与验证记录](03_扩展任务/Extra-Task-4实施与验证记录.md) | 生产修复、真实GUI链、三轮及冷启恢复、同帧几何、失败保留与待验收项 |
++| [ET4 实施与验证记录](03_扩展任务/Extra-Task-4实施与验证记录.md) | 正式关闭记录；真实GUI/物理链、402ms P95时延、场景恢复、失败与边界保留 |
+ | [ET5 道路内静态绕障需求](03_扩展任务/Extra-Task-5道路内静态绕障需求与验收标准.md) | 原生能力待审计，算法缺口不自动授权改造；未实施、未验收 |
+ | [ET6 独立动态车与停车避碰需求](03_扩展任务/Extra-Task-6独立动态车与停车避碰需求与验收标准.md) | 运动与交互分阶段设计；后续车辆/行人复用ET4交互，动态扩展细则待定；未实施、未验收 |
+ | [ET7 完整模块诊断与综合验收需求](03_扩展任务/Extra-Task-7完整模块诊断与综合验收需求与验收标准.md) | 完整诊断与综合回归范围，未实施、未验收 |
+--- before/docs/工程迁移与当前开发状态.md
++++ after/docs/工程迁移与当前开发状态.md
+@@ -1,7 +1,7 @@
+ # 工程迁移与当前开发状态
+ 
+ 建立日期：2026-10-10；当前状态更新：2026-10-13  
+-状态：**ET2已按批准范围验收；ET3已按用户确认的有限记录范围验收关闭；ET4–ET7未实施。**
++状态：**ET2已按批准范围验收；ET3已按用户确认的有限记录范围验收关闭；ET4已按记录有限范围验收关闭；ET5–ET7未实施。**
+ 
+ 最新ET3结论见[正式关闭记录](03_扩展任务/Extra-Task-3实施与验证记录.md#2026-10-13-et3正式关闭记录)。以下迁移及历次阶段状态保留当时事实，不覆盖本页最新状态。
+ 唯一工程根目录：`/home/leador/planning_sim/`，同时是 Git 根目录。  
+@@ -95,3 +95,8 @@
+ ## 2026-10-13 ET3验收关闭
+ 
+ 用户现场反馈明确全部通过并按已记录有限范围关闭。独立v6完整固定系列、真实Qt应用往返补验与最后实际默认/epoch3/五ready/IDLE/制动通过，独立关闭审查通过。当前会话startup-20261013-182706；正式关闭摘要在endpoint-catalogue-trial-20261013-173929/closure-summary-1.json。旧失败、原生b170身体扫掠及特殊/有限采样边界保留；ET4未自动开始。
++
++
++### 2026-10-14 ET4收尾
++
++四类静态障碍直接交互与0.5～2倍XYZ统一缩放按记录有限范围关闭。人工复验通过；连续手势/乱序回读修复，真实144样本P95 402.265ms、最大455.256ms通过批准标准；原21对象正常重启恢复，当前会话`log/startup-20261014-135740`。完整证据与限制见[ET4实施记录第10节](03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。ET5未启动；历史段落保留当时状态。
+--- before/docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md
++++ after/docs/01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md
+@@ -2,13 +2,15 @@
+ 
+ 建立日期：2026-10-10；修订日期：2026-10-14（Asia/Shanghai）  
+ 版本：范围基线 v1.10
+-状态：**ET1已按既有范围验收，结论受追溯审计限定；ET2原范围及补充修订验收完成；ET3已按用户确认的有限记录范围验收关闭；ET4修复后人工复验通过，技术收尾未完成、尚未正式关闭；ET5～ET7未实施。**
++状态：**ET1已按既有范围验收，结论受追溯审计限定；ET2原范围及补充修订验收完成；ET3已按用户确认的有限记录范围验收关闭；ET4按记录有限范围验收关闭，人工复验、技术收尾及正常重启恢复通过；ET5～ET7未实施。**
+ 前置与沿用边界：S0–S8及已纳入本基线的ET1按[2026-10-10追溯审计](../05_审计与复盘/S0-S8及ET1算法真实性追溯审计.md)限定沿用；S8行驶中原生障碍减速停车待重新验收，不能当作已满足前置。  
+ 核验：[v1.1审查报告](../../runs/requirements/20261010/algorithm-fidelity/review.json)；[v1.0报告](../../runs/requirements/20261010/et2-et7-baseline-review.json)及修订前快照保留。
+ 
+ 本基线确定阶段顺序、产品行为和范围边界。各阶段文档中的“必须”是需求；标注“建议值/待标定”的参数不是已批准的验收门槛，须在对应设计或探针后固定并记入阶段记录。不能通过修改指标来消除失败。
+ 
+-2026-10-14最新人工复验：缓存卡死修复后，用户确认当前可以操作，并在了解0.5～2倍统一缩放范围后明确“那我现在使用没有发现问题了”。本轮现场复验通过；原快速操作失败不改写为PASS，量化时延及该失败分析仍待技术收尾，ET4尚未正式关闭。见[实施记录第9节](../03_扩展任务/Extra-Task-4实施与验证记录.md#9-2026-10-14-用户人工复验通过)。下列“待现场确认”等为此前历史状态。
++2026-10-14正式收尾：ET4登记`CLOSED_ACCEPTED_FINITE_SCOPE`。连续手势/乱序回读修复，18项GUI协议回归、8项gtest通过；真实144样本P95 402.265ms、最大455.256ms满足用户批准0.5秒/2秒门；正常重启恢复原21对象通过。历史失败、生命周期异常和ET6后续门保留，不自动启动ET5。见[实施记录第10节](../03_扩展任务/Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。以下为历次进展，不覆盖本条最新结论。
++
++2026-10-14此前人工复验：缓存卡死修复后，用户确认当前可以操作，并在了解0.5～2倍统一缩放范围后明确“那我现在使用没有发现问题了”。本轮现场复验通过；原快速操作失败不改写为PASS，量化时延及该失败分析仍待技术收尾，ET4尚未正式关闭。见[实施记录第9节](../03_扩展任务/Extra-Task-4实施与验证记录.md#9-2026-10-14-用户人工复验通过)。下列“待现场确认”等为此前历史状态。
+ 
+ 2026-10-14 联合验收进展：用户授权继续验收，发现并修复原生网格带yaw创建的缓存包围盒问题；CARLA不变，原容差不放宽。120项回归、四类编辑、真实GUI公共链、三轮数据面恢复、完整冷启后恢复及同帧规划包络已有有限通过证据。现场交互、端到端时延预算与启停退出异常仍待核对，ET4不关闭；见[ET4实施记录第7节](../03_扩展任务/Extra-Task-4实施与验证记录.md#7-2026-10-14-继续联合验收)。
+ 
+--- before/docs/03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md
++++ after/docs/03_扩展任务/Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md
+@@ -2,10 +2,10 @@
+ 
+ 建立日期：2026-10-10；修订日期：2026-10-14（Asia/Shanghai）  
+ 任务：ET4  
+-状态：**已实施并完成有限联合验证；缓存修复后用户人工复验通过，当前缩放0.5～2倍；量化时延及快速操作失败分析待收尾，ET4未正式关闭**  
++状态：**CLOSED_ACCEPTED_FINITE_SCOPE：四类障碍0.5～2倍统一缩放、直接交互及有限联合验收关闭；时延、连续手势和21对象恢复已通过**  
+ 控制面：[阶段基线](../01_总体与基线/Extra-Task-1至7阶段需求基线与决定记录.md)。前置：ET2/ET3。
+ 
+-2026-10-14最新人工结论：用户确认“那我现在使用没有发现问题了”；范围与保留事项见[实施记录第9节](Extra-Task-4实施与验证记录.md#9-2026-10-14-用户人工复验通过)。现有CARLA发行包及已批准ROS/v4接口方案保持不变。
++2026-10-14最新人工结论：用户确认“那我现在使用没有发现问题了”；人工范围见实施记录第9节，技术关闭及保留事项见[实施记录第10节](Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)。现有CARLA发行包及已批准ROS/v4接口方案保持不变。
+ 
+ ## 1 目标与非目标
+ 
+@@ -38,7 +38,7 @@
+ - ET4-C03：删除后的实体、Marker和规划输入一致移除；晚订阅不复活旧障碍。
+ - ET4-C04：碰撞能力与静态保持按类型及变形能力验证，不能只凭可spawn标为已验证资产；包括锥筒、块体、球形的整体尺寸变化，不得因关闭物理而失去碰撞，或变形后穿过车辆。
+ 
+-当前实现只允许已验证锥筒，现有障碍请求只有身份/模型/位姿，尺寸为结果回读，尚不能证明尺寸编辑能力。现有static.prop.mesh提供单Float scale，拟通过白名单mesh_path复用已打包资产并整体缩放；这只是原生接口能力证据，不代表所有资产的真实碰撞、尺寸回读和移动已经通过。先对全部类型开展整体缩放、碰撞及连续编辑能力探针；移位接口不作为缩放能力证据。不扩展CARLA服务端、不建设UE源码构建；若现有资产不满足某类型，应如实报告缺口，不擅自换回服务端扩展路线。公共ROS接口/场景格式兼容方案另行具体设计。
++启动审计时的历史状态（已由下述实施和第10节关闭记录取代）：当时实现只允许已验证锥筒，现有障碍请求只有身份/模型/位姿，尺寸为结果回读，尚不能证明尺寸编辑能力。现有static.prop.mesh提供单Float scale，拟通过白名单mesh_path复用已打包资产并整体缩放；这只是原生接口能力证据，不代表所有资产的真实碰撞、尺寸回读和移动已经通过。先对全部类型开展整体缩放、碰撞及连续编辑能力探针；移位接口不作为缩放能力证据。不扩展CARLA服务端、不建设UE源码构建；若现有资产不满足某类型，应如实报告缺口，不擅自换回服务端扩展路线。公共ROS接口/场景格式兼容方案另行具体设计。
+ 
+ 固定尺寸库仅可作为早期探针；不得替代用户确认的全部静态障碍直接整体缩放。若本机能力不成立，明确未满足要求并提出方案，不减少功能后宣告完成。
+ 
+@@ -64,9 +64,11 @@
+ | T4-08 面板与连续摆放 | 无ID/模型/尺寸数值输入和应用/删除按钮；“创建障碍物”进入摆放，连续点击至少3个合法位置产生3个独立障碍，无覆盖前一个对象 |
+ | T4-09 右键退出候选 | 未摆放及已连续摆放两种情况下右键均清除候选外形/控件；已放对象不变，后续地面点击不创建，再次点创建按钮可重新摆放；滞留事件不额外创建 |
+ | T4-10 单体选择与删除 | 多对象场景点击其中一个显示对应编辑框；操作不影响其余对象；左上角“×”删除对应实体/显示/规划输入，控件一并消失；候选状态点击已有对象不误创建 |
+-| T4-11 直接编辑与失败 | 拖动移动/尺寸时直接反馈并更新实际对象，无预览/应用步骤；回读符合待确定时延预算；非法尺寸/重叠/后端失败保持最后有效状态，连续快速拖动及晚到回读不覆盖较新状态 |
++| T4-11 直接编辑与失败 | 拖动移动/尺寸时直接反馈并更新实际对象，无预览/应用步骤；当前正常编辑场景，鼠标事件→实际对象回读→RViz画面更新P95≤0.5秒、单次≤2秒，超时/丢操作分别留证且不算成功样本；非法尺寸/重叠/后端失败保持最后有效状态，连续快速拖动及晚到回读不覆盖较新状态 |
+ 
+ 建议尺寸/轮廓偏差≤0.05m，具体受控尺寸范围及真实碰撞测量方法在探针后固定。关键创建/编辑/恢复至少各3次；无非预期碰撞、actor泄漏、结构化记录丢失。预期碰撞探针与正常场景分开留证。
++
++2026-10-14收尾预算已获用户明确批准（“采用该标准”）：T4-11上述0.5秒/2秒门替代待定时延表述。测量须关联具体输入意图、权威实际回读与实际渲染画面；服务返回、终态消息、queueRender调用均不能单独代替画面完成。合并意图、明确忙拒绝、实际回读超时、渲染超时及丢失手势分别记录；不凭一次超时直接断言丢操作。当前受控比例仍为基础资产0.5～2倍，不扩大CARLA、公共接口或场景格式。
+ 
+ 计划证据：`runs/extra-task-4/<日期>/`保存资产能力、尺寸真值/碰撞报告、同帧输入、失败/恢复、构建与安装态证据。正式构建、相关回归、真实CARLA编辑和文档review完成后关闭，不能以UI缩放完成代替。
+ 
+--- before/docs/03_扩展任务/Extra-Task-4实体能力审计与实施方案.md
++++ after/docs/03_扩展任务/Extra-Task-4实体能力审计与实施方案.md
+@@ -48,7 +48,7 @@
+ 
+ 1. **原生资产能力探针**：现有发行包、隔离测试世界、单一测试runtime拥有tick与actor副作用；既有业务世界不作为试验场。先核对版本、端口和资源，再检查四类候选网格的生成、实际尺寸、0.5/1/2倍比例、移动/旋转后的比例保持、射线碰撞与删除。射线命中只证明所采样表面碰撞，不替代车辆接触和静态保持正式验收。原始失败/未执行项目单列。
+ 2. **ROS/保存恢复设计**：现有请求缺比例和类型，需在既有SceneManager/runtime链路传递受控类型及绝对比例；内部自动生成稳定ID，保存基础资产版本、比例、目标/实际尺寸和位姿。优先保留旧请求和旧场景读取路径，精确消息/格式差异在资产探针结果后固定，不把新内容悄悄解释为旧数据能力。
+-3. **实时编辑事务**：单对象至多一个在途修改，拖动只保留最新意图；权威端串行检查跨对象重叠并提交，处理删除/保存/StartTask/换图竞争。真实帧回读后确认，旧epoch/旧序号/已删除对象的回复不复活对象；删除检查返回值和真实消失。频率/时延预算由实测确定。
++3. **实时编辑事务**：单对象至多一个在途修改，拖动只保留最新意图；权威端串行检查跨对象重叠并提交，处理删除/保存/StartTask/换图竞争。真实帧回读后确认，旧epoch/旧序号/已删除对象的回复不复活对象；删除检查返回值和真实消失。调度周期50ms；用户批准正常编辑端到端P95≤0.5秒、单次≤2秒，第10节144样本实测通过，不能将调度周期当成端到端保证。
+ 4. **RViz工具**：保留类型及创建按钮；地面连续点击创建，右键清除候选并退出，命中已放对象进入编辑。编辑框角点统一缩放XYZ，拖动移动/yaw，屏幕左上角×删除；没有数值输入、面板应用/删除及单轴拉伸控件。建议缩放保持底面中心与贴地，待现场核对操作感受。
+ 5. **轮廓与恢复**：用实际几何/碰撞回读驱动显示和规划输入，球形/锥筒的投影规则以及保守包络误差须明确，不能把矩形包围盒直接称为圆形真实轮廓。保存/恢复需覆盖旧固定锥筒及新类型/比例，版本错配拒绝；恢复不复用旧actor ID。
+ 
+@@ -58,7 +58,7 @@
+ 
+ 当前完成的是需求缩减与只读原生接口审计，尚未完成物理探针。最小能力验证不能代替ET4交互/真实车辆碰撞/保存恢复验收，不能将原三轴拉伸的能力缺口改写为曾经通过；最新需求已明确取消该能力。
+ 
+-按[ET4需求](Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md)执行适用T4-01～11：所有基础类型缩小/原始/放大及真实碰撞，界面连续放至少3个、单体选中编辑/删除、右键取消前后及重新进入、非法比例/重叠/清理失败、快速编辑/过期回复、保存/恢复；动态运动门留ET6接入后回归。尺寸/轮廓0.05m仍为建议，时延预算待实测，不擅自放宽或固定。
++按[ET4需求](Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md)执行适用T4-01～11：所有基础类型缩小/原始/放大及真实碰撞，界面连续放至少3个、单体选中编辑/删除、右键取消前后及重新进入、非法比例/重叠/清理失败、快速编辑/过期回复、保存/恢复；动态运动门留ET6接入后回归。尺寸/轮廓具体测量边界见联合验收记录；时延门已获用户批准为正常编辑P95≤0.5秒、单次≤2秒，并在[实施记录第10节](Extra-Task-4实施与验证记录.md#10-2026-10-14-技术收尾与有限范围关闭)通过144样本实测。
+ 
+ 物理探针执行方案、实际结果、产物指纹及新增设计决定放`runs/extra-task-4/20261014/uniform-scale-103228/`，正式物理与生产验收另建可追溯结果，失败原样保留。
+ 
+--- before/docs/03_扩展任务/Extra-Task-4实施与验证记录.md
++++ after/docs/03_扩展任务/Extra-Task-4实施与验证记录.md
+@@ -1,6 +1,6 @@
+ # Extra-Task-4 实施与验证记录
+ 
+-日期：2026-10-14。状态：**缺陷修复后用户已确认当前使用无问题，本轮人工复验通过；量化时延及快速操作失败分析仍待收尾，ET4 未正式关闭**。ET3 保持 `CLOSED_ACCEPTED_FINITE_SCOPE`，不扩大或重写其验收结论。首轮实现证据保留如下，最新人工结论见第9节。
++日期：2026-10-14。状态：**CLOSED_ACCEPTED_FINITE_SCOPE：用户人工复验通过，连续手势修复、量化时延和正常重启恢复收尾完成**。ET3 保持 `CLOSED_ACCEPTED_FINITE_SCOPE`，不扩大或重写其验收结论。首轮实现证据保留如下，最新人工结论见第9节，正式收尾见第10节。
+ 
+ 本轮依据用户确认的“单一比例缩放，不扩展 CARLA”及“按最小 ROS/v4 方案继续实现”。需求见[ET4需求](Extra-Task-4静态障碍形状与尺寸编辑需求与验收标准.md)，公共接口与保存格式批准范围见[实施方案第7节](Extra-Task-4实体能力审计与实施方案.md#7-拟议最小ros接口与场景兼容变更)。原独立 XYZ 拉伸及独立高度调整已撤回。
+ 
+@@ -30,7 +30,7 @@
+ 
+ RViz 显示与类型和实际尺寸对应的几何示意，不是资产贴图的完整复刻。规划输入复用实际 actor 包围盒生成保守矩形占用；球形/锥形不能把此矩形解释为真实圆形轮廓。缩放贴地、底面中心保持。实际物理碰撞仍来自 CARLA 原生资产。
+ 
+-拖动请求合并周期 50 ms；这是发送调度，不是端到端时延承诺。runtime 每阶段最多等待 10 帧，物理事务墙钟 5 s，SceneManager 8 s，GUI 10 s 后提示结果未知。时延和资源正式阈值仍须在联合验收实测。
++拖动请求合并周期 50 ms；这是发送调度，不是端到端时延承诺。runtime 每阶段最多等待 10 帧，物理事务墙钟 5 s，SceneManager 8 s，GUI 10 s 后提示结果未知。当前正常编辑时延门已批准并通过第10节实测；不把50ms周期当成端到端保证，不承诺无限负载资源阈值。
+ 
+ ## 3 需求到证据映射
+ 
+@@ -164,3 +164,43 @@
+ 该反馈证明用户本轮实际使用未发现问题，不推定用户逐项执行了全部测试，也不等于量化时延或无限高频输入通过。第8.1节的快速操作FAILED及原因未定结论继续保留；按完成回读节奏进行的228次成功不替代该失败分析。当前0.5～2倍范围保持，用户未要求扩大比例或变更尺寸规则。
+ 
+ 本次只更新验收状态及文档索引，不修改源码、运行场景或历史原始证据。人工结论及修改前备份：`runs/extra-task-4/20261014/manual-acceptance-131903/`。ET4人工复验通过；正式阶段关闭仍待量化时延与上述快速操作失败技术收尾，ET6接入后操作门继续按原计划回归。ET3关闭状态不变，未启动ET5。
++
++## 10 2026-10-14 技术收尾与有限范围关闭
++
++用户在确认当前使用无问题后授权“继续收尾”，并明确批准正常编辑场景的鼠标事件→实际对象回读→RViz画面更新 **P95≤0.5秒、单次≤2秒**。本轮证据根为 `runs/extra-task-4/20261014/closure-132326/`；批准记录为 `approved-budget.json`，修改前备份为 `before/`。最终回归、重启恢复和独立复审均已完成；此前失败结果保持原样。
++
++### 10.1 连续手势缺陷与修复
++
++此前工具在请求pending时跳过下一次按下，后续事件可能落入视角控制；即使后端已完成，终态、状态和障碍数组到达顺序不同，也可能让下一段编辑从旧位姿开始。本轮只修改生产 `obstacle_tool.cpp`：同对象在途编辑保留最新绝对意图，在确认前一次完成且权威状态重新EDITABLE后提交；STOPPING期间只允许记录同对象意图。创建、删除和其他对象忙时明确提示当前手势未受理，并保持到释放的事件归属。世界写入、接口、CARLA和后端操作门未改变。
++
++终态SUCCEEDED还必须与障碍数组的实际回读匹配，才结束pending；匹配依据为终态的实际 `effective_pose`，不是原始请求位姿。两份实际数据采用1e-6m/rad浮点精度级容差，避免小于1cm的旧数组错误放行。切换epoch、拒绝、失败、状态过期、未知超时和对象删除均取消过期意图；保留未知结果保护，不重建已被删除的对象。移动接缩放时使用最新意图中心，消除旧中心引起的比例跳变。
++
++`old-busy/result.json`保留旧版只落实一段约0.195m位移的失败；该早期工具将32像素粗算为0.4m，后续改用实际相机地面射线，目标为0.390222m，不能称早期旧/新工具完全同版。最终`final-gesture`实际位移与射线目标一致。对同一版毫米级反例，`v3-small-array-assert`在首次数组到达前错误发出第二请求而FAILED，`v4-small-array`及`final-small-array`仅保留首请求，最终两段共约15.6mm正确。第8.1节的历史真实快速操作FAILED仍保留；本轮定位并修复其可复现的前端机制，补测相同类别的真实快速手势，不将当时缺失的前端轨迹补写为已观测事实。
++
++### 10.2 最终验证及量化时延
++
++- `final-build.log`：受影响RViz包正式重建/安装成功；`final-tests.log`及归档XML：两组共8个gtest通过。后端本轮未改，继续引用第7节同版本120项回归。
++- `final-*/result.json`：16项隔离边界协议用例，加基础GUI和120条历史终态后操作两项，共18项通过。覆盖同对象连续手势、异对象忙、失败、状态过期、epoch、状态/数组乱序、合法实际位姿偏差、已有录制ID、对象移除、超时、移动接缩放、忙时创建/删除、毫米级移动。测试保存在既有 `test/obstacle_tool_probe.cpp`；合成域75仅证明前端协议，不替代物理验收。
++- `live-latency-3/result.json`：域173正常业务后端、安装态生产工具，**144/144样本通过，P95=402.265ms、最大455.256ms、0个后端FAILED**。每类36个样本：1创建、16移动、8缩放、10组成对快速拖动、1删除。共40组快速手势，两段间隔15ms，从第一段输入计时至最终合并目标回读及渲染完成；不把合并前的每个中间意图当作独立落地操作。
++- 时钟使用steady_clock，记录输入事件、目标、实际applied回读和RenderWindow截图；像素位置与可见尺寸同时满足才计完成，不用服务返回或queueRender替代。截图/PNG写盘开销计入，因此报告的是保守观测上界。物理确认来自生产runtime经SceneManager发布的实际回读，探针不直接写actor或合成服务。采样范围及各类计数见 `latency-summary.json`。
++- 时延范围是本机当前21对象场景、正常业务会话与一个测试视口的有限采样；不推广至任意视角、显示缩放、无限输入频率、任意后台负载或长时间资源预算。yaw功能引用第7节真实旋转证据，本轮没有给yaw输入到像素单独作时延保证。
++
++`live-latency-1`、`live-latency-2`整体仍为FAILED：前者的截图判据未扣除选中框遮住的边缘，后者漏识别球形较暗边缘。已分别以真实像素核对修正可见内部尺寸与橙色色相识别，未放宽几何或时延门，未修改生产显示来迎合测试。第一轮旧字段`TIMEOUT_OR_DROP`不代表已证明丢操作，归因以实际回读和截图为准；第二轮为`RENDER_MATCH_TIMEOUT`。第二轮72个成功样本仅算部分证据，不作为完整通过轮。完整结论来自独立新目录第三轮；失败测试对象均经公共服务清理，并保存完整用户场景一致性证明。
++
++### 10.3 用户场景、要求映射与结论
++
++本轮开始时用户场景已增至21个障碍。`save-scene-result.json`与`verify-scene-result.json`通过，重启前两份v4文件全文一致。正常停止旧会话 `log/startup-20261014-130624`，等待旧进程及ROS发现退出，再由零参数启动入口启动 `log/startup-20261014-135740`。`restore-scene-result.json`记录公共LoadScene恢复21个原稳定ID及类型、模型、比例、资产版本、地图和其他场景设置，核对实际位姿/尺寸；恢复后epoch2、五项ready、EDITABLE、无fault。最终会话及插件加载指纹见 `closure-summary.json`。没有覆盖备份、强制重置工作树、提交/推送Git或绕过唯一owner检查。
++
++| 验收项 | 关闭依据与边界 |
++| --- | --- |
++| T4-01/02 基础类型与缩放 | 四类×0.5/1/2原生实体、静态保持和接触探针；第7节四类联合尺寸/移动/旋转；本轮四类直接缩放 |
++| T4-03/04 非法、重叠、替换/删除 | 第7节7项精确负例、旧物理状态保持、重复创建删除；首轮清理失败锁存单测；本轮真实×删除及超时/失败协议 |
++| T4-05 保存恢复 | 第7节三轮数据面恢复、完整冷启恢复及版本拒绝；本轮21对象正常重启恢复 |
++| T4-06 一致性 | 第7节同帧实际尺寸、位姿、点云/栅格保守包络与首轮真实接触；不声明精确网格表面等同 |
++| T4-07 后续操作门 | 按原需求保留ET6接入后回归，不把尚未实施的动态车运动门写成已验收 |
++| T4-08/09/10 直接交互 | 第7节真实连续3对象摆放、选中不误建、右键退出和×删除；第9节用户人工反馈；本轮基础/历史终态/忙状态回归 |
++| T4-11 即时与连续编辑 | 本轮144个真实时延样本、40组快速手势、毫米级/晚到回读/失败和未知状态反例；0.5秒/2秒门通过 |
++
++逐项证据路径见 `requirements-evidence.json`；本轮差异、最终源码/库指纹、独立审阅和失败分类分别见 `production-and-test.diff`、`source-fingerprints.json`、`review-final.json`、`evidence-classification.json`。
++
++ET4按本记录的有限范围登记为 **CLOSED_ACCEPTED_FINITE_SCOPE**：四类静态障碍、固定基础比例的XYZ统一0.5～2倍缩放、RViz直接交互、已批准ROS接口及v4兼容保持。用户人工复验已通过，技术收尾完成。既有启停退出时KeyboardInterrupt/重复shutdown及stock退出异常仍是已知独立限制，未宣称本轮修复或生命周期无异常；ET6动态门和无限负载不计入当前通过范围。ET3关闭结论不变，ET5～ET7未启动。

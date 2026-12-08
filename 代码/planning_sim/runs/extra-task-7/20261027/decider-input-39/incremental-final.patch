@@ -1,0 +1,487 @@
+--- before/ws/src/move_base/src/move_base.cpp
++++ ws/src/move_base/src/move_base.cpp
+@@ -37,6 +37,7 @@
+ *********************************************************************/
+ 
+ #include "move_base/diagnostic_work_budget.hpp"
++#include "move_base/diagnostic_decider_input.hpp"
+ namespace mb_diag = move_base_diagnostics;
+ #include "move_base/move_base.h"
+ 
+@@ -2919,6 +2920,7 @@
+   int vehicle_point_index = 0;
+   int obstacle_index = 0;
+   double obstacle_distance = 0.0;
++  move_base_diagnostics::PlanningInputEvidence diagnostic_planning_input;
+   {
+     observe_stage(CycleStageTiming::READ_RESULT_LOCK);
+     std::lock_guard<std::mutex> lock(planning_mutex_);
+@@ -2937,6 +2939,13 @@
+     vehicle_point_index = latest_planning_result_.vehicle_point_index;
+     obstacle_index = latest_planning_result_.obstacle_index;
+     obstacle_distance = latest_planning_result_.obstacle_distance;
++    diagnostic_work.observe([&] {
++      diagnostic_planning_input.header = latest_planning_result_.header;
++      diagnostic_planning_input.path_header = latest_planning_result_.local_path.header;
++      diagnostic_planning_input.compute_sequence = latest_planning_result_.compute_sequence;
++      diagnostic_planning_input.result_stage = latest_planning_result_.result_stage;
++      diagnostic_planning_input.captured = true;
++    });
+   }
+ 
+   {
+@@ -2945,12 +2954,14 @@
+     observe_stage(CycleStageTiming::PREPARE_DECIDER);
+     g_scene_decider.SetCurrentPose(vehicle_pose); // 当前位姿
+     g_scene_decider.SetGlobalPath(global_route_); // 全局路径
+-    g_scene_decider.SetCurrentCurveId(static_cast<int>(currentcurve_)); //当前 curve id
++    const int diagnostic_curve_index = static_cast<int>(currentcurve_);
++    g_scene_decider.SetCurrentCurveId(diagnostic_curve_index); //当前 curve id
+     g_scene_decider.SetLocalPlanObstacleInfo(
+       is_bypass_status, vehicle_point_index, obstacle_index, obstacle_distance); // 绕障状态和障碍物信息
+     g_scene_decider.SetLocalPlanPath(local_plan_path); // 局部路径
+     g_scene_decider.SetLocalPlanStatus(plan_status, plan_speed); // 局部路径状态和建议速度
+-    g_scene_decider.SetStaticObsDistance(static_obs_distance_); // 静态障碍物距离
++    const double diagnostic_static_distance = static_obs_distance_;
++    g_scene_decider.SetStaticObsDistance(diagnostic_static_distance); // 静态障碍物距离
+ 
+     bool is_intersection = update_intersection_scene_status(vehicle_pose, junction_check_area_);
+     bool is_narrow_channel = false;
+@@ -2974,15 +2985,25 @@
+     LOG(INFO) << "move_base:setDeciderInput from PlanningResult";
+     observe_stage(CycleStageTiming::DECIDER_CALL);
+     et7_diagnostics::Work decider_work(module_diagnostics_, "decider", "SCENE_DECIDER", 0.5);
++    et7_diagnostics::Evidence diagnostic_decider_input;
++    decider_work.observe([&] {
++      diagnostic_decider_input = move_base_diagnostics::observeDeciderInputs(decider_work,
++        {vehicle_pose, global_route_, diagnostic_curve_index, local_plan_path,
++         plan_status, vehicle_point_index, obstacle_index, obstacle_distance,
++         diagnostic_static_distance, is_bypass_status, is_intersection,
++         is_narrow_channel, is_platform_scene, global_frame_},
++        diagnostic_planning_input, this->get_clock());
++    });
+     DecisionOutput decision_output = g_scene_decider.SceneDeciderProcess(); // 获取决策器处理结果
+     observe_stage(CycleStageTiming::PUBLISH_OUTPUT);
+     decider_work.observe([&] {
+       const bool valid = std::isfinite(decision_output.target_point_x) &&
+         std::isfinite(decision_output.target_point_y) && std::isfinite(decision_output.target_speed);
++      diagnostic_decider_input.emplace_back("target_speed", std::to_string(decision_output.target_speed));
++      diagnostic_decider_input.emplace_back("emergency_brake", decision_output.emergency_brake ? "true" : "false");
+       decider_work.complete(valid ? "OK" : "FAULT", "RETURNED", "DECIDER",
+         valid ? "" : "NON_FINITE_OUTPUT", valid ? "" : "实际决策输出非有限；未修改原输出",
+-        {{"target_speed", std::to_string(decision_output.target_speed)},
+-         {"emergency_brake", decision_output.emergency_brake ? "true" : "false"}}, true, "finite_output");
++        diagnostic_decider_input, true, "finite_output");
+     });
+     RCLCPP_INFO(this->get_logger(), "move_base:SceneDeciderProcess");
+     LOG(INFO) << "move_base:SceneDeciderProcess";
+--- before/ws/src/move_base/include/move_base/diagnostic_decider_input.hpp
++++ ws/src/move_base/include/move_base/diagnostic_decider_input.hpp
+@@ -0,0 +1,161 @@
++#ifndef MOVE_BASE_DIAGNOSTIC_DECIDER_INPUT_HPP
++#define MOVE_BASE_DIAGNOSTIC_DECIDER_INPUT_HPP
++
++#include <carla_sim_msgs/diagnostic_source.hpp>
++#include <geometry_msgs/msg/pose_stamped.hpp>
++#include <sta_nav_msgs/msg/route_path.hpp>
++#include <std_msgs/msg/header.hpp>
++#include <cmath>
++
++namespace move_base_diagnostics {
++
++// Captured under the existing PlanningResult mutex, never used by business code.
++struct PlanningInputEvidence {
++  std_msgs::msg::Header header;
++  std_msgs::msg::Header path_header;
++  uint64_t compute_sequence = 0;
++  uint8_t result_stage = 0;
++  bool captured = false;
++};
++
++// References to the values supplied to the existing setters. No copy of the
++// planner/decider state, request matching, control decision, or input repair.
++struct DeciderInputs {
++  const geometry_msgs::msg::Pose & robot;
++  const sta_nav_msgs::msg::RoutePath & route;
++  int curve;
++  const std::vector<geometry_msgs::msg::PoseStamped> & local_path;
++  int plan_status;
++  int vehicle_index;
++  int obstacle_index;
++  double obstacle_distance;
++  double static_distance;
++  bool bypass;
++  bool intersection;
++  bool narrow;
++  bool platform;
++  const std::string & coordinate_frame;
++};
++
++struct DeciderInputAssessment {
++  const char * branch = "ROUTE";
++  bool finite = true;
++  bool available = true;
++  bool frame = true;
++  bool route_required = false;
++  bool local_required = false;
++  bool static_required = false;
++};
++
++inline DeciderInputAssessment assessDeciderInputs(const DeciderInputs & in,
++    const PlanningInputEvidence & metadata) {
++  DeciderInputAssessment result;
++  // Same match priority as DecisionManager. This selects diagnostic applicability
++  // only; the original handlers still select and execute the business behavior.
++  if (in.bypass) {
++    result.branch = "BYPASS";
++    result.local_required = true;
++  } else if (in.intersection || (!in.narrow && !in.platform)) {
++    result.branch = in.intersection ? "INTERSECTION_ROUTE" : "GENERAL_ROUTE";
++    result.route_required = true;
++  } else {
++    result.branch = in.narrow ? "NARROW" : "PLATFORM";
++    result.static_required = true;
++    result.finite = std::isfinite(in.static_distance);
++    // Negative finite distances follow the existing first comparison; NaN
++    // follows its existing final else. No new range or default is introduced.
++    const bool original_static_branch = in.static_distance <= 0.05 ||
++      (in.static_distance > 0.05 && in.static_distance < 0.35) ||
++      (in.static_distance > 0.35 && in.static_distance <= 0.5) ||
++      (in.static_distance > 0.5 && in.static_distance <= 1.0);
++    result.route_required = !original_static_branch;
++  }
++  if (result.route_required || result.local_required) {
++    result.finite = result.finite && std::isfinite(in.robot.position.x) &&
++      std::isfinite(in.robot.position.y);
++  }
++  if (result.local_required) {
++    // These are the original handler's early-return guards, not a new solver
++    // for its later index arithmetic or physical feasibility.
++    result.available = !in.local_path.empty() && in.plan_status != -1 && in.vehicle_index != -1;
++    if (result.available) {
++      result.finite = result.finite && std::isfinite(in.obstacle_distance);
++      const auto matching = [&](const std::string & frame) {
++        return frame.empty() || frame == in.coordinate_frame;
++      };
++      if (metadata.captured) {
++        result.frame = matching(metadata.header.frame_id) && matching(metadata.path_header.frame_id);
++      }
++      for (const auto & point : in.local_path) {
++        result.finite = result.finite && std::isfinite(point.pose.position.x) &&
++          std::isfinite(point.pose.position.y);
++        result.frame = result.frame && matching(point.header.frame_id);
++      }
++    }
++  }
++  if (result.route_required) {
++    result.available = in.curve >= 0 && static_cast<size_t>(in.curve) < in.route.curves.size();
++    if (result.available) {
++      const auto & curve = in.route.curves[in.curve];
++      result.available = !curve.points.empty();
++      if (result.available) {
++        result.finite = result.finite && std::isfinite(in.obstacle_distance) && std::isfinite(curve.resolution);
++        for (const auto & point : curve.points) {
++          result.finite = result.finite && std::isfinite(point.x) && std::isfinite(point.y);
++        }
++        for (double velocity : curve.vels) result.finite = result.finite && std::isfinite(velocity);
++      }
++    }
++    // RoutePath.header.frame_id also carries the original same_mode sentinel;
++    // it is not repurposed here as a mandatory coordinate declaration.
++  }
++  return result;
++}
++
++inline et7_diagnostics::Evidence observeDeciderInputs(et7_diagnostics::Work & work,
++    const DeciderInputs & in, const PlanningInputEvidence & metadata,
++    const rclcpp::Clock::SharedPtr & clock) {
++  if (!metadata.captured) {
++    // No successful recheck when the actual consumed metadata was not captured.
++    // Original business processing still proceeds; this call remains UNKNOWN.
++    work.complete("UNKNOWN", "INPUT_OBSERVATION_UNAVAILABLE");
++    return {};
++  }
++  const auto assessment = assessDeciderInputs(in, metadata);
++  const auto now = clock->now();
++  const bool simulated = clock->get_clock_type() == RCL_ROS_TIME && clock->ros_time_is_active();
++  const int64_t stamp_ns = int64_t(metadata.header.stamp.sec) * 1000000000LL + metadata.header.stamp.nanosec;
++  et7_diagnostics::Evidence evidence{
++    {"input_branch", assessment.branch},
++    {"input_route_required", assessment.route_required ? "true" : "false"},
++    {"input_local_path_required", assessment.local_required ? "true" : "false"},
++    {"input_static_distance_required", assessment.static_required ? "true" : "false"},
++    {"input_curve_index", std::to_string(in.curve)},
++    {"input_route_curve_count", std::to_string(in.route.curves.size())},
++    {"input_local_path_count", std::to_string(in.local_path.size())},
++    {"input_vehicle_index", std::to_string(in.vehicle_index)},
++    {"input_obstacle_index", std::to_string(in.obstacle_index)},
++    {"input_coordinate_frame", in.coordinate_frame},
++    {"input_units_contract", "xy_and_distances_m; curve_vels_m_per_s; current_handlers_do_not_consume_pose_quaternions"},
++    {"input_metadata_captured", metadata.captured ? "true" : "false"},
++    {"input_planning_stamp_sec", std::to_string(metadata.header.stamp.sec)},
++    {"input_planning_stamp_nanosec", std::to_string(metadata.header.stamp.nanosec)},
++    {"input_planning_result_stage", std::to_string(metadata.result_stage)},
++    {"input_original_compute_sequence", std::to_string(metadata.compute_sequence)},
++    {"input_receiver_ros_ns", std::to_string(now.nanoseconds())},
++    {"input_receiver_sim_clock_active", simulated ? "true" : "false"},
++    {"input_ros_age_seconds", metadata.captured && simulated && metadata.header.stamp.nanosec < 1000000000u ?
++      std::to_string(static_cast<double>((static_cast<long double>(now.nanoseconds()) - stamp_ns) / 1e9L)) : "UNASSESSED"},
++    {"input_freshness_assessment", "UNASSESSED_NO_APPROVED_MESSAGE_AGE_BUDGET; static_distance_has_no_header"},
++    {"input_scope", "supplied_values_for_current_handler; no_index_solver_or_physical_feasibility_or_exact_request_pairing; units_are_conventions"}
++  };
++  work.condition("input_finite", assessment.finite, "DECIDER", "NON_FINITE_INPUT",
++    "当前决策分支的输入数值含非有限数；原输入和调用保持", evidence);
++  work.condition("input_available", assessment.available, "DECIDER", "INPUT_UNAVAILABLE",
++    "当前决策分支命中原输入缺失/无效索引前置条件；原停车/返回保持", evidence);
++  work.condition("input_frame", assessment.frame, "DECIDER", "INPUT_FRAME_MISMATCH",
++    "当前绕障输入声明坐标系与当前机器人坐标系不一致；不变换或拒绝输入", evidence);
++  return evidence;
++}
++}  // namespace move_base_diagnostics
++#endif
+--- before/ws/src/move_base/test/diagnostic_decider_input_test.cpp
++++ ws/src/move_base/test/diagnostic_decider_input_test.cpp
+@@ -0,0 +1,176 @@
++// Real SceneDeciderProcess comparisons and Source/DDS diagnostics. Synthetic
++// inputs; no MoveBase action, CARLA, physical maneuver, or dangerous UB injection.
++#include "move_base/diagnostic_decider_input.hpp"
++#include "decider.h"
++#include <carla_sim_msgs/msg/module_health.hpp>
++#include <rcl/time.h>
++#include <algorithm>
++#include <chrono>
++#include <iostream>
++#include <limits>
++#include <set>
++#include <stdexcept>
++#include <thread>
++
++using namespace std::chrono_literals;
++namespace diag = move_base_diagnostics;
++using Health = carla_sim_msgs::msg::ModuleHealth;
++
++struct Fixture {
++  geometry_msgs::msg::Pose robot;
++  sta_nav_msgs::msg::RoutePath route;
++  std::vector<geometry_msgs::msg::PoseStamped> local;
++  diag::PlanningInputEvidence metadata;
++  std::string frame = "map";
++  int curve = 0, status = 0, vehicle = 0, obstacle = -1;
++  double distance = -1., static_distance = 5.;
++  bool bypass = false, intersection = false, narrow = false, platform = false;
++  Fixture() {
++    route.curves.resize(1);
++    auto & path = route.curves.front(); path.resolution = .05;
++    for (int i = 0; i < 401; ++i) {
++      geometry_msgs::msg::Point p; p.x = i * .05; path.points.push_back(p);
++      path.vels.push_back(1.);
++      geometry_msgs::msg::PoseStamped pose; pose.pose.position = p;
++      pose.header.frame_id = "map"; local.push_back(pose);
++    }
++    metadata.header.frame_id = "map"; metadata.path_header.frame_id = "map";
++    metadata.header.stamp.sec = 10; metadata.captured = true;
++  }
++  diag::DeciderInputs input() const {
++    return {robot, route, curve, local, status, vehicle, obstacle, distance,
++      static_distance, bypass, intersection, narrow, platform, frame};
++  }
++  void apply(decider::SceneDecider & decider) const {
++    decider.SetCurrentPose(robot); decider.SetGlobalPath(route); decider.SetCurrentCurveId(curve);
++    decider.SetLocalPlanObstacleInfo(bypass, vehicle, obstacle, distance);
++    decider.SetLocalPlanPath(local); decider.SetLocalPlanStatus(status, .8);
++    decider.SetStaticObsDistance(static_distance);
++    decider.SetIntersectionStatus(intersection); decider.SetNarrowStatus(narrow);
++    decider.SetPlatformStatus(platform);
++  }
++};
++
++static void require(bool value, const char * message) {
++  if (!value) throw std::runtime_error(message);
++}
++static bool same(double a, double b) {return a == b || (std::isnan(a) && std::isnan(b));}
++
++int main(int argc, char ** argv) {
++  rclcpp::init(argc, argv);
++  try {
++    auto node = std::make_shared<rclcpp::Node>("et7_decider_input_test");
++    auto clock = std::make_shared<rclcpp::Clock>(RCL_ROS_TIME);
++    require(rcl_enable_ros_time_override(clock->get_clock_handle()) == RCL_RET_OK, "clock activate");
++    require(rcl_set_ros_time_override(clock->get_clock_handle(), 12000000000LL) == RCL_RET_OK, "clock set");
++    Health latest;
++    auto sub = node->create_subscription<Health>("/sim/module_health", 100,
++      [&](Health::ConstSharedPtr msg) {if (msg->module_id == "decider") latest = *msg;});
++    rclcpp::executors::SingleThreadedExecutor executor; executor.add_node(node);
++    auto source = et7_diagnostics::Source::create(*node, "move_base", {{"decider", 0.}});
++    require(bool(source), "source unavailable");
++    auto await = [&](auto predicate) {
++      const auto deadline = std::chrono::steady_clock::now() + 6s;
++      while (std::chrono::steady_clock::now() < deadline) {
++        executor.spin_some(); if (predicate()) return true; std::this_thread::sleep_for(5ms);
++      }
++      return false;
++    };
++    auto evidence = [&](const std::string & key) {
++      auto it = std::find(latest.evidence_keys.begin(), latest.evidence_keys.end(), key);
++      return it == latest.evidence_keys.end() ? std::string() : latest.evidence_values[it - latest.evidence_keys.begin()];
++    };
++    uint64_t calls = 0, observed_outputs = 0;
++    auto run = [&](const char * name, const Fixture & fixture, std::set<std::string> expected) {
++      decider::SceneDecider baseline, observed;
++      fixture.apply(baseline); fixture.apply(observed);
++      const auto plain = baseline.SceneDeciderProcess();
++      et7_diagnostics::Work work(source, "decider", "SCENE_DECIDER", .5);
++      et7_diagnostics::Evidence fields;
++      work.observe([&] {fields = diag::observeDeciderInputs(work, fixture.input(), fixture.metadata, clock);});
++      const auto actual = observed.SceneDeciderProcess();
++      require(same(plain.target_point_x, actual.target_point_x) && same(plain.target_point_y, actual.target_point_y) &&
++        same(plain.target_speed, actual.target_speed) && plain.emergency_brake == actual.emergency_brake &&
++        plain.current_scene_type == actual.current_scene_type, "observation changed actual decision");
++      work.observe([&] {
++        const bool finite = std::isfinite(actual.target_point_x) && std::isfinite(actual.target_point_y) && std::isfinite(actual.target_speed);
++        fields.emplace_back("target_speed", std::to_string(actual.target_speed));
++        fields.emplace_back("emergency_brake", actual.emergency_brake ? "true" : "false");
++        work.complete(finite ? "OK" : "FAULT", "RETURNED", "DECIDER", finite ? "" : "NON_FINITE_OUTPUT",
++          "original decision result", fields, true, "finite_output");
++      });
++      ++calls;
++      if (fixture.metadata.captured) ++observed_outputs;
++      require(await([&] {return latest.work_completed_sequence == calls;}), "callback snapshot timeout");
++      std::set<std::string> active;
++      for (const auto & issue : latest.issues) if (issue.active) active.insert(issue.code);
++      require(active == expected, "actual input issue set mismatch");
++      require(evidence("completed_phase_evidence_dropped") == "0", "completed evidence lost");
++      require(evidence("diagnostic_history_dropped") == "0", "history lost");
++      if (fixture.metadata.captured) {
++        require(evidence("input_ros_age_seconds") == "2.000000", "actual copied stamp measurement wrong");
++      } else {
++        require(latest.request_result == "INPUT_OBSERVATION_UNAVAILABLE" && latest.health == "UNKNOWN",
++          "missing observation became assessed or healthy");
++      }
++      require(latest.output_sequence == observed_outputs, "extra output or call");
++      if (!expected.empty()) require(latest.health != "OK", "invalid inputs falsely green");
++      std::cout << "CASE " << name << " branch=" << evidence("input_branch") << " health=" << latest.health << std::endl;
++    };
++    const double nan = std::numeric_limits<double>::quiet_NaN();
++    Fixture f; run("general", f, {});
++    f.route.curves.clear(); run("missing_route_original_fallback", f, {"INPUT_UNAVAILABLE"});
++    f = Fixture(); f.curve = -1; run("negative_curve_original_fallback", f, {"INPUT_UNAVAILABLE"});
++    f = Fixture(); f.route.curves[0].points.clear(); run("empty_curve_original_fallback", f, {"INPUT_UNAVAILABLE"});
++    f = Fixture(); f.distance = .5; f.route.curves[0].vels[20] = nan;
++    run("selected_path_nonfinite_original_emergency_still_same", f, {"NON_FINITE_INPUT"});
++    f = Fixture(); f.bypass = true; f.metadata.path_header.frame_id = "odom";
++    run("bypass_frame_mismatch_no_transform", f, {"INPUT_FRAME_MISMATCH"});
++    f.local.clear(); run("bypass_missing_path_original_fallback", f, {"INPUT_UNAVAILABLE"});
++    f = Fixture(); f.bypass = true; f.status = -1;
++    run("bypass_status_unavailable_original_fallback", f, {"INPUT_UNAVAILABLE"});
++    f = Fixture(); f.bypass = true; f.vehicle = -1;
++    run("bypass_index_sentinel_original_fallback", f, {"INPUT_UNAVAILABLE"});
++    f = Fixture(); f.narrow = true; f.static_distance = .2; f.route.curves.clear(); f.robot.position.x = nan;
++    run("narrow_static_branch_unused_route_and_pose", f, {});
++    f = Fixture(); f.platform = true; f.static_distance = -1.; f.curve = -1;
++    run("platform_original_negative_distance_branch", f, {});
++    for (bool platform : {false, true}) {
++      f = Fixture(); f.narrow = !platform; f.platform = platform; f.route.curves.clear();
++      f.static_distance = .35;
++      run(platform ? "platform_point35_original_route_hole" : "narrow_point35_original_route_hole", f, {"INPUT_UNAVAILABLE"});
++      f.static_distance = std::nextafter(.35, 0.);
++      run(platform ? "platform_below_point35" : "narrow_below_point35", f, {});
++      f.static_distance = std::nextafter(.35, 1.);
++      run(platform ? "platform_above_point35" : "narrow_above_point35", f, {});
++    }
++    f = Fixture(); f.narrow = true; f.static_distance = nan;
++    run("narrow_nonfinite_static_original_else_unchanged", f, {"NON_FINITE_INPUT"});
++    f = Fixture(); f.intersection = true; f.narrow = true; f.static_distance = nan;
++    run("intersection_priority_unused_static", f, {});
++    f = Fixture(); f.bypass = true; f.intersection = true; f.narrow = true;
++    f.static_distance = nan; f.route.curves.clear(); f.local[5].pose.orientation.x = nan;
++    run("bypass_priority_unused_route_static_quaternion", f, {});
++    f = Fixture(); f.bypass = true; f.local[4].pose.position.x = nan; f.distance = .5;
++    run("selected_local_path_nonfinite_emergency_output_unchanged", f, {"NON_FINITE_INPUT"});
++    f = Fixture(); f.bypass = true; f.metadata.path_header.frame_id = "odom";
++    run("frame_fault_before_observation_loss", f, {"INPUT_FRAME_MISMATCH"});
++    f.metadata.captured = false;
++    run("uncaptured_metadata_does_not_recover_old_frame", f, {"INPUT_FRAME_MISMATCH"});
++    f = Fixture(); f.bypass = true; run("valid_same_input_recovers", f, {});
++    require(latest.health == "UNKNOWN", "recovery bypassed stable window");
++    const auto recovery_started = latest.published_monotonic_ns;
++    const auto recovery_sequence = latest.snapshot_sequence;
++    require(await([&] {return latest.health == "OK";}), "stable recovery failed");
++    require(latest.published_monotonic_ns - recovery_started >= 2000000000ULL &&
++      latest.snapshot_sequence - recovery_sequence >= 3, "recovery did not satisfy 2s/4 snapshots");
++    std::set<std::string> history;
++    for (const auto & issue : latest.issues) if (!issue.active) history.insert(issue.code);
++    for (const auto & code : {"NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH"})
++      require(history.count(code), "diagnostic history missing");
++    std::cout << "PASS_ACTUAL_DECIDER_INPUT_BOUNDARIES cases=" << calls << " baseline_equal=" << calls << std::endl;
++    source.reset(); executor.remove_node(node); rclcpp::shutdown(); return 0;
++  } catch (const std::exception & e) {
++    std::cerr << e.what() << std::endl; rclcpp::shutdown(); return 1;
++  }
++}
+--- before/ws/src/move_base/CMakeLists.txt
++++ ws/src/move_base/CMakeLists.txt
+@@ -152,6 +152,10 @@
+ 
+ # 测试
+ if(BUILD_TESTING)
++  add_executable(diagnostic_decider_input_test test/diagnostic_decider_input_test.cpp)
++  target_link_libraries(diagnostic_decider_input_test ${PROJECT_NAME}_core glog::glog)
++  add_test(NAME diagnostic_decider_input_test COMMAND diagnostic_decider_input_test)
++  set_tests_properties(diagnostic_decider_input_test PROPERTIES TIMEOUT 40)
+   add_executable(diagnostic_cycle_timing_test test/diagnostic_cycle_timing_test.cpp)
+   add_test(NAME diagnostic_cycle_timing_test COMMAND diagnostic_cycle_timing_test)
+   add_executable(diagnostic_work_budget_test test/diagnostic_work_budget_test.cpp)
+--- before/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -34,7 +34,7 @@
+     {"LEASE_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
+                       "future_stamp", "stale_on_arrival"}},
+     {"TRUTH", {"NON_FINITE_OUTPUT", "INVALID_QUATERNION", "FRAME_CONTRACT_MISMATCH",
+-               "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT"}},
++               "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT", "NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH"}},
+     {"LP", {"INPUT_FRAME_MISMATCH", "INPUT_STAMP_INVALID", "NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",
+             "3", "4", "5", "6", "7", "8", "12", "14", "18", "100"}},
+     {"MB", {"9", "TF_UNAVAILABLE"}},
+--- before/ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
++++ ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp
+@@ -10,7 +10,8 @@
+ struct ScenePanelTestAccess {
+   static std::pair<QString, QString> render(const std::vector<carla_sim_msgs::msg::DiagnosticIssue> & issues,
+                                            const std::string & health, const std::string & owner_id = "runtime",
+-                                           const std::string & label = "runtime/时钟") {
++                                           const std::string & label = "runtime/时钟",
++                                           const std::string & logical_id = "") {
+     ScenePanel panel;
+     panel.diagnostic_timer_->stop();
+     using Observer = ModuleDiagnosticObserver;
+@@ -40,7 +41,7 @@
+     Observer::Health msg;
+     msg.schema_version=1; msg.session_id=runtime.session_id; msg.authority_instance=runtime.authority_instance;
+     msg.host_boot_id=runtime.host_boot_id; msg.operation_id=runtime.operation_id; msg.launch_id=runtime.launch_id;
+-    msg.process_module=owner_id; msg.module_id=owner_id; msg.scene_epoch=1;
++    msg.process_module=owner_id; msg.module_id=logical_id.empty() ? owner_id : logical_id; msg.scene_epoch=1;
+     msg.process_id=runtime.process_id; msg.process_start_ticks=runtime.process_start_ticks;
+     msg.source_instance_id=runtime.source_instance_id; msg.snapshot_sequence=1;
+     msg.published_monotonic_ns=now; msg.health=health; msg.issues=issues;
+@@ -98,6 +99,21 @@
+         throw std::runtime_error("LP recovered history remains active");
+       ++cases;
+     }
++    for (const auto & code : {"NON_FINITE_INPUT", "INPUT_UNAVAILABLE", "INPUT_FRAME_MISMATCH"}) {
++      auto p=issue("DECIDER",code,1);
++      auto rendered=Access::render({p},"DEGRADED","move_base","decider","decider");
++      if (rendered.first!="unknown" || !rendered.second.contains("健康=DEGRADED") ||
++          !rendered.second.contains(QString("DECIDER/")+code))
++        throw std::runtime_error("embedded decider input code missing on logical row");
++      ++cases;
++      if (Access::render({pressure,p},"FAULT","move_base","decider","decider").first!="fault")
++        throw std::runtime_error("known decider input code hides concurrent fault");
++      ++cases;
++      p.active=false;
++      if (Access::render({p},"OK","move_base","decider","decider").first!="success")
++        throw std::runtime_error("decider recovered history remains active");
++      ++cases;
++    }
+     auto unknown=issue("RESOURCE","NOT_REGISTERED",2);
+     if (Access::render({pressure,unknown},"FAULT").first!="unknown")
+       throw std::runtime_error("unknown-code protection bypassed");

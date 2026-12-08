@@ -1,0 +1,108 @@
+{
+  "workitem_id": "115b0a453759ee54d105638b13",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-1414",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/115b0a453759ee54d105638b13/comments",
+  "fetched_at": "2026-11-13T17:05:51+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "17445415",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>该场景验证5次未复现，问题关闭</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"该场景验证5次未复现，问题关闭\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "易超君",
+        "id": "650e42648252b691c744e69d"
+      },
+      "gmtCreate": 1760423379000,
+      "gmtModified": 1760423379000
+    },
+    {
+      "id": "17444549",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=8da3e1bd5f970032f63fcfb4b6\\\" style=\\\"width:452.4px;height:216.13945480631276px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=91e3c7713c108438f179031452\\\" style=\\\"width:452.4px;height:192.27803837953093px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>从log中分析，由于</span><span style=\\\"color:#ce9178;background-color:#1f1f1f;font-size:10.5pt;font-family:Consolas, Consolas, Consolas, Consolas\\\">obstacle_distance&nbsp;&lt;=&nbsp;</span><span style=\\\"color:#cccccc;background-color:#1f1f1f;font-size:10.5pt;font-family:Consolas, Consolas, Consolas, Consolas\\\">stop_distance_min才会进入到减速停车规划逻辑，实际上这两个值都在变动，而且stop_distance_min与速度有关，所以在临界值附近一会出现减速一会出现加速的情况。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"color:#cccccc;background-color:#1f1f1f;font-size:10.5pt;font-family:Consolas, Consolas, Consolas, Consolas\\\">解决方案：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span style=\\\"color:#cccccc;background-color:#1f1f1f;font-size:10.5pt;font-family:Consolas, Consolas, Consolas, Consolas\\\">stop_distance_min&nbsp;=&nbsp;decelerate_stop_distance&nbsp;</span><span style=\\\"color:#d4d4d4;background-color:#1f1f1f;font-size:10.5pt;font-family:Consolas, Consolas, Consolas, Consolas\\\">+</span><span style=\\\"color:#cccccc;background-color:#1f1f1f;font-size:10.5pt;font-family:Consolas, Consolas, Consolas, Consolas\\\">&nbsp;stop_distance_obstacle_，其中stop_distance_obstacle_是固定参数，decelerate_stop_distance与最小的停车距离做比较，如果小于0.5取0.5保持一个最小的误差距离来解决。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"xgxdlb\",\"name\":\"图1.png\",\"size\":128506,\"width\":452.4,\"height\":216.13945480631276,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=8da3e1bd5f970032f63fcfb4b6\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"r2neuo\",\"name\":\"图2.png\",\"size\":123408,\"width\":452.4,\"height\":192.27803837953093,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=91e3c7713c108438f179031452\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"从log中分析，由于\"],[\"span\",{\"color\":\"#ce9178\",\"fonts\":{\"ascii\":\"Consolas\",\"hAnsi\":\"Consolas\",\"cs\":\"Consolas\",\"eastAsia\":\"Consolas\"},\"highlight\":\"#1f1f1f\",\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"obstacle_distance <= \"],[\"span\",{\"color\":\"#cccccc\",\"fonts\":{\"ascii\":\"Consolas\",\"hAnsi\":\"Consolas\",\"cs\":\"Consolas\",\"eastAsia\":\"Consolas\"},\"highlight\":\"#1f1f1f\",\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"stop_distance_min才会进入到减速停车规划逻辑，实际上这两个值都在变动，而且stop_distance_min与速度有关，所以在临界值附近一会出现减速一会出现加速的情况。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"color\":\"#cccccc\",\"fonts\":{\"ascii\":\"Consolas\",\"hAnsi\":\"Consolas\",\"cs\":\"Consolas\",\"eastAsia\":\"Consolas\"},\"highlight\":\"#1f1f1f\",\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"解决方案：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"color\":\"#cccccc\",\"fonts\":{\"ascii\":\"Consolas\",\"hAnsi\":\"Consolas\",\"cs\":\"Consolas\",\"eastAsia\":\"Consolas\"},\"highlight\":\"#1f1f1f\",\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"stop_distance_min = decelerate_stop_distance \"],[\"span\",{\"color\":\"#d4d4d4\",\"fonts\":{\"ascii\":\"Consolas\",\"hAnsi\":\"Consolas\",\"cs\":\"Consolas\",\"eastAsia\":\"Consolas\"},\"highlight\":\"#1f1f1f\",\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\"+\"],[\"span\",{\"color\":\"#cccccc\",\"fonts\":{\"ascii\":\"Consolas\",\"hAnsi\":\"Consolas\",\"cs\":\"Consolas\",\"eastAsia\":\"Consolas\"},\"highlight\":\"#1f1f1f\",\"sz\":10.5,\"szUnit\":\"pt\",\"data-type\":\"leaf\"},\" stop_distance_obstacle_，其中stop_distance_obstacle_是固定参数，decelerate_stop_distance与最小的停车距离做比较，如果小于0.5取0.5保持一个最小的误差距离来解决。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "程威",
+        "id": "68b1067361f5dcc42029aad6"
+      },
+      "gmtCreate": 1760422211000,
+      "gmtModified": 1760422211000
+    },
+    {
+      "id": "17438081",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>效果未改善，看到障碍物后会走停三四次才稳定</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"效果未改善，看到障碍物后会走停三四次才稳定\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "易超君",
+        "id": "650e42648252b691c744e69d"
+      },
+      "gmtCreate": 1760408005000,
+      "gmtModified": 1760408005000
+    },
+    {
+      "id": "17421954",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>规划的路径上怎么还有障碍物呢？&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"68b1067361f5dcc42029aad6\\\" data-login=\\\"68b1067361f5dcc42029aad6\\\">@程威</span><span>&nbsp;</span><span data-type=\\\"mention\\\" data-id=\\\"678e2524df22812e66ed2857\\\" data-login=\\\"678e2524df22812e66ed2857\\\">@周桥</span><span>&nbsp;你们确认下</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"规划的路径上怎么还有障碍物呢？ \"]],[\"span\",{\"id\":\"68b1067361f5dcc42029aad6\",\"login\":\"68b1067361f5dcc42029aad6\",\"name\":\"程威\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113l03d4b34ab6ee24fdd7eb3e2d99bec9c1/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]],[\"span\",{\"id\":\"678e2524df22812e66ed2857\",\"login\":\"678e2524df22812e66ed2857\",\"name\":\"周桥\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113e7c1542c95b823a883847912d7a7e6cff/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" 你们确认下\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "17422444",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "柯常亮",
+        "id": "647da30368eb1baac21b07a9"
+      },
+      "gmtCreate": 1760336638000,
+      "gmtModified": 1760336638000
+    },
+    {
+      "id": "17422444",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>障碍物地图上持续有障碍物</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"障碍物地图上持续有障碍物\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谢兰轩",
+        "id": "6302e045aaa5896cee520153"
+      },
+      "gmtCreate": 1760336420000,
+      "gmtModified": 1760336420000
+    },
+    {
+      "id": "17422637",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=8351d6ecad56a96e8bd994fe55\\\" style=\\\"width:966px;height:615.72px\\\"><span>&nbsp;</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"n5miep\",\"name\":\"image.png\",\"size\":15648,\"width\":966,\"height\":615.72,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=8351d6ecad56a96e8bd994fe55\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谢兰轩",
+        "id": "6302e045aaa5896cee520153"
+      },
+      "gmtCreate": 1760336392000,
+      "gmtModified": 1760336580000
+    },
+    {
+      "id": "17417838",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"6302e045aaa5896cee520153\\\" data-login=\\\"6302e045aaa5896cee520153\\\">@谢兰轩</span><span>确认具体现象是否和AEB有关，应该怎么处理？应该是正常现象的？</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"6302e045aaa5896cee520153\",\"login\":\"6302e045aaa5896cee520153\",\"name\":\"谢兰轩\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112lf46e91acca668eb33dce73ad15da20f8/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"确认具体现象是否和AEB有关，应该怎么处理？应该是正常现象的？\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "柯常亮",
+        "id": "647da30368eb1baac21b07a9"
+      },
+      "gmtCreate": 1760325155000,
+      "gmtModified": 1760325155000
+    }
+  ]
+}

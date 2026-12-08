@@ -1,0 +1,201 @@
+{
+  "status": "PASS_APPROVED_ET2_SCOPE_CLOSED",
+  "date": "2026-10-10",
+  "phase": "ET2",
+  "scope": "D14/D15批准的GP最新故障、原成功清除、四页折叠/接入标识；用户选择A的0/5/20锥筒各600秒、IDLE代表负载。不是全模块健康诊断或活动驾驶容量验收。",
+  "requirements": [
+    {
+      "id": "T2-01",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/final-readback-2/result.json",
+        "runs/extra-task-2/20261010/load-stability-174849/final-world-readback.json"
+      ],
+      "scope": "批准接入范围内初始化/空闲回读成立；独立健康未接入按需求灰色未知，不将无故障当健康正常"
+    },
+    {
+      "id": "T2-02",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/native-cases-2/result.json",
+        "runs/extra-task-2/20261010/load-stability-174849/asset-and-clear-audit.json",
+        "runs/extra-task-2/20261010/implementation-141754/ros-probe-8/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/protocol-cases/result.json"
+      ],
+      "scope": "原路线/TSP真实非空成功清除、晚订阅与旧序号；本轮180个正式清除加seed1逐字段审核"
+    },
+    {
+      "id": "T2-03",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/native-cases-2/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/topology-cases/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/obstacle-cases/result.json"
+      ],
+      "scope": "非法数值/离图/原图不可达/真实锥筒点云封路均各三次；不是所有原码都真实触发"
+    },
+    {
+      "id": "T2-04",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/module-cases/result.json",
+        "runs/extra-task-2/20261010/implementation-141754/ros-probe-8/result.json"
+      ],
+      "scope": "真实 GP 地图服务失联和 TF 缺失各三次；安装态面板 offscreen；初始化配置故障沿用前轮真实 GP"
+    },
+    {
+      "id": "T2-05",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/protocol-cases/result.json",
+        "runs/extra-task-2/20261010/implementation-141754/ros-probe-8/result.json"
+      ],
+      "scope": "合成协议源停更/恢复三次；前轮真实 GP 进程暂停；不称合成源为原生故障"
+    },
+    {
+      "id": "T2-06",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/rollback-cases/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/map-cases/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/protocol-cases/result.json",
+        "runs/extra-task-2/20261010/implementation-141754/ros-probe-8/result.json"
+      ],
+      "scope": "真实换图提交/恢复及三次真实失败回滚；同 epoch 新 GP 实例；旧序号 DDS 注入及前轮晚订阅"
+    },
+    {
+      "id": "T2-07",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/protocol-cases/result.json",
+        "runs/extra-task-2/20261010/implementation-141754/test-summary.json",
+        "runs/extra-task-2/20261010/acceptance-151517/module-cases/result.json",
+        "runs/extra-task-2/20261010/implementation-141754/ros-probe-8/result.json"
+      ],
+      "scope": "未知码/多源/矛盾/旧状态/候选溢出真实 DDS；首因沿用原库及真实 GP1002 首因"
+    },
+    {
+      "id": "T2-08",
+      "status": "PASS_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/cancel-cases-2/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/rollback-cases/result.json",
+        "runs/extra-task-2/20261010/acceptance-151517/latch-cases-3/result.json"
+      ],
+      "scope": "Actual normal cancellation and planned stop; explicit synthetic callback-input establishes original backend lock. Real GP success clears display while three strictly post-clear control frames remain fault braking. Not physical collision detection."
+    },
+    {
+      "id": "T2-09",
+      "status": "USER_CONFIRMED_APPROVED_SCOPE",
+      "evidence": [
+        "runs/extra-task-2/20261010/acceptance-151517/ui-user-confirmation.json",
+        "runs/extra-task-2/20261010/acceptance-151517/gp2001-user-confirmation.json",
+        "runs/extra-task-2/20261010/acceptance-151517/native-ui-observations.json",
+        "runs/extra-task-2/20261010/load-stability-174849/calibration-visual-review.json"
+      ],
+      "scope": "用户确认四页/折叠/窄窗可读；适用现场字体/DPI，不宣称改字号或跨DPI矩阵"
+    }
+  ],
+  "representative_load": {
+    "status": "PASS_DECLARED_REPRESENTATIVE_LOAD",
+    "samples": 360,
+    "p95_ms": 99.72294,
+    "max_ms": 104.588822,
+    "min_ms": 58.513539,
+    "over_1000ms_samples": 0,
+    "segments": [
+      {
+        "obstacles": 0,
+        "duration_seconds": 600.0095364759982,
+        "samples": 120,
+        "p95_ms": 100.878355,
+        "max_ms": 104.588822,
+        "max_schedule_lateness_ms": 149.69474799727323
+      },
+      {
+        "obstacles": 5,
+        "duration_seconds": 600.0003565530023,
+        "samples": 120,
+        "p95_ms": 100.392093,
+        "max_ms": 104.587485,
+        "max_schedule_lateness_ms": 150.07862399943406
+      },
+      {
+        "obstacles": 20,
+        "duration_seconds": 600.0096494499994,
+        "samples": 120,
+        "p95_ms": 95.520944,
+        "max_ms": 100.465447,
+        "max_schedule_lateness_ms": 150.57108100154437
+      }
+    ],
+    "scope": "First matching actual RViz summary compositor capture completion minus FIRST state-change source publication. No physical scanout or internal earliest fault claim."
+  },
+  "adopted_load_run": "runs/extra-task-2/20261010/load-stability-174849",
+  "original_driver_report": "result.json",
+  "independent_final_review": "independent-final-review.json",
+  "negative_review": "negative-review.json",
+  "resource_review": "resource-review.json",
+  "asset_and_clear_audit": "asset-and-clear-audit.json",
+  "independent_world_readback": "final-world-readback.json",
+  "build_regression_reuse": {
+    "evidence": "runs/extra-task-2/20261010/implementation-141754/test-summary.json",
+    "workspace_packages": 28,
+    "business_boundary_tests": 188,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 69,
+    "reason": "同一已正式构建/回归的761项源码指纹未变，本轮只改测试观测工具与文档；安装态全节点及实际RViz继续消费。未用188/437数量替代联机证据。",
+    "colcon_reported_total_tests": 437,
+    "counting_note": "colcon total437 includes business tests, CTest wrappers and generated-message lint; not437 additional independent tests beyond188. 69 skipped are not pass."
+  },
+  "runtime_original_categories": [
+    1001,
+    1002,
+    2001,
+    2002,
+    2004,
+    2008,
+    4001,
+    5006,
+    6002
+  ],
+  "backend_latch": "Three original runtime instances with explicit synthetic original-callback input; strict post-clear frames retain fault braking, not physical collision detection. See acceptance-151517/latch-cases-3/result.json.",
+  "retained_load_failures": {
+    "retained": {
+      "load-stability-164948": "FAILED: test orientation.w integer instead of float; no actor sent/created",
+      "load-stability-171327": "FAILED_CLEANUP: cached filtered actor query returned deleted27 as alive; fresh full-world snapshot/query confirmed absent"
+    },
+    "correction": "Read positive current snapshot then full world actor enumeration; no cached requested-ID description used as presence evidence, no production source or threshold changes",
+    "load-stability-171603": {
+      "status": "FAILED",
+      "reason": "Actual RViz window resized during third segment; fixed measurement geometry invalid. Two600s segments and88third transitions cannot form complete30min.",
+      "cleanup": "final-world-readback.json PASS_FINAL_REAL_WORLD_EMPTY_AND_IDLE; original report retained"
+    }
+  },
+  "retained_calibration_failure": "calibration-attempt-1: wrong service name, no GP request sent; corrected to original /callroutepath",
+  "remaining_within_approved_scope": [],
+  "boundaries": [
+    "Independent module health unknown/gray and full other-module diagnostic catalog remain later integration",
+    "GP RSS+7.5MiB cause undetermined; no leak-free or indefinite stability guarantee",
+    "No active navigation/LP/task recording, full capacity, all52nativecodes physical trigger or S8 conclusion",
+    "Display timestamp is failure-exit report time; pixel delay is first source snapshot to first matching compositor capture completion, not earliest internal failure or physical scanout",
+    "Current-font/DPI window/fold/readability; no font setting or cross-DPI matrix promise",
+    "Cold-start transaction generation not verified; full diagnostic history not integrated"
+  ],
+  "final_state": {
+    "epoch": 1,
+    "state": "EDITABLE/IDLE",
+    "obstacles": 0,
+    "cloud_width": 0,
+    "runtime_fault": 0,
+    "control_allowed": false,
+    "throttle": 0,
+    "brake": 1,
+    "gp_fault": false,
+    "simulation_run": "log/startup-20261010-163557",
+    "live_layout": "Current unsaved user layout/camera edits retained; saved original config file unchanged; no rebuild/restart needed"
+  },
+  "next_phase": "ET3A旧字段/原生宽度消费审计、物理道路及事务设计；跨包接口和业务扩展仍需方案确认",
+  "closure_note": "Independent data and document review accepted; requested direct references and counting clarification applied. Original driver pending-review status and all historical FAILED/PARTIAL remain immutable; this report is the final scope declaration."
+}

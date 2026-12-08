@@ -1,0 +1,216 @@
+{
+  "source": "用户本轮粘贴《叉车三段式规划样机测试报告》，以及提供的CARLA截图目录；统计经逐项复算",
+  "forklift": {
+    "test_project_as_stated": "胜宏（与项目总表惠州胜宏关联；不能将该样本归入龙口或协鑫）",
+    "field_application_previously_confirmed": [
+      "龙口1.5t叉车",
+      "协鑫3.5t叉车"
+    ],
+    "versions_as_reported": [
+      "pallet_docking 2.3.0",
+      "freespace-planner 1.0.0",
+      "ROS Kinetic",
+      "xenial arm64"
+    ],
+    "success_sample_columns": [
+      "id",
+      "x_m",
+      "y_m",
+      "pallet_yaw_deg",
+      "reported_segments",
+      "planning_s",
+      "planning_plus_pickup_s"
+    ],
+    "success_samples": [
+      [
+        1,
+        3.144,
+        0.096,
+        2.69,
+        1,
+        1.145,
+        28
+      ],
+      [
+        2,
+        3.077,
+        0.009,
+        1.01,
+        1,
+        1.049,
+        27
+      ],
+      [
+        3,
+        3.041,
+        -0.027,
+        1.31,
+        2,
+        1.083,
+        49
+      ],
+      [
+        4,
+        2.757,
+        0.065,
+        3.52,
+        2,
+        1.019,
+        45
+      ],
+      [
+        5,
+        2.696,
+        0.179,
+        1.82,
+        2,
+        1.082,
+        51
+      ],
+      [
+        6,
+        2.703,
+        -0.008,
+        0.31,
+        1,
+        1.088,
+        25
+      ],
+      [
+        7,
+        2.795,
+        -0.043,
+        0.23,
+        1,
+        1.122,
+        30
+      ],
+      [
+        8,
+        2.718,
+        -0.03,
+        1.56,
+        2,
+        1.011,
+        52
+      ],
+      [
+        9,
+        2.914,
+        -0.103,
+        4.92,
+        2,
+        2.183,
+        70
+      ],
+      [
+        10,
+        2.726,
+        0.056,
+        5.51,
+        2,
+        1.666,
+        57
+      ]
+    ],
+    "failed_record": {
+      "pallet_yaw_deg": 6.35,
+      "planning_s": 15.788,
+      "result": "规划失败",
+      "total_elapsed_s": null
+    },
+    "verified_summary": {
+      "successful_samples": 10,
+      "failed_records": 1,
+      "successful_total_mean_s": 43.4,
+      "no_initial_rotation_n": 4,
+      "no_initial_rotation_mean_s": 27.5,
+      "initial_rotation_n": 6,
+      "initial_rotation_mean_s": 54.0,
+      "successful_planning_mean_s": 1.2448,
+      "successful_planning_range_s": [
+        1.011,
+        2.183
+      ],
+      "historical_typical_total_range_s": [
+        60,
+        120
+      ],
+      "historical_reference_reduction_all_pct": [
+        27.6666666667,
+        63.8333333333
+      ],
+      "historical_reference_reduction_no_initial_rotation_pct": [
+        54.1666666667,
+        77.0833333333
+      ]
+    },
+    "reporting_rules": [
+      "总用时为路径规划加取货；均值仅含10次成功样本，失败记录单列",
+      "原流程60至120秒为典型区间，未提供同工况配对原始记录",
+      "不能将所有工况整体表述为耗时缩短50%以上",
+      "无起始旋转子组的区间参照不能外推整体，不能用有无旋转组差值声称优化收益",
+      "10次成功加1次失败属于本次样本结果，不据此声称全年或产品稳定成功率",
+      "8种起始航向的分离测试证据属于路径生成层级，不能混同货物yaw边界或实车取货次数",
+      "1段和2段是有无起始旋转的记录分类，不是三段式功能数量",
+      "报告列出的货物角度6度以内要求不构成所有该范围工况必然成功的证明",
+      "个人贡献承接同事原有框架，包含后续优化设计开发、接口适配、调参、仿真测试及现场调试"
+    ],
+    "slide_copy": {
+      "title": "叉车插取优化与应用验证",
+      "primary_metric": "43.4 s：10次成功样本平均规划与取货总用时",
+      "secondary_metric": "27.5 s：无起始旋转的4次成功样本均值",
+      "sample_result": "10次成功取货，1次规划失败",
+      "comparison_note": "原流程典型耗时60至120 s，作为区间参照，非同工况配对测试",
+      "optimization_opportunity": "大角度工况的搜索耗时、角度适用范围提示和失败反馈"
+    },
+    "latest_user_correction": {
+      "field_projects": [
+        "协鑫",
+        "龙口"
+      ],
+      "exclude_project_attribution": "胜宏",
+      "sample_scope": "叉车样机测试样本；未按两个现场项目拆分样本",
+      "presentation": "显示成功样本用时与参照缩短率，不展示失败记录"
+    }
+  },
+  "fault_ui": {
+    "formal_user_ui_connected": true,
+    "interaction": "用户点开信封入口查看中文故障原因",
+    "screenshot_available": false,
+    "presentation_fallback": "使用已确认功能的流程图，不仿造真实界面；截图不再阻塞制作",
+    "product_version": "2.0",
+    "field_use": false,
+    "field_projects": [],
+    "latest_user_correction": "Q12：尚未在项目使用，功能在2.0中；以此次更正为准。"
+  },
+  "simulation_images": {
+    "directory": "/home/leador/hjm_ws/决策规划知识库/汇报材料/2026仿真九场景包/CARLA俯视图_20261113/图片",
+    "reviewed_all_nine": true,
+    "image_dimensions_px": [
+      3200,
+      1800
+    ],
+    "files": [
+      "01_直线窄通道.png",
+      "02_S弯窄通道.png",
+      "03_左转窄通道.png",
+      "04_慢车跟随.png",
+      "05_慢车超越.png",
+      "06_行人横穿.png",
+      "07_对向来车.png",
+      "08_左转遇对向来车.png",
+      "09_绕障时后方来车.png"
+    ],
+    "supporting_record": "/home/leador/hjm_ws/决策规划知识库/汇报材料/2026仿真九场景包/CARLA俯视图_20261113/说明.txt",
+    "scope": "9个场景静态恢复和截图，证明场景配置及载入能力，不表示9种算法动态测试通过",
+    "channel_display_widths_m": [
+      3.1,
+      3.8,
+      4.1
+    ],
+    "channel_width_source": "截图说明：01至03两侧各外移0.30m，原始场景包不变",
+    "not_real_vehicle_reproduction": true,
+    "presentation": "3乘3场景图集；叠加可编辑的主体标签和运动意图示意，注明静态场景展示；原图保持不变"
+  }
+}

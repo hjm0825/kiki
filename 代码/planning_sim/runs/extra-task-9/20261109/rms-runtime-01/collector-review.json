@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-09",
+  "authorization": "批准 M3 实施与整车验证",
+  "script_sha256": "87d7b287ea7e250207d149cbf89fd4ee1fb28713117dd1c7143def1a40690c36",
+  "AST_valid": true,
+  "prohibited_mutator_calls": [],
+  "service_calls": [
+    "/carla_scene_manager/get_parameters",
+    "/map_switch_supervisor/get_parameters",
+    "/sim/get_road_configuration",
+    "/sim/load_scene",
+    "/route_map_server/get_parameters",
+    "/callroutemap",
+    "/sim/start_task",
+    "/sim/cancel_task"
+  ],
+  "start_task_call_sites": 1,
+  "source_count": 388,
+  "source_mismatches": [],
+  "checks": [
+    "reuse B01 read-only; no SaveScene/SetGoal/map switch",
+    "only one natural case, existing cancel only on failed cleanup",
+    "fresh output refuses overwrite",
+    "original native KEEP/ALLOW_ORIGINAL_PLANNING correlation",
+    "owned launcher cleanup only",
+    "observation guard 600s reserves cleanup within900s",
+    "native map service and /proc executable identity",
+    "independent ROS domain173 and preflight occupancy"
+  ],
+  "limitations": [
+    "Static collector self-review does not prove runtime correctness",
+    "GP/service causal evidence and bag integrity require post-run review"
+  ]
+}

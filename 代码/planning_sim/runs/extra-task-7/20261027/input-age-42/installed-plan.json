@@ -1,0 +1,42 @@
+{
+  "status": "PREDECLARED",
+  "scope": "isolated installed LP actual callbacks; synthetic DDS and clocks; original empty path only",
+  "steps": [
+    "fresh_control",
+    "age_250ms_minus_1ns",
+    "age_250ms_exact",
+    "age_250ms_plus_1ns",
+    "valid_other_stream_cannot_clear_stale",
+    "invalid_stamp_preserves_stale",
+    "other_stream_cannot_clear_unknown",
+    "new_planning_input_recovers",
+    "future_100ms_minus_1ns",
+    "future_100ms_exact",
+    "future_100ms_plus_1ns",
+    "equal_stamp_does_not_imply_replay",
+    "planning_cannot_clear_control_future",
+    "control_new_input_recovers",
+    "frame_and_nonfinite_planning",
+    "zero_clock_cannot_clear_old_input_anomalies",
+    "zero_clock_control_independently_unknown",
+    "control_valid_preserves_planning_unknown",
+    "only_planning_new_input_recovers",
+    "clock_reset_current_header_future",
+    "clock_reset_new_header_recovers",
+    "original_cancel_empty_path",
+    "nonfinite_control",
+    "inactive_clock_cannot_clear_old_nonfinite",
+    "reactivated_clock_new_input_recovers"
+  ],
+  "probe_sha256": "a8b9a97ddcb947b274f4b428fef8b05063a4ff82f3a840950813cd1698a2ac93",
+  "requirements": [
+    "strict +/- 1ns boundaries",
+    "per-stream persistence",
+    "no new callback cannot restore unknown",
+    "2s and four snapshots recovery",
+    "zero/inactive/reset simulated clock",
+    "original input object/decoded payload unchanged",
+    "original empty-path callback result/no published PlanningResult",
+    "history/capacity/no unexpected source exit"
+  ]
+}

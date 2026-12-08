@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "stage": "S4",
+  "status": "passed",
+  "accepted_at": "2026-09-22",
+  "environment": {
+    "carla_version": "0.9.16",
+    "map_name": "Carla/Maps/OpenDriveMap",
+    "vehicle_blueprint": "vehicle.tesla.model3",
+    "rear_axle_x_m": -1.386406,
+    "wheelbase_m": 3.004647
+  },
+  "automated_acceptance": {
+    "ground_precheck": "passed",
+    "passive_state": "passed",
+    "three_region_obstacles": "passed",
+    "motion_control": "passed",
+    "maximum_speed_mps": 1.7936909819577247,
+    "final_speed_mps": 8.578975901939251e-09,
+    "yaw_delta_left_rad": 0.44642130347537323,
+    "yaw_delta_right_rad": -0.45034588329933634,
+    "accepted_control_frames": 359,
+    "fault_control_frames": 0
+  },
+  "rviz_acceptance": {
+    "status": "passed",
+    "three_obstacle_directions": true,
+    "grid_cloud_alignment": true,
+    "clear_after_obstacle_runtime_exit": true,
+    "global_status_ok": true
+  },
+  "performance_60s": {
+    "status": "passed",
+    "simulation_span_seconds": 60.000000894,
+    "wall_span_seconds": 60.15047911500005,
+    "realtime_factor": 0.9974983038670007,
+    "mean_wall_period_seconds": 0.050125399262500044,
+    "maximum_wall_period_seconds": 0.182101597001747,
+    "over_75ms_intervals": 2,
+    "gpu_samples": 61,
+    "maximum_gpu_temperature_c": 59,
+    "software_thermal_slowdown_samples": 0,
+    "hardware_thermal_slowdown_samples": 0
+  },
+  "evidence_sha256": {
+    "business-ground-precheck.json": "2e71bfdc5e70cc61b99709eecb74aef15ba04c1b495df9ce54380a610343579f",
+    "state-passive.json": "1555d1c986bf46dde1e7d1c889fc8d710b66a7b25fb7337e1b3ae614b4cb5c41",
+    "obstacle-input.json": "190cb2fa5994bac0bb8f77f8cd3c9d834906b2c7d50f4da050a562716f75f653",
+    "state-adaptation-acceptance.json": "4a7e07bd6208e22404e053e3bf964725d1252441a929c4e26d702ad5023d4f49",
+    "performance-60s.json": "29d1c3ca860f895f59b28197d980ac51d668567dd7e5107a6b9421bba11383ed",
+    "gpu-60s.csv": "9273dcb16537b8fe0fc1aacd97038208eb2222e4879b19db7274630759184996",
+    "rviz-obstacles.png": "58d06b2759ddd91c345a89722ee2351cb7df77799fac17a22e8ef1d8315f298d",
+    "rviz-cleared.png": "40e9d67fd3e78e79f58a112c3bfb954496174c9a707e1635316ef141fbf7a1f5"
+  },
+  "notes": [
+    "Two isolated wall-clock intervals exceeded 75 ms; no sustained rate degradation was observed.",
+    "S4 validates infrastructure truth and control execution only; planning and tracking remain S5/S6 scope."
+  ],
+  "next_stage": "S5"
+}

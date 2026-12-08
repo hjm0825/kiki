@@ -1,0 +1,61 @@
+{
+  "stage": "ET4",
+  "status": "PREFLIGHT_COMPLETE_DESIGN_DECISION_PENDING",
+  "scope": "read-only CARLA capability and local source audit; production/physics not implemented or tested",
+  "server_version": "0.9.16",
+  "static_blueprints": 99,
+  "modifiable_geometry_attributes": [
+    {
+      "blueprint": "static.prop.mesh",
+      "attribute": "scale",
+      "type": "Float"
+    },
+    {
+      "blueprint": "static.prop.mesh",
+      "attribute": "mesh_path",
+      "type": "String"
+    }
+  ],
+  "runtime_snapshot": {
+    "world_id": 11880724855528992126,
+    "frame_start": 0,
+    "frame_end": 0,
+    "actors": [],
+    "settings": {
+      "synchronous_mode": true,
+      "fixed_delta_seconds": 0.05
+    }
+  },
+  "source_references": [
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/Unreal/CarlaUE4/Plugins/Carla/Source/Carla/Actor/StaticMeshFactory.cpp",
+      "finding": "One Float scale assigned to FVector(Scale); no independent xyz attributes."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/carla-simulator/carla/0.9.16/LibCarla/source/carla/geom/Transform.h",
+      "finding": "Transform serializes location and rotation only."
+    },
+    {
+      "url": "https://carla.readthedocs.io/en/0.9.16/build_linux/",
+      "finding": "Build route requires CARLA-specific UE4.26 and authorized source access; build time and space guidance are external estimates, not local validation."
+    }
+  ],
+  "failures_preserved": [
+    "readonly-sandbox.json"
+  ],
+  "unverified": [
+    "Actual spawn/collision of basic shapes",
+    "Independent xyz / nonuniform physics",
+    "Continuous mutation budget",
+    "Complete ROS/world health",
+    "Local alternate build toolchains outside searched paths"
+  ],
+  "decision_required": "Approve same-version CARLA server extension route and isolated build preparation before changing build/interface boundaries",
+  "source_unchanged": {
+    "ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_core.py": true,
+    "ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py": true,
+    "ws/src/carla_sim_rviz_panel/src/scene_panel.cpp": true,
+    "ws/src/messages/carla_sim_msgs/srv/UpsertObstacle.srv": true
+  }
+}

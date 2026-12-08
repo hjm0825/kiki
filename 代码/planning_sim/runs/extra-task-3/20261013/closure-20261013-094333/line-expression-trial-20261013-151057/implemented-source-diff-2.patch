@@ -1,0 +1,153 @@
+--- before/road_geometry.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
+@@ -12,8 +12,9 @@
+ from .ground_builder import build_flat_ground_xodr
+ from .road_config import RoadConfigError, normal_edges, read_settings
+ 
+-GENERATOR_VERSION = "native-lanes-cubic-v4-explicit-seam-caps"
++GENERATOR_VERSION = "native-lanes-v5-linestring-line-equivalence"
+ POSITION_TOLERANCE_M = .005
++LINE_EQUIVALENCE_TOLERANCE_M = 1e-10
+ MESH_PARAMETERS = dict(vertex_distance=.25, max_road_length=10.0, wall_height=0.0,
+                        additional_width=0.0, smooth_junctions=False,
+                        enable_mesh_visibility=True, enable_pedestrian_navigation=False)
+@@ -125,6 +126,69 @@
+ 
+ def number(value):
+     return format(value, ".17g")
++
++
++def line_equivalence_audit(geometry, a, b, widths, origin, cubic):
++    """Bound serialized line and original straight strip without sampling.
++
++    Both intended boundaries and serialized line boundaries are affine, so
++    their endpoint errors bound the whole segment. The elevated cubic's
++    derivative lies in its derivative-control hull; its numerical direction
++    error is also bounded, so short noisy cubics cannot pass on position alone.
++    """
++    length = math.dist(a, b)
++    expected_direction = tuple((b[j]-a[j])/length for j in (0, 1))
++    parsed = ET.fromstring(ET.tostring(geometry, encoding='unicode'))
++    heading, actual_length = float(parsed.get('hdg')), float(parsed.get('length'))
++    direction = (math.cos(heading), math.sin(heading))
++    start = (float(parsed.get('x')), float(parsed.get('y')))
++    actual = (start, tuple(start[j]+actual_length*direction[j] for j in (0, 1)))
++    expected = tuple(tuple(p[j]-origin[j] for j in (0, 1)) for p in (a, b))
++    business_actual = tuple(tuple(p[j]+origin[j] for j in (0, 1)) for p in actual)
++    business_center_error = max(math.dist(x, y) for x, y in zip(business_actual, (a, b)))
++    center_error = max(business_center_error,
++                       max(math.dist(x, y) for x, y in zip(actual, expected)))
++    boundary_error = max(
++        math.dist(tuple(x[j]+offset*(-direction[1], direction[0])[j] for j in (0, 1)),
++                  tuple(y[j]+offset*(-expected_direction[1], expected_direction[0])[j] for j in (0, 1)))
++        for x, y in zip(actual, expected) for offset in (widths[0], -widths[1]))
++    business_boundary_error = max(
++        math.dist(tuple(x[j]+offset*(-direction[1], direction[0])[j]+origin[j] for j in (0, 1)),
++                  tuple(y[j]+offset*(-expected_direction[1], expected_direction[0])[j] for j in (0, 1)))
++        for x, y in zip(actual, (a, b)) for offset in (widths[0], -widths[1]))
++    boundary_error = max(boundary_error, business_boundary_error)
++    direction_error = math.dist(direction, expected_direction)
++    recovered_length = math.dist(*business_actual)
++    recovered_direction_error = (math.dist(
++        tuple((business_actual[1][j]-business_actual[0][j])/recovered_length for j in (0, 1)),
++        expected_direction) if recovered_length else math.inf)
++    intended_controls = [tuple(a[j]+(b[j]-a[j])*i/3 for j in (0, 1)) for i in range(4)]
++    cubic_position_bound = max(math.dist(x, y) for x, y in zip(cubic, intended_controls))
++    derivative_residual = max(math.dist(tuple(3*(y[j]-x[j]) for j in (0, 1)),
++                                        tuple(b[j]-a[j] for j in (0, 1)))
++                              for x, y in zip(cubic, cubic[1:]))
++    cubic_direction_bound = min(2.0, 2*derivative_residual/length)
++    cubic_boundary_bound = cubic_position_bound + max(widths)*cubic_direction_bound
++    length_error = max(abs(actual_length-length), abs(cubic_length(cubic)-length),
++                       abs(recovered_length-length))
++    maximum_error = max(center_error, boundary_error, max(widths)*direction_error,
++                        max(widths)*recovered_direction_error, length_error,
++                        boundary_error+cubic_boundary_bound)
++    if not math.isfinite(maximum_error) or maximum_error > LINE_EQUIVALENCE_TOLERANCE_M:
++        raise RoadConfigError('LINE_NUMERIC_EQUIVALENCE',
++                              f'straight strip equivalence error {maximum_error} exceeds 1e-10 m')
++    return dict(centerline_error_bound_m=center_error, side_boundary_error_bound_m=boundary_error,
++                business_center_roundtrip_error_m=business_center_error,
++                business_boundary_roundtrip_error_m=business_boundary_error,
++                business_recovered_direction_error=recovered_direction_error,
++                direction_unit_vector_error=direction_error,
++                direction_width_error_bound_m=max(widths)*direction_error,
++                elevated_cubic_position_bound_m=cubic_position_bound,
++                elevated_cubic_direction_bound=cubic_direction_bound,
++                elevated_cubic_boundary_bound_m=cubic_boundary_bound,
++                length_error_m=length_error, maximum_equivalence_error_m=maximum_error,
++                method='SERIALIZED_AFFINE_ENDS_AND_DERIVATIVE_CONVEX_HULL',
++                tolerance_m=LINE_EQUIVALENCE_TOLERANCE_M)
+ 
+ 
+ def endpoint_port(key, edge_id, road_id, side, position, direction, widths):
+@@ -271,7 +335,7 @@
+     edges, settings = normal_edges(document), read_settings(document)
+     root=ET.fromstring(build_flat_ground_xodr(1,1,name="planning_sim_native_roads"))
+     template=root.find("road");root.remove(template)
+-    mapping=[]; risks=[]; groups={}; piece_count=0; connections=[];physical_length=0.0;ports=[]
++    mapping=[]; risks=[]; groups={}; piece_count=0; connections=[];physical_length=0.0;ports=[];line_audit=[]
+     nodes={f['properties']['id']:tuple(float(v) for v in f['geometry']['coordinates'][:2])
+            for f in document['features'] if f['geometry']['type']=='Point'}
+     all_points=[]
+@@ -331,6 +395,9 @@
+                                            ('end',node_ids[1],node_points[1],control[-1],pieces[-1][0])]:
+             direction=(tuple(cubic[1][j]-cubic[0][j] for j in (0,1)) if side=='start' else
+                        tuple(cubic[-2][j]-cubic[-1][j] for j in (0,1)))
++            if kind=='LineString':
++                direction=(tuple(control[1][j]-control[0][j] for j in (0,1)) if side=='start' else
++                           tuple(control[-2][j]-control[-1][j] for j in (0,1)))
+             key=('NODE',nid) if math.dist(node,endpoint)<=1e-7 else ('ENDPOINT',road_id,side)
+             inward_widths=widths if side=='start' else tuple(reversed(widths))
+             ports.append(endpoint_port(key,edge_id,road_id,side,endpoint,direction,inward_widths))
+@@ -342,16 +409,24 @@
+         road=ET.SubElement(root,'road',dict(name=edge_id,length='0',id=str(road_id),junction='-1'))
+         ET.SubElement(road,'link')
+         plan=ET.SubElement(road,'planView');s=0.0;max_error=0.0
+-        for cubic,error in pieces:
++        for piece_index,(cubic,error) in enumerate(pieces):
+             if has_stationary_tangent(cubic):
+                 raise RoadConfigError('STATIONARY_TANGENT',f'{edge_id}: generated curve has an undefined tangent')
+             length=cubic_length(cubic)
++            if kind=='LineString':
++                if length<1e-8:
++                    raise RoadConfigError("DEGENERATE_GEOMETRY", edge_id)
++                length=math.dist(control[piece_index],control[piece_index+1])
+             physical_length+=length
+             if physical_length>RESOURCE_LIMITS['total_road_length_m']:
+                 raise RoadConfigError('ROAD_RESOURCE_BUDGET','total_road_length_m exceeds 20000')
+             if length<1e-8:
+                 raise RoadConfigError("DEGENERATE_GEOMETRY", edge_id)
+             tangent=(cubic[1][0]-cubic[0][0],cubic[1][1]-cubic[0][1])
++            if kind=='LineString':
++                if math.hypot(*tangent)<1e-10:
++                    raise RoadConfigError("DEGENERATE_TANGENT", edge_id)
++                tangent=tuple(control[piece_index+1][j]-control[piece_index][j] for j in (0,1))
+             if math.hypot(*tangent)<1e-10:
+                 raise RoadConfigError("DEGENERATE_TANGENT", edge_id)
+             heading=math.atan2(tangent[1],tangent[0]);co=math.cos(heading);si=math.sin(heading)
+@@ -364,7 +439,16 @@
+                 attrs.update({k+axis:number(v) for k,v in zip('abcd',coeff)})
+             geom=ET.SubElement(plan,'geometry',dict(s=number(s),x=number(cubic[0][0]-origin_x),
+                  y=number(cubic[0][1]-origin_y),hdg=number(heading),length=number(length)))
+-            ET.SubElement(geom,'paramPoly3',attrs);s+=length;max_error=max(max_error,error)
++            if kind=='LineString':
++                ET.SubElement(geom,'line')
++                audit=line_equivalence_audit(geom,control[piece_index],control[piece_index+1],
++                                             widths,(origin_x,origin_y),cubic)
++                audit.update(edge_id=edge_id,road_id=road_id,piece_index=piece_index,
++                             start_xy=control[piece_index],end_xy=control[piece_index+1])
++                line_audit.append(audit);error=max(error,audit['centerline_error_bound_m'])
++            else:
++                ET.SubElement(geom,'paramPoly3',attrs)
++            s+=length;max_error=max(max_error,error)
+             for t in (i/32 for i in range(33)):
+                 d=point([tuple(3*(b[j]-a[j]) for j in (0,1)) for a,b in zip(cubic,cubic[1:])],t)
+                 dd=point([tuple(6*(cubic[i+2][j]-2*cubic[i+1][j]+cubic[i][j]) for j in (0,1)) for i in (0,1)],t)
+@@ -434,5 +518,6 @@
+         generator=GENERATOR_VERSION,mesh_parameters=MESH_PARAMETERS,edge_mapping=mapping,
+         risks=risks,geometry_pieces=piece_count,static_validation='PASS_GENERATED_GEOMETRY',physical_validation='PENDING',
+         resource_budget=dict(limits=RESOURCE_LIMITS.copy(),measured=metrics,status='PASS_STATIC_BUDGET'),
++        straight_line_equivalence=line_audit,
+         derived_connections=connections,junction_audit=junction_audit,
+         connections='EXPLICIT_ENDPOINT_BRIDGES_AND_SEAMS_JUNCTION_COVERAGE_PENDING')

@@ -1,0 +1,12 @@
+--- before/s7_infrastructure.launch.py
++++ after/s7_infrastructure.launch.py
+@@ -68,6 +68,9 @@
+                 "-p", ["map_origin_x:=", map_origin_x],
+                 "-p", ["map_origin_y:=", map_origin_y],
+                 "-p", "spawn_test_obstacles:=false",
++                "-p", ["obstacle_asset_root:=", PathJoinSubstitution([
++                    project_root, "vendor", "carla-0.9.16",
++                ])],
+                 "-p", ["road_manifest:='", LaunchConfiguration("road_manifest"), "'"],
+             ],
+             output="screen",

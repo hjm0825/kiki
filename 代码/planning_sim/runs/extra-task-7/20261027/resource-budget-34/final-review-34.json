@@ -1,0 +1,84 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T11:41:47.979817+08:00",
+  "status": "PASS_FINITE_REAL_INSTALLED_APPROVED_RESOURCE_WINDOWS_NOT_FINAL_ET7_SOAK",
+  "session": "/home/leador/planning_sim/log/startup-20261027-113312",
+  "scope": "Read-only audit/script/source-path/raw review. No source or original logs changed; independently produced reviewer-raw-resource-check-34.json and this review.",
+  "evidence": {
+    "source_and_fixture_review": "review.json",
+    "independent_raw": "reviewer-raw-resource-check-34.json",
+    "primary_audit": "resource-live/resource-window-audit.json",
+    "observer": "runs/extra-task-7/20261026/continuation-01/live-observation-1793072023349261157",
+    "actual_UI": "resource-live/ui/module-ui-events.jsonl",
+    "run": "resource-live/result.json",
+    "resource_sampling": "resource-live/resource-audit.json",
+    "generic_observation": "resource-live/observation-audit.json",
+    "cleanup": "cleanup-host-check.json"
+  },
+  "actual_path": [
+    "Normal start_simulation.sh launch and public original task probe; verify-resource-live.py does not feed synthetic resource evidence into production.",
+    "Installed carla-runtime entry maps to carla_sim_adapter.runtime_node:main. Installed egg-link points to ws/build/carla_sim_adapter, whose module paths resolve to reviewed ws/src/carla_sim_adapter sources.",
+    "CarlaRuntime constructs DiagnosticSource(background=True, collect_resources=True). Its owned resource worker calls ResourceSampler.sample→ResourceEvaluator.evaluate→resource_observed; source snapshots publish host_resource_observation and exact resource budget implementation marker.",
+    "Source-bound actual DDS records carry real host memory/CPU/coretemp/sysfs/GPU query evidence and numeric_windows. Separate external resource collector remains independent evidence, not the source of production pressure capability.",
+    "Actual installed Panel consumes matched runtime source and displays the declared window readiness/average, source status and approved budget text; no test-side resource-state replacement."
+  ],
+  "raw_findings": {
+    "source_binding": "Every200 runtime sample matches session/authority/operation/launch/epoch/PID/start_ticks/boot/source_instance and actual publisherGID. Snapshot19..218 is contiguous within observed window. Source/read work/resource ages are valid; no observation/history losses.",
+    "resource_coverage": "101 distinct samples5..105; start gaps1.000043867..1.001294901s. Same sequence cannot change payload. Source samples1..4 were not captured and are not reconstructed.",
+    "independent_cpu": "All captured partial and complete window coverage/averages match independent elapsed-interval integration.71 complete30s windows, sample35..105, average range14.1248987101..18.7323634015%. No sample-count substitute, skipped gap or invented early interval.",
+    "memory": "All101 reported RAM/VRAM percentages independently match input ratios. RAM9.93978..10.21483%, VRAM25.33586..25.65950%; identity stable; continuous-high durations zero as expected. No live pressure-threshold activation claimed.",
+    "numeric_finiteness": "Explicit independent check found all5049 relevant captured CPU/memory/temperature/frequency/GPU numeric/average values finite.",
+    "warming_recovery": "59 warming snapshots allUNKNOWN. First complete at snapshot78;4 complete-windowUNKNOWN snapshots then137OK. First complete to firstOK is2.007503786s; observed recovery did not bypass existing stabilization.",
+    "UI": "176 actual installed, source-bound window displays:58warming and118complete,114complete success. Independently cross-matched each UI snapshot sequence against raw DDS source readiness, launch/epoch and capture age. No warming success; offscreen visible=false, not user visual approval.",
+    "resources": "Separate101 sample resource-audit reports no read errors, no CPU throttle counter increases and GPU thermal flags NotActive. This is finite normal-load observation; complete performance/thermal soak criteria remain separate."
+  },
+  "negative_and_recovery_facts": [
+    "RESOURCE/OBSERVATION_UNAVAILABLE coverage event was actually active in59 captured snapshots, then inactive in141; its first evidence preserves unavailable initial CPU interval/counter baseline and incomplete30s window.",
+    "Separate host/resources/stream event detected7329930171923ns, recovered7335014438667ns (~5.08427s) before firstDDS capture; all200 samples show its inactive history. Original resource sample1..4 are unavailable in this observer data. Do not claim a unique cause or absence of startup resource staleness.",
+    "No active resource event remains at the end. No live highCPU/RAM/VRAM, GPU identity switch, forced lost sample or serious pressure injected in this run; negative boundary coverage remains the55 resource/source tests and9 production Panel-object rendering cases in review.json.",
+    "CARLA Signal11 absent before normal stop and present afterstop; stop0/state released/launcher130. Cleanup-host-check has no matching owned simulation processes or session state files. This adds shutdown-only finite evidence, not an engine fix or a restart test after this exact session."
+  ],
+  "auditor_review": {
+    "status": "ACCEPT_CURRENT_FINITE_RESULT_WITH_INDEPENDENT_RAW_CROSS_CHECK",
+    "script": "audit-resource-windows.py",
+    "sha256": "01ebd20c2c511090d08a65f9bf686360133b863c0e2f6565220e257b877be3b3",
+    "strengths": "Unique exact-session observer selection; full source identity/GID; monotonic snapshots; same-resource-sequence conflicts; sample continuity/age; independent30s interval-weighted recomputation; explicit no30min/full-pressure/on-site claim.",
+    "reuse_limits": "Final script adds explicit finite/valid CPU inputs and averages, RAM/VRAM valid ranges, ready boolean/full30s coverage consistency and source/UI warming-not-green checks. This is still a finite-run auditor, not certification against every malformed or synthetic negative file; current independent raw checks additionally verify partial coverage, memory ratios, UI exact snapshot matching and recovery timing.",
+    "scope_safety": "Computes only observed data; early windows without raw coverage would be excluded explicitly rather than backfilled. No source feature supplied in the auditor and no business/diagnostic gate relaxed.",
+    "review_correction": "audit-resource-windows.before-review.py and resource-live/resource-window-audit.before-review.json retain the initial audit version. Final audit strengthens checks without changing production code, raw data or accepted thresholds; audit-windows-final.log remains finite PASS with unchanged counts."
+  },
+  "version_and_cleanup": {
+    "actual_freeze_matches_reviewed_sources": {
+      "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py": true,
+      "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": true,
+      "ws/src/carla_sim_adapter/test/test_diagnostic_resources.py": true,
+      "ws/src/carla_sim_adapter/test/test_resource_pressure.py": true,
+      "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true,
+      "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": true,
+      "ws/src/carla_sim_rviz_panel/CMakeLists.txt": true
+    },
+    "final_manifest_matches": {
+      "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_resources.py": true,
+      "ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py": true,
+      "ws/src/carla_sim_adapter/test/test_diagnostic_resources.py": true,
+      "ws/src/carla_sim_adapter/test/test_resource_pressure.py": true,
+      "ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp": true,
+      "ws/src/carla_sim_rviz_panel/test/module_diagnostic_render_test.cpp": true,
+      "ws/src/carla_sim_rviz_panel/CMakeLists.txt": true
+    },
+    "old_root_manifest": "source-fingerprints.json retains the pre-enum-fix render fixture hash; final-source-fingerprints.json and actual run freeze contain the corrected tested fixture. Old discrepancy explicitly retained; not an in-run source mutation.",
+    "source_changes_during_run": [],
+    "installed_changes_during_run": [],
+    "probe_changes_during_run": [],
+    "orchestrator_unchanged": true
+  },
+  "physical_boundary": {
+    "status": "PHYSICAL_TRAJECTORY_CHECKS_PASS_PENDING_PLANNING_CAUSAL_REVIEW",
+    "checks": 19,
+    "all_checks_true": true,
+    "projection_pairs": 149,
+    "UI_history_samples": 7,
+    "scope": "Reviewed finite stated status, not a new independent PlanningResult causal attribution or complete physics acceptance in this resource review."
+  },
+  "next_required": "Resource pressure implementation now has approved threshold boundary fixtures and real normal-source-to-UI finite evidence. Continue remaining move_base/other approved budget work, then freeze final declared version and execute30minute/600s-active acceptance; do not promote this100s run to final ET7 completion."
+}

@@ -1,0 +1,35 @@
+{
+  "status": "PASS_FINITE_FOUR_ACTOR_SCENE_LOSS_LATCH",
+  "reviewer": "independent et7_review",
+  "case": "fault-02",
+  "evidence": {
+    "stop_latch_seconds": 5.02,
+    "motion_odom_applied_sets": 101,
+    "motion_frames": [
+      65,
+      58,
+      55,
+      61
+    ],
+    "source_snapshots": 717,
+    "source_files": 847,
+    "source_changes": 0
+  },
+  "verified": [
+    "four actual RUNNING actors then current SCENE_AUTHORITY_LOST four scoped faults",
+    "vehicle throttle0 brake1 and walker commanded speed0; all actual speed<0.05 and continuous stopped",
+    "ego stopped/control forbidden; communication restored but fault and safety lock persist",
+    "original public start and reset responses rejected",
+    "four complete archives/drop0 with every state equal to same-motion/frame DDS observation; current source/spec binding",
+    "actual Panel11 sources/current source identity and four object/motion faults visible",
+    "8 hosts launch/exit paired; all owned processes gone"
+  ],
+  "limitations": [
+    "not ET7 acceptance",
+    "48/50/51/52 timing failures remain open",
+    "resource observation/comparison window unavailable in short case",
+    "Panel text only, no user visual acceptance",
+    "GP success does not unlock not proven by this case",
+    "explicit restore was pending at this review"
+  ]
+}

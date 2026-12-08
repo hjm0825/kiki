@@ -1,0 +1,217 @@
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_core.py
+@@ -37,13 +37,27 @@
+         self.enabled = False
+         self.started = False
+         self.closed = False
++        self.last_receipt_reason = 'no_receipt'
+ 
+     def reset(self, epoch, task):
+         self.__init__(epoch, task)
+ 
+     def receive(self, epoch, task, sequence, enabled, stamp, sim, wall):
+-        if (epoch != self.epoch or task != self.task or sequence <= self.sequence
+-                or not fresh(stamp, wall, sim, wall)):
++        # Source-owned observation of the original short-circuit guards.
++        # This field never participates in lease validity or control decisions.
++        if epoch != self.epoch or task != self.task:
++            self.last_receipt_reason = 'context_mismatch'
++            return False
++        if sequence <= self.sequence:
++            self.last_receipt_reason = 'sequence_not_increasing'
++            return False
++        if not fresh(stamp, wall, sim, wall):
++            if not all(math.isfinite(value) for value in (stamp, sim, wall)):
++                self.last_receipt_reason = 'non_finite'
++            elif sim - stamp < -1e-6:
++                self.last_receipt_reason = 'future_stamp'
++            else:
++                self.last_receipt_reason = 'stale_on_arrival'
+             return False
+         if self.started and not fresh(self.stamp, self.wall, sim, wall):
+             self.closed = True
+@@ -52,6 +66,7 @@
+             self.closed = True
+         self.started |= enabled
+         self.enabled = enabled and not self.closed
++        self.last_receipt_reason = 'accepted'
+         return True
+ 
+     def valid(self, sim, wall):
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py
+@@ -1,6 +1,7 @@
+ """Read original callback outcomes without changing their return/await behavior."""
+ from functools import wraps
+ import inspect
++import time
+ 
+ 
+ def _failure(node, error):
+@@ -147,3 +148,35 @@
+         _emit(node, 'RUNTIME_EVENT', code, reason, evidence)
+     except Exception as exc:
+         _failure(node, exc)
++
++
++
++def capture_lease_receipt(node, message, gate, accepted, sim, wall):
++    """Call under the original gate lock; capture scalars, never call valid()."""
++    try:
++        if getattr(node, '_module_diagnostics', None) is None:
++            return None
++        return dict(observed_monotonic_ns=time.monotonic_ns(),
++            actual_epoch=gate.epoch, actual_task_id=gate.task,
++            request=dict(scene_epoch=message.scene_epoch, task_id=message.task_id,
++                sequence=message.sequence, enabled=message.enabled,
++                stamp_sec=message.header.stamp.sec, stamp_nanosec=message.header.stamp.nanosec),
++            receive_sim_seconds=sim, receive_wall_seconds=wall,
++            accepted=accepted, original_reason=gate.last_receipt_reason,
++            gate_after_receive=dict(sequence=gate.sequence, stamp=gate.stamp, wall=gate.wall,
++                started=gate.started, enabled=gate.enabled, closed=gate.closed),
++            scope='historical receipt only; not current lease validity or control authorization')
++    except Exception as exc:
++        _failure(node, exc)
++        return None
++
++
++def record_lease_receipt(node, receipt):
++    """Call after releasing the business lock; failures never change control."""
++    try:
++        if receipt is not None:
++            source = getattr(node, '_module_diagnostics', None)
++            if source is not None:
++                source.lease_received(receipt)
++    except Exception as exc:
++        _failure(node, exc)
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -79,6 +79,9 @@
+         self.control_rejects = 0
+         self.control_revision = 0
+         self.last_control_receipt = {}
++        self.lease_receipts = 0
++        self.lease_rejects = 0
++        self.last_lease_receipt = None
+         self.previous_runtime = None
+         self.runtime_frames = deque(maxlen=128)
+         self.runtime_frame_sequence = 0
+@@ -146,10 +149,31 @@
+                 self.control_problems.values(), time.monotonic_ns())]
+ 
+     @isolated
++    def lease_received(self, receipt):
++        if self.process_module not in ('runtime', 'tracker'):
++            raise ValueError('lease receipt source not registered')
++        encoded = evidence_value(receipt)
++        with self.lock:
++            self.lease_receipts += 1
++            self.lease_rejects += int(not receipt['accepted'])
++            # Capture can finish before a later callback while its diagnostic
++            # recording runs after it. Preserve latest capture, not thread order.
++            if (self.last_lease_receipt is None or
++                    receipt['observed_monotonic_ns'] >= self.last_lease_receipt['observed_monotonic_ns']):
++                self.last_lease_receipt = encoded
++            if not receipt['accepted']:
++                code = receipt['original_reason']
++                if code not in ('context_mismatch', 'sequence_not_increasing',
++                                'non_finite', 'future_stamp', 'stale_on_arrival'):
++                    raise ValueError('unregistered original lease rejection')
++                self.completed_event('LEASE_REJECT', code,
++                    '原LeaseGate.receive拒绝该输入；不代表已有租约立即失效或控制被重新授权', encoded)
++
++    @isolated
+     def completed_event(self, namespace, code, reason, evidence):
+         """Original result history, not work completion or current health."""
+         module = self.process_module
+-        if module not in ('scene', 'runtime'):
++        if module not in ('scene', 'runtime', 'tracker'):
+             raise ValueError('completed outcome source not registered')
+         encoded = evidence_value(evidence)
+         problem = Problem(namespace, code, reason, severity=1, scope=module,
+@@ -473,6 +497,8 @@
+                                   samples=list(self.runtime_frames))
+             tracker_input = dict(latest_receive=self.tracker_receipt,
+                                  max_receive_gap=self.tracker_worst_receive_gap)
++            lease_receipts = dict(received=self.lease_receipts, rejected=self.lease_rejects,
++                                  latest_receipt=self.last_lease_receipt)
+         result = []
+         for module in PROCESS_MODULES[self.process_module]:
+             obs = observations.get(module)
+@@ -520,6 +546,12 @@
+                 elif now_ns - obs['observed'] > int(stale * 1e9):
+                     msg.health = 'FAULT'
+                     msg.limitations = [*msg.limitations, '工作观测停更；新快照不代表工作线程前进']
++            if module in ('runtime', 'tracker'):
++                msg.evidence_keys = [*msg.evidence_keys, 'lease_receipts_at_snapshot']
++                msg.evidence_values = [*msg.evidence_values, json.dumps(
++                    lease_receipts, ensure_ascii=False, allow_nan=False)]
++                msg.limitations = [*msg.limitations,
++                    '租约接收后门状态仅为历史；无新接收时valid仍可关闭门，不能据此判断当前授权']
+             if module == 'runtime':
+                 # Bounded repeated window, not an acknowledgement or durable
+                 # archive. Consumers detect gaps by source identity + sequence.
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -11,7 +11,8 @@
+ import time
+ from typing import Optional
+ 
+-from .diagnostic_events import observe_service, operation_status, runtime_event
++from .diagnostic_events import (observe_service, operation_status, runtime_event,
++                                capture_lease_receipt, record_lease_receipt)
+ 
+ import rclpy
+ from builtin_interfaces.msg import Time
+@@ -813,10 +814,13 @@
+     def _on_lease(self, message: ControlLease) -> None:
+         stamp = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+         with self._lock:
+-            self._lease.receive(
++            sim, wall = self._last_sim_seconds, time.monotonic()
++            accepted = self._lease.receive(
+                 message.scene_epoch, message.task_id, message.sequence,
+-                message.enabled, stamp, self._last_sim_seconds, time.monotonic(),
+-            )
++                message.enabled, stamp, sim, wall,
++            )
++            receipt = capture_lease_receipt(self, message, self._lease, accepted, sim, wall)
++        record_lease_receipt(self, receipt)
+ 
+     def _on_control(self, message: ControlCommand) -> None:
+         seconds = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
+--- a/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
++++ b/ws/src/carla_sim_adapter/carla_sim_adapter/tracker_node.py
+@@ -3,6 +3,7 @@
+ import json
+ import math
+ import time
++from .diagnostic_events import capture_lease_receipt, record_lease_receipt
+ 
+ import rclpy
+ from rclpy.clock import Clock, ClockType
+@@ -120,8 +121,11 @@
+             self.cancel = True
+ 
+     def on_lease(self, msg):
+-        self.lease.receive(msg.scene_epoch, msg.task_id, msg.sequence, msg.enabled,
+-                           seconds(msg.header.stamp), self.now(), time.monotonic())
++        stamp, sim, wall = seconds(msg.header.stamp), self.now(), time.monotonic()
++        accepted = self.lease.receive(msg.scene_epoch, msg.task_id, msg.sequence, msg.enabled,
++                                      stamp, sim, wall)
++        receipt = capture_lease_receipt(self, msg, self.lease, accepted, sim, wall)
++        record_lease_receipt(self, receipt)
+ 
+     def on_geometry(self, msg):
+         values = [msg.wheelbase_m, msg.max_steer_rad, *msg.speed_kmh, *msg.steer_fraction]
+--- a/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
++++ b/ws/src/carla_sim_rviz_panel/src/module_diagnostics.cpp
+@@ -28,6 +28,8 @@
+     {"RUNTIME", {"FRAME_NOT_INCREASING", "SIM_TIME_NOT_INCREASING", "SAFETY_LOCK_ACTIVE"}},
+     {"CONTROL_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
+                         "future_stamp", "stale_on_arrival", "range_error"}},
++    {"LEASE_REJECT", {"non_finite", "context_mismatch", "sequence_not_increasing",
++                      "future_stamp", "stale_on_arrival"}},
+     {"TRUTH", {"NON_FINITE_OUTPUT", "INVALID_QUATERNION", "FRAME_CONTRACT_MISMATCH",
+                "STAMP_CONTRACT_MISMATCH", "CHASSIS_OUTPUT_INVALID"}}, {"DECIDER", {"NON_FINITE_OUTPUT"}},
+     {"LP", {"NON_FINITE_OUTPUT", "NON_FINITE_TRAJECTORY_OUTPUT", "NON_FINITE_PLANNING_INPUT", "NON_FINITE_DECIDER_INPUT",

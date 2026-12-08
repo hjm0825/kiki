@@ -1,0 +1,27 @@
+{
+  "status": "DESIGN_DRAFT_NOT_IMPLEMENTED",
+  "target": "Production D04 resource observation and explicit hardware thermal condition reporting",
+  "owner": "Existing runtime DiagnosticSource, no new ROS node/module or control/lifecycle owner",
+  "recommended_structure": [
+    "A source-owned sampler thread isolated from existing heartbeat and all business callbacks/locks",
+    "One bounded latest resource sample plus existing bounded issue ledger; sample IO/JSON outside business and source locks",
+    "Read-only proc/sysfs and existing nvidia-smi bounded short subprocess; no system install, driver settings, fan/power adjustment",
+    "Only runtime source owns host sampling; module scope explicitly host/resources, not causal attribution to runtime or CARLA",
+    "GPU source UUID/driver/query bounds and counters; CPU counter per path, never sum duplicate package counters",
+    "Existing module snapshot combines original backend/work state and resource issues; no fake work/output sequence and no resource-based control authorization"
+  ],
+  "first_detection_scope": [
+    "GPU explicit thermal flagActive and positive thermal counter delta",
+    "CPU thermal counter positive delta",
+    "Sensor missing/read failure/reset makes resource assessment unavailable; cannot substitutezero",
+    "CPU/RAM/GPU/VRAM/temp/clock values remain observations; new percentage/temperature/resource growth gates disabled pending approval"
+  ],
+  "remaining_design_checks": [
+    "Select exact process scope without unsafe whole-proc scan in business path; launcher-owned roots not inferred by names",
+    "Bound reads/sample size/thread close and nvidia-smi child lifecycle; daemon thread is not proof of graceful stop",
+    "No host resource telemetry must be promoted to proven whole-module health",
+    "Missing observations, stale resource stream, failure recovery, counter reset and source restart cannot clear original backend safety locks",
+    "List and review exact production patch and meaningful negative tests before applying"
+  ],
+  "approval_boundary": "No public message/schema or root lifecycle changes proposed. If implementation requires new process/state owner/dependency or final numeric gates, apply PROJECT_CONTRACT design confirmation before production change."
+}

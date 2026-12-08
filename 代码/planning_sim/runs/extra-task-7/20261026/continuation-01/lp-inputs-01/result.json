@@ -1,0 +1,574 @@
+{
+  "status": "PASS_ISOLATED_SOURCE_INPUT_CHECKS",
+  "scope": "ISOLATED_INSTALLED_LP_SOURCE_INPUTS; no active path/CARLA/UI/authority claim",
+  "checks": {
+    "not_immediately_green_after_recheck": true,
+    "candidate_stability_window": true,
+    "source_pid_matches": true,
+    "both_failures_retained_as_history": true,
+    "original_empty_path_no_planning_output": true,
+    "all_four_callback_returns_observed": true
+  },
+  "steps": [
+    {
+      "name": "invalid_planning",
+      "wire_sha256": "b554a1537b75528ac80f099cf8e892fab849b1c786afe212a16092ec5a5b400f",
+      "health": {
+        "schema_version": 1,
+        "session_id": "de249474d4304ff6b6c4f62c1f22e1b1",
+        "authority_instance": "isolated-source-test",
+        "operation_id": "input-finite",
+        "launch_id": "0e491a78b7bf4755b0cf4d72e5ef205f",
+        "process_module": "local_planner",
+        "module_id": "local_planner",
+        "scene_epoch": 1,
+        "process_id": 2701821,
+        "process_start_ticks": 49992523,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "398e6e4b-2132-4c22-841f-92152fa55723",
+        "snapshot_sequence": 6,
+        "published_monotonic_ns": 499928381781555,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "EMPTY_PATH_WAITING",
+        "input_sequence": 1,
+        "work_started_sequence": 2,
+        "work_completed_sequence": 2,
+        "work_started_monotonic_ns": 499927890447585,
+        "work_completed_monotonic_ns": 499927891790902,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "1343317",
+          "1343317",
+          "1",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:1",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_PLANNING_INPUT",
+            "reason": "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/planning_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 499927890517284,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec"
+            ],
+            "evidence_values": [
+              "499927890517284",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0"
+            ]
+          }
+        ],
+        "related_publisher_gid": ""
+      },
+      "publisher_message_unchanged": true
+    },
+    {
+      "name": "invalid_control_independent_condition",
+      "wire_sha256": "d0afd111e0114febc385455e7621a601cf202f9c7895d17a94a5d910588e9aa3",
+      "health": {
+        "schema_version": 1,
+        "session_id": "de249474d4304ff6b6c4f62c1f22e1b1",
+        "authority_instance": "isolated-source-test",
+        "operation_id": "input-finite",
+        "launch_id": "0e491a78b7bf4755b0cf4d72e5ef205f",
+        "process_module": "local_planner",
+        "module_id": "local_planner",
+        "scene_epoch": 1,
+        "process_id": 2701821,
+        "process_start_ticks": 49992523,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "398e6e4b-2132-4c22-841f-92152fa55723",
+        "snapshot_sequence": 7,
+        "published_monotonic_ns": 499928882245789,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "EMPTY_PATH_WAITING",
+        "input_sequence": 2,
+        "work_started_sequence": 3,
+        "work_completed_sequence": 3,
+        "work_started_monotonic_ns": 499928393146693,
+        "work_completed_monotonic_ns": 499928393496494,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "349801",
+          "349801",
+          "1",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:2",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_DECIDER_INPUT",
+            "reason": "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/decider_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 499928393189520,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec"
+            ],
+            "evidence_values": [
+              "499928393189520",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0"
+            ]
+          },
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:1",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_PLANNING_INPUT",
+            "reason": "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/planning_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 499927890517284,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec"
+            ],
+            "evidence_values": [
+              "499927890517284",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0"
+            ]
+          }
+        ],
+        "related_publisher_gid": ""
+      },
+      "publisher_message_unchanged": true
+    },
+    {
+      "name": "planning_recovers_only_itself",
+      "wire_sha256": "a98375ee9c1588d3cf8c7723bb49ac5de17329beb83436907853d1f931b4d95c",
+      "health": {
+        "schema_version": 1,
+        "session_id": "de249474d4304ff6b6c4f62c1f22e1b1",
+        "authority_instance": "isolated-source-test",
+        "operation_id": "input-finite",
+        "launch_id": "0e491a78b7bf4755b0cf4d72e5ef205f",
+        "process_module": "local_planner",
+        "module_id": "local_planner",
+        "scene_epoch": 1,
+        "process_id": 2701821,
+        "process_start_ticks": 49992523,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "398e6e4b-2132-4c22-841f-92152fa55723",
+        "snapshot_sequence": 8,
+        "published_monotonic_ns": 499929382670863,
+        "work_phase": "IDLE",
+        "health": "DEGRADED",
+        "request_result": "EMPTY_PATH_WAITING",
+        "input_sequence": 3,
+        "work_started_sequence": 4,
+        "work_completed_sequence": 4,
+        "work_started_monotonic_ns": 499928885418250,
+        "work_completed_monotonic_ns": 499928885799901,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "381651",
+          "381651",
+          "1",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:2",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_DECIDER_INPUT",
+            "reason": "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/decider_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": true,
+            "detected_monotonic_ns": 499928393189520,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec"
+            ],
+            "evidence_values": [
+              "499928393189520",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0"
+            ]
+          },
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:1",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_PLANNING_INPUT",
+            "reason": "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/planning_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": false,
+            "detected_monotonic_ns": 499927890517284,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec",
+              "recovered_monotonic_ns"
+            ],
+            "evidence_values": [
+              "499927890517284",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0",
+              "499928885468465"
+            ]
+          }
+        ],
+        "related_publisher_gid": ""
+      },
+      "publisher_message_unchanged": true
+    },
+    {
+      "name": "control_recovers",
+      "wire_sha256": "52a83423d1e4c1607c629c5eff774235a8ae8bd1d74a8103d88e1a6f976a9e19",
+      "health": {
+        "schema_version": 1,
+        "session_id": "de249474d4304ff6b6c4f62c1f22e1b1",
+        "authority_instance": "isolated-source-test",
+        "operation_id": "input-finite",
+        "launch_id": "0e491a78b7bf4755b0cf4d72e5ef205f",
+        "process_module": "local_planner",
+        "module_id": "local_planner",
+        "scene_epoch": 1,
+        "process_id": 2701821,
+        "process_start_ticks": 49992523,
+        "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+        "source_instance_id": "398e6e4b-2132-4c22-841f-92152fa55723",
+        "snapshot_sequence": 9,
+        "published_monotonic_ns": 499929882924266,
+        "work_phase": "IDLE",
+        "health": "UNKNOWN",
+        "request_result": "EMPTY_PATH_WAITING",
+        "input_sequence": 4,
+        "work_started_sequence": 5,
+        "work_completed_sequence": 5,
+        "work_started_monotonic_ns": 499929384783324,
+        "work_completed_monotonic_ns": 499929385119912,
+        "output_sequence": 0,
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+        "capabilities": [
+          "actual_callback_entry_exit",
+          "independent_heartbeat",
+          "processing_progress"
+        ],
+        "limitations": [
+          "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+          "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+        ],
+        "evidence_keys": [
+          "last_work_duration_ns",
+          "last_stage_duration_ns",
+          "stage_progress_sequence",
+          "diagnostic_history_dropped",
+          "in_flight_calls"
+        ],
+        "evidence_values": [
+          "336588",
+          "336588",
+          "1",
+          "0",
+          "0"
+        ],
+        "issues": [
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:1",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_PLANNING_INPUT",
+            "reason": "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/planning_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": false,
+            "detected_monotonic_ns": 499927890517284,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec",
+              "recovered_monotonic_ns"
+            ],
+            "evidence_values": [
+              "499927890517284",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0",
+              "499928885468465"
+            ]
+          },
+          {
+            "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:2",
+            "code_namespace": "LP",
+            "code": "NON_FINITE_DECIDER_INPUT",
+            "reason": "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
+            "severity": 1,
+            "scope": "local_planner/recheck/decider_input_finite",
+            "task_id": "",
+            "motion_id": "",
+            "actor_id": 0,
+            "cause_event_id": "",
+            "active": false,
+            "detected_monotonic_ns": 499928393189520,
+            "safety_action": "仅观测；不改变原控制/任务/异常处理",
+            "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+            "evidence_keys": [
+              "last_rechecked_monotonic_ns",
+              "scope",
+              "source_stamp_sec",
+              "source_stamp_nanosec",
+              "recovered_monotonic_ns"
+            ],
+            "evidence_values": [
+              "499928393189520",
+              "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+              "0",
+              "0",
+              "499929384821692"
+            ]
+          }
+        ],
+        "related_publisher_gid": ""
+      },
+      "publisher_message_unchanged": true
+    }
+  ],
+  "binary_sha256": "a5715521c93ef225309ce3a07191ad9dda5cebb14d98fbae9f1776dc136c9a83",
+  "pid": 2701821,
+  "recovered": {
+    "schema_version": 1,
+    "session_id": "de249474d4304ff6b6c4f62c1f22e1b1",
+    "authority_instance": "isolated-source-test",
+    "operation_id": "input-finite",
+    "launch_id": "0e491a78b7bf4755b0cf4d72e5ef205f",
+    "process_module": "local_planner",
+    "module_id": "local_planner",
+    "scene_epoch": 1,
+    "process_id": 2701821,
+    "process_start_ticks": 49992523,
+    "host_boot_id": "bcbb17a7-1f85-4c74-b726-7eae19dba7d8",
+    "source_instance_id": "398e6e4b-2132-4c22-841f-92152fa55723",
+    "snapshot_sequence": 13,
+    "published_monotonic_ns": 499931884155095,
+    "work_phase": "IDLE",
+    "health": "OK",
+    "request_result": "EMPTY_PATH_WAITING",
+    "input_sequence": 4,
+    "work_started_sequence": 5,
+    "work_completed_sequence": 5,
+    "work_started_monotonic_ns": 499929384783324,
+    "work_completed_monotonic_ns": 499929385119912,
+    "output_sequence": 0,
+    "task_id": "",
+    "motion_id": "",
+    "actor_id": 0,
+    "threshold_version": "ET7-CANDIDATE-1-NOT-ACCEPTED",
+    "capabilities": [
+      "actual_callback_entry_exit",
+      "independent_heartbeat",
+      "processing_progress"
+    ],
+    "limitations": [
+      "业务请求精确配对能力未扩展；启动epoch来自实际launch配置",
+      "事件驱动模块仅观测已进入回调的进展；未进入调用的服务响应需消费者超时证据"
+    ],
+    "evidence_keys": [
+      "last_work_duration_ns",
+      "last_stage_duration_ns",
+      "stage_progress_sequence",
+      "diagnostic_history_dropped",
+      "in_flight_calls"
+    ],
+    "evidence_values": [
+      "336588",
+      "336588",
+      "1",
+      "0",
+      "0"
+    ],
+    "issues": [
+      {
+        "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:1",
+        "code_namespace": "LP",
+        "code": "NON_FINITE_PLANNING_INPUT",
+        "reason": "实际PlanningInput必要几何/速度含非有限数；原输入和业务执行保持",
+        "severity": 1,
+        "scope": "local_planner/recheck/planning_input_finite",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499927890517284,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [
+          "last_rechecked_monotonic_ns",
+          "scope",
+          "source_stamp_sec",
+          "source_stamp_nanosec",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "499927890517284",
+          "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+          "0",
+          "0",
+          "499928885468465"
+        ]
+      },
+      {
+        "event_id": "398e6e4b-2132-4c22-841f-92152fa55723:2",
+        "code_namespace": "LP",
+        "code": "NON_FINITE_DECIDER_INPUT",
+        "reason": "实际DeciderOutput必要几何/速度含非有限数；原输入和业务执行保持",
+        "severity": 1,
+        "scope": "local_planner/recheck/decider_input_finite",
+        "task_id": "",
+        "motion_id": "",
+        "actor_id": 0,
+        "cause_event_id": "",
+        "active": false,
+        "detected_monotonic_ns": 499928393189520,
+        "safety_action": "仅观测；不改变原控制/任务/异常处理",
+        "recovery_condition": "对应原工作入口产生有效证据，连续2秒且4份快照；后端安全锁独立",
+        "evidence_keys": [
+          "last_rechecked_monotonic_ns",
+          "scope",
+          "source_stamp_sec",
+          "source_stamp_nanosec",
+          "recovered_monotonic_ns"
+        ],
+        "evidence_values": [
+          "499928393189520",
+          "finite_geometry_and_speed_only; no_request_pairing_or_age_claim",
+          "0",
+          "0",
+          "499929384821692"
+        ]
+      }
+    ],
+    "related_publisher_gid": ""
+  },
+  "exit_code": 0
+}

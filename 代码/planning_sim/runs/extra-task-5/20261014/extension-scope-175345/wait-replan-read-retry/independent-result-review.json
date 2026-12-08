@@ -1,0 +1,112 @@
+{
+  "reviewer": "/root/et5_native_audit",
+  "status": "EXISTING_BRANCH_OBSERVATION_CONFIRMED_WITH_PHYSICAL_SPEED_FINDING",
+  "reviewed_result_sha256": "e1ec0ab36ec5b6dcc12e29967464472be821aba50f2a23496cf804791ac98eec",
+  "native_planning_success": false,
+  "native_outcome": "All three triggered existing wait-expiry/action11/request-route branch, then logged plan failed and reached FAILED phase9; no successful reroute proven",
+  "trials": [
+    {
+      "trial": 0,
+      "task_id": "s8-3-1791974166005-4",
+      "scene_epoch": 3,
+      "marker_order": [
+        "obs wait over. start replan",
+        "new_goal.actiontype: 11",
+        "request route path"
+      ],
+      "native_outcomes": [
+        "plan failed"
+      ],
+      "native_terminal_phase": 9,
+      "wait_source_elapsed_system_seconds": 5.031124830245972,
+      "wait_marker_receive_elapsed_seconds": 8.42588381799942,
+      "actual_restored_wait_seconds": 5000,
+      "stop_window_seconds": 3.010075163001602,
+      "full_interval_trajectory_count": 731,
+      "point_check_count": 731,
+      "normal_point_samples": 219300,
+      "maximum_reported_normal_excess": 2.980232227667301e-09,
+      "physical_samples": 195,
+      "physical_speed_peak_mps": 0.7168831304467844,
+      "captured_tracker_faults": 0
+    },
+    {
+      "trial": 1,
+      "task_id": "s8-3-1791974251777-7",
+      "scene_epoch": 3,
+      "marker_order": [
+        "obs wait over. start replan",
+        "new_goal.actiontype: 11",
+        "request route path"
+      ],
+      "native_outcomes": [
+        "plan failed"
+      ],
+      "native_terminal_phase": 9,
+      "wait_source_elapsed_system_seconds": 5.047123193740845,
+      "wait_marker_receive_elapsed_seconds": 5.169202642002347,
+      "actual_restored_wait_seconds": 5000,
+      "stop_window_seconds": 3.010005944997829,
+      "full_interval_trajectory_count": 135,
+      "point_check_count": 135,
+      "normal_point_samples": 40500,
+      "maximum_reported_normal_excess": 2.980232227667301e-09,
+      "physical_samples": 46,
+      "physical_speed_peak_mps": 0.217081617534955,
+      "captured_tracker_faults": 0
+    },
+    {
+      "trial": 2,
+      "task_id": "s8-3-1791974269749-11",
+      "scene_epoch": 3,
+      "marker_order": [
+        "obs wait over. start replan",
+        "new_goal.actiontype: 11",
+        "request route path"
+      ],
+      "native_outcomes": [
+        "plan failed"
+      ],
+      "native_terminal_phase": 9,
+      "wait_source_elapsed_system_seconds": 5.073076009750366,
+      "wait_marker_receive_elapsed_seconds": 7.353696045000106,
+      "actual_restored_wait_seconds": 5000,
+      "stop_window_seconds": 3.002767062997009,
+      "full_interval_trajectory_count": 132,
+      "point_check_count": 132,
+      "normal_point_samples": 39600,
+      "maximum_reported_normal_excess": 2.980232227667301e-09,
+      "physical_samples": 45,
+      "physical_speed_peak_mps": 0.21471386514405433,
+      "captured_tracker_faults": 0
+    }
+  ],
+  "evidence_checks": [
+    "Each system-time log chain ordered and after that trial override system timestamp",
+    "Five-second count topic samples associated with task/epoch and source simulation time; each trial progresses y=0..5",
+    "Each trial records actual x5000/y0/z5000 acknowledgement after branch observation",
+    "Stop windows exceed3s, same task/epoch, low speed and raw CONTROL/trajectory index references retained",
+    "JSONL reference counts, uniqueness and index bounds checked; full point-check counts match trajectory counts",
+    "No captured identity error or collision; captured full-interval wheel support and height gates satisfied; no captured tracker fault",
+    "Normal restoration, public restore-scene and final-readback reports all PASS"
+  ],
+  "material_finding": {
+    "classification": "PHYSICAL_CLOSED_LOOP_OVERSHOOT_OBSERVED",
+    "trial": 0,
+    "wall_monotonic": 32162.169524286,
+    "actual_carla_speed_mps": 0.7168831304467844,
+    "nearby_odom_longitudinal_speed_mps": 0.7168831214046831,
+    "tracker_target_speed_mps": 0.20000000298023224,
+    "tracker_fault": "",
+    "tracker_reason": "tracking",
+    "interpretation": "Not merely vertical speed; actual .25 physical ceiling must not be claimed. Current V1 lacks an approved actual-overshoot acceptance threshold, so preserve original branch-only result and separately disclose this finding for V2 design before any tracker-limit removal."
+  },
+  "limitations": [
+    "Did not reread or recompute every raw JSONL point; checked result summaries, embedded raw native logs/wait/tracker/physical data, nearby raw odometry telemetry and index integrity",
+    "ROS logs do not carry task IDs; task context is reception-time association with source timestamps and isolated trial sequence",
+    "Delayed log reception is visible; source-system and receive-monotonic elapsed values differ and must not be conflated",
+    "No 5000-second endurance result, successful reroute, physical speed certification, or full ET5 completion claimed",
+    "Finite received samples cannot exclude unsampled events"
+  ],
+  "reviewer_executed_tasks": false
+}

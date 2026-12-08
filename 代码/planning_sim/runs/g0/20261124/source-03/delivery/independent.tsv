@@ -1,0 +1,39 @@
+id	source	entry	condition	state	output
+D-01	route_planner/tools/package_gp.py:18	run / output	外部命令成功或非零退出	收集标准输出或沿用父进程输出	去除首尾空白，命令失败抛异常
+D-02	route_planner/tools/package_gp.py:26	digest / manifest	给定文件和包 XML	只读文件字节及名称、版本节点	SHA-256 与 name/version
+D-03	route_planner/tools/package_gp.py:35	validate_package_identity	包名或版本不符合允许字符；合法身份	无写入	非法报 ValueError，合法继续
+D-04	route_planner/tools/package_gp.py:47	checked_path	路径自身或任一祖先为符号链接	无写入	拒绝；正常路径返回绝对位置
+D-05	route_planner/tools/package_gp.py:54	output_layout	不安全的版本、代号或架构字符	无写入	拒绝构造制品名
+D-06	route_planner/tools/package_gp.py:58	output_layout	源码没有 workspace/src 祖先，又未指定输出	无写入	要求显式输出根
+D-07	route_planner/tools/package_gp.py:61	output_layout	默认与显式输出目录	区分工作区和最终交付位置	默认两模式工作目录分离，DEB 和源码包路径相同
+D-08	route_planner/tools/package_gp.py:68	output_layout	输出目录包含任一生产包或位于包内部	无写入	拒绝
+D-09	route_planner/tools/package_gp.py:73	output_layout	已有目标为目录等非普通文件	无写入	拒绝
+D-10	route_planner/tools/package_gp.py:80	prepare_output	工作项非目录或待清理子目录中包含输入 DEB	清理前检查	拒绝并保留输入
+D-11	route_planner/tools/package_gp.py:88	prepare_output	标记内容错误或非空的显式目录没有标记	清理前检查	拒绝沿用
+D-12	route_planner/tools/package_gp.py:96	prepare_output	同产品根或同工作目录已有活锁	尝试非阻塞锁；发生冲突关闭已取得锁	拒绝同时构建
+D-13	route_planner/tools/package_gp.py:107	prepare_output	标记有效且已得锁	重建前清除六个命名工作目录；写入归属标记	保留其他文件，返回锁直到发布完成
+D-14	route_planner/tools/package_gp.py:126	main 源码与版本	两个包的 manifest 名称或显式版本与源码不符	在选输出及构建前退出	报告身份或版本错误
+D-15	route_planner/tools/package_gp.py:132	main 模式	未填诊断、显式 ON/OFF、其他值	默认选 OFF，显式只接受大写	模式传给构建；其他值拒绝
+D-16	route_planner/tools/package_gp.py:135	main 运行平台	非 Humble、缺 setup、原生架构不在三项中	打包前退出	分别有对应的失败原因
+D-17	route_planner/tools/package_gp.py:146	main 依赖路径	显式 DEB 不存在	resolve(strict=True)，在准备输出前结束	命令失败
+D-18	route_planner/tools/package_gp.py:151	main 构建环境	有或无继承的覆盖环境	清理九个前缀变量、设 LC_ALL=C，再叠显式提取前缀	仅构建两个 GP 包
+D-19	route_planner/tools/package_gp.py:159	main 依赖 DEB	架构为 native 或 all；其他架构	提取前校验	合法继续，错误报架构不符
+D-20	route_planner/tools/package_gp.py:168	main 依赖资源	包索引不存在、提供者重复或冒用 GP、清单名不符	在自有目录解包并建立提供者索引	按首个错误拒绝
+D-21	route_planner/tools/package_gp.py:177	main 依赖重定位	提取前缀下配置后缀匹配且含系统前缀	只替换相应文字	记录输入 SHA 和版本
+D-22	route_planner/tools/package_gp.py:187	main 依赖选择	诊断 ON 额外要求 module_diagnostics；缺显式依赖时向系统查找	登记唯一 dpkg 所有者及版本	缺包或归属有歧义时拒绝
+D-23	route_planner/tools/package_gp.py:204	main colcon	依赖解析完毕	设置 Release、测试开、RPATH、两 worker，构建仅两包	失败传播，成功再制作 payload
+D-24	route_planner/tools/package_gp.py:220	main payload	同一路径的字节冲突，或源包包含维护脚本	暂存前缀内逐文件复制	冲突或脚本出现时拒绝
+D-25	route_planner/tools/package_gp.py:234	main payload 索引	元数据里含临时前缀或包集合不等于两个 GP 包	把文字前缀还原为 /opt/ros/humble	错误包集合拒绝
+D-26	route_planner/tools/package_gp.py:250	main ELF	非 ELF 跳过；ELF 的架构错误、RPATH 含输出根、找不到 NEEDED	按 GP、显式包、系统的顺序记录运行库	错误则在发布前拒绝
+D-27	route_planner/tools/package_gp.py:271	main DEB control	完成两包合并	生成 Provides、Conflicts、Replaces，安装依赖清单为空	单一 GP DEB
+D-28	route_planner/tools/package_gp.py:286	main / keep	源码归档遇 .git、__pycache__、.pytest_cache 或 deb_tmp	过滤 tar 成员；回执 source_files 的排除项不含 deb_tmp	源码压缩包和文件指纹两份清单口径不同
+D-29	route_planner/tools/package_gp.py:293	main 发布	打包完整后发布三件制品	按源码包、JSON、DEB 顺序逐个 os.replace	每一件替换独立执行，随后关闭锁
+D-30	route_planner/tools/package_gp.py:313	CLI 异常处理	构建或参数检查抛异常，或键盘中断	写标准错误	进程退出 1
+D-31	route_planner/CMakeLists.txt:6	CMake 诊断选择	环境缺省，或传入 OFF/ON；非法值或与缓存冲突	默认 ON，固定生成头和依赖	合法配置进入构建，非法或冲突报错
+D-32	route_planner/CMakeLists.txt:101	CMake 目标与安装	配置成功	六个实现组成 route_planner 库，节点链接该库；安装 ROS 启动和配置	导出目标、包含目录及依赖供外部使用
+D-33	route_planner/CMakeLists.txt:285	CMake 安装清单	诊断开关不同	生成并安装与本次构建匹配的 package.xml 与诊断头	消费端读到该模式的依赖
+D-34	planning_fault/CMakeLists.txt:14	CMake 故障包	独立库目标与安装	默认 C++14，导出库及公开头	节点与库消费者可链接使用
+D-35	route_planner/launch/route_planner.launch.py:6	generate_launch_description	包索引能解析 route_planner	创建一个 Node，用 share 下的配置文件	返回 LaunchDescription，参数交给 route_planner_node
+D-36	route_planner/make.sh:4	原生包装入口	从任意工作目录调用并带参数	按脚本所在路径转发，沿用退出状态	进入同一 GP 打包程序
+D-37	planning_fault/make.sh:4	原生包装入口	从任意工作目录调用并带参数	按脚本所在路径转发，沿用退出状态	进入同一 GP 打包程序
+D-38	route_planner/copy_extra.sh:5	旧式直接复制脚本	显式 ROS 发行版优先；否则只接受唯一安装；输入库必须存在	在调用目录写 deb_tmp 下的库	复制或返回错误；当前原生入口未调用

@@ -1,0 +1,80 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_real_rosbag_early_failure_reaches_source_and_persistent_archive_failure _
+
+tmp_path = PosixPath('/home/leador/planning_sim/runs/extra-task-7/20261027/recorder-negative-40/review-counterexamples/test_real_rosbag_early_failure0')
+
+    def test_real_rosbag_early_failure_reaches_source_and_persistent_archive_failure(tmp_path):
+        archive = new_archive(tmp_path)
+        # ros2 bag itself refuses an existing output directory. No disk exhaustion.
+        (archive.path / 'rosbag/data').mkdir()
+        node, diagnostics = node_for(archive)
+        node.get_parameter = lambda name: SimpleNamespace(value={
+            'enable_rosbag': True, 'bag_topics': ['/clock']}[name])
+        node._qos_overrides = lambda path: TaskRecorderNode._qos_overrides(node, path)
+        node._stop_bag = lambda: TaskRecorderNode._stop_bag(node)
+        assert TaskRecorderNode._start_bag(node) == ''
+        child = node._bag_process
+        try:
+            assert child.wait(timeout=10) != 0
+            diagnostics.recorder_poll(node)
+            assert codes(diagnostics) == {'ROSBAG_EXITED'}
+            TaskRecorderNode._finish_task(node, 'CANCELED', 'actual bag refused output directory')
+            diagnostics.recorder_poll(node)
+            assert codes(diagnostics) == {'ARCHIVE_INCOMPLETE'}
+            assert any(row['code'] == 'ROSBAG_EXITED'
+                       for row in diagnostics.ledgers['recorder'].history)
+            metrics = json.loads((archive.path / 'metrics.json').read_text())
+            assert metrics['rosbag']['return_code'] != 0
+            assert not metrics['acceptance']['passed']
+>           assert not json.loads((archive.path / 'manifest.json').read_text())['complete']
+E           assert not True
+
+ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py:223: AssertionError
+___ test_empty_result_before_admission_cannot_skip_accepted_records_on_close ___
+
+tmp_path = PosixPath('/home/leador/planning_sim/runs/extra-task-7/20261027/recorder-negative-40/review-counterexamples/test_empty_result_before_admis0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f47d0d8b130>
+
+    def test_empty_result_before_admission_cannot_skip_accepted_records_on_close(tmp_path, monkeypatch):
+        import queue
+        archive = new_archive(tmp_path)
+        observed_empty, release = threading.Event(), threading.Event()
+        original = archive._queue.get
+        def paused_empty(*args, **kwargs):
+            try:
+                return original(*args, **kwargs)
+            except queue.Empty:
+                if not observed_empty.is_set():
+                    observed_empty.set()
+                    assert release.wait(3)
+                raise
+        monkeypatch.setattr(archive._queue, 'get', paused_empty)
+        assert observed_empty.wait(2)
+        archive.event('accepted-after-empty-result')
+        done = threading.Event()
+        def finish():
+            archive.finalize('CANCELED', 'empty-to-close race boundary')
+            done.set()
+        finalizer = threading.Thread(target=finish, daemon=True)
+        finalizer.start()
+        try:
+            wait_for(lambda: archive._closed)
+        finally:
+            release.set()
+            finalizer.join(2)
+        assert done.is_set() and not archive._thread.is_alive()
+        rows = [json.loads(row) for row in (archive.path / 'task_events.jsonl').read_text().splitlines()]
+>       assert [row['event'] for row in rows] == ['archive_started', 'accepted-after-empty-result', 'archive_finalizing']
+E       AssertionError: assert ['archive_started'] == ['archive_sta...e_finalizing']
+E         Right contains 2 more items, first extra item: 'accepted-after-empty-result'
+E         Full diff:
+E         - ['archive_started', 'accepted-after-empty-result', 'archive_finalizing']
+E         + ['archive_started']
+
+ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py:264: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-7/20261027/recorder-negative-40/review-counterexamples.xml -
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py::test_real_rosbag_early_failure_reaches_source_and_persistent_archive_failure
+FAILED ws/src/carla_sim_adapter/test/test_recorder_failure_chain.py::test_empty_result_before_admission_cannot_skip_accepted_records_on_close
+2 failed, 4 deselected in 1.21s

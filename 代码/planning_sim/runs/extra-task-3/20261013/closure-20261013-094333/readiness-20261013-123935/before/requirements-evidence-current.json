@@ -1,0 +1,99 @@
+{
+  "stage": "ET3",
+  "status": "OPEN_CONTROL_READINESS_AND_SPECIAL_GEOMETRY_PENDING",
+  "source_version": "v4 build-v4-3; source/installed regression 284 pass; 28 Python implementation hashes match; direct normal session startup-20261013-120239",
+  "cases": {
+    "T3-01": {
+      "status": "PARTIAL_FINAL_VERSION",
+      "evidence": [
+        "asymmetric-reverse-drive-2/result.json",
+        "maps-roundtrip-final-1/result.json",
+        "seam-v4-20261013/transition-drive-summary-v4-2.json"
+      ],
+      "remaining": "v4 final asymmetric reverse motion/UI still pending; native transition width chain 2/1 and1/1 passed three times"
+    },
+    "T3-02": {
+      "status": "PASS_LIMITED_NEGATIVE_AND_FORMULA",
+      "evidence": [
+        "adapter-installed-regression-11.xml",
+        "live-budget-and-world-2/result.json",
+        "seam-v4-20261013/live-budget-reject-v4-1/result.json"
+      ],
+      "boundary": "新版真实资源超限和已失效候选拒绝，活动world/hash/epoch不变；不代替原生窄路行为能力"
+    },
+    "T3-03": {
+      "status": "OPEN",
+      "evidence": [
+        "original-surface-final-1/result.json",
+        "original-boundary-final-1/result.json",
+        "surface-matrix-2/result.json",
+        "geometry-boundary-1/result.json",
+        "junction-endplanes-1.json",
+        "seam-v4-20261013/seam-grid-comparison-1.json",
+        "seam-v4-20261013/dual-surface-v4-1/result.json",
+        "seam-v4-20261013/dual-boundary-v4-2/result.json",
+        "seam-v4-20261013/derived-regions-v4-1/result.json",
+        "seam-v4-20261013/default-seam-grid-v4-1/result.json",
+        "seam-v4-20261013/default-derived-regions-v4-1/result.json",
+        "seam-v4-20261013/default-boundary-v4-1/result.json",
+        "seam-v4-20261013/default-surface-v4-1/result.json"
+      ],
+      "remaining": "b26/l47 seam fixed (same1616 points40→0); v4 full matrix4 exact l183 cap misses remainFAILED, inward0.1mm support diagnostic; nonunique/noncontinuous/fold/overlap专项验收待完成"
+    },
+    "T3-04": {
+      "status": "PARTIAL_WITH_PRESERVED_FAILURES",
+      "evidence": [
+        "acute-final-installed-1/result.json",
+        "original-acute-final-1/result.json",
+        "transition-drive-3/result.json",
+        "bridge-physical-1/result.json",
+        "seam-v4-20261013/transition-drive-v4-1/result.json",
+        "seam-v4-20261013/transition-drive-summary-v4-2.json",
+        "seam-v4-20261013/bridge-drive-summary-v4-1.json",
+        "seam-v4-20261013/acute-drive-v4-1-summary.json",
+        "seam-v4-20261013/asymmetric-reverse-drive-v4-1-summary.json"
+      ],
+      "remaining": "v4已测非默认配置：transition/bridge/acute b278各三次通过；asym reverse在切换后陈旧输入再次FAILED；最终default world单独身份，未完成其动态验收；原b170包络/特殊几何/UI待完成"
+    },
+    "T3-05": {
+      "status": "PARTIAL_ROLLBACK_PASSED_CONTROL_READINESS_FAILED",
+      "evidence": [
+        "adapter-installed-regression-11.xml",
+        "rollback-final-1/result.json",
+        "delivery-state-final-1/result.json",
+        "delivery-config-final-1/result.json",
+        "seam-v4-20261013/transition-apply-v4-2/result.json",
+        "seam-v4-20261013/transition-drive-v4-1/result.json",
+        "seam-v4-20261013/odom-latency-1.json",
+        "seam-v4-20261013/timing-persistent-v4-1/result.json",
+        "seam-v4-20261013/timing-fresh-v4-1/result.json",
+        "seam-v4-20261013/restore-default-v4-1/result.json",
+        "seam-v4-20261013/delivery-state-v4-1/result.json",
+        "seam-v4-20261013/delivery-config-v4-1/result.json"
+      ],
+      "remaining": "两次Apply后任务真实timeout；同步persistent receiver1830odom age0，fresh median.45s / tracker median.5s max.8s；readiness121/121true不应据此声称健康。恢复default epoch3字段/world一致和实际brake1/leasefalse已回读；该轮age0仅瞬时，不覆盖失败。健康就绪门待确认，未修改生产语义",
+      "boundary": "Runtime ROAD_STARTUP_UNSUPPORTED raw log; coordinator waited 180s then MAP_SWITCH_ROLLED_BACK; not native narrow-road planning rejection"
+    },
+    "T3-06": {
+      "status": "PASS_SOURCE_PROTECTION_WITH_RESTORE_BOUNDARY",
+      "evidence": [
+        "source-map-hashes-current.json",
+        "source-hashes-current-1102.json",
+        "seam-v4-20261013/source-hashes-v4-1.json",
+        "seam-v4-20261013/original-map-hashes-v4-1.json"
+      ],
+      "boundary": "Original maps/native algorithm bytes unchanged; existing v3 scene restore implementation unchanged, prior evidence retained"
+    },
+    "T3-07": {
+      "status": "PASS_TWO_MAPS_CLOCK_AND_REPRESENTATIVE_TASKS",
+      "evidence": [
+        "maps-roundtrip-final-1/result.json",
+        "acute-final-installed-1/result.json"
+      ],
+      "remaining": "v4 double/original roundtrip and switch-aftercontrol stability pending; prior v3 originalroundtrip valid forv3only; GUI physicalappearance pending"
+    }
+  },
+  "pending_decision": "seam-v4-20261013/tracker-readiness-repair-proposal.md; seam repair approved and implemented",
+  "failure_evidence_policy": "Preserve all failed/source-only/old-installed reports; never recategorize trial apply or native task success as whole-stage acceptance",
+  "latest_summary": "seam-v4-20261013/result-v4.json"
+}

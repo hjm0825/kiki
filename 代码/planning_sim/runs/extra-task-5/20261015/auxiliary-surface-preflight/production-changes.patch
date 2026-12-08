@@ -1,0 +1,179 @@
+--- runs/extra-task-5/20261015/auxiliary-surface-preflight/before-implementation/ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_geometry.py
+@@ -385,7 +385,7 @@
+                 method='LOCAL_AND_BUSINESS_RELATIVE_AFFINE_ENDS_AND_FOUR_CORNERS')
+ 
+ 
+-def build_road_world(document, origin_x, origin_y):
++def build_road_world(document, origin_x, origin_y, *, auxiliary_surface=None, mesh_parameters=None):
+     """Build all edges with exact native extents and explicit risk diagnostics.
+ 
+     This is a geometric candidate, not a physical acceptance result. Overlap,
+@@ -393,6 +393,18 @@
+     """
+     if not all(math.isfinite(v) for v in (origin_x, origin_y)):
+         raise RoadConfigError("ORIGIN_INVALID", "origin must be finite")
++    mesh = MESH_PARAMETERS.copy()
++    if auxiliary_surface is not None:
++        mesh['vertex_distance'] = .05
++    if mesh_parameters is not None:
++        if not isinstance(mesh_parameters, dict):
++            raise RoadConfigError('ROAD_MESH_PARAMETERS_INVALID', 'mesh parameters must be an object')
++        expected = MESH_PARAMETERS.copy()
++        expected['vertex_distance'] = mesh_parameters.get('vertex_distance')
++        if (mesh_parameters != expected or expected['vertex_distance'] not in (.05, .25)
++                or (auxiliary_surface is None and mesh_parameters != MESH_PARAMETERS)):
++            raise RoadConfigError('ROAD_MESH_PARAMETERS_INVALID', 'unsupported environment mesh parameters')
++        mesh = mesh_parameters.copy()
+     edges, settings = normal_edges(document), read_settings(document)
+     root=ET.fromstring(build_flat_ground_xodr(1,1,name="planning_sim_native_roads"))
+     template=root.find("road");root.remove(template)
+@@ -571,19 +583,34 @@
+     for key,values,fun,origin in [('west',[p[0] for p in all_points],min,origin_x),('east',[p[0] for p in all_points],max,origin_x),
+                                   ('south',[p[1] for p in all_points],min,origin_y),('north',[p[1] for p in all_points],max,origin_y)]:
+         header.set(key,number(fun(values)-origin))
++    auxiliary_risks = []
++    if auxiliary_surface is not None:
++        from .auxiliary_surface import add_shoulders, offset_risks, validate_profile
++        auxiliary_surface = validate_profile(auxiliary_surface)
++        auxiliary_risks = offset_risks(root, auxiliary_surface)
++        add_shoulders(root, auxiliary_surface)
+     ET.indent(root,space='  ')
+     xml=ET.tostring(root,encoding='unicode',xml_declaration=True)+'\n'
+     # A Bezier lies in its control-point hull. Expanding both axes by the
+     # largest side extent conservatively includes every strip and bridge.
+     maximum_extent=max(max(widths) for _,widths,_,_ in groups.values())
++    if auxiliary_surface is not None:
++        maximum_extent += auxiliary_surface['width_m']
+     metrics=dict(geometry_pieces=piece_count,
+                  total_road_length_m=sum(float(road.get('length')) for road in root.findall('road')),
+                  maximum_axis_span_m=axis_span(all_points,maximum_extent),
+                  xodr_bytes=len(xml.encode('utf-8')))
+     check_resource_budget(metrics)
+-    return xml,dict(
+-        generator=GENERATOR_VERSION,mesh_parameters=MESH_PARAMETERS,edge_mapping=mapping,
++    report = dict(
++        generator=GENERATOR_VERSION,mesh_parameters=mesh,edge_mapping=mapping,
+         risks=risks,geometry_pieces=piece_count,static_validation='PASS_GENERATED_GEOMETRY',physical_validation='PENDING',
+         resource_budget=dict(limits=RESOURCE_LIMITS.copy(),measured=metrics,status='PASS_STATIC_BUDGET'),
+         derived_connections=connections,junction_audit=junction_audit,
+         connections='EXPLICIT_ENDPOINT_BRIDGES_AND_SEAMS_JUNCTION_COVERAGE_PENDING')
++    if auxiliary_surface is not None:
++        from .auxiliary_surface import GENERATOR_SUFFIX
++        report.update(generator=GENERATOR_VERSION+GENERATOR_SUFFIX,
++                      auxiliary_surface=auxiliary_surface,
++                      auxiliary_risks=auxiliary_risks,
++                      auxiliary_validation='PHYSICAL_COVERAGE_AND_VISUAL_VALIDATION_REQUIRED')
++    return xml, report
+--- runs/extra-task-5/20261015/auxiliary-surface-preflight/before-implementation/ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/road_bundle.py
+@@ -6,6 +6,7 @@
+ import os
+ from pathlib import Path
+ import tempfile
++from xml.etree import ElementTree as ET
+ 
+ from .map_bundle import (COORDINATE_SYSTEM, LINEAR_UNIT, MapBundleError,
+                          load_activation, sha256_file, verify_activation)
+@@ -48,9 +49,19 @@
+         schema_version=schema, validate_edits=False)
+     if normalized!=settings or canonical_bytes(effective)!=Path(files['effective_path']).read_bytes():
+         raise MapBundleError('ROAD_PROVENANCE_MISMATCH', 'effective map is not the declared source/configuration')
++    from .auxiliary_surface import verify_environment
++    try:
++        geometry = json.loads(Path(files['geometry_path']).read_text())
++        if geometry.get('generator') != manifest['generator']:
++            raise ValueError('geometry/manifest generator mismatch')
++        if geometry.get('mesh_parameters') != manifest['mesh_parameters']:
++            raise ValueError('geometry/manifest mesh mismatch')
++        verify_environment(geometry, Path(files['xodr_path']).read_text())
++    except (ValueError, KeyError, TypeError, ET.ParseError) as exc:
++        raise MapBundleError('ROAD_ENVIRONMENT_INVALID', str(exc)) from exc
+ 
+ 
+-def prepare_road_bundle(active, edits, project_root, *, initialize_defaults=False):
++def prepare_road_bundle(active, edits, project_root, *, initialize_defaults=False, auxiliary_surface=None):
+     """Prepare a candidate, never changing the active pointer or a prior bundle."""
+     verify_activation(active)
+     old=json.loads(active.manifest_path.read_text())
+@@ -63,7 +74,14 @@
+         raise MapBundleError('SOURCE_HASH_MISMATCH', 'original map bytes changed')
+     current=json.loads(active.effective_path.read_text())
+     effective,settings,preview=derive_configuration(current,edits,initialize_defaults=initialize_defaults)
+-    xml,geometry=build_road_world(effective,active.origin_x,active.origin_y)
++    inherited_mesh = None
++    if auxiliary_surface is None and old['schema_version'] in (2, 3):
++        prior_geometry = json.loads(Path(old['files']['geometry_path']).read_text())
++        auxiliary_surface = prior_geometry.get('auxiliary_surface')
++        if auxiliary_surface is not None:
++            inherited_mesh = old['mesh_parameters']
++    xml,geometry=build_road_world(effective,active.origin_x,active.origin_y,
++                                  auxiliary_surface=auxiliary_surface, mesh_parameters=inherited_mesh)
+     effective_bytes=canonical_bytes(effective);config_bytes=canonical_bytes(settings)
+     geometry_bytes=canonical_bytes(geometry);xml_bytes=xml.encode()
+     sha=lambda value:hashlib.sha256(value).hexdigest()
+--- runs/extra-task-5/20261015/auxiliary-surface-preflight/before-implementation/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -224,6 +224,8 @@
+         self._road_activation = None
+         self._road_spawn = None
+         self._road_display_segments = []
++        self._auxiliary_display_segments = []
++        self._auxiliary_display_warned = False
+         self._road_display_next = 0.0
+         road_manifest = self.get_parameter("road_manifest").value
+         if road_manifest:
+@@ -238,6 +240,12 @@
+             document = json.loads(self._road_activation.effective_path.read_text())
+             from .road_visualization import centerline_segments
+             self._road_display_segments = centerline_segments(document, self._map_transform)
++            manifest = json.loads(self._road_activation.manifest_path.read_text())
++            geometry = json.loads(Path(manifest['files']['geometry_path']).read_text())
++            if geometry.get('auxiliary_surface') is not None:
++                from .surface_display import build_surface_display
++                self._auxiliary_display_segments = build_surface_display(
++                    self._road_activation.xodr_path.read_text(), geometry)
+             segments = []
+             for feature in normal_edges(document).values():
+                 if feature['geometry']['type'] == 'LineString':
+@@ -840,6 +848,12 @@
+         if self._road_display_segments and sim_seconds >= self._road_display_next:
+             from .road_visualization import draw_centerlines
+             draw_centerlines(self._world, self._carla, self._road_display_segments)
++            if self._auxiliary_display_segments:
++                from .surface_display import draw_surface_display
++                display = draw_surface_display(self._world, self._carla, self._auxiliary_display_segments)
++                if display['truncated'] and not self._auxiliary_display_warned:
++                    self.get_logger().warning('AUXILIARY_DISPLAY_BUDGET: visible markings limited to nearest 512 segments')
++                    self._auxiliary_display_warned = True
+             self._road_display_next = sim_seconds+1.0
+         elapsed = time.monotonic() - started
+         self._last_tick_monotonic = started
+--- runs/extra-task-5/20261015/auxiliary-surface-preflight/before-implementation/ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py
++++ ws/src/carla_sim_adapter/carla_sim_adapter/route_visualization.py
+@@ -144,4 +144,25 @@
+             node.scale.x = node.scale.y = node.scale.z = 0.2
+             node.color = ColorRGBA(r=0.15, g=1.0, b=0.2, a=0.9)
+             result.markers.append(node)
++    manifest_path = path.parent/'map_manifest.json'
++    if manifest_path.is_file():
++        from .map_bundle import load_activation
++        activation = load_activation(manifest_path)
++        if activation.bundle_id:
++            manifest = json.loads(manifest_path.read_text())
++            geometry = json.loads(Path(manifest['files']['geometry_path']).read_text())
++            if geometry.get('auxiliary_surface') is not None:
++                from .surface_display import build_surface_display
++                from .coordinates import MapCarlaTransform
++                transform = MapCarlaTransform(activation.origin_x, activation.origin_y)
++                segments = build_surface_display(activation.xodr_path.read_text(), geometry)
++                auxiliary = Marker()
++                auxiliary.header.frame_id = 'map'; auxiliary.header.stamp = stamp
++                auxiliary.ns = 'auxiliary_support_not_business_road'; auxiliary.id = 0
++                auxiliary.type = Marker.LINE_LIST; auxiliary.action = Marker.ADD
++                auxiliary.pose.orientation.w = 1.0; auxiliary.scale.x = .035
++                auxiliary.color = ColorRGBA(r=1.0, g=140/255, b=0., a=1.0)
++                auxiliary.points = [_point(transform.carla_to_map(*p), .07)
++                                    for segment in segments for p in segment]
++                result.markers.append(auxiliary)
+     return result

@@ -1,0 +1,86 @@
+--- runs/extra-task-5/20261015/observer-gap-134808/dynamic-b191/dynamic_probe.py	2026-10-15 13:49:03.687752422 +0800
++++ runs/extra-task-5/20261015/observer-cdr-135557/dynamic-b191/dynamic_probe.py	2026-10-15 13:57:00.016653691 +0800
+@@ -16,6 +16,7 @@
+ import rclpy
+ from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
+ from rosidl_runtime_py.convert import message_to_ordereddict as asdict
++from rclpy.serialization import serialize_message, deserialize_message
+ from carla_sim_msgs.msg import SimStatus,TaskContext,OperationStatus,CollisionEvent,ObstacleStateArray,ControlLease
+ from carla_sim_msgs.srv import SetInitialPose,SetGoal,StartTask,CancelTask,GetRoadConfiguration,UpsertObstacle
+ from rcl_interfaces.srv import GetParameters
+@@ -88,11 +89,18 @@
+                 domain_model='sampled XODR polygon hulls; approximate curved domains, not physical support attribution',
+                 body_corners_xy_m=[[p.x,p.y] for p in corners],body_corners_hits=corner_hits,
+                 body_corners_supported=[any(abs(h['z'])<.05 and h['label'] in ROAD_LABELS for h in hits) for hits in corner_hits])
+-lease_events=[];callback_timings=[]
++lease_events=[];callback_timings=[];capture_errors=[];capture_timings=[]
++def capture_raw(msg):
++    started=time.monotonic()
++    try:return (type(msg),serialize_message(msg))
++    except Exception as exc:
++        capture_errors.append({'wall':time.monotonic(),'ros_type':type(msg).__module__+'.'+type(msg).__name__,'error':repr(exc)})
++        return msg  # Preserve evidence, but the series must fail at the next sample.
++    finally:capture_timings.append({'started_wall':started,'elapsed_ms':(time.monotonic()-started)*1000})
+ def event_raw(event):
+     raw=event['raw']
+     if not isinstance(raw,dict):
+-        raw=asdict(raw);event['raw']=raw
++        raw=asdict(deserialize_message(raw[1],raw[0]) if isinstance(raw,tuple) else raw);event['raw']=raw
+     return raw
+ 
+ def classify_physical():
+@@ -105,6 +113,9 @@
+ def finish_postprocess():
+     # Preserve the first failure and all available evidence if deferred work fails.
+     errors=[]
++    if capture_errors:
++        report['capture_errors']=list(capture_errors)
++        if report['status'].startswith('PASS') or report['status']=='RUNNING':report['status']='FAILED_OBSERVER_CAPTURE'
+     try:classify_physical()
+     except Exception as exc:errors.append({'stage':'domain_classification','error':repr(exc)})
+     for name,stream in [('planning',planning),('planning_results',planning_results),('trajectories',trajectories)]:
+@@ -115,8 +126,10 @@
+                 try:
+                     import base64
+                     from rclpy.serialization import serialize_message
+-                    event['raw_cdr_base64']=base64.b64encode(serialize_message(event['raw'])).decode('ascii')
+-                    event['raw_ros_type']=type(event['raw']).__module__+'.'+type(event['raw']).__name__
++                    stored=event['raw']
++                    typ,blob=stored if isinstance(stored,tuple) else (type(stored),serialize_message(stored))
++                    event['raw_cdr_base64']=base64.b64encode(blob).decode('ascii')
++                    event['raw_ros_type']=typ.__module__+'.'+typ.__name__
+                 except Exception as backup_exc:error['cdr_backup_error']=repr(backup_exc)
+                 event['raw']=None;event['raw_expansion_error']=error
+                 errors.append(error)
+@@ -131,12 +144,12 @@
+     latest[name]=msg
+     latest[name+'_received_wall']=time.monotonic()
+     if name=='lease':lease_events.append(dict(received_wall=time.monotonic(),raw=asdict(msg)))
+-    if name=='planning_result':planning_results.append({'received_monotonic':time.monotonic(),'raw':msg,'context':asdict(latest['task']) if 'task' in latest else None})
++    if name=='planning_result':planning_results.append({'received_monotonic':time.monotonic(),'raw':capture_raw(msg),'context':asdict(latest['task']) if 'task' in latest else None})
+     if name=='status' and guarded_identity and (msg.scene_epoch,msg.bundle_id,msg.world_sha256)!=guarded_identity:identity_errors.append(asdict(msg))
+     if name=='operation':ops[msg.operation_id]=msg
+-    if name=='planning':planning.append({'received_monotonic':time.monotonic(),'has_curve':msg.has_curve,'nav_limit':asdict(msg.nav_limit),'raw':msg})
++    if name=='planning':planning.append({'received_monotonic':time.monotonic(),'has_curve':msg.has_curve,'nav_limit':asdict(msg.nav_limit),'raw':capture_raw(msg)})
+     if name=='trajectory':
+-        event={'raw':msg,'received_monotonic':time.monotonic(),'stamp':asdict(msg.header.stamp),'point_count':len(msg.trajectory.points),'min_speed':min((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'max_speed':max((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'frame_id':msg.header.frame_id,'chassis_type':msg.chassis_type.type,'run_direction_type':msg.run_direction_type.type,'task_command':msg.task_type.command,'destination':asdict(msg.destination_info)}
++        event={'received_monotonic':time.monotonic(),'raw':capture_raw(msg),'stamp':asdict(msg.header.stamp),'point_count':len(msg.trajectory.points),'min_speed':min((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'max_speed':max((p.longitudinal_velocity_mps for p in msg.trajectory.points),default=None),'frame_id':msg.header.frame_id,'chassis_type':msg.chassis_type.type,'run_direction_type':msg.run_direction_type.type,'task_command':msg.task_type.command,'destination':asdict(msg.destination_info)}
+         event['context']=asdict(latest['task']) if 'task' in latest else None
+         trajectories.append(event)
+     if name=='collision':collisions.append(asdict(msg))
+@@ -157,6 +170,7 @@
+ 
+ def sample():
+     global last_sample
++    if capture_errors and not cleanup:raise RuntimeError('OBSERVER_RAW_CAPTURE_FAILED: '+capture_errors[0]['error'])
+     if time.monotonic()-last_sample>.04:
+         timing={'sample_index':len(physical),'entered_wall':time.monotonic()}
+         sample_timings.append(timing)
+@@ -536,6 +550,7 @@
+     report['observer_timings']={'gc_events':gc_events,'take_events':take_events,'sample_timings':sample_timings}
+     finish_postprocess()
+     report['callback_timings']=callback_timings
++    report['capture_timings']=capture_timings
+     with (out/'telemetry.jsonl').open('x') as f:
+         for sample in telemetry:f.write(json.dumps(sample)+'\n')
+     report['telemetry_samples']=len(telemetry)

@@ -1,0 +1,6 @@
+string road_id
+LineStringMsg left_road_boundary
+LineStringMsg right_road_boundary
+float64 road_width
+float64 left_boundary_offset
+float64 right_boundary_offset

@@ -1,0 +1,187 @@
+{
+  "reviewer": "independent review_shutdown57",
+  "date": "2026-10-29",
+  "status": "PASS_PASSIVE_BASELINE_AND_FINITE_RESTORE_NO_ROOT_CAUSE_OR_REPAIR",
+  "scope": "Offline raw1832 proc samples, accepted runtime journal,113-check restored motion/identity/Panel/archive/exit audit; no simulation or tests started by reviewer",
+  "checks": {
+    "sample_sequence_and_count": true,
+    "size_cap": true,
+    "duration_cap": true,
+    "elapsed_and_cpu_recomputed": true,
+    "actual_interval_max": true,
+    "target_limits": true,
+    "only_declared_targets_and_valid_read_times": true,
+    "eight_server_threads_fully_observed": true,
+    "one_recorded_old_runtime_exit": true,
+    "two_runtime_actual_reading_windows_and_accepted_identity": true,
+    "608_unique_contiguous_frames_no_slow": true,
+    "audit_no_false_rootcause": true,
+    "disabled_schedstats_recorded": true,
+    "finite_restore_audit": true,
+    "normal_shutdown_and_frozen_source": true
+  },
+  "failures": [],
+  "details": {
+    "interval_ms": {
+      "min": 19.007406,
+      "median": 19.999548,
+      "max": 70.690294,
+      "over25": 1
+    },
+    "sampler_cpu_percent_one_core": 11.584724160678583,
+    "coverage": [
+      {
+        "epoch": 1,
+        "pid": 96899,
+        "effective_readings": 85,
+        "first_ns": 10886868744336,
+        "last_ns": 10888593786382,
+        "interval_seconds": 1.725042046,
+        "source_frames": 91,
+        "completed_frames_within_thread_window": 29,
+        "pre_sampling_frames": 62,
+        "read_errors": [
+          {
+            "sequence": 85,
+            "target": [
+              96899,
+              1087507,
+              96899,
+              1087507
+            ],
+            "error": "FileNotFoundError(2, 'No such file or directory')"
+          }
+        ],
+        "syscall_errors": {
+          "PermissionError": 85
+        }
+      },
+      {
+        "epoch": 2,
+        "pid": 97532,
+        "effective_readings": 1662,
+        "first_ns": 10890313672431,
+        "last_ns": 10923532513975,
+        "interval_seconds": 33.218841544,
+        "source_frames": 517,
+        "completed_frames_within_thread_window": 517,
+        "pre_sampling_frames": 0,
+        "read_errors": [],
+        "syscall_errors": {
+          "PermissionError": 1662
+        }
+      }
+    ],
+    "read_errors": [
+      {
+        "sequence": 85,
+        "target": [
+          96899,
+          1087507,
+          96899,
+          1087507
+        ],
+        "error": "FileNotFoundError(2, 'No such file or directory')"
+      }
+    ],
+    "max_tick_ms": 56.18773499918461,
+    "finite_restore_review": "review-restore.json",
+    "state_wchan_counts": {
+      "carla": [
+        {
+          "state": "R",
+          "wchan": "0",
+          "count": 2344
+        },
+        {
+          "state": "S",
+          "wchan": "futex_wait_queue",
+          "count": 11954
+        },
+        {
+          "state": "S",
+          "wchan": "0",
+          "count": 144
+        },
+        {
+          "state": "R",
+          "wchan": "do_syscall_64",
+          "count": 1
+        },
+        {
+          "state": "S",
+          "wchan": "do_poll.constprop.0",
+          "count": 55
+        },
+        {
+          "state": "R",
+          "wchan": "futex_wait_queue",
+          "count": 150
+        },
+        {
+          "state": "R",
+          "wchan": "do_poll.constprop.0",
+          "count": 7
+        },
+        {
+          "state": "R",
+          "wchan": "select_idle_sibling",
+          "count": 1
+        }
+      ],
+      "runtime": [
+        {
+          "state": "S",
+          "wchan": "futex_wait_queue",
+          "count": 945
+        },
+        {
+          "state": "R",
+          "wchan": "0",
+          "count": 781
+        },
+        {
+          "state": "S",
+          "wchan": "hrtimer_nanosleep",
+          "count": 5
+        },
+        {
+          "state": "R",
+          "wchan": "futex_wait_queue",
+          "count": 11
+        },
+        {
+          "state": "S",
+          "wchan": "0",
+          "count": 5
+        }
+      ]
+    }
+  },
+  "audit_code_review": [
+    "audit-thread-correlation.py verifies actual >=2 readings for each declared runtime binding, not binding-only coverage.",
+    "Unique frame collection includes journal backlog predating sampler; report608 frames is not608 jointly proc-observed frames. Independent coverage table explicitly separates these.",
+    "Slow-event correlation code is not exercised because no frame exceeded100ms; no dynamic correlation success claimed.",
+    "The tool identifies only8 selected server threads, not all RPCworkers; syscall/wchan/state are point observations, not continuous stalls; CPU brackets would include margins."
+  ],
+  "limitations": [
+    "No reproduction in58 does not repair57 300.903ms tick/279.019ms left-wheel RPC or historical35/36/48–52 failures.",
+    "Sampler adds11.58% of one CPU core; observed20ms target intervals reached70.69ms. This is instrumented diagnostic evidence, not final uninstrumented acceptance.",
+    "sched_schedstats=0: recorded queue counters may be stale; neither zero nor unchanged values establish no scheduling wait.",
+    "Original shutdown ownership evidence is historical process identity and rawexit logs; currenthost absence is main-agent audit.",
+    "All1747 effective runtime syscall reads returnedPermissionError; no runtime syscall number was actually observed. wchan0 is not a resolved wait reason and must not be interpreted as not blocked."
+  ],
+  "next_useful_steps": [
+    "Do not repeat the same short recovery solely to obtain another no-reproduction. Keep57 failed frame as current timing blocker.",
+    "Use the still-required representative nonempty task/road scenario as the next distinct diagnostic opportunity, with predeclared duration and original timing gates; keep any sampled run separate from final uninstrumented acceptance.",
+    "If passive proc capture is retained, first reduce measured sampler overhead (fewer target threads or longer period, with explicit loss of temporal coverage) and report actual coverage.",
+    "Unique native RPC attribution requires a reproduced slow interval plus relevant server RPC/game-thread evidence; without that, do not change true wheel readings to cached/command angles or reduce timeout then fill defaults."
+  ],
+  "raw_hashes": {
+    "runs/extra-task-7/20261029/rpc-capture-58/recovery-01/threads/samples.jsonl": "b482a508fed085c18c5e13efe6ad489a2c35b04f37b9f5233bcde6854d6414c6",
+    "runs/extra-task-7/20261029/rpc-capture-58/recovery-01/threads/result.json": "13d3df8387ad895dc8b644198ad8c1982df1dc7946b9fa032530b10abd18b33c",
+    "runs/extra-task-7/20261029/rpc-capture-58/audit-thread-correlation.py": "a1b15f88c209d71e91e70a8d04f027309faf943f2d371a25700265b7ba9b560a",
+    "runs/extra-task-7/20261029/rpc-capture-58/thread-correlation-audit.json": "b984d7f13969e7e53ce0ce8ee74ede69c044801470f1bf7b8e0fb56affee2870",
+    "log/startup-20261029-170031/diagnostics-0de4eb05160b483ba9bd03f4d99beab4.jsonl": "09ef81f942f54681e87c966ca0b6790425217df3f1daa67d0643abcb6542e2ad"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "status": "P1_LOCAL_VALIDATED_ARM_PENDING",
+  "date": "2026-11-10",
+  "implementation_paths": 62,
+  "pending": {
+    "repositories": [
+      {
+        "repository": "decider",
+        "head": "c0d45ce037c355bd414c8985971691f4fa7a86fa",
+        "branch": "decider_rcs2.0.0",
+        "status": ""
+      },
+      {
+        "repository": "decision_planning",
+        "head": "fc138d51edb017f13680fcbb05f002eb2fb4f78e",
+        "branch": "feature/merge_narrow_dynamic",
+        "status": ""
+      },
+      {
+        "repository": "geo_lib",
+        "head": "501cc70d4101f4df80538ba5824ea083638f0acb",
+        "branch": "geo_lib_RCS2.0.X",
+        "status": ""
+      },
+      {
+        "repository": "global_path_planner",
+        "head": "284b4e6b0250563f0ccd57d5467da755c0afa703",
+        "branch": "route_planner_rcs2.0.1",
+        "status": ""
+      },
+      {
+        "repository": "local_path_planner",
+        "head": "b3b20889666c0c47077cb7f0ac9bef4622385b17",
+        "branch": "feature/local_path_planner_ROS2.0_narrow_dynamic_mpc",
+        "status": ""
+      },
+      {
+        "repository": "messages",
+        "head": "ed67beb73b9b33ae9dbf324ff1784c731deae6d9",
+        "branch": "messages_RCS2.0.0",
+        "status": ""
+      },
+      {
+        "repository": "move_base",
+        "head": "1cfd2e3364b56001ec652da60af6272d1eccdaf2",
+        "branch": "feature/rcs2.0.0_local_decision",
+        "status": ""
+      },
+      {
+        "repository": "route_map_server",
+        "head": "682f58851cb88159ce2ff86ea7c98eab7c2ec939",
+        "branch": "route_map_server_RCS2.0.0",
+        "status": ""
+      }
+    ],
+    "fingerprints_checked": 119,
+    "status": "UNCHANGED"
+  },
+  "builds": {
+    "isolated_packages": 9,
+    "compatibility_packages": 30,
+    "active_packages": 32
+  },
+  "tests": {
+    "isolated_colcon_summary": {
+      "tests": 319,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 69
+    },
+    "compatibility_colcon_summary": {
+      "tests": 64,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "adapter_cases": 101,
+    "packaging_flow_cases": 8,
+    "note": "Do not sum colcon aggregates as unique cases; repeated installed validation is not additional coverage"
+  },
+  "successful_probes": [
+    "remapped-real-map-02",
+    "deb-native-01",
+    "native-02",
+    "active-remapped-01",
+    "deb-native-02"
+  ],
+  "current_debs": "ws/build_out/debs; see deb-inspection-03.json",
+  "old_debs_invalid_for_deployment": [
+    "artifact-trials/diagnostic-01",
+    "artifact-trials/dependency-01"
+  ],
+  "no_system_install": true,
+  "no_git_commit_or_push": true,
+  "no_pending_modification": true,
+  "no_carla_or_vehicle_task": true,
+  "budget": {
+    "limit_seconds": 5400,
+    "measured_seconds": 1300.0964524559975,
+    "untimed_setup_and_inspection_reserved_seconds": 600,
+    "accounted_seconds_upper_estimate": 1900.0964524559975,
+    "durations": {
+      "isolated-build-02.log": 77.0,
+      "isolated-tests-01.log": 0.35,
+      "isolated-tests-02.log": 53.2,
+      "compat-build-01.log": 136.0,
+      "compat-build-02.log": 10.6,
+      "compat-build-03.log": 66.0,
+      "compat-build-04.log": 183.0,
+      "compat-tests-01.log": 124.0,
+      "active-build-01.log": 262.0,
+      "adapter-tests-01.log": 1.84,
+      "adapter-active-tests-01.log": 7.31,
+      "packaging-entrypoint-tests-01.log": 5.809,
+      "packaging-entrypoint-tests-02.log": 8.463,
+      "packaging-entrypoint-tests-03.log": 7.371,
+      "packaging-run-01.json": 181.00643141499677,
+      "packaging-run-02.json": 131.8603401490036,
+      "remapped-real-map-02": 8.40823116199681,
+      "native-01": 2.03490185299961,
+      "remapped-real-map-01": 2.1042811700026505,
+      "deb-native-01": 7.28745223399892,
+      "native-02": 7.362707926000439,
+      "active-remapped-01": 8.699789117999899,
+      "deb-native-02": 7.2501060430004145,
+      "apt-simulation-01.json": 1.139211385998351
+    },
+    "node_evidence_bytes": 7002978,
+    "node_evidence_limit_bytes": 268435456,
+    "artifact_bytes_including_existing_active_build_install": 1150826539,
+    "artifact_limit_bytes": 12884901888
+  },
+  "limitations": [
+    "ARM native build, DEB installation and real vehicle integration pending",
+    "ROS1 actual build not tested",
+    "free-path client only endpoint wiring checked",
+    "RViz native tests, no GUI observation",
+    "Humble Python probe records unique graph GID, not per-message receive GID; strict consumer identity tests retained",
+    "ET9 deferred algorithm defects unchanged"
+  ],
+  "apt_simulation": {
+    "returncode": 0,
+    "seconds": 1.139211385998351,
+    "mode": "simulate no-download; no system installation"
+  }
+}

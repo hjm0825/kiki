@@ -1,0 +1,69 @@
+mpc_local_planner:
+  ros__parameters:
+    enabled: true
+    operation_mode: shadow
+    decision_topic: /local_decision/local_decision_frame
+    trajectory_topic: /trajectory_infos_mpc
+    decision_trajectory_topic: /local_planner/dynamic_decision_trajectory_mpc
+    bootstrap_decision_trajectory_topic: /local_planner/dynamic_decision_trajectory_local
+    enable_active_bootstrap: true
+    status_topic: /planning/local_planner_status_mpc
+    planning_result_topic: /local_planner/planning_result_mpc
+    debug_path_topic: /mpc/debug/optimized_trajectory
+    solver_config: /opt/ros/humble/share/mpc_local_planner/config/planner_settings.yaml
+    legacy_decision_compatibility: true
+    default_frame_id: map
+    input_timeout: 0.5
+    perception_obstacles.enabled: true
+    perception_obstacles.topic: /perception/prediction/objects
+    perception_obstacles.timeout: 0.5
+    perception_obstacles.prediction_dt: 0.1
+    perception_obstacles.require_map_frame: true
+    perception_obstacles.fallback_to_decision_regions: true
+    perception_obstacles.min_dimension: 0.1
+    # Preferred S-T source.  This reuses the existing message definition;
+    # no ld_local_decision_output_msgs ABI change is required.  Until an
+    # upstream publisher exists, MPC logs it as not received and continues
+    # with the current perception/occupied-region fallback.
+    decision_obstacles.enabled: true
+    decision_obstacles.topic: /local_decision/obstacle_infos
+    decision_obstacles.timeout: 0.5
+    decision_obstacles.require_map_frame: true
+    # S-T hard constraints need the regenerated 103-parameter/2-constraint
+    # ACADOS solver.  Leave disabled with the installed 91-parameter solver.
+    st.enabled: false
+    st.required: true
+    st.following_standstill_gap: 1.3
+    st.following_time_headway: 1.0
+    st.reaction_time: 0.2
+    st.ego_braking_deceleration: 1.0
+    st.lead_braking_deceleration: 1.0
+    st.prediction_timeout: 0.5
+    st.clear_confirm_frames: 3
+    st.warmstart_mode: shift_previous_solution
+    decision_publish_rate: 20.0
+    watchdog_publish_rate: 10.0
+    recent_stamp_cache_size: 32
+    decision_preview_margin: 2.0
+    centerline_blend_points: 10
+    centerline_max_point_gap: 5.0
+    default_speed: 0.25
+    default_vehicle_length: 4.5
+    default_vehicle_width: 2.55
+    default_road_width: 7.0
+    max_reference_points: 200
+    max_obstacles: 5
+    horizon_steps: 30
+    integrator_step: 0.2
+    control_frequency: 5.0
+    publish_debug_path: true
+    stop_without_fresh_decision: true
+
+# 正式业务出口选择器。默认只允许 local_path_planner 控车；
+# MPC 仍在 shadow 模式计算并发布 *_mpc、/mpc/debug/* 供录包分析。
+planner_output_selector:
+  ros__parameters:
+    active_planner: local_path_planner
+    enable_mpc_control_output: false
+    input_timeout: 0.5
+    watchdog_publish_rate: 10.0

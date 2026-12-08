@@ -1,0 +1,56 @@
+{
+  "record_id": "ET8-RESUME-20261105-01",
+  "status": "LOCAL_COMMITS_AND_HOST_RECOVERY_COMPLETE",
+  "authorization": "用户在了解已记录LP连接方案后要求继续推进ET8完成；保留该已讨论补丁并继续验证，不追认历史先改后报，新增算法变化仍须先登记确认。",
+  "scope": [
+    "现有LP版本原静态三场景",
+    "剩余受影响测试/平台回归",
+    "恢复与最终提交组合准备；提交/推送按原边界"
+  ],
+  "prior_plan": "../../20261104/implementation-01/runtime-plan-02.json",
+  "probe": "../../20261104/implementation-01/probe-static-01.py",
+  "output": "static-05",
+  "budgets": {
+    "observation_seconds": 900,
+    "per_case_seconds": 180,
+    "normal_stop_seconds": 150,
+    "observer_bytes": 536870912,
+    "total_evidence_bytes": 10737418240
+  },
+  "stop_rule": "同一失败保留并有界归因；无新证据或修复不重复同条件重跑；正常由唯一launcher停止。",
+  "retention": "轻量报告/计划/摘要随工程保留；原始log和观察流保留至本次验收、失败归因与恢复需求结束再审查，不自动删除或归档。",
+  "probe_sha256": "a7313184b00ba507c72405e2f071787401a618dfb6ba18c751ac5a58367be406",
+  "source_heads": {
+    "decider": "c0d45ce037c355bd414c8985971691f4fa7a86fa",
+    "move_base": "1cfd2e3364b56001ec652da60af6272d1eccdaf2",
+    "global_path_planner": "56f342ceb22eef7e5c7f0b3d6530a179b456247f",
+    "local_path_planner": "b3b20889666c0c47077cb7f0ac9bef4622385b17",
+    "decision_planning": "fc138d51edb017f13680fcbb05f002eb2fb4f78e",
+    "messages": "ed67beb73b9b33ae9dbf324ff1784c731deae6d9"
+  },
+  "blocked_recovery": {
+    "status": "PREPARED",
+    "output": "static-06",
+    "probe": "probe-blocked-recovery.py",
+    "probe_sha256": "9fc72fc691738cf260ec28c23940c58f2614f86198091c03a678531222ea2d08",
+    "helper_source": "../../20261104/implementation-01/physical_clearance.py",
+    "authorization": "用户明确确认ET8-FIXTURE-WALL-20261105",
+    "same_runtime_budgets": true,
+    "layout": "9 cubes size2m centers lateral -8.8..8.8 spacing2.2m; span19.6m; gap0.2m",
+    "no_algorithm_or_gate_changes": true
+  },
+  "validation_authorized": "用户明确确认这批验证改动并继续",
+  "runtime_static07": {
+    "probe_sha256": "c70d5bf59409281d01c1f013562e86a8fa3074296d29d2b2db55da462307da87",
+    "observation_hold_seconds": 1.2,
+    "unchanged_acceptance_hold_seconds": 1.0,
+    "output": "static-07",
+    "budgets": "same declared900s/180s/10GiB",
+    "status": "RECORDER_PASS_NATIVE_INITIAL_STOP_FAIL"
+  },
+  "validation_batch_result": "validation-batch-result.json",
+  "current_blocker": "Original-directory-unavailable verification requires readable isolation environment; user publication and remote fixed-commit retrieval remain.",
+  "collision_cost_result": "collision-cost/result.json",
+  "build_profile_result": "build-profile/result.json",
+  "delivery_checkpoint": "build-profile/delivery-checkpoint.json"
+}

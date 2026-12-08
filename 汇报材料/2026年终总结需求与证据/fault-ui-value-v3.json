@@ -1,0 +1,966 @@
+{
+  "schema_version": 3,
+  "purpose": "年度PPT：现场问题归纳→共性根因→故障码中文界面诊断的事实边界；不含诊断耗时估算。",
+  "scope": "只读本地源码、方案、问题归纳和已确认用户事实；未运行工程、未联网、未验证全部故障触发。",
+  "recommended_slide": {
+    "title": "把常见全局规划异常变成用户可读的故障提示",
+    "metric_cards": [
+      {
+        "value": 51,
+        "unit": "项",
+        "label": "明确故障原因",
+        "scope": "当前源码目录，去重数值码；排除OK成功码和GP8999未分类兜底。不是51个现场问题或51项全部现场验收。"
+      },
+      {
+        "value": 8,
+        "unit": "类",
+        "label": "全局规划诊断分类",
+        "scope": "按故障目录语义分组，与项目共性问题7组不是同一分类体系。"
+      },
+      {
+        "value": "2.0",
+        "unit": "产品版本",
+        "label": "已具备中文故障展示",
+        "scope": "用户Q12最新确认，尚未在项目使用"
+      }
+    ],
+    "visual": "使用正式界面小信封→点击后中文故障截图为主体，旁配一个有代表性的地图问题示意和原始故障文案。",
+    "value_copy": "让现场先看到明确的规划失败原因，把依赖研发查日志的经验转成可复用的产品诊断能力。",
+    "do_not_claim": [
+      "51项全部在两个项目逐码验收",
+      "7类共性问题全部已被故障码覆盖",
+      "所有异常闭环",
+      "用户已能独立处理全部问题",
+      "诊断耗时降低百分比或固定分钟数",
+      "界面已有自动恢复/现场操作建议/研发建议，除非另有实现证据"
+    ]
+  },
+  "deployment_user_confirmed": {
+    "product_version": "2.0",
+    "ui_capability": "小信封入口显示中文故障原因",
+    "field_use": false,
+    "field_projects": [],
+    "evidence": "用户Q12更正：功能在2.0，尚未在项目使用；覆盖此前现场接入表述。"
+  },
+  "count_audit": {
+    "failure_enum_including_fallback": 52,
+    "specific_failure_codes": 51,
+    "success_codes_excluded": [
+      "OK=0"
+    ],
+    "fallback_codes_excluded": [
+      "GP8999=规划失败但没有记录具体原因"
+    ],
+    "reserved_range_not_counted": true,
+    "enum_source": {
+      "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/include/planning_fault/plan_fault.h",
+      "line": 10
+    },
+    "reason_map_source": {
+      "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+      "line": 7
+    },
+    "all_52_static_mapping_test_not_runtime_coverage": {
+      "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/docs/03_扩展任务/Extra-Task-2实施与验证记录.md",
+      "line": 34
+    },
+    "categories": [
+      {
+        "id": 1,
+        "name": "外部依赖与运行环境",
+        "specific_reason_count": 3,
+        "codes": [
+          "GP1001",
+          "GP1002",
+          "GP1003"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "请求与参数",
+        "specific_reason_count": 11,
+        "codes": [
+          "GP2001",
+          "GP2002",
+          "GP2003",
+          "GP2004",
+          "GP2005",
+          "GP2006",
+          "GP2007",
+          "GP2008",
+          "GP2009",
+          "GP2010",
+          "GP2011"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "路网数据校验",
+        "specific_reason_count": 14,
+        "codes": [
+          "GP3001",
+          "GP3002",
+          "GP3003",
+          "GP3004",
+          "GP3005",
+          "GP3006",
+          "GP3007",
+          "GP3008",
+          "GP3009",
+          "GP3010",
+          "GP3011",
+          "GP3012",
+          "GP3013",
+          "GP3014"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "起终点接入路网",
+        "specific_reason_count": 4,
+        "codes": [
+          "GP4001",
+          "GP4002",
+          "GP4003",
+          "GP4004"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "通用图搜索",
+        "specific_reason_count": 6,
+        "codes": [
+          "GP5001",
+          "GP5002",
+          "GP5003",
+          "GP5004",
+          "GP5005",
+          "GP5006"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "阿克曼底盘搜索",
+        "specific_reason_count": 5,
+        "codes": [
+          "GP6001",
+          "GP6002",
+          "GP6003",
+          "GP6004",
+          "GP6005"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "规则与障碍物处理",
+        "specific_reason_count": 3,
+        "codes": [
+          "GP7001",
+          "GP7002",
+          "GP7003"
+        ]
+      },
+      {
+        "id": 8,
+        "name": "路径恢复与输出",
+        "specific_reason_count": 5,
+        "codes": [
+          "GP8001",
+          "GP8002",
+          "GP8003",
+          "GP8004",
+          "GP8005"
+        ]
+      }
+    ]
+  },
+  "source_semantics": {
+    "standard_cn_reasons": [
+      {
+        "code": "GP1001",
+        "enum": "GP1001_ROUTE_MAP_SERVICE_FAILED",
+        "reason_cn": "路网地图服务调用失败",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 10
+        }
+      },
+      {
+        "code": "GP1002",
+        "enum": "GP1002_TF_FAILED",
+        "reason_cn": "获取车辆坐标变换失败",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 11
+        }
+      },
+      {
+        "code": "GP1003",
+        "enum": "GP1003_RULE_FILE_FAILED",
+        "reason_cn": "路径规则文件读取失败",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 12
+        }
+      },
+      {
+        "code": "GP2001",
+        "enum": "GP2001_INVALID_START_POSE",
+        "reason_cn": "起点数据包含非法数值",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 13
+        }
+      },
+      {
+        "code": "GP2002",
+        "enum": "GP2002_INVALID_GOAL_POSE",
+        "reason_cn": "终点数据包含非法数值",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 14
+        }
+      },
+      {
+        "code": "GP2003",
+        "enum": "GP2003_INVALID_WAYPOINT_POSE",
+        "reason_cn": "必经点数据包含非法数值",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 15
+        }
+      },
+      {
+        "code": "GP2004",
+        "enum": "GP2004_UNSUPPORTED_PLAN_TYPE",
+        "reason_cn": "不支持的规划类型",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 16
+        }
+      },
+      {
+        "code": "GP2005",
+        "enum": "GP2005_UNSUPPORTED_CHASSIS_TYPE",
+        "reason_cn": "不支持的底盘类型",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 17
+        }
+      },
+      {
+        "code": "GP2006",
+        "enum": "GP2006_INVALID_TURN_THRESHOLD",
+        "reason_cn": "阿克曼转角阈值无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 18
+        }
+      },
+      {
+        "code": "GP2007",
+        "enum": "GP2007_INVALID_START_YAW_THRESHOLD",
+        "reason_cn": "车辆起步方向阈值无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 19
+        }
+      },
+      {
+        "code": "GP2008",
+        "enum": "GP2008_TOO_FEW_WAYPOINTS",
+        "reason_cn": "连续规划点数量不足",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 20
+        }
+      },
+      {
+        "code": "GP2009",
+        "enum": "GP2009_NO_PARK_NODE",
+        "reason_cn": "交通规划没有可用停车节点",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 21
+        }
+      },
+      {
+        "code": "GP2010",
+        "enum": "GP2010_REPLAN_WITHOUT_HISTORY",
+        "reason_cn": "重规划没有可用的历史路网或路径",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 22
+        }
+      },
+      {
+        "code": "GP2011",
+        "enum": "GP2011_INVALID_PLANNER_PARAMETER",
+        "reason_cn": "全局规划参数无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 23
+        }
+      },
+      {
+        "code": "GP3001",
+        "enum": "GP3001_EMPTY_MAP_NODES",
+        "reason_cn": "路网节点为空",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 24
+        }
+      },
+      {
+        "code": "GP3002",
+        "enum": "GP3002_EMPTY_MAP_EDGES",
+        "reason_cn": "路网边为空",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 25
+        }
+      },
+      {
+        "code": "GP3003",
+        "enum": "GP3003_TOO_MANY_MAP_NODES",
+        "reason_cn": "路网节点数量超过索引范围",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 26
+        }
+      },
+      {
+        "code": "GP3004",
+        "enum": "GP3004_INVALID_NODE_POSE",
+        "reason_cn": "路网节点坐标或姿态包含非法数值",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 27
+        }
+      },
+      {
+        "code": "GP3005",
+        "enum": "GP3005_EDGE_ENDPOINT_OUT_OF_RANGE",
+        "reason_cn": "路网边端点下标越界",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 28
+        }
+      },
+      {
+        "code": "GP3006",
+        "enum": "GP3006_INVALID_EDGE_WEIGHT",
+        "reason_cn": "路网边权重无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 29
+        }
+      },
+      {
+        "code": "GP3007",
+        "enum": "GP3007_INVALID_EDGE_DIRECT",
+        "reason_cn": "路网边方向编码无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 30
+        }
+      },
+      {
+        "code": "GP3008",
+        "enum": "GP3008_INVALID_EDGE_TYPE",
+        "reason_cn": "路网边类型无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 31
+        }
+      },
+      {
+        "code": "GP3009",
+        "enum": "GP3009_TYPE1_TOO_FEW_POINTS",
+        "reason_cn": "预录轨迹边的轨迹点数量不足",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 32
+        }
+      },
+      {
+        "code": "GP3010",
+        "enum": "GP3010_TYPE1_SIZE_MISMATCH",
+        "reason_cn": "预录轨迹边的点和姿态数量不一致",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 33
+        }
+      },
+      {
+        "code": "GP3011",
+        "enum": "GP3011_TYPE1_INVALID_SAMPLE",
+        "reason_cn": "预录轨迹边的采样数据无效",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 34
+        }
+      },
+      {
+        "code": "GP3012",
+        "enum": "GP3012_TYPE2_ZERO_LENGTH",
+        "reason_cn": "直线边的起点和终点重合",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 35
+        }
+      },
+      {
+        "code": "GP3013",
+        "enum": "GP3013_TYPE3_TOO_FEW_PARAMS",
+        "reason_cn": "圆弧边参数数量不足",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 36
+        }
+      },
+      {
+        "code": "GP3014",
+        "enum": "GP3014_TYPE3_INVALID_PARAM",
+        "reason_cn": "圆弧边参数包含非法数值",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 37
+        }
+      },
+      {
+        "code": "GP4001",
+        "enum": "GP4001_START_OFF_GRAPH",
+        "reason_cn": "起点距离可用路网过远，无法接入",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 38
+        }
+      },
+      {
+        "code": "GP4002",
+        "enum": "GP4002_GOAL_OFF_GRAPH",
+        "reason_cn": "终点距离可用路网过远，无法接入",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 39
+        }
+      },
+      {
+        "code": "GP4003",
+        "enum": "GP4003_WAYPOINT_OFF_GRAPH",
+        "reason_cn": "必经点距离可用路网过远，无法接入",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 40
+        }
+      },
+      {
+        "code": "GP4004",
+        "enum": "GP4004_REPLAN_POSE_OFF_GRAPH",
+        "reason_cn": "重规划时车辆当前位置无法接入旧路网",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 41
+        }
+      },
+      {
+        "code": "GP5001",
+        "enum": "GP5001_SOURCE_HAS_NO_OUT_EDGE",
+        "reason_cn": "搜索起点没有可通行出边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 42
+        }
+      },
+      {
+        "code": "GP5002",
+        "enum": "GP5002_TARGET_HAS_NO_IN_EDGE",
+        "reason_cn": "搜索终点没有可通行入边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 43
+        }
+      },
+      {
+        "code": "GP5003",
+        "enum": "GP5003_TOPOLOGY_UNREACHABLE",
+        "reason_cn": "起点和终点之间路网拓扑不连通",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 44
+        }
+      },
+      {
+        "code": "GP5004",
+        "enum": "GP5004_SEARCH_NOT_INITIALIZED",
+        "reason_cn": "路径搜索器未正确初始化",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 45
+        }
+      },
+      {
+        "code": "GP5005",
+        "enum": "GP5005_SEARCH_NODE_OUT_OF_RANGE",
+        "reason_cn": "路径搜索节点下标越界",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 46
+        }
+      },
+      {
+        "code": "GP5006",
+        "enum": "GP5006_ALL_PATHS_BLOCKED_BY_OBSTACLES",
+        "reason_cn": "路网原始拓扑连通，但所有可行路径均被障碍封闭",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 47
+        }
+      },
+      {
+        "code": "GP6001",
+        "enum": "GP6001_ACKERMANN_SOURCE_HAS_NO_FIRST_EDGE",
+        "reason_cn": "阿克曼搜索起点没有可用首边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 48
+        }
+      },
+      {
+        "code": "GP6002",
+        "enum": "GP6002_ACKERMANN_TOPOLOGY_UNREACHABLE",
+        "reason_cn": "阿克曼起终点路网拓扑不连通",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 49
+        }
+      },
+      {
+        "code": "GP6003",
+        "enum": "GP6003_ACKERMANN_TURN_CONSTRAINT_BLOCKED",
+        "reason_cn": "路网存在连通路径，但全部被阿克曼转角限制拦截",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 50
+        }
+      },
+      {
+        "code": "GP6004",
+        "enum": "GP6004_ACKERMANN_START_YAW_MISMATCH",
+        "reason_cn": "存在候选路径，但车辆当前朝向无法驶入任何候选首边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 51
+        }
+      },
+      {
+        "code": "GP6005",
+        "enum": "GP6005_ACKERMANN_RECONSTRUCTION_FAILED",
+        "reason_cn": "阿克曼搜索状态回溯失败",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 52
+        }
+      },
+      {
+        "code": "GP7001",
+        "enum": "GP7001_RULE_PATH_EDGE_MISSING",
+        "reason_cn": "路径规则检查时找不到相邻路网边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 53
+        }
+      },
+      {
+        "code": "GP7002",
+        "enum": "GP7002_RULE_ADD_NODE_MISSING",
+        "reason_cn": "路径规则指定的附加节点不存在",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 54
+        }
+      },
+      {
+        "code": "GP7003",
+        "enum": "GP7003_POINTCLOUD_PROCESS_FAILED",
+        "reason_cn": "障碍物点云处理失败",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 55
+        }
+      },
+      {
+        "code": "GP8001",
+        "enum": "GP8001_INVALID_PATH_SIZE",
+        "reason_cn": "搜索结果节点数量异常",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 56
+        }
+      },
+      {
+        "code": "GP8002",
+        "enum": "GP8002_PATH_NODE_OUT_OF_RANGE",
+        "reason_cn": "搜索结果包含越界节点",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 57
+        }
+      },
+      {
+        "code": "GP8003",
+        "enum": "GP8003_PATH_EDGE_MISSING",
+        "reason_cn": "路径相邻节点之间找不到原始路网边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 58
+        }
+      },
+      {
+        "code": "GP8004",
+        "enum": "GP8004_PATH_CONTAINS_BLOCKED_EDGE",
+        "reason_cn": "最终路径包含已封闭或异常大权重边",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 59
+        }
+      },
+      {
+        "code": "GP8005",
+        "enum": "GP8005_PATH_RECONSTRUCTION_FAILED",
+        "reason_cn": "搜索路径回溯失败",
+        "count_as_specific_reason": true,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 60
+        }
+      },
+      {
+        "code": "GP8999",
+        "enum": "GP8999_UNCLASSIFIED_FAILURE",
+        "reason_cn": "规划失败但没有记录具体原因",
+        "count_as_specific_reason": false,
+        "evidence": {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 61
+        }
+      }
+    ],
+    "first_root_cause_preserved": {
+      "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+      "line": 83
+    },
+    "ui_local_implementation": {
+      "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/carla_sim_rviz_panel/src/scene_panel.cpp",
+      "line": 690
+    },
+    "formal_ui_scope_note": "本地RViz证明中文展示链；用户确认2.0具备该功能，尚未用于现场项目。正式产品截图需与RViz示例区分。",
+    "recommendations_still_design": {
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/工作文档/设计文档/全局规划/全局路径规划故障码设计与上报方案.md",
+        "line": 204
+      },
+      "text": "现场建议/研发建议表是设计建议，不能直接称正式界面已经显示。结构化双话题、云网关、V2请求关联等也不能由设计文档推成完成。"
+    }
+  },
+  "common_group_crosswalk": [
+    {
+      "id": "C01",
+      "coverage": "部分覆盖，最适合承接故障码价值",
+      "existing_codes": [
+        "GP3001",
+        "GP3002",
+        "GP3005",
+        "GP3007",
+        "GP4001",
+        "GP4002",
+        "GP5001",
+        "GP5002",
+        "GP5003",
+        "GP5005",
+        "GP6004"
+      ],
+      "directly_explains": "空地图、非法方向编码、离网无法接入、无出入边、拓扑断连、越界和朝向不匹配。",
+      "not_covered": "合法但错误的近邻路段匹配、倒车方向规则算法错误、地图发布前自动预检和地图自动修复不能由有码推定已完成。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 6
+      }
+    },
+    {
+      "id": "C02",
+      "coverage": "部分覆盖",
+      "existing_codes": [
+        "GP2006",
+        "GP2007",
+        "GP2008",
+        "GP2011",
+        "GP3009",
+        "GP3010",
+        "GP3011",
+        "GP3013",
+        "GP3014",
+        "GP6003",
+        "GP8001"
+      ],
+      "directly_explains": "参数非法、部分地图轨迹采样不足、阿克曼转角约束失败、路径结果节点数异常。",
+      "not_covered": "move_base短曲线处理、全局局部障碍范围一致性、动态重规划的协议和能力边界不等于上述码覆盖；不得把所有短路径问题映射GP3009。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 61
+      }
+    },
+    {
+      "id": "C03",
+      "coverage": "未见本故障码目录覆盖共性根因",
+      "existing_codes": [],
+      "directly_explains": "无直接证据。",
+      "not_covered": "速度索引错位、速度不连续、底盘转向响应延迟和顿挫的诊断仍属后续需求。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 117
+      }
+    },
+    {
+      "id": "C04",
+      "coverage": "仅覆盖少量依赖失败，不覆盖全部时序根因",
+      "existing_codes": [
+        "GP1002",
+        "GP7003"
+      ],
+      "directly_explains": "车辆坐标变换获取失败、点云处理失败。",
+      "not_covered": "TF能获取但时间不同步、障碍闪烁、感知误检、显示残留不等于GP1002/GP7003；输入年龄和自动留存上下文仍需另证。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 172
+      }
+    },
+    {
+      "id": "C05",
+      "coverage": "未见本故障码目录覆盖任务生命周期根因",
+      "existing_codes": [],
+      "directly_explains": "GP请求非法等仅在请求进入规划后有效，不能解释上游未下发。",
+      "not_covered": "任务取消/替换发起方、未就绪、误报到达和关键属性丢失，需任务ID与跨模块状态链；现有GP故障码不等于整车停止来源诊断。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 225
+      }
+    },
+    {
+      "id": "C06",
+      "coverage": "未见本全局规划故障码目录覆盖叉取作业根因",
+      "existing_codes": [],
+      "directly_explains": "无叉取/AEB/叉尖识别/插取节拍专属诊断证据。",
+      "not_covered": "叉取碰撞与AEB范围冲突、姿态调整、识别异常、作业节拍仍需叉取与其他模块独立诊断。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 281
+      }
+    },
+    {
+      "id": "C07",
+      "coverage": "部分依赖状态可解释，版本与部署诊断未覆盖",
+      "existing_codes": [
+        "GP1001",
+        "GP1002",
+        "GP1003",
+        "GP2005",
+        "GP5004"
+      ],
+      "directly_explains": "路网服务失败、TF失败、规则文件失败、底盘类型不支持、搜索器未初始化。",
+      "not_covered": "错包、包指纹、DDS不稳定、版本兼容和系统整体就绪不能靠本故障目录完成；心跳是另一个成果，不能混算为故障码。",
+      "source": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/common-issue-synthesis.json",
+        "line": 332
+      }
+    }
+  ],
+  "three_story_examples": [
+    {
+      "id": "E1",
+      "title": "接入孤点，任务无路径",
+      "actual_issue_serials": [
+        "SEMW-2367",
+        "SEMW-2896"
+      ],
+      "actual_evidence": [
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/personal-comment-review.txt",
+          "line": 588,
+          "meaning": "国茂接入未配置连接关系的孤点，导致全局规划失败。"
+        },
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/personal-comment-review.txt",
+          "line": 490,
+          "meaning": "RCS2.0孤点无可达路径曾导致崩溃，已增加输入保护。"
+        }
+      ],
+      "code": "GP5001",
+      "reason_cn": "搜索起点没有可通行出边",
+      "trigger_condition": "普通图搜索下，起点原始出度为0且不存在优先障碍阻断判定；其他具体图状态可能返回GP5003或阿克曼专属码。",
+      "code_evidence": [
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 42
+        },
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/route_planner/src/dji.cpp",
+          "line": 459
+        }
+      ],
+      "value": "把泛化的“无路径/车不走”变成可核查的路网连接问题；提示现场检查连接关系。",
+      "mapping_status": "历史问题根因与当前诊断语义对应；未找到该历史工单真实输出GP5001的记录，不表述为已验证的历史报码。"
+    },
+    {
+      "id": "E2",
+      "title": "起点偏离有效路网，无法接入",
+      "actual_issue_serials": [
+        "SEMW-2367"
+      ],
+      "actual_evidence": [
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/personal-comment-review.txt",
+          "line": 593,
+          "meaning": "同一工单后续评论记录起点偏离路网过远，也记录地图为空；两种条件不能合并成一个确定根因。"
+        }
+      ],
+      "code": "GP4001",
+      "reason_cn": "起点距离可用路网过远，无法接入",
+      "trigger_condition": "地图有效且起点更新路网的接入检查失败并采用起点专属码；若地图为空，应首先给出地图校验码。",
+      "code_evidence": [
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 38
+        },
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/route_planner/src/route_planner.cpp",
+          "line": 1622
+        }
+      ],
+      "value": "用户看到接入距离问题后可核对车辆定位、地图和起点位置；不必仅凭无路径猜测。",
+      "mapping_status": "属于工单中的一条现象→现有诊断语义示例；与E1重用同一工单，不能累计为额外独立项目问题。GP4001真实仿真触发已有验证，正式现场逐码截图未随资料提供。",
+      "validation_evidence": {
+        "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/docs/03_扩展任务/Extra-Task-2实施与验证记录.md",
+        "line": 179
+      }
+    },
+    {
+      "id": "E3",
+      "title": "异常起点索引，规划节点崩溃",
+      "actual_issue_serials": [
+        "SEMW-2756"
+      ],
+      "actual_evidence": [
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/汇报材料/outputs/年终总结-01a1d2bc/support/yunxiao-data/personal-comment-review.txt",
+          "line": 533,
+          "meaning": "RCS1.5.1工单记录起点序号65535异常并导致全局规划崩溃。"
+        }
+      ],
+      "code": "GP5005",
+      "reason_cn": "路径搜索节点下标越界",
+      "trigger_condition": "搜索器已初始化且传入source/target小于0或不小于nodesize；65535只有在超出实际节点范围时适用。",
+      "code_evidence": [
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+          "line": 46
+        },
+        {
+          "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/route_planner/src/dji.cpp",
+          "line": 434
+        }
+      ],
+      "value": "将搜索非法输入转成明确边界诊断，支持追查地图/索引来源；不能仅凭新增码认定历史崩溃在所有路径均已防护。",
+      "mapping_status": "历史异常类型与当前源码防护条件对应；未找到该历史工单实际报GP5005或现场重新复现验证。"
+    }
+  ],
+  "alternative_strong_diagnostic_pair": {
+    "codes": [
+      "GP5003",
+      "GP5006"
+    ],
+    "contrast": [
+      "起点和终点之间路网拓扑不连通",
+      "路网原始拓扑连通，但所有可行路径均被障碍封闭"
+    ],
+    "why_useful": "相同无路径现象，区分改路网与清障/等待；源码确有拓扑与可通行两层可达性判断。",
+    "evidence": [
+      {
+        "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+        "line": 44
+      },
+      {
+        "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/planning_fault/src/plan_fault.cpp",
+        "line": 47
+      },
+      {
+        "path": "/home/leador/hjm_ws/决策规划知识库/代码/planning_sim-A/ws/src/global_path_planner/route_planner/src/dji.cpp",
+        "line": 451
+      }
+    ],
+    "limitation": "本轮没有把某一个已归纳工单证明为实际GP5006触发，不伪造项目对应。"
+  },
+  "remaining_nonblocking_evidence": [
+    "如后续取得2.0产品界面截图可用于配图；现场应用效果仍待部署验证。",
+    "若要写诊断提效数字，需要带样本口径的前后耗时或独立处置事件记录，目前不编造。",
+    "如要写所有51码已现场覆盖，需逐码触发/测试/发布版本证据；当前只写目录规模。"
+  ],
+  "latest_user_correction": {
+    "question_id": "Q12",
+    "product_version": "2.0",
+    "feature_available": true,
+    "field_use": false,
+    "source_quote": "这个还没有在项目上用，是在2.0上有这个功能了"
+  }
+}

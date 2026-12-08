@@ -1,0 +1,506 @@
+{
+  "label": "map-service",
+  "tf": true,
+  "params": {
+    "move_base.vehicle.chassis_type": 10
+  },
+  "rule": null,
+  "calls": [
+    {
+      "label": "missing-map",
+      "expected": "GP1001 wait_for_service",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      },
+      "server": false
+    },
+    {
+      "label": "slow-map",
+      "expected": "GP1001 wait_for_response, nominal 5s",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      },
+      "delay_ms": 5500
+    },
+    {
+      "label": "recover-map",
+      "expected": "SA,AB",
+      "kind": 10,
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        20,
+        0
+      ],
+      "points": [],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    },
+    {
+      "label": "tsp-missing-map",
+      "expected": "GP1001 at service discovery",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "ids": [
+        "task-0",
+        "task-1"
+      ],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      },
+      "server": false
+    },
+    {
+      "label": "tsp-slow-map",
+      "expected": "GP1001 while waiting for map response",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "ids": [
+        "task-0",
+        "task-1"
+      ],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      },
+      "delay_ms": 5500
+    },
+    {
+      "label": "tsp-recovered",
+      "expected": "B task-1",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "ids": [
+        "task-0",
+        "task-1"
+      ],
+      "map": {
+        "nodes": [
+          {
+            "id": "p_0",
+            "xy": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "p_1",
+            "xy": [
+              10,
+              0
+            ]
+          },
+          {
+            "id": "p_2",
+            "xy": [
+              20,
+              0
+            ]
+          },
+          {
+            "id": "p_3",
+            "xy": [
+              10,
+              5
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "SA",
+            "u": 0,
+            "v": 1,
+            "start_id": "p_0",
+            "end_id": "p_1",
+            "weight": 10.0
+          },
+          {
+            "id": "AB",
+            "u": 1,
+            "v": 2,
+            "start_id": "p_1",
+            "end_id": "p_2",
+            "weight": 10.0
+          },
+          {
+            "id": "SC",
+            "u": 0,
+            "v": 3,
+            "start_id": "p_0",
+            "end_id": "p_3",
+            "weight": 11.180339887498949
+          },
+          {
+            "id": "CB",
+            "u": 3,
+            "v": 2,
+            "start_id": "p_3",
+            "end_id": "p_2",
+            "weight": 11.180339887498949
+          }
+        ]
+      }
+    }
+  ]
+}

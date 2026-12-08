@@ -1,0 +1,30 @@
+.............F....                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_no_fake_work_and_counter_history_persists ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71007e2ce230>
+
+    def test_no_fake_work_and_counter_history_persists(monkeypatch):
+        now=[1_000_000_100];monkeypatch.setattr(source_module.time,'monotonic_ns',lambda:now[0])
+        s=source();ev=resource.ResourceEvaluator();row=sample();s.resource_observed(row,ev.evaluate(row))
+        assert not s.observations
+        assert s.snapshots(now[0])[0].work_completed_sequence==0
+        row=sample(2);now[0]=row['finished_ns'];row['cpu_counters']['package']=2
+        s.resource_observed(row,ev.evaluate(row));tick(s,2)
+        message=s.snapshots(now[0])[0]
+        assert message.health=='DEGRADED'
+        events=[i for i in message.issues if i.code=='THERMAL_COUNTER_INCREASE']
+        assert len(events)==1 and not events[0].active
+        for n in range(3,7):
+            row=sample(n);row['cpu_counters']['package']=2;now[0]=row['finished_ns']
+            s.resource_observed(row,ev.evaluate(row));tick(s,n);message=s.snapshots(now[0])[0]
+>       assert message.health=='OK'
+E       AssertionError: assert 'UNKNOWN' == 'OK'
+E         - OK
+E         + UNKNOWN
+
+runs/extra-task-7/20261026/continuation-01/resource-proposal-24/test_diagnostic_resources.py:122: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-7/20261026/continuation-01/resource-proposal-24/tests.xml -
+=========================== short test summary info ============================
+FAILED runs/extra-task-7/20261026/continuation-01/resource-proposal-24/test_diagnostic_resources.py::test_no_fake_work_and_counter_history_persists
+1 failed, 17 passed in 0.20s

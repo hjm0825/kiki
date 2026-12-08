@@ -1,0 +1,741 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_health.py
+@@ -58,6 +58,20 @@
+                 self.history.append(recovered)
+         self.active = current
+         return [*current.values(), *self.history]
++
++    def completed(self, problem, now_ns):
++        """Record a finished event; inactive does not imply a fault recovered."""
++        if len(self.history) == self.history.maxlen:
++            self.history_dropped += 1
++        self.history.append(dict(
++            event_id=uuid.uuid4().hex, code_namespace=problem.namespace,
++            code=problem.code, reason=problem.reason, severity=problem.severity,
++            active=False, detected_monotonic_ns=now_ns, scope=problem.scope,
++            task_id=problem.task_id, motion_id=problem.motion_id,
++            actor_id=problem.actor_id, cause_event_id=problem.cause_event_id,
++            safety_action=problem.safety_action, recovery_condition=problem.recovery,
++            evidence_keys=[k for k, _ in problem.evidence],
++            evidence_values=[v for _, v in problem.evidence]))
+ 
+ 
+ class RecoveryWindow:
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -138,6 +138,24 @@
+                 recovery='控制输入流出现后续合法输入；原拒绝请求不会被重新执行')
+             self.control_events = [DiagnosticIssue(**row) for row in ledger.update(
+                 self.control_problems.values(), time.monotonic_ns())]
++
++    @isolated
++    def completed_event(self, namespace, code, reason, evidence):
++        """Original result history, not work completion or current health."""
++        module = self.process_module
++        if module not in ('scene', 'runtime'):
++            raise ValueError('completed outcome source not registered')
++        encoded = evidence_value(evidence)
++        problem = Problem(namespace, code, reason, severity=1, scope=module,
++            task_id=evidence.get('actual_task_id', ''),
++            motion_id=evidence.get('motion_id', ''), actor_id=evidence.get('actor_id', 0),
++            safety_action='保留原结果与后端安全动作；诊断不重试或授权',
++            recovery='一次事件已记录；不表示原请求成功或后端故障解除',
++            evidence=tuple((k, json.dumps(v, ensure_ascii=False, allow_nan=False))
++                           for k, v in encoded.items()))
++        with self.lock:
++            ledger = self.ledgers.setdefault(module + ':completed_events', IssueLedger())
++            ledger.completed(problem, time.monotonic_ns())
+ 
+     @isolated
+     def runtime_tick(self, *, frame, sim_seconds, duration, epoch, task_id, faulted, control, actual_control=None):
+@@ -261,7 +279,14 @@
+                             ('ALGORITHMS', status.algorithms_ready)):
+             if not ready:
+                 problems.append(Problem('SCENE', name + '_DEPENDENCY_UNREADY',
+-                    '原SceneManager必要输入门未满足', severity=1, scope='scene'))
++                    '原SceneManager必要输入门未满足', severity=1, scope='scene',
++                    task_id=node._state.task_id, occurrence_key=str(status.scene_epoch),
++                    evidence=(('first_dependency_observation', json.dumps(evidence_value(dict(
++                        actual_epoch=status.scene_epoch, actual_task_id=node._state.task_id,
++                        reported_task_id=getattr(node, '_reported_task_id', ''),
++                        dependency=name, tracker_status=getattr(node, '_tracker_status', None),
++                        tracker_received_wall=getattr(node, '_tracker_wall', None))),
++                        ensure_ascii=False, allow_nan=False)),)))
+         self.report('scene', phase=str(status.state),
+             health='DEGRADED' if problems else 'OK', problems=problems,
+             task_id=node._state.task_id, actual_epoch=status.scene_epoch,
+@@ -394,6 +419,9 @@
+             observations = dict(self.observations)
+             control_events = list(self.control_events)
+             control_revision = self.control_revision
++            completed_events = {module: [DiagnosticIssue(**row) for row in ledger.history]
++                for key, ledger in self.ledgers.items() if key.endswith(':completed_events')
++                for module in [key.split(':', 1)[0]]}
+             costs = dict(self.observer_costs)
+         result = []
+         for module in PROCESS_MODULES[self.process_module]:
+@@ -453,6 +481,7 @@
+                 losses = {key: value.history_dropped for key, value in self.ledgers.items()
+                           if key == module or key.startswith(module + ':')}
+             msg.issues = [*msg.issues, *[DiagnosticIssue(**row) for row in timeout_events]]
++            msg.issues = [*msg.issues, *completed_events.get(module, [])]
+             msg.evidence_keys = [*msg.evidence_keys, 'diagnostic_history_losses', 'observer_method_cost_ns']
+             msg.evidence_values = [*msg.evidence_values, json.dumps(losses), json.dumps(costs)]
+             if any(losses.values()):
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_authority.py
+@@ -27,6 +27,7 @@
+         self.timer = None
+         self.journal = None
+         self.disabled = ''
++        self.operation_sequence = 0
+         self.closed = threading.Event()
+         self.lock = threading.RLock()
+         try:
+@@ -197,6 +198,26 @@
+         if self.journal:
+             self.journal.record(kind, data)
+ 
++    def operation_event(self, namespace, code, reason, evidence):
++        """Root producer history in its existing journal, never a child source."""
++        try:
++            from .diagnostic_source import evidence_value
++            with self.lock:
++                self.operation_sequence += 1
++                event = dict(schema_version=1, session_id=self.session,
++                    authority_instance=self.authority, host_boot_id=self.host_boot,
++                    process_id=self.process['pid'], process_start_ticks=self.process['start_ticks'],
++                    producer='map_switch_supervisor', event_sequence=self.operation_sequence,
++                    event_id=uuid.uuid4().hex, detected_monotonic_ns=time.monotonic_ns(),
++                    code_namespace=namespace, code=code, reason=reason,
++                    evidence=evidence_value(evidence))
++                # Validate before enqueue so bad diagnostic data cannot kill the
++                # shared writer. The original business result is never changed.
++                json.dumps(event, allow_nan=False)
++                self.record('authority_operation_result', event)
++        except Exception as exc:
++            self.disabled = 'operation observation incomplete: ' + repr(exc)
++
+     def close(self):
+         if self.closed.is_set():
+             return
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/scene_manager_node.py
+@@ -8,6 +8,8 @@
+ import re
+ import time
+ from pathlib import Path
++
++from .diagnostic_events import observe_service, operation_status, runtime_event
+ 
+ import rclpy
+ from action_msgs.msg import GoalStatus
+@@ -392,6 +394,7 @@
+             self._restore_status_pub.publish(status)
+         else:
+             self._operation_pub.publish(status)
++        operation_status(self, status)
+ 
+     def _map_record(self, effective: Path, report_path: Path, report: dict):
+         source = report["source"]
+@@ -438,6 +441,7 @@
+             self._phase_clock.transition(PhaseCode.FAILED, str(exc))
+             self.get_logger().error(f"initial map failed: {exc}")
+ 
++    @observe_service
+     def _import_map(self, request, response):
+         operation_id = self._operation_id("import-map")
+         response.operation_id = operation_id
+@@ -492,6 +496,7 @@
+             )
+             return rejected
+ 
++    @observe_service
+     def _set_goal(self, request, response):
+         operation_id = self._operation_id("set-goal")
+         response.operation_id = operation_id
+@@ -517,6 +522,7 @@
+             )
+             return self._rejection(response, exc)
+ 
++    @observe_service
+     def _set_pose(self, request, response):
+         operation_id = self._operation_id("set-pose")
+         response.operation_id = operation_id
+@@ -632,6 +638,7 @@
+                 self._release_scene_owner('physical')
+             self._publish_state()
+ 
++    @observe_service
+     def _upsert_obstacle(self, request, response):
+         operation_id = self._operation_id("upsert-obstacle")
+         response.operation_id = operation_id
+@@ -706,6 +713,7 @@
+         finally:
+             self._end_physical_edit(operation_id)
+ 
++    @observe_service
+     def _delete_obstacle(self, request, response):
+         operation_id = self._operation_id("delete-obstacle")
+         response.operation_id = operation_id
+@@ -769,6 +777,7 @@
+         finally:
+             self._end_physical_edit(operation_id)
+ 
++    @observe_service
+     def _save_scene(self, request, response):
+         operation_id = self._operation_id("save-scene")
+         response.operation_id = operation_id
+@@ -804,9 +813,11 @@
+             )
+             return self._rejection(response, error)
+ 
++    @observe_service
+     def _load_scene(self, request, response):
+         return self._begin_restore(request.scene_path, None, response)
+ 
++    @observe_service
+     def _reset_scene(self, request, response):
+         return self._begin_restore(request.scene_path, request.scene_epoch, response)
+ 
+@@ -1072,6 +1083,7 @@
+             error_code=code, message=str(error),
+         )
+ 
++    @observe_service
+     def _start_task(self, request, response):
+         operation_id = self._operation_id("start-task")
+         response.operation_id = operation_id
+@@ -1259,6 +1271,7 @@
+         self._phase_clock.transition(PhaseCode.STOPPING, "waiting for verified stop")
+         self._publish_context(control_allowed=False)
+ 
++    @observe_service
+     def _cancel_task(self, request, response):
+         operation_id = self._operation_id("cancel-task")
+         response.operation_id = operation_id
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -10,6 +10,8 @@
+ import threading
+ import time
+ from typing import Optional
++
++from .diagnostic_events import observe_service, operation_status, runtime_event
+ 
+ import rclpy
+ from builtin_interfaces.msg import Time
+@@ -463,6 +465,8 @@
+         except Exception as exc:
+             self._faulted = True
+             self.get_logger().error(f"MOTION_COLLISION_RECORD_FAILED: {exc}")
++            runtime_event(self, 'COLLISION_RECORD_FAILED', '原碰撞记录失败分支置安全锁',
++                          collision=event, error=exc, source_actor=source_actor, ignored=ignored)
+         if ignored:
+             message.ignored = True
+             message.reason = "OpenDRIVE carrier mesh"
+@@ -480,6 +484,8 @@
+         message.reason = "vehicle collision"
+         self._collision_pub.publish(message)
+         self._faulted = True
++        runtime_event(self, 'COLLISION', '原非忽略碰撞分支置安全锁', collision=event,
++                      source_actor=source_actor, ignored=ignored)
+         self.get_logger().error(
+             f"collision at CARLA frame {event.frame} with {other_type} "
+             f"actor={event.other_actor.id} impulse={impulse_norm:.6f}"
+@@ -548,11 +554,13 @@
+             self._delete_obstacle, callback_group=self._obstacle_group,
+         )
+ 
++    @observe_service
+     async def _configure_motion(self, request, response):
+         future = Future()
+         self._motions.enqueue('configure', request, response, future)
+         return await future
+ 
++    @observe_service
+     async def _control_motion(self, request, response):
+         future = Future()
+         self._motions.enqueue('control', request, response, future)
+@@ -623,6 +631,7 @@
+         response.message = message
+         return response
+ 
++    @observe_service
+     async def _set_initial_pose(self, request, response):
+         response = self._submit_initial_pose(request, response)
+         if not response.accepted:
+@@ -740,11 +749,13 @@
+         verify_asset_files(self.get_parameter('obstacle_asset_root').value)
+         self._obstacle_assets_verified = True
+ 
++    @observe_service
+     async def _upsert_obstacle(self, request, response):
+         future = Future()
+         self._obstacle_edits.start(request, response, future)
+         return await future
+ 
++    @observe_service
+     async def _delete_obstacle(self, request, response):
+         future = Future()
+         self._obstacle_edits.start(request, response, future, delete=True)
+@@ -755,6 +766,7 @@
+             self.get_logger().warning(
+                 f"ignored stale task context epoch {message.scene_epoch}"
+             )
++            runtime_event(self, 'STALE_CONTEXT_REJECTED', '原上下文入口拒绝旧epoch', context=message)
+             return
+         changed = (
+             message.scene_epoch != self._scene_epoch
+@@ -765,11 +777,15 @@
+             if motions.edit is not None or motions.queue or not motions.all_stopped():
+                 self._faulted = True
+                 self.get_logger().error('rejected scene epoch change before all dynamic actors stopped')
++                runtime_event(self, 'EPOCH_CHANGE_WITH_ACTIVE_MOTIONS',
++                              '原入口拒绝动态对象未停稳时切换epoch并置安全锁', context=message)
+                 return
+             # A scene replacement must explicitly remove old objects first.
+             if motions.objects:
+                 self._faulted = True
+                 self.get_logger().error('rejected scene epoch change with old dynamic identities present')
++                runtime_event(self, 'EPOCH_CHANGE_WITH_OLD_IDENTITIES',
++                              '原入口拒绝遗留动态身份时切换epoch并置安全锁', context=message)
+                 return
+             motions.recording.clear()
+         if changed:
+@@ -783,6 +799,9 @@
+                     "rejected task context change while vehicle moves at "
+                     f"{speed:.3f} m/s"
+                 )
++                runtime_event(self, 'MOVING_CONTEXT_REJECTED',
++                              '原入口拒绝车辆行驶时切换任务上下文并置安全锁',
++                              context=message, speed=speed)
+                 return
+             with self._lock:
+                 self._scene_epoch = message.scene_epoch
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/map_switch_supervisor.py
+@@ -11,6 +11,8 @@
+ import time
+ from pathlib import Path
+ from typing import Optional
++
++from .diagnostic_events import observe_service, operation_status, runtime_event
+ 
+ import rclpy
+ from carla_sim_msgs.msg import OperationStatus, SimStatus, RoadSegmentConfig
+@@ -219,9 +221,11 @@
+         with self._lock:
+             self._restore_result = message
+ 
++    @observe_service
+     def _load_scene(self, request, response):
+         return self._queue_restore(request.scene_path, None, response)
+ 
++    @observe_service
+     def _reset_scene(self, request, response):
+         return self._queue_restore(request.scene_path, request.scene_epoch, response)
+ 
+@@ -333,6 +337,7 @@
+         status.message = message
+         status.report_path = report_path
+         self._operation_pub.publish(status)
++        operation_status(self, status)
+ 
+     def _publish_control_status(self, state: int, reason: str = "") -> None:
+         message = SimStatus()
+@@ -360,6 +365,7 @@
+         value['maxspeed'] = float(value['maxspeed'])
+         return RoadSegmentConfig(**value)
+ 
++    @observe_service
+     def _get_road_configuration(self, request, response):
+         try:
+             with self._lock:
+@@ -391,6 +397,7 @@
+         if self._switch_active:
+             raise SceneError("MAP_SWITCH_BUSY", "another switch or restore is active")
+ 
++    @observe_service
+     def _preview_road_configuration(self, request, response):
+         try:
+             with self._lock:
+@@ -424,6 +431,7 @@
+             response.message = str(exc)
+         return response
+ 
++    @observe_service
+     def _apply_road_configuration(self, request, response):
+         try:
+             with self._lock:
+@@ -453,6 +461,7 @@
+             return self._reject(response, getattr(exc, "code", "ROAD_APPLY_FAILED"), str(exc))
+         return response
+ 
++    @observe_service
+     def _import_map(self, request, response):
+         operation_id = self._operation_id()
+         response.operation_id = operation_id
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/motion_scene.py
+@@ -1,4 +1,6 @@
+ """Scene gateway for independent actors; runtime owns all motion state."""
++from .diagnostic_events import observe_service
++
+ import math
+ import time
+ 
+@@ -67,9 +69,11 @@
+                 error_code='MOTION_OUTCOME_UNKNOWN',message=self.node._state.fault_reason)
+             # Fault retains the process interlock. A late reply must not commit.
+ 
++    @observe_service(owner_attribute='node')
+     def configure(self, request, response):
+         return self._submit(request, response, configure=True)
+ 
++    @observe_service(owner_attribute='node')
+     def control(self, request, response):
+         return self._submit(request, response, configure=False)
+ 
+--- /dev/null
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_events.py
+@@ -0,0 +1,149 @@
++"""Read original callback outcomes without changing their return/await behavior."""
++from functools import wraps
++import inspect
++
++
++def _failure(node, error):
++    try:
++        source = getattr(node, '_module_diagnostics', None)
++        if source is not None:
++            source.error = 'event observation incomplete: ' + repr(error)
++            source.errors += 1
++        authority = getattr(node, '_diagnostics', None)
++        if authority is not None:
++            authority.disabled = 'event observation incomplete: ' + repr(error)
++    except Exception:
++        # Even failure reporting must not replace the original callback result.
++        pass
++
++
++def _context(node):
++    state = getattr(node, '_state', None)
++    return dict(actual_epoch=getattr(state, 'scene_epoch', getattr(node, '_scene_epoch', None)),
++                actual_task_id=getattr(state, 'task_id', getattr(node, '_task_id', '')))
++
++
++def _fields(value, names):
++    return {name: getattr(value, name) for name in names if hasattr(value, name)}
++
++
++def _emit(node, namespace, code, reason, evidence):
++    source = getattr(node, '_module_diagnostics', None)
++    if source is not None:
++        source.completed_event(namespace, code, reason, evidence)
++    else:
++        authority = getattr(node, '_diagnostics', None)
++        if authority is not None:
++            authority.operation_event(namespace, code, reason, evidence)
++
++
++def _request(node, request):
++    try:
++        result = _fields(request, ('scene_epoch', 'expected_epoch', 'expected_bundle_id',
++                                   'task_id', 'object_id', 'motion_id', 'command'))
++        for field in ('config', 'obstacle'):
++            nested = getattr(request, field, None)
++            if nested is not None:
++                result[field] = _fields(nested, ('object_id', 'motion_id', 'actor_id'))
++        return result
++    except Exception as exc:
++        _failure(node, exc)
++        return {'observation_incomplete': True}
++
++
++def _response(node, callback, request, response):
++    try:
++        # Successful queries/admissions are not failures; actual async terminal
++        # failures are recorded separately at the OperationStatus outlet.
++        if not (getattr(response, 'accepted', None) is False or
++                getattr(response, 'success', None) is False):
++            return
++        result = _fields(response, ('accepted', 'success', 'operation_id', 'error_code',
++                                    'message', 'actor_id', 'motion_id', 'object_id'))
++        evidence = dict(_context(node), callback=callback, request=request,
++                        response=result, operation_id=result.get('operation_id', ''),
++                        outcome_kind='service_response')
++        _emit(node, 'REQUEST', 'REJECTED', result.get('error_code', '') + ': ' +
++              result.get('message', ''), evidence)
++    except Exception as exc:
++        _failure(node, exc)
++
++
++def _callback_failed(node, callback, request, error):
++    try:
++        evidence = dict(_context(node), callback=callback, request=request,
++                        outcome_kind='callback_exception', exception_type=type(error).__name__,
++                        original_error=str(error), operation_id='')
++        _emit(node, 'REQUEST', 'CALLBACK_EXCEPTION', str(error), evidence)
++    except Exception as exc:
++        _failure(node, exc)
++
++
++def observe_service(method=None, *, owner_attribute=None):
++    """Keep coroutine callbacks coroutines, and original exceptions unchanged."""
++    def decorate(callback):
++        def owner(instance):
++            return getattr(instance, owner_attribute) if owner_attribute else instance
++        if inspect.iscoroutinefunction(callback):
++            @wraps(callback)
++            async def call(self, request, response):
++                node = owner(self)
++                evidence = _request(node, request)
++                try:
++                    result = await callback(self, request, response)
++                except Exception as exc:
++                    _callback_failed(node, callback.__qualname__, evidence, exc)
++                    raise
++                _response(node, callback.__qualname__, evidence, result)
++                return result
++        else:
++            @wraps(callback)
++            def call(self, request, response):
++                node = owner(self)
++                evidence = _request(node, request)
++                try:
++                    result = callback(self, request, response)
++                except Exception as exc:
++                    _callback_failed(node, callback.__qualname__, evidence, exc)
++                    raise
++                _response(node, callback.__qualname__, evidence, result)
++                return result
++        return call
++    return decorate(method) if method is not None else decorate
++
++
++def operation_status(node, status):
++    try:
++        if status.state != status.FAILED:
++            return
++        evidence = dict(_context(node), outcome_kind='operation_terminal',
++            original_status=_fields(status, ('operation_id', 'scene_epoch', 'state',
++                'error_code', 'message', 'object_id', 'actor_id', 'motion_id', 'report_path')),
++            operation_id=status.operation_id, motion_id=status.motion_id, actor_id=status.actor_id)
++        _emit(node, 'REQUEST', 'OPERATION_FAILED', status.error_code + ': ' + status.message, evidence)
++    except Exception as exc:
++        _failure(node, exc)
++
++
++def runtime_event(node, code, reason, *, context=None, collision=None, error=None, speed=None,
++                  source_actor=None, ignored=None):
++    try:
++        evidence = dict(_context(node), outcome_kind='runtime_original_branch',
++                        backend_safety_lock=node._faulted)
++        if context is not None:
++            evidence['requested_context'] = _fields(context, ('scene_epoch', 'task_id', 'control_allowed'))
++        if collision is not None:
++            evidence.update(carla_frame=collision.frame,
++                other_actor_id=collision.other_actor.id, other_actor_type=collision.other_actor.type_id,
++                normal_impulse=_fields(collision.normal_impulse, ('x', 'y', 'z')))
++            evidence['ignored_by_original_collision_rule'] = ignored
++        if source_actor is not None:
++            evidence['source_actor'] = _fields(source_actor, ('id', 'type_id'))
++            evidence['actor_id'] = source_actor.id
++        if error is not None:
++            evidence['original_error'] = str(error)
++        if speed is not None:
++            evidence['actual_speed_mps'] = speed
++        _emit(node, 'RUNTIME_EVENT', code, reason, evidence)
++    except Exception as exc:
++        _failure(node, exc)
+--- /dev/null
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_events.py
+@@ -0,0 +1,187 @@
++"""Original branch results, bounded history and observation isolation."""
++import asyncio
++import inspect
++import json
++import threading
++from types import SimpleNamespace as NS
++
++import pytest
++from carla_sim_msgs.msg import OperationStatus, TaskContext
++from carla_sim_msgs.srv import ResetScene
++from carla_sim_adapter.diagnostic_source import DiagnosticSource
++from carla_sim_adapter.diagnostic_authority import DiagnosticAuthority
++from carla_sim_adapter.diagnostic_events import observe_service, operation_status
++from carla_sim_adapter.diagnostic_health import IssueLedger
++from carla_sim_adapter.runtime_node import CarlaRuntime
++from carla_sim_adapter.map_switch_supervisor import MapSwitchSupervisor
++
++
++class Node:
++    def create_publisher(self, *args):
++        return NS(publish=lambda message: None)
++    def create_subscription(self, *args, **kwargs):
++        return NS()
++    def create_timer(self, *args, **kwargs):
++        return args[1]
++    def destroy_timer(self, timer):
++        pass
++
++
++def node(module='scene'):
++    n = Node()
++    n._state = NS(scene_epoch=4, task_id='actual-task')
++    n._module_diagnostics = DiagnosticSource(n, module, stale_after={module: 1.5})
++    return n
++
++
++def events(n, module='scene'):
++    return list(n._module_diagnostics.ledgers[module + ':completed_events'].history)
++
++
++def evidence(event):
++    return dict(zip(event['evidence_keys'], map(json.loads, event['evidence_values'])))
++
++
++def test_request_and_terminal_failures_keep_original_ids_without_fake_work():
++    n = node()
++    @observe_service
++    def reject(self, request, response):
++        response.accepted = False
++        return response
++    for operation in ('one', 'two'):
++        response = NS(accepted=True, operation_id=operation, error_code='STALE_SCENE_EPOCH', message='original')
++        assert reject(n, NS(scene_epoch=3), response) is response
++    status = OperationStatus(operation_id='three', state=OperationStatus.FAILED,
++        scene_epoch=4, error_code='MOTION_OUTCOME_UNKNOWN', message='original timeout',
++        actor_id=7, motion_id='motion')
++    operation_status(n, status)
++    rows = events(n)
++    assert len(rows) == 3 and len({r['event_id'] for r in rows}) == 3
++    assert not any(r['active'] for r in rows)
++    assert [evidence(r)['operation_id'] for r in rows] == ['one', 'two', 'three']
++    assert evidence(rows[0])['request']['scene_epoch'] == 3
++    assert evidence(rows[0])['actual_epoch'] == 4
++    assert rows[-1]['motion_id'] == 'motion' and rows[-1]['actor_id'] == 7
++    snapshots = n._module_diagnostics.snapshots(0)
++    assert snapshots[0].work_completed_sequence == 0
++    assert snapshots[0].health == 'UNKNOWN'
++    assert len(snapshots[0].issues) == 3
++
++
++def test_async_result_observed_after_real_completion_and_errors_unchanged():
++    n = node('runtime')
++    @observe_service
++    async def callback(self, request, response):
++        return await self.future
++    assert inspect.iscoroutinefunction(callback)
++    async def run():
++        n.future = asyncio.get_running_loop().create_future()
++        response = NS(accepted=False, operation_id='deferred', error_code='POSE_FAILED', message='original')
++        task = asyncio.create_task(callback(n, NS(scene_epoch=3), response))
++        await asyncio.sleep(0)
++        assert not task.done() and not n._module_diagnostics.ledgers
++        n.future.set_result(response)
++        assert await task is response
++        assert evidence(events(n, 'runtime')[0])['operation_id'] == 'deferred'
++    asyncio.run(run())
++    original = RuntimeError('original callback exception')
++    @observe_service
++    def raises(self, request, response):
++        raise original
++    with pytest.raises(RuntimeError) as caught:
++        raises(n, NS(), NS())
++    assert caught.value is original
++
++
++def test_observation_failure_cannot_change_response_or_backend_lock():
++    n = node()
++    n._faulted = True
++    def fail(*args):
++        raise OSError('diagnostic unavailable')
++    n._module_diagnostics.completed_event = fail
++    @observe_service
++    def reject(self, request, response):
++        return response
++    response = NS(accepted=False, error_code='ORIGINAL', message='unchanged')
++    assert reject(n, NS(), response) is response
++    assert response.error_code == 'ORIGINAL' and n._faulted
++    assert n._module_diagnostics.error and n._module_diagnostics.errors == 1
++
++
++@pytest.mark.parametrize('branch,expected', [
++    ('stale', 'STALE_CONTEXT_REJECTED'),
++    ('motions', 'EPOCH_CHANGE_WITH_ACTIVE_MOTIONS'),
++    ('identities', 'EPOCH_CHANGE_WITH_OLD_IDENTITIES'),
++    ('moving', 'MOVING_CONTEXT_REJECTED')])
++def test_actual_runtime_context_rejection_branches(branch, expected):
++    n = node('runtime')
++    del n._state
++    n._scene_epoch, n._task_id, n._faulted = 4, 'old', False
++    n.get_logger = lambda: NS(error=lambda text: None, warning=lambda text: None)
++    n._motions = NS(edit=None, queue=[], all_stopped=lambda: branch != 'motions',
++                    objects={'old': {}} if branch == 'identities' else {}, recording={})
++    n._ego = NS(get_velocity=lambda: NS(x=1., y=0., z=0.))
++    message = TaskContext(scene_epoch=3 if branch == 'stale' else 5, task_id='new')
++    CarlaRuntime._on_task_context(n, message)
++    assert n._scene_epoch == 4 and n._task_id == 'old'
++    assert n._faulted == (branch != 'stale')
++    row = events(n, 'runtime')[0]
++    assert row['code'] == expected and not row['active']
++    assert evidence(row)['requested_context']['scene_epoch'] == message.scene_epoch
++    assert evidence(row)['actual_epoch'] == 4
++    assert 'carla_frame' not in evidence(row)  # No fabricated frame/API query.
++
++
++def test_actual_collision_and_record_failure_keep_independent_reasons():
++    n = node('runtime')
++    del n._state
++    n._scene_epoch, n._task_id, n._faulted = 4, 'task', False
++    n._ego = NS(id=1)
++    n._last_sim_seconds, n._map_name = 1., 'OpenDriveMap'
++    n._collision_pub = NS(publish=lambda msg: None)
++    n.get_logger = lambda: NS(error=lambda text: None)
++    def fail(*args):
++        raise OSError('original write failure')
++    n._motions = NS(record_collision=fail)
++    event = NS(frame=72, normal_impulse=NS(x=1., y=0., z=0.), other_actor=NS(id=5, type_id='vehicle'))
++    CarlaRuntime._on_collision(n, event, source_actor=NS(id=42, type_id='walker'))
++    assert n._faulted
++    assert {r['code'] for r in events(n, 'runtime')} == {'COLLISION', 'COLLISION_RECORD_FAILED'}
++    assert all(evidence(r)['carla_frame'] == 72 for r in events(n, 'runtime'))
++    assert all(r['actor_id'] == 42 and evidence(r)['other_actor_id'] == 5
++               for r in events(n, 'runtime'))
++
++
++def test_supervisor_reject_uses_root_identity_and_original_epoch(tmp_path):
++    n = MapSwitchSupervisor.__new__(MapSwitchSupervisor)
++    n._diagnostics = DiagnosticAuthority(Node(), tmp_path)
++    n._lock = threading.RLock()
++    n._scene_epoch, n._switch_active = 4, True
++    n._operation_id = lambda: 'root-op'
++    response = n._reset_scene(ResetScene.Request(scene_epoch=3), ResetScene.Response())
++    assert not response.accepted and response.error_code == 'SCENE_TRANSACTION_BUSY'
++    # Non-finite evidence is explicit and does not terminate the shared writer.
++    n._diagnostics.operation_event('TEST', 'NAN', 'raw value', {'value': float('nan')})
++    n._diagnostics.journal.close()
++    rows = [json.loads(line) for line in n._diagnostics.journal_path.read_text().splitlines()]
++    assert len(rows) == 2 and not n._diagnostics.journal.error
++    row = rows[0]
++    assert row['producer'] == 'map_switch_supervisor' and 'module_id' not in row
++    assert row['session_id'] == n._diagnostics.session
++    assert row['process_id'] == n._diagnostics.process['pid']
++    assert row['evidence']['request']['scene_epoch'] == 3
++    assert row['evidence']['actual_epoch'] == 4
++    assert rows[1]['evidence']['value'] == {'invalid_nonfinite': 'nan'}
++
++
++def test_completed_history_loss_remains_explicit_unknown():
++    n = node()
++    source = n._module_diagnostics
++    source.ledgers['scene:completed_events'] = IssueLedger(history_limit=1)
++    for operation in ('one', 'two'):
++        source.completed_event('REQUEST', 'REJECTED', 'original', {'operation_id': operation})
++    source.observe('scene', phase='IDLE', health='OK')
++    msg = source.snapshots(0)[0]
++    assert msg.health == 'UNKNOWN'
++    assert source.ledgers['scene:completed_events'].history_dropped == 1
++    assert evidence(events(n)[0])['operation_id'] == 'two'

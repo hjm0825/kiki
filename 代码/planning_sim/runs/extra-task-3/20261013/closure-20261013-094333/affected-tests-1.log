@@ -1,0 +1,71 @@
+.............................FF......................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_ test_destination_guard_failure_latches_without_false_arrival[10.0816-0.1537-0-destination_overshoot_outside_arrival_tolerance] _
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x7908f7c12e90>
+x = 10.0816, y = 0.1537, yaw = 0
+expected = 'destination_overshoot_outside_arrival_tolerance'
+
+    @pytest.mark.parametrize('x,y,yaw,expected', [
+        (10.0816, .1537, 0, 'destination_overshoot_outside_arrival_tolerance'),
+        (9.9, 0, .15, 'destination_heading_outside_arrival_tolerance'),
+    ])
+    def test_destination_guard_failure_latches_without_false_arrival(node, x, y, yaw, expected):
+        import math
+        pose=node.odom.pose.pose
+        pose.position.x,pose.position.y=x,y
+        pose.orientation.z,pose.orientation.w=math.sin(yaw/2),math.cos(yaw/2)
+        node.stopped_since=8.9
+        node.tick()
+        assert node.fault==expected and reason(node)==expected
+        assert not node.feedback_pub.messages
+        assert node.command_pub.messages[-1].throttle==0
+        assert node.command_pub.messages[-1].brake==1
+>       pose.position.x,pose.position.y=9.9,0
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = geometry_msgs.msg.Point(x=9.9, y=0.1537, z=0.0), value = 0
+
+    @y.setter
+    def y(self, value):
+        if __debug__:
+>           assert \
+                isinstance(value, float), \
+                "The 'y' field must be of type 'float'"
+E           AssertionError: The 'y' field must be of type 'float'
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/geometry_msgs/msg/_point.py:150: AssertionError
+_ test_destination_guard_failure_latches_without_false_arrival[9.9-0-0.15-destination_heading_outside_arrival_tolerance] _
+
+node = <carla_sim_adapter.tracker_node.TrackerNode object at 0x7908f7c093f0>
+x = 9.9, y = 0, yaw = 0.15
+expected = 'destination_heading_outside_arrival_tolerance'
+
+    @pytest.mark.parametrize('x,y,yaw,expected', [
+        (10.0816, .1537, 0, 'destination_overshoot_outside_arrival_tolerance'),
+        (9.9, 0, .15, 'destination_heading_outside_arrival_tolerance'),
+    ])
+    def test_destination_guard_failure_latches_without_false_arrival(node, x, y, yaw, expected):
+        import math
+        pose=node.odom.pose.pose
+>       pose.position.x,pose.position.y=x,y
+
+ws/src/carla_sim_adapter/test/test_tracker_ros_callbacks.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = geometry_msgs.msg.Point(x=9.9, y=0.0, z=0.0), value = 0
+
+    @y.setter
+    def y(self, value):
+        if __debug__:
+>           assert \
+                isinstance(value, float), \
+                "The 'y' field must be of type 'float'"
+E           AssertionError: The 'y' field must be of type 'float'
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/geometry_msgs/msg/_point.py:150: AssertionError
+- generated xml file: /home/leador/planning_sim/runs/extra-task-3/20261013/closure-20261013-094333/affected-tests-1.xml -
+2 failed, 99 passed in 1.98s

@@ -1,0 +1,42 @@
+{
+	"nodes":[
+		{"id":"group_main","type":"group","x":-50,"y":-80,"width":900,"height":1150,"label":"route_planner_node.cpp 执行流程","color":"5"},
+		{"id":"n_title","type":"text","x":200,"y":-50,"width":400,"height":80,"text":"# route_planner_node.cpp\n**ROS 路径规划节点入口**","color":"5"},
+		{"id":"n_start","type":"text","x":300,"y":60,"width":200,"height":50,"text":"**🚀 程序启动**\n`main()`","color":"4"},
+		{"id":"n_ros_init","type":"text","x":250,"y":150,"width":300,"height":80,"text":"### 1. ROS 节点初始化\n```cpp\nros::init(argc, argv, \"route_planner_node\");\n```","color":"1"},
+		{"id":"n_tf","type":"text","x":250,"y":260,"width":300,"height":90,"text":"### 2. 创建 TF 监听器\n```cpp\ntf::TransformListener tf(ros::Duration(10));\n```\n📍 缓存 10 秒坐标变换","color":"2"},
+		{"id":"n_param","type":"text","x":250,"y":380,"width":300,"height":90,"text":"### 3. 获取 ROS 参数\n```cpp\nnh.param(\"/route_planner/glog_dir\", glogdir, ...);\n```\n📁 读取日志目录配置","color":"3"},
+		{"id":"group_glog","type":"group","x":0,"y":500,"width":800,"height":280,"label":"4. Google 日志系统配置","color":"6"},
+		{"id":"n_glog1","type":"text","x":30,"y":540,"width":230,"height":70,"text":"**初始化日志**\n```cpp\ngoogle::InitGoogleLogging(\"ROUTE_PLANNER\");\n```"},
+		{"id":"n_glog2","type":"text","x":290,"y":540,"width":230,"height":70,"text":"**设置日志目录**\n```cpp\nSetLogDestination(GLOG_INFO, dir);\n```"},
+		{"id":"n_glog3","type":"text","x":550,"y":540,"width":230,"height":70,"text":"**安装信号处理器**\n```cpp\nInstallFailureSignalHandler();\n```"},
+		{"id":"n_glog4","type":"text","x":30,"y":630,"width":230,"height":70,"text":"**注册崩溃处理**\n```cpp\nInstallFailureWriter(&SignalHandle);\n```"},
+		{"id":"n_glog5","type":"text","x":290,"y":630,"width":230,"height":70,"text":"**实时日志输出**\n```cpp\nFLAGS_logbufsecs = 0;\n```"},
+		{"id":"n_signal","type":"text","x":550,"y":630,"width":230,"height":120,"text":"**SignalHandle()**\n崩溃时将堆栈信息写入日志\n```cpp\nLOG(INFO) << str;\n```","color":"1"},
+		{"id":"n_planner","type":"text","x":200,"y":810,"width":400,"height":100,"text":"### 5. 创建路径规划器\n```cpp\nroute_planner::RoutePlanner planner(\"route_planner\", &tf);\n```\n🧠 **核心功能模块** - 订阅/发布 ROS 话题","color":"4"},
+		{"id":"n_spin","type":"text","x":250,"y":940,"width":300,"height":80,"text":"### 6. 进入事件循环\n```cpp\nros::spin();\n```\n🔄 阻塞等待回调","color":"4"},
+		{"id":"n_end","type":"text","x":300,"y":1040,"width":200,"height":50,"text":"**⏹️ 程序结束**\n`return 0;`","color":"1"},
+		{"id":"group_deps","type":"group","x":900,"y":60,"width":350,"height":400,"label":"依赖组件","color":"3"},
+		{"id":"n_dep_ros","type":"text","x":930,"y":100,"width":290,"height":80,"text":"### 🤖 ROS\n- `ros::init()` - 节点初始化\n- `ros::NodeHandle` - 参数获取\n- `ros::spin()` - 事件循环"},
+		{"id":"n_dep_tf","type":"text","x":930,"y":200,"width":290,"height":80,"text":"### 📐 TF\n- `TransformListener` - 坐标变换\n- 支持多坐标系查询\n- 10秒历史缓存"},
+		{"id":"n_dep_glog","type":"text","x":930,"y":300,"width":290,"height":80,"text":"### 📝 glog\n- Google 日志库\n- 崩溃堆栈追踪\n- 日志分级管理"},
+		{"id":"n_dep_planner","type":"text","x":930,"y":400,"width":290,"height":50,"text":"### 🗺️ RoutePlanner\n核心路径规划算法实现","color":"4"},
+		{"id":"group_features","type":"group","x":900,"y":500,"width":350,"height":300,"label":"设计特点","color":"4"},
+		{"id":"n_feat1","type":"text","x":930,"y":540,"width":290,"height":60,"text":"✅ **关注点分离**\n入口只负责初始化，业务逻辑在 RoutePlanner"},
+		{"id":"n_feat2","type":"text","x":930,"y":620,"width":290,"height":60,"text":"✅ **完善的日志系统**\nglog + 崩溃堆栈追踪"},
+		{"id":"n_feat3","type":"text","x":930,"y":700,"width":290,"height":60,"text":"✅ **配置灵活**\n通过 ROS 参数服务器配置"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"n_start","fromSide":"bottom","toNode":"n_ros_init","toSide":"top"},
+		{"id":"e2","fromNode":"n_ros_init","fromSide":"bottom","toNode":"n_tf","toSide":"top"},
+		{"id":"e3","fromNode":"n_tf","fromSide":"bottom","toNode":"n_param","toSide":"top"},
+		{"id":"e4","fromNode":"n_param","fromSide":"bottom","toNode":"group_glog","toSide":"top"},
+		{"id":"e5","fromNode":"group_glog","fromSide":"bottom","toNode":"n_planner","toSide":"top"},
+		{"id":"e6","fromNode":"n_planner","fromSide":"bottom","toNode":"n_spin","toSide":"top"},
+		{"id":"e7","fromNode":"n_spin","fromSide":"bottom","toNode":"n_end","toSide":"top"},
+		{"id":"e8","fromNode":"n_glog4","fromSide":"right","toNode":"n_signal","toSide":"left","label":"注册"},
+		{"id":"e9","fromNode":"n_ros_init","fromSide":"right","toNode":"n_dep_ros","toSide":"left","color":"3"},
+		{"id":"e10","fromNode":"n_tf","fromSide":"right","toNode":"n_dep_tf","toSide":"left","color":"3"},
+		{"id":"e11","fromNode":"n_planner","fromSide":"right","toNode":"n_dep_planner","toSide":"left","color":"4"}
+	]
+}

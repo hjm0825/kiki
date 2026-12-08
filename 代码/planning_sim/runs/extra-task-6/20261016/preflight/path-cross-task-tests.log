@@ -1,0 +1,39 @@
+........F                                                                [100%]
+=================================== FAILURES ===================================
+________ test_new_task_rejects_previous_nanosecond_for_all_three_paths _________
+
+    def test_new_task_rejects_previous_nanosecond_for_all_three_paths():
+        from nav_msgs.msg import Odometry
+    
+        node = history_node()
+        node._state = SimpleNamespace(mode=SceneMode.RUNNING)
+        node._phase_clock = SimpleNamespace(code=-1)
+        node._start_pending = False
+        node._local_path_wall = float('-inf')
+        node._clear_task_paths()
+        node._planning_path_start_ns = 1807_668762414
+        node._actual_path_recording = True
+        for nanosecond, accepted in ((668762413, False), (668762414, True)):
+            path = _path()
+            path.header.stamp = Time(sec=1807, nanosec=nanosecond)
+            trajectory = TrajectoryInfos()
+            trajectory.header = path.header
+            point = TrajectoryPoint()
+            point.pose = path.poses[0].pose
+            trajectory.trajectory.points.append(point)
+            odom = Odometry()
+            odom.header = path.header
+            odom.pose.pose = path.poses[0].pose
+            node._on_global_path(path)
+            node._on_trajectory(trajectory)
+            node._record_actual_path(odom)
+            for publisher in (node._global_path_pub, node._local_path_pub, node._actual_path_pub):
+>               assert bool(publisher.messages[-1].poses) is accepted
+E               AssertionError: assert False is True
+E                +  where False = bool([])
+E                +    where [] = nav_msgs.msg.Path(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=500, nanosec=0), frame_id='map'), poses=[]).poses
+
+ws/src/carla_sim_adapter/test/test_scene_path_visualization.py:239: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_scene_path_visualization.py::test_new_task_rejects_previous_nanosecond_for_all_three_paths
+1 failed, 8 passed in 0.41s

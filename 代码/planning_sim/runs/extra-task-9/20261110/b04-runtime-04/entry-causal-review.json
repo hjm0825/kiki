@@ -1,0 +1,64 @@
+{
+  "status": "CAUSAL_SOURCE_AND_RECORDED_GEOMETRY_REVIEW",
+  "samples": [
+    {
+      "station_m": 19.8,
+      "left": {
+        "intersections": [
+          8.999993632031305
+        ],
+        "within_default_5m": []
+      },
+      "right": {
+        "intersections": [
+          -9.000006367969743
+        ],
+        "within_default_5m": []
+      }
+    },
+    {
+      "station_m": 20.2,
+      "left": {
+        "intersections": [
+          1.499993493761272
+        ],
+        "within_default_5m": [
+          1.499993493761272
+        ]
+      },
+      "right": {
+        "intersections": [
+          -1.5000065062388932
+        ],
+        "within_default_5m": [
+          -1.5000065062388932
+        ]
+      }
+    }
+  ],
+  "configured_lateral_search_range_m": 5.0,
+  "configuration": "ws/install/local_decision/share/local_decision/config/local_decision.yaml resolves to frozen source config; algorithm.launch passes this then simulation_overrides (no override of lateral range)",
+  "source_evidence": [
+    {
+      "path": "ws/src/decision_planning/local_decision/src/narrow_passage_detector.cpp",
+      "lines": "1622-1657",
+      "behavior": "explicit geometry intersection initializes nearest to +/-lateral_search_range; 9m sides excluded and width fallback remains untrusted"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/narrow_passage_detector.cpp",
+      "lines": "3422-3433",
+      "behavior": "road entry requires trusted geometry for current and previous slice and same road_id"
+    },
+    {
+      "path": "ws/src/decision_planning/local_decision/src/narrow_passage_detector.cpp",
+      "lines": "3482-3517",
+      "behavior": "no trusted gate clears centerline and returns attributes only"
+    },
+    {
+      "path": "ws/src/local_path_planner/local_path_planner/src/local_path_planner.cpp",
+      "lines": "10385-10412",
+      "behavior": "empty centerline retains original plan; does not enter narrow fusion"
+    }
+  ],
+  "scope": "Recorded boundary coordinates + source/default/frozen installed configuration explain no_trusted_entry. No new runtime GetParameters for lateral range was captured; not an offline call of the production detector; correction and post-fix verification not performed."
+}

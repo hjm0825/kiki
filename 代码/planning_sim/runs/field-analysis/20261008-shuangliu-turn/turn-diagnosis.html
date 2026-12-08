@@ -1,0 +1,177 @@
+<div id="sl-turn-diagnosis">
+  <h2>双流 p_176 转弯：计划与实车对照</h2>
+  <div class="viz-row legend" aria-label="图例"></div>
+  <div class="plots">
+    <section>
+      <h3>路径平面图</h3>
+      <div class="spatial"></div>
+    </section>
+    <section>
+      <h3>10:07:00–10:07:24 转向过程</h3>
+      <div class="temporal"></div>
+    </section>
+  </div>
+  <div class="tooltip" role="tooltip" hidden></div>
+</div>
+
+<style>
+  #sl-turn-diagnosis { width: 100%; color: var(--foreground); }
+  #sl-turn-diagnosis h2 { margin-bottom: 8px; }
+  #sl-turn-diagnosis h3 { margin: 10px 0 4px; }
+  #sl-turn-diagnosis .plots { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+  #sl-turn-diagnosis section { min-width: 0; }
+  #sl-turn-diagnosis svg { width: 100%; display: block; }
+  #sl-turn-diagnosis .legend { gap: 12px; }
+  #sl-turn-diagnosis .series-toggle { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--foreground); padding: 4px; }
+  #sl-turn-diagnosis .swatch { width: 18px; height: 3px; display: inline-block; background: var(--series); }
+  #sl-turn-diagnosis .series-toggle[aria-pressed="false"] { opacity: .45; }
+  #sl-turn-diagnosis .axis text, #sl-turn-diagnosis .label { fill: var(--foreground); font-size: 12px; }
+  #sl-turn-diagnosis .axis path, #sl-turn-diagnosis .axis line { stroke: var(--border); }
+  #sl-turn-diagnosis .grid line { stroke: var(--border); stroke-opacity: .45; }
+  #sl-turn-diagnosis .grid path { display: none; }
+  #sl-turn-diagnosis rect[data-chart-frame] { fill: transparent; stroke: var(--border); }
+  #sl-turn-diagnosis .tooltip { position: absolute; pointer-events: none; background: var(--popover); color: var(--popover-foreground); padding: 7px 9px; border-radius: 6px; z-index: 2; }
+  @media (max-width: 720px) { #sl-turn-diagnosis .plots { grid-template-columns: 1fr; } }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(() => {
+  const root = document.getElementById("sl-turn-diagnosis");
+  const tooltip = root.querySelector(".tooltip");
+  const oldPlan = [
+    [101.8,345.2],[99.4,345.202],[61.75,343],[123.85,337],
+    [131.283,236.794],[131.325,229.232],[129.052,223.124],[129.101,187.438]
+  ];
+  const newPlan = [
+    [131.277,238.031],[131.325,229.232],[131.337,227.086],[128.224,223.721],
+    [133.93,228.559],[133.871,246.318],[133.435,337.541],[125.625,342.4],
+    [100,342.4],[85,343],[83,343],[61,343],[55,345.5],[61.86,337],
+    [85.535,337],[103.5,337],[125.341,337],[131.249,325.789],
+    [130.973,318.711],[131.139,262.994],[129,251],[129,233]
+  ];
+  const actual = [
+    ["10:06:50",131.255,234.705,-1.55102,-0.054],
+    ["10:06:55",131.255,234.587,-1.55054,-0.071],
+    ["10:07:00",131.275,232.844,-1.54869,-0.343],
+    ["10:07:01",131.289,232.054,-1.54864,-0.504],
+    ["10:07:02",131.295,231.211,-1.54982,-0.469],
+    ["10:07:03",131.302,230.452,-1.55285,-0.359],
+    ["10:07:04",131.305,229.749,-1.55436,-1.549],
+    ["10:07:05",131.303,229.197,-1.56083,-10.230],
+    ["10:07:06",131.272,228.676,-1.63114,-8.529],
+    ["10:07:07",131.200,228.121,-1.69544,-6.618],
+    ["10:07:08",131.127,227.703,-1.73573,-6.251],
+    ["10:07:09",131.027,227.303,-1.77194,-6.751],
+    ["10:07:10",130.951,227.012,-1.79764,-8.532],
+    ["10:07:11",130.860,226.655,-1.83124,-11.385],
+    ["10:07:12",130.772,226.428,-1.87255,-13.084],
+    ["10:07:13",130.667,226.188,-1.91974,-15.038],
+    ["10:07:14",130.527,225.864,-1.99172,-17.734],
+    ["10:07:15",130.278,225.358,-2.11005,-21.254],
+    ["10:07:16",129.924,224.929,-2.27929,-20.620],
+    ["10:07:17",129.540,224.665,-2.42767,-18.021],
+    ["10:07:18",129.219,224.414,-2.51897,-17.549],
+    ["10:07:19",129.013,224.337,-2.58192,-15.840],
+    ["10:07:20",128.848,224.241,-2.62500,-15.203],
+    ["10:07:21",128.667,224.143,-2.66845,-14.586],
+    ["10:07:22",128.494,224.068,-2.71518,-13.554],
+    ["10:07:23",128.397,223.965,-2.73948,-13.840],
+    ["10:07:24",128.368,223.968,-2.74602,0]
+  ].map((d, i) => ({time:d[0], x:d[1], y:d[2], yaw:d[3] * 180 / Math.PI, steer:d[4], sec:i < 2 ? i * 5 - 10 : i - 2}));
+
+  const series = [
+    {id:"old", label:"10:02 原始路径 → (129.101, 187.438)", color:"var(--viz-series-3)"},
+    {id:"new", label:"10:06 新路径 → (129, 233)", color:"var(--viz-series-2)"},
+    {id:"actual", label:"实车轨迹", color:"var(--viz-series-1)"}
+  ];
+  const visible = new Set(series.map(d => d.id));
+  const legend = d3.select(root.querySelector(".legend"));
+  series.forEach(s => {
+    const b = legend.append("button").attr("type","button").attr("class","series-toggle cursor-interaction")
+      .attr("aria-pressed","true").style("--series",s.color);
+    b.append("span").attr("class","swatch"); b.append("span").text(s.label);
+    b.on("click", () => { visible.has(s.id) ? visible.delete(s.id) : visible.add(s.id); b.attr("aria-pressed",visible.has(s.id)); drawAll(); });
+  });
+
+  function showTip(event, html) {
+    tooltip.hidden = false; tooltip.innerHTML = html;
+    const rr = root.getBoundingClientRect();
+    tooltip.style.left = `${event.clientX - rr.left + 10}px`; tooltip.style.top = `${event.clientY - rr.top + 10}px`;
+  }
+  function hideTip(){ tooltip.hidden = true; }
+
+  function drawSpatial() {
+    const host = root.querySelector(".spatial"); host.innerHTML = "";
+    const width = Math.max(320, host.clientWidth), height = Math.max(430, Math.min(610, width * .86));
+    const m={t:18,r:18,b:48,l:66}, innerW=width-m.l-m.r, innerH=height-m.t-m.b;
+    const svg=d3.select(host).append("svg").attr("viewBox",`0 0 ${width} ${height}`).attr("role","img").attr("aria-label","原始路径、新目标路径与实车在 p_176 附近的轨迹对照");
+    svg.append("title").text("原始路径、新目标路径与实车轨迹对照");
+    const g=svg.append("g").attr("transform",`translate(${m.l},${m.t})`);
+    const all=[...oldPlan,...newPlan,...actual.map(d=>[d.x,d.y])];
+    const x=d3.scaleLinear().domain(d3.extent(all,d=>d[0])).nice().range([0,innerW]);
+    const y=d3.scaleLinear().domain(d3.extent(all,d=>d[1])).nice().range([innerH,0]);
+    g.append("rect").attr("data-chart-frame","").attr("width",innerW).attr("height",innerH);
+    g.append("g").attr("class","grid").attr("transform",`translate(0,${innerH})`).call(d3.axisBottom(x).ticks(width<450?4:6).tickSize(-innerH).tickFormat(""));
+    g.append("g").attr("class","grid").call(d3.axisLeft(y).ticks(6).tickSize(-innerW).tickFormat(""));
+    g.append("g").attr("class","axis").attr("transform",`translate(0,${innerH})`).call(d3.axisBottom(x).ticks(width<450?4:6));
+    g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(6));
+    svg.append("text").attr("class","axis-title").attr("data-axis","x").attr("x",m.l+innerW/2).attr("y",height-8).attr("text-anchor","middle").text("X / m");
+    svg.append("text").attr("class","axis-title").attr("data-axis","y").attr("transform",`translate(16,${m.t+innerH/2}) rotate(-90)`).attr("text-anchor","middle").text("Y / m");
+    const line=d3.line().x(d=>x(d[0])).y(d=>y(d[1]));
+    if(visible.has("old")) g.append("path").datum(oldPlan).attr("fill","none").attr("stroke","var(--viz-series-3)").attr("stroke-width",2).attr("stroke-dasharray","7 5").attr("d",line);
+    if(visible.has("new")) g.append("path").datum(newPlan).attr("fill","none").attr("stroke","var(--viz-series-2)").attr("stroke-width",2.5).attr("d",line);
+    if(visible.has("actual")) {
+      g.append("path").datum(actual.map(d=>[d.x,d.y])).attr("fill","none").attr("stroke","var(--viz-series-1)").attr("stroke-width",3).attr("d",line);
+      g.selectAll("circle.actual").data(actual).join("circle").attr("class","actual").attr("cx",d=>x(d.x)).attr("cy",d=>y(d.y)).attr("r",3.5).attr("fill","var(--viz-series-1)")
+        .attr("tabindex",0).on("pointermove",(e,d)=>showTip(e,`${d.time}<br>位置 (${d.x.toFixed(3)}, ${d.y.toFixed(3)})<br>航向 ${d.yaw.toFixed(1)}°<br>转角指令 ${d.steer.toFixed(1)}°`)).on("pointerleave",hideTip).on("focus",(e,d)=>showTip(e,d.time)).on("blur",hideTip);
+    }
+    const marks=[
+      {x:128.224,y:223.721,label:"p_176",color:"var(--viz-series-4)",dy:18},
+      {x:129,y:233,label:"10:06 目标 (129,233)",color:"var(--viz-series-2)",dy:-9},
+      {x:129.101,y:187.438,label:"10:02 目标",color:"var(--viz-series-3)",dy:-9},
+      {x:129.924,y:224.929,label:"10:07:16",color:"var(--viz-series-1)",dy:-10}
+    ];
+    const mg=g.selectAll("g.mark").data(marks).join("g").attr("class","mark").attr("transform",d=>`translate(${x(d.x)},${y(d.y)})`);
+    mg.append("circle").attr("r",5).attr("fill",d=>d.color).attr("stroke","var(--background)").attr("stroke-width",2);
+    mg.append("text").attr("class","label").attr("x",7).attr("y",d=>d.dy).text(d=>d.label);
+  }
+
+  function drawTemporal() {
+    const host=root.querySelector(".temporal"); host.innerHTML="";
+    const data=actual.filter(d=>d.sec>=0), width=Math.max(320,host.clientWidth), height=Math.max(430,Math.min(610,width*.86));
+    const m={t:18,r:62,b:48,l:66}, innerW=width-m.l-m.r, innerH=height-m.t-m.b;
+    const svg=d3.select(host).append("svg").attr("viewBox",`0 0 ${width} ${height}`).attr("role","img").attr("aria-label","实车航向角与转角指令随时间变化");
+    svg.append("title").text("实车航向角与转角指令随时间变化");
+    const g=svg.append("g").attr("transform",`translate(${m.l},${m.t})`);
+    const x=d3.scaleLinear().domain([0,24]).range([0,innerW]);
+    const yaw=d3.scaleLinear().domain([-165,-85]).range([innerH,0]);
+    const steer=d3.scaleLinear().domain([-25,5]).range([innerH,0]);
+    g.append("rect").attr("data-chart-frame","").attr("width",innerW).attr("height",innerH);
+    g.append("g").attr("class","grid").attr("transform",`translate(0,${innerH})`).call(d3.axisBottom(x).ticks(width<450?4:6).tickSize(-innerH).tickFormat(""));
+    g.append("g").attr("class","grid").call(d3.axisLeft(yaw).ticks(6).tickSize(-innerW).tickFormat(""));
+    g.append("g").attr("class","axis").attr("transform",`translate(0,${innerH})`).call(d3.axisBottom(x).ticks(width<450?4:6).tickFormat(d=>`10:07:${String(d).padStart(2,"0")}`));
+    g.append("g").attr("class","axis").call(d3.axisLeft(yaw).ticks(6));
+    g.append("g").attr("class","axis").attr("transform",`translate(${innerW},0)`).call(d3.axisRight(steer).ticks(6));
+    svg.append("text").attr("class","axis-title").attr("data-axis","x").attr("x",m.l+innerW/2).attr("y",height-8).attr("text-anchor","middle").text("现场时间");
+    svg.append("text").attr("class","axis-title").attr("data-axis","y").attr("transform",`translate(16,${m.t+innerH/2}) rotate(-90)`).attr("text-anchor","middle").text("实车航向 / °");
+    svg.append("text").attr("class","axis-title").attr("data-axis","y").attr("transform",`translate(${width-8},${m.t+innerH/2}) rotate(90)`).attr("text-anchor","middle").text("转角指令 / °");
+    const yawLine=d3.line().x(d=>x(d.sec)).y(d=>yaw(d.yaw));
+    const steerLine=d3.line().x(d=>x(d.sec)).y(d=>steer(d.steer));
+    g.append("path").datum(data).attr("fill","none").attr("stroke","var(--viz-series-1)").attr("stroke-width",3).attr("d",yawLine);
+    g.append("path").datum(data).attr("fill","none").attr("stroke","var(--viz-series-5)").attr("stroke-width",2).attr("stroke-dasharray","5 4").attr("d",steerLine);
+    const annotations=[{sec:4,label:"开始明显转向"},{sec:16,label:"用户标记时刻"},{sec:23,label:"到达 p_176"}];
+    const ag=g.selectAll("g.annotation").data(annotations).join("g").attr("class","annotation").attr("transform",d=>`translate(${x(d.sec)},0)`);
+    ag.append("line").attr("y2",innerH).attr("stroke","var(--border)").attr("stroke-dasharray","3 4");
+    ag.append("text").attr("class","label").attr("x",d=>d.sec>20?-5:5).attr("y",14).attr("text-anchor",d=>d.sec>20?"end":"start").text(d=>d.label);
+    g.append("text").attr("class","label").attr("x",8).attr("y",innerH-28).attr("fill","var(--viz-series-1)").text("实车航向");
+    g.append("text").attr("class","label").attr("x",8).attr("y",innerH-10).attr("fill","var(--viz-series-5)").text("转角指令");
+    const overlay=g.append("rect").attr("data-chart-hit","").attr("data-chart-hover-overlay","cross-series").attr("width",innerW).attr("height",innerH).attr("fill","transparent");
+    const guide=g.append("line").attr("data-chart-hover-guide","").attr("y2",innerH).attr("stroke","var(--foreground)").attr("opacity",0);
+    overlay.on("pointermove",event=>{ const sec=x.invert(d3.pointer(event)[0]); const d=data[d3.bisector(v=>v.sec).center(data,sec)]; guide.attr("x1",x(sec)).attr("x2",x(sec)).attr("opacity",.35); showTip(event,`${d.time}<br>航向 ${d.yaw.toFixed(1)}°<br>转角指令 ${d.steer.toFixed(1)}°`); }).on("pointerleave",()=>{guide.attr("opacity",0);hideTip();});
+  }
+  function drawAll(){ drawSpatial(); drawTemporal(); }
+  new ResizeObserver(drawAll).observe(root);
+  drawAll();
+})();
+</script>

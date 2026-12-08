@@ -1,0 +1,1613 @@
+{
+  "original_sha256": "00d57496806cf1c5391cf7a8ad3d7a5679752438e3f10449290db044f69aecc7",
+  "current_sha256": "f839f260d41d322eaea9caceabc022b1e3c63b5eecae19e1a6368ce14c12b924",
+  "original_lines": 23,
+  "current_lines": 54,
+  "counts": {
+    "材料核对": 5,
+    "说明或要求": 6,
+    "运行验证": 52,
+    "范围外": 5,
+    "部分验证": 1,
+    "仅源码": 1,
+    "历史核验": 2
+  },
+  "items": [
+    {
+      "original_line": 3,
+      "current_line": 3,
+      "status": "材料核对",
+      "claim": "固定提交和测试日期有构建记录。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/sources/source-versions.json",
+          "line": null,
+          "label": "source-versions.json"
+        }
+      ]
+    },
+    {
+      "original_line": 7,
+      "current_line": 7,
+      "status": "说明或要求",
+      "claim": "报告范围、复现条件、现场访谈来源。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/outer.json",
+          "line": null,
+          "label": "outer.json"
+        }
+      ]
+    },
+    {
+      "original_line": 13,
+      "current_line": 13,
+      "status": "材料核对",
+      "claim": "主仓及四个子库身份和 528 要素地图已复核。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/sources/source-versions.json",
+          "line": null,
+          "label": "source-versions.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/maps.json",
+          "line": null,
+          "label": "maps.json"
+        }
+      ]
+    },
+    {
+      "original_line": 13,
+      "current_line": 13,
+      "status": "运行验证",
+      "claim": "重复服务取图并使用当次图，可从下一次取图恢复先前封路。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl",
+          "line": 133,
+          "label": "new-map-reopens"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/map-service/trace.jsonl",
+          "line": 46,
+          "label": "recover-map"
+        }
+      ]
+    },
+    {
+      "original_line": 13,
+      "current_line": 13,
+      "status": "运行验证",
+      "claim": "两种底盘分支和默认配置 20 均有实测。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/mixed-10-0/trace.jsonl",
+          "line": 12,
+          "label": "mixed"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/RoutePlannerConfigTest.xml",
+          "line": null,
+          "label": "RoutePlannerConfigTest.AcceptsDefaultConfiguration"
+        },
+        {
+          "path": "runs/g0/20261124/full-02/audit/诊断逐例报告.md",
+          "line": null,
+          "label": "诊断逐例报告.md"
+        }
+      ]
+    },
+    {
+      "original_line": 13,
+      "current_line": 13,
+      "status": "范围外",
+      "claim": "现场车型与 GP 参数配对沿用用户反馈，未取得对应车辆的固定版运行记录。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/inner.json",
+          "line": null,
+          "label": "inner.json"
+        }
+      ]
+    },
+    {
+      "original_line": 17,
+      "current_line": 17,
+      "status": "运行验证",
+      "claim": "真实地图服务与 GP、任务端互通；同节点、路段返回和近距或固定朝向分支有联测。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/station/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-05/rules/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        }
+      ]
+    },
+    {
+      "original_line": 17,
+      "current_line": 17,
+      "status": "运行验证",
+      "claim": "变换终点航向的样例路线相同，改变起步航向可影响阿克曼搜索；路段朝向、限制和方向有组装断言。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/orientation/trace.jsonl",
+          "line": 33,
+          "label": "goal-heading"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/ack-fail/trace.jsonl",
+          "line": 13,
+          "label": "opposed-yaw"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/Assembly.xml",
+          "line": null,
+          "label": "Assembly.ReverseGeometryLegacyTaskAndDirectionPermission"
+        }
+      ]
+    },
+    {
+      "original_line": 17,
+      "current_line": 17,
+      "status": "范围外",
+      "claim": "局部规划后的车辆朝向、到站上报和设备作业的现场终态。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/inner.json",
+          "line": null,
+          "label": "inner.json"
+        }
+      ]
+    },
+    {
+      "original_line": 21,
+      "current_line": 21,
+      "status": "说明或要求",
+      "claim": "接口表列名。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/outer.json",
+          "line": null,
+          "label": "outer.json"
+        }
+      ]
+    },
+    {
+      "original_line": 23,
+      "current_line": 23,
+      "status": "运行验证",
+      "claim": "Route 映射及输入字段、10/11/12/40 接受、201 拒绝、正常与 same_mode 输出。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/consumer/gp-interface-02/result.xml",
+          "line": null,
+          "label": "result.xml"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/orientation/trace.jsonl",
+          "line": 13,
+          "label": "unsupported-201"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 58,
+          "label": "normal-same-11"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/park-history/trace.jsonl",
+          "line": 12,
+          "label": "12-write"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/many-history/trace.jsonl",
+          "line": 12,
+          "label": "40-write"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/cdr-02/summary.json",
+          "line": null,
+          "label": "summary.json"
+        }
+      ]
+    },
+    {
+      "original_line": 24,
+      "current_line": 24,
+      "status": "运行验证",
+      "claim": "TSP 映射、开放排序、固定首个有效点；响应的两个路径位置列表和 ID 有库与服务记录。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/consumer/gp-interface-02/result.xml",
+          "line": null,
+          "label": "result.xml"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-numeric/TspLibrary.xml",
+          "line": null,
+          "label": "TspLibrary.ExpandsIntermediateNodesAndCostsOpenOrClosed"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 261,
+          "label": "tsp-start-filtered"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl",
+          "line": 192,
+          "label": "three-target-reordered"
+        }
+      ]
+    },
+    {
+      "original_line": 26,
+      "current_line": 26,
+      "status": "材料核对",
+      "claim": "服务类型均无独立业务故障码字段；消息定义和解码字段同时可查。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/interfaces.json",
+          "line": null,
+          "label": "interfaces.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/interfaces-01/interfaces.json",
+          "line": null,
+          "label": "interfaces.json"
+        }
+      ]
+    },
+    {
+      "original_line": 26,
+      "current_line": 26,
+      "status": "运行验证",
+      "claim": "安装态 C++ 方法可链接性与内层成功后旧故障保留。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/deployment/sdk-on-01/execution.json",
+          "line": null,
+          "label": "execution.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/shared-off-01/step-2.log",
+          "line": null,
+          "label": "step-2.log"
+        }
+      ]
+    },
+    {
+      "original_line": 30,
+      "current_line": 30,
+      "status": "说明或要求",
+      "claim": "类型表列名。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/outer.json",
+          "line": null,
+          "label": "outer.json"
+        }
+      ]
+    },
+    {
+      "original_line": 32,
+      "current_line": 32,
+      "status": "运行验证",
+      "claim": "10 对直线、采样折线和圆弧接入，方向宽度、吸附、拆边、同节点及后续规则组装。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-numeric/RoadGeometry.xml",
+          "line": null,
+          "label": "RoadGeometry.FiniteAsymmetricRoadAndBoundary"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/map-on-02/geometry/trace.jsonl",
+          "line": 12,
+          "label": "sample-continuous"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/map-on-02/geometry/trace.jsonl",
+          "line": 22,
+          "label": "arc-continuous"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-numeric/RoadGeometry.xml",
+          "line": null,
+          "label": "RoadGeometry.SnapUsesEuclideanDistanceAndNearestEndpoint"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/terminal/trace.jsonl",
+          "line": 12,
+          "label": "rule-normal"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 12,
+          "label": "same-before-history"
+        }
+      ]
+    },
+    {
+      "original_line": 33,
+      "current_line": 33,
+      "status": "运行验证",
+      "claim": "11 查历史，用最新 TF 处理最近点云；只封当前图的边，下一请求仍可恢复。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 23,
+          "label": "same-only-next-11"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/CloudTransform.xml",
+          "line": null,
+          "label": "CloudTransform.LatestMapFromBaseIgnoresMessageFrameAndTimeAndKeepsHighPoints"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 71,
+          "label": "other-obstacle"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 100,
+          "label": "clean-after-block"
+        }
+      ]
+    },
+    {
+      "original_line": 34,
+      "current_line": 34,
+      "status": "运行验证",
+      "claim": "12 的零、唯一、多个 park 与选到起点时的替代，后续规则可改终点；任务端行动 12 走缓存恢复。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 111,
+          "label": "park-none"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 121,
+          "label": "park-only"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 131,
+          "label": "park-start-and-other"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/park-rule/trace.jsonl",
+          "line": 12,
+          "label": "12-park-rule"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        }
+      ]
+    },
+    {
+      "original_line": 34,
+      "current_line": 34,
+      "status": "运行验证",
+      "claim": "时间种子初选、两轴严格 0.1 米阈值及下一候选回绕在实际停车输入中得到核对；分布未作为判断目标。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/thresholds-on-01/park-candidates/trace.jsonl",
+          "line": 22,
+          "label": "two-nonstart-parks-again"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/PlannerMethods.xml",
+          "line": null,
+          "label": "PlannerMethods.DirectParkingFallbackWhenStartIsAlsoPark"
+        },
+        {
+          "path": "ws/src/global_path_planner/route_planner/src/route_planner.cpp",
+          "line": 1531,
+          "label": "route_planner.cpp"
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 244
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 261
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 329
+        }
+      ],
+      "remaining": ""
+    },
+    {
+      "original_line": 35,
+      "current_line": 35,
+      "status": "运行验证",
+      "claim": "40 真实点列首位与 0.5 米筛点，点数、分段顺序、阿克曼首段约束、失败响应。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/reference/34-forward_request.yaml",
+          "line": null,
+          "label": "34-forward_request.yaml"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 164,
+          "label": "ordered-single"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/ack-fail/trace.jsonl",
+          "line": 47,
+          "label": "ack-corner-first-vs-next"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/tsp-to-route/trace.jsonl",
+          "line": 65,
+          "label": "disconnected-order-into-40"
+        }
+      ]
+    },
+    {
+      "original_line": 36,
+      "current_line": 36,
+      "status": "运行验证",
+      "claim": "过滤、输入不足、两点直返、三点排序及排序后另发 40。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 274,
+          "label": "tsp-all-filtered"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 284,
+          "label": "tsp-double-disconnected"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl",
+          "line": 192,
+          "label": "three-target-reordered"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/tsp-to-route/trace.jsonl",
+          "line": 22,
+          "label": "sorted-into-40"
+        }
+      ]
+    },
+    {
+      "original_line": 36,
+      "current_line": 36,
+      "status": "运行验证",
+      "claim": "TSP 内部搜索器默认底盘 10；对应一次实际种子的抽取记录和提案重放覆盖严格降本、等价及劣化条件。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-numeric/TspLibrary.xml",
+          "line": null,
+          "label": "TspLibrary.ClosedEqualCostDoesNotChangeVisitOrder"
+        },
+        {
+          "path": "ws/src/global_path_planner/route_planner/src/tsp.cpp",
+          "line": null,
+          "label": "tsp.cpp"
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log",
+          "label": "execute.log",
+          "line": 522
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log",
+          "label": "execute.log",
+          "line": 615
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/library/random-summary.json",
+          "label": "random-summary.json",
+          "line": null
+        }
+      ],
+      "remaining": ""
+    },
+    {
+      "original_line": 38,
+      "current_line": 38,
+      "status": "运行验证",
+      "claim": "差分和阿克曼的选边、首向、转角、可换向、平行边与普通倒车限速。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/mixed-10-0/trace.jsonl",
+          "line": 12,
+          "label": "mixed"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/mixed-10-0/trace.jsonl",
+          "line": 22,
+          "label": "mixed-ordered"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/parallel-10/trace.jsonl",
+          "line": 12,
+          "label": "parallel"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-numeric/SearchBounds.xml",
+          "line": null,
+          "label": "SearchBounds.AtStartAndTurnLimitsPassImmediatelyBelowLimitRejects"
+        }
+      ]
+    },
+    {
+      "original_line": 38,
+      "current_line": 38,
+      "status": "运行验证",
+      "claim": "动态起终点产生采样接驳，组装端有方向继承及速度观察。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/PlannerMethods.xml",
+          "line": null,
+          "label": "PlannerMethods.DynamicStartOrGoalCreatesSampledConnector"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/Assembly.xml",
+          "line": null,
+          "label": "Assembly.MapReverseSpeedFlagAndDynamicEndpointDirections"
+        }
+      ]
+    },
+    {
+      "original_line": 40,
+      "current_line": 40,
+      "status": "运行验证",
+      "claim": "两种规则可先后命中；普通与真实 40 的终点和必经点重算不同；中途接入或连通失败有回执。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/both-rules/trace.jsonl",
+          "line": 12,
+          "label": "both-match"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/terminal/trace.jsonl",
+          "line": 44,
+          "label": "rule-unmatched"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-05/rules/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-02/guards/report-02/README.md",
+          "line": null,
+          "label": "README.md"
+        }
+      ]
+    },
+    {
+      "original_line": 40,
+      "current_line": 40,
+      "status": "部分验证",
+      "claim": "终点规则的长度、命中先后和替换路线已运行验证。两类规则各选五条固定规则作全排列，第一命中项有错则直接返回失败。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/history/on-02/length/trace.jsonl",
+          "line": null,
+          "label": "trace.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/multi-rule-order/trace.jsonl",
+          "line": 12,
+          "label": "first-rule-per-family"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/both-rules/trace.jsonl",
+          "line": 12,
+          "label": "both-match"
+        },
+        {
+          "path": "ws/src/global_path_planner/route_planner/src/route_planner.cpp",
+          "line": 1212,
+          "label": "route_planner.cpp"
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/rules/off-02/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/rules/on-02/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": null
+        }
+      ],
+      "remaining": "同笔两类规则、两/三节点边界和指定五条的 120 种排列均已实测；任意地图和规则表没有穷举。"
+    },
+    {
+      "original_line": 44,
+      "current_line": 44,
+      "status": "运行验证",
+      "claim": "10 跨节点成功、同节点提前返回、11 使用先前历史和当前图；无历史对照及规则失败后历史仍可用。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 58,
+          "label": "normal-same-11"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 45,
+          "label": "same-after-normal"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 23,
+          "label": "same-only-next-11"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/missing/trace.jsonl",
+          "line": 26,
+          "label": "after-rule-failure-11"
+        }
+      ]
+    },
+    {
+      "original_line": 44,
+      "current_line": 44,
+      "status": "运行验证",
+      "claim": "新进程首次普通搜索成功但组装 GP8004，插入同节点请求后 11 可得到新路线；该失败序列已在两种模式实际运行。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/history/on-02/history/trace.jsonl",
+          "line": null,
+          "label": "trace.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-02/history/off-02/history/trace.jsonl",
+          "line": null,
+          "label": "trace.jsonl"
+        }
+      ]
+    },
+    {
+      "original_line": 48,
+      "current_line": 48,
+      "status": "运行验证",
+      "claim": "same_mode 成功、40 空路段失败、11 超时后实际转发 10；保留旧任务的状态入口有原调用方方法测试。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-05/rules/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-01/replan_state_test-runner.log",
+          "line": null,
+          "label": "replan_state_test-runner.log"
+        }
+      ]
+    },
+    {
+      "original_line": 49,
+      "current_line": 49,
+      "status": "运行验证",
+      "claim": "TSP 过滤 A 后实际返回 B 的位置配 A 的编号。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 241,
+          "label": "tsp-filter"
+        }
+      ]
+    },
+    {
+      "original_line": 49,
+      "current_line": 49,
+      "status": "仅源码",
+      "claim": "缺少所需目标 ID 的输入没有可定义的响应；没有用未定义行为推断服务输出。",
+      "evidence": [
+        {
+          "path": "ws/src/global_path_planner/route_planner/src/route_planner.cpp",
+          "line": 1890,
+          "label": "route_planner.cpp"
+        }
+      ]
+    },
+    {
+      "original_line": 50,
+      "current_line": 50,
+      "status": "运行验证",
+      "claim": "无图服务或超时、缺 TF、起/终点在图外，各自有故障与恢复观察；故障保存阶段及 TSP 后恢复旧值有对应记录。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/map-service/trace.jsonl",
+          "line": 15,
+          "label": "missing-map"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/map-service/trace.jsonl",
+          "line": 36,
+          "label": "slow-map"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/tf/trace.jsonl",
+          "line": 45,
+          "label": "missing-tf"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl",
+          "line": 73,
+          "label": "outside-lane-start"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/inputs/trace.jsonl",
+          "line": 84,
+          "label": "outside-lane-goal"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/invalid-init/trace.jsonl",
+          "line": 33,
+          "label": "init-fault-restored"
+        }
+      ]
+    },
+    {
+      "original_line": 54,
+      "current_line": 54,
+      "status": "材料核对",
+      "claim": "规划库的编译组成、依赖和 ROS 消息接口由正式构建输入核对。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/sources/implementation-files.json",
+          "line": null,
+          "label": "implementation-files.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/interfaces.json",
+          "line": null,
+          "label": "interfaces.json"
+        }
+      ]
+    },
+    {
+      "original_line": 54,
+      "current_line": 54,
+      "status": "运行验证",
+      "claim": "原生默认 OFF、裸 colcon 默认 ON、旧心跳日志、单 DEB 命名和无 Depends、安装态链接。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/deployment/observations.json",
+          "line": null,
+          "label": "observations.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/inspect-off-02/control.txt",
+          "line": null,
+          "label": "control.txt"
+        },
+        {
+          "path": "runs/g0/20261124/full-02/audit/诊断逐例报告.md",
+          "line": null,
+          "label": "诊断逐例报告.md"
+        }
+      ]
+    },
+    {
+      "original_line": 54,
+      "current_line": 54,
+      "status": "范围外",
+      "claim": "ARM、x86 实车安装和运行未获现场记录。本机的计时只适用于本机。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/audit/platform.json",
+          "line": null,
+          "label": "platform.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/measurements.json",
+          "line": null,
+          "label": "measurements.json"
+        }
+      ]
+    },
+    {
+      "original_line": 58,
+      "current_line": 58,
+      "status": "历史核验",
+      "claim": "前次 37 个固定提交离线用例及 27 份历史服务文件的计数、旧组的封路与恢复。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261123/gp-offline-04/result.xml",
+          "line": null,
+          "label": "result.xml"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/previous-service-files.json",
+          "line": null,
+          "label": "previous-service-files.json"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 58,
+      "status": "运行验证",
+      "claim": "首轮 OFF/ON 的 101 库例和每模式 132 请求；原始 CDR 逐字段比对。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/library/cases.json",
+          "line": null,
+          "label": "cases.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/cdr-02/summary.json",
+          "line": null,
+          "label": "summary.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/final-audit.json",
+          "line": null,
+          "label": "final-audit.json"
+        }
+      ]
+    },
+    {
+      "original_line": 62,
+      "current_line": null,
+      "status": "历史核验",
+      "claim": "旧报告中 12、40、筛点编号和同节点缺样例是当时状态。这四组现已实测。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/outer.json",
+          "line": null,
+          "label": "outer.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/park-rule/trace.jsonl",
+          "line": 12,
+          "label": "12-park-rule"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/terminal/trace.jsonl",
+          "line": 32,
+          "label": "rule-ordered-default-goal"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 241,
+          "label": "tsp-filter"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 58,
+          "label": "normal-same-11"
+        }
+      ]
+    },
+    {
+      "original_line": 62,
+      "current_line": 73,
+      "status": "范围外",
+      "claim": "特定车辆、现场安装包、设备最终处置没有当前版本验收证据。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/audit/platform.json",
+          "line": null,
+          "label": "platform.json"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 60,
+      "status": "说明或要求",
+      "claim": "更新后示例表的列名。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/outer.json",
+          "line": null,
+          "label": "outer.json"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 62,
+      "status": "运行验证",
+      "claim": "两种底盘正常与有序换向，速度和共端点不同权重边的实际差别。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/mixed-10-0/trace.jsonl",
+          "line": 12,
+          "label": "mixed"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/mixed-10-0/trace.jsonl",
+          "line": 22,
+          "label": "mixed-ordered"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/parallel-10/trace.jsonl",
+          "line": 12,
+          "label": "parallel"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 63,
+      "status": "运行验证",
+      "claim": "12 原请求目标 A、停车点 B，终点规则后回 A。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/park-rule/trace.jsonl",
+          "line": 12,
+          "label": "12-park-rule"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 143,
+          "label": "park-only-start"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 111,
+          "label": "park-none"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 64,
+      "status": "运行验证",
+      "claim": "TSP 过滤后 ID 错配、断图后交 40 失败，101/102 个同节点输入边界及恢复。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 241,
+          "label": "tsp-filter"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/tsp-to-route/trace.jsonl",
+          "line": 65,
+          "label": "disconnected-order-into-40"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl",
+          "line": 12,
+          "label": "101-equal-targets"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl",
+          "line": 22,
+          "label": "102-equal-targets"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl",
+          "line": 34,
+          "label": "after-empty-output"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 65,
+      "status": "运行验证",
+      "claim": "单边与累计权重达到阈值时，搜索与直接组装的故障有不同生产位置。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl",
+          "line": 12,
+          "label": "cost-below"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl",
+          "line": 23,
+          "label": "cost-at-sum"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl",
+          "line": 34,
+          "label": "cost-at-edge"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/library/suite-on-nodes/Assembly.xml",
+          "line": null,
+          "label": "Assembly.SingleBlockedEdge"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 66,
+      "status": "运行验证",
+      "claim": "近距、原地转向、空曲线与 11 超时转 10 均有真实任务端证据。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/station/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 67,
+      "status": "运行验证",
+      "claim": "38 次 SIGINT 最终心跳返回 false，两份 SDK 各有 18 个声明缺符号。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/deployment/shutdown-observations.json",
+          "line": null,
+          "label": "shutdown-observations.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/sdk-on-01/missing-link.log",
+          "line": null,
+          "label": "missing-link.log"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/sdk-off-02/missing-link.log",
+          "line": null,
+          "label": "missing-link.log"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 71,
+      "status": "运行验证",
+      "claim": "关键顺序、当前图/点云选路及真实 40 被规则替换点列，均有完整回执。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl",
+          "line": 58,
+          "label": "normal-same-11"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-05/rules/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 73,
+      "status": "材料核对",
+      "claim": "原报告遗漏的代价、平行边、分阶段权重和构建默认值已回写。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/inventory/pretest/outer.json",
+          "line": null,
+          "label": "outer.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/extended-on-02/parallel-10/trace.jsonl",
+          "line": 12,
+          "label": "parallel"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl",
+          "line": 23,
+          "label": "cost-at-sum"
+        },
+        {
+          "path": "runs/g0/20261124/full-01/deployment/observations.json",
+          "line": null,
+          "label": "observations.json"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 75,
+      "status": "运行验证",
+      "claim": "固定版本 40 米场景的规划链已联测，场景两端调用被记录。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl",
+          "line": null,
+          "label": "events.jsonl"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 75,
+      "status": "范围外",
+      "claim": "整车自然到达和停稳退出 GP 验收；此前三个录包只证明历史版本。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-01/physical/historical-bags.json",
+          "line": null,
+          "label": "historical-bags.json"
+        },
+        {
+          "path": "runs/g0/20261124/full-02/physical/README.md",
+          "line": null,
+          "label": "README.md"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 79,
+      "status": "说明或要求",
+      "claim": "用户确认统一出报告、展示代码覆盖率和逐项核查、只验 GP。",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/README.md",
+          "line": null,
+          "label": "README.md"
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 83,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "新进程第一次普通规划在组装阶段报 GP8004，随后发同节点请求，再发类型 11，仍然搜索成功。即使前一笔没有给任务端返回路线，搜索阶段也可能已经写入有效历史。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/history/off-02/history/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": 44
+        },
+        {
+          "path": "runs/g0/20261124/full-02/history/on-02/history/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 85,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "诊断开启时，空 TSP 的本次故障为 GP2008。如果此前模块正常，健康仍为 OK；如果此前 Route 已有 GP3002，最新故障快照会显示 GP2008，健康仍为 DEGRADED，活动问题仍是 3002。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/full-02/audit/诊断逐例报告.md",
+          "label": "诊断逐例报告.md",
+          "line": 25
+        },
+        {
+          "path": "runs/g0/20261124/full-02/audit/streams.json",
+          "label": "streams.json",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 87,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "起终点分属两个动态接驳区时，终点的接入路段可能从起点区域出发。实测起终坐标相同，仅增加起点区域，末段起点就从终区的 p_2 改为起区的 p_0。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/service/off-01/dynamic/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/service/on-01/dynamic/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 89,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "遇障请求返回同节点成功，或因起点脱图失败时，公开重规划标志仍可能为 true。本例再发普通同节点请求标志仍在，随后普通跨节点成功才清除。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/service/sdk-off-01/step-2.log",
+          "label": "step-2.log",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/service/sdk-on-01/step-2.log",
+          "label": "step-2.log",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 91,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "规则文件能加载，并不保证插入点有效。实测 2-1+wrong 启动通过，实际命中终点规则时才报 GP7002；2-1+3 后附文字仍可能按插点 p_3 执行。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/service/on-01/grammar/gp.log",
+          "label": "gp.log",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/service/on-01/blank-add/gp.log",
+          "label": "gp.log",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 93,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "scene_epoch 的参数类型错误会使扩展故障快照缺失。本例普通规划仍返回两段路线，类型 201 的旧业务日志仍记录 GP2004。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/service/observations.json",
+          "label": "observations.json",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 95,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "圆弧地图通过校验时，端点距弧心仍可能和声明半径不一致；本例投影结果按声明半径计算。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/core/gcov-off-03/cases.jsonl",
+          "label": "cases.jsonl",
+          "line": 35
+        },
+        {
+          "path": "runs/g0/20261124/source-03/core/gcov-on-03/cases.jsonl",
+          "label": "cases.jsonl",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 97,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "对同一个节点再次加载配置，本例返回 GP2011。规则数组已清空，前次文件路径仍保留。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/core/gcov-off-03/cases.jsonl",
+          "label": "cases.jsonl",
+          "line": 54
+        },
+        {
+          "path": "runs/g0/20261124/source-03/core/gcov-on-03/cases.jsonl",
+          "label": "cases.jsonl",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 99,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "中点拆边时，普通边的权重按比例分摊；达到禁行门槛 10,000,000 的边拆开后，两条子边都保留原禁行权重。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/core/edges-off-01/cases.jsonl",
+          "label": "cases.jsonl",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/core/edges-on-01/cases.jsonl",
+          "label": "cases.jsonl",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 101,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "直接复用同一个 TSP 库对象，单点调用可返回新点序，同时保留前一笔的展开数组。ROS 服务逐笔创建求解对象；该复用现象在直接库调用中测得。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/library/deb-off-01/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/library/deb-on-01/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 103,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "打包回执中的源码指纹清单和源码压缩包可包含不同文件。本次测试中，临时 deb_tmp 文件被排除在源码包外，但其指纹仍在 JSON 中。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/delivery/python-03/package-check.json",
+          "label": "package-check.json",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 105,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "有序规划首段成功、第二段断路的 SDK 对照中，两种底盘最终均返回空路径和 GP5003。阿克曼对象内部仍保留已选中的首段，不能把这条内部记录当作本次成功返回的路线。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/library/gcov-off-02/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/library/gcov-on-02/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 107,
+      "section": "第三层源码复验补充",
+      "status": "说明或要求",
+      "claim": "第三层保留其余逐项发现和缺少的运行证据。按编号可查入口、条件、状态变化、输出、原始回执及重跑入口。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/source-03/inventory.md",
+          "label": "inventory.md",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/source-03/README.md",
+          "label": "README.md",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 109,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "普通规划在规则改道前写入历史。实测返回路线走 C，进程里仍保存最初经过 A 的索引。同节点请求保留该历史。下一笔 11 通过历史检查后在新地图选中 DIRECT，并更新历史。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 750
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 779
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 828
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 901
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 111,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "将 d_line 从 0 改成 7.25，其他输入相同，两种配置下进入、离开动态区的路线和业务字段分别保持一致。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/service/dline-deb-off-01/comparison.json",
+          "label": "comparison.json",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/dline-deb-on-01/comparison.json",
+          "label": "comparison.json",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/node/on-03/launch/launch.jsonl",
+          "label": "launch.jsonl",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 113,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "阿克曼有序点列末尾重复同一节点时，在这张没有该节点自环的图上，已走通首段仍会整笔返回空路径和 GP8003。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/library/deb-on-02/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": 37
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/library/gcov-on-01/trace.jsonl",
+          "label": "trace.jsonl",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 115,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "动态区接驳会再次校验已经修改的地图。相同原图和目标位置，正常姿态可规划；本次非单位四元数在生成动态节点后报 GP3004。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 648
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 678
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 117,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "排序服务内部实际使用底盘 10 的搜索器。对一次运行按实际时间种子重放，观测到等价、较差和改进提案，可逐步核对严格降本规则。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log",
+          "label": "execute.log",
+          "line": 522
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/library/watch-on-02/execute.log",
+          "label": "execute.log",
+          "line": 615
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/library/random-summary.json",
+          "label": "random-summary.json",
+          "line": null
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 119,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "停车候选按 X、Y 两轴分别判断。一个轴恰好相差 0.1 米时保留该候选；两轴都小于 0.1 米时才跳到下一项。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 244
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 261
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/service/deb-on-03/execute.log",
+          "label": "execute.log",
+          "line": 329
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 121,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "发布中途中断时，固定目录中的源码包、JSON 和 DEB 可能属于不同次构建。受控试验在最后一次替换前中断，留下新版源码包、新版 JSON 和旧版 DEB。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/delivery/trial-05/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": 52
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/delivery/trial-05/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": 54
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/delivery/trial-05/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "original_line": null,
+      "current_line": 123,
+      "section": "第三层源码复验补充",
+      "status": "运行验证",
+      "claim": "每种规则都按配置顺序使用第一条命中项。实测五条规则的所有排列中，即使下一项能成功规划，只要先命中的项引用了缺失节点，就以 GP7002 结束。",
+      "remaining": "",
+      "evidence": [
+        {
+          "path": "runs/g0/20261124/gaps-04/rules/off-02/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": null
+        },
+        {
+          "path": "runs/g0/20261124/gaps-04/rules/on-02/observed.jsonl",
+          "label": "observed.jsonl",
+          "line": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+id	source	entry	condition	state	output
+HDR-1	route_planner/include/route_planner/route_planner.h:135	RoutePlanner::Params	独立构造公开配置结构	内置 glog、底盘、距离、速度与规则字符串默认值	读取该对象可见 d_line=3，底盘20，五条规则和文件名为空
+HDR-2	route_planner/include/route_planner/route_planner.h:86	replanRuler / PathRuler	构造两个公开规则结构并填写相邻边或终点条件	各保存三个独立字符串	调用方可读回边对或目标/检查点和插入点
+HDR-3	route_planner/include/route_planner/route_planner.h:437	load_parameters_ / init_glog_ / params_	私有声明与正式八个编译文件	没有这两个方法的定义或调用，私有 params_ 没有在实现中读取	实际初始化使用 RoutePlannerConfig 和节点参数，不能按此私有接口另算一次规划功能

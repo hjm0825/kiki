@@ -1,0 +1,83 @@
+{
+  "work": "/tmp/g0-bare-32ht8a__",
+  "env": {
+    "ROS_VERSION": "2",
+    "ROS_PYTHON_VERSION": "3",
+    "PWD": "/home/leador/planning_sim-A",
+    "HOME": "/tmp/g0-bare-32ht8a__",
+    "AMENT_PREFIX_PATH": "/tmp/g0-install-on-j3uucz0b/opt/ros/humble:/opt/ros/humble",
+    "PYTHONPATH": "/tmp/g0-install-on-j3uucz0b/opt/ros/humble/local/lib/python3.10/dist-packages:/tmp/g0-install-on-j3uucz0b/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages",
+    "SHLVL": "0",
+    "LD_LIBRARY_PATH": "/tmp/g0-install-on-j3uucz0b/opt/ros/humble/lib:/opt/ros/humble/lib:/opt/ros/humble/lib/x86_64-linux-gnu",
+    "ROS_LOCALHOST_ONLY": "1",
+    "PATH": "/opt/ros/humble/bin:/usr/local/bin:/usr/bin:/bin",
+    "ROS_DISTRO": "humble",
+    "_": "/usr/bin/env",
+    "CMAKE_PREFIX_PATH": "/tmp/g0-install-on-j3uucz0b/opt/ros/humble:/opt/ros/humble",
+    "OMP_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ROS_LOG_DIR": "/tmp/g0-bare-32ht8a__/ros",
+    "CMAKE_BUILD_PARALLEL_LEVEL": "2"
+  },
+  "steps": {
+    "launch-show-args": {
+      "argv": [
+        "ros2",
+        "launch",
+        "route_planner",
+        "route_planner.launch.py",
+        "--show-args"
+      ],
+      "exit": 0,
+      "overrides": {}
+    },
+    "conflict": {
+      "argv": [
+        "cmake",
+        "-S",
+        "/tmp/g0-native-on-xohx5o60/ws/src/global_path_planner/route_planner",
+        "-B",
+        "/tmp/g0-bare-32ht8a__/conflict",
+        "-DENABLE_MODULE_DIAGNOSTICS=OFF"
+      ],
+      "exit": 1,
+      "overrides": {
+        "ENABLE_MODULE_DIAGNOSTICS": "ON"
+      }
+    },
+    "invalid-env": {
+      "argv": [
+        "cmake",
+        "-S",
+        "/tmp/g0-native-on-xohx5o60/ws/src/global_path_planner/route_planner",
+        "-B",
+        "/tmp/g0-bare-32ht8a__/invalid"
+      ],
+      "exit": 1,
+      "overrides": {
+        "ENABLE_MODULE_DIAGNOSTICS": "invalid"
+      }
+    },
+    "colcon": {
+      "argv": [
+        "colcon",
+        "--log-base",
+        "/tmp/g0-bare-32ht8a__/log",
+        "build",
+        "--base-paths",
+        "/tmp/g0-native-on-xohx5o60/ws/src/global_path_planner/planning_fault",
+        "/tmp/g0-native-on-xohx5o60/ws/src/global_path_planner/route_planner",
+        "--build-base",
+        "/tmp/g0-bare-32ht8a__/build",
+        "--install-base",
+        "/tmp/g0-bare-32ht8a__/install",
+        "--parallel-workers",
+        "2",
+        "--cmake-args",
+        "-DBUILD_TESTING=OFF"
+      ],
+      "exit": 0,
+      "overrides": {}
+    }
+  }
+}

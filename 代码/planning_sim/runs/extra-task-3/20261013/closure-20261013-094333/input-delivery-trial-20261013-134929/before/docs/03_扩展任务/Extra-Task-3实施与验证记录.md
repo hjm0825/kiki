@@ -1,0 +1,168 @@
+# Extra Task 3 实施与验证记录
+
+日期：2026-10-12。状态：**仿真侧实现及主要联机验证完成；ET3尚未正式关闭**。
+
+用户已批准 ET3A 第11节读取／预览／应用、不可变道路版本及场景绑定方案。左右数量可不同、宽度共用，按原公式 `(左数量+右数量+1)×共用宽度` 生成；全图初始 1/1/1.5，总宽4.5米。取消体积厚度要求，采用标准可见、可碰撞、可承载路面。没有修改原生消息、地图解析、GP、move_base 或 LP 业务算法，没有自动加宽或补偿规划结果。
+
+## 实现与使用
+
+RViz「地图/道路」增加道路配置区：读取当前道路，点击道路或选择稳定edge ID，编辑左右数量与共用宽度，预览候选，再应用。交叉点提供候选选择；撤销候选重新读取活动值。输入无效或编辑发生变化时撤销旧候选；黄色边界属于候选，只有协调器完成实际世界／地图身份回读与提交后才显示新活动值。首次全图初始化为显式选项；旧地图默认值不会被读取操作静默改变。
+
+新增接口限 `carla_sim_msgs` 的 GetRoadConfiguration、PreviewRoadConfiguration、ApplyRoadConfiguration 和 RoadSegmentConfig。SimStatus增加道路bundle/world身份。配置保存于 `maps/imports/et3-<内容身份>/`：原始source.json、完整road_config.json、派生effective.json、roads.xodr、geometry.json、audit.json、map_manifest.json。原JSON字节保留，原字段中仅修改左右数量与共用宽度，其他业务属性保留。bundle身份包含来源、配置、有效图、世界、几何、变换和生成参数；活动指针附带身份必须与manifest一致。
+
+复用 MapSwitchSupervisor 的停稳门、停数据面、重建world、重启消费者、真实就绪核验、提交及失败回滚。运行时仍是唯一tick owner。CARLA实际OpenDRIVE hash、地图服务实际原字段与场景代次共同参与就绪判断。路面启动增加轮胎底部与速度连续稳定回读；这是物理承载安全检查，不是原生规划的窄路拒绝能力。
+
+ET3场景保存schema v3绑定精确道路bundle/world；旧v1/v2继续可读，旧场景不批量改写，不自动跨道路版本套用位置。错误世界在停止数据面前以操作FAILED拒绝；服务accepted只代表排队，不代表已应用。
+
+## 几何实现与限制
+
+LineString按原线段，Bezier使用有中心位置误差上界的分段三次曲线；非派生连接中心位置误差控制0.005米。正反完全重合控制点共享物理道路，规范方向只交换一次两侧空间，冲突配置拒绝。OpenDRIVE技术车道不改变业务通行方向。生成参数：vertex_distance=0.25、max_road_length=10、wall_height=0、additional_width=0、smooth_junctions=false；无背景承载平面。
+
+当前生成器 `native-lanes-cubic-v2-endpoint-bridges`。双流212条边、530个几何片段；36条明确记录的节点—原几何端点连接段，其中5处偏差超过0.05米。连接段保留原节点及原控制点，范围与参考方向记录于geometry.json。原始断口射线发现66/105处无路面，修复后同位置105/105命中；不覆盖或抹掉原失败证据。
+
+双流16条边共28条内侧偏移折返风险记录。完整部分共线、近切线重复、多路交叉的连续几何边界，以及所有急弯的动态扫掠尚未全部验收。全图采样通过只证明采样位置承载面存在，不等于每个路口连续覆盖或所有原生任务可通行。几何文件的physical_validation保留PENDING，不因程序生成成功改为PASS。
+
+## 要求—实现—证据
+
+证据根：`runs/extra-task-3/20261012/implementation/`；原始运行日志：`log/startup-20261012-161823/`、`log/startup-20261012-165118/`。
+
+| 要求 | 验证及证据 | 结论边界 |
+| --- | --- | --- |
+| 原字段、非对称、反向 | ET3A native-width-1；live-unequal-1、drive-straight-3 | 原map/GP正反交换；非对称2/1/1.5经move_base嵌入NavLimit到真实LP订阅与轨迹，3次原生任务成功；未改原算法 |
+| UI预览／撤销／非法输入 | ui-preview-2/result.json、road-preview.png | 安装态后端与离屏面板验证，尚需现场视觉确认 |
+| 原生宽度物理路面 | physical-full-3、physical-original-1、width-rays-final.json | 两图4452/2331个采样命中；孤立l_118左右实测2.25/2.275米，采样分辨率0.025米，满足0.05米偏差；非全边界证明 |
+| 直线、弯道、跨缝 | drive-straight-3、drive-curve-1、drive-seam-1 | 每类3次原生任务成功；均观察零CollisionEvent，保留真实物理采样及原生输出；仅这些代表路线 |
+| 断口连接段 | endpoint-gap-rays.json、endpoint-gap-rays-v2.json、drive-bridge-1 | 原失败保留，105点复测通过；l_239→b_252连接段3次通行，无碰撞或掉落 |
+| 实际应用／版本一致 | live-config-1、live-readback-1、live-unequal-1、live-geometry-1 | 初次提交成功但第一观察器发现超时，独立回读通过；同地图不同配置／相同配置不同世界均真实切换，旧epoch拒绝 |
+| 实际失败回滚 | live-rollback-1 | 0/0/0.1候选真实启动承载失败，协调器超时后恢复原world/bundle/epoch并就绪；未把这一物理门归为原GP能力 |
+| v3保存恢复与错误世界 | live-scene-v3-2 | 真实位置回读误差<0.1米、相同map/vehicle/goal往返、epoch一致、错误世界操作FAILED且不改变活动版本 |
+| ET1回归 | live-maps-roundtrip-1 | 原图111边→双流212边→ET3全图4.5米，地图服务回读与clock不回退；不代替所有历史ET1用例 |
+| 资产保护 | asset-review.json | 对757项基线核对；仅批准的仿真侧包／活动指针有变化，受保护原生源码及原图无意外变化 |
+| 回归／构建 | python-regression-final.xml、build-all-1/2/3.log、panel-tests-1.log | 206项Python、4项RViz C++测试通过；3包构建及后续适配器／面板重建通过 |
+
+## 失败与未关闭事项
+
+1. `drive-straight-2`原生任务未移动，tracker报告横向偏差，最终取消。观察器在物理位姿尚未回读时启动任务，后续遵循真实odom匹配后3次成功；未证明第一轮唯一根因，不以重跑覆盖原失败。
+2. `live-scene-v3-1`把accepted误当完成，错误世界实际异步FAILED；观察器修为等待终态后第二轮通过，生产语义未改变。physical-full-1/2、drive-straight-1及Python回归第二轮的探针问题均保留原文件。
+3. 急弯折返、全部路口／宽度过渡、部分重合及真实反向行驶仍需专项验收；旧GP反向回读不能代替反向动态全链。late Marker已单独验证（873个Marker、18951个点）；完整显示性能回归未以本轮换图替代。
+4. 用户已确认修订后CARLA看清、RViz「地图/道路」页能切换（见末尾现场确认）。点击交叉路段候选等其余人工交互验收仍未由此确认；离屏截图仅证明面板可读。
+
+因此本记录不宣称ET3全量验收通过，也不推进ET4。没有Git提交／推送、系统依赖升级或原算法扩展。
+
+## 恢复与复现
+
+源码恢复点 `implementation/before/`，文档更新前备份 `implementation/before-document-update/`；只对照差异恢复，禁止覆盖用户先前已有修改。旧地图和所有ET3候选版本保留。
+
+当前正常会话为 `log/startup-20261012-165118/`，活动双流默认道路bundle `e98dec7b2f68f7f87d31c937d5ecd59a71ebb5440e39418431653e28454aa09d`，212条边均1/1/1.5。所有测试脚本和各轮script-used.py保留。服务／行驶探针会改变场景或地图，不应在用户活动任务中直接重跑；只读宽度／断口采样不会tick或控制actor。最终状态以独立交付回读为准。
+
+
+## 用户显示反馈后的修订与最终会话
+
+用户反馈RViz只看到一小段黄色道路，CARLA看似灰色且不会调整视角，故当时现场视觉验收记为未通过。实查旧CARLA相机距车辆约430米；移动相机后可见真实路面，同时发现原OpenDRIVE标线显示断续。当前运行时在ET3启动时仅初始化一次车辆附近俯视角，之后不覆盖用户自由调整；独立黄色业务中心线显示复用同一有效图，1秒更新、1.2秒过期，不增加actor/tick owner，不改变碰撞网格、宽度或规划输入。双流显示分段1816条，准备约0.03秒；显示叠加不能替代物理路面验收，也不宣称原生OpenDRIVE标线已修复。
+
+RViz新增「查看全图」「定位所选路段」，根据当前已读取几何设置map参考系和视野；中心线显示宽度随视野调整以保持可读，显示线宽不代表物理道路宽度。两按钮均在真实RViz操作并截图确认：`rviz-whole-map-visible.png`、`rviz-selected-road-final.png`。当前留在全图视角。此前点击无法确认是自动操作只设置焦点、没有通过窗口管理器把窗口置前所致，修正自动操作后验证成功，不归因为RViz程序故障。
+
+用户布局已通过GUI另存到 `rviz-before-visual-reload.rviz`，最终会话重新加载了该快照，没有覆盖原s7_operator.rviz。CARLA最终截图为 `carla-delivery-view.png`。最终会话：`log/startup-20261012-174629/`；`delivery-readback/result.json`验证212条原生宽度字段与实际world一致，`delivery-physical-state.json`验证epoch1、EDITABLE/IDLE、无控制lease、实际油门0／制动1、轮胎底部近z0。活动道路仍是前述双流4.5米默认bundle。
+
+显示修订后206项Python回归通过（python-visual-1.xml），两包及面板后续构建通过（build-visual-1/2.log），面板回归通过（panel-tests-final-2.log）；drive-visual-1在显示更新运行期间重复3次短直线任务成功，零碰撞和掉落。panel-tests-final.log误从工程根发现恢复快照中的重复包，未执行有效测试，保留失败；第二轮限定ws/src后通过。第一次显示重启早于旧DDS节点消失，被正常入口拒绝，launcher-visual.log保留；后续先确认旧节点退出再启动。截图工具的图形库／窗口激活诊断不计为产品验收通过。
+
+### 急弯任务未关闭，不能改判成功
+
+`drive-acute-1`选择了长32米的b_147，.1到.9区间在90秒观察结束时仍跟踪，取消后记为失败；这一用例不足以证明急弯算法不可行。`drive-acute-2`改为长约4.18米的b_278，车辆近终点停住、零碰撞、无掉落，但90秒内未返回成功，自动任务结果仍CANCELED／NOT PASSED。原始证据：`log/startup-20261012-165118/tasks/s8-7-1791796343570-16/`。
+
+取消前录包回读（`drive-acute-2/before-cancel-chain-readback.json`）显示LP正常命令0、轨迹速度0.1m/s；车辆到LP终点距离0.173993m，沿终点方向投影-0.081592m。现有tracker_core的越过终点0.08m停车条件成立，而tracker_node要求距离≤0.15m才回报到点，形成停车但不反馈成功的状态。未修改跟踪器、放宽到点阈值、伪造成功或归咎于原生GP/LP停止输出。后续须针对这一仿真跟踪器边界单独设计和验证；本轮ET3不关闭。
+
+### 查看与操作
+
+RViz在「地图/道路」页先点「读取当前道路／撤销候选」，再用「查看全图」或选边后点「定位所选路段」。绿色显示业务中心线，黄色显示所选候选边界。CARLA现在默认可见车辆附近路面；窗口中的W/S前后、A/D左右、Q/E控制升降，鼠标拖动控制朝向。按键以本机 `vendor/carla-0.9.16/CarlaUE4/Config/DefaultInput.ini` 为准；官方[0.9.16观察相机说明](https://carla.readthedocs.io/en/0.9.16/tuto_first_steps/#spectator-navigation)列出了鼠标与移动操作（其中Q/E方向文字与本机输入配置存在差异，故不混用方向说明）。
+
+### 用户现场确认（2026-10-12）
+
+用户针对修订后实际窗口回复：“CARLA 看清了，RViz 也能切换”。据此记录CARLA车辆／路面可辨认、RViz「地图/道路」页切换通过。该确认不扩展为全部道路编辑交互、复杂几何或动态任务通过；急弯到点反馈及上述专项验收仍未关闭，ET3状态保持开放。
+
+
+## 2026-10-13 关闭验收进行中（ET3仍开放）
+
+证据根：`runs/extra-task-3/20261013/closure-20261013-094333/`。用户已确认跟踪器修复、新版重验、普通路段几何偏差≤0.05m、四项候选预算，以及静态通过后可试用/物理验收PENDING语义，批准见`approval.json`及项目契约。当前不得把试用应用成功当ET3通过。
+
+### 已实施与检查
+
+生成器v3把原先插入主路planView的短连接改成独立同平面派生道路，保持原业务控制点和端点切线。预算包含连接段、拟合控制点的含宽跨度及实际UTF-8字节；超限明确拒绝。切线解析检查与33点曲率采样并用；独立审查发现微负判别式重根遗漏，已增加导数顶点候选并按完整向量范数复核，反例成为回归。
+
+跟踪器成功仍需≤0.15m、≤8°、实际速度≤0.005m/s连续1秒；越界/近点制动而不满足成功时明确FAILED/FAULT。前一帧只用于严格时序/新鲜度门内跟踪，不能独立证明到点或取消；未来停止帧立即制动，最新移动证据清停稳计时。SceneManager拒绝迟到任务结果改写已有失败/自动恢复控制。lookahead降至0.5m，不改原生算法。
+
+界面使用“试用应用道路”，说明物理验收待完成；`road-ui-probe-1`验证读取、预览、非法编辑使候选失效、撤销及实际离屏呈现，未替代全部实际鼠标选边/路口消歧验收。
+
+### 安装态纠正（必须按版本归属）
+
+`adapter-regression-9`的256项是在源码优先路径运行；此前安装为复制副本，最近前帧终态安全修复和切线解析拒绝未装入旧真实会话。`adapter-regression-10`明确从旧安装导入得到6失败，原失败保留。`build-final-2`重新构建适配器后，`installed-source-hashes-final-2.json`核对全部28个Python实现源/安装字节一致；`adapter-installed-regression-11`真实安装态257项通过。正常入口重启至`log/startup-20261013-110039/`后独立物理重验。旧探针记录的源码hash不是进程加载指纹，不能用来宣称最终代码已联机验收。
+
+### 物理结果与未通过项
+
+旧v2全图37476个射线中87未命中；v3相同矩阵仍有5个精确端面未命中，全部在0.1mm向内有路面支持。`surface-matrix-2`仍是FAILED，不篡改为零缺面；`endpoint-precision-2`只证明有限端面数值边界。`geometry-boundary-1`普通区1312个实际边界样本在±0.05m内通过；折返、节点和重叠区域事先单列，未证明连续全图边界。
+
+`acute-calibration-4`急弯三次、`asymmetric-reverse-drive-2`已允许双向的l_104非对称反向三次原生任务成功，归属于旧安装版本，最终安全版本须单独重验。原l_53不允许所试反向，GP6004真实拒绝；未改方向或用测试补规划能力。另一宽度过渡路由经过原生反向车行路径，前向执行器不支持，失败保留。
+
+`transition-drive-2`原生任务成功但观察器仅取has_curve=True漏掉后续NavLimit，报告保留失败；修正为所有NavLimit更新后`transition-drive-3`宽度链与原生到点成功，身体角点路面缺失使物理失败。只读`seam-grid-1`1616个射线40未命中，b_26/l_47共节点附近约1–9mm空隙可复现。`transition-ray-diagnostic-1`由旧轮位置重建yaw，明确不是原角点精确重放；新探针记录角点XY/hits/frame。
+
+独立审查发现承载探针只按z计命中可能把车辆自身误作道路；新版明确只接受已确认生成路面NONE/Road标签，排除Car并保留原始命中。旧布尔承载证据不能代替排除车辆命中的重验。轮位置减名义半径是高度代理，不是直接接触力/轮胎悬空状态；CARLA 0.9.16源码GetVehiclePhysicsControl返回wheel Location与Radius，未提供该API的接触力判据。不能单凭这些代理宣称连续轮胎接触已证明。
+
+新接缝连接几何方案见`junction-seam-repair-proposal.md`，已按AGENTS第5节提交用户确认，未确认前不实施。两图完整复杂几何、专项动态/三次接缝重验、现场交互和最终交付负向/身份回读仍待完成；ET3保持开放。
+
+
+### 最终安装版追加实测
+
+`acute-final-installed-1`三次原生急弯SUCCEEDED，182个任务内物理采样均有排除车辆命中的四轮/四角路面；轮底名义代理最大绝对值≤0.000425m，原始碰撞0。该报告绑定双流非对称l_46活动world 99f60f...及已核对安装版本；不是旧默认world的整图复验。
+
+`original-map-apply-final-1`另一原图111边由正式导入/候选应用完成，原生图及配置一致、clock单调。`original-surface-final-1`20907个实际路面射线0缺面，含全部10条OFFSET_FOLD边1%步长采样；`original-boundary-final-1`普通区1207个±0.05m边界样本0失败。有限采样不证明连续全域，也不替代该图动态承载。
+
+`junction-endplanes-1.json`从transition实际bundle的OpenDRIVE末/首piece解析两路端面：40/40缺面点均在b_26/l_47横向原范围内并位于两开放端面之间，支持楔形接缝归因。端面四角/切线完整保存，未改活动地图。
+
+`final-resources-30s.json`31个代表运行资源样本：项目进程RSS峰值约13.24GiB，A4000显存峰值8003MiB/16376MiB、利用率峰值99%、温度58°C，无采样错误或热降速。仅30秒代表采样，不是长稳、上限容量、实时tick或所有道路版本性能通过；监控器原S8 passed标签不作为ET3完成判定。
+
+原图哈希仍分别为9bfbf4...与d6ec26...，112项前轮源码基线中当前12项变化均属于本轮适配器/面板/回归范围，原生算法未变化，见`source-hashes-current-1102.json`。完整最终差异/交付清理待本轮所有动作结束后记录。
+
+
+`original-acute-final-1`原图b_170首次原生任务SUCCEEDED；73个任务采样四轮下方均有非Car生成路面，名义轮底最大0.000406m，原始碰撞0、无掉落。21个采样至少一个身体角点下方无路面，严格扫掠探针FAILED，停止后续重复，保留原始角点/命中/frame。待对照原公式包络区分真实道路缺面与原生路线/长车体越界；不自动加宽、不修改算法、不把原生到点直接当全面物理验收通过。
+
+
+`body-formula-diagnostic-1`是未裁剪端点近距诊断，可能将已超端面的点算入道路，不能用于分类通过；第二轮按采样弦段投影裁剪，21个角点中17个在所有有垂足邻近道路的原侧宽之外，另4个无有效段内垂足，均不能当承载成功。该有限近似支持车体扫掠越过原几何范围，需要更严格包络审核；不把道路生成器自动加宽作为补偿。本体四轮仍有真实生成路面、零碰撞/掉落，与整车扫掠判定分别报告。
+
+
+### 本轮开放交付状态（不关闭ET3）
+
+`rollback-final-1`实际窄路世界启动日志明确ROAD_STARTUP_UNSUPPORTED，候选数据面未ready，协调器按180秒就绪超时正式MAP_SWITCH_ROLLED_BACK；原bundle/epoch恢复。该用例证明物理启动门及实际失败回滚，不证明原生窄路规划拒绝。`delivery-config-final-1`212条原生宽度与活动配置一致。最终会话`log/startup-20261013-110039/`，双流默认1/1/1.5（4.5m），epoch6、bundle ca6c44...、实际world49df540...；EDITABLE/IDLE，无任务/lease，实际油门0/制动1，速度约10^-8m/s。原图与原生算法保持。
+
+第一份交付快照tracker为stale_state（输入落后约0.55s），原证据保留；第二份为no_task_lease，随后`delivery-tracker-idle-1`10秒201条均no_task_lease。只证明短时安全空闲，不称完整输入链健康或长稳。SceneManager的tracker_ready表示消息活跃，不能替代私有时序故障证据。
+
+独立审查确认开放交付安全状态，要求限制两图往返/clock和代表任务通过，不把30秒资源、原生到点或零轮下缺面直接外推为ET3全通过。需求映射更新为`requirements-evidence-current.json`；本轮总状态及最终指纹见`result.json`、`source-hashes-final-current.json`，差异备份见`current-authorized-diff-1111.patch`。12个源码/配置/测试/面板变化均在本轮范围；未重置或覆盖已有用户修改，原失败和旧不可变bundle保留。
+
+下一步仍是用户确认`junction-seam-repair-proposal.md`后固定接缝算法/反例、生成新不可变版本并重验；b_170严格包络与原生扫掠边界、复杂几何、最终版专项动态及现场交互继续。ET3保持开放，未进行Git提交/发布。
+
+
+## 2026-10-13 v4显式接缝复验（阶段仍OPEN）
+
+用户已批准显式接缝方案并重验；生产生成版本native-lanes-cubic-v4-explicit-seam-caps。备份及证据在 `runs/extra-task-3/20261013/closure-20261013-094333/seam-v4-20261013/`。主路、原图、业务拓扑、原生规划、左右宽度不改；新增接缝保持原端点切线和原公式范围，区域额外面积与重叠明确披露并单列物理验收，全计资源预算。共享别名节点拒绝；数值无法表达的接缝明确PENDING，不发零长或失真路面。源/安装284测试通过、28实现哈希一致，已正常重启运行版本。
+
+双流实际新版762片段/约5.120km/XODR771745字节，在预算内。原b26/l47相同1616射线由40缺面降到0；全268派生连接12060射线0缺面；普通边界1305点按0.05m门槛通过。全图37476射线仍有l183精确起始端帽4点无命中，内移0.1mm均支撑只作诊断，原矩阵仍FAILED；不放宽判据。
+
+首次真实Applyworld/bundle/epoch一致提交后，任务150秒超时，tracker收到odom落后中位约0.5秒/最大0.8秒，反复制动；未跨缝，失败保留。独立receiver采样不与失败重叠，不能据此确定DDS根因。完整正常退出、清DDS、直接启动同一v4world后，三次原生宽度过渡/跨缝成功，共976物理样本4轮/4体角支撑完整、碰撞0，GP及完整NavLimit2/1→1/1消费链符合来源；三次端点桥接共195样本也通过。轮位/射线是接触代理，非直接接触力。重启成功不覆盖Apply后控制链失败。
+
+审查确认tracker_ready只看心跳，陈旧输入仍可能被判就绪；修复建议见新子根tracker-readiness-repair-proposal.md，公共就绪/应用提交及StartTask健康门语义收紧尚待用户确认，未修改该生产逻辑。急弯回归继续，非唯一路口/折返/包络及现场UI等未完成，ET3不得关闭。最新要求映射见父根requirements-evidence-current.json；失败、INVALID中断轮和后续成功均分开保留。
+
+### v4后续回归及交付边界
+
+急弯b278三次共174样本通过。随后非对称l104真实Apply成功，反向任务再次60秒超时；同窗persistent receiver的epoch2共1830条odom均age0，新receiver456条odom中位age0.45s、tracker中位age0.5s/最大0.8s，121/121状态tracker_ready真，支持reader读取路径差异，但DDS具体根因未定。健康门方案已补clock/odom同时停顿但心跳持续、当前新故障即时撤销、坏JSON/身份不续健康等边界；等待用户确认，未改生产ready/提交门。
+
+最终通过正式事务恢复全边1/1/1.5m默认配置，epoch3、bundle fca807…、world 2e6909…；212原生字段回读一致、IDLE/无控制授权、实际throttle0/brake1/近零速度。通过的三类行驶证据属于之前f1bade…/edee3b…已测配置，不能直接归属当前default world；默认world独立静态物理采样另留证，动态及完整控制链验收仍未完成。新版资源超限、过期候选拒绝且真实world不变通过。ET3保持OPEN。
+
+2026-10-13 v4本轮最终默认配置另留独立物理证据：1616接缝点与12060派生连接点0缺面，1312普通边界点按0.05m通过，完整37476点矩阵仍l183精确端帽4点FAILED。已测非默认配置三类各三次通行不直接归给当前defaultworld。公开健康就绪门尚待确认、未修改生产语义，阶段OPEN；本轮汇总见 `runs/extra-task-3/20261013/closure-20261013-094333/seam-v4-20261013/result-v4.md`。
+
+
+## 2026-10-13 健康就绪门已批准并实施，真实切换重验进行中
+
+用户明确批准健康就绪门、StartTask共用检查及同步延迟复现。备份、批准与新版证据在 `runs/extra-task-3/20261013/closure-20261013-094333/readiness-20261013-123935/`。生产修改仅SceneManager：合法当前epoch/任务、geometry与fault、原0.5秒odom freshness和墙钟快照有效性；当前坏状态立即撤销，外来/坏JSON不续时间。定义reason白名单按实际tracker代码，捕获深JSON RecursionError/大数溢出；未改消息/原生算法/到点条件/事务超时。
+
+源码及安装态各347项通过、28实现模块字节一致；独立源码复审通过。source-tests-3与installed-tests-2误加载修复前安装版，两条新负向失败，原日志保留，标记INVALID_FOR_NEW_SOURCE；明确源码路径重验并构建后采用source-tests-4/installed-tests-3。正常入口新会话startup-20261013-124928，三轮切换后真实行驶与同步传输分析尚在进行，不据回归或进程存在宣称ET3通过。
+
+健康门停钟补充：独立审查发现状态定时器用sim clock会随停钟停发。最终版仅把0.5秒状态/上下文发布改为既有STEADY_TIME；control_tick、lease、tick与终态不变。frozen-clock-before-1真实隔离Node失败，after-1同值clock停顿通过；frozen-clock-real-tracker-1和real-start-reject-1在隔离域223使用真实TrackerNode/SceneManager，完全停止clock/odom消息：50条stale_state，制动命令全throttle0/brake1，ready撤销；时钟单独恢复仍false，新鲜odom恢复后true。StartTask真实服务仅tracker陈旧时PLATFORM_NOT_READY/missing: tracker、空task_id；实测0 lease，全程EDITABLE/IDLE。传感器输入是合成fixture，不属CARLA物理验收；未订阅grant，未发授权为源码分支/上下文推断。source-tests-5/installed-tests-4各347通过，installed-source-hashes-4的28模块一致，最终三轮另计。

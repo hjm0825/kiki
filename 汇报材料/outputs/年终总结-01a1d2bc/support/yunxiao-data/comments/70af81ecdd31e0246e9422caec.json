@@ -1,0 +1,66 @@
+{
+  "workitem_id": "70af81ecdd31e0246e9422caec",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-3535",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/70af81ecdd31e0246e9422caec/comments",
+  "fetched_at": "2026-11-13T16:59:04+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "23900269",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>【RCS2.0.0.6-20261024-t】问题已解决</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"【RCS2.0.0.6-20261024-t】问题已解决\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "刘慧英",
+        "id": "63081812aaa5896ceedd0a65"
+      },
+      "gmtCreate": 1793177750000,
+      "gmtModified": 1793177750000
+    },
+    {
+      "id": "23236105",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"63081812aaa5896ceedd0a65\\\" data-login=\\\"63081812aaa5896ceedd0a65\\\">@刘慧英</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"63081812aaa5896ceedd0a65\",\"login\":\"63081812aaa5896ceedd0a65\",\"name\":\"刘慧英\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/112leac55d5c214d65c74b55c11a80d75ace/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "23234935",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谭为",
+        "id": "6959e1b8bd1b630d10119cdc"
+      },
+      "gmtCreate": 1789616788000,
+      "gmtModified": 1789616788000
+    },
+    {
+      "id": "23234935",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>原因分析：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>1.&nbsp;行人离开后仍遇障：规划器内部的路径栅格碰撞检测仍命中第&nbsp;0&nbsp;个检测路径点，导致&nbsp;obstacle_distance_=0，继续制动。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>2.&nbsp;手动开出、切回自动后不走：切回自动后的直接原因已经不再是栅格碰撞，而是旧绕障路径/横向偏移状态没有重置，</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>触发&nbsp;local_offset&nbsp;short&nbsp;size:&nbsp;2，searchObstacleInPath()直接返回失败；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>解决措施：优化代码</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>1.手动/接管等待期间不运行正常绕障规划；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>2.真实障碍、绕障失败、接管等待使用不同状态和错误码；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>3.所有碰撞检测使用本周期显式传入的车辆位姿，并禁止输出旧障碍信息。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>修复版代码为：《ros-humble-leador-local-path-planner-1.9.024_jammy_arm64》</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"原因分析：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"1. 行人离开后仍遇障：规划器内部的路径栅格碰撞检测仍命中第 0 个检测路径点，导致 obstacle_distance_=0，继续制动。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"2. 手动开出、切回自动后不走：切回自动后的直接原因已经不再是栅格碰撞，而是旧绕障路径/横向偏移状态没有重置，\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"触发 local_offset short size: 2，searchObstacleInPath()直接返回失败；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"解决措施：优化代码\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"1.手动/接管等待期间不运行正常绕障规划；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"2.真实障碍、绕障失败、接管等待使用不同状态和错误码；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"3.所有碰撞检测使用本周期显式传入的车辆位姿，并禁止输出旧障碍信息。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"修复版代码为：《ros-humble-leador-local-path-planner-1.9.024_jammy_arm64》\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "谭为",
+        "id": "6959e1b8bd1b630d10119cdc"
+      },
+      "gmtCreate": 1789616765000,
+      "gmtModified": 1789616765000
+    },
+    {
+      "id": "23221160",
+      "content": "谭为，确认下这个问题",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "柯常亮",
+        "id": "647da30368eb1baac21b07a9"
+      },
+      "gmtCreate": 1789547402000,
+      "gmtModified": 1789547402000
+    }
+  ]
+}

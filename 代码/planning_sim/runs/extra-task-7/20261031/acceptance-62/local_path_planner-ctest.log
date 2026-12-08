@@ -1,0 +1,117 @@
+Internal ctest changing into directory: /home/leador/planning_sim-A/ws/build/local_path_planner
+Test project /home/leador/planning_sim-A/ws/build/local_path_planner
+    Start 1: diagnostic_trajectory_test
+1/8 Test #1: diagnostic_trajectory_test .......   Passed    6.27 sec
+    Start 2: diagnostic_input_test
+2/8 Test #2: diagnostic_input_test ............   Passed   13.28 sec
+    Start 3: cppcheck
+3/8 Test #3: cppcheck .........................   Passed    0.33 sec
+    Start 4: flake8
+4/8 Test #4: flake8 ...........................***Failed    0.41 sec
+-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_flake8 --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/flake8.xunit.xml
+from datetime import datetime
+^
+def generate_launch_description():
+^
+    ])      ^
+1     E302 expected 2 blank lines, found 1
+1     F401 'datetime.datetime' imported but unused
+1     W292 no newline at end of file
+
+./launch/local_path_planner.launch.py:2:1: F401 'datetime.datetime' imported but unused
+
+./launch/local_path_planner.launch.py:9:1: E302 expected 2 blank lines, found 1
+
+./launch/local_path_planner.launch.py:63:7: W292 no newline at end of file
+
+
+1 files checked
+3 errors
+
+'E'-type errors: 1
+'F'-type errors: 1
+'W'-type errors: 1
+
+Checked files:
+
+* ./launch/local_path_planner.launch.py
+-- run_test.py: return code 1
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/flake8.xunit.xml'
+
+    Start 5: lint_cmake
+5/8 Test #5: lint_cmake .......................***Failed    0.26 sec
+-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_lint_cmake --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/lint_cmake.xunit.xml
+CMakeLists.txt:16: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:17: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:18: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:51: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:63: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:68: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:69: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:72: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:73: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:74: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:85: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:86: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:88: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:89: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:90: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:91: Line ends in whitespace [whitespace/eol]
+CMakeLists.txt:98: Tab found; please use spaces [whitespace/tabs]
+CMakeLists.txt:113: Line ends in whitespace [whitespace/eol]
+
+
+18 errors
+-- run_test.py: return code 1
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/lint_cmake.xunit.xml'
+
+    Start 6: pep257
+6/8 Test #6: pep257 ...........................   Passed    0.36 sec
+    Start 7: uncrustify
+7/8 Test #7: uncrustify .......................***Failed    0.37 sec
+-- run_test.py: invoking following command in '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner':
+ - /opt/ros/humble/bin/ament_uncrustify --xunit-file /home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/uncrustify.xunit.xml
+/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg:66: option 'sp_cpp_lambda_paren' is deprecated; use 'sp_cpp_lambda_square_paren' instead
+/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg:519: option 'sp_word_brace' is deprecated; did you want to use 'sp_type_brace_init_lst' instead?
+Output prefix: /tmp/uncrustify_gfh7hecv/
+Output suffix: .uncrustify
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/debug.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/hermite_curve.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h as language C
+combine_labels(412): /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h:122 unexpected colon in col 5 n-parent=NONE c-parent=NONE l=1 bl=1
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/object_collision.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/rolling_log.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/strategy.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/transform_global_plan.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/utils.h as language C
+Parsing: /home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/velocity_set.h as language C
+
+The invocation of 'uncrustify' failed with error code 1: Command '['/usr/bin/uncrustify', '-c', '/opt/ros/humble/lib/python3.10/site-packages/ament_uncrustify/configuration/ament_code_style.cfg', '-l', 'C', '--prefix', '/tmp/uncrustify_gfh7hecv', '--suffix', '.uncrustify', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/debug.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/hermite_curve.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/local_path_planner.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/object_collision.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/rolling_log.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/strategy.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/transform_global_plan.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/utils.h', '/home/leador/planning_sim-A/ws/src/local_path_planner/local_path_planner/include/local_path_planner/velocity_set.h']' returned non-zero exit status 1.
+-- run_test.py: return code 1
+-- run_test.py: generate result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/uncrustify.xunit.xml' with failed test
+-- run_test.py: verify result file '/home/leador/planning_sim-A/ws/build/local_path_planner/test_results/local_path_planner/uncrustify.xunit.xml'
+
+    Start 8: xmllint
+8/8 Test #8: xmllint ..........................   Passed   11.79 sec
+
+63% tests passed, 3 tests failed out of 8
+
+Label Time Summary:
+cppcheck      =   0.33 sec*proc (1 test)
+flake8        =   0.41 sec*proc (1 test)
+gtest         =  19.55 sec*proc (2 tests)
+lint_cmake    =   0.26 sec*proc (1 test)
+linter        =  13.52 sec*proc (6 tests)
+pep257        =   0.36 sec*proc (1 test)
+uncrustify    =   0.37 sec*proc (1 test)
+xmllint       =  11.79 sec*proc (1 test)
+
+Total Test time (real) =  33.08 sec
+
+The following tests FAILED:
+	  4 - flake8 (Failed)
+	  5 - lint_cmake (Failed)
+	  7 - uncrustify (Failed)
+Errors while running CTest

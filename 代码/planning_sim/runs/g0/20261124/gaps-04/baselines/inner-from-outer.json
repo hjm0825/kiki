@@ -1,0 +1,62 @@
+[
+  {
+    "inner": "**TSP 怎样产生候选顺序。** 有效点至少三个、进入随机优化时，服务固定首个有效点，在可移动的位置中随机取两个下标。下标相同就跳过本轮，否则反转两个下标之间的整段访问顺序（含两端），再计算开放路线代价。候选代价严格下降才替换当前顺序。逐轮回放中，等价和代价更高的候选都保留了原顺序。",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/tsp.cpp#L170",
+      "runs/g0/20261124/gaps-04/library/random-replay.tsv"
+    ]
+  },
+  {
+    "inner": "**TSP 返回空列表后的下一笔请求。** 在同一 GP 进程中连续发送三个请求，输入点和 ID 均等长。101 个同节点输入返回 100 个目标；增加到 102 个时，id、tsppath 和 allpath 均为空，未记录业务故障。紧接着只给起点和目标 B，服务正常返回 B 的坐标 (20, 0) 和编号 task-1。",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl#L12",
+      "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl#L22",
+      "runs/g0/20261124/full-01/service/thresholds-on-01/tsp-cost-boundary/trace.jsonl#L34"
+    ]
+  },
+  {
+    "inner": "**普通规划的累计权重边界。** 同一张两段图上，累计权重为 9,999,999 时，类型 10 依次返回 SA、AB；增至 10,000,000 时，在路段组装阶段报 GP8004，返回空路段。若一条边本身就达到 10,000,000，真实服务先在搜索阶段报 GP5006。把该边直接交给公开组装函数，则报 GP8004，证据字段为 edge_weight。",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl#L12",
+      "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl#L20",
+      "runs/g0/20261124/full-01/service/semantics-on-01/weights/trace.jsonl#L31",
+      "runs/g0/20261124/full-01/library/README.md#L9"
+    ]
+  },
+  {
+    "inner": "**阿克曼怎样区分到达同一节点的候选。** 搜索状态同时记录当前节点、有向入边下标和行驶档位。同图实测中，两条不同的入边到达节点 1 时分别展开；两者提出同一个后继状态，费用 102 的候选先写入，后到的 110 未替换它。",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/dji.cpp#L692",
+      "runs/g0/20261124/gaps-04/library/README.md#L12"
+    ]
+  },
+  {
+    "inner": "**唯一停车候选就是起点。** 类型 12 的地图上只有起点标为 park 时，改取下一候选会回绕到同一点。实测响应的 frame_id 为 same_mode，curves 为空。",
+    "evidence": [
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl#L135",
+      "runs/g0/20261124/full-01/service/baseline-on-02/diff/trace.jsonl#L143"
+    ]
+  },
+  {
+    "inner": "**两类规则的路径长度条件。** 相邻边规则只在初算路径至少有三个节点索引时检查。处理完相邻边规则后，终点规则对当时的路径再检查同一条件。终点规则对照中，只有 S、A 时返回 SA；有 S、A、B 且检查点为 S 时，实际改走 SC、CB。",
+    "evidence": [
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1212",
+      "ws/src/global_path_planner/route_planner/src/route_planner.cpp#L1305",
+      "runs/g0/20261124/full-02/history/README.md#L11"
+    ]
+  },
+  {
+    "inner": "**两种诊断配置的响应如何比较。** 首轮主套件按相同输入及前序调用把 OFF、ON 的 264 份响应配成 132 对。比较程序调用 ROS 2 的反序列化接口读取原始 CDR，逐字段比较，132 对业务字段一致。只单列 routepath.header.stamp，两份原始时间戳均保留。",
+    "evidence": [
+      "runs/g0/20261124/full-01/deployment/cdr-02/summary.json"
+    ]
+  },
+  {
+    "inner": "**40 米场景的规划联测范围。** 在 ET9-B01 约 40 米的起终点之间，真实 move_base 发出类型 10 请求，固定 GP 从真实地图服务取图，返回路段 l_53。测试端收到规划完成反馈后取消行动。本次记录覆盖到规划结果与任务端反馈；该固定版本的 CARLA 自然到达和停稳仍未观测。",
+    "evidence": [
+      "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl#L16",
+      "runs/g0/20261124/full-01/caller/observed-04/reference/events.jsonl#L20",
+      "runs/g0/20261124/full-01/physical/README.md#L7"
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+..............F...................................                       [100%]
+=================================== FAILURES ===================================
+_______ test_restore_keeps_saved_off_road_pose_and_legacy_route_metadata _______
+
+node = <carla_sim_adapter.scene_manager_node.SceneManager object at 0x7ba13c9d82b0>
+tmp_path = PosixPath('/tmp/pytest-of-leador/pytest-0/test_restore_keeps_saved_off_r0')
+
+    def test_restore_keeps_saved_off_road_pose_and_legacy_route_metadata(node, tmp_path):
+        path = tmp_path / 'saved-map.json'
+        write_map(path)
+        document = complete_document(path)
+        document.initial_pose = Pose2D(-90, 50, 1.4)
+        document.requested_initial_pose = Pose2D(-91, 51, 1.5)
+        document.goal_pose = Pose2D(70, -80, -1.2)
+        document.obstacles = []
+        node._restore = {'document': document, 'operation_id': 'restore-test', 'obstacle_index': 0}
+        node._phase_clock = SimpleNamespace(transition=lambda *args: None)
+        future = Future()
+        actual = Pose2D(-90.1, 50.1, 1.39)
+        future.set_result(SetInitialPose.Response(accepted=True, actual_pose=_pose_stamped(node, actual)))
+        node._restore_pose_done(future)
+        assert node._state.initial_pose == actual
+        assert node._state.requested_initial_pose == document.requested_initial_pose
+>       assert node._state.goal.pose == document.goal_pose
+E       AttributeError: 'NoneType' object has no attribute 'pose'
+
+ws/src/carla_sim_adapter/test/test_scene_pose_flow.py:115: AttributeError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_scene_pose_flow.py::test_restore_keeps_saved_off_road_pose_and_legacy_route_metadata
+1 failed, 49 passed in 0.67s

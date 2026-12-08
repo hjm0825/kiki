@@ -1,0 +1,200 @@
+<launch>
+  <arg name="map_size_x_"/>
+  <arg name="map_size_y_"/>
+  <arg name="map_size_z_"/>
+
+  <arg name="odometry_topic"/>
+  <arg name="target_topic" default="/waypoint_generator/waypoints"/>
+  <arg name="target_service" default="/planning/set_target"/>
+  <arg name="log_session" default="$(anon ego_planner_log_session)"/>
+  <arg name="camera_pose_topic"/>
+  <arg name="depth_topic"/>
+  <arg name="cloud_topic"/>
+
+  <arg name="map_input_mode" default="internal"/>
+  <arg name="voxel_map_topic" default="/mapping/local_voxel_map"/>
+  <arg name="map_timeout" default="0.5"/>
+  <arg name="unknown_as_occupied" default="true"/>
+  <arg name="expected_map_frame" default=""/>
+  <arg name="odom_timeout" default="0.5"/>
+  <arg name="expected_odom_frame" default=""/>
+  <arg name="expected_odom_child_frame" default=""/>
+  <arg name="odom_twist_in_body_frame" default="false"/>
+  <arg name="expected_map_resolution" default="0.2"/>
+  <arg name="expected_map_size_x" default="100"/>
+  <arg name="expected_map_size_y" default="100"/>
+  <arg name="expected_map_size_z" default="20"/>
+  <arg name="min_flight_z" default="0.1"/>
+  <arg name="max_flight_z" default="1.5"/>
+  <arg name="optimization_dist0" default="0.5"/>
+  <arg name="hover_position_error" default="2.0"/>
+  <arg name="hover_error_duration" default="2.0"/>
+  <arg name="replan_start_position_error" default="0.5"/>
+  <arg name="replan_start_velocity_error" default="0.5"/>
+  <arg name="max_gen_new_traj_retry_time" default="10"/>
+  <arg name="terminal_end_tolerance" default="0.12"/>
+  <arg name="terminal_approach_dist" default="0.6"/>
+  <arg name="terminal_capture_exit_dist" default="0.7"/>
+  <arg name="terminal_approach_timeout" default="15.0"/>
+  <arg name="emergency_brake_acceleration" default="1.0"/>
+  <arg name="emergency_system_delay" default="0.2"/>
+  <arg name="emergency_distance_margin" default="0.2"/>
+
+  <arg name="cx"/>
+  <arg name="cy"/>
+  <arg name="fx"/>
+  <arg name="fy"/>
+
+  <arg name="max_vel"/>
+  <arg name="max_acc"/>
+  <arg name="planning_horizon"/>
+
+  <arg name="point_num"/>
+  <arg name="point0_x"/>
+  <arg name="point0_y"/>
+  <arg name="point0_z"/>
+  <arg name="point1_x"/>
+  <arg name="point1_y"/>
+  <arg name="point1_z"/>
+  <arg name="point2_x"/>
+  <arg name="point2_y"/>
+  <arg name="point2_z"/>
+  <arg name="point3_x"/>
+  <arg name="point3_y"/>
+  <arg name="point3_z"/>
+  <arg name="point4_x"/>
+  <arg name="point4_y"/>
+  <arg name="point4_z"/>
+
+  <arg name="flight_type"/>
+
+  <!-- main node -->
+  <node pkg="ego_planner" name="ego_planner_node" type="ego_planner_node" output="screen">
+    <env name="EGO_PLANNER_LOG_SESSION" value="$(arg log_session)"/>
+    <remap from="/localization/odom" to="$(arg odometry_topic)"/>
+    <remap from="/waypoint_generator/waypoints" to="$(arg target_topic)"/>
+    <remap from="/planning/set_target" to="$(arg target_service)"/>
+    <remap from="/grid_map/odom" to="$(arg odometry_topic)"/>
+    <remap from="/grid_map/cloud" to="$(arg cloud_topic)"/>
+    <remap from = "/grid_map/pose"   to = "$(arg camera_pose_topic)"/> 
+    <remap from = "/grid_map/depth" to = "$(arg depth_topic)"/>
+    <remap from="/mapping/local_voxel_map" to="$(arg voxel_map_topic)"/>
+
+    <!-- planning fsm -->
+    <param name="fsm/flight_type" value="$(arg flight_type)" type="int"/>
+    <param name="fsm/thresh_replan" value="1.5" type="double"/>
+    <param name="fsm/thresh_no_replan" value="2.0" type="double"/>
+    <param name="fsm/planning_horizon" value="$(arg planning_horizon)" type="double"/> <!--always set to 1.5 times grater than sensing horizen-->
+    <param name="fsm/planning_horizen_time" value="3" type="double"/>
+    <param name="fsm/emergency_time_" value="0.6" type="double"/>
+    <param name="fsm/emergency_brake_acceleration" value="$(arg emergency_brake_acceleration)" type="double"/>
+    <param name="fsm/emergency_system_delay" value="$(arg emergency_system_delay)" type="double"/>
+    <param name="fsm/emergency_distance_margin" value="$(arg emergency_distance_margin)" type="double"/>
+    <param name="fsm/odom_timeout" value="$(arg odom_timeout)" type="double"/>
+    <param name="fsm/expected_odom_frame_id" value="$(arg expected_odom_frame)"/>
+    <param name="fsm/expected_odom_child_frame_id" value="$(arg expected_odom_child_frame)"/>
+    <param name="fsm/odom_twist_in_body_frame" value="$(arg odom_twist_in_body_frame)" type="bool"/>
+    <param name="fsm/hover_position_error" value="$(arg hover_position_error)" type="double"/>
+    <param name="fsm/hover_error_duration" value="$(arg hover_error_duration)" type="double"/>
+    <param name="fsm/replan_start_position_error" value="$(arg replan_start_position_error)" type="double"/>
+    <param name="fsm/replan_start_velocity_error" value="$(arg replan_start_velocity_error)" type="double"/>
+    <param name="fsm/waypoint_reached_dist" value="0.3" type="double"/>
+    <param name="fsm/waypoint_stop_vel" value="0.2" type="double"/>
+    <param name="fsm/waypoint_hold_time" value="0.3" type="double"/>
+    <param name="fsm/waypoint_stop_timeout" value="5.0" type="double"/>
+    <param name="fsm/terminal_end_tolerance" value="$(arg terminal_end_tolerance)" type="double"/>
+    <param name="fsm/terminal_approach_dist" value="$(arg terminal_approach_dist)" type="double"/>
+    <param name="fsm/terminal_capture_exit_dist" value="$(arg terminal_capture_exit_dist)" type="double"/>
+    <param name="fsm/terminal_approach_timeout" value="$(arg terminal_approach_timeout)" type="double"/>
+    <param name="fsm/max_gen_new_traj_retry_time" value="$(arg max_gen_new_traj_retry_time)" type="double"/>
+    <param name="fsm/max_waypoint_num" value="50" type="int"/>
+
+    <param name="fsm/waypoint_num" value="$(arg point_num)" type="int"/>
+    <param name="fsm/waypoint0_x" value="$(arg point0_x)" type="double"/>
+    <param name="fsm/waypoint0_y" value="$(arg point0_y)" type="double"/>
+    <param name="fsm/waypoint0_z" value="$(arg point0_z)" type="double"/>
+    <param name="fsm/waypoint1_x" value="$(arg point1_x)" type="double"/>
+    <param name="fsm/waypoint1_y" value="$(arg point1_y)" type="double"/>
+    <param name="fsm/waypoint1_z" value="$(arg point1_z)" type="double"/>
+    <param name="fsm/waypoint2_x" value="$(arg point2_x)" type="double"/>
+    <param name="fsm/waypoint2_y" value="$(arg point2_y)" type="double"/>
+    <param name="fsm/waypoint2_z" value="$(arg point2_z)" type="double"/>
+    <param name="fsm/waypoint3_x" value="$(arg point3_x)" type="double"/>
+    <param name="fsm/waypoint3_y" value="$(arg point3_y)" type="double"/>
+    <param name="fsm/waypoint3_z" value="$(arg point3_z)" type="double"/>
+    <param name="fsm/waypoint4_x" value="$(arg point4_x)" type="double"/>
+    <param name="fsm/waypoint4_y" value="$(arg point4_y)" type="double"/>
+    <param name="fsm/waypoint4_z" value="$(arg point4_z)" type="double"/>
+
+    <param name="grid_map/resolution"      value="0.1" /> 
+    <param name="grid_map/input_mode" value="$(arg map_input_mode)"/>
+    <param name="grid_map/map_timeout" value="$(arg map_timeout)"/>
+    <param name="grid_map/unknown_as_occupied" value="$(arg unknown_as_occupied)"/>
+    <param name="grid_map/expected_frame_id" value="$(arg expected_map_frame)"/>
+    <param name="grid_map/expected_resolution" value="$(arg expected_map_resolution)"/>
+    <param name="grid_map/expected_size_x" value="$(arg expected_map_size_x)"/>
+    <param name="grid_map/expected_size_y" value="$(arg expected_map_size_y)"/>
+    <param name="grid_map/expected_size_z" value="$(arg expected_map_size_z)"/>
+    <param name="grid_map/min_flight_z" value="$(arg min_flight_z)" type="double"/>
+    <param name="grid_map/max_flight_z" value="$(arg max_flight_z)" type="double"/>
+    <param name="grid_map/map_size_x"   value="$(arg map_size_x_)" /> 
+    <param name="grid_map/map_size_y"   value="$(arg map_size_y_)" /> 
+    <param name="grid_map/map_size_z"   value="$(arg map_size_z_)" /> 
+    <param name="grid_map/local_update_range_x"  value="5.5" /> 
+    <param name="grid_map/local_update_range_y"  value="5.5" /> 
+    <param name="grid_map/local_update_range_z"  value="4.5" /> 
+    <param name="grid_map/obstacles_inflation"     value="0.099" /> 
+    <param name="grid_map/local_map_margin" value="30"/>
+    <param name="grid_map/ground_height"        value="-0.01"/>
+    <!-- camera parameter -->
+    <param name="grid_map/cx" value="$(arg cx)"/>
+    <param name="grid_map/cy" value="$(arg cy)"/>
+    <param name="grid_map/fx" value="$(arg fx)"/>
+    <param name="grid_map/fy" value="$(arg fy)"/>
+    <!-- depth filter -->
+    <param name="grid_map/use_depth_filter" value="true"/>
+    <param name="grid_map/depth_filter_tolerance" value="0.15"/>
+    <param name="grid_map/depth_filter_maxdist"   value="5.0"/>
+    <param name="grid_map/depth_filter_mindist"   value="0.2"/>
+    <param name="grid_map/depth_filter_margin"    value="1"/>
+    <param name="grid_map/k_depth_scaling_factor" value="1000.0"/>
+    <param name="grid_map/skip_pixel" value="2"/>
+    <!-- local fusion -->
+    <param name="grid_map/p_hit"  value="0.65"/>
+    <param name="grid_map/p_miss" value="0.35"/>
+    <param name="grid_map/p_min"  value="0.12"/>
+    <param name="grid_map/p_max"  value="0.90"/>
+    <param name="grid_map/p_occ"  value="0.80"/>
+    <param name="grid_map/min_ray_length" value="0.1"/>
+    <param name="grid_map/max_ray_length" value="4.5"/>
+
+    <param name="grid_map/virtual_ceil_height"   value="$(arg max_flight_z)"/>
+    <param name="grid_map/visualization_truncate_height"   value="2.4"/>
+    <param name="grid_map/show_occ_time"  value="false"/>
+    <param name="grid_map/pose_type"     value="2"/>  
+    <param name="grid_map/frame_id"      value="world"/>
+
+  <!-- planner manager -->
+    <param name="manager/max_vel" value="$(arg max_vel)" type="double"/>
+    <param name="manager/max_acc" value="$(arg max_acc)" type="double"/>
+    <param name="manager/max_jerk" value="4" type="double"/>
+    <param name="manager/control_points_distance" value="0.4" type="double"/>
+    <param name="manager/feasibility_tolerance" value="0.05" type="double"/>
+    <param name="manager/planning_horizon" value="$(arg planning_horizon)" type="double"/>
+
+  <!-- trajectory optimization -->
+    <param name="optimization/lambda_smooth" value="1.0" type="double"/>
+    <param name="optimization/lambda_collision" value="0.5" type="double"/>
+    <param name="optimization/lambda_feasibility" value="0.1" type="double"/>
+    <param name="optimization/lambda_fitness" value="1.0" type="double"/>
+    <param name="optimization/dist0" value="$(arg optimization_dist0)" type="double"/>
+    <param name="optimization/max_vel" value="$(arg max_vel)" type="double"/>
+    <param name="optimization/max_acc" value="$(arg max_acc)" type="double"/>
+
+    <param name="bspline/limit_vel" value="$(arg max_vel)" type="double"/>
+    <param name="bspline/limit_acc" value="$(arg max_acc)" type="double"/>
+    <param name="bspline/limit_ratio" value="1.1" type="double"/>
+
+  </node>
+
+</launch>

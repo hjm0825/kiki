@@ -1,0 +1,261 @@
+--- before/local_path_planner.cpp
++++ after/local_path_planner.cpp
+@@ -1,5 +1,6 @@
+ #include <local_path_planner/debug.h>          // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/hermite_curve.h>  // 注意：这个头文件需要是ROS2版本
++#include <local_path_planner/offset_transition.hpp>
+ #include <local_path_planner/local_path_planner.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/strategy.h>  // 注意：这个头文件需要是ROS2版本
+ #include <local_path_planner/diagnostic_trajectory.hpp>
+@@ -4839,13 +4840,104 @@
+   return pt.verticalPoint(dis);
+ }
+ 
++bool LocalPathPlanner::makeOffsetConnection(
++    const std::vector<PoseStamped>& reference,
++    const std::vector<double>& previous, int begin, int end, double target,
++    std::vector<double>& offset) const {
++  if (begin < 0 || end < 0 || reference.size() != previous.size()) return false;
++  std::vector<double> distance(reference.size(), 0.0);
++  for (size_t i = 1; i < reference.size(); ++i) {
++    const auto& a = reference[i - 1].pose.position;
++    const auto& b = reference[i].pose.position;
++    distance[i] = distance[i - 1] + std::hypot(b.x - a.x, b.y - a.y);
++  }
++  return connectOffset(distance, previous, static_cast<size_t>(begin),
++                       static_cast<size_t>(end), target, offset);
++}
++
++bool LocalPathPlanner::checkOffsetGeometry(
++    const std::vector<PoseStamped>& reference,
++    const std::vector<double>& offset) const {
++  if (reference.size() != offset.size() || offset.size() < 3) return false;
++  const double left = (0.5 + left_lane_num_) * lane_width_;
++  const double right = -(0.5 + right_lane_num_) * lane_width_;
++  std::vector<Geolib::Point> points;
++  // Check the real connection to the retained near-vehicle prefix. The far
++  // suffix is outside the rolling control window and is extended next cycle.
++  if (point_index_nearest < global_plan_.size()) {
++    const auto begin = point_index_nearest > 2 ? point_index_nearest - 2 : 0;
++    for (auto i = begin; i < point_index_nearest; ++i) {
++      const auto& p = global_plan_[i].pose.position;
++      points.emplace_back(p.x, p.y);
++    }
++  }
++  for (size_t i = 0; i < offset.size(); ++i) {
++    if (!std::isfinite(offset[i]) || offset[i] < right || offset[i] > left)
++      return false;
++    auto p = vehicle_move_point(reference[i], offset[i]);
++    if (!std::isfinite(p.x) || !std::isfinite(p.y)) return false;
++    points.push_back(p);
++  }
++  // Chassis 10 is differential drive; do not impose a car turning radius.
++  if (chassistype_ != 20) return true;
++  const double steering = is_with_trailer_static ?
++      std::min(cfg_max_steering, cfg_max_steering_with_trailer) : cfg_max_steering;
++  if (!std::isfinite(vehicle_length_) || vehicle_length_ <= 0 ||
++      !std::isfinite(steering) || steering <= 0 || steering >= M_PI / 2)
++    return false;
++  const double maximum = std::tan(steering) / vehicle_length_;
++  for (size_t i = 1; i + 1 < points.size(); ++i) {
++    const double ux = points[i].x - points[i - 1].x;
++    const double uy = points[i].y - points[i - 1].y;
++    const double vx = points[i + 1].x - points[i].x;
++    const double vy = points[i + 1].y - points[i].y;
++    const double denominator = std::hypot(ux, uy) * std::hypot(vx, vy) *
++        std::hypot(ux + vx, uy + vy);
++    if (!std::isfinite(denominator) || denominator <= 1e-12) return false;
++    const double curvature = 2 * std::abs(ux * vy - uy * vx) / denominator;
++    if (curvature > maximum + 1e-8) return false;
++  }
++  return true;
++}
++
++bool LocalPathPlanner::checkAvoidanceConnection(
++    const std::vector<PoseStamped>& reference,
++    const std::vector<double>& previous, double target, int preferred_start,
++    int end, std::vector<double>& offset, std::vector<PoseStamped>& path) {
++  if (preferred_start < 0 || end <= 0 ||
++      end >= static_cast<int>(previous.size())) return false;
++  preferred_start = std::min(preferred_start, end - 1);
++  int last_begin = -1;
++  // Six bounded lengths, from the old intersection to the full available
++  // approach. This is a search budget, not a relaxed geometry/safety limit.
++  for (int trial = 0; trial < 6; ++trial) {
++    const int begin = preferred_start * (5 - trial) / 5;
++    if (begin == last_begin) continue;
++    last_begin = begin;
++    std::vector<double> candidate;
++    std::vector<PoseStamped> candidate_path;
++    if (makeOffsetConnection(reference, previous, begin, end, target, candidate) &&
++        checkOffsetGeometry(reference, candidate) &&
++        check_line_ok(reference, candidate, candidate_path, end,
++                      static_cast<int>(reference.size()))) {
++      offset = std::move(candidate);
++      path = std::move(candidate_path);
++      return true;
++    }
++  }
++  return false;
++}
++
+ bool LocalPathPlanner::check_line_ok(
+     const std::vector<geometry_msgs::msg::PoseStamped>&
+         ori_path,  // 修改：消息类型
+     std::vector<double>& offset,
+     std::vector<geometry_msgs::msg::PoseStamped>& path,  // 修改：消息类型
+     int start_index, int end_index) {
+-  if (offset.empty()) return false;
++  if (offset.size() < 3 || ori_path.size() != offset.size() ||
++      start_index < 0 || end_index < 0 ||
++      end_index > static_cast<int>(offset.size()) ||
++      start_index > static_cast<int>(offset.size())) return false;
+   for (size_t i = 1; i < offset.size() - 2; i++)  // 修改：使用size_t
+   {
+     if (std::fabs(offset[i] - offset[i - 1]) > 0.5)  // 修改：使用std::fabs
+@@ -4858,16 +4950,8 @@
+   }
+   path.clear();
+ 
+-  for (size_t i = 2; i < offset.size() - 2; i++)  // 修改：使用size_t
+-  {
+-    double sum = offset[i - 2] + offset[i - 1] + offset[i] + offset[i + 1] +
+-                 offset[i + 2];
+-    offset[i - 2] = sum / 5.0;
+-    offset[i - 1] = sum / 5.0;
+-    offset[i] = sum / 5.0;
+-    offset[i + 1] = sum / 5.0;
+-    offset[i + 2] = sum / 5.0;
+-  }
++  // Candidate generation owns the connection. Do not average in place here:
++  // that moved retained points and destroyed the endpoint derivatives.
+ 
+   geometry_msgs::msg::PoseStamped pt;  // 修改：消息类型
+   pt.header.frame_id = "map";          // 修改：去掉斜杠
+@@ -5493,49 +5577,28 @@
+   if (std::fabs(start_offset) < 0.05) return 0;  // 修改：使用std::fabs
+ 
+   LOG(INFO) << "[creatBackLine] 计算回退路径, start_offset=" << std::fixed << std::setprecision(2) << start_offset;
+-  double max_length =
+-      std::fabs(start_offset) / std::tan(min_change_angle_ * M_PI /
+-                                         180);  // 修改：使用std::fabs和std::tan
+-  double min_length =
+-      std::fabs(start_offset) / std::tan(max_change_angle_ * M_PI /
+-                                         180);  // 修改：使用std::fabs和std::tan
+-  double d_length = (max_length - min_length) * 0.2;
+-  for (double path_length = max_length; path_length > min_length;
+-       path_length -= d_length) {
+-    std::vector<double> tmp_offset = offset;
+-    int back_index =
+-        static_cast<int>(path_length / 0.05);  // 修改：使用static_cast
+-    double dd_dis = start_offset /
+-                    static_cast<double>(back_index);  // 修改：使用static_cast
+-    if ((keep_index + back_index) >=
+-        static_cast<int>(tmp_offset.size()))  // 修改：使用static_cast
+-      continue;
+-
+-    for (int i = keep_index, k = 0; i < keep_index + back_index; i++, k++) {
+-      if (i >= static_cast<int>(tmp_offset.size()))  // 修改：使用static_cast
+-      {
+-		  LOG(INFO) << "  wrong";
+-        return 2;
++  // Keep the existing obstacle-clearance distance. Extend the return segment
++  // within the available window instead of forcing a sharp linear ramp.
++  if (keep_index >= 0 && keep_index + 2 < offset_size) {
++    const int minimum_end = std::min(offset_size - 1, keep_index +
++        std::max(2, static_cast<int>(std::fabs(start_offset) /
++            std::tan(min_change_angle_ * M_PI / 180) / path_resolution_)));
++    int last_end = -1;
++    for (int trial = 0; trial < 6; ++trial) {
++      const int end = minimum_end + (offset_size - 1 - minimum_end) * trial / 5;
++      if (end == last_end) continue;
++      last_end = end;
++      std::vector<double> candidate;
++      std::vector<PoseStamped> candidate_path;
++      if (makeOffsetConnection(ori_path, offset, keep_index, end, 0.0, candidate) &&
++          checkOffsetGeometry(ori_path, candidate) &&
++          check_line_ok(ori_path, candidate, candidate_path, 0, 0)) {
++        offset = std::move(candidate);
++        path = std::move(candidate_path);
++        LOG(INFO) << "back line smooth connection keep_index=" << keep_index
++                  << " end=" << end;
++        return 1;
+       }
+-      tmp_offset[i] = start_offset -
+-                      dd_dis * static_cast<double>(k);  // 修改：使用static_cast
+-      if ((tmp_offset[i] * start_offset) <= 0) tmp_offset[i] = 0.0;
+-    }
+-    for (int i = keep_index + back_index;
+-         i < static_cast<int>(tmp_offset.size()); i++)  // 修改：使用static_cast
+-    {
+-      tmp_offset[i] = 0.0;
+-    }
+-    for (int i = 0; i < keep_index; i++) {
+-      tmp_offset[i] = start_offset;
+-    }
+-
+-    if (check_line_ok(ori_path, tmp_offset, path, 0, 0)) {
+-		LOG(INFO) << "back line  keep_index " << keep_index << "  back_index  " << back_index << "  offset.size:" << offset.size();
+-      offset = tmp_offset;
+-      return 1;
+-    } else {
+-      // 空语句
+     }
+   }
+   LOG(INFO) << "[creatBackLine] 回退路径生成失败, 无法找到合适路径";
+@@ -6723,10 +6786,9 @@
+ 
+           // 后方来车检测完成
+           if (!is_check_back_car &&
+-              check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++              checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -6851,10 +6913,9 @@
+ 
+           // 后方来车检测完成
+           if (!is_check_back_car &&
+-              check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++              checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -6965,10 +7026,9 @@
+             local_offset[i] = mergedis(local_offset[i], tmp_offset);
+           }
+ 
+-          if (check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++          if (checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(
+@@ -7055,10 +7115,9 @@
+             local_offset[i] = mergedis(local_offset[i], tmp_offset);
+           }
+ 
+-          if (check_line_ok(local_static_plan, local_offset, best_path,
+-                            local_obs_start,
+-                            static_cast<int>(
+-                                local_plan.size()))) {  // 修改：使用static_cast
++          if (checkAvoidanceConnection(local_static_plan, local_offset_tmp,
++                            tmp_offset, start3_index, local_obs_start,
++                            local_offset, best_path)) {  // 修改：使用static_cast
+             Geolib::Point pttt = vehicle_move_point(
+                 local_static_plan[local_obs_start], tmp_offset);
+             Geolib::Point pttt2 = vehicle_move_point(

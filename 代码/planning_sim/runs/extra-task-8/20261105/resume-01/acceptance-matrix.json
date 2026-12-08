@@ -1,0 +1,148 @@
+{
+  "record_id": "ET8-RESUME-20261105-01",
+  "status": "NOT_ACCEPTED_PENDING_ISOLATION_AND_REMOTE",
+  "requirements_source": "docs/03_扩展任务/Extra-Task-8差异评估与实施方案.md#4",
+  "rows": [
+    {
+      "id": "ET8-01",
+      "requirement": "版本/恢复：最终子库提交、父库固定组合、远端可取、新目录独立恢复及原位置不可用",
+      "status": "LOCAL_FIXED_COMBINATION_HOST_RESTORE_PASS_PENDING_ISOLATION_REMOTE",
+      "evidence": [
+        "plan.json",
+        "parent-status-before.txt",
+        "build-profile/recovery-input-location-review.json",
+        "build-profile/parent-commit.json",
+        "build-profile/git-object-recovery-audit.json",
+        "build-profile/isolation-access-review.json",
+        "build-profile/plaintext-commit.json",
+        "build-profile/git-object-recovery-after.json",
+        "build-profile/delivery-checkpoint.json",
+        "build-profile/restore-tests-result.json",
+        "build-profile/installed-consumer-review.json"
+      ],
+      "remaining": "五子库及父库已本地提交，父1d5005b3后1149非缓存Git对象均与运行版本一致。clone02宿主完整恢复/11回归通过；原位置不可用验证及用户push后的远端可取仍待。"
+    },
+    {
+      "id": "ET8-02",
+      "requirement": "原28包+2必要消息包构建；ET9/ROS1隔离；消费者真实链接",
+      "status": "PASS_BUILD_INSTALL_AND_HOST_RECOVERY",
+      "evidence": [
+        "../../20261104/implementation-01/build-01.log",
+        "../../20261104/implementation-01/build-lp-corner-02.log",
+        "historical-source-comparison.json",
+        "collision-cost/optimized-build.log",
+        "collision-cost/install.log",
+        "collision-cost/source-installed-before-runtime.json",
+        "build-profile/result.json",
+        "build-profile/plaintext-commit.json",
+        "build-profile/git-object-recovery-after.json",
+        "build-profile/delivery-checkpoint.json",
+        "build-profile/restore-tests-result.json",
+        "build-profile/installed-consumer-review.json"
+      ],
+      "remaining": "新目录30包构建/新Python与CARLA/安装消费者通过；LP Release及构建安装一致，新链/ROS1隔离。原位置不可用条件另列ET8-01，不扩大通过范围。"
+    },
+    {
+      "id": "ET8-03",
+      "requirement": "模块受影响方法与协议：Action/GP/LP/诊断",
+      "status": "METHOD_AND_PROTOCOL_PASS",
+      "evidence": [
+        "lp-tests.log",
+        "../../20261104/implementation-01/replan-tests-02.log",
+        "../../20261104/implementation-01/tests-02-results/",
+        "lp-input-tests-01.log",
+        "lp-input-tests-01-details.log",
+        "gp-04/result.json",
+        "collision-cost/optimized-tests.log",
+        "collision-cost/overlap-test.log",
+        "build-profile/restore-tests-result.json"
+      ],
+      "remaining": "本批方法/服务与新目录11回归通过，消息链/不支持输入的适用边界及历史警告保留；不宣称全部业务分支均覆盖。"
+    },
+    {
+      "id": "ET8-04",
+      "requirement": "安装态禁用新链；误入新帧不改变旧链",
+      "status": "PASS_IN_TESTED_SCOPE",
+      "evidence": [
+        "static-05/result.json",
+        "static-06/result.json",
+        "../../20261104/implementation-01/replan-tests-02.log",
+        "static-07/case-clear_recovery.json",
+        "static-07/result.json",
+        "collision-cost/static-08/case-clear_recovery.json",
+        "build-profile/result.json"
+      ],
+      "remaining": "static09清障到点，462帧注入且三开关false；不外推ET9"
+    },
+    {
+      "id": "ET8-05",
+      "requirement": "原链静态绕障、阻断原生停车、取消与清障恢复",
+      "status": "PASS_IN_DECLARED_RUNTIME_SCOPE",
+      "evidence": [
+        "static-05/case-bypass.json",
+        "static-05/causal-review.json",
+        "static-05/rolling-window-review.json",
+        "static-06/case-blocked_stop.json",
+        "static-06/stop-sampling-review.json",
+        "static-06/causal-review.json",
+        "static-07/result.json",
+        "static-07/causal-review.json",
+        "static-07/native-stop-delay-review.json",
+        "collision-cost/result.json",
+        "collision-cost/static-08/native-stop-causal-review.json",
+        "build-profile/result.json"
+      ],
+      "remaining": "static09原生初次停车及取消/恢复通过；旧失败保留，停稳后stale仅观察，不宣称所有调度故障根治"
+    },
+    {
+      "id": "ET8-06",
+      "requirement": "候选差异专项及失效状态恢复",
+      "status": "METHOD_AND_DECLARED_RUNTIME_SCOPE_PASS",
+      "evidence": [
+        "lp-tests.log",
+        "../../20261104/implementation-01/replan-tests-02.log",
+        "independent-acceptance-review.md",
+        "lp-input-tests-01.log",
+        "gp-04/result.json",
+        "static-07/native-stop-delay-review.json",
+        "collision-cost/method-comparison.json",
+        "collision-cost/static-08/native-stop-causal-review.json",
+        "build-profile/result.json"
+      ],
+      "remaining": "方法专项与本轮原生停车通过；不外推物理倒车/全业务分支"
+    },
+    {
+      "id": "ET8-07",
+      "requirement": "受影响平台功能/诊断/录制/任务/安全保持",
+      "status": "PASS_WITH_USER_ACCEPTED_RPC_AVAILABILITY_LIMITATION",
+      "evidence": [
+        "static-05/result.json",
+        "static-06/result.json",
+        "historical-source-comparison.json",
+        "../../20261104/implementation-01/tests-01-summary.json",
+        "static-07/result.json",
+        "static-07/native-stop-delay-review.json",
+        "build-profile/result.json",
+        "README.md#14"
+      ],
+      "remaining": "2026-11-05用户明确接受历史轮角RPC可用性限制；原因未修复、复发概率未知，原失败保留。最终交付恢复仍待。"
+    },
+    {
+      "id": "ET8-08",
+      "requirement": "同版源码/安装/配置、已知限制与ET9交接",
+      "status": "LOCAL_IDENTITY_AND_HANDOFF_READY_REMOTE_PENDING",
+      "evidence": [
+        "README.md",
+        "plan.json",
+        "collision-cost/source-installed-before-runtime.json",
+        "build-profile/result.json",
+        "build-profile/plaintext-commit.json",
+        "build-profile/git-object-recovery-after.json",
+        "build-profile/delivery-checkpoint.json",
+        "build-profile/restore-tests-result.json",
+        "build-profile/installed-consumer-review.json"
+      ],
+      "remaining": "1149不可变对象及clone02构建测试后源码一致，提交与运行版本绑定已完成；最终交付记录追加提交后由用户push，远端取回与原位置不可用验证未完成。"
+    }
+  ]
+}

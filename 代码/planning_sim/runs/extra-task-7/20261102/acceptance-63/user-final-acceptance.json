@@ -1,0 +1,27 @@
+{
+  "project": "planning_sim",
+  "record": "ET7-63-user-final-acceptance",
+  "date": "2026-11-02",
+  "timezone": "Asia/Shanghai",
+  "status": "ACCEPTED_WITH_KNOWN_LIMITATION",
+  "question": "是否接受 ET7 按已知限制完成验收？规定检查已通过；历史上一次约 0.75 秒录制提交停顿使动态对象安全停止并锁存，需要人工恢复，档案完整、清理复图成功。原因和复发概率未知，本轮 180 秒并发与 30 分钟长稳未复现。我建议保留失败证据、限制与恢复说明后验收，不再重复测试。",
+  "answer_verbatim": "接受已知限制，完成 ET7 验收（建议）",
+  "source": "explicit user reply to request_user_input_async call_ec9fc2ff4adb49dabfaf48dc2d49bf47 item0",
+  "scope": "30 requirements and12delivery gates within declared ET7 diagnostic/platform scope; acceptance of historical motion interruption availability risk",
+  "known_limit_id": "ET7-63-MOTION-COMMIT-STALL",
+  "conditions": [
+    "Original dynamic02 FAILED and its raw evidence remain unchanged",
+    "Cause and recurrence probability remain unknown; no claim that writer diagnostics repaired it",
+    "Existing0.5s recording gate and all control/safety boundaries unchanged",
+    "Original failure archive complete; cleanup/map restoration observed; affected motion requires explicit recovery, no automatic resumption guarantee",
+    "Current180s and fixed30min acceptance evidence retain their own finite scope; historical native algorithm/lint and reverse-service-only boundaries remain documented"
+  ],
+  "evidence": [
+    "final-acceptance-matrix.json",
+    "closeout-proposal.json",
+    "acceptance-impact-review.json",
+    "soak-final-01/final-review.json",
+    "writer180-analysis/independent-final-review.json"
+  ],
+  "remaining_acceptance_decisions": []
+}

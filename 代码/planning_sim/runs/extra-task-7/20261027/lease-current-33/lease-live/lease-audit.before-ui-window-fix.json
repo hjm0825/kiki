@@ -1,0 +1,101 @@
+{
+  "status": "FAILED_OR_PARTIAL",
+  "session": "/home/leador/planning_sim/log/startup-20261027-110850",
+  "observer": "runs/extra-task-7/20261026/continuation-01/live-observation-1793070563629434367",
+  "checks": {
+    "source_samples_complete": false,
+    "active_and_idle_observed": true,
+    "ui_exact_current_binding": true,
+    "lease_history_not_active_at_end": true,
+    "root_stop_and_release": true,
+    "frozen_version": true
+  },
+  "counts": {
+    "runtime": {
+      "samples": 198,
+      "expected_and_valid": 117,
+      "active_ok": 113,
+      "idle": 81,
+      "idle_ok": 81
+    },
+    "tracker": {
+      "samples": 198,
+      "expected_and_valid": 116,
+      "active_ok": 112,
+      "idle": 82,
+      "idle_ok": 82
+    }
+  },
+  "ui": {
+    "runtime": {
+      "current_bound_samples": 175,
+      "active_valid": 116,
+      "idle_healthy": 59
+    },
+    "tracker": {
+      "current_bound_samples": 175,
+      "active_valid": 114,
+      "idle_healthy": 60
+    }
+  },
+  "errors": [
+    "runtime: UI context not in bound source",
+    "tracker: UI context not in bound source"
+  ],
+  "lease_events": [
+    {
+      "event_id": "443d8723ea914504af8be635724282ef",
+      "code_namespace": "LEASE_CURRENT",
+      "code": "UNAVAILABLE",
+      "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+      "severity": 1,
+      "scope": "runtime/lease",
+      "task_id": "s8-1-1793070564371-4",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 5877230264483,
+      "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+      "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+      "evidence_keys": [
+        "original_gate_evaluation",
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793070564371-4\", \"observed_monotonic_ns\": 5877220763736, \"sim_seconds\": 19.131527911813464, \"wall_seconds\": 5877.220737031, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}",
+        "5877496166833"
+      ]
+    },
+    {
+      "event_id": "eecc9e3d77294b008529b4bfe37b1de9",
+      "code_namespace": "LEASE_CURRENT",
+      "code": "UNAVAILABLE",
+      "reason": "当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因",
+      "severity": 1,
+      "scope": "tracker/lease",
+      "task_id": "s8-1-1793070564371-4",
+      "motion_id": "",
+      "actor_id": 0,
+      "cause_event_id": "",
+      "active": false,
+      "detected_monotonic_ns": 5877193144121,
+      "safety_action": "保留原控制禁止/制动和租约锁闭；诊断不能续租或解除",
+      "recovery_condition": "原门重新有效或原上下文不再请求控制；诊断健康仍须原恢复窗口",
+      "evidence_keys": [
+        "original_gate_evaluation",
+        "recovered_monotonic_ns"
+      ],
+      "evidence_values": [
+        "{\"actual_epoch\": 1, \"actual_task_id\": \"s8-1-1793070564371-4\", \"observed_monotonic_ns\": 5877192831924, \"sim_seconds\": 19.131527912000003, \"wall_seconds\": 5877.192804477, \"required\": true, \"expected\": true, \"evaluated\": true, \"original_valid_result\": false, \"gate\": {\"sequence\": -1, \"stamp\": {\"invalid_nonfinite\": \"-inf\"}, \"wall\": {\"invalid_nonfinite\": \"-inf\"}, \"started\": false, \"enabled\": false, \"closed\": false}, \"scope\": \"original decision at control evaluation; not authorization; latch cause not inferred\"}",
+        "5877494250762"
+      ]
+    }
+  ],
+  "limitations": [
+    "Normal task and idle only; no live forced lease expiry/replay",
+    "Historical unavailable events before first snapshot are retained; no claim of sampling their active interval",
+    "UI offscreen actual installed text; no on-site visual approval",
+    "Resource gates newly approved but not yet implemented; this is not final soak"
+  ]
+}

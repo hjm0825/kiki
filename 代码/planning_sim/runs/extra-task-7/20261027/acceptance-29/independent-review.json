@@ -1,0 +1,79 @@
+{
+  "reviewer": "/root/et7_review",
+  "reviewed_at": "2026-10-27T10:19:42.291313+08:00",
+  "mode": "READ_ONLY_REVIEW_PLUS_NEW_REPORT_FILES",
+  "production_modified": false,
+  "status": "ET7_NOT_ACCEPTABLE_P01_FINITE_NONBLOCKING_SUPPORTED",
+  "p01": {
+    "recommended_status": "KNOWN_SHUTDOWN_ONLY_NONBLOCKING_WITHIN_VERIFIED_SCOPE",
+    "unfixed": true,
+    "engine_source_fix_required": false,
+    "basis": "Latest user authorizes retaining exit crash when simulation unaffected; old engine-access prerequisite no longer applicable.",
+    "checks": {
+      "native-goal-25": {
+        "session": "/home/leador/planning_sim/log/startup-20261026-175808",
+        "stop_exit_code": 0,
+        "state_released": true,
+        "launcher_exit_code": 130,
+        "carla_signal11": true,
+        "source_changes_during_run": []
+      },
+      "native-obstacle-26": {
+        "session": "/home/leador/planning_sim/log/startup-20261026-181432",
+        "stop_exit_code": 0,
+        "state_released": true,
+        "launcher_exit_code": 130,
+        "carla_signal11": true,
+        "source_changes_during_run": []
+      },
+      "native-repeat-27": {
+        "session": "/home/leador/planning_sim/log/startup-20261026-182223",
+        "stop_exit_code": 0,
+        "state_released": true,
+        "launcher_exit_code": 130,
+        "carla_signal11": true,
+        "source_changes_during_run": []
+      },
+      "native-obstacle-repeat-28": {
+        "session": "/home/leador/planning_sim/log/startup-20261026-183451",
+        "stop_exit_code": 0,
+        "state_released": true,
+        "launcher_exit_code": 130,
+        "carla_signal11": true,
+        "source_changes_during_run": []
+      }
+    },
+    "evidence": [
+      "log/startup-20261026-183451/one-click-launch.log:43916",
+      "log/startup-20261026-183451/carla-server.log",
+      "runs/extra-task-7/20261026/continuation-01/native-obstacle-repeat-28/result.json"
+    ],
+    "limit": "Verified sessions and repeated restart only; not proof of arbitrary crashes being harmless."
+  },
+  "acceptance_blockers": [
+    "Full module source/input/output/dependency/fault/recovery mapping and evidence",
+    "Remaining real identity, map, reset/retry, delayed publisher and consumer combinations",
+    "Final approved numerical gates and final-version 30 minute representative soak",
+    "Historical LP .979 second stall and GPU thermal Active not explained",
+    "Installed UI new-event coverage and on-site visual acceptance"
+  ],
+  "original_failure_boundary": {
+    "evidence": "native-repeat-27/independent-failure-review.json",
+    "verdict": "Original chain empty-goal failure retained, two successes and one failure. Tracker stage distance .150511716m exceeds original .15m; final archive .3m does not override FAILED.",
+    "not_proven": "Pure native-planner defect or absence of diagnostic scheduling influence. Do not waive platform regression merely by labeling algorithm failure.",
+    "authorized_next": "Read-only successful/failed approach timing/trajectory/control comparison; no tolerance, controller, goal-map or terminal changes."
+  },
+  "next_order": [
+    "Record latest conditional P01 decision without rewriting old failures",
+    "Complete production diagnostic gaps and boundary/recovery evidence plus UI coverage",
+    "Complete identity and platform composite scenarios",
+    "Prepare one concrete measured final-budget proposal for user confirmation",
+    "Freeze final version, run final soak/regression, independent review and on-site UI acceptance"
+  ],
+  "reviewed_evidence_hashes": {
+    "runs/extra-task-7/20261026/continuation-01/native-goal-25/result.json": "09b83de207b4c3a471e1b944a4a7daccd62cda28239139aa9679581380e9857d",
+    "runs/extra-task-7/20261026/continuation-01/native-obstacle-26/result.json": "1a760442198071cc6298332a96f335261d22365d7b77d89b74ac1cd569d532b9",
+    "runs/extra-task-7/20261026/continuation-01/native-repeat-27/result.json": "511492c8472155fdc604d8b7b57599c38d7de164a0e20b6e9632ed27f0304e10",
+    "runs/extra-task-7/20261026/continuation-01/native-obstacle-repeat-28/result.json": "5c525befcabed18bbb7e251aab00667884220adbdaf6d91183bd75e0f2715b3d"
+  }
+}

@@ -1,0 +1,291 @@
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_source.py
+@@ -319,7 +319,7 @@
+ 
+     @isolated
+     def runtime_tick(self, *, frame, sim_seconds, duration, epoch, task_id, faulted, control,
+-                     actual_control=None, lease_evaluation=None):
++                     actual_control=None, lease_evaluation=None, stage_timing=None):
+         problems = []
+         lease_health, lease_problems = self._lease_status('runtime', lease_evaluation, epoch, task_id)
+         problems.extend(lease_problems)
+@@ -338,7 +338,8 @@
+                 observed_monotonic_ns=time.monotonic_ns(), frame=frame,
+                 sim_seconds=sim_seconds, tick_duration_seconds=duration,
+                 scene_epoch=epoch, task_id=task_id, backend_safety_lock=faulted,
+-                gate_accepted=control.accepted, gate_reason=control.reason))
++                gate_accepted=control.accepted, gate_reason=control.reason,
++                slow_tick_stage_timing=stage_timing if duration > .1 else None))
+             if faulted:
+                 problems.append(Problem('RUNTIME', 'SAFETY_LOCK_ACTIVE',
+                     '原runtime._faulted锁有效；根因需关联原始碰撞/动态对象/上下文事件',
+@@ -357,7 +358,8 @@
+                         brake=actual_control.brake, steer=actual_control.steer) if actual_control is not None else None),
+                     control_receipts=self.control_receipts, control_rejects=self.control_rejects,
+                     last_control_receipt=self.last_control_receipt,
+-                    current_lease_evaluation=lease_evidence(lease_evaluation)),
++                    current_lease_evaluation=lease_evidence(lease_evaluation),
++                    tick_stage_timing=stage_timing),
+                 capabilities=('actual_tick_completion', 'simulation_time_order', 'control_receive_result',
+                               'control_gate_result', 'backend_lock_observation') + (('carla_control_readback',) if actual_control is not None else ())
+                               + (('original_current_lease_decision',) if lease_evaluation is not None else ()),
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/runtime_node.py
+@@ -53,6 +53,7 @@
+ )
+ from .coordinates import MapCarlaTransform
+ from .tracker_core import LeaseGate
++from .diagnostic_timing import TickTiming
+ 
+ 
+ OBSTACLE_EGO_CLEARANCE_METERS = 0.10
+@@ -851,6 +852,7 @@
+ 
+     def _tick(self) -> None:
+         started = time.monotonic()
++        diagnostic_timing = TickTiming.start()
+         self._motions.before_tick()
+         with self._lock:
+             control_allowed = (self._control_allowed
+@@ -915,7 +917,9 @@
+         self._last_sim_seconds = sim_seconds
+         self._motions.after_tick(snapshot, stamp)
+         self._publish_clock(stamp)
+-        base_pose = self._publish_truth(stamp)
++        TickTiming.mark(diagnostic_timing, "TRUTH_ACTOR_READS")
++        base_pose = self._publish_truth(stamp, diagnostic_timing)
++        TickTiming.mark(diagnostic_timing, "AFTER_TRUTH")
+         if frame % 2 == 0:
+             self._publish_obstacles(stamp, base_pose)
+         if frame % 20 == 0:
+@@ -931,12 +935,13 @@
+                     self.get_logger().warning('AUXILIARY_DISPLAY_BUDGET: visible markings limited to nearest 512 segments')
+                     self._auxiliary_display_warned = True
+             self._road_display_next = sim_seconds+1.0
++        timing_result = TickTiming.finish(diagnostic_timing)
+         elapsed = time.monotonic() - started
+         if getattr(self, '_module_diagnostics', None) is not None:
+             self._module_diagnostics.runtime_tick(frame=frame, sim_seconds=sim_seconds,
+                 duration=elapsed, epoch=self._scene_epoch, task_id=self._task_id,
+                 faulted=self._faulted, control=command, actual_control=actual_control,
+-                lease_evaluation=lease_evaluation)
++                lease_evaluation=lease_evaluation, stage_timing=timing_result)
+         elapsed = time.monotonic() - started  # Include observation overhead in the original budget warning.
+         self._last_tick_monotonic = started
+         period = self.get_parameter("fixed_delta_seconds").value
+@@ -948,7 +953,7 @@
+     def _publish_clock(self, stamp: Time) -> None:
+         self._clock_pub.publish(Clock(clock=stamp))
+ 
+-    def _publish_truth(self, stamp: Time):
++    def _publish_truth(self, stamp: Time, diagnostic_timing=None):
+         actor_transform = self._ego.get_transform()
+         pose = rear_axle_pose_from_carla(
+             self._map_transform,
+@@ -983,13 +988,16 @@
+             odom.twist.twist.linear.z,
+         ) = base_velocity
+         odom.twist.twist.angular.z = yaw_rate
++        TickTiming.mark(diagnostic_timing, "TRUTH_ODOM_PUBLISH")
+         self._odom_pub.publish(odom)
++        TickTiming.mark(diagnostic_timing, "TRUTH_LOCATION_PREPARE_PUBLISH")
+ 
+         location = Location()
+         location.header = Header(stamp=stamp, frame_id="map")
+         location.pose = odom.pose.pose
+         location.x_dev = 0.0
+         self._pose_pub.publish(location)
++        TickTiming.mark(diagnostic_timing, "TRUTH_TF_PREPARE_PUBLISH")
+ 
+         transform = TransformStamped()
+         transform.header = Header(stamp=stamp, frame_id="odom")
+@@ -999,24 +1007,30 @@
+         transform.transform.translation.z = actor_transform.location.z
+         transform.transform.rotation = odom.pose.pose.orientation
+         self._tf_pub.sendTransform(transform)
++        TickTiming.mark(diagnostic_timing, "TRUTH_CHASSIS_PREPARE")
+ 
+         chassis = ChassisInfo()
+         chassis.header = Header(stamp=stamp, frame_id="base_link")
+         chassis.vcu_status = "SIMULATED_PARTIAL"
+         chassis.real_speed = float(base_velocity[0] * 3.6)
+         try:
++            TickTiming.mark(diagnostic_timing, "TRUTH_LEFT_WHEEL_RPC")
+             left = self._ego.get_wheel_steer_angle(
+                 self._carla.VehicleWheelLocation.FL_Wheel
+             )
++            TickTiming.mark(diagnostic_timing, "TRUTH_RIGHT_WHEEL_RPC")
+             right = self._ego.get_wheel_steer_angle(
+                 self._carla.VehicleWheelLocation.FR_Wheel
+             )
++            TickTiming.mark(diagnostic_timing, "TRUTH_CHASSIS_FINISH_PUBLISH")
+             chassis.real_angle = float(0.5 * (left + right))
+         except (AttributeError, RuntimeError):
++            TickTiming.mark(diagnostic_timing, "TRUTH_CHASSIS_FINISH_PUBLISH")
+             chassis.real_angle = 0.0
+         chassis.left_wheel_speed = chassis.real_speed
+         chassis.right_wheel_speed = chassis.real_speed
+         self._chassis_pub.publish(chassis)
++        TickTiming.mark(diagnostic_timing, "TRUTH_DIAGNOSTIC")
+         if getattr(self, '_module_diagnostics', None) is not None:
+             self._module_diagnostics.truth_sample(epoch=self._scene_epoch, task_id=self._task_id,
+                 sim_seconds=stamp.sec+stamp.nanosec*1e-9, pose=pose,
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_source.py
+@@ -688,3 +688,17 @@
+     assert source.runtime_frames[-1]['sequence'] == 131
+     assert not source.ledgers['runtime'].active  # frame reset in a new epoch is valid
+     assert not source.errors
++
++
++def test_runtime_slow_frame_keeps_timing_but_fast_window_does_not_expand():
++    source = DiagnosticSource(Node(), 'runtime', stale_after={'runtime': .5})
++    control = SimpleNamespace(reason='accepted', accepted=True, source_sequence=1,
++                              throttle=.1, brake=0., steer=0.)
++    timing = dict(valid=True, wall_ns=500_000_000, thread_cpu_ns=100_000,
++                  segments=[dict(phase='TRUTH_LEFT_WHEEL_RPC',wall_ns=500_000_000,thread_cpu_ns=100_000)])
++    for number, duration in enumerate((.02,.5),1):
++        source.runtime_tick(frame=number,sim_seconds=number*.05,duration=duration,
++            epoch=1,task_id='task',faulted=False,control=control,stage_timing=timing)
++    assert source.runtime_frames[0]['slow_tick_stage_timing'] is None
++    assert source.runtime_frames[1]['slow_tick_stage_timing'] == timing
++    assert not source.errors
+--- before/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_timing.py
++++ after/ws/src/carla_sim_adapter/carla_sim_adapter/diagnostic_timing.py
+@@ -0,0 +1,56 @@
++"""Bounded read-only wall/thread-CPU segments; never execute business work."""
++import time
++
++
++class TickTiming:
++    """Per-call data only. A failed observer cannot change the original call."""
++
++    @classmethod
++    def start(cls):
++        try:
++            result = cls()
++            result.started = result.last_wall = time.monotonic_ns()
++            result.first_cpu = result.last_cpu = time.thread_time_ns()
++            result.phase = 'BEFORE_TRUTH'
++            result.rows = []
++            result.valid = True
++            return result
++        except Exception:
++            return None
++
++    @staticmethod
++    def mark(observer, next_phase):
++        if observer is None:
++            return
++        try:
++            if not observer.valid:
++                return
++            wall, cpu = time.monotonic_ns(), time.thread_time_ns()
++            if len(observer.rows) >= 24 or wall < observer.last_wall or cpu < observer.last_cpu:
++                observer.valid = False
++                return
++            observer.rows.append(dict(phase=observer.phase, end_monotonic_ns=wall,
++                wall_ns=wall-observer.last_wall, thread_cpu_ns=cpu-observer.last_cpu))
++            observer.phase = next_phase
++            observer.last_wall, observer.last_cpu = wall, cpu
++        except Exception:
++            observer.valid = False
++
++    @staticmethod
++    def finish(observer):
++        if observer is None:
++            return None
++        try:
++            TickTiming.mark(observer, 'FINISHED')
++            if not observer.valid:
++                return {'valid': False, 'scope': 'observation failed; no inferred duration'}
++            result = dict(valid=True, started_monotonic_ns=observer.started,
++                finished_monotonic_ns=observer.last_wall,
++                wall_ns=observer.last_wall-observer.started,
++                thread_cpu_ns=observer.last_cpu-observer.first_cpu,
++                segments=observer.rows,
++                scope='Wall includes original calls, observation overhead and scheduling; thread CPU excludes blocking and other threads. Before/after truth aggregate includes other tick work. No pure RPC or causal claim.')
++            observer.valid = False  # completed observation cannot be renewed
++            return result
++        except Exception:
++            return None
+--- before/ws/src/carla_sim_adapter/test/test_diagnostic_timing.py
++++ after/ws/src/carla_sim_adapter/test/test_diagnostic_timing.py
+@@ -0,0 +1,77 @@
++"""Bounded timer and actual truth method; fake CARLA I/O, no algorithm repair."""
++from types import SimpleNamespace as NS
++import pytest
++from builtin_interfaces.msg import Time
++from carla_sim_adapter.coordinates import MapCarlaTransform
++from carla_sim_adapter.diagnostic_timing import TickTiming
++from carla_sim_adapter.runtime_node import CarlaRuntime
++
++
++def test_wall_and_thread_cpu_partition_and_no_renewal(monkeypatch):
++    wall, cpu = [100], [10]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_timing.time.monotonic_ns', lambda: wall[0])
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_timing.time.thread_time_ns', lambda: cpu[0])
++    timer = TickTiming.start()
++    wall[0], cpu[0] = 200, 15
++    TickTiming.mark(timer, 'RPC')
++    wall[0], cpu[0] = 1200, 20
++    result = TickTiming.finish(timer)
++    assert result['valid'] and result['wall_ns'] == 1100 and result['thread_cpu_ns'] == 10
++    assert [r['wall_ns'] for r in result['segments']] == [100, 1000]
++    assert sum(r['thread_cpu_ns'] for r in result['segments']) == 10
++    TickTiming.mark(timer, 'AFTER_END')
++    assert len(result['segments']) == 2
++    assert not TickTiming.finish(timer)['valid']
++
++
++def test_backward_clock_capacity_and_observer_exception_do_not_escape(monkeypatch):
++    now = [100]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_timing.time.monotonic_ns', lambda: now[0])
++    observer = TickTiming.start(); now[0] -= 1
++    TickTiming.mark(observer, 'BACKWARD')
++    assert not TickTiming.finish(observer)['valid']
++    observer = TickTiming.start()
++    for _ in range(25): TickTiming.mark(observer, 'STEP')
++    assert len(observer.rows) == 24 and not TickTiming.finish(observer)['valid']
++    def unavailable(): raise RuntimeError('observer clock failure')
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_timing.time.thread_time_ns', unavailable)
++    assert TickTiming.start() is None
++    TickTiming.mark(None, 'NO_OBSERVER')
++    assert TickTiming.finish(None) is None
++
++
++@pytest.mark.parametrize('wheel_failure', [False, True])
++@pytest.mark.parametrize('observer_failure', [False, True])
++def test_real_truth_method_preserves_outputs_and_wheel_fallback(monkeypatch, wheel_failure, observer_failure):
++    samples, wheels = [], []
++    wall, cpu = [1000], [100]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_timing.time.monotonic_ns', lambda: wall[0])
++    def thread_clock():
++        if observer_failure: raise RuntimeError('diagnostic unavailable')
++        return cpu[0]
++    monkeypatch.setattr('carla_sim_adapter.diagnostic_timing.time.thread_time_ns', thread_clock)
++    def wheel(which):
++        wheels.append(which); wall[0] += 600_000_000; cpu[0] += 100_000
++        if wheel_failure: raise RuntimeError('original CARLA read failure')
++        return 2. if which == 1 else 4.
++    def publish(value): samples.append(value)
++    obj = NS(_ego=NS(get_transform=lambda: NS(location=NS(x=1., y=2., z=3.), rotation=NS(yaw=0.)),
++        get_velocity=lambda: NS(x=2.,y=0.,z=0.), get_angular_velocity=lambda: NS(z=0.),
++        get_wheel_steer_angle=wheel), _carla=NS(VehicleWheelLocation=NS(FL_Wheel=1,FR_Wheel=2)),
++        _map_transform=MapCarlaTransform(0.,0.),_rear_axle_offset_x=0.,
++        _scene_epoch=1,_task_id='task',_module_diagnostics=None,
++        _odom_pub=NS(publish=publish),_pose_pub=NS(publish=publish),
++        _tf_pub=NS(sendTransform=publish),_chassis_pub=NS(publish=publish))
++    timer=TickTiming.start();TickTiming.mark(timer,'TRUTH_ACTOR_READS')
++    pose=CarlaRuntime._publish_truth(obj,Time(sec=1),timer)
++    result=TickTiming.finish(timer)
++    assert pose.x == 1. and pose.y == -2.
++    assert len(samples) == 4 and samples[-1].real_speed == pytest.approx(7.2)
++    assert samples[-1].real_angle == (0. if wheel_failure else 3.)
++    assert wheels == ([1] if wheel_failure else [1,2])
++    if not observer_failure:
++        rows={r['phase']:r for r in result['segments']}
++        assert rows['TRUTH_LEFT_WHEEL_RPC']['wall_ns'] == 600_000_000
++        assert rows['TRUTH_LEFT_WHEEL_RPC']['thread_cpu_ns'] == 100_000
++        assert ('TRUTH_RIGHT_WHEEL_RPC' in rows) == (not wheel_failure)
++    else: assert result is None

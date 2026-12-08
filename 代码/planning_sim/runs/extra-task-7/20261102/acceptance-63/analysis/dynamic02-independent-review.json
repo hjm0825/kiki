@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-02",
+  "reviewer": "combined_review",
+  "status": "FIRST_NATIVE_DYNAMIC_STOP_FINITE_PASS_WITH_LATER_MOTION_FAULT_OPEN",
+  "original_probe": "FAILED TimeoutError calibration condition deadline, aggregatefalse unchanged",
+  "actual_route_mode": "l53 obstype0, native PlanningInput0 confirms consumption; originalmode restored publicly afterward",
+  "first_stop_chain": [
+    "Same-stamp actor41 RUNNING footprint matches native body cloud bounds at199.5507/208.2507s within4.1e-7m.",
+    "Native planning brake199.6007, error4stop208.3007, trackerzero208.3507; 139 exact-stamp projections no discrepancy.",
+    "Ego accepted-control speed<0.05 continuously208.4007–210.0507,1.65s; leadstill moving~0.2m/s, far from goal, no native estop/taskstop."
+  ],
+  "late_fault": [
+    "7stale_trajectory rows306.8007–307.1007s; initialego speed0.1864m/s, not already parked. Tracker resumes tracking307.1507; contextallowed and acceptedcontrols persist.",
+    "Committed motion recording ACK stamp freezes306.4007s; receivedACKage rises0.75s despite SUCCEEDED status. Original0.5s freshness gate causesmotionFAULT306.9507.",
+    "Motionstops307.9507 and staysFAULT throughcleanup; archivecomplete records terminalFAULT, not successfulcontinuedmotion.2427physical framescontinuous,0drops/writererror; no demonstrated missingoriginalmotionrecords.",
+    "Guard prevented unrecorded continuedscenario; failure impacts requested moving-scenario continuity and cannot be dismissed as onlyS8label or metric exceedance. Exact wall-time scheduling/root cause remains unproven."
+  ],
+  "phase_boundary": "Original S8 OBSTACLE_STOPPED predicate requires static_state.obstacles; dynamic-only firststop not recognized. This explains initial pass-condition miss, independently of later realfault.",
+  "cleanup": {
+    "stop_exit_code": 0,
+    "registry_empty": true,
+    "source_unchanged": true,
+    "installed_changes": [],
+    "probe_changes": []
+  },
+  "independent_raw_evidence": {
+    "dynamic02-physical-cause.json": "467dbb7d9f9de0463c138d9352feb96594a97be48ab7c7ae5e7a10d67c58e0c8",
+    "dynamic02-planning-fast.json": "34bc22a85a5597cbd3c0117a82b639e03ff1b6de2c8d497567243ed30d021b8d",
+    "dynamic02-perception-samples.json": "24d0e51c8b73e32b4a926f830c0818a55571dfc832d19a34891458932e34db36",
+    "dynamic02-perception-binding.json": "23ee39ae14df6956c708a449ec879ffd95785ac4ce6214f4f1f36deee32461e4",
+    "dynamic02-late-fault-audit.json": "6babadd0fc779b02d8e8829132b70a12753b1a17b0817fd556af230ff8ba632a",
+    "dynamic02-ack-window.json": "5fe88fb16fc1189f439604dd24c5206927bd04b05260cf01191030b5546f8e09"
+  },
+  "remaining": [
+    "Late recording ACK progress stall needs bounded diagnosis/remediation decision; do not mark allT7-03/DELIVERY-11 passed from this run.",
+    "No exact causal request-output pairing contract inferred; recordingbag receiver timestamps are not motion runtime receipt timestamps."
+  ]
+}

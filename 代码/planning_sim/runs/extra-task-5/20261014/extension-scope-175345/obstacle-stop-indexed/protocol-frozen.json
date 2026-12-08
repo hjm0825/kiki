@@ -1,0 +1,21 @@
+{
+  "status": "FROZEN_BEFORE_RUN",
+  "recipe": "l46 .1 -> .65, cone at .4, mode0, maxspeed .2, tracker .25,3 trials",
+  "stop": "actual approach then same task/epoch CONTROL obstacle4 + fresh zero trajectory + fresh matching nofault tracker + normal task authorization + speed<.05 continuously3s",
+  "native_estop": "record decider stop; not automatically external fault",
+  "wait_seconds": 5000,
+  "extension_scope": "same as new protocol5",
+  "recovery": "fresh scene public save before apply; normal restart/load/verify",
+  "state_topic_freshness": "status/task<1s consistent with actual0.5s publisher; CONTROL/trajectory/tracker<.3s",
+  "diagnostics": "stop gate ages/state every .2s",
+  "hashes": {
+    "point_limits.py": "6dc0e1d095150b96e42290f52f84e9da4961feff9ec14dd91931c8f2407263ea",
+    "restore_baseline.py": "f001da95eee92db5b566f62c10d06ccc55c528db0b6d07f207a8d72ab422b36c",
+    "verify_ready.py": "f4146f15bac373cf2215b8f8b5b3996fb38d77c10036bc56fd77b89d552c9e31",
+    "preserve_scene.py": "e918eba885f40ed68b2e2236f01b12f0f4973c790cc914d41462a30e16d9d407",
+    "stop_probe.py": "8653cc1d3f6265b2b85bb4ebbf279a469ef11c84bceae5050273757b9e63b0c6",
+    "run_stop.py": "dfe65f3eb939a827d82993900d35471cd1c73c4d198d3af50b70425f48174840"
+  },
+  "evidence_format": "small progress.json while live; stop windows reference raw planning_result index; stop callbacks after safe cleanup then write each full raw message once as jsonl, case indices preserved; no sampling/drop",
+  "scene_sha256": "e3c2cb032574ec71286b18fe15a359e734d652baa99e50d1961b83a48327afa9"
+}

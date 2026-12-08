@@ -1,0 +1,168 @@
+--- before/ws/src/move_base/src/move_base.cpp
++++ ws/src/move_base/src/move_base.cpp
+@@ -44,6 +44,7 @@
+ #include <string>
+ #include <vector>
+ #include <chrono>
++#include "move_base/diagnostic_cycle_timing.hpp"
+ #include <thread>
+ 
+ #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
+@@ -2698,6 +2699,36 @@
+   // The original 500 ms deadline bounds only the PlanningResult wait below,
+   // not this whole cycle (which also runs decider and other processing).
+   et7_diagnostics::Work diagnostic_work(module_diagnostics_, "move_base", "CONTROL_CYCLE", 0.0);
++  const auto observation_stamp = []() noexcept {
++    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
++      std::chrono::steady_clock::now().time_since_epoch()).count());
++  };
++  CycleStageTiming cycle_timing(observation_stamp());
++  auto observe_stage = [&](CycleStageTiming::Stage stage) noexcept {
++    cycle_timing.mark(stage, observation_stamp());
++    diagnostic_work.observe([&] { diagnostic_work.phase(CycleStageTiming::names[stage], 0.0); });
++  };
++  auto finish_cycle = [&](const char * health, const char * result,
++      const char * space = "", const char * code = "", const char * reason = "",
++      bool output = false, const char * condition = "") noexcept {
++    cycle_timing.finish(observation_stamp());
++    diagnostic_work.observe([&] {
++      et7_diagnostics::Evidence evidence{
++        {"original_error_code", std::to_string(static_cast<int>(ctx.error_code))},
++        {"request_pairing", "NOT_PROVEN_OR_CHANGED"},
++        {"cycle_stage_timing_valid", cycle_timing.valid() ? "true" : "false"},
++        {"cycle_stage_observed_total_ns", std::to_string(cycle_timing.total())}};
++      for (std::size_t i = 0; i < CycleStageTiming::COUNT; ++i) {
++        evidence.emplace_back(std::string("cycle_stage_ns/") + CycleStageTiming::names[i],
++                              std::to_string(cycle_timing.elapsed()[i]));
++      }
++      // Keep the original completed-phase cache key and whole-call duration.
++      // These new segment durations are measurements, not timeout budgets.
++      diagnostic_work.phase("CONTROL_CYCLE", 0.0);
++      diagnostic_work.complete(cycle_timing.valid() ? health : "UNKNOWN", result,
++        space, code, reason, evidence, output, condition);
++    });
++  };
+   ctx.compute_velocity_command = false;
+   ctx.setlimitok = false;
+   ctx.error_code = ErrorCode::ERROR_NONE;
+@@ -2723,7 +2754,7 @@
+   nav_limit_pub_->publish(ctx.c_limit);
+ 
+   if (ctx.control_type != CONTROL_TYPE_AUTO_PURSUIT) {
+-    diagnostic_work.complete("UNKNOWN", "UNIMPLEMENTED_CONTROL_TYPE");
++    finish_cycle("UNKNOWN", "UNIMPLEMENTED_CONTROL_TYPE");
+     return;
+   }
+ 
+@@ -2757,9 +2788,11 @@
+       planning_input.has_curve = false;
+     }
+     {
++      observe_stage(CycleStageTiming::RESET_RESULT_LOCK);
+       std::lock_guard<std::mutex> lock(planning_mutex_);
+       planning_result_ready_ = false;
+     }
++    observe_stage(CycleStageTiming::PUBLISH_INPUT);
+ 
+     if (ispause_) {
+       planning_input.user_task_type.type = ld_decider_msgs::msg::UserTaskType::PAUSE;
+@@ -2774,7 +2807,9 @@
+   // 等待 PlanningResult
+   bool planning_ok = false;
+   {
++    observe_stage(CycleStageTiming::WAIT_RESULT_LOCK);
+     std::unique_lock<std::mutex> lock(planning_mutex_);
++    observe_stage(CycleStageTiming::WAIT_RESULT);
+     if (!planning_cv_.wait_for(lock, std::chrono::milliseconds(500),
+         [this]{ return planning_result_ready_; })) {
+       RCLCPP_WARN(this->get_logger(), "move_base:Timeout waiting for PlanningResult");
+@@ -2784,12 +2819,13 @@
+     }
+   }
+ 
++  observe_stage(CycleStageTiming::CONSUME_GOAL);
+   if (!planning_ok) {
+     RCLCPP_ERROR(this->get_logger(), "move_base:PlanningResult timeout, skip this cycle");
+     LOG(ERROR) << "move_base:PlanningResult timeout, skip this cycle";
+     ctx.error_code = ErrorCode::ERROR_PLANNING_TIMEOUT;
+-    diagnostic_work.complete("DEGRADED", "DEPENDENCY_TIMEOUT", "MB", "9",
+-      "原PlanningResult等待500ms超时；心跳不证明计算进展", {}, false, "planning_response");
++    finish_cycle("DEGRADED", "DEPENDENCY_TIMEOUT", "MB", "9",
++      "原PlanningResult等待500ms超时；心跳不证明计算进展", false, "planning_response");
+     return;
+   }
+ 
+@@ -2797,7 +2833,9 @@
+   LOG(INFO) << "move_base:received PlanningResult";
+ 
+   {
++    observe_stage(CycleStageTiming::READ_GOAL_LOCK);
+     std::lock_guard<std::mutex> lock(planning_mutex_);
++    observe_stage(CycleStageTiming::CONSUME_GOAL);
+     goal_reach = latest_planning_result_.goal_reached;
+   }
+ 
+@@ -2846,7 +2884,7 @@
+       // 设置 error_code 为特殊值让调用方知道需要 return
+       ctx.error_code = ErrorCode::ERROR_ACTION_OVER;
+     }
+-    diagnostic_work.complete("OK", "STAGE_OR_TASK_FINISHED", "", "", "", {}, false, "planning_response");
++    finish_cycle("OK", "STAGE_OR_TASK_FINISHED", "", "", "", false, "planning_response");
+     return;
+   }
+ 
+@@ -2860,7 +2898,9 @@
+   int obstacle_index = 0;
+   double obstacle_distance = 0.0;
+   {
++    observe_stage(CycleStageTiming::READ_RESULT_LOCK);
+     std::lock_guard<std::mutex> lock(planning_mutex_);
++    observe_stage(CycleStageTiming::CONSUME_RESULT);
+     ctx.error_code = static_cast<ErrorCode>(latest_planning_result_.error_code);
+     // compute_velocity_command 的赋值依赖 compute_result_valid
+     if (latest_planning_result_.compute_result_valid) {
+@@ -2878,7 +2918,9 @@
+   }
+ 
+   {
++    observe_stage(CycleStageTiming::WAIT_DECIDER_LOCK);
+     std::lock_guard<std::mutex> decider_lock(decider_mutex_);
++    observe_stage(CycleStageTiming::PREPARE_DECIDER);
+     g_scene_decider.SetCurrentPose(vehicle_pose); // 当前位姿
+     g_scene_decider.SetGlobalPath(global_route_); // 全局路径
+     g_scene_decider.SetCurrentCurveId(static_cast<int>(currentcurve_)); //当前 curve id
+@@ -2908,8 +2950,10 @@
+ 
+     RCLCPP_INFO(this->get_logger(), "move_base:setDeciderInput from PlanningResult");
+     LOG(INFO) << "move_base:setDeciderInput from PlanningResult";
++    observe_stage(CycleStageTiming::DECIDER_CALL);
+     et7_diagnostics::Work decider_work(module_diagnostics_, "decider", "SCENE_DECIDER", 0.5);
+     DecisionOutput decision_output = g_scene_decider.SceneDeciderProcess(); // 获取决策器处理结果
++    observe_stage(CycleStageTiming::PUBLISH_OUTPUT);
+     decider_work.observe([&] {
+       const bool valid = std::isfinite(decision_output.target_point_x) &&
+         std::isfinite(decision_output.target_point_y) && std::isfinite(decision_output.target_speed);
+@@ -2950,11 +2994,7 @@
+     RCLCPP_INFO(this->get_logger(), "move_base:published DeciderOutput");
+     LOG(INFO) << "move_base:published DeciderOutput";
+   }
+-  diagnostic_work.observe([&] {
+-    diagnostic_work.complete("OK", "CYCLE_COMPLETED", "", "", "",
+-      {{"original_error_code", std::to_string(static_cast<int>(ctx.error_code))},
+-       {"request_pairing", "NOT_PROVEN_OR_CHANGED"}}, true, "planning_response");
+-  });
++  finish_cycle("OK", "CYCLE_COMPLETED", "", "", "", true, "planning_response");
+ }
+ 
+ void MoveBase::handle_control_error(ExecuteContext & ctx)
+--- before/ws/src/move_base/CMakeLists.txt
++++ ws/src/move_base/CMakeLists.txt
+@@ -152,6 +152,8 @@
+ 
+ # 测试
+ if(BUILD_TESTING)
++  add_executable(diagnostic_cycle_timing_test test/diagnostic_cycle_timing_test.cpp)
++  add_test(NAME diagnostic_cycle_timing_test COMMAND diagnostic_cycle_timing_test)
+   find_package(ament_lint_auto REQUIRED)
+   ament_lint_auto_find_test_dependencies()
+ endif()

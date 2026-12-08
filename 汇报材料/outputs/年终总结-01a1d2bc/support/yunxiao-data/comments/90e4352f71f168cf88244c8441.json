@@ -1,0 +1,150 @@
+{
+  "workitem_id": "90e4352f71f168cf88244c8441",
+  "project_id": "1ee33a9ddb6eabc693a2fa29c4",
+  "serial_number": "SEMW-2401",
+  "path": "/oapi/v1/projex/organizations/6167b300c7cbd1e4f100e05c/workitems/90e4352f71f168cf88244c8441/comments",
+  "fetched_at": "2026-11-13T17:01:58+0800",
+  "pagination": {},
+  "data": [
+    {
+      "id": "21283378",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>ts-r是有通过nid进行匹配判断的，待命点和作业点不同时，打断后导致任务失败问题已解。当作业点和待命点相同时还是会出现问题，车端版本不支持的话，先让程工配合，在该作业点附近再打一个点作为待命点。</span><span data-type=\\\"mention\\\" data-id=\\\"66861b9949cbbf0d1dba7c34\\\" data-login=\\\"66861b9949cbbf0d1dba7c34\\\">@程俊杰</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"ts-r是有通过nid进行匹配判断的，待命点和作业点不同时，打断后导致任务失败问题已解。当作业点和待命点相同时还是会出现问题，车端版本不支持的话，先让程工配合，在该作业点附近再打一个点作为待命点。\"]],[\"span\",{\"id\":\"66861b9949cbbf0d1dba7c34\",\"login\":\"66861b9949cbbf0d1dba7c34\",\"name\":\"程俊杰\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/1137497f9e056c45a352ae9c1b87e1454956/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21244966",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "郑丹",
+        "id": "663c38019bf402bca0a83873"
+      },
+      "gmtCreate": 1780476088000,
+      "gmtModified": 1780476088000
+    },
+    {
+      "id": "21244551",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>从车端日志看现有流程是正常的，出现都失败的原因是之前的协议太简单，加之TS-R没有判断失败是那条指令的的失败；所以出现了该现象；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>优化方案：两条指令要一条执行完，下发第二条；&nbsp;或者&nbsp;根据转态回复的指令，判读是那条指令的失败；&nbsp;要TS-R优化；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>彻底解决：协议增强，需要确认指令唯一标识，跟踪指令全周期，作为判断依据；&nbsp;---&nbsp;需要后期迭代升级版本；</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"从车端日志看现有流程是正常的，出现都失败的原因是之前的协议太简单，加之TS-R没有判断失败是那条指令的的失败；所以出现了该现象；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"优化方案：两条指令要一条执行完，下发第二条； 或者 根据转态回复的指令，判读是那条指令的失败； 要TS-R优化；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"彻底解决：协议增强，需要确认指令唯一标识，跟踪指令全周期，作为判断依据； --- 需要后期迭代升级版本；\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21244966",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "黄助良",
+        "id": "686b9f2219f260d93ea3f135"
+      },
+      "gmtCreate": 1780370311000,
+      "gmtModified": 1780370311000
+    },
+    {
+      "id": "21244966",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>I0529&nbsp;10:46:49.686444&nbsp;&nbsp;的时候，收到了goto指令，立即又收到了一条goto指令&nbsp;（I0529&nbsp;10:46:49.700548&nbsp;&nbsp;），间隔不到100ms，并都成功reply了，如下图：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=a3ac1adba00ffd28f90d2c9270\\\" style=\\\"width:720px;height:360px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>在I0529&nbsp;10:46:51.361574&nbsp;的时候，因为第一条指令（\\\"nid\\\"&nbsp;:&nbsp;[&nbsp;66&nbsp;],）被打断了返回上错误，错误码：23，如下图：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>&nbsp;</span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=572311b17c55214258c9d64064\\\" style=\\\"width:720px;height:382px\\\"><span>&nbsp;</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>在&nbsp;I0529&nbsp;11:04:19.921511&nbsp;&nbsp;的时候，第二条指令（goto）执行成功，并回调了成功信息上报，如下图：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=89369349aafd83b5e1b0521abd\\\" style=\\\"width:720px;height:360px\\\"><span>&nbsp;</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>从车端看的话，整个流程是正常的；第一个任务被第二个任务打断，出现了错误回调；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>现在的主要问题是：</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>1、第一条指令没有执行完成，被第二条指令打断，所以回调了错误；---业务逻辑设计，属于正常；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>2、返回一条失败，连个任务都失败；这个不正常；应该是TS-R无法区分失败是针对那条指令的；---&nbsp;应该可以根据失败信号中的nid去匹配那条指令失败；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>目前看车端的逻辑正常，需要后台确认怎样进行错误指令绑定（根据错误确认是那条指令的，当前协议太简单没有考虑到，可以采用消息中的nid匹配）；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>后期优化，考虑在指令中加bizCode,标记指令，在reply以及任务状态中一直绑定，清晰确认某条指令的全流程；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>目前版本不支持，现在处理方式看看TS-R是否&nbsp;@成传拓可以判断一下</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"I0529 10:46:49.686444  的时候，收到了goto指令，立即又收到了一条goto指令 （I0529 10:46:49.700548  ），间隔不到100ms，并都成功reply了，如下图：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"cdx1hb\",\"name\":\"54b169630794f2954080651743e23ed8.webp\",\"size\":36344,\"width\":720,\"height\":360,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=a3ac1adba00ffd28f90d2c9270\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"在I0529 10:46:51.361574 的时候，因为第一条指令（\\\"nid\\\" : [ 66 ],）被打断了返回上错误，错误码：23，如下图：\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]],[\"img\",{\"id\":\"4hbsfk\",\"name\":\"43acc0d3879c39c5343f0fcbbdb97563.webp\",\"size\":56738,\"width\":720,\"height\":382,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=572311b17c55214258c9d64064\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"在 I0529 11:04:19.921511  的时候，第二条指令（goto）执行成功，并回调了成功信息上报，如下图：\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"47g6wt\",\"name\":\"54b169630794f2954080651743e23ed8.webp\",\"size\":36344,\"width\":720,\"height\":360,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=89369349aafd83b5e1b0521abd\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\" \"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"从车端看的话，整个流程是正常的；第一个任务被第二个任务打断，出现了错误回调；\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"现在的主要问题是：\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"1、第一条指令没有执行完成，被第二条指令打断，所以回调了错误；---业务逻辑设计，属于正常；\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"2、返回一条失败，连个任务都失败；这个不正常；应该是TS-R无法区分失败是针对那条指令的；--- 应该可以根据失败信号中的nid去匹配那条指令失败；\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"目前看车端的逻辑正常，需要后台确认怎样进行错误指令绑定（根据错误确认是那条指令的，当前协议太简单没有考虑到，可以采用消息中的nid匹配）；\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"后期优化，考虑在指令中加bizCode,标记指令，在reply以及任务状态中一直绑定，清晰确认某条指令的全流程；\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"目前版本不支持，现在处理方式看看TS-R是否 @成传拓可以判断一下\"]]],[\"p\",{\"jc\":\"left\",\"ind\":{\"left\":0}},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "黄助良",
+        "id": "686b9f2219f260d93ea3f135"
+      },
+      "gmtCreate": 1780370060000,
+      "gmtModified": 1780370151000
+    },
+    {
+      "id": "21220594",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"6822c0ab0601d2fea659113b\\\" data-login=\\\"6822c0ab0601d2fea659113b\\\">@杨东历</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"6863c490f95578dee40fa517\\\" data-login=\\\"6863c490f95578dee40fa517\\\">@黄助良</span><span>黄工，杨工，这个项目的待命点和任务的作业点可能会是同一个。有概率出现任务去待命点的路上接到需要去同一个点的作业任务，待命点任务会被打断后下发新的任务，导致作业任务失败。为解决改问题车端是否需要配合升级mqtt版本支持去重。</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"6822c0ab0601d2fea659113b\",\"login\":\"6822c0ab0601d2fea659113b\",\"name\":\"杨东历\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113i3b1c573d564c8082bc46aab0ab28795f/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"6863c490f95578dee40fa517\",\"login\":\"6863c490f95578dee40fa517\",\"name\":\"黄助良\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113j60244a067a37ff3b871d39af4d6f950b/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"黄工，杨工，这个项目的待命点和任务的作业点可能会是同一个。有概率出现任务去待命点的路上接到需要去同一个点的作业任务，待命点任务会被打断后下发新的任务，导致作业任务失败。为解决改问题车端是否需要配合升级mqtt版本支持去重。\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "郑丹",
+        "id": "663c38019bf402bca0a83873"
+      },
+      "gmtCreate": 1780283851000,
+      "gmtModified": 1780283851000
+    },
+    {
+      "id": "21206284",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>调度下发的任务，逻辑就是这样，车辆回待命点途中有别的任务，肯定会去执行</span><span data-type=\\\"mention\\\" data-id=\\\"663c38019bf402bca0a83873\\\" data-login=\\\"663c38019bf402bca0a83873\\\">@郑丹</span><span>郑工有啥疑问可以反馈下</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"调度下发的任务，逻辑就是这样，车辆回待命点途中有别的任务，肯定会去执行\"]],[\"span\",{\"id\":\"663c38019bf402bca0a83873\",\"login\":\"663c38019bf402bca0a83873\",\"name\":\"郑丹\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/11358cef51a8032d302e49ce6ca50d1f3f0e/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"郑工有啥疑问可以反馈下\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": "21204081",
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "程俊杰",
+        "id": "66861b9949cbbf0d1dba7c34"
+      },
+      "gmtCreate": 1780050497000,
+      "gmtModified": 1780050497000
+    },
+    {
+      "id": "21204081",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>根据东历分析的日志，上报错误是因为连续下发指令，第二次任务打断第一次上报错误正常现象；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>第二次任务还在继续行走，所以继续前往第二次任务的目标点；</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>根据日志分析，现象与逻辑对应上了，属于正常的逻辑。</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>这块需要现场实施人员确认一下，规范操作，第一个任务没完成时不要下发第二个任务；</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"根据东历分析的日志，上报错误是因为连续下发指令，第二次任务打断第一次上报错误正常现象；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"第二次任务还在继续行走，所以继续前往第二次任务的目标点；\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"根据日志分析，现象与逻辑对应上了，属于正常的逻辑。\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"这块需要现场实施人员确认一下，规范操作，第一个任务没完成时不要下发第二个任务；\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "黄助良",
+        "id": "686b9f2219f260d93ea3f135"
+      },
+      "gmtCreate": 1780046564000,
+      "gmtModified": 1780046564000
+    },
+    {
+      "id": "21201585",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=e0d5a3320ee52d4bedee98f439\\\" style=\\\"width:439.8px;height:240.9991471215352px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>下发了两次去目标点的信息，第一个接收到的前往目标点的任务失败</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=9751a2e8ca8c8a23c714a60c7e\\\" style=\\\"width:439.8px;height:184.37896318557478px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>11：04：19的时候第二个目标点的任务成功</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=771835e22b4e077793701b70c9\\\" style=\\\"width:439.8px;height:224.53419442556086px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><span data-type=\\\"mention\\\" data-id=\\\"6863c490f95578dee40fa517\\\" data-login=\\\"6863c490f95578dee40fa517\\\">@黄助良</span><span></span><span data-type=\\\"mention\\\" data-id=\\\"66861b9949cbbf0d1dba7c34\\\" data-login=\\\"66861b9949cbbf0d1dba7c34\\\">@程俊杰</span><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"sa3hxp\",\"name\":\"image.png\",\"size\":311212,\"width\":439.8,\"height\":240.9991471215352,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=e0d5a3320ee52d4bedee98f439\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"下发了两次去目标点的信息，第一个接收到的前往目标点的任务失败\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"cqb2kh\",\"name\":\"image.png\",\"size\":159605,\"width\":439.8,\"height\":184.37896318557478,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=9751a2e8ca8c8a23c714a60c7e\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"11：04：19的时候第二个目标点的任务成功\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"nuyxag\",\"name\":\"image.png\",\"size\":284228,\"width\":439.8,\"height\":224.53419442556086,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=771835e22b4e077793701b70c9\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"6863c490f95578dee40fa517\",\"login\":\"6863c490f95578dee40fa517\",\"name\":\"黄助良\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113j60244a067a37ff3b871d39af4d6f950b/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"span\",{\"id\":\"66861b9949cbbf0d1dba7c34\",\"login\":\"66861b9949cbbf0d1dba7c34\",\"name\":\"程俊杰\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/1137497f9e056c45a352ae9c1b87e1454956/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "杨东历",
+        "id": "6822c0ab0601d2fea659113b"
+      },
+      "gmtCreate": 1780044571000,
+      "gmtModified": 1780044571000
+    },
+    {
+      "id": "21201903",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span><img src=\\\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=e7ed8ad911eb565caf8fc16a37\\\" style=\\\"width:439.8px;height:284.06604361370717px\\\"><span></span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>5/28上传的日志日期是4/7</span></p><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span></span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]],[\"img\",{\"id\":\"ir5boc\",\"name\":\"image.png\",\"size\":73322,\"width\":439.8,\"height\":284.06604361370717,\"rotation\":0,\"src\":\"https://devops.aliyun.com/projex/api/workitem/file/url?fileIdentifier=e7ed8ad911eb565caf8fc16a37\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"5/28上传的日志日期是4/7\"]]],[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "杨东历",
+        "id": "6822c0ab0601d2fea659113b"
+      },
+      "gmtCreate": 1780044065000,
+      "gmtModified": 1780044065000
+    },
+    {
+      "id": "21198750",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>上传的日志有问题，新的日志太大，可单独找我要</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"上传的日志有问题，新的日志太大，可单独找我要\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "程俊杰",
+        "id": "66861b9949cbbf0d1dba7c34"
+      },
+      "gmtCreate": 1780040293000,
+      "gmtModified": 1780040293000
+    },
+    {
+      "id": "21195043",
+      "content": "{\"htmlValue\":\"<article class=\\\"4ever-article\\\"><p style=\\\"text-align:left;text-indent:0;margin-left:0\\\"><span>东历</span><span data-type=\\\"mention\\\" data-id=\\\"6822c0ab0601d2fea659113b\\\" data-login=\\\"6822c0ab0601d2fea659113b\\\">@杨东历</span><span>先看那可能，失败信息是不是应为新任务打断导致的；5.、28的描述，像是底层move_base反馈失败的问题；先分析一下，然后指派给对应的人；</span></p></article>\",\"jsonMLValue\":[\"root\",{},[\"p\",{},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"东历\"]],[\"span\",{\"id\":\"6822c0ab0601d2fea659113b\",\"login\":\"6822c0ab0601d2fea659113b\",\"name\":\"杨东历\",\"avatarUrl\":\"https://tcs-devops.aliyuncs.com/thumbnail/113i3b1c573d564c8082bc46aab0ab28795f/w/100/h/100\",\"data-type\":\"mention\"},[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"\"]]],[\"span\",{\"data-type\":\"text\"},[\"span\",{\"data-type\":\"leaf\"},\"先看那可能，失败信息是不是应为新任务打断导致的；5.、28的描述，像是底层move_base反馈失败的问题；先分析一下，然后指派给对应的人；\"]]]]}",
+      "contentFormat": "RICHTEXT",
+      "parentId": null,
+      "top": false,
+      "topTime": null,
+      "user": {
+        "name": "黄助良",
+        "id": "686b9f2219f260d93ea3f135"
+      },
+      "gmtCreate": 1780036075000,
+      "gmtModified": 1780036075000
+    }
+  ]
+}

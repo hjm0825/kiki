@@ -1,0 +1,29 @@
+...........F............................................................ [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+______ test_unknown_same_context_does_not_recover_known_unavailable_lease ______
+
+    def test_unknown_same_context_does_not_recover_known_unavailable_lease():
+        s = source('tracker')
+        gate = LeaseGate(1, 'task')
+        ev = capture_lease_evaluation(NS(_module_diagnostics=s), gate, False, 1., 100., expected=True)
+        status = dict(reason='no_task_lease', fault='', task_id='task', scene_epoch=1)
+        s.tracker_status(status, lease_evaluation=ev)
+        first = next(i for i in snapshot(s).issues if i.active and i.code == 'UNAVAILABLE')
+        ev['expected'] = None
+        s.tracker_status(status, lease_evaluation=ev)
+        m = snapshot(s)
+        assert m.health != 'OK'
+        assert any(i.active and i.event_id == first.event_id for i in m.issues)
+        ev['expected'] = False
+        s.tracker_status(status, lease_evaluation=ev)
+        assert not any(i.active and i.code == 'UNAVAILABLE' for i in snapshot(s).issues)
+>       assert evidence(m)['current_lease_evaluation']['actual_task_id'] == 'new'
+E       AssertionError: assert 'task' == 'new'
+E         - new
+E         + task
+
+ws/src/carla_sim_adapter/test/test_current_lease_diagnostics.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED ws/src/carla_sim_adapter/test/test_current_lease_diagnostics.py::test_unknown_same_context_does_not_recover_known_unavailable_lease
+1 failed, 82 passed in 0.95s
