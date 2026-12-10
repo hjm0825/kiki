@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 2.8.12)
+project(ld_planning_msgs)
+
+find_package(catkin REQUIRED COMPONENTS
+  message_generation
+  std_msgs
+  geometry_msgs
+)
+
+add_message_files(
+  DIRECTORY msg
+  FILES
+  Rotation.msg
+  RotationPoint.msg
+  Trajectory.msg
+  TrajectoryInfos.msg
+  TrajectoryPoint.msg
+  DestinationInfo.msg
+  EStopCommand.msg
+  RunDirectionType.msg
+  TaskType.msg
+  ChassisType.msg
+  VehicleType.msg
+  ErrorCode.msg
+)
+
+generate_messages(
+  DEPENDENCIES
+  std_msgs
+  geometry_msgs
+)
+
+catkin_package(
+  CATKIN_DEPENDS message_runtime std_msgs geometry_msgs
+)

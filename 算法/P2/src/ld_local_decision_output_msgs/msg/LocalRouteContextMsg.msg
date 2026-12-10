@@ -1,0 +1,9 @@
+string global_path_id
+float64 matched_s
+float64 lateral_offset_to_global_path
+float64 heading_error_to_global_path
+PathPointMsg[] local_reference_points
+float64 look_forward_distance
+float64 look_backward_distance
+bool on_global_path
+bool path_match_valid

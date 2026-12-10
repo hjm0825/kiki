@@ -1,0 +1,5 @@
+string stop_line_id
+string junction_id
+LineStringMsg geometry
+float64 s_on_global_path
+float64 distance_to_vehicle

@@ -1,0 +1,9 @@
+int32 row
+int32 col
+float64 x
+float64 y
+bool has_world_position
+float64 occupancy_probability
+bool occupied
+bool unknown
+bool dynamic

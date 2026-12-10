@@ -1,0 +1,11 @@
+string query_id
+string global_path_id
+float64 matched_s
+float64 matched_road_width
+float64 available_drivable_width
+float64 left_available_width
+float64 right_available_width
+float64 left_boundary_offset
+float64 right_boundary_offset
+bool road_width_valid
+string failure_reason

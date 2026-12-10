@@ -1,0 +1,9 @@
+string obstacle_id
+int32 obstacle_type
+PolygonMsg obstacle_polygon
+PoseMsg obstacle_pose
+float64 obstacle_velocity
+float64 obstacle_heading
+PredictedTrajectoryMsg[] predicted_trajectories
+bool is_static
+bool is_dynamic

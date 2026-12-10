@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Open the pinned, official TAD Sim desktop with the project's navigation panel."""
+import argparse
+import json
+import os
+import shutil
+import sqlite3
+from xml.etree import ElementTree as ET
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+
+
+def overlay(source, target, overrides):
+    """Link unmodified distribution resources and copy only customized entry points."""
+    target.mkdir(parents=True, exist_ok=True)
+    for item in source.iterdir():
+        dest = target / item.name
+        if item.name in overrides:
+            action = overrides[item.name]
+            if isinstance(action, dict):
+                # An older overlay linked this complete vendor directory.
+                if dest.is_symlink():
+                    if dest.resolve() != item.resolve():
+                        raise RuntimeError(f'桌面覆盖目录指向未知位置：{dest}')
+                    dest.unlink()
+                overlay(item, dest, action)
+            elif action is not None:
+                content = action(item.read_text())
+                temporary = dest.with_suffix(dest.suffix + '.pending')
+                temporary.write_text(content)
+                temporary.replace(dest)
+        elif not dest.exists():
+            if item.name == 'tadsim':
+                # /proc/self/exe determines the packaged Electron resource path.
+                shutil.copy2(item, dest)
+            else:
+                dest.symlink_to(item, target_is_directory=item.is_dir())
+
+
+def relocate_scene_paths(userdata):
+    """The native index stores absolute file paths, including user saves."""
+    database = userdata / 'sys/scenario/simu_scene.sqlite'
+    if not database.is_file():
+        return
+    with sqlite3.connect(database) as db:
+        for scene_id, old in db.execute('SELECT id, path FROM scenes').fetchall():
+            source = Path(old)
+            for owner in ('data', 'sys'):
+                suffix = ('userdata', owner, 'scenario', 'scene')
+                matches = [i for i in range(len(source.parts))
+                           if source.parts[i:i + len(suffix)] == suffix]
+                if not matches:
+                    continue
+                new = userdata.joinpath(*source.parts[matches[-1] + 1:])
+                if new == source:
+                    break
+                if not new.is_file():
+                    raise ValueError(f'场景 {scene_id} 迁移后缺少文件 {new}')
+                db.execute('UPDATE scenes SET path=? WHERE id=? AND path=?',
+                           (str(new), scene_id, old))
+                break
+
+
+def install_ego_catalog(userdata, profile):
+    source = profile / 'data/scenario/Catalogs/Vehicles/default.xosc'
+    if not source.is_file():
+        return
+    vehicle = ET.parse(source).find(".//Vehicle[@name='T100']")
+    if vehicle is None:
+        return
+    visual = ROOT / 'vehicle/models/t100.fbx'
+    if not visual.is_file():
+        raise ValueError(f'缺少 T100 实车显示模型：{visual}')
+    for owner in ('data', 'sys'):
+        target = userdata / owner / 'scenario/Catalogs/Vehicles/default.xosc'
+        if not target.is_file():
+            continue
+        model_dir = target.parents[2] / 'models/t100'
+        model_dir.mkdir(parents=True, exist_ok=True)
+        for asset in (visual, visual.with_name('thumbnail_t100.png')):
+            dest = model_dir / asset.name
+            if not dest.is_file() or dest.read_bytes() != asset.read_bytes():
+                shutil.copyfile(asset, dest)
+        tree = ET.parse(target)
+        catalog = tree.find("Catalog[@name='CarCatalog']")
+        if catalog is None:
+            continue
+        target_vehicle = catalog.find("Vehicle[@name='T100']")
+        added = target_vehicle is None
+        if target_vehicle is None:
+            catalog.append(vehicle)
+            target_vehicle = vehicle
+        props = target_vehicle.find('Properties')
+        model = props.find("Property[@name='model3d']")
+        if model is not None and model.get('value') == 't100/t100.fbx' and not added:
+            continue
+        if model is None:
+            model = ET.SubElement(props, 'Property', name='model3d')
+        model.set('value', 't100/t100.fbx')
+        temporary = target.with_suffix('.tmp')
+        tree.write(temporary, encoding='utf-8', xml_declaration=True)
+        temporary.replace(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', required=True, type=Path)
+    parser.add_argument('--api', default='http://127.0.0.1:8786')
+    parser.add_argument('--debug-port', type=int)
+    args = parser.parse_args()
+    base = urlsplit(args.api)
+    if base.scheme != 'http' or base.hostname != '127.0.0.1' or base.path not in ('', '/'):
+        raise SystemExit('T100 API 必须使用本机回环地址')
+    distribution = ROOT / 'vendor/tadsim-1.0.0/opt/tadsim'
+    app = distribution / 'resources/app'
+    if json.loads((app / 'package.json').read_text())['version'] != '1.0.0':
+        raise SystemExit('需要 TAD Sim 单机版 1.0.0')
+    state = args.profile.resolve().parent
+    target = state / 'desktop/application'
+    userdata = state / 'desktop/userdata'
+    relocate_scene_paths(userdata)
+    install_ego_catalog(userdata, args.profile)
+
+    def extend_main(source):
+        # The parent launcher owns the coordinator. Tencent's scene/map service
+        # still starts and the editor talks to the same native coordinator.
+        needle = 'd(t,[`--root=${u}`,`--logdir=${f.debugLog}`],{env:e})'
+        if source.count(needle) != 1:
+            raise RuntimeError('无法识别 TAD Sim 1.0.0 协调器启动入口')
+        return source.replace(needle, 'void 0')
+
+    def extend_index(source):
+        if source.count('</body>') != 1:
+            raise RuntimeError('无法识别 TAD Sim 编辑器入口')
+        return source.replace('</body>', '<link rel="stylesheet" href="./t100-native-shell.css">'
+                              '<script src="./t100-native-replay.js"></script>'
+                              '<script src="./t100-entry.js"></script></body>')
+
+    def extend_editor(source):
+        system_scene = userdata / 'sys/scenario/scene'
+        presets = [str(system_scene / file.name) for file in (app / 'scenario/scene').iterdir()
+                   if file.suffix in ('.sim', '.xosc') and (not (system_scene / file.name).exists()
+                   or file.read_bytes() == (system_scene / file.name).read_bytes())]
+        # In this desktop the native service returns preset="" for all rows.
+        # Hide only unchanged copies of the supplied Tencent demonstrations.
+        scene_filter = ('e("updateState",{scenarioList:V.filter(item=>!'+json.dumps(presets)+
+                        '.includes(item.path)).map(item=>Object.assign(item,{preset:"0"}))})')
+        patches = [
+            ('this.getModuleSetList(),this.selectPlanner(0),this.setParamsWidth',
+             'this.getModuleSetList(),this.selectPlanner(Math.max(0,this.plannerList.findIndex('
+             'p=>p.variable==="T100"))),this.setParamsWidth'),
+            ('simViz=new SimViz,conversion=','simViz=(()=>{const viz=new SimViz;'
+             'window.t100Native={editor:viz.scenario,player:viz.player,createPlayer:()=>new SimPlayer,'
+             'createScene:wrapper=>new PlayerScene({wrapper}),'
+             'createRecordedBox:(l,w,h)=>new Mesh(new BoxGeometry(l,w,h),new MeshLambertMaterial({color:0x8f9eae})),'
+             'saveController:async(ego,name)=>{const data=formatModel3d(ego,false);'
+             'data.catalogParams[0].properties.controller=name;'
+             'await saveModel("-1",{...data,sensor:undefined})}};return viz})(),conversion='),
+            (r'function validateScenarioName(e){return/^[a-z0-9][\w+\-.()]*$/i.test(e)}',
+             r'function validateScenarioName(e){return/^[a-z0-9\p{Script=Han}][\w+\-.()\p{Script=Han}]*$/iu.test(e)}'),
+            ('场景名称前缀只能包含字母、数字、加号、减号、下划线、点号和括号，且首字符必须是字母、数字',
+             '场景名可使用汉字、字母、数字、加减号、下划线、点号及括号，以汉字、字母或数字开头'),
+            ('The scenario name can only contain letters, numbers, +, -, _, . and (), and the first character must be letters or numbers',
+             'Use Chinese characters, letters, numbers, +, -, _, . and (). Start with a Chinese character, letter or number.'),
+            ('e("updateState",{scenarioList:V})', scene_filter),
+            ('const ie=await renameScenario(ae);ie.code===0?',
+             'const ie=await window.t100RenameScene(ae);ie.code===0?'),
+            # checkRoutes indexes only the first N results (one per route).
+            # The official code also submits 577 empty traffic-light route
+            # ends as geographic positions, making the SDK scan off-map.
+            ('const oe=re.map(({startLon:le,startLat:de})=>({startLon:le,startLat:de})).concat('
+             're.map(({endLon:le,endLat:de})=>({startLon:le,startLat:de}))).concat('
+             're.reduce((le,de)=>{const{endPosArr:he}=de;return le.push(...he.map('
+             '({lon:pe,lat:_e})=>({startLon:pe,startLat:_e}))),le},[])),ue=await this.simuScene.hadmap',
+             'const oe=re.map(({startLon:le,startLat:de})=>({startLon:le,startLat:de})),'
+             'ue=await this.simuScene.hadmap'),
+            ('createBaseVNode("span",_hoisted_1$2e,toDisplayString$1(ae.sceneName+ae.nameExt),1)',
+             'createVNode(ue,{class:"scenario-name",modelValue:ae.sceneName,'
+             '"onUpdate:modelValue":name=>ae.sceneName=name,'
+             'disabled:!e.scenarioList.some(item=>item.id===e.presentScenario.id),'
+             'onChange:ie.onSceneNameChange},{append:()=>[ae.nameExt]})'),
+            ('createBaseVNode("div",_hoisted_23$5,[createVNode(Ue,{id:"module-set-save"',
+             'createBaseVNode("div",_hoisted_23$5,[ae.form.id&&/^P[0-9]+_Planning \\+ C[0-9]+_Control$/'
+             '.test(ae.form.name)?createVNode(Ue,{id:"t100-use-scheme",onClick:()=>window.dispatchEvent('
+             'new CustomEvent("t100-select-scheme",{detail:{id:ae.form.id,name:ae.form.name,'
+             'close:()=>e.$emit("close")}}))},{default:()=>[createTextVNode("用于导航")]}):createCommentVNode("",!0),'
+             'createVNode(Ue,{id:"module-set-save"'),
+            ('open:"打开",recent:"打开最近"', 'open:"打开场景",recent:"打开最近"'),
+            ('open:"Open",recent:', 'open:"Open scenario",recent:'),
+        ]
+        for old, new in patches:
+            if old.startswith('open:"Open"') and old not in source:
+                continue
+            if source.count(old) != 1:
+                raise RuntimeError(f'无法识别 TAD Sim 1.0.0 的场景库入口：{old}')
+            source = source.replace(old, new)
+        return source
+
+    editor_js, = (app / 'build/electron/assets').glob('index-*.js')
+    overlay(distribution, target, {'resources': {'app': {'build': {'electron': {
+        'main.js': extend_main, 'index.html': extend_index,
+        'assets': {editor_js.name: extend_editor},
+    }}}}})
+    renderer = target / 'resources/app/build/electron'
+    for legacy in ('t100-panel.html','t100-panel.js','t100-panel.css'):
+        (renderer / legacy).unlink(missing_ok=True)
+    shutil.copyfile(HERE / 'native-replay.js', renderer / 't100-native-replay.js')
+    shutil.copyfile(HERE / 'native-shell.css', renderer / 't100-native-shell.css')
+    (renderer / 't100-entry.js').write_text((HERE / 'entry.js').read_text().replace(
+        "'@@API@@'", json.dumps(args.api.rstrip('/'))))
+    os.environ['NO_PROXY'] = 'localhost,127.0.0.1,::1'
+    # Official desktop initialization upgrades its own templates. Keep it
+    # separate from the coordinator's immutable T100 setup and runtime DB.
+    argv = [str(target / 'tadsim'), '--user-data-dir=' + str(state / 'desktop/userdata')]
+    if args.debug_port:
+        argv.extend(['--remote-debugging-address=127.0.0.1',
+                     '--remote-debugging-port=' + str(args.debug_port)])
+    os.execv(argv[0], argv)
+
+
+if __name__ == '__main__':
+    main()

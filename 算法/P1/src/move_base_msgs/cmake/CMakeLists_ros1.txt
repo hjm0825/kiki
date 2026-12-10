@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 2.8.3)
+project(move_base_msgs)
+
+SET(CMAKE_CXX_FLAGS "-std=c++11 ${CMAKE_CXX_FLAGS}")
+
+find_package(catkin REQUIRED
+    COMPONENTS
+        message_generation
+        actionlib_msgs
+        geometry_msgs
+        sta_nav_msgs
+        )
+
+
+# actions
+add_action_files(
+    DIRECTORY action
+    FILES
+        MoveBase.action
+)
+
+generate_messages(
+    DEPENDENCIES
+        actionlib_msgs
+        geometry_msgs
+        sta_nav_msgs
+)
+
+catkin_package(
+  CATKIN_DEPENDS
+    actionlib_msgs
+    geometry_msgs
+    message_runtime
+    sta_nav_msgs
+)

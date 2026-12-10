@@ -1,0 +1,122 @@
+"""Configure the isolated T100 profile used by the native TAD coordinator."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+import shutil
+import sqlite3
+from xml.etree import ElementTree as ET
+
+import yaml
+
+from release_store import registered
+
+
+def add_t100(catalog, spec):
+    document = ET.parse(catalog)
+    cars = document.find("Catalog[@name='CarCatalog']")
+    existing = cars.find("Vehicle[@name='T100']")
+    if existing is not None:
+        cars.remove(existing)
+    vehicle = ET.SubElement(cars, 'Vehicle', name='T100', vehicleCategory='car')
+    dims, envelope = spec['dimensions'], spec['envelope_m']
+    box = ET.SubElement(vehicle, 'BoundingBox')
+    ET.SubElement(box, 'Center', x=str((envelope['front'] - envelope['rear']) / 2),
+                  y=str((envelope['left'] - envelope['right']) / 2), z=str(dims['height_m'] / 2))
+    ET.SubElement(box, 'Dimensions', **{key: str(dims[key + '_m']) for key in ('width','length','height')})
+    limits = spec['kinematics']
+    ET.SubElement(vehicle, 'Performance', maxSpeed=str(limits['maximum_speed_mps']),
+                  maxAcceleration=str(limits['drive_acceleration_mps2']), maxDeceleration=str(limits['brake_deceleration_mps2']))
+    axles = ET.SubElement(vehicle, 'Axles')
+    for side in ('front', 'rear'):
+        wheel = spec['wheel_centres'][side + '_left']
+        ET.SubElement(axles, side.title() + 'Axle', trackWidth=str(spec['track_m'][side]),
+                      positionX=str(dims['wheelbase_m'] if side == 'front' else 0),
+                      maxSteering=str(math.radians(spec['equivalent_front_steer_limit_deg']) if side == 'front' else 0),
+                      positionZ=str(wheel['z_up_m']), wheelDiameter=str(2 * wheel['radius_m']))
+    props = ET.SubElement(vehicle, 'Properties')
+    for key, value in [('controller','P1_Planning + C1_Control'), ('SensorGroup','1'), ('model3d','t100/t100.fbx'), ('Alias','T100'), ('interfaceCategory','ego')]:
+        ET.SubElement(props, 'Property', name=key, value=value)
+    ET.SubElement(vehicle, 'ReferencePoint', origin='RearAxle_SnappedToGround')
+    document.write(catalog, encoding='utf-8', xml_declaration=True)
+
+
+def configure(root, app, profile):
+    service = app / 'service'
+    sysdir, data = profile / 'sys', profile / 'data'
+    for directory in (sysdir, data, profile / 'log', sysdir / 'scenario/scene',
+                      data / 'scenario/scene', data / 'scenario/hadmap'):
+        directory.mkdir(parents=True, exist_ok=True)
+    template = (service / 'local_service.config.in').read_text()
+    for name, value in [('InstallDirectory', service), ('ModuleLogDirectory', profile / 'log'),
+                        ('appDataPath', data / 'service_data')]:
+        template = template.replace('@{' + name + '}', str(value))
+    config = json.loads(template)
+    entries = registered(profile.parent/'modules')
+    traffic = next(c for c in config['configs'] if c['name'] == 'Traffic')
+    traffic.update(execPeriod=50, responseTime=50, initArgs={'random_seed': '55'})
+    config['configs'] = [traffic]
+    for item in entries:
+        name = item['name']
+        config['configs'].append(dict(name=name, execPeriod=50, responseTime=50,
+            endpoint='', initArgs={}, cmdTimeout=120000, stepTimeout=60000,
+            autoLaunch=True, depPaths=[], soPath='', binPath='/bin/bash',
+            binArgs=[str(root/'tools/tad_sim/run_module.sh'), name],
+            category=103 if name.startswith('P') else 104))
+    pairs = [(v['name'],c['name']) for v in entries if v['name'].startswith('P')
+             for c in entries if c['name'].startswith('C') and (c['interface'],c['protocol_sha256'])==(v['interface'],v['protocol_sha256'])]
+    if not pairs:
+        raise ValueError('请先导入一个规划模块和一个兼容的控制模块')
+    default = ('P1_Planning','C1_Control')
+    pairs.sort(key=lambda pair: (pair != default,pair))
+    # Native scenes store the scheme ID. Keep existing IDs when a compatible
+    # release is added, even when its name sorts before a previously imported one.
+    database = data / 'service.sqlite'
+    with sqlite3.connect(database) as db:
+        db.execute('CREATE TABLE IF NOT EXISTS multiego_scheme '
+                   '(name TEXT PRIMARY KEY NOT NULL, scheme_id INTEGER, type INTEGER)')
+        existing = {}
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='module_scheme'").fetchone():
+            existing = dict(db.execute('SELECT name, id FROM module_scheme'))
+        previous = db.execute("SELECT scheme_id FROM multiego_scheme WHERE name='Ego_001'").fetchone()
+        next_id = max((value for value in existing.values() if 0 < value < 99999), default=0) + 1
+        schemes = []
+        for v, c in pairs:
+            name = v + ' + ' + c
+            identifier = existing.get(name)
+            if identifier is None:
+                if next_id >= 99999:
+                    raise ValueError('原生主车方案编号已用完')
+                identifier = next_id
+                next_id += 1
+            schemes.append(dict(id=identifier, name=name, modules=[
+                dict(name=v, priority=50), dict(name=c, priority=50)]))
+        active_id = previous[0] if previous and any(s['id'] == previous[0] for s in schemes) else schemes[0]['id']
+        db.executemany('INSERT OR REPLACE INTO multiego_scheme VALUES (?, ?, ?)',
+                       [('Ego_001', active_id, 1), ('Scene', 99999, 0)])
+    schemes.append(dict(id=99999,name='TADSIM_GLOBAL',modules=[dict(name='Traffic',priority=50)]))
+    config['scheme'] = dict(active=active_id,schemes=schemes)
+    config.update(defaultLaunch=[], playControlRate=100, scenarioTimeLimit=0,
+                  coordinationMode=1, autoReset=True)
+    (sysdir / 'local_service.config').write_text(json.dumps(config, ensure_ascii=False, indent=2))
+    kpi = service / 'default_grading_kpi.json'
+    if kpi.is_file():
+        shutil.copyfile(kpi, sysdir / kpi.name)
+    for source in (service / 'Catalogs', app / 'scenario/sensors'):
+        if source.is_dir():
+            for base in (sysdir, data):
+                target = base / 'scenario' / source.name
+                if not target.exists():
+                    shutil.copytree(source, target)
+    spec = yaml.safe_load((root / 'vehicle/t100.yaml').read_text())
+    for base in (sysdir, data):
+        add_t100(base / 'scenario/Catalogs/Vehicles/default.xosc', spec)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('app', type=Path)
+    parser.add_argument('profile', type=Path)
+    args = parser.parse_args()
+    configure(Path(__file__).resolve().parents[2], args.app.resolve(), args.profile.resolve())

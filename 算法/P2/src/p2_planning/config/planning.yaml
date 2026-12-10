@@ -1,0 +1,46 @@
+/route_planner_node:
+  ros__parameters:
+    use_sim_time: true
+    # The global planner must use heading-aware Ackermann graph search.
+    move_base.vehicle.chassis_type: 20
+
+/local_path_planner:
+  ros__parameters:
+    # ET9 consumes the existing native dynamic and narrow-passage decisions.
+    dynamic_decision_adapter.enabled: true
+    narrow_adapter.enabled: true
+    use_sim_time: true
+    debug_enable_1: 0
+    debug_enable_2: 0
+    # This parameter, rather than map edge metadata, selects local kinematics.
+    vehicle.chassis_type: 20
+    vehicle.wheel_base: 3.004646
+    vehicle.vehicle_width: 2.163450
+    vehicle.vehicle_length: 4.791780
+    vehicle.base_link2back: 1.009484
+    # Initial integration stays at the stricter 1 m/s cap.
+    control.max_linear_drive: 1.0
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    yaw: 0.0
+
+/move_base:
+  ros__parameters:
+    local_decision_bridge.enabled: true
+    # Current Tesla / rear-axle baseline, consistent with the LP geometry above.
+    vehicle.chassis_length: 4.791780
+    vehicle.chassis_width: 2.163450
+    vehicle.rear_overhang: 1.009484
+    vehicle.front_overhang: 0.777650
+    vehicle.wheel_base: 3.004646
+    use_sim_time: true
+    just_for_plan: false
+    # Keep the existing stricter first-integration cap.
+    control.max_linear_drive: 1.0
+    route_map_server.edge.control_type: 0
+    route_map_server.edge.chassistype: 20
+
+/local_decision_node:
+  ros__parameters:
+    use_sim_time: true

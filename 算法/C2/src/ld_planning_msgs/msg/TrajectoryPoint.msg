@@ -1,0 +1,13 @@
+# Trajectory point data structure
+std_msgs/Header header
+geometry_msgs/Pose pose
+float32 kappa
+float32 front_wheel_angle_rad
+float32 rear_wheel_angle_rad
+float32 heading_rate_rps
+float32 longitudinal_velocity_mps
+float32 lateral_velocity_mps
+float32 longitudinal_acceleration_mps2
+float32 lateral_acceleration_mps2
+float32 longitudinal_jerk_mps3
+float32 lateral_jerk_mps3

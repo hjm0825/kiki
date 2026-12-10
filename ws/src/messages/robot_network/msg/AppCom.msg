@@ -1,3 +1,0 @@
-string to_app_name
-string from_app_name
-string msg_body

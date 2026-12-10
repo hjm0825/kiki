@@ -1,0 +1,2 @@
+string forbidden_area_id
+PolygonMsg boundary

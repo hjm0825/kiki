@@ -1,1 +1,0 @@
-ld_state_msgs/State[] state

@@ -1,0 +1,91 @@
+"""TAD control registration owning exactly one ROS tracker for this run."""
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+
+from txsim_module import SimModule, SimModuleService
+from release_store import verify
+from adapter.process_evidence import evidence
+
+
+class ControlModule(SimModule):
+    def __init__(self, name, state):
+        self.name, self.state = name, state
+        self.child = self.log = None
+        self.handshake = None
+        self.recorded = False
+
+    def on_init(self, helper):
+        pass
+
+    def on_reset(self, helper):
+        self.close()
+        self.recorded = False
+        scene = Path(helper.scenario_file_path())
+        request = json.loads(scene.with_suffix('.t100.json').read_text())
+        if verify(self.state/'modules', self.name) != request['control']:
+            raise ValueError('协调器选中的控制模块与发车版本不一致')
+        self.handshake = self.state/'sessions'/request['request_id']/'control-start.json'
+
+    def on_step(self, helper):
+        if self.child:
+            if self.child.poll() is not None:
+                raise RuntimeError('所选控制模块提前退出')
+            if not self.recorded:
+                prefix = self.state/'modules'/self.name/'install'
+                nodes = evidence(self.child.pid, prefix)
+                loaded = any(path.startswith(str(prefix) + '/') and 'typesupport' in path
+                             for node in nodes for path in node['libraries'])
+                if loaded:
+                    (self.directory/'control-processes.json').write_text(json.dumps(nodes, ensure_ascii=False))
+                    self.recorded = True
+            return
+        if not self.handshake.is_file():
+            return
+        context = json.loads(self.handshake.read_text())
+        directory = self.state/'runs'/context['run_id']
+        self.directory = directory
+        env = dict(os.environ, ROS_DOMAIN_ID=str(context['domain']), ROS_LOCALHOST_ONLY='1',
+                   ROS_LOG_DIR=str(directory/'roslog'), LD_LIBRARY_PATH=os.environ['T100_ROS_LIBRARY_PATH'])
+        self.log = (directory/'native-control.log').open('a')
+        command = ['ros2','launch', self.name.lower(),'control.launch.py',
+                   'task_id:='+context['run_id'],'scene_epoch:='+str(context['epoch'])]
+        self.child = subprocess.Popen(command, env=env, stdout=self.log, stderr=subprocess.STDOUT,
+                                      stdin=subprocess.DEVNULL, start_new_session=True)
+        (directory/'control-registration.json').write_text(json.dumps(dict(
+            registration=self.name, pid=self.child.pid, command=command,
+            prefix=str(self.state/'modules'/self.name/'install'))))
+
+    def close(self):
+        if self.child:
+            for sig,timeout in [(signal.SIGINT,5),(signal.SIGTERM,2),(signal.SIGKILL,1)]:
+                try:
+                    os.killpg(self.child.pid, sig)
+                    self.child.wait(timeout=timeout)
+                    break
+                except ProcessLookupError:
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            self.child = None
+        if self.log:
+            self.log.close()
+            self.log = None
+
+    def on_stop(self, helper):
+        self.close()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--ip_addr_port',default='')
+    args = parser.parse_args()
+    name = os.environ['T100_MODULE_NAME']
+    module = ControlModule(name,Path(os.environ['T100_STATE']))
+    try:
+        SimModuleService().serve('Ego_001-'+name,module,args.ip_addr_port)
+    finally:
+        module.close()

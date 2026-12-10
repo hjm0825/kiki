@@ -1,1 +1,0 @@
-SingleReg[] multi_reg

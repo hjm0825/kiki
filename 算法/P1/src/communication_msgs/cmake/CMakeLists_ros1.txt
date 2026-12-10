@@ -1,0 +1,107 @@
+cmake_minimum_required(VERSION 2.8.3)
+project(communication_msgs)
+
+# 设置 C++ 标准（兼容 ROS1 Noetic 默认编译器）
+if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
+endif()
+
+find_package(catkin REQUIRED COMPONENTS
+  message_generation
+  geometry_msgs
+  std_msgs
+  nav_msgs
+)
+
+# 声明消息文件（与实际文件名一致：ErrorCode.msg）
+add_message_files(
+  DIRECTORY msg
+  FILES
+  ErrorState.msg
+)
+
+# 生成消息（依赖的消息包）
+generate_messages(
+  DEPENDENCIES
+  geometry_msgs
+  std_msgs
+  nav_msgs
+)
+
+# 声明 catkin 包配置（必须包含 INCLUDE_DIRS 和 LIBRARIES）
+catkin_package(
+  INCLUDE_DIRS include
+  CATKIN_DEPENDS
+    message_runtime
+    geometry_msgs
+    std_msgs
+    nav_msgs
+  LIBRARIES ${PROJECT_NAME}
+)
+
+# 包含头文件目录（供当前包编译使用）
+include_directories(
+  include
+  ${catkin_INCLUDE_DIRS}
+)
+
+# 用静态库替代 INTERFACE 库（兼容 CMake 2.8.3）
+add_library(${PROJECT_NAME}
+  src/dummy.cpp  # 虚拟源文件（空文件，仅满足编译要求）
+)
+
+# 配置头文件路径（PUBLIC 表示其他模块链接时可继承）
+target_include_directories(${PROJECT_NAME}
+  PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${catkin_INCLUDE_DIRS}
+)
+
+# 链接依赖（确保消息生成在库编译之前）
+add_dependencies(${PROJECT_NAME}
+  ${${PROJECT_NAME}_EXPORTED_TARGETS}  # 消息生成目标
+  ${catkin_EXPORTED_TARGETS}
+)
+
+# 链接 ROS 库
+target_link_libraries(${PROJECT_NAME}
+  ${catkin_LIBRARIES}
+)
+
+# 定义目标目录（devel/include/communication_msgs）
+set(DEVEL_INCLUDE_DIR "${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}")
+
+# 1. 创建目标目录（若不存在）
+file(MAKE_DIRECTORY ${DEVEL_INCLUDE_DIR})
+
+# 2. 复制所有 .h 头文件到 devel 目录（编译时执行，无需手动 install）
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/include/${PROJECT_NAME}/
+  DESTINATION ${DEVEL_INCLUDE_DIR}
+  FILES_MATCHING PATTERN "*.h"  # 仅复制头文件
+  PATTERN ".svn" EXCLUDE        # 排除版本控制文件
+)
+
+# 3. 确保复制操作在库编译之前执行（依赖顺序）
+add_dependencies(${PROJECT_NAME} copy_headers_to_devel)
+
+# 可选：添加一个自定义目标，方便查看复制状态
+add_custom_target(copy_headers_to_devel
+  COMMAND ${CMAKE_COMMAND} -E echo "Copying headers to ${DEVEL_INCLUDE_DIR}"
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/${PROJECT_NAME}/*.h 
+    ${DEVEL_INCLUDE_DIR}
+)
+# ----------------------------------------------------------------------------------
+
+# （可选）保留 install 指令，供正式部署时使用（不影响编译时复制）
+install(
+  DIRECTORY include/${PROJECT_NAME}/
+  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+  FILES_MATCHING PATTERN "*.h"
+)
+
+install(
+  TARGETS ${PROJECT_NAME}
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+)

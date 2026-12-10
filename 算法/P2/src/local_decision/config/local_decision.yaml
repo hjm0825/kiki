@@ -1,0 +1,368 @@
+local_decision_node:
+  ros__parameters:
+    # glog log file directory: /opt/leador/logs/YYYYMMDD/local_decision/
+    # Override via: ros2 launch ... glog_dir:=/custom/path
+    decision_rate: 10.0
+    look_forward_distance: 20.0
+    look_backward_distance: 3.0
+
+    topics.vehicle_state: /vehicle/state
+    topics.global_path: /planning/global_path
+    topics.road_width: /map/road_width_context
+    topics.map_elements: /map/map_element_context
+    topics.environment: /environment/context
+    topics.obstacle_map: /perception/obstacle_map
+    topics.obstacles: /perception/obstacles
+    topics.planner_status: /planning/local_planner_status
+    topics.decision_frame: /local_decision/local_decision_frame
+    topics.scene_status: /local_decision/local_scene_status
+    topics.debug_output: /local_decision/debug_output
+    topics.narrow_passage_markers: /local_decision/narrow_passage_markers
+
+    # A timeout <= 0 disables age checking for event/static inputs.
+    # 实车约 8~10 Hz，给 DDS 调度抖动留出余量，避免偶发超时触发整帧停车。
+    input_timeout.vehicle_state: 0.5
+    input_timeout.global_path: 0.0
+    input_timeout.road_width: 1.0
+    input_timeout.map_elements: 0.0
+    input_timeout.environment: 2.0
+    input_timeout.obstacle_map: 0.5
+    input_timeout.obstacles: 0.5
+    input_timeout.planner_status: 0.5
+
+    # Vehicle state and global path are always required. Other inputs can be
+    # promoted to required inputs for a concrete vehicle integration.
+    require.road_width: false
+    require.map_elements: false
+    require.environment: false
+    require.obstacle_map: true
+    require.obstacles: false
+
+    scene_recognizer.narrow_width_margin: 0.4
+    scene_recognizer.following_distance_threshold: 8.0
+    scene_recognizer.following_desired_distance: 5.0
+    scene_recognizer.obstacle_block_distance: 10.0
+    scene_recognizer.intersection_trigger_distance: 15.0
+    scene_recognizer.lane_change.min_lateral_space: 1.2
+    scene_recognizer.lane_change.min_front_gap: 8.0
+    scene_recognizer.lane_change.min_rear_gap: 5.0
+    scene_recognizer.lane_change.lane_change_trigger_distance: 12.0
+
+    behavior_selector.cruise_speed: 1.0
+    behavior_selector.narrow_passage_speed: 0.4
+    behavior_selector.following_min_speed: 0.2
+    behavior_selector.intersection_speed: 0.5
+    behavior_selector.avoidance_speed: 0.6
+    behavior_selector.enable_behavior_debounce: true
+    behavior_selector.behavior_hold_frames: 3
+    behavior_selector.debounce_bypass_priority: 80
+
+    obstacle_decider.static_safe_distance: 0.8
+    obstacle_decider.dynamic_safe_distance: 1.5
+    obstacle_decider.ignore_distance: 30.0
+
+    obstacle_analyzer.analysis_distance: 30.0
+    obstacle_analyzer.reference_block_lateral_threshold: 1.0
+    obstacle_analyzer.side_occupancy_lateral_threshold: 0.8
+    obstacle_analyzer.high_risk_distance: 5.0
+    obstacle_analyzer.medium_risk_distance: 10.0
+    obstacle_analyzer.high_risk_ttc: 3.0
+    obstacle_analyzer.medium_risk_ttc: 6.0
+
+    # 基于障碍物地图的窄通道识别参数（对应算法方案文档 §16）
+    narrow_passage.lookahead_distance: 20.0
+    narrow_passage.slice_resolution: 0.2
+    narrow_passage.lateral_search_range: 5.0
+    # Unified minimum-passable-width margin: 1.60 m vehicle + 0.05 m per side.
+    narrow_passage.lateral_safety_buffer: 0.05
+    narrow_passage.obstacle_buffer: 0.2
+    narrow_passage.narrow_margin: 0.5
+    # 首次进入门槛；已确认后同一通道的正长度候选可继续保持并尝试生成参考线。
+    narrow_passage.min_narrow_length: 0.3
+    narrow_passage.short_segment_classification_length: 2.0
+    narrow_passage.gap_merge_threshold: 1.0
+    narrow_passage.occupancy_threshold: 0.5
+    narrow_passage.enter_confirm_frames: 3
+    narrow_passage.enter_max_missing_frames: 5
+    narrow_passage.exit_confirm_frames: 5
+    narrow_passage.max_map_points: 4000
+
+    # 稀疏障碍物边界连续化（方案文档 §13）
+    narrow_passage.enable_sparse_gap_bridge: true
+    narrow_passage.slice_aggregation_enabled: true
+    narrow_passage.bridge_max_longitudinal_gap: 0.8
+    narrow_passage.bridge_max_lateral_jump: 0.4
+    narrow_passage.bridge_side_deadband: 0.3
+    narrow_passage.bridge_max_heading_error: 0.52
+    narrow_passage.bridge_min_support_points: 2
+    narrow_passage.bridge_max_virtual_ratio: 0.4
+    narrow_passage.slice_min_support_points: 2
+    narrow_passage.slice_face_outlier_rejection: 1
+    narrow_passage.enable_obstacle_list_cross_check: false
+    narrow_passage.obstacle_cross_check_distance: 0.6
+    narrow_passage.enable_ego_footprint_filter: true
+    narrow_passage.ego_footprint_margin: 0.2
+    # 道路边界外障碍物过滤：剔除投影后横向偏移超出道路边界的路外占用点
+    narrow_passage.enable_road_boundary_filter: true
+    narrow_passage.road_boundary_margin: 0.3
+    # 近场无佐证占用点过滤：剔除车辆前方 3m 内且无离散障碍物佐证的占用栅格 cell
+    narrow_passage.enable_near_field_uncorroborated_filter: true
+    narrow_passage.near_field_exclusion_distance: 3.0
+    narrow_passage.near_field_corroborate_distance: 1.5
+    narrow_passage.boundary_hold_frames: 3
+    narrow_passage.kinematic_fail_confirm_frames: 5
+    narrow_passage.kinematic_recover_confirm_frames: 8
+    narrow_passage.kinematic_immediate_fail_ratio: 1.5
+
+    # 段聚合分位数 / 时序 EMA 平滑（修复中心线跳变 §1）
+    narrow_passage.segment_width_percentile: 0.1
+    narrow_passage.segment_width_ema_alpha: 0.3
+    # 段检测阈值滞回（修复 §2）
+    narrow_passage.narrow_exit_hysteresis_ratio: 1.1
+    # 窄通道 FREE 判定阈值：width_ratio > 此值时判定为 FREE（原 3.0，降低到 2.0 避免 4m 道路被误判为窄通道）
+    narrow_passage.narrow_free_threshold_ratio: 2.0
+    # 曲率判定滞回 / 平滑（修复 §3）
+    narrow_passage.curvature_ema_alpha: 0.4
+    narrow_passage.curvature_recover_ratio: 0.85
+    # 中心线稳定性与历史保持（修复 §5-§8）
+    narrow_passage.centerline_return_length: 4.0
+    narrow_passage.centerline_history_keep_threshold: 0.30
+    narrow_passage.centerline_history_blend_alpha: 0.15
+    narrow_passage.centerline_collision_margin: 0.10
+    # 正长度候选达到该帧龄时尝试刷新；零长度瓶颈仍逐帧验证历史线，不按年龄清空。
+    narrow_passage.centerline_history_max_hold_frames: 30
+    # 中心线形状修正：入口对准 / 内部居中 / 出口保持（修复 §9-§11）
+    narrow_passage.centerline_exit_hold_length: 2.5
+    narrow_passage.centerline_hold_corridor_center: true
+    # 三段轨迹架构（进入段锁定 + 内部段实时 + 退出段保持）
+    narrow_passage.narrow_approach_distance: 7.0
+    narrow_passage.entry_alignment_distance: 0.5
+    narrow_passage.entry_center_hold_distance: 3.0
+    narrow_passage.entry_center_ema_alpha: 0.05
+    narrow_passage.entry_confirm_frames: 3
+    # Recommended length, not a rejection threshold. Keep the legacy name.
+    narrow_passage.entry_min_connection_length: 5.0
+    narrow_passage.entry_degenerate_connection_length: 0.2
+    # Valid road polylines are trusted, including road_0 generated by move_base.
+    # trusted_road_boundary_ids is accepted only for legacy launch compatibility.
+    narrow_passage.entry_candidate_max_drift: 0.6
+    narrow_passage.entry_pair_max_s_gap: 0.8
+
+    scene_fusion.lane_change_priority: 75
+    scene_fusion.yield_priority: 85
+    scene_fusion.emergency_stop_priority: 100
+
+    constraint_builder.default_max_speed: 1.0
+    constraint_builder.default_max_acc: 0.5
+    constraint_builder.default_max_dec: 0.8
+    constraint_builder.default_max_jerk: 0.5
+    constraint_builder.default_max_curvature: 0.5
+    constraint_builder.static_safety_buffer: 0.4
+    constraint_builder.dynamic_safety_buffer: 0.8
+    constraint_builder.low_visibility_speed_ratio: 0.6
+    constraint_builder.slippery_speed_ratio: 0.5
+    constraint_builder.severe_weather_speed_ratio: 0.3
+    constraint_builder.environment_safety_buffer_scale: 1.5
+
+    failure_monitor.continuous_failure_count_threshold: 5
+    failure_monitor.failure_duration_threshold: 3.0
+
+    # ========================================================================
+    # 动态绕障决策
+    #
+    # 数据链：
+    #   局部规划轨迹(map) + 感知预测点(map) + 自车状态(map)
+    #     -> map坐标契约校验 -> 预测轨迹清洗/拟合 -> KEEP/FOLLOW/STOP/OVERTAKE
+    #
+    # 输入约束：
+    #   1. 目标方向和速度只从 predicted_trajectory 多点拟合，不使用
+    #      感知 velocity.linear 或 heading。
+    #   2. 动/静态只由原始 predicted_trajectory 是否为空判定。
+    #   3. 轨迹点按实际行驶方向排列，核心速度为非负标量。
+    # ========================================================================
+
+    # 接口开关。true允许显式初始化和执行；
+    # false时Run返回禁用，InitializeInputs不创建订阅。
+    # move_base地图scene=narrow门控；未收到或超时则只运行基础决策。
+    dynamic_decision.topics.map_scene: "/local_planner/planning_input"
+    dynamic_decision.input_timeout.map_scene: 0.5
+    dynamic_decision.enabled: true
+    # 调试：每周期先进入动态接口，关闭Detect及地图窄通道门控；false恢复原模式。
+    dynamic_decision.force_all_scenes: false
+    # 障碍物行为单一权威：动态算法有效时，基础障碍分析/决策/融合仅作shadow诊断，
+    # 不得再用基础TTC、CRITICAL或planner反馈STOP覆盖动态结果。
+    dynamic_decision.authoritative_obstacle_behavior: true
+    # STOP立即进入；连续多少个有效非STOP周期后才释放，抑制短周期启停抖动。
+    dynamic_decision.stop_release_confirm_cycles: 3
+    # 基础shadow行为为STOP且动态结果允许运动时使用的最低有效目标速度 [m/s]。
+    dynamic_decision.authoritative_default_motion_speed: 0.5
+
+    # 二维诊断图：map算法数据在绘图层转换到base_link，不改变决策行为。
+    # launch的visualization_enabled控制此参数；显示资源由InitializeInputs创建，
+    # 图形由PublishVisualization发布。
+    dynamic_decision.visualization.enabled: true
+    dynamic_decision.visualization.topic: /local_decision/dynamic_decision_markers
+    # 采集/发布频率[Hz]，范围[0.1,100]且不超过decision_rate；无订阅者不采集重型详情。
+    dynamic_decision.visualization.publish_rate: 5.0
+    # 仅绘图TF向过去查询容差[s]，[0,1]；先原时刻，再5个过去时刻。
+    # 禁用无限制latest/未来TF；失败清旧图，不改变算法map输入。
+    dynamic_decision.visualization.tf_time_tolerance: 0.05
+    # Marker存活[s]，范围(0,3600]；有效值至少3/rate，超时后图形过期。
+    dynamic_decision.visualization.marker_lifetime: 0.6
+    # 轮廓线宽[m]，范围(0,100]；选中目标两倍，黑色目标增加浅色外描边。
+    dynamic_decision.visualization.line_width: 0.05
+    # 文字高度[m]，范围(0,100]；图中文字采用ASCII原因码，日志采用中文说明。
+    dynamic_decision.visualization.text_height: 0.25
+    # 走廊填充透明度[0,1]，边界不透明；扫掠相交不等于时空碰撞。
+    dynamic_decision.visualization.corridor_alpha: 0.18
+    # 范围[1,20000]，仅限制绘图详情，不截断算法输入；危险目标优先，超限显示TRUNCATED。
+    dynamic_decision.visualization.max_objects: 200
+    # 每目标采样上限[8,4096]；保留预测首尾、真实依据及首次冲突时刻。
+    dynamic_decision.visualization.max_points_per_object: 128
+    # 中心线显示点数上限[2,20000]，不改变核心实际使用折线。
+    dynamic_decision.visualization.max_path_points: 1000
+    # 单帧顶点预算[1000,2000000]，优先危险包络/判定依据，状态文字永远保留。
+    dynamic_decision.visualization.max_total_vertices: 120000
+
+    # 感知预测输入，类型 perception_fuse_msgs/msg/DetectedObjectArray，
+    # header.frame_id为map，当前位置和预测点直接使用。
+    # 尺寸读取三维包围盒 dimensions.x/y [m]，不读取二维像素 width/height。
+    # base_link为感知可视化话题的坐标系。
+    dynamic_decision.topics.perception: /perception/prediction/objects
+
+    # 局部规划专用轨迹输入，类型 ld_planning_msgs/msg/TrajectoryInfos，
+    # header.frame_id为map，header.stamp作为决策请求关联键。
+    dynamic_decision.topics.trajectory: /local_planner/dynamic_decision_trajectory
+
+    # 自车状态最大接收年龄 [s]。用于当前自车位置、速度和尺寸，超时输出
+    # vehicle_state_stale。自车状态与感知均为 map，不用此状态变换障碍物坐标。
+    # <=0 表示关闭年龄检查。
+    dynamic_decision.input_timeout.vehicle_state: 0.5
+
+    # 轨迹消息最大接收年龄 [s]。超时输出 trajectory_stale。
+    # 关联轨迹发布周期；缓存年龄超过此值时标为无效。
+    dynamic_decision.input_timeout.trajectory: 0.5
+
+    # 感知预测消息最大接收年龄 [s]。超时输出 perception_stale。
+    # 关联感知发布周期；<=0关闭年龄检查。
+    dynamic_decision.input_timeout.perception: 0.5
+
+    # 从预测点拟合得到的目标速度低于此值时不判为可靠同向 [m/s]。
+    # 低于阈值的动态目标发生预测冲突时使用非同向STOP分支。
+    # 关联：tail_fit_* 决定拟合是否有效。
+    dynamic_decision.algorithm.still_speed: 0.1
+
+    # 同向角阈值 [deg]：拟合速度与目标所在路径切向的夹角不大于此值才算同向。
+    # 取值范围0~180；夹角超过阈值时按非同向目标评估。
+    dynamic_decision.algorithm.same_direction_angle_deg: 26.6
+
+    # [废弃接口兼容参数] 仅用于旧有状态 Snapshot STOP 锁存的目标释放观测，
+    # 以弦向半跨度 [m] 平滑目标所在路径切向。正式主接口的同向判定不读取此值。
+    dynamic_decision.algorithm.same_direction_span: 2.0
+
+    # [保留字段/当前未使用] 历史慢车阈值 [m/s]。统一核心已改用速差、净距和
+    # 冲突时域，包括旧 Snapshot 转换入口在内均不读取此值。
+    dynamic_decision.algorithm.slow_speed: 0.5
+
+    # 允许 OVERTAKE 的最小追赶速差 [m/s]：
+    # max(自车实速, 名义规划速度) - 目标沿路径拟合速度 >= 此值。
+    # 增大：减少超车请求；关联 overtake_min_gap、horizon 和 tail_fit_*。
+    dynamic_decision.algorithm.overtake_speed_diff: 1.0
+
+    # 动态同向目标允许 OVERTAKE 的最小纵向包络净距 [m]。
+    # 净距=目标与自车中心弧长差-(两者长度和/2)。
+    # 静态目标使用 static_overtake_min_gap，不使用此值。
+    dynamic_decision.algorithm.overtake_min_gap: 3.0
+
+    # 动态跟车距离计算：follow_distance =
+    # clamp(ego_actual_speed * follow_ratio, follow_min, follow_max)。
+    # ratio单位为秒，与follow_min/follow_max共同确定跟车距离。
+    dynamic_decision.algorithm.follow_ratio: 2.0
+
+    # 低速/停车时的最小跟车净距[m]，范围[0,follow_max]。
+    dynamic_decision.algorithm.follow_min: 0.6
+
+    # 高速时的最大跟车触发净距[m]，不小于follow_min。
+    # 用于FOLLOW行为触发，与速度规划的停车距离独立。
+    dynamic_decision.algorithm.follow_max: 2.5
+
+    # [保留字段/当前未使用] 历史后方目标排除裕量 [m]。统一核心直接按完整车身包络
+    # 判断目标是否完全在车后，包括旧 Snapshot 转换入口在内均不读取此值。
+    dynamic_decision.algorithm.rear_margin: 2.0
+
+    # [保留字段/当前未使用] 历史后车逼近相对速度阈值 [m/s]。
+    # 统一核心和旧 Snapshot 转换入口均不读取此值。
+    dynamic_decision.algorithm.rear_closing_speed: 1.0
+
+    # 动态冲突预测时域 [s]，从 t=0 向未来扫描。
+    # 增大：更早发现远期冲突，但更依赖尾部外推质量且增大计算量。
+    # 有效扫描还受实际轨迹长度限制；自车预测弧长超过 goal 后立即停止。
+    dynamic_decision.algorithm.horizon: 6.0
+
+    # 冲突扫描的时间步长 [s]，不是感知预测点间隔。
+    # 减小：更不容易跨过短时冲突，但计算量约按 horizon/time_step 增加。
+    # 关联 prediction.dt：目标位置会在两个感知点之间按时间线性插值。
+    dynamic_decision.algorithm.time_step: 0.2
+
+    # Zero-speed launch hypothesis prevents a stopped ego from being frozen forever.
+    dynamic_decision.algorithm.stopped_launch_speed: 2.0
+    dynamic_decision.algorithm.stopped_launch_acceleration: 1.0
+
+    # [保留字段/当前未使用] 历史冲突忽略开关。统一核心只从 t=0 向未来扫描，
+    # 包括旧 Snapshot 转换入口在内均不读取此值。
+    dynamic_decision.algorithm.ignore_historical_conflict: true
+
+    # [接口约定/兼容参数] 期望的自车前方决策轨迹长度 [m]。
+    # 核心不用它裁剪轨迹，实际范围由局部规划发来的 points/goal 决定。
+    # 关联 horizon：要覆盖完整时域，前方轨迹长度应不小于名义车速*horizon。
+    dynamic_decision.algorithm.front_length: 20.0
+
+    # [接口约定/兼容参数] 期望的自车后方决策轨迹长度 [m]。
+    # 轨迹发布端的后向范围约定，核心不据此裁剪轨迹。
+    dynamic_decision.algorithm.back_length: 10.0
+
+    # 目标拟合/外推速度上限 [m/s]。拟合超限时保留方向并将幅值限到此值。
+    # 同时参与max_jump/jump_speed_scale的速度相关跳变门限。
+    dynamic_decision.algorithm.max_target_speed: 8.0
+
+    # 折线投影的局部搜索半窗 [轨迹段数]。以上一次投影段为种子搜索前后此段数。
+    # 增大：降低急弯/跳点回退全扫概率，但增加单次开销；<=0 表示每次全扫。
+    # 空间网格校验窗外更近段，未通过时回退全量搜索。
+    dynamic_decision.algorithm.projection_window_segments: 40
+
+    # 感知预测点的固定时间间隔 [s]：第 k 个点按 t=k*dt 解释。
+    # 与感知prediction_dt保持一致，用于拟合速度及冲突时间轴。
+    # 当前忽略 PointStamped.header.stamp，因此该参数是时间轴的唯一来源。
+    dynamic_decision.prediction.dt: 0.1
+
+    # 尾部线性拟合最少有效点数，归一化后不小于2。
+    # 与tail_fit_window共同确定拟合样本；点数不足时拟合无效。
+    dynamic_decision.prediction.tail_fit_min_points: 3
+
+    # 从预测序列末端向前取数的拟合时间窗[s]。
+    # 窗内点数不足时向前补足tail_fit_min_points。
+    dynamic_decision.prediction.tail_fit_window: 1.0
+
+    # 尾部拟合允许的二维位置 RMSE 上限 [m]。超限则不使用该趋势向未来外推。
+    # 与tail_fit_window及tail_fit_min_direction_cos共同约束拟合有效性。
+    dynamic_decision.prediction.tail_fit_max_rmse: 0.5
+
+    # 尾部每段位移与拟合速度方向的最小余弦，取值 [-1,1]。
+    # 1=要求完全同向；0=允许夹角到90°；<0 容忍部分反向点。
+    # 与tail_fit_max_rmse联合校验拟合残差及分段方向一致性。
+    dynamic_decision.prediction.tail_fit_min_direction_cos: 0.0
+
+    # 相邻预测点允许的基础绝对跳变门限 [m]。实际门限为：
+    # max(max_jump, max_target_speed * 相邻点dt * jump_speed_scale)。超限点被丢弃，该目标计入
+    # degenerate_targets（按目标计数，不是按被丢弃点数计数）。
+    # 门限用于比较当前点与上一保留点之间的位移。
+    dynamic_decision.prediction.max_jump: 2.0
+
+    # 速度相关跳变门限的裕量倍数，范围[1,+inf)。
+    # 该倍数增大时，相同时间间隔下允许的点间位移增大。
+    dynamic_decision.prediction.jump_speed_scale: 1.5
+
+    # 静态目标允许 OVERTAKE 的最小纵向包络净距 [m]。
+    # 只对“原始预测列表为空”的目标生效；净距小于此值则 STOP，否则 OVERTAKE。
+    # 与 dynamic overtake_min_gap 独立；增大可扩大静态障碍前的停车区。
+    dynamic_decision.static_overtake_min_gap: 3.0

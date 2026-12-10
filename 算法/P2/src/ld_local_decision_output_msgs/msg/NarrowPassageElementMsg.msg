@@ -1,0 +1,10 @@
+string narrow_passage_id
+PolygonMsg boundary
+LineStringMsg centerline
+float64 width
+float64 length
+bool single_vehicle_passable
+bool bidirectional
+float64 recommended_speed
+float64 start_s_on_global_path
+float64 end_s_on_global_path

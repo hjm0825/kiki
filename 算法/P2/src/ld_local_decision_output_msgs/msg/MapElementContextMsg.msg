@@ -1,0 +1,10 @@
+LaneBoundaryElementMsg[] lane_boundaries
+RoadBoundaryElementMsg[] road_boundaries
+NarrowPassageElementMsg[] narrow_passages
+IntersectionElementMsg[] intersections
+StopLineElementMsg[] stop_lines
+ConflictZoneElementMsg[] conflict_zones
+SpeedLimitElementMsg[] speed_limits
+ForbiddenAreaElementMsg[] forbidden_areas
+bool map_element_valid
+string map_element_failure_reason

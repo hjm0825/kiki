@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(p1_planning)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../release.json DESTINATION share/${PROJECT_NAME})
+ament_package()
