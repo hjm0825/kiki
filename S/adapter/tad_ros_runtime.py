@@ -136,7 +136,7 @@ class TadRosRuntime:
         self.retried = False
         self.links_since = self.link_ids = None
         self.attempt_ms = self.first_plan_ms = None
-        self.ready_deadline = time.monotonic() + 45
+        self.ready_deadline_ms = None
         self.cancel_future = None
         self.stage_received = self.moved = False
         self.frame, self.sim_ms, self.lease_seq = 0, None, 0
@@ -370,7 +370,7 @@ class TadRosRuntime:
         self.goal_future = self.goal_handle = self.result_future = self.cancel_future = None
         self.links_since = self.link_ids = self.attempt_ms = self.first_plan_ms = None
         self.stage_received = self.moved = False
-        self.ready_deadline = time.monotonic()+45
+        self.ready_deadline_ms = None
 
     def _check_stage(self):
         if self.stage_received or self.result_future is None or self.failed:
@@ -411,6 +411,10 @@ class TadRosRuntime:
             self.cancel_deadline = time.monotonic()+10
 
     def _task_tick(self, stamp):
+        # DDS readiness depends on the clock and odometry published by Step.
+        # Native map initialization and pauses do not advance this budget.
+        if self.ready_deadline_ms is None:
+            self.ready_deadline_ms = self.sim_ms + 45_000
         if (self.goal_future is None and not self.failed and self.seen_map
                 and self.action.server_is_ready() and self._stage_links_ready()):
             request = MoveBase.Goal(actiontype=10, start=_pose(*self.start), goal=_pose(*self.goal))
@@ -420,7 +424,7 @@ class TadRosRuntime:
             self._stage_event('dispatched', publisher='move_base', subscriber=self.control_node)
             if self.task_start_ms is None:
                 self.task_start_ms = self.sim_ms
-        if self.goal_handle is None and time.monotonic() >= self.ready_deadline:
+        if self.goal_handle is None and self.sim_ms >= self.ready_deadline_ms:
             self.failed = '等待本段规划或控制器通信就绪超时'
         if self.goal_future and self.goal_future.done() and self.goal_handle is None:
             self.goal_handle = self.goal_future.result()

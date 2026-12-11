@@ -96,22 +96,37 @@
       }
     }
   }
+  let selectingScheme=false
   async function selectScheme(name) {
     if(active) throw Error('请先停止当前运行再切换模块')
+    if(selectingScheme) throw Error('正在切换主车模组')
+    selectingScheme=true
+    try { await applyScheme(name) } finally { selectingScheme=false }
+  }
+  async function applyScheme(name) {
     const native=store()
     await native.dispatch('module-set/getModuleSetList')
     const choice=schemes().find(s=>s.name===name)
     const global=schemes().find(s=>s.name==='TADSIM_GLOBAL')
     if(!choice||!global) throw Error('主车方案尚未注册：'+name)
     if(!ego()) throw Error('未在原生主车配置中找到 T100')
-    if(ego().catalogParams[0].properties.controller!==name){
-      await window.t100Native.saveController(ego(),name)
-      await native.dispatch('planners/getAllCatalogs')
-      if(ego()?.catalogParams[0].properties.controller!==name) throw Error('T100 车辆控制器保存失败')
+    const previous=(await request('/api/config?roads=0')).selected_scheme_id??null
+    const activate=(id,expected)=>request('/api/schemes/activate',{scheme_id:id,expected_id:expected})
+    await activate(choice.id,previous)
+    try {
+      if(ego().catalogParams[0].properties.controller!==name){
+        await window.t100Native.saveController(ego(),name)
+        await native.dispatch('planners/getAllCatalogs')
+        if(ego()?.catalogParams[0].properties.controller!==name) throw Error('T100 车辆控制器保存失败')
+      }
+    } catch(error) {
+      if(previous!==null && previous!==choice.id) await activate(previous,choice.id)
+      throw error
     }
-    await native.dispatch('module-set/activeModuleSet',[
+    native.commit('module-set/updateState',{currentModuleSetGroups:[
       {group_name:'Ego_001',scheme_id:choice.id,group_type:1},
-      {group_name:'Scene',scheme_id:global.id,group_type:0}])
+      {group_name:'Scene',scheme_id:global.id,group_type:0}]})
+    await native.dispatch('module-set/getModuleSetList')
     const config=await request('/api/config?roads=0')
     if(config.selected_scheme!==name)
       throw Error('原生调度器未激活 '+name)

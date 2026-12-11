@@ -31,6 +31,12 @@ def scheme_list(db):
     return result
 
 
+def set_ego_scheme(db, scheme_id):
+    # Both groups must become visible to Tencent's GetMultiEgoScheme together.
+    db.executemany('INSERT OR REPLACE INTO multiego_scheme(name,scheme_id,type) VALUES (?,?,?)',
+                   [('Ego_001', scheme_id, 1), ('Scene', 99999, 0)])
+
+
 def compatible(planning, control):
     return (planning['kind']=='planning' and control['kind']=='control'
             and planning['interface']==control['interface'] and
@@ -74,6 +80,22 @@ class ModuleRegistry:
                 return dict(selected_scheme_id=row[0],selected_scheme=row[1],
                             selected_version=pair[0],selected_control=pair[1])
         return {}
+
+    def activate(self, body):
+        ident = body.get('scheme_id')
+        if type(ident) is not int or 'expected_id' not in body:
+            raise ValueError('请选择已登记的模组')
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            known = {s['id']:s for s in scheme_list(db)}
+            if ident not in known:
+                raise ValueError('模组不存在')
+            row = db.execute("SELECT scheme_id FROM multiego_scheme WHERE name='Ego_001'").fetchone()
+            current = row[0] if row and row[0] in known else None
+            if current != body['expected_id'] and current != ident:
+                raise ValueError('主车模组已被切换，请重新选择')
+            set_ego_scheme(db, ident)
+            return known[ident]
 
     def resolve(self, ident, planning, control):
         for scheme in self.list_schemes():

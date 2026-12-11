@@ -8,6 +8,7 @@ import uuid
 import pytest
 
 from control import Control, purge_session_scratch
+from coordinator_commands import NativeCommandRejected
 from history import list_runs, read_run
 from live_session import LiveSession
 
@@ -94,6 +95,47 @@ def wait_for(predicate):
 def sample(t):
     return dict(sim_ms=t, x=t*.01,y=0,yaw=0,speed=1., objects=[
         dict(id=1,x=t*.1,y=0),dict(id=2,x=0,y=t*.02)])
+
+
+def test_failed_native_reset_stops_other_modules_and_closes_empty_recording(tmp_path):
+    api = isolated_control(tmp_path)
+    api._prepare = prepare_fixture
+    req = api.prepare(dict(record=True))
+    job = api.sessions[req['token']]
+    calls = []
+    writer = None
+    def command(name, body, timeout=None):
+        nonlocal writer
+        calls.append(name)
+        if name == 'run':
+            writer = LiveSession(tmp_path, job.manifest)
+            raise ValueError('Traffic RESET MODULE_TIMEOUT')
+        if name == 'stop':
+            writer.interrupt('调度器停止')
+    api.command = command
+    api.start(req)
+    assert job.completed.wait(3)
+    assert calls == ['run','stop']
+    state = api.live(req['token'])
+    assert state['phase'] == 'failed' and 'MODULE_TIMEOUT' in state['error']
+    assert state['record']['status'] == 'interrupted'
+    assert state['packet'] is None and api.recorded_run(req['token']).status == 'interrupted'
+    api.release(req)
+
+
+def test_occupied_native_workspace_keeps_playing(tmp_path):
+    api = isolated_control(tmp_path)
+    api._prepare = prepare_fixture
+    req = api.prepare({})
+    calls = []
+    def occupied(name, body, timeout=None):
+        calls.append(name)
+        raise NativeCommandRejected('原生工作区已在播放')
+    api.command = occupied
+    api.start(req)
+    assert api.sessions[req['token']].completed.wait(3)
+    assert calls == ['run']
+    assert api.live(req['token'])['phase'] == 'failed'
 
 
 @pytest.mark.parametrize('record,rerun', [(False,False),(False,True),(True,False),(True,True)])

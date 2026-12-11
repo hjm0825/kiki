@@ -4,6 +4,9 @@ const { EventEmitter } = require('events')
 const fs = require('fs')
 const vm = require('vm')
 const source = fs.readFileSync(require.resolve('./scene-ready.cjs'), 'utf8')
+// Load the unmocked production module to verify this exact embedded Node can
+// resolve all its imports before switching to the deterministic probe clock.
+assert.equal(typeof require('./scene-ready.cjs').wait, 'function')
 
 function fixture(readyAt, onDelay = () => {}) {
   let now = 0
@@ -20,9 +23,12 @@ function fixture(readyAt, onDelay = () => {}) {
   const modules = {
     net,
     perf_hooks: {performance: {now: () => now}},
-    'timers/promises': {setTimeout: async ms => { now += ms; onDelay(now, child, api) }},
   }
-  const context = {module: {}, require: key => modules[key]}
+  const context = {module: {}, require: key => modules[key], setTimeout(resolve, ms) {
+    now += ms
+    onDelay(now, child, api)
+    resolve()
+  }}
   vm.runInNewContext(source, context)
   const api = context.module.exports
   api.track(child, '/user/cache/debug_log/txsim_scenario_service.log')

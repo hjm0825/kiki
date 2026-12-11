@@ -16,6 +16,35 @@ PACKAGES=ROOT/'packages/module-bundles'
 NAMES=['C1_Control','C2_Control','P1_Planning','P2_Planning']
 
 
+def test_atomic_scheme_activation_preserves_other_selections(tmp_path):
+    registry = ModuleRegistry(ROOT, tmp_path)
+    registry.database.parent.mkdir(parents=True)
+    with sqlite3.connect(registry.database) as db:
+        db.executescript("""
+            PRAGMA journal_mode=WAL;
+            CREATE TABLE module_scheme(id INTEGER PRIMARY KEY,name TEXT,modules TEXT);
+            CREATE TABLE multiego_scheme(name TEXT PRIMARY KEY,scheme_id INTEGER,type INTEGER);
+            INSERT INTO multiego_scheme VALUES ('Ego_001',1,1),('Ego_002',9,1),('Scene',99999,0);
+        """)
+        db.executemany('INSERT INTO module_scheme VALUES(?,?,?)',
+                       [(1,'first','P1_Planning:50\nC1_Control:50'), (2,'second','P2_Planning:50\nC1_Control:50')])
+        db.commit()
+        db.execute('BEGIN')
+        before = db.execute('SELECT * FROM multiego_scheme ORDER BY name').fetchall()
+        assert registry.activate(dict(scheme_id=2,expected_id=1))['name'] == 'second'
+        assert db.execute('SELECT * FROM multiego_scheme ORDER BY name').fetchall() == before
+        db.rollback()
+        after = [('Ego_001',2,1),('Ego_002',9,1),('Scene',99999,0)]
+        assert db.execute('SELECT * FROM multiego_scheme ORDER BY name').fetchall() == after
+        with pytest.raises(ValueError, match='已被切换'):
+            registry.activate(dict(scheme_id=1,expected_id=1))
+        db.execute("""CREATE TRIGGER reject_scene BEFORE INSERT ON multiego_scheme
+                      WHEN NEW.name='Scene' BEGIN SELECT RAISE(ABORT,'scene write failed'); END""")
+        with pytest.raises(sqlite3.IntegrityError, match='scene write failed'):
+            registry.activate(dict(scheme_id=1,expected_id=2))
+        assert db.execute('SELECT * FROM multiego_scheme ORDER BY name').fetchall() == after
+
+
 def rewrite(src,dst,change):
     with ZipFile(src) as original, ZipFile(dst,'w') as updated:
         for member in original.infolist():

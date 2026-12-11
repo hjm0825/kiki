@@ -11,7 +11,8 @@ from xml.etree import ElementTree as ET
 import yaml
 
 from release_store import registered
-from module_registry import scheme_list
+from module_registry import scheme_list, set_ego_scheme
+from coordinator_commands import TRAFFIC_COMMAND_TIMEOUT_MS
 
 
 def add_t100(catalog, spec):
@@ -56,7 +57,8 @@ def configure(root, app, profile):
     config = json.loads(template)
     entries = registered(profile.parent/'modules')
     traffic = next(c for c in config['configs'] if c['name'] == 'Traffic')
-    traffic.update(execPeriod=50, responseTime=50, initArgs={'random_seed': '55'})
+    traffic.update(execPeriod=50, responseTime=50, initArgs={'random_seed': '55'},
+                   cmdTimeout=TRAFFIC_COMMAND_TIMEOUT_MS)
     config['configs'] = [traffic]
     for item in entries:
         name = item['name']
@@ -75,6 +77,12 @@ def configure(root, app, profile):
     # release is added, even when its name sorts before a previously imported one.
     database = data / 'service.sqlite'
     with sqlite3.connect(database) as db:
+        # The native scheduler writes group assignments while the desktop polls this database.
+        db.execute('PRAGMA journal_mode=WAL').fetchone()
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='module_config'").fetchone():
+            # The native coordinator keeps settings in SQLite once the profile exists.
+            db.execute("UPDATE module_config SET cmd_timeout=? WHERE name='Traffic' AND cmd_timeout < ?",
+                       (TRAFFIC_COMMAND_TIMEOUT_MS, TRAFFIC_COMMAND_TIMEOUT_MS))
         db.execute('CREATE TABLE IF NOT EXISTS multiego_scheme '
                    '(name TEXT PRIMARY KEY NOT NULL, scheme_id INTEGER, type INTEGER)')
         existing = {}
@@ -100,8 +108,7 @@ def configure(root, app, profile):
             schemes.append(dict(id=saved['id'], name=saved['name'], modules=[
                 dict(name=saved['planning'], priority=50), dict(name=saved['control'], priority=50)]))
         active_id = previous[0] if previous and any(s['id'] == previous[0] for s in schemes) else schemes[0]['id']
-        db.executemany('INSERT OR REPLACE INTO multiego_scheme VALUES (?, ?, ?)',
-                       [('Ego_001', active_id, 1), ('Scene', 99999, 0)])
+        set_ego_scheme(db, active_id)
     schemes.append(dict(id=99999,name='TADSIM_GLOBAL',modules=[dict(name='Traffic',priority=50)]))
     config['scheme'] = dict(active=active_id,schemes=schemes)
     config.update(defaultLaunch=[], playControlRate=100, scenarioTimeLimit=0,

@@ -1,7 +1,6 @@
-// Electron v15 starts the scene/map server before opening the editor.
+// The packaged Electron starts the scene/map server before opening the editor.
 const net = require('net')
 const { performance } = require('perf_hooks')
-const { setTimeout: delay } = require('timers/promises')
 
 const startupLimitMs = 10 * 60 * 1000
 let child
@@ -41,7 +40,7 @@ async function wait(host, port) {
   const deadline = performance.now() + startupLimitMs
   while (!failure && performance.now() < deadline) {
     if (await connected(host, port) && !failure) return
-    if (!failure) await delay(500)
+    if (!failure) await new Promise(resolve => setTimeout(resolve, 500))
   }
   const error = failure || new Error('等待场景服务监听 ' + host + ':' + port + ' 超过 10 分钟')
   error.message += '\n日志：' + logPath

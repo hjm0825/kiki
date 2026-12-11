@@ -15,16 +15,15 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError
 from xml.etree.ElementTree import ParseError
 
 from legacy_map import _sample_bezier
+from coordinator_commands import NativeCommandRejected, play_command, SETUP_HTTP_TIMEOUT_S
 from history import delete_run, list_runs, read_run
 from replay_map import ReplayMap, CITY_NAME, archive_map, install_replay_maps
 from city_map import CityMap
 from editor_scenes import EditorScenes
-from module_registry import ModuleRegistry
+from module_registry import ModuleRegistry, set_ego_scheme
 from native_scene import materialize, scene_task, traffic_inputs, timed_inputs
 from release_store import registered, verify, digest_file, fingerprint
 
@@ -128,6 +127,12 @@ class Control:
     def selected_pair(self):
         return self.modules.selected()
 
+    def activate_scheme(self, body):
+        with self.lock:
+            if self.active_token:
+                raise ValueError('请先结束当前运行')
+            return self.modules.activate(body)
+
     def resources(self):
         files = [Path(__file__).with_name(n) for n in
                  ('module.py','native_scene.py','control_module.py','worker.py')]
@@ -230,8 +235,7 @@ class Control:
             if self.active_token:
                 raise ValueError('请先结束当前运行')
             with sqlite3.connect(self.state/'native-profile/data/service.sqlite') as db:
-                db.execute('INSERT OR REPLACE INTO multiego_scheme VALUES (?,?,1)', ('Ego_001',job.manifest['scheme_id']))
-                db.execute('INSERT OR REPLACE INTO multiego_scheme VALUES (?,?,0)', ('Scene',99999))
+                set_ego_scheme(db, job.manifest['scheme_id'])
             self.play_error = None
             self.active_token = token
             job.phase = 'loading'
@@ -253,7 +257,7 @@ class Control:
                 job.diagnostics_error = f'模块诊断初始化失败：{exc}'
             if job.cancelled:
                 return
-            self.command('run', dict(scenarioPath=job.path, pauseOnStart=True), timeout=90)
+            self.command('run', dict(scenarioPath=job.path, pauseOnStart=True), timeout=SETUP_HTTP_TIMEOUT_S)
             while not job.cancelled:
                 with self.lock:
                     if job.cancelled:
@@ -274,6 +278,13 @@ class Control:
         except (OSError, ValueError, RuntimeError) as e:
             if not job.cancelled:
                 job.error = str(e)
+            # A failed reset can leave other successfully reset modules alive with an
+            # open archive. UnSetup makes the coordinator stop its modules for this job.
+            if not isinstance(e, NativeCommandRejected):
+                try:
+                    self._stop_native(job)
+                except (ValueError, OSError) as cleanup:
+                    job.error = f'{job.error or e}；原生场景清理失败：{cleanup}'
         finally:
             if job.diagnostics is not None:
                 try:
@@ -285,7 +296,7 @@ class Control:
                 last = self.latest(job)
                 if last.get('status') == 'complete':
                     job.phase, job.error = 'complete', ''
-                elif job.cancelled or last.get('status') == 'interrupted':
+                elif job.cancelled or (last.get('status') == 'interrupted' and not job.error):
                     job.phase = 'interrupted'
                 else:
                     job.phase = 'failed'
@@ -396,16 +407,7 @@ class Control:
             return dict(phase=phase, record=record if latest else None, packet=packet, error=job.error or None)
 
     def command(self, name, payload, timeout=None):
-        req = Request(self.coordinator + '/api/play/' + name, data=json.dumps(payload).encode(),
-                      headers={'Content-Type': 'application/json'})
-        try:
-            with urlopen(req, timeout=timeout) as response:
-                result = json.load(response)
-        except HTTPError as error:
-            detail = error.read(4096).decode(errors='replace')
-            raise ValueError(f'TAD Sim 调度失败 ({error.code}) {detail}') from error
-        if result.get('code') not in (0, 100, 900):
-            raise ValueError('TAD Sim 调度失败：' + str(result))
+        play_command(self.coordinator, name, payload, timeout)
 
     def recorded_run(self, ident):
         if not isinstance(ident, str) or not re.fullmatch('[0-9a-f]{32}', ident):
@@ -502,6 +504,7 @@ class Handler(BaseHTTPRequestHandler):
                       '/api/modules/scan': self.server.control.modules.scan,
                       '/api/modules/import': self.server.control.modules.install,
                       '/api/schemes/save': self.server.control.modules.save,
+                      '/api/schemes/activate': self.server.control.activate_scheme,
                       '/api/scenes/initialize': self.server.control.initialize_scenes,
                       '/api/scenes/rename': self.server.control.rename_scene,
                       '/api/pause': self.server.control.pause,

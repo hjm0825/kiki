@@ -2,7 +2,7 @@
 
 ## 安装与启动
 
-在 Ubuntu 22.04 amd64 桌面上，从 [GitHub 发行页](https://github.com/hjm0825/kiki/releases/tag/tad-sim-s2.1) 下载 Source code (tar.gz) 并解压，或检出同名 Git 标签。在工程目录打开终端，以日常登录的普通用户运行一次：
+在 Ubuntu 22.04 amd64 桌面上，从 [GitHub 发行页](https://github.com/hjm0825/kiki/releases/tag/tad-sim-s2.2) 下载 Source code (tar.gz) 并解压，或检出同名 Git 标签。在工程目录打开终端，以日常登录的普通用户运行一次：
 
 ```bash
 ./S/setup.sh
