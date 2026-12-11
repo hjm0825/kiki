@@ -1,5 +1,4 @@
-.stage.t100-player-visible > .editor,
-.stage.t100-player-visible > .map-interaction {visibility:hidden!important;pointer-events:none}
+.stage.t100-player-visible > .editor {visibility:hidden!important;pointer-events:none}
 .stage.t100-player-visible > .player {visibility:visible!important;z-index:4!important}
 .stage .t100-status,.stage .t100-stop,.stage .t100-road-legend {
   position:absolute;z-index:6;color:#e6e6e6;background:#21252b;border:1px solid #42464d;
@@ -11,12 +10,42 @@
 .stage .t100-road-legend {right:8px;bottom:8px;pointer-events:none;color:#7bd6fd}
 .stage .t100-history {position:absolute;inset:27px 0 0;z-index:8;pointer-events:none}
 .stage .t100-history>* {pointer-events:auto}
-.t100-history-open {white-space:nowrap;padding:5px!important}
 .t100-settings {display:flex;align-items:center;gap:8px;padding:7px 10px;background:#1e2024;color:#eee;border-bottom:1px solid #393c41}
 .t100-settings select,.t100-settings button,.t100-confirm button {background:#292d31;color:#eee;border:1px solid #4d555d;border-radius:2px;padding:3px 7px;cursor:pointer}
 .t100-settings button {margin-left:auto}
 .t100-confirm {color:#eee;background:#22262a;border:1px solid #565d63;padding:16px 20px;border-radius:4px}
 .t100-confirm::backdrop {background:#0008}
-#t100-history-open {background:transparent;color:#ccc;border:none;font-size:12px;line-height:1.4;white-space:nowrap;min-width:56px;max-width:none}
-#t100-history-open::before {content:"◷";display:block;font:20px/20px sans-serif;margin:0 auto 5px;color:#a7adb3}
-#t100-history-open:hover,#t100-history-open[aria-pressed="true"] {color:#19c4ea;background:#282c30}
+.stage.t100-player-visible>.map-interaction {visibility:visible!important;pointer-events:auto;z-index:9}
+.stage.t100-player-visible>.map-interaction>.border,
+.stage.t100-player-visible #t100-waypoints,#t100-vehicle-states {display:none}
+.stage.t100-player-visible #t100-vehicle-states {display:inline-grid}
+.stage.t100-player-visible>.player>canvas:first-child:not(:only-of-type) {visibility:hidden}
+.t100-tool,.t100-workspace-popover select,.t100-history-control {background:#22252a;color:#eceff2;border:1px solid #494f56;border-radius:3px}
+.map-interaction>.t100-tool {display:inline-grid;place-items:center;width:26px;height:25px;padding:0;font:17px/1 sans-serif;cursor:pointer}
+.t100-tool:hover,.t100-tool:focus-visible,.t100-tool[aria-expanded="true"]:not(.t100-fold) {color:#20c1ed;border-color:#2a91aa}
+.t100-tool:disabled {opacity:.45;cursor:default}
+.stage .t100-fold {position:absolute;top:48%;z-index:10;width:17px;height:44px;font-size:18px;padding:0;cursor:pointer}
+.stage .t100-fold.left {left:0}.stage .t100-fold.right {right:0}
+#main.t100-fold-left>.left-bar,#main.t100-fold-right>.right-bar,#main.t100-fold-right>.chart-bar {display:none!important}
+.t100-pin {display:inline-block;width:14px;height:14px;border:2px solid #eee;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-sizing:border-box;margin-top:2px}
+.t100-workspace-popover,.t100-workspace-notice {position:absolute;z-index:11;padding:10px 12px;border:1px solid #51565d;background:#222529;color:#e1e4e8;border-radius:4px;font:12px/1.5 sans-serif}
+.t100-workspace-notice {left:8px;bottom:8px}
+.t100-workspace-popover {right:8px;top:var(--t100-tools-bottom,61px);max-width:calc(100% - 40px)}
+.t100-workspace-popover p {margin:7px 0}.t100-picking .editor canvas {cursor:crosshair}
+.t100-workspace-popover dl {display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:7px 0 0}
+.t100-workspace-popover dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.t100-goal-actions {display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+.t100-goal-actions button {padding:4px 9px;cursor:pointer}
+#t100-confirm-goal {background:#096b84}
+.t100-history-control {display:none}
+body.t100-archive .t100-history-control {display:inline-block;margin:0 5px}
+body:is(.t100-navigation,.t100-archive) :is(#player-controls-step,.player-controls-panel>button,.current-time,.player-controls-loop-times) {display:none}
+.t100-history-list {flex:none;max-height:42%;overflow:auto;padding:5px 8px;border-bottom:1px solid #41454b;color:#ddd}
+.t100-history-list summary {cursor:pointer}
+.t100-record-row {display:grid;grid-template-columns:1fr auto;gap:4px;margin-top:4px}
+.t100-record-row button {border:0;background:#282a30;color:#e6e6e6;text-align:left;font:12px/1.5 sans-serif;cursor:pointer;padding:3px 5px}
+.t100-record-row button:hover {color:#25c4e5}
+body:is(.t100-navigation,.t100-archive) [id^="player-controls-play-mode-"] {display:none}
+body.t100-navigation #main>.chart-bar {z-index:12}
+body.t100-navigation .chart-containers {top:60px}
+#main.t100-chart-open .t100-vehicle-panel {left:8px;right:auto}

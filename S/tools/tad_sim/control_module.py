@@ -28,7 +28,9 @@ class ControlModule(SimModule):
         request = json.loads(scene.with_suffix('.t100.json').read_text())
         if verify(self.state/'modules', self.name) != request['control']:
             raise ValueError('协调器选中的控制模块与发车版本不一致')
-        self.handshake = self.state/'sessions'/request['request_id']/'control-start.json'
+        session = self.state/'sessions'/request['request_id']
+        self.handshake = session/'control-start.json'
+        self.work_root = self.state/'runs' if request.get('record') is True else session/'work'
 
     def on_step(self, helper):
         if self.child:
@@ -46,7 +48,7 @@ class ControlModule(SimModule):
         if not self.handshake.is_file():
             return
         context = json.loads(self.handshake.read_text())
-        directory = self.state/'runs'/context['run_id']
+        directory = self.work_root/context['run_id']
         self.directory = directory
         env = dict(os.environ, ROS_DOMAIN_ID=str(context['domain']), ROS_LOCALHOST_ONLY='1',
                    ROS_LOG_DIR=str(directory/'roslog'), LD_LIBRARY_PATH=os.environ['T100_ROS_LIBRARY_PATH'])

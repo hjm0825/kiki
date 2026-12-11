@@ -15,17 +15,26 @@ if not entry.is_file() or not icon.is_file():
 def argument(path):
     escaped = str(path).replace('\\', '\\\\').replace('"','\\"').replace('$','\\$').replace(chr(96),'\\'+chr(96)).replace('%','%%')
     return '"' + escaped + '"'
-text = '\n'.join(('[Desktop Entry]', 'Version=1.0', 'Type=Application', 'Name=T100 仿真',
+text = '\n'.join(('[Desktop Entry]', 'Version=1.0', 'Type=Application', 'Name=TAD SIM',
     'Comment=打开城区场景编辑、导航录制和闭环对比',
     'Exec=/usr/bin/systemd-run --user --quiet --collect /usr/bin/python3 '+argument(entry),
     'Path='+str(root), 'Icon='+str(icon), 'Terminal=false', 'StartupNotify=true',
     'StartupWMClass=tadsim', 'Categories=Development;', ''))
 desktop.mkdir(parents=True, exist_ok=True)
-target = desktop/'T100 仿真.desktop'
+target = desktop/'TAD SIM.desktop'
+old = desktop/'T100 仿真.desktop'
+def owned(path):
+    values = path.read_text().splitlines()
+    return ('Path='+str(root) in values and any(
+        line.startswith('Exec=') and argument(entry) in line for line in values))
+if target.exists() and not owned(target):
+    raise SystemExit('同名桌面入口属于其他程序：' + str(target))
 with tempfile.NamedTemporaryFile(mode='w', dir=desktop, delete=False) as tmp:
     tmp.write(text)
     os.chmod(tmp.name, 0o755)
 os.replace(tmp.name, target)
+if old.is_file() and owned(old):
+    old.unlink()
 print(target)
 PY
-gio set "$desktop/T100 仿真.desktop" metadata::trusted true
+gio set "$desktop/TAD SIM.desktop" metadata::trusted true

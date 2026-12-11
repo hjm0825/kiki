@@ -6,6 +6,7 @@ import json
 import math
 import os
 import re
+import shutil
 import sqlite3
 import uuid
 from collections import deque
@@ -30,12 +31,12 @@ def _finite(value):
 
 class RunArchive:
     """One writer per task. Committed frames survive an interrupted process."""
-    def __init__(self, root, manifest):
+    def __init__(self, root, manifest, run_id=None):
         if not isinstance(manifest.get('snapshot'), dict) or not manifest.get('version'):
             raise ValueError('缺少场景快照或规划版本')
         if not _finite(manifest.get('step_ms')) or manifest['step_ms'] <= 0:
             raise ValueError('仿真步长必须为正')
-        self.run_id = uuid.uuid4().hex
+        self.run_id = run_id or uuid.uuid4().hex
         self.path = Path(root) / self.run_id
         self.path.mkdir(parents=True)
         self.lock = (self.path / '.writer').open('wb')
@@ -164,6 +165,7 @@ class RecordedRun:
         return dict(run_id=self.run_id, baseline_id=self.manifest.get('baseline_id'),
                     version=self.manifest['version'], control=self.manifest.get('control'),
                     request_id=self.manifest.get('request_id'), snapshot=self.manifest['snapshot'],
+                    scheme_name=self.manifest.get('scheme_name'),
                     status=self.status, outcome=self.outcome, frame_count=count,
                     first_ms=first, last_ms=last, created_utc=self.manifest['created_utc'])
 
@@ -183,8 +185,42 @@ def list_runs(root):
     root = Path(root)
     if not root.exists():
         return []
-    listings = [read_run(root, p.name).listing() for p in root.iterdir() if (p / 'manifest.json').is_file()]
+    listings = []
+    for path in root.iterdir():
+        if path.is_symlink() or not re.fullmatch(r'[A-Za-z0-9_-]+', path.name):
+            continue
+        if (path / 'manifest.json').is_file():
+            try:
+                listings.append(read_run(root, path.name).listing())
+            except (FileNotFoundError, sqlite3.OperationalError):
+                if path.exists():
+                    raise
     return sorted(listings, key=lambda r: r['created_utc'], reverse=True)
+
+
+def delete_run(root, run_id):
+    """Unlink one inactive archive by identity. Resume an interrupted deletion."""
+    root = Path(root)
+    if not isinstance(run_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', run_id):
+        raise ValueError('无效的录制编号')
+    path = root / run_id
+    trash = root / ('.deleting-' + run_id)
+    with (root / '.delete.lock').open('a') as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        if path.is_symlink() or trash.is_symlink():
+            raise ValueError('无效的录制目录')
+        if path.exists():
+            if trash.exists() or read_run(root, run_id).run_id != run_id:
+                raise ValueError('录制标识与目录不一致')
+            with (path / '.writer').open('rb') as writer:
+                try:
+                    fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    raise ValueError('录制仍在写入') from None
+                path.rename(trash)
+        if trash.is_dir():
+            shutil.rmtree(trash)
+    return dict(deleted=run_id)
 
 
 def _valid_plan(frame, at_ms, manifest):

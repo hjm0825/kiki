@@ -106,6 +106,79 @@ def install_ego_catalog(userdata, profile):
         temporary.replace(target)
 
 
+def workspace_patches():
+    """Bind project sessions to the pinned native Vue components without driving WorldSim."""
+    state = 'window.t100Native.desktop'
+    home = ('createVNode(pe,{class:"player-editor-content"}),'
+            'e.isPlaying?(openBlock(),createBlock(_e,{key:1})):createCommentVNode("",!0),'
+            'e.isPlaying?(openBlock(),createBlock(xe,{key:2})):createCommentVNode("",!0)]),'
+            'e.isPlaying?(openBlock(),createBlock(Ce,{key:0})):createCommentVNode("",!0),e.isModifying?')
+    return [
+        # The route helper uses a shared yellow line material. Measurement and HD map
+        # markings have separate materials. Keep the point geometry available to picking.
+        ('EditorCurve.PathMat=new LineBasicMaterial({color:16776960,',
+         'EditorCurve.PathMat=new LineBasicMaterial({visible:false,color:16776960,'),
+        ('addToScene(V){V.add(this.sprite),V.add(this.box)}',
+         'addToScene(V){if(!/-(SE|R)-Start$/.test(this.text)){V.add(this.sprite);V.add(this.box)}}'),
+        (home, home.replace('e.isPlaying?', f'(e.isPlaying||{state}.nav||{state}.history)?')
+                   .replace('e.isModifying?', f'(e.isModifying&&!{state}.nav&&!{state}.history)?')),
+        ('buttonObject(){const{playingStatus:e}=this;',
+         'playingMode(){const d='+state+';return d.nav||d.history?"single":this.$store.state.scenario.playingMode},'
+         'timestamp(){const d='+state+';return d.nav||d.history?d.time:this.$store.state.scenario.timestamp},'
+         'buttonObject(){const d='+state+';if(d.nav||d.history){const run=d.nav?d.phase==="running":d.playing;'
+         'return {play:{vif:!run,enabled:d.history||d.phase==="paused"},pause:{vif:run},step:{enabled:false},'
+         'stop:{enabled:d.phase!=="stopping"}}}if(d.deferredWorld!=null&&d.deferredWorld===this.currentScenario?.id)'
+         'return {play:{vif:true,enabled:true},pause:{vif:false},step:{enabled:false},stop:{enabled:false}};'
+         'const{playingStatus:e}=this;'),
+        # Opening the library must not schedule the highlighted WorldSim before the
+        # user chooses a project recording. Clicking a native playlist row still runs resetScenario.
+        ('try{await player.scenario.updateHadmapInfo(),await z("resetScenario",e.currentScenario),',
+         'try{await player.scenario.updateHadmapInfo(),window.t100Native.desktop.deferredWorld=e.currentScenario.id,'
+         'V("updateState",{playingStatus:"uninitialized"}),'),
+        ('async function resetScenario({dispatch:e,commit:V,state:z},re){',
+         'async function resetScenario({dispatch:e,commit:V,state:z},re){window.t100Native.desktop.deferredWorld=null;'),
+        ('await z("module-set/activeModuleSet",ue,{root:!0})}function play(e)',
+         'await z("module-set/activeModuleSet",ue,{root:!0});return oe.some(ego=>ego.name==="T100")}function play(e)'),
+        (',await ae("switchScenarioModuleSet",oe),ae("pb-config/resetChosenPbConfigList",void 0,{root:!0}),'
+         'electron$e.modules.setup(ie,async(ue,le)=>{',
+         ';const projectEgo=await ae("switchScenarioModuleSet",oe);'
+         'ae("pb-config/resetChosenPbConfigList",void 0,{root:!0});'
+         'await window.t100World.setup(V,projectEgo,electron$e.modules.setup.bind(electron$e.modules),'
+         'async(ue,le)=>{'),
+        ('de===13?await showSuccessMessage(_e):await showErrorMessage(_e))})}function unSetup(){'
+         'electron$e.modules.unSetup(async(e,V)=>{',
+         'de===13?await showSuccessMessage(_e):await showErrorMessage(_e))}).catch(async err=>{'
+         'window.t100Native.desktop.autoplay=null;re("updateState",{playingStatus:"uninitialized",loading:false});'
+         'await showErrorMessage(String(err))})}function unSetup(){const released=window.t100World.current();'
+         'electron$e.modules.unSetup(async(e,V)=>{if(e.retCode===1||e.retCode===2)await window.t100World.release(released);'),
+        ('async function afterPlayFinished(e,V){const{state:z,rootState:re,',
+         'async function afterPlayFinished(e,V){const wasWorld=await window.t100World.release(window.t100World.current());'
+         'const{state:z,rootState:re,'),
+        ('xe&&await ie("setup",he)}}}async function setup(e,V)',
+         'if(xe&&wasWorld&&he)window.t100Native.desktop.deferredWorld=he.id;'
+         'else if(xe)await ie("setup",he)}}}async function setup(e,V)'),
+        ('z.shouldPlayAfterSetup&&play(e),ae("log2world/getLog2WorldConfig"',
+         '(z.shouldPlayAfterSetup||window.t100Native.desktop.autoplay===oe)&&'
+         '(window.t100Native.desktop.autoplay=null,play(e)),ae("log2world/getLog2WorldConfig"'),
+        ('messageBoxSuccess(i18n$1.t("tips.scenarioSavedSuccess")),!0}catch(he)',
+         'window.t100Native.desktop.nav||messageBoxSuccess(i18n$1.t("tips.scenarioSavedSuccess")),!0}catch(he)'),
+        ('modulesFocus(){return this.modulesActive.filter(',
+         'modulesFocus(){if('+state+'.nav)return '+state+'.modules;return this.modulesActive.filter('),
+        ('currentMessage(){return this.logMessage&&this.currentLogFileName?',
+         'currentMessage(){if('+state+'.nav){const m='+state+'.modules.find(m=>m.name===this.currentName);'
+         'return Array.isArray(m?.log)?m.log.join(String.fromCharCode(10)):m?.log}return this.logMessage&&this.currentLogFileName?'),
+        ('ae.displayValue?(openBlock(),createBlock(oe,{key:0,data:ae.displayValue,deep:2,',
+         f'({state}.nav||ae.displayValue)?(openBlock(),createBlock(oe,{{key:0,data:{state}.nav?'
+         f'{state}.messages:ae.displayValue,deep:2,'),
+        ('list(){if(Object.keys(this.moduleStatus).length<1)return[];',
+         'list(){if('+state+'.nav)return '+state+'.modules.map(m=>({name:m.name,groupName:m.group,'
+         'initiated:m.initialized,connected:m.connected,timeCost:m.step_ms??"—",fps:m.fps??"—"}));'
+         'if(Object.keys(this.moduleStatus).length<1)return[];'),
+        ('disabled:e.status!=="playing",onClick:V[4]||(V[4]=Pt=>e.toggleChartsVisible("moduleChartVisible"))',
+         'id:"t100-module-chart-toggle",disabled:e.status!=="playing"&&!'+state+'.nav,onClick:V[4]||(V[4]=Pt=>e.toggleChartsVisible("moduleChartVisible"))'),
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', required=True, type=Path)
@@ -138,6 +211,8 @@ def main():
             raise RuntimeError('无法识别 TAD Sim 编辑器入口')
         return source.replace('</body>', '<link rel="stylesheet" href="./t100-native-shell.css">'
                               '<script src="./t100-native-replay.js"></script>'
+                              '<script src="./t100-workspace.js"></script>'
+                              '<script src="./t100-modules.js"></script>'
                               '<script src="./t100-entry.js"></script></body>')
 
     def extend_editor(source):
@@ -155,6 +230,10 @@ def main():
              'p=>p.variable==="T100"))),this.setParamsWidth'),
             ('simViz=new SimViz,conversion=','simViz=(()=>{const viz=new SimViz;'
              'window.t100Native={editor:viz.scenario,player:viz.player,createPlayer:()=>new SimPlayer,'
+             'desktop:reactive({nav:false,history:false,phase:"idle",time:0,playing:false,modules:[],messages:[],deferredWorld:null,autoplay:null}),'
+             'chooseModuleFolder:async()=>{const r=await dialog$8.showOpenDialog({title:"选择模块包所在文件夹",'
+             'properties:["openDirectory"]});return r.filePaths?.[0]||""},'
+             'goalMarker:()=>new Mesh(new SphereGeometry(.65,16,12),new MeshBasicMaterial({color:0x19c4ea,depthTest:false})),'
              'createScene:wrapper=>new PlayerScene({wrapper}),'
              'createRecordedBox:(l,w,h)=>new Mesh(new BoxGeometry(l,w,h),new MeshLambertMaterial({color:0x8f9eae})),'
              'saveController:async(ego,name)=>{const data=formatModel3d(ego,false);'
@@ -184,14 +263,15 @@ def main():
              'disabled:!e.scenarioList.some(item=>item.id===e.presentScenario.id),'
              'onChange:ie.onSceneNameChange},{append:()=>[ae.nameExt]})'),
             ('createBaseVNode("div",_hoisted_23$5,[createVNode(Ue,{id:"module-set-save"',
-             'createBaseVNode("div",_hoisted_23$5,[ae.form.id&&/^P[0-9]+_Planning \\+ C[0-9]+_Control$/'
-             '.test(ae.form.name)?createVNode(Ue,{id:"t100-use-scheme",onClick:()=>window.dispatchEvent('
+             'createBaseVNode("div",_hoisted_23$5,[ae.form.id&&ae.form.name!=="TADSIM_GLOBAL"?'
+             'createVNode(Ue,{id:"t100-use-scheme",onClick:()=>window.dispatchEvent('
              'new CustomEvent("t100-select-scheme",{detail:{id:ae.form.id,name:ae.form.name,'
              'close:()=>e.$emit("close")}}))},{default:()=>[createTextVNode("用于导航")]}):createCommentVNode("",!0),'
              'createVNode(Ue,{id:"module-set-save"'),
             ('open:"打开",recent:"打开最近"', 'open:"打开场景",recent:"打开最近"'),
             ('open:"Open",recent:', 'open:"Open scenario",recent:'),
         ]
+        patches.extend(workspace_patches())
         for old, new in patches:
             if old.startswith('open:"Open"') and old not in source:
                 continue
@@ -210,8 +290,9 @@ def main():
         (renderer / legacy).unlink(missing_ok=True)
     shutil.copyfile(HERE / 'native-replay.js', renderer / 't100-native-replay.js')
     shutil.copyfile(HERE / 'native-shell.css', renderer / 't100-native-shell.css')
-    (renderer / 't100-entry.js').write_text((HERE / 'entry.js').read_text().replace(
-        "'@@API@@'", json.dumps(args.api.rstrip('/'))))
+    for name in ('workspace', 'modules', 'entry'):
+        (renderer / f't100-{name}.js').write_text((HERE / f'{name}.js').read_text().replace(
+            "'@@API@@'", json.dumps(args.api.rstrip('/'))))
     os.environ['NO_PROXY'] = 'localhost,127.0.0.1,::1'
     # Official desktop initialization upgrades its own templates. Keep it
     # separate from the coordinator's immutable T100 setup and runtime DB.

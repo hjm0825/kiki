@@ -245,19 +245,7 @@ window.t100Replay = (() => {
       scene.zoomCameraTop(scene.topSceneZoomFactor)
       scene.renderScene()
     }
-    let drag=null
-    view.onwheel=e=>{
-      e.preventDefault()
-      onViewport({scale:Math.exp(Math.max(-1,Math.min(1,e.deltaY/400)))})
-    }
-    view.onpointerdown=e=>{if(e.button===0){drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)}}
-    view.onpointerup=view.onpointercancel=()=>{drag=null}
-    view.onpointermove=e=>{
-      if(!drag)return
-      const units=(scene.cameraTop.top-scene.cameraTop.bottom)/Math.max(1,view.clientHeight)
-      onViewport({dx:-(e.clientX-drag[0])*units,dy:(e.clientY-drag[1])*units})
-      drag=[e.clientX,e.clientY]
-    }
+    const releaseCamera=window.t100Workspace.bindCamera(view,scene,onViewport)
     const observer=new ResizeObserver(resize)
     try {
       await scene.hadmap.loadHadmapinfo()
@@ -265,6 +253,7 @@ window.t100Replay = (() => {
       return {player,view,dispose}
     } catch(error){dispose();throw error}
     function dispose(){
+      releaseCamera()
       observer.disconnect()
       disposeTrail(player);clearBoxes(player);clearTraces(scene)
       scene.clearScene()
@@ -286,7 +275,7 @@ window.t100Replay = (() => {
     const style=make('style')
     style.textContent=`
       .t100-replay {position:absolute;inset:0;z-index:8;pointer-events:none;display:flex;flex-direction:column;color:#eceef0;font:13px/1.4 sans-serif}
-      #main.t100-compare-layout>.left-bar,#main.t100-compare-layout>.right-bar{display:none}
+      .t100-replay [hidden]{display:none!important}
       .stage .t100-history>.t100-replay{pointer-events:none}
       .t100-replay .history-actions,.t100-replay .playbar,.t100-replay .run-metrics {pointer-events:auto;background:#292b30;display:flex;gap:8px;padding:6px 9px;flex-wrap:wrap;align-items:center}
       .t100-replay .history-actions label{display:flex;gap:5px;align-items:center}
@@ -312,27 +301,43 @@ window.t100Replay = (() => {
     }
     const baseline=select('录制','t100-baseline'), candidate=select('对比','t100-candidate')
     const plan=select('重跑规划','t100-candidate-planning'),control=select('重跑控制','t100-candidate-control')
+    baseline.parentElement.hidden=true
+    const recordLabel=make('label','录制此次重跑'),record=make('input')
+    record.type='checkbox';record.id='t100-rerun-record'
+    recordLabel.prepend(record);actions.append(recordLabel)
     const rerun=make('button','闭环重跑'),exit=make('button','退出回放')
     rerun.id='t100-rerun';actions.append(rerun,exit)
     const play=make('button','播放'),slider=make('input'),at=make('output'),error=make('output')
     slider.type='range';slider.min='0';slider.step='50';slider.value='0';slider.setAttribute('aria-label','仿真时间轴')
     play.id='t100-replay-play';slider.id='t100-replay-time'
     error.setAttribute('role','alert')
-    playbar.append(play,slider,at,make('span','蓝线 实走轨迹 · 绿线 规划轨迹'),error)
+    play.hidden=slider.hidden=at.hidden=true
+    const baselineNote=make('span');baselineNote.hidden=true
+    actions.append(error,baselineNote)
+    playbar.hidden=true
+    playbar.append(play,slider,at)
     let closed=false,epoch=0,readyEpoch=-1,seq=0,views=[],runs=[],selected=[],playing=false,lastPlay=0,pending=null,timer=null
     let queue=Promise.resolve(), tick=0, framesLoading=false
+    let rate=1, clockStart=0, clockPosition=0, job=null
+    function notifyTransport(active=!closed){
+      window.dispatchEvent(new CustomEvent('t100-history-time',{detail:{active,playing,speed:rate,
+        time:Number(slider.value),max:Number(slider.max)}}))
+    }
     const centralPlayer=window.t100Native.player
     function visible(value){if(setPlayerVisible)setPlayerVisible(value);else if(central)central.hidden=!value}
-    function playingState(value) {playing=value;play.textContent=value?'暂停':'播放';lastPlay=performance.now()}
+    function playingState(value) {
+      playing=value;play.textContent=value?'暂停':'播放'
+      clockPosition=Number(slider.value);clockStart=lastPlay=performance.now();notifyTransport()
+    }
     function showError(e) {if(!closed)error.textContent=e?.message || String(e)}
     async function sources() {
       const data=await request(api,'/api/runs')
       if(closed)return
-      runs=data.runs||[]
-      choice(baseline,runs.map(r=>[r.run_id,runLabel(r)]),baseline.value || baselineId)
+      runs=[...(data.runs||[])]
+      if(job?.sample && !runs.some(r=>r.run_id===job.token))runs.push(job.sample)
+      choice(baseline,(data.runs||[]).map(r=>[r.run_id,runLabel(r)]),baseline.value || baselineId)
       const children=runs.filter(r=>r.baseline_id===baseline.value)
       choice(candidate,[['','单条回放'],...children.map(r=>[r.run_id,runLabel(r)])],candidate.value || candidateId)
-      if(data.error && pending)throw Error(data.error)
     }
     function showIdentity(i,r,sample) {
       const node=identity[i], shortId=r.run_id.slice(0,8)
@@ -356,9 +361,16 @@ window.t100Replay = (() => {
         if([...plan.options].some(o=>o.value===base.version?.id))plan.value=base.version.id
         if([...control.options].some(o=>o.value===base.control?.id))control.value=base.control.id
       }
+      const parent=selected[0]?.baseline_id
+      const orphan=parent && !runs.some(r=>r.run_id===parent)
+      baselineNote.hidden=!orphan
+      if(orphan)baselineNote.textContent='原基线已删除，可独立回看此录制。'
       slider.max=String(Math.max(0,...selected.map(r=>r.last_ms || 0)))
       play.disabled=!selected.length
-      rerun.disabled=!selected[0]?.snapshot?.scene_digest || !!pending || !plan.value || !control.value
+      rerun.disabled=!selected[0]?.snapshot?.scene_digest || selected[0]?.status==='recording' ||
+        !!pending || !plan.value || !control.value
+      record.disabled=!!pending
+      notifyTransport()
       identity[1].hidden=selected.length!==2
       selected.forEach((r,i)=>showIdentity(i,r))
     }
@@ -427,7 +439,8 @@ window.t100Replay = (() => {
         identity[i].dataset.status=packets[i].status
         identity[i].dataset.simMs=String(t)
       }
-      at.textContent=sec(t)
+      if(players.length===1)window.t100Workspace.frame(packets[0],selected[0])
+      at.textContent=sec(t);notifyTransport()
       renders.dataset.time=String(t)
     }
     function load(reset=true) {
@@ -474,16 +487,22 @@ window.t100Replay = (() => {
       if(closed)return
       try{
         const old=selected.map(r=>[r.run_id,r.last_ms,r.status])
+        const current=pending
+        if(current){
+          const live=await request(api,'/api/live/'+current.token)
+          if(closed || pending!==current)return
+          if(live.error)throw Error(live.error)
+          if(live.record?.frame_count)current.sample=live.record
+          if(['complete','interrupted','failed'].includes(live.phase)){
+            pending=null;record.checked=false
+            if(!current.sample)throw Error('重跑结束，未收到有效采样')
+          }
+        }
         await sources()
         if(closed)return
-        if(pending){
-          const found=runs.find(r=>r.request_id===pending.token)
-          if(found){
-            baseline.value=pending.base
-            candidateId=found.run_id
-            syncChoices();candidate.value=found.run_id;pending=null
-            await load()
-          }else if(Date.now()-pending.since>120000)throw Error('未收到闭环录制，请检查仿真状态')
+        if(current?.sample && candidate.value!==current.token){
+          baseline.value=current.base;candidateId=current.token
+          syncChoices();candidate.value=current.token;await load()
         }else{
           syncChoices()
           if(old.some(([id,t,status])=>{const r=selected.find(item=>item.run_id===id);return r && (r.last_ms!==t || r.status!==status)})){
@@ -498,14 +517,25 @@ window.t100Replay = (() => {
     candidate.onchange=()=>{candidateId=candidate.value;load()}
     plan.onchange=control.onchange=syncChoices
     rerun.onclick=async()=>{
-      rerun.disabled=true;playingState(false)
+      if(pending)return
+      const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')
+      const next={token,base:baseline.value,keep:record.checked}
+      pending=next;record.disabled=rerun.disabled=true;playingState(false)
       try{
-        const base=baseline.value
-        const req=await request(api,'/api/prepare',{baseline_id:base,version:plan.value,control:control.value})
+        const previous=job
+        if(previous)await request(api,'/api/release',{token:previous.token})
+        if(closed || pending!==next)return
+        job=next
+        const req=await request(api,'/api/prepare',{request_id:next.token,baseline_id:next.base,
+          version:plan.value,control:control.value,record:next.keep})
+        if(closed || pending!==next)return
         await request(api,'/api/start',{token:req.token})
-        pending={token:req.token,since:Date.now(),base}
+        if(closed)return
         error.textContent='等待候选运行的第一帧…';scheduleRefresh()
-      }catch(e){showError(e);syncChoices()}
+      }catch(e){
+        if(closed)return
+        pending=null;showError(e);syncChoices()
+      }
     }
     let seeking=false,seekAgain=false
     async function renderSeek(){
@@ -558,22 +588,32 @@ window.t100Replay = (() => {
       if(closed)return
       tick=requestAnimationFrame(cycle)
       if(!playing || framesLoading || now-lastPlay<50)return
-      const dt=now-lastPlay
-      slider.value=Math.min(Number(slider.max),Number(slider.value)+Math.max(50,Math.floor(dt/50)*50))
+      const next=Math.min(Number(slider.max),clockPosition+Math.floor((now-clockStart)*rate/50)*50)
+      if(next===Number(slider.value))return
+      slider.value=next
       lastPlay=now;framesLoading=true
       try{await draw()}catch(e){showError(e);playingState(false)}finally{framesLoading=false}
       if(Number(slider.value)>=Number(slider.max))playingState(false)
     }
     let cleanup
+    const transport={
+      toggle:()=>play.onclick(),
+      seek,
+      speed(value){if([.25,.5,1,2,4].includes(value)){rate=value;playingState(playing)}},
+      stop:()=>close?.()
+    }
+    window.t100HistoryPlayback=transport
     function dispose(){
       if(closed)return cleanup
       closed=true;++seq;++epoch
+      if(window.t100HistoryPlayback===transport){delete window.t100HistoryPlayback;notifyTransport(false)}
+      const released=job?request(api,'/api/release',{token:job.token}):Promise.resolve()
       clearTimeout(timer);cancelAnimationFrame(tick)
       shell?.classList.remove('t100-compare-layout')
       outer.remove()
       // A map read may still be building geometry inside the native renderer.
       // Finish it before freeing its WebGL context or yielding the central player.
-      cleanup=queue.catch(()=>{}).then(()=>{
+      cleanup=Promise.all([queue.catch(()=>{}),released]).finally(()=>{
         teardownViews()
         if(centralPlayer?.wrapper?.playerScene){wipe(centralPlayer);disposeTrail(centralPlayer);perPlayer(centralPlayer).run=null}
       })
@@ -589,7 +629,11 @@ window.t100Replay = (() => {
       await load()
       if(!closed)tick=requestAnimationFrame(cycle)
     })().catch(showError)
-    return {dispose,ready}
+    async function refresh(){
+      await sources()
+      if(!closed)syncChoices()
+    }
+    return {dispose,ready,refresh}
   }
   return {mount,prepare,paint,clear:wipe}
 })()

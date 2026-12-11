@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 import yaml
 
 from release_store import registered
+from module_registry import scheme_list
 
 
 def add_t100(catalog, spec):
@@ -92,6 +93,12 @@ def configure(root, app, profile):
                 next_id += 1
             schemes.append(dict(id=identifier, name=name, modules=[
                 dict(name=v, priority=50), dict(name=c, priority=50)]))
+        preset_names = {s['name'] for s in schemes}
+        for saved in scheme_list(db) if existing else ():
+            if saved['name'] in preset_names or (saved['planning'], saved['control']) not in pairs:
+                continue
+            schemes.append(dict(id=saved['id'], name=saved['name'], modules=[
+                dict(name=saved['planning'], priority=50), dict(name=saved['control'], priority=50)]))
         active_id = previous[0] if previous and any(s['id'] == previous[0] for s in schemes) else schemes[0]['id']
         db.executemany('INSERT OR REPLACE INTO multiego_scheme VALUES (?, ?, ?)',
                        [('Ego_001', active_id, 1), ('Scene', 99999, 0)])

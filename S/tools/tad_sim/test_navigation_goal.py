@@ -1,0 +1,53 @@
+from pathlib import Path
+from types import SimpleNamespace
+from xml.etree import ElementTree as ET
+
+import pytest
+
+from native_scene import lonlat, materialize, scene_task
+
+
+class TestMap:
+    @staticmethod
+    def xy(lon, lat):
+        return lon, lat
+
+    @staticmethod
+    def road_pose(x, y, yaw=0.0):
+        return x, y, yaw
+
+
+@pytest.mark.parametrize('has_end', [False, True])
+def test_confirmed_goal_survives_materialization_and_rerun(tmp_path, has_end):
+    root = tmp_path / 'captured'
+    folder = root / 'scene'
+    folder.mkdir(parents=True)
+    path = folder / '城区.sim'
+    src = Path(__file__).parent / 'desktop/scenes/横车穿行.sim'
+    doc = ET.parse(src)
+    middle = '-30.5602,51.1736,0'
+    for ego in (doc.find('planner'), doc.find('planner/egolist/egoinfo')):
+        route = ego.find('route')
+        points = [route.get('start'), middle]
+        if has_end:
+            points.append(route.get('end'))
+        else:
+            del route.attrib['end']
+        ego.find('InputPath').set('points', ';'.join(points))
+    doc.write(path, encoding='utf-8')
+    original = path.read_bytes()
+    scene = SimpleNamespace(root=root, scenario_path=path, name='城区')
+    goal = [-30.561, 51.1735]
+    vehicle = {'kinematics': {'maximum_speed_mps': 3.0}}
+    snapshot = scene_task(scene, TestMap(), vehicle, goal)
+    assert snapshot['goal_wgs84'] == goal
+    assert snapshot['goal_pose'][:2] == tuple(goal)
+    assert list(snapshot['waypoints'][0][:2]) == lonlat(middle)
+    for token in ['navigation', 'rerun']:
+        copy = materialize(scene, tmp_path / token, {'snapshot': snapshot})
+        xml = ET.parse(copy)
+        for ego in (xml.find('planner'), xml.find('planner/egolist/egoinfo')):
+            assert lonlat(ego.find('route').get('end')) == goal
+            points = ego.find('InputPath').get('points').split(';')
+            assert points[-2] == middle and lonlat(points[-1]) == goal
+        assert path.read_bytes() == original

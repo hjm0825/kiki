@@ -48,7 +48,8 @@ def protocol_hash(prefix):
 
 
 def module_metadata(source, prefix, name):
-    metadata = json.loads((source / 'release.json').read_text())
+    share = prefix / 'share' / name.lower()
+    metadata = json.loads(((source or share) / 'release.json').read_text())
     planning = name.startswith('P')
     kind = 'planning' if planning else 'control'
     package = name.lower()
@@ -57,7 +58,6 @@ def module_metadata(source, prefix, name):
                     launch_package=package, launch_file=launch_file)
     if any(metadata.get(key) != value for key, value in expected.items()):
         raise ValueError(f'{name} 的源码清单、模块类型或 ROS 接口不匹配')
-    share = prefix / 'share' / package
     if json.loads((share / 'release.json').read_text()) != metadata:
         raise ValueError(f'{name} 的构建前缀与源码清单不符')
     if not (share / 'launch' / launch_file).is_file():
@@ -98,10 +98,11 @@ def verify(root, name):
     if not (path/'import.json').is_file():
         raise ValueError(f'尚未导入 {name}')
     data = descriptor(path)
-    metadata = module_metadata(path/'source', path/'install', name)
+    source = path/'source'
+    metadata = module_metadata(None if (path/'package.json').is_file() else source, path/'install', name)
     if any(data.get(key) != value for key, value in metadata.items()):
         raise ValueError(f'{name} 的注册清单不一致')
-    if fingerprint(path/'install') != data['build_sha256'] or fingerprint(path/'source') != data['source_sha256']:
+    if fingerprint(path/'install') != data['build_sha256'] or (source.exists() and fingerprint(source) != data['source_sha256']):
         raise ValueError(f'{name} 构建或源码内容已变化')
     return data
 

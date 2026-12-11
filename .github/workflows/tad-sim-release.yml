@@ -1,0 +1,42 @@
+name: Publish TAD SIM desktop
+on:
+  push:
+    tags: ['tad-sim-s*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify tagged release files
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib
+          root = pathlib.Path("S")
+          manifest = json.loads((root / "distribution.json").read_text())
+          assert manifest["tag"] == os.environ["GITHUB_REF_NAME"]
+          for item in manifest["files"]:
+              if item["kind"] == "runtime":
+                  continue
+              data = (root / item["path"]).read_bytes()
+              assert len(data) == item["bytes"] and hashlib.sha256(data).hexdigest() == item["sha256"], item["path"]
+      - name: Publish verified modules and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "TAD SIM · $GITHUB_REF_NAME" --notes-file S/README.md
+          fi
+          draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)
+          if [[ $draft == true ]]; then
+            gh release upload "$GITHUB_REF_NAME" S/distribution.json S/packages/module-bundles/*.tadmod --clobber
+          fi
+          target=$(mktemp -d)
+          gh release download "$GITHUB_REF_NAME" --dir "$target"
+          for file in S/distribution.json S/packages/module-bundles/*.tadmod; do
+            cmp -- "$file" "$target/$(basename "$file")"
+          done
+          if [[ $draft == true ]]; then
+            gh release edit "$GITHUB_REF_NAME" --draft=false
+          fi

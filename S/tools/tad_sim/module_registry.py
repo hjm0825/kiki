@@ -1,0 +1,163 @@
+"""The desktop and the coordinator share module registrations and scheme IDs."""
+import contextlib
+import re
+import sqlite3
+import tempfile
+import threading
+import uuid
+from pathlib import Path
+
+from module_package import install_package, unpack
+from release_store import NAME, digest_file, registered, verify
+
+
+def scheme_members(encoded):
+    if not isinstance(encoded, str):
+        return None
+    names = [line.split(':',1)[0] for line in encoded.splitlines()]
+    if len(names)!=2 or not all(NAME.fullmatch(n) for n in names):
+        return None
+    planning=[n for n in names if n.startswith('P')]
+    control=[n for n in names if n.startswith('C')]
+    return (planning[0],control[0]) if len(planning)==len(control)==1 else None
+
+
+def scheme_list(db):
+    result=[]
+    for ident,name,modules in db.execute('SELECT id,name,modules FROM module_scheme ORDER BY id'):
+        pair=scheme_members(modules)
+        if pair:
+            result.append(dict(id=ident,name=name,planning=pair[0],control=pair[1]))
+    return result
+
+
+def compatible(planning, control):
+    return (planning['kind']=='planning' and control['kind']=='control'
+            and planning['interface']==control['interface'] and
+            planning['protocol_sha256']==control['protocol_sha256'])
+
+
+def create_scheme(db, name, planning, control):
+    # ID 99999 belongs to Traffic. Existing native and custom IDs must survive restart.
+    ids={r[0] for r in db.execute('SELECT id FROM module_scheme')}
+    ident=next((n for n in range(1,99999) if n not in ids), None)
+    if ident is None:
+        raise ValueError('原生方案编号已用完')
+    db.execute('INSERT INTO module_scheme(id,name,modules,active,category) VALUES(?,?,?,0,?)',
+               (ident,name,planning+':50\n'+control+':50',''))
+    return dict(id=ident,name=name,planning=planning,control=control)
+
+
+class ModuleRegistry:
+    def __init__(self, root, state):
+        self.root=Path(root)
+        self.store=Path(state)/'modules'
+        self.database=Path(state)/'native-profile/data/service.sqlite'
+        self.candidates={}
+        self.lock=threading.Lock()
+
+    @contextlib.contextmanager
+    def connection(self):
+        if not self.database.is_file():
+            raise ValueError('原生主车服务尚未完成初始化')
+        with contextlib.closing(sqlite3.connect(self.database,timeout=10)) as db, db:
+            yield db
+
+    def list_schemes(self):
+        with self.connection() as db:
+            return scheme_list(db)
+
+    def selected(self):
+        with self.connection() as db:
+            row=db.execute("SELECT s.id,s.name,s.modules FROM module_scheme s JOIN multiego_scheme m ON m.scheme_id=s.id WHERE m.name='Ego_001'").fetchone()
+            if row and (pair:=scheme_members(row[2])):
+                return dict(selected_scheme_id=row[0],selected_scheme=row[1],
+                            selected_version=pair[0],selected_control=pair[1])
+        return {}
+
+    def resolve(self, ident, planning, control):
+        for scheme in self.list_schemes():
+            if scheme['planning']!=planning or scheme['control']!=control:
+                continue
+            if (ident is not None and scheme['id']==ident) or (ident is None and scheme['name']==planning+' + '+control):
+                return scheme
+        # Older native profiles may have been created before the last P/C pair
+        # was published. Restore its preset when a legacy scene or rerun asks for it.
+        if ident is None:
+            p,c=verify(self.store,planning),verify(self.store,control)
+            if compatible(p,c):
+                self.register_native(p)
+                return next(s for s in self.list_schemes() if s['name']==planning+' + '+control)
+        raise ValueError('模组不存在或所选成员与该模组不一致')
+
+    def scan(self, body):
+        directory=Path(body.get('directory') or self.root/'packages/module-bundles').expanduser().resolve()
+        if not directory.is_dir():
+            raise ValueError('请选择包含模块包的本地文件夹')
+        items={}
+        for file in sorted(directory.glob('*.tadmod')):
+            if not file.is_file():
+                continue
+            try:
+                with tempfile.TemporaryDirectory() as scratch:
+                    checksum=digest_file(file)
+                    _,record=unpack(file,Path(scratch))
+                    target=self.store/record['id']
+                    if target.exists() and verify(self.store,record['id'])!=record:
+                        continue
+            except (ValueError,KeyError,OSError,TypeError):
+                continue
+            key=uuid.uuid4().hex
+            items[key]=(file,checksum,record)
+        with self.lock:
+            self.candidates=items
+        return dict(directory=str(directory),packages=[
+            dict(token=k,file=v[0].name,name=v[2]['name'],kind=v[2]['kind']) for k,v in items.items()])
+
+    def install(self, body):
+        with self.lock:
+            candidate=self.candidates.get(body.get('token'))
+        if candidate is None:
+            raise ValueError('候选已失效，请重新扫描模块包')
+        file,checksum,_=candidate
+        data=install_package(file,self.store,checksum,self.register_native)
+        return dict(module=data)
+
+    def register_native(self, item):
+        name=item['name']
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            existing=db.execute('SELECT bin_path,bin_args,category FROM module_config WHERE name=?',(name,)).fetchone()
+            expected=('/bin/bash',str(self.root/'tools/tad_sim/run_module.sh')+'\n'+name,103 if item['kind']=='planning' else 104)
+            if existing is not None and existing!=expected:
+                raise ValueError('同名原生模块已绑定不同入口')
+            if existing is None:
+                db.execute("""INSERT INTO module_config(name,exec_period,response_time,init_args,auto_launch,dep_paths,so_path,
+                           bin_path,bin_args,cmd_timeout,step_timeout,category,shadow_id)
+                           VALUES(?,50,50,'',1,'','',?,?,120000,60000,?,0)""",(name,*expected))
+            for other in registered(self.store):
+                p,c=(item,other) if item['kind']=='planning' else (other,item)
+                if not compatible(p,c):
+                    continue
+                preset=p['name']+' + '+c['name']
+                current=db.execute('SELECT modules FROM module_scheme WHERE name=?',(preset,)).fetchone()
+                if current is None:
+                    create_scheme(db,preset,p['name'],c['name'])
+                elif scheme_members(current[0])!=(p['name'],c['name']):
+                    raise ValueError('同名原生方案已绑定不同成员')
+
+    def save(self, body):
+        name=body.get('name')
+        if not isinstance(name,str) or not (name:=name.strip()) or len(name)>128 or any(ord(c)<32 for c in name):
+            raise ValueError('请输入有效的模组名称（1–128 个字符）')
+        if name=='TADSIM_GLOBAL' or re.fullmatch(r'P[0-9]+_Planning \+ C[0-9]+_Control',name):
+            raise ValueError('该名称由预设方案使用')
+        p=verify(self.store,body.get('planning'))
+        c=verify(self.store,body.get('control'))
+        if not compatible(p,c):
+            raise ValueError('请选择一块规划和一块兼容控制')
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT 1 FROM module_scheme WHERE name=?',(name,)).fetchone():
+                raise ValueError('已有同名模组，请更换名称')
+            return create_scheme(db,name,p['id'],c['id'])

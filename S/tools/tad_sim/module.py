@@ -77,8 +77,8 @@ class T100Module(SimModule):
         if verify(self.state/'modules',self.name) != manifest['version']:
             raise ValueError('协调器选中的规划模块与发车版本不一致')
         env = dict(os.environ, LD_LIBRARY_PATH=os.environ['T100_ROS_LIBRARY_PATH'])
-        from history import RunArchive
-        self.archive = RunArchive(self.state / 'runs', manifest)
+        from live_session import LiveSession
+        self.archive = LiveSession(self.state, manifest)
         try:
             spec = self.root/'vehicle/t100.yaml'
             self.worker = PlanningWorker(env, dict(

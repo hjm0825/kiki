@@ -1,7 +1,12 @@
 """Open the T100 simulator or bring this project's existing window forward."""
 
 from pathlib import Path
+import os
 import subprocess
+
+# The bundled Electron exposes an X11 window, including under XWayland.
+if os.environ.get('DISPLAY'):
+    os.environ.setdefault('GDK_BACKEND', 'x11')
 
 import gi
 
@@ -49,5 +54,5 @@ if __name__ == '__main__' and not activate_window():
         result = subprocess.run([ROOT / 'start.sh'], cwd=ROOT,
                                 stdout=output, stderr=subprocess.STDOUT)
     if result.returncode and not activate_window():
-        subprocess.run(['zenity', '--error', '--title=T100 仿真',
+        subprocess.run(['zenity', '--error', '--title=TAD SIM',
                         '--text=启动未完成，请查看日志：' + str(log)], check=False)

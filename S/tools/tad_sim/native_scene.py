@@ -33,11 +33,42 @@ def lonlat(value):
     return parts[:2]
 
 
-def scene_task(scene, city, vehicle):
+def apply_navigation_goal(planner, goal_wgs84):
+    """Apply the confirmed 2D goal to both Tencent planner representations."""
+    if not isinstance(goal_wgs84, (list, tuple)) or len(goal_wgs84) != 2 or not all(
+            type(n) in (int, float) and math.isfinite(n) for n in goal_wgs84):
+        raise ValueError('导航目标必须是有效的经纬度')
+    lon, lat = goal_wgs84
+    if abs(lon) > 180 or abs(lat) > 90:
+        raise ValueError('导航目标超出有效经纬度范围')
+    for ego in [planner, *planner.findall('egolist/egoinfo')]:
+        route = ego.find('route')
+        if route is None:
+            continue
+        previous = route.get('end', '').strip()
+        if previous and lonlat(previous) == [lon, lat]:
+            continue
+        destination = f'{lon:.15g},{lat:.15g},0'
+        route.set('end', destination)
+        path = ego.find('InputPath')
+        if path is not None:
+            points = [pt for pt in path.get('points', '').split(';') if pt.strip()]
+            if not points:
+                points.append(route.get('start', ''))
+            if len(points) > 1 and previous:
+                points[-1] = destination
+            else:
+                points.append(destination)
+            path.set('points', ';'.join(points))
+
+
+def scene_task(scene, city, vehicle, goal_wgs84=None):
     doc = ET.parse(scene.scenario_path)
     planner = doc.find('planner')
     if planner is None or len(planner.findall('egolist/egoinfo')) > 1:
         raise ValueError('请选择只有一个主车任务的城区场景')
+    if goal_wgs84 is not None:
+        apply_navigation_goal(planner, goal_wgs84)
     ego = planner.find('egolist/egoinfo')
     if ego is None:
         ego = planner
@@ -47,7 +78,10 @@ def scene_task(scene, city, vehicle):
     start_geo = lonlat(route.attrib['start'])
     yaw = grid_yaw(city,*start_geo,float(ego.findtext('theta', '0')))
     start = city.xy(*start_geo)
-    goal = city.xy(*lonlat(route.attrib['end']))
+    if not route.get('end'):
+        raise ValueError('请先在地图上选择并确认导航目标')
+    goal_geo = lonlat(route.attrib['end'])
+    goal = city.xy(*goal_geo)
     city.road_pose(*start, yaw)
     initial_speed = float(ego.findtext('start_v', '0'))
     if not 0 <= initial_speed <= vehicle['kinematics']['maximum_speed_mps']:
@@ -58,7 +92,7 @@ def scene_task(scene, city, vehicle):
     waypoints = [city.xy(*lonlat(v)) for v in path.attrib['points'].split(';') if v] if path is not None else []
     if waypoints and (math.dist(waypoints[0], start) > .2 or math.dist(waypoints[-1], goal) > .2):
         raise ValueError('任务路径两端与主车路线不一致')
-    return dict(start_pose=[*start, yaw], goal_pose=city.road_pose(*goal),
+    return dict(start_pose=[*start, yaw], goal_pose=city.road_pose(*goal), goal_wgs84=goal_geo,
                 waypoints=[city.road_pose(*pt) for pt in waypoints[1:-1]], start_speed=initial_speed)
 
 
@@ -148,6 +182,9 @@ def materialize(scene, destination, manifest, profile=None):
                 if source.is_dir() and not target.exists():
                     shutil.copytree(source, target)
     planner = doc.find('planner')
+    goal = manifest['snapshot'].get('goal_wgs84')
+    if goal is not None:
+        apply_navigation_goal(planner, goal)
     planner.set('type', 'car')
     planner.set('name', 'T100')
     for node in planner.iter('ego'):
