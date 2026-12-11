@@ -1,5 +1,43 @@
 # 桌面工作流验收记录
 
+## 按需求查验
+
+截图和实测数据在本机 `S/runs/tad-sim/desktop-verification/` 及其 `workflow-20261211/` 子目录。
+
+| 需求 | 验收方法与证据 |
+| --- | --- |
+| 1 桌面图标 | 检查名称、归属、GNOME 信任标记，再从桌面双击启动。见 `host-final-install.json`、`guest1-kvm/guest-desktop-icon.png`。 |
+| 2 本地模块与具名组合 | 混合目录只显示四个合规包。用独立安装前缀运行 P2+C1、P1+C2、旧预设 P1+C1，逐一核对实际进程。见 `module-acceptance.json`。 |
+| 3 轨迹和归基点 | 从小工具栏设置 5 个点，保存重开后逐点核对坐标、顺序和点位标记。见「轨迹点保存重开」图和同名 JSON。 |
+| 4 车辆上方红字 | 同一车辆、同一视角核对标注与车身，见「车辆标注-原生显示」和「车辆标注-清理后」。 |
+| 5 实时车态 | 在两辆交通车和自车均有 SDK 数据的场景里打开小工具，切换车辆后收起，核对车位、速度、采样时间和缺省值。见「暂停-按车查看状态」和 `native-roundtrip.json`。 |
+| 6 路面红字符号 | 对照同一段道路，核对红字和符号消失、道路标线保留。见「道路标注-原生显示」和「道路标注-清理后」。 |
+| 7 两侧侧栏 | 依次验证全开、左收、全收、右收和恢复。画布宽度随侧栏变化，恢复后可拾取目标点。见 `workspace-横车穿行.json`。 |
+| 8 导航与运行控件 | 测试已有终点、改选目标和确认前取消。真实运行到 3550 ms 暂停，车辆位姿保持，继续后第一步为 3600 ms。导航可停止、拖动、缩放；日志、消息与模块状态表可独立收放。见 `native-pause.json`、`nav-picked.json` 和「暂停-原生调试栏与模块状态」。 |
+| 9 原生播放入口 | 从「播放」列表打开历史、改变倍率，再发起闭环重跑并联动拖动时间轴。导航隐藏倍率。核对原生 WorldSim 和 LogSim 入口，见 `history-viewport.json`、`native-worldsim-logsim.json`。 |
+| 10 自车起步 | 对照相邻 SDK 帧的坐标和正车速，并核对一条运行至到达的 1528 帧基线。见 `guest1-kvm/guest-live-sdk.json` 和 `cutover-applied.json`。 |
+| 11 可选录制与管理 | 开关两种状态分别执行导航和重跑。从原生列表按 ID 删除，重启后核对保留项。清理切换前 22 条旧录制，重试删除数为 0，16 个共享资源摘要一致。见 `native-roundtrip.json`、`cutover-applied.json`、`cutover-idempotent.json`。 |
+| 12 算法模块包标准 | 用打包及导入测试覆盖角色、平台、入口、依赖、摘要、同号冲突和导入前文件被替换。感知和定位使用同一清单格式。见 `S/tools/tad_sim/test_module_packages.py` 和 `installer-release-modules.json`。 |
+| 13 GitHub 发行和一键安装 | 远端标签、五个附件、官方 DEB、桌面信任和模块归属分别核验。安装与运行证据见下文。 |
+
+## 最终发行版本
+
+正式标签为 [tad-sim-s2.2](https://github.com/hjm0825/kiki/releases/tag/tad-sim-s2.2)，提交为 `6e3dbd635d8c0cdfccc2b0e3d3a2c3118527e004`。从 GitHub 重新下载了四个预构建模块和发行清单，五个附件逐字节与标签一致。另从标签对象读取清单覆盖的 69 个仓库文件，大小和 SHA-256 全部相符。第 70 项为腾讯官方 DEB，版本 1.0.0，903864466 字节，SHA-256 为 `91a66c815af59052379b1d8927e36bb6f469ff279fd00ec0e99f7ec3de42db4e`。证据见本机验收目录 `S/runs/tad-sim/desktop-verification/workflow-20261211/github-release-s22.json`。
+
+冷启动验收发现并修复了三个会影响新机使用的问题。桌面使用随包 Electron 14 可加载的模块等待原生地图服务就绪。切换具名模组时，在同一事务内提交自车和全局模块选择，并通过腾讯的原生接口回读。慢地图的加载与运行分别计时，初始化等待从首个 SDK 步开始。真实协调器的一次场景加载用了 97.206 秒，原生 HTTP 连接中断后，桌面收到调度结果并继续发车。另一次在加载中取消用了 0.957 秒。控制器初始化确实失败时录制标为中断，随后可重新发车。详见 `scene-ready-electron-main.json`、`native-slow-reset.json` 和 `native-failed-reset-cleanup.json`。
+
+第一台 Ubuntu 22.04.5 GNOME 验收机安装运行环境后，部署了与最终标签一致的 8 个候选运行文件。以普通用户双击桌面图标，打开「横车穿行」，从界面创建并应用 P2+C1 具名模组，打开录制并确认场景终点。P2、C1、Traffic 均已连接并初始化。3300、3350、3400 毫秒的自车速度分别为 0.118、0.130、0.141 m/s，三帧坐标连续变化，最后从同一窗口点击停止。截图和两份可独立复核的帧记录在 `guest1-kvm/`。
+
+第二台 Ubuntu 22.04.5 amd64 从干净 GNOME 42 桌面开始，安装前没有 ROS、TAD SIM、用户工作区、构建缓存或已下载的 DEB。直接从 GitHub 克隆最终标签，以普通用户执行一次 `./S/setup.sh`。Ubuntu 和 ROS 软件包经过本次验收的 APT 下载缓存，来宾使用原签名仓库验证软件包。脚本直接从腾讯固定地址下载 DEB。首装退出成功，70 项文件逐项校验通过，四个模块各注册一份，查验的 22874 个工程文件与目录全部归安装用户所有。桌面只有一个可执行且受 GNOME 信任的「TAD SIM」图标。
+
+从第二台机器的桌面双击图标，打开「横车穿行」，保存并选用具名 P2+C1，开启录制，确认终点后发车。实际运行编号为 `80a43f4464477230010277bdc21058ed`。在 6750、6800、6850 ms 三帧，自车 x 坐标为 27826.73168、27826.72492、27826.71763 m，速度为 0.132、0.143、0.154 m/s。独立采样也记录到 6400–6500 ms 间连续位移。两份记录均包含已连接且已初始化的 P2、C1 和 Traffic。点击停止后，再次运行同一安装脚本，70 个文件仍逐项匹配。对比四个模块、一个桌面图标、包含新组合的 6 个模组、42 条场景记录、46 个场景文件和一个录制文件，差异为零。证据见 `guest2-kvm/guest-native-navigation.json`、`guest2-kvm/guest-live-sdk.json` 和 `guest2-kvm/reinstall-summary.json`。
+
+本机也运行了相同的正式版安装脚本。通过安装生成的桌面入口启动后，X11 报告一个 TADSim 窗口，本地配置服务返回已选 P1+C1。详见 `host-final-install.json`。
+
+最终版后端回归 43 项通过，新增首步等待和暂停计时回归 1 项通过，随包 Electron 的场景服务就绪检查 6 项通过。
+
+两台专用验收机已关闭。已清除镜像、测试用的腾讯 DEB 副本、Ubuntu/ROS 下载缓存、远端附件副本和临时测试工作区。清理前占用约 44.8 GiB，分批清理时测得磁盘可用空间累计增加约 44.7 GiB。两台虚拟机及下载代理监听端口均已关闭。项目自有的正式安装包、运行环境、用户数据和小份验收证据保留。详见 `cleanup.json`。
+
 ## 安装与模块包
 
 在 Ubuntu 22.04.5 amd64 的现有 GNOME 桌面连续运行两次 `./S/setup.sh`，两次均退出成功。每次核验了发行清单中的 35 个文件，并依次返回 P1_Planning、P2_Planning、C1_Control、C2_Control。两次使用相同的桌面文件，GNOME 的 `metadata::trusted` 为 true。
@@ -13,6 +51,18 @@
 ## 发行来源
 
 运行时为腾讯 TAD Sim 1.0.0，DEB 为 903864466 字节，SHA-256 为 `91a66c815af59052379b1d8927e36bb6f469ff279fd00ec0e99f7ec3de42db4e`。二进制控制信息标注 `License: UNLICENSED`。本项目发行清单使用腾讯固定版本下载地址。SDK、示例、地图、模型与预构建模块的逐文件摘要见 `S/distribution.json`。
+
+已从公开 Release 重新下载 `distribution.json`、P1、P2、C1 和 C2 五个附件。清单与 Git 标签 `tad-sim-s2` 对应提交 `5d97dba220d040de481bbe11a3c49b4f14d14097` 中的文件逐字节一致，四个模块的大小与 SHA-256 全部匹配。发行清单共 68 项，其中 67 项随源码提供，剩余一项为脚本从腾讯下载的 DEB。本机证据为 `github-release.json`。[公开发行页](https://github.com/hjm0825/kiki/releases/tag/tad-sim-s2) · [发行流水线](https://github.com/hjm0825/kiki/actions/runs/48719199960)
+
+另用安装脚本实际调用的下载函数从空目录取回四个 GitHub 模块附件，四次 SHA-256 均通过。第二次调用全部复用原文件，修改时间保持一致。详见 `installer-release-modules.json`。
+
+## 全新 Ubuntu 桌面
+
+在隔离的 Ubuntu 22.04.5 amd64 GNOME/X11 虚拟机上，普通用户 `tester` 起初没有 ROS、旧工程、构建缓存和 TAD SIM 桌面入口。GitHub 源码压缩流在 32 MiB 处中断后，改用同一公开标签的 Git 文件树生成源码归档。访客机重新核对 38,490,106 字节及 SHA-256 `bc8f96e9ca32cb01ce140482543533e70b5d6b1739dbafc468fcf9cdd20a899f` 后解压。系统依赖使用对照签名仓库索引按 SHA-256 核验的 APT 网络缓存。
+
+在该目录第一次运行 `./S/setup.sh`，系统和 ROS 依赖安装完成。脚本直接从腾讯公开 GitHub 地址下载了全部 903,864,466 字节 DEB，68 项发行文件通过校验，三个 Python 运行库和四个模块安装成功，随即生成 `/home/tester/Desktop/TAD SIM.desktop`。见 `guest-before-install.json` 和 `guest-source.json`。
+
+在这台较慢的新机上从 GNOME 双击初版图标后，原生地图服务约 163 秒才首次监听 9000。旧版窗口等待约 30 秒就加载编辑器，显示了网络错误。修补标签 `tad-sim-s2.1`（提交 `af1a225f2d9de43b8ecc10c174a5aa75dea2f937`）继续使用腾讯的场景服务，待端口就绪后再打开编辑器。服务提前退出或 10 分钟未就绪会给出原因与日志位置。发行版 Electron 通过 6 种服务就绪场景的测试，项目 Python 回归 35 项全部通过。发行清单现为 69 项，新增场景服务就绪检查文件。详见 `scene-service-first-start.json`。[修补版发行页](https://github.com/hjm0825/kiki/releases/tag/tad-sim-s2.1)
 
 ## 历史切换
 
@@ -49,3 +99,5 @@ P1+C1 的正式桌面双交通车验收在 10.20 s 暂停，逐一选择自车�
 原生 WorldSim 在隔离桌面完成首次播放。切换 LogSim 和 WorldSim 标签后，单击已高亮场景的原生三角，原生调度器完成 setup 和 run，仿真时间推进。暂停并停止后仍可单独打开原有录制，1528 帧保持完整；临时执行副本已释放。详见 `native-worldsim-logsim.json`。
 
 完成桌面回归后按登记的 22 个旧录制 ID 执行清理。首次实际删除 22 条，第二次删除 0 条，16 个原场景、地图、模块注册文件的 SHA-256 一致。正式桌面的原生播放列表只剩新基线和它的持久候选，重开基线未创建额外记录。详见 `cutover-applied.json`、`cutover-idempotent.json`。
+
+16 个摘要的比对时点为 13:01 的录制切换。最终复核时，「横车穿行」的场景、交通与环境三个文件的修改时间为 13:19，已有后续保存内容，保留该版本。其余 13 个摘要仍与切换清单一致；历史中仍可读取 1528 帧基线和 1449 帧候选。
