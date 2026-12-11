@@ -106,6 +106,33 @@ def install_ego_catalog(userdata, profile):
         temporary.replace(target)
 
 
+def extend_main(source):
+    # Tencent's Electron main process owns the scene/map server. The project
+    # launcher already owns the coordinator, so keep exactly one of each.
+    patches = [
+        ('d(t,[`--root=${u}`,`--logdir=${f.debugLog}`],{env:e})', 'void 0'),
+        ('const r=o(e,t,n);r.on("exit"', 'const r=o(e,t,n);'
+         'require("./t100-scene-ready.cjs").track(r,f.debugLogScenarioService);r.on("exit"'),
+    ]
+    wait_start = 'N(),await function(){let e=null,t=null,n=!1,r=!1,i=0;'
+    wait_end = '}())}catch(e){console.log("start service failed: ",e)}u.show(),u.loadURL(r)'
+    if source.count(wait_start) != 1 or source.count(wait_end) != 1:
+        raise RuntimeError('无法识别 TAD Sim 1.0.0 场景服务就绪检查')
+    start = source.index(wait_start)
+    end = source.index(wait_end, start) + len(wait_end)
+    patches.append((source[start:end],
+        'u.show(),await N(),await require("./t100-scene-ready.cjs").wait(I,$))}'
+        'catch(error){console.error("start service failed:",error);'
+        'if(error.sceneExitCode!==101){const electron=require("electron");'
+        'electron.dialog.showErrorBox("TAD SIM",String(error.message||error));'
+        'electron.app.quit()}return}u.show(),u.loadURL(r)'))
+    for old, new in patches:
+        if source.count(old) != 1:
+            raise RuntimeError('无法识别 TAD Sim 1.0.0 场景服务启动入口')
+        source = source.replace(old, new)
+    return source
+
+
 def workspace_patches():
     """Bind project sessions to the pinned native Vue components without driving WorldSim."""
     state = 'window.t100Native.desktop'
@@ -198,14 +225,6 @@ def main():
     relocate_scene_paths(userdata)
     install_ego_catalog(userdata, args.profile)
 
-    def extend_main(source):
-        # The parent launcher owns the coordinator. Tencent's scene/map service
-        # still starts and the editor talks to the same native coordinator.
-        needle = 'd(t,[`--root=${u}`,`--logdir=${f.debugLog}`],{env:e})'
-        if source.count(needle) != 1:
-            raise RuntimeError('无法识别 TAD Sim 1.0.0 协调器启动入口')
-        return source.replace(needle, 'void 0')
-
     def extend_index(source):
         if source.count('</body>') != 1:
             raise RuntimeError('无法识别 TAD Sim 编辑器入口')
@@ -286,6 +305,7 @@ def main():
         'assets': {editor_js.name: extend_editor},
     }}}}})
     renderer = target / 'resources/app/build/electron'
+    shutil.copyfile(HERE / 'scene-ready.cjs', renderer / 't100-scene-ready.cjs')
     for legacy in ('t100-panel.html','t100-panel.js','t100-panel.css'):
         (renderer / legacy).unlink(missing_ok=True)
     shutil.copyfile(HERE / 'native-replay.js', renderer / 't100-native-replay.js')
