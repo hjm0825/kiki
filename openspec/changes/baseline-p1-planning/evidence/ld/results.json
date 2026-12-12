@@ -1,0 +1,614 @@
+{
+  "revision": "81c170869044a542a3d734d70559b3d8e8f734d3",
+  "compiler": [
+    "clang version 19.1.6 (https://github.com/llvm/llvm-project.git e21dc4bd5474d04b8e62d7331362edcc5648d7e5)",
+    "Target: x86_64-w64-windows-gnu"
+  ],
+  "flags": [
+    "-std=c++17",
+    "-O0",
+    "-pthread",
+    "-static",
+    "-D_USE_MATH_DEFINES"
+  ],
+  "gtest_all_sha256": "972d3016860f9aa6452e078cf77406290fb7003b66fd6c0744a030bd1c323606",
+  "inputs_sha256": {
+    "openspec/changes/baseline-p1-planning/evidence/ld/baseline.cpp": "8f41782e6c40182190c76ebf53382354194e0527a90fb2dcaaaccfca25fd1ff4",
+    "openspec/changes/baseline-p1-planning/evidence/ld/logging.h": "45c7ae4d7f0bdf8a1fc251e3bb626b9ace38dd0637e9b45cd7d141a83ef6355f",
+    "openspec/changes/baseline-p1-planning/evidence/ld/run.py": "b44c078622959a6da2f77e4c43454ee608002adab023506f377990322524907d",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/BehaviorDecisionMsg.msg": "1d0c5455c84b4b72bd4f5dab71f6868544877b6e4a6b99b015122846568b842a",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ConflictZoneElementMsg.msg": "6dff49bec91adbf7915c8dd0a7d829173b87d01b1d7fe995cc4eb3dd2696cf10",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/EnvironmentContextMsg.msg": "f6e3b7d85fbcaa37bfcb26307eef25f6350cd99ce9a13350bf17f5423af7adb7",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/EnvironmentRiskInfoMsg.msg": "79b552d6c2e8f15986344764b63b745e5199f55b79418403810dbaba105e9672",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/FollowingSceneInfoMsg.msg": "1b8746857cee8244cec93692242d942c42546789bd944755a2aa67158aa6cd32",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ForbiddenAreaElementMsg.msg": "0d981d740bd233456174977fffea4c2e99c8d8ca54d6e2878f8f070be160d334",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/GlobalPathMsg.msg": "79400f958e042b681f3eaa82c29850a1668671f1ece4199207d82b46b0c9c7f4",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/GlobalPathSummaryMsg.msg": "b941dd7b39f50527ab95745a9f7ad54d4db9c38bbf230136286bb09a528dffe7",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/HeaderMsg.msg": "d0dea1ce33b0caa85bcd9c2b1381edf6cfca1614cd322d885959df411eec36c1",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/IntersectionElementMsg.msg": "d19099bf4c2598a2009f0a0748f3c8e6be6de8485a913582c7890678866b2af2",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/IntersectionSceneInfoMsg.msg": "37b6c2eb0d44069d50206c18f177a4d17c0d2e4d30d2fb36c2cb758b71c25092",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LaneBoundaryElementMsg.msg": "00ca6ef0e04d2fc8b93a9d85ee69f0a146dc4743469550db5e1698866b80aa14",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LaneChangeSceneInfoMsg.msg": "0daf58d5bfd7f1b23b99ce529e8b335d99bc9eeb5d1c0c5588471087fdb363b1",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LineStringMsg.msg": "56680e651b8269d5eb04d24eca3f20278b76913fc7d882881d1f527c88128b2e",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LocalDecisionDebugOutputMsg.msg": "5272b699fb3d55ef6784990a4e74b3aa62e607b3d0d42700b6e994e865364132",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LocalDecisionFrameMsg.msg": "8c5a3d3bcd465feff7d5a31bea1b9c3f1ad1415df22d76263bae3e387d78a090",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LocalPlannerStatusMsg.msg": "b0f9a5fc4edd57bfdbf309d9acebf959de21ac63a3d5ac71ae2e59081581b804",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LocalRouteContextMsg.msg": "093f7f84665a97dc59785d2ab20a26fb7f71ac347fb5a89ee43767c832e64d08",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/LocalSceneStatusMsg.msg": "d2e4b632f16f1bb954bfe2572979d3e6f1d253757f6270acb0bc9343f38c5ea5",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/MapElementContextMsg.msg": "7ba724a3c00f4d73d4efb662dccdc6f2f02135c4247702db9ff04baa91a4f582",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/NarrowPassageElementMsg.msg": "4694f9be46526396bae891e4f89790bb9b5e7f69568262096ab36d195f7aaa43",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/NarrowPassageInfoMsg.msg": "ef7a3650c76ed8788d2b7932670cfba6da61af2c1bbe51222ad45bdf4be5b5bd",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleAnalysisMsg.msg": "0cd23f82a1de326bb5c7838f53d1dafa5ce0b5c6032c8af83f661947e2a4d395",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleDecisionListMsg.msg": "e2e0a29d7f405d150b4c7c93c62e62c39e56a744c6bd7f9ac9636fbebdabc14e",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleDecisionMsg.msg": "7576ebcf09151a915eb82703f121fdcda00fa51f42a7ea2d4b509c28396c9474",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleInfoArrayMsg.msg": "07df868ec3f51d36a2d23bc69f0dec28db1dea39ffefa3d4a1b46322180e93b2",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleInfoMsg.msg": "255fc94c03f63b4771739c13ead3bca576e3a1c360acbe4a68c3df9add908951",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleMapCellMsg.msg": "a2b2f2aeb9378d6cf74897124581c987c9959c848c254b6ac026a6109a600161",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleMapContextMsg.msg": "3bfb25111202ec1cff8bf6ea4240d5102e8b17a2c262a91a03926f6ef5acb79f",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleMapRegionMsg.msg": "869ce7572f064e7f5bbb87cc3272009019d8ca9ea758235305f4572a51f22168",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleRiskInfoMsg.msg": "617635abea5cf835f8b91ea99474a6070d3e57793b66c170abb416a34679a8a7",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/ObstacleSceneInfoMsg.msg": "42d544fb900e20e6d35b6cf23609122d7e0ae765d253d51e17751e6f7b70f564",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/PathPointMsg.msg": "87d9fa71427d49a18f677114b3def60ca0b07f768f16f7df1a904d794891e632",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/PlannerConstraintMsg.msg": "6b079043a32e5c76d2df286f21a1e2b64f22f20dbe2cf21536cbf891f397c36f",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/PolygonMsg.msg": "56680e651b8269d5eb04d24eca3f20278b76913fc7d882881d1f527c88128b2e",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/PoseMsg.msg": "5e25e9c677f570c2931322cbd08d4824b6dfe23279f8829dc8c124e03f5bed48",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/PredictedTrajectoryMsg.msg": "cba084c57e4fd3a7aa5e55e6c8c62afa5fc7982b2d1443714fcca8d73f59ec89",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/RoadBoundaryElementMsg.msg": "e9702af3817b72ab78dece3d81b8f6727a035b41ebadf2b8bd36575175626b83",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/RoadWidthContextMsg.msg": "dec560b8790be7ab176ef7f07e7f895af4afee8314f9ae5d397543b209075c36",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/SceneRecognitionMsg.msg": "5895f57be9af3b2ea6ba8a7cdfdc7bc206913e3c743eb2245bd1467b8deaf0b2",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/SpeedLimitElementMsg.msg": "ab3b0fe125a6d8fedff66ccf9ba8a00afc8502a355fe860bfbcc77f5da20e510",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/StopLineElementMsg.msg": "675aab13e621c93acdf7c0039e8ebe980934726794d6df529ec14c8f45a47b55",
+    "算法/P1/src/ld_local_decision_output_msgs/msg/VehicleStateMsg.msg": "df3b8a72595197ba60eea47a830e0d3ab706dadb4a18154b6cae508abfa6d783",
+    "算法/P1/src/local_decision/config/local_decision.yaml": "4b6750185102444ccc9597d722128a46949f7433fc7994cf711173ab1a05c024",
+    "算法/P1/src/local_decision/include/local_decision/behavior_selector.hpp": "df96d925b877a1a267a65522531e3ce474b886b0fbcc98bbe02e4fb1e1a74ddc",
+    "算法/P1/src/local_decision/include/local_decision/common_types.hpp": "cc81bd04b91c7b1ae3295e6b719d1df81edc64216f15290b5db9010fb0ea3634",
+    "算法/P1/src/local_decision/include/local_decision/constraint_builder.hpp": "db65ef44782bd71a72b2c2921ccbe57fdaaa3cb2dde3ae916436126f31fe4e39",
+    "算法/P1/src/local_decision/include/local_decision/dynamic_decision.hpp": "8c155ba813acc6d6f1df0dbb5ddacb2a73975151c1d229c800c43d8726a6dd0d",
+    "算法/P1/src/local_decision/include/local_decision/dynamic_decision_interface.hpp": "51e3b755782b17765be4d1cebb1a9599327107fd208a836318b8b6fe2a6e6e17",
+    "算法/P1/src/local_decision/include/local_decision/dynamic_decision_ros_adapter.hpp": "384fb8767ce1a78361aab707bb5cdad28457ba20937a339074fb03b7c5a314e1",
+    "算法/P1/src/local_decision/include/local_decision/failure_monitor.hpp": "80f1cf75797715915ec3c8970688af1e6a86ce39657dc601f15aeb1eb94f7446",
+    "算法/P1/src/local_decision/include/local_decision/lane_change_scene_recognizer.hpp": "db4cd679360face69075a8e95b668849579128cd05f90c995567d41d4ce998e7",
+    "算法/P1/src/local_decision/include/local_decision/local_decision_engine.hpp": "094ff6fa762101a81909e0ed9ca9e6c23622d354c8fcc9fc3887d5d6e0a004f7",
+    "算法/P1/src/local_decision/include/local_decision/local_decision_types.hpp": "94e2ea7d25082de6dd34454cc0061d8fc5a423896f99a6ffa9a6ea30987dbc06",
+    "算法/P1/src/local_decision/include/local_decision/narrow_passage_detector.hpp": "cf4b35ee2637a9a311b7c60a809797d2125fd77063657c981dca83fac6e3b242",
+    "算法/P1/src/local_decision/include/local_decision/obstacle_analyzer.hpp": "c957d0676e8406f76f887a5a041666457416ccffc26eadd44aba6d32a0133f64",
+    "算法/P1/src/local_decision/include/local_decision/obstacle_decider.hpp": "e1b7a6d323136149372d36bcc97f0bea94658dc5fe2688418f008ca391a95c00",
+    "算法/P1/src/local_decision/include/local_decision/ros_msg_converter.hpp": "c644bc12b6990fde336282af0d8b4336f03efd6e12849ce8019a31baee8ec2e8",
+    "算法/P1/src/local_decision/include/local_decision/route_matcher.hpp": "9862ad888771bc89341942ef6523681d49a72ee5f3be2494dc3f01f3078db173",
+    "算法/P1/src/local_decision/include/local_decision/scene_fusion_policy.hpp": "2797baf3d86559d34bad0d843c714856cd8abca6bfc6c67bc0e9e65270230751",
+    "算法/P1/src/local_decision/include/local_decision/scene_recognizer.hpp": "86fe8ee32839f4e218db9c00c9a2741026c2bf8a27b27d1281f62a4cf1af57c1",
+    "算法/P1/src/local_decision/include/local_decision/simulation/narrow_channel_simulation.hpp": "d43dd556d3b8f8c9c6618db2b4c1d6f9da6274f4c89a097cef7891c2f7341d54",
+    "算法/P1/src/local_decision/src/behavior_selector.cpp": "3966c99a01883835137c880c3743958a5a0d15174e383fde1b67321dae620aad",
+    "算法/P1/src/local_decision/src/constraint_builder.cpp": "b302c8c8a237d682f27757f7705158ca622aa8fab0537549a4eb8d0b07dc9bdb",
+    "算法/P1/src/local_decision/src/dynamic_decision.cpp": "9da956a31d548b8f8d1ee8fedd06d141b25768501b1b7f769cb6bfb9bec1c403",
+    "算法/P1/src/local_decision/src/dynamic_decision_interface.cpp": "56669a253ba18b679d1b1b10f7917738fa4943a1447f8fdf562de70126c107af",
+    "算法/P1/src/local_decision/src/failure_monitor.cpp": "4e05ff2de26aa0426ad8617ebe1c070ec0873a71a83fb3a7232aa06241d3fd2c",
+    "算法/P1/src/local_decision/src/lane_change_scene_recognizer.cpp": "df6954101463fd53a00826a13c48268f91f546560402fda1f7279e49fba701b8",
+    "算法/P1/src/local_decision/src/local_decision_engine.cpp": "a333d4cb78c43b80b46bbf7f3e2f41176c9b01787f387915bcccdb2071e8e991",
+    "算法/P1/src/local_decision/src/narrow_passage_detector.cpp": "d47e8cdb0440308d61c2af2c770179735581b40514e84b43920b670307da193a",
+    "算法/P1/src/local_decision/src/narrow_reference_geometry.hpp": "a40afd0a02b3d123a723d1c04860a3304bf34ab3c1f97c75e2dde194188e9b6e",
+    "算法/P1/src/local_decision/src/obstacle_analyzer.cpp": "b188b21fe1bbd00c8bc522ac7561630db161495355e5cdcad55a65f3c073e066",
+    "算法/P1/src/local_decision/src/obstacle_decider.cpp": "1516718737c48b3cde2e1de916a1dc271b45cc443e65da2f3257e4321ac196f8",
+    "算法/P1/src/local_decision/src/ros_msg_converter.cpp": "90607c986a5c14d6a0b53c4c7d573bd5c5223261f20da094e9abdd4ad70cd15a",
+    "算法/P1/src/local_decision/src/route_matcher.cpp": "25d57b0a1a98a65c1c5b1397388830a230bc4a23a2f3452d8bd6a5b2f7f61b53",
+    "算法/P1/src/local_decision/src/scene_fusion_policy.cpp": "cda753ef42f6f6a9f3b526a7ef5d16f001ea27ca23c0566139746bac986876bc",
+    "算法/P1/src/local_decision/src/scene_recognizer.cpp": "517ed189eb6912ba667fb1461a3c012e869780a7fc563089f7cdc16534a5283a",
+    "算法/P1/src/local_decision/src/simulation/narrow_channel_simulation.cpp": "5d0e4a2c1d4ae357b66c9a9330b52a93951d826d670d5955b9924d65d5afce69",
+    "算法/P1/src/local_decision/test/test_dynamic_decision_algorithm.cpp": "20fc2f4a695883327f196b03fd046aa043583d29dc0b98a113eeaa00b3e7c288",
+    "算法/P1/src/local_decision/test/test_dynamic_decision_gate.cpp": "6aeef797b9aebb82af3f30e95b2a964d4dc94ddafec2e4a6e55a9a4c12fb50db",
+    "算法/P1/src/local_decision/test/test_local_decision_engine.cpp": "213669a17d5e263d575b2951638683fd90fe79926e4811df8077e17f273fddd5",
+    "算法/P1/src/local_decision/test/test_main.cpp": "53583f32ac0518cc327de3027dc7e1b7f2369c7b1778f191ca59e187992e6fbd",
+    "算法/P1/src/local_decision/test/test_narrow_entry_path.cpp": "cb62b7d7012f5ba3955f0be9ca043c39f23441c54ccc6dcfb88026f2c4df41d4",
+    "算法/P1/src/local_decision/test/test_narrow_stability.cpp": "ab30e9ea363a6b49457cc8d90eb3c97b01412d5762806d135465190bcea26763",
+    "算法/P1/src/local_decision/test/test_ros_msg_converter.cpp": "12408df9679affd89df893131d16bb78a1fd54ea007d580d07f82723dce039af",
+    "算法/P1/src/local_decision/test/test_scenario_runner.cpp": "b70e64776b2e7d4d182e4017431ad136f566f14c297e3f148a12a3b1e160300b"
+  },
+  "scope": "原始 C++ 计算、场景与转换。使用日志接收适配和由 .msg 生成的普通结构体。未运行 ROS 2 节点、序列化、TF 或仿真。",
+  "probe_yaml": {
+    "enabled": "true",
+    "force_all_scenes": "false",
+    "authoritative_obstacle_behavior": "true",
+    "stop_release_confirm_cycles": "3",
+    "authoritative_default_motion_speed": "0.5",
+    "algorithm.horizon": "10.0",
+    "algorithm.time_step": "0.2",
+    "prediction.dt": "0.1",
+    "static_overtake_min_gap": "3.0"
+  },
+  "exit_code": 0,
+  "counts": {
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "name": "P1Baseline.CrossingWinsOverFollowAndOvertakeThenReleases",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.FollowUsesBridgeSpeedWhenTargetIdMatches",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.MapGatingSkipsButStalePerceptionExecutesFallback",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.RealBlockedNarrowSceneSkipsDynamic",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.TenSecondHorizonSeesLateCrossing",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.StaticThreeMeterGapIsOvertake",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.SkippedCyclePausesClearCounter",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.SevereWeatherOverridesDynamicKeep",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.PlannerFailureCountAndDynamicKeepCoexist",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.InvalidPathCanReportRecoveryWithDynamicKeep",
+      "result": "passed"
+    },
+    {
+      "name": "P1Baseline.CurvatureReplacesZeroSpeedWhenPredictionsStillMove",
+      "result": "passed"
+    },
+    {
+      "name": "ScenarioRunnerTest.RequiresCurrentNonCompletedStatusBeforeCompletion",
+      "result": "passed"
+    },
+    {
+      "name": "ScenarioRunnerTest.IgnoresStatusFromPreviousTask",
+      "result": "passed"
+    },
+    {
+      "name": "ScenarioRunnerTest.ExpectedStopUsesBlockedAndLowSpeed",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowChannelScenarioTest.AllStaticScenariosMatchExpectedDetection",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowChannelScenarioTest.ScenarioOrderAndBlockedTerminalAreStable",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowChannelScenarioTest.ScatteredObstacleGroupsRemainOneLogicalPassageAcrossFrames",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowChannelScenarioTest.ShiftedCorridorsExposeCandidateBeforePublishingEntryConnection",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowChannelScenarioTest.SymmetricCorridorKeepsWideRoadBoundaryBeforePhysicalEntry",
+      "result": "passed"
+    },
+    {
+      "name": "RosMsgConverterTest.ConvertsRequiredInputs",
+      "result": "passed"
+    },
+    {
+      "name": "RosMsgConverterTest.PublishesDynamicDecisionUsingSynchronizedOutputContract",
+      "result": "passed"
+    },
+    {
+      "name": "RosMsgConverterTest.MapsInternalSceneBehaviorsToSupportedInterfaceActions",
+      "result": "passed"
+    },
+    {
+      "name": "RosMsgConverterTest.ConvertsObstacleMapAndObstacleArray",
+      "result": "passed"
+    },
+    {
+      "name": "RosMsgConverterTest.PreservesEntranceAttributesWithoutPublishingAPath",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowReferenceContinuityTest.HistoryCoverageTapersAtBothEnds",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowReferenceContinuityTest.ExitHoldAndHistoricalSeamsShareOneSolve",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowReferenceContinuityTest.IncompatibleFixedBoundsAreRejected",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowReferenceContinuityTest.ReportsConflictSeparatelyFromProjectionBudget",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowReferenceContinuityTest.ScaledRetryRespectsNarrowBoxesAndShortTail",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowReferenceContinuityTest.HardDifferenceLimitPreservesHoldTangent",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.NearZeroLengthObservationWinsOverFarPositiveSegment",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.WidthExpansionDoesNotResetWorldAssociation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.UnrelatedPositiveCandidateMustConfirmBeforeSwitch",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.SingleSidedExitCannotReverseBilateralCentre",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.RejectedExitReusesOnlyCurrentlyValidatedHistory",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ChangingExitExtentDoesNotCacheReturnSeams",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ShortSegmentsAndFloatingPointBoundary",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ShortCandidateCannotAccumulateEntryConfirmation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ConfirmedShortCandidateGeneratesAndResetsExitCount",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.RealZeroLengthBottleneckHoldsWithoutAgeLimit",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ZeroLengthReusesValidatedHistoryAndPositiveEvidenceRecovers",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ZeroLengthHistoryRejectsUnavailableCoverageAndUnknownCells",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ZeroLengthReuseReprojectsRollingStationsWithoutMovingGate",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.PassedHistoryPrefixIsClippedAlongOriginalCurve",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.RequiredRearHistoryCannotBeClippedAway",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.TerminalSamplingSurvivesPhaseChangeAndChecksNewObstacle",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.HistoryLateralInterpolationUsesActualStationsWithoutExtrapolation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.GeometryRejectsIncreasingLabelsAtRepeatedWorldStation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.KeepAndBlendPreserveShortTerminalIntervalAcrossZeroLengthReuse",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ConfirmedPhysicalFacesSurviveNearFieldWithoutTrackedObject",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.NearFieldProtectionCannotCreateSceneOrProtectUnrelatedReturns",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ZeroLengthHistoryRejectsNewIntrusionOutsidePinch",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ZeroLengthReuseDoesNotRefreshHistoryAge",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.PositiveReferenceRefreshesAtConfiguredAge",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.PositiveRecoveryCannotKeepOrBlendThroughNewIntrusion",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.UnrelatedZeroLengthBottleneckDoesNotHoldPassage",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ZeroLengthBottleneckReportsCurrentBlockage",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.UnrelatedShortCandidateCannotInheritConfirmation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ClassificationLengthDoesNotFollowAdmissionLength",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.FiveMissingFramesPauseEntryAndDoNotConfirmEntrance",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.SixthMissingFrameClearsCandidate",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.EntryCountAndMissingLimitAreConfigurable",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.DifferentSegmentsCannotShareConfirmationCount",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.RouteIdAndGeometryChangesResetPendingEvidence",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.RollingStationOriginPreservesWorldAssociation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ExplicitObservedFreeSpaceClearsPendingCandidate",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.HeldBoundariesExpireAndNeverBecomeNewObservations",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.ConfirmedExitUsesItsOwnConsecutiveFrameLimit",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowStabilityTest.CurrentTighterObstaclesOverrideBoundaryHistory",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.FarCandidateIsStoredButOnlyAttributesArePublished",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.ExactStartAndGateSurviveSmoothingAndHistoryReuse",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.ConnectionBelowRecommendationCanGenerateReference",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.PointsBehindReferenceDoNotFabricateAnEntranceAtZero",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.ReturningOutsideApproachPublishesOnlyAttributes",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.ReferenceReadinessDoesNotOverrideIndependentWidthFailure",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.DegenerateConnectionKeepsSceneWithoutInventingStop",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.BasicQualityRejectionDoesNotBecomePassabilityFailure",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.MixedGateRequiresExplicitGeometryAndContinuousObservation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.RoadGeometryMustContainAnObservedNarrowingPosition",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.ValidRoadGeometryIsTrustedWithoutAnIdAllowlist",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.InflationDoesNotDependOnSampleCountOrAggregation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.InterpolatedOpposingFaceCannotConfirmAnEntrance",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.ReferenceCurvatureDoesNotAuthorizeOrRejectExecution",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.MissingObservationHoldsSceneButDoesNotRepublishHistory",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowEntryPathTest.RouteOriginChangePreservesLockedWorldEndpoints",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.ProcessCruiseScene",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.UsesObstacleMapForNarrowPassageRecognition",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.DoesNotUseObstacleMapAsObstacleAvoidanceInputYet",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.ProducesObstacleDecisionForBlockingObstacle",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.KeepsSecondaryScenesForFusion",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.AppliesEnvironmentRiskAdjustment",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.SortsObstacleRiskByPathProjection",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.FusesSafeLaneChangeFromObstacleScene",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.AuthoritativeKeepOverridesLegacyObstacleStop",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.AuthoritativeStopReleaseRequiresStableClearFrames",
+      "result": "passed"
+    },
+    {
+      "name": "LocalDecisionEngineTest.InvalidAuthoritativeResultProducesExecutableStop",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowPassageDetectorTest.DetectsContinuousObstacleNarrowPassage",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowPassageDetectorTest.ClassifiesBoundaryAndObstacleNarrowPassage",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowPassageDetectorTest.UnsafeChannelBypassesTemporalConfirmation",
+      "result": "passed"
+    },
+    {
+      "name": "NarrowPassageDetectorTest.NoNarrowPassageOnWideRoad",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.BothNarrowSourcesGateAndTransitionsClearResults",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.UnknownMapAndDisabledDoNotEvaluate",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.InvalidDynamicInputRetainsBaseline",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.StopParticipatesWithoutWritingSpeedAndOutputMatchesDebug",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.ExistingSafetyStopWinsEveryAction",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.RealInterfaceEvaluatesAndRejectsStalePerception",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicGateTest.LegacyModeDoesNotAcceptPreparedBypass",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicForcedTest.DetectorAndAllMapGatesAreBypassed",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicForcedTest.PreparedResultRunsOnceAndNextFailureDoesNotReuseIt",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicForcedTest.DynamicRunsBeforeBaselinePathSafetyAndCannotReleaseStop",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicForcedTest.RealMissingInputsEnterInterfaceAndAreRejectedBeforeCore",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicFusionTest.KeepAndOvertakeRespectExistingBehaviorAndPermission",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicFusionTest.LaneChangeCannotReleaseExistingStop",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.NoTargetKeeps",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.CloseStaticTargetStops",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.DistantStaticTargetRequestsOvertake",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.CloseSameDirectionTargetFollows",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.CrossingTargetStops",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.StoppedEgoDetectsLaunchConflictBeforeCreeping",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.ZeroDimensionsUseFallbackWithoutRejectingFrame",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.IllegalFrameDoesNotReachValidDecision",
+      "result": "passed"
+    },
+    {
+      "name": "DynamicAlgorithmTest.StalePerceptionHasNoExecutableDecision",
+      "result": "passed"
+    }
+  ]
+}

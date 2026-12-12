@@ -1,0 +1,183 @@
+{
+  "revision": "81c170869044a542a3d734d70559b3d8e8f734d3",
+  "compiler": "clang version 19.1.6 (https://github.com/llvm/llvm-project.git e21dc4bd5474d04b8e62d7331362edcc5648d7e5)",
+  "inputs_sha256": {
+    "算法/P1/src/module_diagnostics/include/module_diagnostics/diagnostic_source.hpp": "7b65e65ced351a127601b08f33840432a447ebf707352dcfc01a773a022d2487",
+    "算法/P1/src/module_diagnostics/diagnostic_source.cpp": "e371fa16effab1883a9f284a6b391ad91039c4754b45f89c928489aa00436e5a",
+    "算法/P1/src/module_diagnostics/msg/DiagnosticIssue.msg": "ff5ba505cdef64a0616bb37c7a67c6032e1e5c6213fdde9a9d0158241cd4aaba",
+    "算法/P1/src/module_diagnostics/msg/ModuleHealth.msg": "69e1143952e89c0edceb8a6d3a6faeaa2e97f44199b587006674f55b9f95d89d",
+    "openspec/changes/baseline-p1-planning/evidence/diag/probe.cpp": "674acbb7ee3743d03106bee4a57a95007d552185c32cbbc8db44b9cafab562a3"
+  },
+  "scope": "R8 诊断源原文隔离运行，注入时钟和消息结构，无 ROS 或 move_base 进程",
+  "exit_code": 0,
+  "stderr": "",
+  "cases": [
+    {
+      "name": "heartbeat_without_completion",
+      "result": "passed",
+      "expected": "UNKNOWN/1/0",
+      "actual": "UNKNOWN/1/0"
+    },
+    {
+      "name": "planning_timeout",
+      "result": "passed",
+      "expected": "DEGRADED/DEPENDENCY_TIMEOUT/3/1/0",
+      "actual": "DEGRADED/DEPENDENCY_TIMEOUT/3/1/0"
+    },
+    {
+      "name": "active_and_completed",
+      "result": "passed",
+      "expected": "MB/9/1/0/source/elapsed_ms/500",
+      "actual": "MB/9/1/0/source/elapsed_ms/500"
+    },
+    {
+      "name": "unrelated_success",
+      "result": "passed",
+      "expected": "DEGRADED/1",
+      "actual": "DEGRADED/1"
+    },
+    {
+      "name": "rechecked",
+      "result": "passed",
+      "expected": "UNKNOWN/recovered_monotonic_ns/1",
+      "actual": "UNKNOWN/recovered_monotonic_ns/1"
+    },
+    {
+      "name": "two_seconds_three_samples",
+      "result": "passed",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN"
+    },
+    {
+      "name": "two_seconds_four_samples",
+      "result": "passed",
+      "expected": "OK",
+      "actual": "OK"
+    },
+    {
+      "name": "gap_equal_limit",
+      "result": "passed",
+      "expected": "OK",
+      "actual": "OK"
+    },
+    {
+      "name": "gap_above_limit",
+      "result": "passed",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN"
+    },
+    {
+      "name": "four_samples_before_two_seconds",
+      "result": "passed",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN"
+    },
+    {
+      "name": "four_plus_samples_at_two_seconds",
+      "result": "passed",
+      "expected": "OK",
+      "actual": "OK"
+    },
+    {
+      "name": "cyclic_equal_budget",
+      "result": "passed",
+      "expected": "OK",
+      "actual": "OK"
+    },
+    {
+      "name": "heartbeat_without_progress",
+      "result": "passed",
+      "expected": "FAULT/1/0/WORK_PROGRESS_STALE",
+      "actual": "FAULT/1/0/WORK_PROGRESS_STALE"
+    },
+    {
+      "name": "completion_restarts_window",
+      "result": "passed",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN"
+    },
+    {
+      "name": "stage_equal_budget",
+      "result": "passed",
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "name": "stage_above_budget",
+      "result": "passed",
+      "expected": "FAULT/move_base/call/6",
+      "actual": "FAULT/move_base/call/6"
+    },
+    {
+      "name": "stage_progress_whole_budget_equal",
+      "result": "passed",
+      "expected": "UNKNOWN/second",
+      "actual": "UNKNOWN/second"
+    },
+    {
+      "name": "stage_progress_whole_budget_exceeded",
+      "result": "passed",
+      "expected": "FAULT/move_base/whole_call/6",
+      "actual": "FAULT/move_base/whole_call/6"
+    },
+    {
+      "name": "overrun_history",
+      "result": "passed",
+      "expected": "WORK_BUDGET_EXCEEDED",
+      "actual": "WORK_BUDGET_EXCEEDED"
+    },
+    {
+      "name": "dedup",
+      "result": "passed",
+      "expected": "1/0",
+      "actual": "1/0"
+    },
+    {
+      "name": "unassessed_input",
+      "result": "passed",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN"
+    },
+    {
+      "name": "replace_fault",
+      "result": "passed",
+      "expected": "FAULT/superseded_monotonic_ns",
+      "actual": "FAULT/superseded_monotonic_ns"
+    },
+    {
+      "name": "history_full",
+      "result": "passed",
+      "expected": "FAULT",
+      "actual": "FAULT"
+    },
+    {
+      "name": "history_loss",
+      "result": "passed",
+      "expected": "UNKNOWN/256/1/1",
+      "actual": "UNKNOWN/256/1/1"
+    },
+    {
+      "name": "phase_cache_loss",
+      "result": "passed",
+      "expected": "UNKNOWN/16/1",
+      "actual": "UNKNOWN/16/1"
+    },
+    {
+      "name": "invalid_budget",
+      "result": "passed",
+      "expected": "1/UNKNOWN",
+      "actual": "1/UNKNOWN"
+    },
+    {
+      "name": "exception_propagates",
+      "result": "passed",
+      "expected": "FAULT/EXCEPTION_PROPAGATING",
+      "actual": "FAULT/EXCEPTION_PROPAGATING"
+    }
+  ],
+  "counts": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0
+  }
+}
