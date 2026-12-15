@@ -151,6 +151,7 @@ window.t100Workspace = (() => {
   async function pickGoal(){
     if(pickSession){cancelPick();return}
     if(desktop().nav)return
+    await finishWaypoints(editor())
     await window.t100Navigation?.editForGoal?.()
     const scene=editor(),sim=store()?.state.scenario
     if(!sim?.currentScenario?.id||!scene?.sceneParser?.planners?.length)throw Error('请先打开包含自车的场景')
@@ -196,14 +197,110 @@ window.t100Workspace = (() => {
     },opts)
     window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPick()},opts)
   }
+  const routeTypes=new Set(['planner','car','moto','bike','pedestrian','animal','machine'])
+  // The native editor also considers measurement a route. Only these curves
+  // have a trailing preview belonging to a vehicle or pedestrian.
+  function editingCurve(scene){
+    return scene?.curPlannerPathEditCurve||scene?.curVehiclePathEditCurve||scene?.curPedestrianPathEditCurve
+  }
+  function syncFlag(){
+    const flag=document.querySelector('#t100-waypoints')
+    if(!flag)return
+    const placing=!!editingCurve(editor())
+    flag.setAttribute('aria-pressed',String(placing))
+    flag.parentElement.classList.toggle('t100-placing',placing)
+  }
+  async function finishWaypoints(scene){
+    const curve=editingCurve(scene)
+    if(!curve)return
+    // Native single clicks wait for a possible double click, then resolve a
+    // lane lookup. Finish after the last click, even on a fast tool switch.
+    while(scene.timeoutEditRoute&&scene===editor()&&curve===editingCurve(scene))
+      await new Promise(requestAnimationFrame)
+    try{
+      if(scene.promiseEditRoute)await scene.promiseEditRoute
+    }catch(error){notice(error)}
+    if(scene!==editor()||curve!==editingCurve(scene)||scene.timeoutEditRoute)return
+    scene.doTrackFinish()
+    scene.renderScene()
+    syncFlag()
+  }
   async function editWaypoints(){
     if(pickSession)cancelPick()
+    const scene=editor()
+    if(editingCurve(scene))return finishWaypoints(scene)
+    if(!scene||scene.State()!==0)return
     const scenario=store(),selected=scenario.getters['scenario/selectedObject']
     const target=selected||scenario.state.scenario.objects.find(o=>o.type==='planner')
-    if(!target || !['planner','car','moto','bike','pedestrian','animal','machine'].includes(target.type))
+    if(!target || !routeTypes.has(target.type))
       throw Error('请选择自车或交通参与者')
     await scenario.dispatch('scenario/setEnd',{id:target.id,type:target.type})
+    syncFlag()
   }
+  document.addEventListener('click',e=>{
+    if(!e.target.closest?.('.map-interaction')||e.target.closest('#t100-waypoints'))return
+    cancelPick()
+    finishWaypoints(editor()).catch(notice)
+  },true)
+
+  function waypointAt(scene,x,y,active){
+    const view=scene.wrapper.getBoundingClientRect(),parser=scene.sceneParser
+    const points=new Map()
+    for(const obj of store().state.scenario.objects){
+      if(!routeTypes.has(obj.type))continue
+      const actor=parser.fineAnyById(obj.type,obj.id)
+      if(!actor)continue
+      const route=actor.route||parser.findRouteInMap(actor.routeId),curve=route?.curve
+      if(!curve)continue
+      const boxes=curve.Boxes()
+      for(let index=1;index<boxes.length;index++){
+        const box=boxes[index]
+        if(box.visible&&box.parent?.visible&&box.material.visible)
+          points.set(box,{type:obj.type,id:obj.id,index,route})
+      }
+    }
+    const ray=scene.raycaster
+    ray.setFromCamera({x:2*(x-view.left)/view.width-1,y:1-2*(y-view.top)/view.height},scene.curCamera)
+    const hits=ray.intersectObjects([...points.keys()],false).map(hit=>points.get(hit.object))
+    return hits.find(hit=>hit.route.curve===active)||hits[0]
+  }
+  async function rightClick(scene,x,y){
+    const scenario=store().state.scenario.currentScenario,active=editingCurve(scene)
+    await finishWaypoints(scene)
+    if(editor()!==scene||scene.State()!==0||store().state.scenario.currentScenario!==scenario)return
+    // Hit-test after native finish removes the mouse preview and registers
+    // the route, including the first point of a previously empty route.
+    const hit=waypointAt(scene,x,y,active)
+    if(!hit)return
+    const {type,id,index,route}=hit
+    if(route.endPosArr[index])
+      await store().dispatch('scenario/removePathPoint',{type,id,index,endPosArr:route.endPosArr.slice()})
+  }
+  function editableMap(e){
+    const scene=editor()
+    if(!scene||playerVisible||pickSession||desktop().history||desktop().nav||
+       store()?.state.scenario.status!=='modifying'||(scene.State()!==0&&!editingCurve(scene)))return
+    if(scene.wrapper.closest('.editor')?.contains(e.target))return scene
+  }
+  let rightDown=null
+  document.addEventListener('pointerdown',e=>{
+    rightDown=e.button===2&&editableMap(e)?e:null
+  },true)
+  document.addEventListener('pointermove',e=>{
+    if(rightDown&&Math.hypot(e.clientX-rightDown.clientX,e.clientY-rightDown.clientY)>5)rightDown=null
+  },true)
+  document.addEventListener('pointercancel',()=>{rightDown=null},true)
+  document.addEventListener('pointerup',e=>{
+    const start=rightDown
+    rightDown=null
+    if(!start||e.button!==2||start.pointerId!==e.pointerId)return
+    const scene=editableMap(e)
+    if(scene&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<=5)
+      rightClick(scene,e.clientX,e.clientY).catch(notice)
+  },true)
+  document.addEventListener('contextmenu',e=>{if(editableMap(e))e.preventDefault()},true)
+  document.addEventListener('keydown',e=>{if(e.key==='Enter')queueMicrotask(syncFlag)})
+  document.addEventListener('dblclick',()=>editor()?.promiseEditRoute?.then(syncFlag,notice))
 
   let token=null,diagnosticsTimer
   async function diagnostics(id){
@@ -285,7 +382,18 @@ window.t100Workspace = (() => {
     }
     const toolbar=view.querySelector('.map-interaction')
     if(toolbar&&!toolbar.querySelector('#t100-waypoints')){
-      const pts=button('t100-waypoints','设置轨迹点','⚑',editWaypoints)
+      const rotate=toolbar.querySelector('.border.end')
+      if(rotate){
+        const title=rotate.title
+        const explainRotation=()=>{
+          rotate.title=rotate.classList.contains('disable')?'旋转视角（请先在顶栏切换到透视角）':title
+        }
+        explainRotation()
+        new MutationObserver(explainRotation).observe(rotate,{attributeFilter:['class']})
+      }
+      const pts=button('t100-waypoints','设置轨迹点','',editWaypoints)
+      pts.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'+
+        '<path d="M4 2h2v1c5-3 9 4 15 0v12c-6 4-10-3-15 0v7H4Z"/></svg>'
       const cars=button('t100-vehicle-states','车辆状态','▤',toggleStates)
       cars.setAttribute('aria-expanded','false');toolbar.append(pts,cars)
     }
@@ -305,6 +413,7 @@ window.t100Workspace = (() => {
     }
     historyControls(document.querySelector('.player-controls-panel'))
     if(pickSession&&store()?.state.scenario.currentScenario?.id!==pickSession.sceneId)cancelPick()
+    syncFlag()
     connectCamera()
   }
   const observer=new MutationObserver(install)

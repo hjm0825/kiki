@@ -1,0 +1,4510 @@
+{
+  "conditions": {
+    "横车穿行": [
+      {
+        "build_sha256": "1126c63005c2e374815c5d335a6496218300dec9c5526f6f1668c536c9114d11",
+        "id": "P1_Planning",
+        "interface": "t100-ros-v1",
+        "kind": "planning",
+        "launch_file": "planning.launch.py",
+        "launch_package": "p1_planning",
+        "name": "P1_Planning",
+        "parameter_sha256": "185b2808e025bcaa4ae114419c7c1289b29240f74810bbabedd2067acb044e34",
+        "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21",
+        "source_sha256": "2dac80b621ab84b65197b9643d7babf12514be1c1dfcf3239f0ebb8a8f203054"
+      },
+      {
+        "build_sha256": "be356df1a39be66e480dff4a7f016da95b0d1ee1c253a15015fba53e774a289c",
+        "id": "C1_Control",
+        "interface": "t100-ros-v1",
+        "kind": "control",
+        "launch_file": "control.launch.py",
+        "launch_package": "c1_control",
+        "name": "C1_Control",
+        "parameter_sha256": "d74f7072e21e37dd62bbb3eecd18e1ed7f6453175d424e3effc732766e21601c",
+        "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21",
+        "source_sha256": "d9ab36927df0ef205512412836b2b21ffe7f2abba6ed4855b82ce1bf9fde1e01"
+      },
+      {
+        "simulation_release": "S1",
+        "catalogs_sha256": "0f7a7678795bca63b4a30c6ebcd8c2737ff11b012da39d593919c3621973b068",
+        "bundle_id": "17d24f42d0d9a5a0340c1f0a849ed744aa5bf9a1d79d1c3450763a01e38948b7",
+        "map_sha256": "3b9b00dc0730b152da96d51333f382763125976849cdd1743be59b041515498f",
+        "xodr_sha256": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "model_sha256": "1305ec956a6f51af3725b7817833f71d55985bd5986afc2d86c7bd12c7d2e365",
+        "environment_sha256": "6d7fbd9527c4465f8bd5bd25c68c081f323d9b99b61a9dbce8217f0b43e3f3c7",
+        "native_engines": {
+          "traffic/txSimTraffic": "9b1c029f236c13e2fb39b85dedcc161a5300f6c87f411e8ba916b263b859de48",
+          "txsim-local-service": "53cd74c9a74d001083da7a5e029d69c1844dd4619a653926c40c555ab152cdaa",
+          "local_service.config.in": "5183a14086741dec82585c02f7a8aa9844d6361083bc0f6c741af4e9ae2e8f66"
+        },
+        "simulator": "TAD Sim 1.0.0",
+        "step_ms": 50,
+        "city_map_generator": "downtown-rht-v1",
+        "junction_width_policy": "min_connected_lane_width_for_0.1m_connector",
+        "connection_audit_sha256": "acec451eddc7e42d8a7c1a9fe2203522cf88169c5f3c69c03858a07a133c522e",
+        "start_pose": [
+          27826.762770373025,
+          26818.67693237122,
+          -2.9454351298970294
+        ],
+        "goal_pose": [
+          27770.45769164432,
+          26807.284702207893,
+          -2.9406285709292495
+        ],
+        "goal_wgs84": [
+          -30.561055552834485,
+          51.17356438634151
+        ],
+        "waypoints": [],
+        "start_speed": 0.0,
+        "scene_digest": "923aebe8e3e2c9363408c38a47305cd14bc3fe705ca609bd377852482ced199b",
+        "scene_name": "横车穿行",
+        "map_name": "腾讯城区",
+        "scene_id": 2,
+        "scene_objects": [
+          {
+            "id": 1,
+            "native_id": 1,
+            "kind": "vehicle",
+            "source": {
+              "id": "1",
+              "routeID": "1",
+              "laneID": "-1",
+              "start_s": "0",
+              "start_t": "0",
+              "start_v": "0",
+              "max_v": "1.4",
+              "l_offset": "0",
+              "length": "4.5",
+              "width": "1.8",
+              "height": "1.5",
+              "accID": "1",
+              "mergeID": "1",
+              "vehicleType": "Sedan",
+              "behavior": "UserDefine",
+              "eventId": "1"
+            },
+            "route": {
+              "id": "1",
+              "type": "start_end",
+              "start": "-30.56075451959944,51.17377181037185,0",
+              "end": "-30.560641297625935,51.17335705611433,0"
+            },
+            "event_ids": [
+              "1"
+            ]
+          }
+        ],
+        "traffic_events": [
+          {
+            "id": "1",
+            "name": "横车启动",
+            "type1": "time_trigger",
+            "condition1": "trigger_time:8.0,equation_op:gte",
+            "conditionNumber": "1",
+            "endCondition": "type:none,value:0.0",
+            "action": "[{actionid:0,type:velocity,value:1.4,subtype:none,offset:0.0,multi:{}}]",
+            "info": ""
+          }
+        ],
+        "traffic_random_seed": 55,
+        "traffic_settings": {
+          "version": "1.1",
+          "mode": "traffic"
+        }
+      },
+      [
+        {
+          "sim_ms": 8000,
+          "object_id": 1,
+          "action": "native_time_condition",
+          "params": {
+            "id": "1",
+            "name": "横车启动",
+            "type1": "time_trigger",
+            "condition1": "trigger_time:8.0,equation_op:gte",
+            "conditionNumber": "1",
+            "endCondition": "type:none,value:0.0",
+            "action": "[{actionid:0,type:velocity,value:1.4,subtype:none,offset:0.0,multi:{}}]",
+            "info": ""
+          }
+        }
+      ]
+    ],
+    "路口转弯": [
+      {
+        "build_sha256": "1126c63005c2e374815c5d335a6496218300dec9c5526f6f1668c536c9114d11",
+        "id": "P1_Planning",
+        "interface": "t100-ros-v1",
+        "kind": "planning",
+        "launch_file": "planning.launch.py",
+        "launch_package": "p1_planning",
+        "name": "P1_Planning",
+        "parameter_sha256": "185b2808e025bcaa4ae114419c7c1289b29240f74810bbabedd2067acb044e34",
+        "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21",
+        "source_sha256": "2dac80b621ab84b65197b9643d7babf12514be1c1dfcf3239f0ebb8a8f203054"
+      },
+      {
+        "build_sha256": "be356df1a39be66e480dff4a7f016da95b0d1ee1c253a15015fba53e774a289c",
+        "id": "C1_Control",
+        "interface": "t100-ros-v1",
+        "kind": "control",
+        "launch_file": "control.launch.py",
+        "launch_package": "c1_control",
+        "name": "C1_Control",
+        "parameter_sha256": "d74f7072e21e37dd62bbb3eecd18e1ed7f6453175d424e3effc732766e21601c",
+        "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21",
+        "source_sha256": "d9ab36927df0ef205512412836b2b21ffe7f2abba6ed4855b82ce1bf9fde1e01"
+      },
+      {
+        "simulation_release": "S1",
+        "catalogs_sha256": "0f7a7678795bca63b4a30c6ebcd8c2737ff11b012da39d593919c3621973b068",
+        "bundle_id": "17d24f42d0d9a5a0340c1f0a849ed744aa5bf9a1d79d1c3450763a01e38948b7",
+        "map_sha256": "3b9b00dc0730b152da96d51333f382763125976849cdd1743be59b041515498f",
+        "xodr_sha256": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "model_sha256": "1305ec956a6f51af3725b7817833f71d55985bd5986afc2d86c7bd12c7d2e365",
+        "environment_sha256": "6d7fbd9527c4465f8bd5bd25c68c081f323d9b99b61a9dbce8217f0b43e3f3c7",
+        "native_engines": {
+          "traffic/txSimTraffic": "9b1c029f236c13e2fb39b85dedcc161a5300f6c87f411e8ba916b263b859de48",
+          "txsim-local-service": "53cd74c9a74d001083da7a5e029d69c1844dd4619a653926c40c555ab152cdaa",
+          "local_service.config.in": "5183a14086741dec82585c02f7a8aa9844d6361083bc0f6c741af4e9ae2e8f66"
+        },
+        "simulator": "TAD Sim 1.0.0",
+        "step_ms": 50,
+        "city_map_generator": "downtown-rht-v1",
+        "junction_width_policy": "min_connected_lane_width_for_0.1m_connector",
+        "connection_audit_sha256": "acec451eddc7e42d8a7c1a9fe2203522cf88169c5f3c69c03858a07a133c522e",
+        "start_pose": [
+          27826.762770373025,
+          26818.67693237122,
+          -2.9454351298970294
+        ],
+        "goal_pose": [
+          27800.17668560776,
+          26785.193407922052,
+          -1.3647455178681311
+        ],
+        "goal_wgs84": [
+          -30.560641297625935,
+          51.17335705611433
+        ],
+        "waypoints": [],
+        "start_speed": 0.0,
+        "scene_digest": "6838cbea223aaf1f9202c04cf9f95ee3d17107293eca7e00644b510c17647987",
+        "scene_name": "路口转弯",
+        "map_name": "腾讯城区",
+        "scene_id": 1,
+        "scene_objects": [],
+        "traffic_events": [],
+        "traffic_random_seed": 55,
+        "traffic_settings": {
+          "version": "1.1",
+          "mode": "traffic"
+        }
+      },
+      []
+    ]
+  },
+  "spreads": {
+    "横车穿行": {
+      "ids": [
+        "0d4d23ce90114a0c8dd2d20f04ab1e95",
+        "f824039e79c048dcae9230367c2889ae"
+      ],
+      "decel_ms": [
+        7600.0,
+        8400.0
+      ],
+      "decel_after_dispatch_ms": [
+        5350.0,
+        5750.0
+      ],
+      "stop_distance_m": 2.052456345484366,
+      "duration_ms": [
+        70050.0,
+        72100.0
+      ]
+    },
+    "路口转弯": {
+      "ids": [
+        "7f007b24aaaa48b2a357352dbc98b2f5",
+        "e34f38927f78497eae73ad3581dfe2a9"
+      ],
+      "decel_ms": [
+        8050.0,
+        8400.0
+      ],
+      "decel_after_dispatch_ms": [
+        5650.0,
+        5750.0
+      ],
+      "stop_distance_m": 0.0016376527178875717,
+      "duration_ms": [
+        64250.0,
+        64600.0
+      ]
+    }
+  },
+  "runs": {
+    "0d4d23ce90114a0c8dd2d20f04ab1e95": {
+      "id": "0d4d23ce90114a0c8dd2d20f04ab1e95",
+      "scene": "横车穿行",
+      "task_start_ms": 2250.0,
+      "sdk_end_ms": 74350,
+      "task_duration_ms": 72100.0,
+      "sdk_frames": 1488,
+      "gaps": 0,
+      "plan_status": {
+        "waiting": 56,
+        "valid": 1376,
+        "protective": 56
+      },
+      "tracker": {
+        "not_ready": 16,
+        "stale_state": 6,
+        "no_task_lease": 87,
+        "stale_trajectory": 7,
+        "tracking": 1313,
+        "planner_stop": 36,
+        "trajectory_stop": 22,
+        "stage_arrived": 1
+      },
+      "final_pose": [
+        27770.470533567088,
+        26807.287318281436,
+        -2.940628577629439
+      ],
+      "final_speed": 0.0,
+      "event_steps": [
+        160
+      ],
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 7600.0,
+        "speed": 1.0825927301310005,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 16900,
+        "x": 27815.00582876052,
+        "y": 26816.29379023533
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "ros": {
+        "raw_sha256": "322a5c361c12d67ba69c189cf58033b371e7b8b7dfc18a3039e50c025f3564a7",
+        "samples": {
+          "clock": 1488,
+          "tf": 1488,
+          "applied": 1488,
+          "control": 2717,
+          "input": 1315,
+          "result": 2628,
+          "decision": 1313,
+          "trajectory": 1313,
+          "feedback": 1
+        },
+        "stage": {
+          "0": 1315,
+          "1": 1313
+        },
+        "result_errors": {
+          "0": 2530,
+          "4": 72,
+          "100": 26
+        },
+        "curves": [
+          [
+            3750.0,
+            1164
+          ]
+        ],
+        "feedback": [
+          [
+            75300.0,
+            2
+          ]
+        ],
+        "health": {
+          "map_server": {
+            "status": {
+              "UNKNOWN": 7,
+              "OK": 267
+            },
+            "stationary": 134,
+            "last": "OK"
+          },
+          "decider": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 273
+            },
+            "stationary": 10,
+            "last": "OK"
+          },
+          "move_base": {
+            "status": {
+              "UNKNOWN": 8,
+              "OK": 269
+            },
+            "stationary": 10,
+            "last": "OK"
+          },
+          "local_decision": {
+            "status": {
+              "DEGRADED": 277
+            },
+            "stationary": 0,
+            "last": "DEGRADED"
+          },
+          "gp": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 273
+            },
+            "stationary": 275,
+            "last": "OK"
+          },
+          "local_planner": {
+            "status": {
+              "UNKNOWN": 8,
+              "OK": 266,
+              "FAULT": 2
+            },
+            "stationary": 10,
+            "last": "FAULT"
+          },
+          "tracker": {
+            "status": {
+              "UNKNOWN": 17,
+              "DEGRADED": 39,
+              "OK": 214
+            },
+            "stationary": 0,
+            "last": "OK"
+          }
+        },
+        "issues": {
+          "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+            "n": 277,
+            "first_ros_ms": 1450.0,
+            "last_ros_ms": 74900.0,
+            "next_ok_ros_ms": null
+          },
+          "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+            "n": 5,
+            "first_ros_ms": 1750.0,
+            "last_ros_ms": 19750.0,
+            "next_ok_ros_ms": 22000.0
+          },
+          "tracker/UNAVAILABLE/当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因": {
+            "n": 37,
+            "first_ros_ms": 17600.0,
+            "last_ros_ms": 21000.0,
+            "next_ok_ros_ms": 22000.0
+          },
+          "local_planner/100/原控制计算错误快照；停车/取消与模块异常分别记录": {
+            "n": 2,
+            "first_ros_ms": 74500.0,
+            "last_ros_ms": 74950.0,
+            "next_ok_ros_ms": null
+          }
+        },
+        "ld_valid_degraded": 259,
+        "wall_step_ms": [
+          1487,
+          88.29318,
+          175.95618,
+          1717.92969
+        ],
+        "max_gap": [
+          1717.929692,
+          50.0,
+          1750.0
+        ],
+        "clock_not_50ms": 0,
+        "timings_ms": {
+          "local_planner/INITIALIZATION": [
+            1,
+            0.00432,
+            0.00432,
+            0.00432
+          ],
+          "move_base/CONTROL_CYCLE": [
+            266,
+            1.54543,
+            2.45107,
+            16.61508
+          ],
+          "PREPARE_PLANNING_INPUT": [
+            266,
+            0.02762,
+            0.05105,
+            0.06555
+          ],
+          "WAIT_RESET_RESULT_MUTEX": [
+            266,
+            0.00113,
+            0.00286,
+            0.00403
+          ],
+          "PUBLISH_PLANNING_INPUT": [
+            266,
+            0.11765,
+            0.2547,
+            0.49651
+          ],
+          "WAIT_PLANNING_MUTEX": [
+            266,
+            0.00054,
+            0.00157,
+            0.00577
+          ],
+          "WAIT_PLANNING_RESULT": [
+            266,
+            0.75856,
+            1.49416,
+            2.53372
+          ],
+          "WAIT_GOAL_RESULT_MUTEX": [
+            266,
+            0.00048,
+            0.00132,
+            0.02732
+          ],
+          "CONSUME_GOAL_RESULT": [
+            266,
+            0.03619,
+            0.0917,
+            14.45085
+          ],
+          "WAIT_RESULT_COPY_MUTEX": [
+            266,
+            0.00021,
+            0.00059,
+            0.00137
+          ],
+          "CONSUME_PLANNING_RESULT": [
+            266,
+            0.2459,
+            0.47886,
+            0.85725
+          ],
+          "WAIT_DECIDER_MUTEX": [
+            266,
+            0.00057,
+            0.00158,
+            0.00617
+          ],
+          "PREPARE_DECIDER_INPUT": [
+            266,
+            0.06783,
+            0.12147,
+            0.20071
+          ],
+          "DECIDER_CALL": [
+            266,
+            0.09653,
+            0.15726,
+            0.31318
+          ],
+          "PUBLISH_DECIDER_OUTPUT": [
+            266,
+            0.12107,
+            0.18194,
+            0.34629
+          ],
+          "gp/ROUTE_REQUEST": [
+            1,
+            177.03255,
+            177.03255,
+            177.03255
+          ],
+          "local_planner/CONTROL_COMPUTE": [
+            265,
+            0.5252,
+            0.91697,
+            1.37092
+          ],
+          "local_planner/PLANNING_INPUT": [
+            265,
+            0.46573,
+            1.09223,
+            1.87365
+          ]
+        }
+      },
+      "raw_sha256": {
+        "history.db": "6f7f49cba81365b983320250ec359910c4b318647b3ce171a53731ec2d301931",
+        "manifest.json": "82b446f3bbaf89005014a119897bb02f7b32484c5283040bfe22596d01ff4971",
+        "navigation-stages.jsonl": "4d0d592f7aa38f0756d0c2eb125931c2399176465d1d4f8d1d48ec8ee1485be8",
+        "planning-processes.json": "e9993a8f4b49410418cde8ffd9694111d990bda2e78050f83986144bf12c522b",
+        "control-processes.json": "2aef4d5fad6e07c97b7d04e435076c7872449ed40a9bde52ea587c172940a985"
+      }
+    },
+    "6f985d96010040e384ea8d33dbfa9b07": {
+      "id": "6f985d96010040e384ea8d33dbfa9b07",
+      "scene": "路口转弯",
+      "task_start_ms": 2650.0,
+      "sdk_end_ms": 69250,
+      "task_duration_ms": 66600.0,
+      "sdk_frames": 1386,
+      "gaps": 0,
+      "plan_status": {
+        "waiting": 64,
+        "valid": 1298,
+        "protective": 24
+      },
+      "tracker": {
+        "not_ready": 17,
+        "no_task_lease": 48,
+        "stale_state": 2,
+        "stale_trajectory": 7,
+        "tracking": 1288,
+        "trajectory_stop": 22,
+        "stage_arrived": 2
+      },
+      "final_pose": [
+        27800.179046837944,
+        26785.182328116534,
+        -1.3647455025974902
+      ],
+      "final_speed": 0.0,
+      "event_steps": [],
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 8100.0,
+        "speed": 1.0800412050448354,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 65650,
+        "x": 27800.15634674854,
+        "y": 26785.29093198888
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "ros": {
+        "raw_sha256": "130a9a4909d072293cdbb86e576b736c775eead7de8e386cef9bbb61cc57fd49",
+        "samples": {
+          "clock": 1386,
+          "tf": 1386,
+          "applied": 1386,
+          "control": 1782,
+          "input": 872,
+          "result": 1743,
+          "decision": 871,
+          "trajectory": 871,
+          "feedback": 1
+        },
+        "stage": {
+          "0": 872,
+          "1": 871
+        },
+        "result_errors": {
+          "0": 1721,
+          "100": 22
+        },
+        "curves": [
+          [
+            4150.0,
+            1168
+          ]
+        ],
+        "feedback": [
+          [
+            70150.0,
+            2
+          ]
+        ],
+        "health": {},
+        "issues": {},
+        "ld_valid_degraded": 0,
+        "wall_step_ms": [
+          1385,
+          77.36629,
+          106.25115,
+          1740.84174
+        ],
+        "max_gap": [
+          1740.84174,
+          50.0,
+          1950.0
+        ],
+        "clock_not_50ms": 0,
+        "timings_ms": {}
+      },
+      "raw_sha256": {
+        "history.db": "611cb79ef797170e1a8ac1da7299cfc36d011405143bfd062c72d21a3471569c",
+        "manifest.json": "b3172fad55a029ad7ab269fb19f0f8590b5f5103a0884b61c003733b81ce4583",
+        "navigation-stages.jsonl": "befb94b7bf5f799011289d275bc1b185b537ae03a4e90f073dd02cbaa7104fba",
+        "planning-processes.json": "88165efeefbbbacf8eddbdc821b44752865c2369a571b899f54e02f5e76921b5",
+        "control-processes.json": "1fe9963183266bddc7260d5f184c058557491c65bb6c3a14dc5bbaa6ca5a3fc2"
+      }
+    },
+    "7f007b24aaaa48b2a357352dbc98b2f5": {
+      "id": "7f007b24aaaa48b2a357352dbc98b2f5",
+      "scene": "路口转弯",
+      "task_start_ms": 2650.0,
+      "sdk_end_ms": 66900,
+      "task_duration_ms": 64250.0,
+      "sdk_frames": 1339,
+      "gaps": 0,
+      "plan_status": {
+        "waiting": 63,
+        "valid": 1251,
+        "protective": 25
+      },
+      "tracker": {
+        "not_ready": 16,
+        "no_task_lease": 39,
+        "stale_state": 2,
+        "stale_trajectory": 7,
+        "tracking": 1250,
+        "trajectory_stop": 22,
+        "stage_arrived": 3
+      },
+      "final_pose": [
+        27800.18032066959,
+        26785.17623373709,
+        -1.3647455045681915
+      ],
+      "final_speed": 0.0,
+      "event_steps": [],
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 8400.0,
+        "speed": 1.0841092629823832,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 63050,
+        "x": 27800.15536497065,
+        "y": 26785.295629106848
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "ros": {
+        "raw_sha256": "4e8cf1b7df71aba4c731c83bcd2a64bbff92067bbb1548c9e87b1060bdb833fd",
+        "samples": {
+          "clock": 1339,
+          "tf": 1339,
+          "applied": 1339,
+          "control": 1617,
+          "input": 793,
+          "result": 1585,
+          "decision": 792,
+          "trajectory": 792,
+          "feedback": 2
+        },
+        "stage": {
+          "0": 793,
+          "1": 792
+        },
+        "result_errors": {
+          "0": 1561,
+          "100": 24
+        },
+        "curves": [
+          [
+            4150.0,
+            1168
+          ]
+        ],
+        "feedback": [
+          [
+            67750.0,
+            2
+          ],
+          [
+            67900.0,
+            9
+          ]
+        ],
+        "health": {
+          "map_server": {
+            "status": {
+              "UNKNOWN": 6,
+              "OK": 64
+            },
+            "stationary": 31,
+            "last": "OK"
+          },
+          "decider": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 134
+            },
+            "stationary": 8,
+            "last": "OK"
+          },
+          "move_base": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 164
+            },
+            "stationary": 8,
+            "last": "OK"
+          },
+          "local_decision": {
+            "status": {
+              "DEGRADED": 167
+            },
+            "stationary": 0,
+            "last": "DEGRADED"
+          },
+          "gp": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 164
+            },
+            "stationary": 165,
+            "last": "OK"
+          },
+          "local_planner": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 161,
+              "FAULT": 3
+            },
+            "stationary": 8,
+            "last": "FAULT"
+          },
+          "tracker": {
+            "status": {
+              "DEGRADED": 3,
+              "UNKNOWN": 5,
+              "OK": 153
+            },
+            "stationary": 0,
+            "last": "OK"
+          }
+        },
+        "issues": {
+          "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+            "n": 167,
+            "first_ros_ms": 1200.0,
+            "last_ros_ms": 67700.0,
+            "next_ok_ros_ms": null
+          },
+          "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+            "n": 3,
+            "first_ros_ms": 1950.0,
+            "last_ros_ms": 1950.0,
+            "next_ok_ros_ms": 5600.0
+          },
+          "local_planner/100/原控制计算错误快照；停车/取消与模块异常分别记录": {
+            "n": 3,
+            "first_ros_ms": 66700.0,
+            "last_ros_ms": 67700.0,
+            "next_ok_ros_ms": null
+          }
+        },
+        "ld_valid_degraded": 158,
+        "wall_step_ms": [
+          1338,
+          78.04247,
+          99.95001,
+          1739.24643
+        ],
+        "max_gap": [
+          1739.246433,
+          50.0,
+          1950.0
+        ],
+        "clock_not_50ms": 0,
+        "timings_ms": {
+          "local_planner/INITIALIZATION": [
+            1,
+            0.00578,
+            0.00578,
+            0.00578
+          ],
+          "move_base/CONTROL_CYCLE": [
+            158,
+            1.45941,
+            2.22504,
+            3.1041
+          ],
+          "PREPARE_PLANNING_INPUT": [
+            158,
+            0.02476,
+            0.04201,
+            0.0587
+          ],
+          "WAIT_RESET_RESULT_MUTEX": [
+            158,
+            0.00113,
+            0.00211,
+            0.00304
+          ],
+          "PUBLISH_PLANNING_INPUT": [
+            158,
+            0.11442,
+            0.18469,
+            0.31251
+          ],
+          "WAIT_PLANNING_MUTEX": [
+            158,
+            0.00049,
+            0.00138,
+            0.00725
+          ],
+          "WAIT_PLANNING_RESULT": [
+            158,
+            0.69474,
+            1.41497,
+            2.20222
+          ],
+          "WAIT_GOAL_RESULT_MUTEX": [
+            158,
+            0.0006,
+            0.0011,
+            0.00166
+          ],
+          "CONSUME_GOAL_RESULT": [
+            158,
+            0.03813,
+            0.08908,
+            0.13111
+          ],
+          "WAIT_RESULT_COPY_MUTEX": [
+            158,
+            0.00021,
+            0.00045,
+            0.00091
+          ],
+          "CONSUME_PLANNING_RESULT": [
+            158,
+            0.24988,
+            0.40004,
+            0.6501
+          ],
+          "WAIT_DECIDER_MUTEX": [
+            158,
+            0.0006,
+            0.00143,
+            0.00314
+          ],
+          "PREPARE_DECIDER_INPUT": [
+            158,
+            0.06824,
+            0.10943,
+            0.14375
+          ],
+          "DECIDER_CALL": [
+            158,
+            0.1003,
+            0.13227,
+            0.23583
+          ],
+          "PUBLISH_DECIDER_OUTPUT": [
+            158,
+            0.12276,
+            0.17824,
+            0.24279
+          ],
+          "gp/ROUTE_REQUEST": [
+            1,
+            162.34738,
+            162.34738,
+            162.34738
+          ],
+          "local_planner/CONTROL_COMPUTE": [
+            158,
+            0.50729,
+            0.72013,
+            1.01134
+          ],
+          "local_planner/PLANNING_INPUT": [
+            158,
+            0.42736,
+            0.94492,
+            1.51895
+          ]
+        }
+      },
+      "raw_sha256": {
+        "history.db": "6bf8bb84981643d98319cd9556d1cf5274304f375239d87619992d7fdec8fd31",
+        "manifest.json": "c48cb304ba769584d1ad328194bf53c94ad31442de7884787a87c5ac748368ff",
+        "navigation-stages.jsonl": "107a0101249a0e7b4b3ebe635abb1b4589b87284ff19f12b2bffb128d06caa35",
+        "planning-processes.json": "cd6a59a3031ae434d301aa52196039eef5ebb7a04ecf286bfab48817a7673d92",
+        "control-processes.json": "1eb1aeef4b6906675a4adf2a712aec14f81a7c9d2bbced3aed016e68bfb22dd6"
+      }
+    },
+    "c6a5e02fe800494bbaa1a4bca12879a7": {
+      "id": "c6a5e02fe800494bbaa1a4bca12879a7",
+      "scene": "路口转弯",
+      "task_start_ms": 2950.0,
+      "sdk_end_ms": 68250,
+      "task_duration_ms": 65300.0,
+      "sdk_frames": 1366,
+      "gaps": 0,
+      "plan_status": {
+        "waiting": 71,
+        "valid": 1272,
+        "protective": 23
+      },
+      "tracker": {
+        "not_ready": 16,
+        "no_task_lease": 48,
+        "stale_state": 3,
+        "stale_trajectory": 7,
+        "tracking": 1269,
+        "trajectory_stop": 21,
+        "stage_arrived": 2
+      },
+      "final_pose": [
+        27800.179464742072,
+        26785.180328737737,
+        -1.3647455013900256
+      ],
+      "final_speed": 0.0,
+      "event_steps": [],
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 9950.0,
+        "speed": 1.081573925167322,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 64450,
+        "x": 27800.154690960855,
+        "y": 26785.298853757915
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "ros": {
+        "raw_sha256": "29d066b905f3e06bf364e7b31babf6e542f0dae2045fe857f44f7b2ae1f9a296",
+        "samples": {
+          "clock": 1366,
+          "tf": 1366,
+          "applied": 1366,
+          "control": 1897,
+          "input": 922,
+          "result": 1843,
+          "decision": 921,
+          "trajectory": 921,
+          "feedback": 1
+        },
+        "stage": {
+          "0": 922,
+          "1": 921
+        },
+        "result_errors": {
+          "0": 1819,
+          "100": 24
+        },
+        "curves": [
+          [
+            4500.0,
+            1168
+          ]
+        ],
+        "feedback": [
+          [
+            69200.0,
+            2
+          ]
+        ],
+        "health": {
+          "decider": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 136
+            },
+            "stationary": 9,
+            "last": "OK"
+          },
+          "move_base": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 190
+            },
+            "stationary": 9,
+            "last": "OK"
+          },
+          "map_server": {
+            "status": {
+              "UNKNOWN": 7,
+              "OK": 80
+            },
+            "stationary": 27,
+            "last": "OK"
+          },
+          "gp": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 190
+            },
+            "stationary": 192,
+            "last": "OK"
+          },
+          "local_planner": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 188,
+              "FAULT": 2
+            },
+            "stationary": 9,
+            "last": "FAULT"
+          },
+          "local_decision": {
+            "status": {
+              "DEGRADED": 193
+            },
+            "stationary": 0,
+            "last": "DEGRADED"
+          },
+          "tracker": {
+            "status": {
+              "UNKNOWN": 11,
+              "DEGRADED": 7,
+              "OK": 163
+            },
+            "stationary": 0,
+            "last": "OK"
+          }
+        },
+        "issues": {
+          "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+            "n": 193,
+            "first_ros_ms": 1200.0,
+            "last_ros_ms": 69000.0,
+            "next_ok_ros_ms": null
+          },
+          "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+            "n": 6,
+            "first_ros_ms": 2200.0,
+            "last_ros_ms": 7050.0,
+            "next_ok_ros_ms": 8150.0
+          },
+          "tracker/UNAVAILABLE/当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因": {
+            "n": 5,
+            "first_ros_ms": 7050.0,
+            "last_ros_ms": 7150.0,
+            "next_ok_ros_ms": 8150.0
+          },
+          "local_planner/100/原控制计算错误快照；停车/取消与模块异常分别记录": {
+            "n": 2,
+            "first_ros_ms": 68500.0,
+            "last_ros_ms": 69000.0,
+            "next_ok_ros_ms": null
+          }
+        },
+        "ld_valid_degraded": 184,
+        "wall_step_ms": [
+          1365,
+          82.17371,
+          117.85204,
+          2670.42028
+        ],
+        "max_gap": [
+          2670.420278,
+          50.0,
+          7050.0
+        ],
+        "clock_not_50ms": 0,
+        "timings_ms": {
+          "local_planner/INITIALIZATION": [
+            1,
+            0.00422,
+            0.00422,
+            0.00422
+          ],
+          "move_base/CONTROL_CYCLE": [
+            184,
+            1.51142,
+            2.63396,
+            3.70363
+          ],
+          "PREPARE_PLANNING_INPUT": [
+            184,
+            0.02496,
+            0.05524,
+            0.06245
+          ],
+          "WAIT_RESET_RESULT_MUTEX": [
+            184,
+            0.00116,
+            0.00291,
+            0.00906
+          ],
+          "PUBLISH_PLANNING_INPUT": [
+            184,
+            0.11928,
+            0.29163,
+            0.80523
+          ],
+          "WAIT_PLANNING_MUTEX": [
+            184,
+            0.00054,
+            0.00163,
+            0.00508
+          ],
+          "WAIT_PLANNING_RESULT": [
+            184,
+            0.71999,
+            1.58303,
+            1.99345
+          ],
+          "WAIT_GOAL_RESULT_MUTEX": [
+            184,
+            0.00046,
+            0.00131,
+            0.00254
+          ],
+          "CONSUME_GOAL_RESULT": [
+            184,
+            0.0347,
+            0.1015,
+            0.2145
+          ],
+          "WAIT_RESULT_COPY_MUTEX": [
+            184,
+            0.00028,
+            0.00069,
+            0.00142
+          ],
+          "CONSUME_PLANNING_RESULT": [
+            184,
+            0.25472,
+            0.46007,
+            0.81752
+          ],
+          "WAIT_DECIDER_MUTEX": [
+            184,
+            0.00058,
+            0.00147,
+            0.00373
+          ],
+          "PREPARE_DECIDER_INPUT": [
+            184,
+            0.06979,
+            0.11739,
+            0.19067
+          ],
+          "DECIDER_CALL": [
+            184,
+            0.1056,
+            0.15906,
+            0.30931
+          ],
+          "PUBLISH_DECIDER_OUTPUT": [
+            184,
+            0.12931,
+            0.1893,
+            0.39122
+          ],
+          "gp/ROUTE_REQUEST": [
+            1,
+            173.86791,
+            173.86791,
+            173.86791
+          ],
+          "local_planner/CONTROL_COMPUTE": [
+            184,
+            0.52812,
+            0.78368,
+            1.40873
+          ],
+          "local_planner/PLANNING_INPUT": [
+            184,
+            0.45934,
+            1.15587,
+            1.52399
+          ]
+        }
+      },
+      "raw_sha256": {
+        "history.db": "894e631dd51fb31446ab1e2636065d3d997c1bf46eb46e03a99765fd4e874bd6",
+        "manifest.json": "0346553be59bfcac25a76c46f51047f19062286f1a211c2b1e1973b94c35fe00",
+        "navigation-stages.jsonl": "c393c8cb5ab681f93eae4aa1b058d48685b916ac788133f22c986bec81599c4f",
+        "planning-processes.json": "2615302c38cc4bc94ea45d3e8624be480d4c029c55ac22effa2013ad92a17c32",
+        "control-processes.json": "74f91a8f79f75f095d7d68ef836175b36103493e3931dd297159d3abc75052a2"
+      },
+      "pause": {
+        "wall_s": 2.503887767000151,
+        "sdk_ms": [
+          6050,
+          6050
+        ],
+        "heartbeat": {
+          "decider": {
+            "snapshots": [
+              19,
+              23
+            ],
+            "completed": [
+              45,
+              65
+            ]
+          },
+          "move_base": {
+            "snapshots": [
+              19,
+              23
+            ],
+            "completed": [
+              45,
+              65
+            ]
+          },
+          "map_server": {
+            "snapshots": [
+              19,
+              23
+            ],
+            "completed": [
+              9,
+              11
+            ]
+          },
+          "gp": {
+            "snapshots": [
+              19,
+              23
+            ],
+            "completed": [
+              2,
+              2
+            ]
+          },
+          "local_planner": {
+            "snapshots": [
+              19,
+              23
+            ],
+            "completed": [
+              89,
+              129
+            ]
+          },
+          "local_decision": {
+            "snapshots": [
+              19,
+              23
+            ],
+            "completed": [
+              95,
+              115
+            ]
+          },
+          "tracker": {
+            "snapshots": [
+              14,
+              18
+            ],
+            "completed": [
+              139,
+              179
+            ]
+          }
+        }
+      }
+    },
+    "e34f38927f78497eae73ad3581dfe2a9": {
+      "id": "e34f38927f78497eae73ad3581dfe2a9",
+      "scene": "路口转弯",
+      "task_start_ms": 2400.0,
+      "sdk_end_ms": 67000,
+      "task_duration_ms": 64600.0,
+      "sdk_frames": 1341,
+      "gaps": 0,
+      "plan_status": {
+        "waiting": 61,
+        "valid": 1257,
+        "protective": 23
+      },
+      "tracker": {
+        "not_ready": 14,
+        "stale_state": 1,
+        "no_task_lease": 41,
+        "stale_trajectory": 8,
+        "tracking": 1254,
+        "trajectory_stop": 22,
+        "stage_arrived": 1
+      },
+      "final_pose": [
+        27800.180380746897,
+        26785.17594629094,
+        -1.3647454965831498
+      ],
+      "final_speed": 0.0,
+      "event_steps": [],
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 8050.0,
+        "speed": 1.0804526891559365,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 63250,
+        "x": 27800.15502990892,
+        "y": 26785.297232116536
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "ros": {
+        "raw_sha256": "b9e9e43cb427b8794bc632586f36ab77a00d40ab05775922cdf1528589dc0179",
+        "samples": {
+          "clock": 1341,
+          "tf": 1341,
+          "applied": 1341,
+          "control": 2100,
+          "input": 1035,
+          "result": 2069,
+          "decision": 1034,
+          "trajectory": 1034,
+          "feedback": 2
+        },
+        "stage": {
+          "0": 1035,
+          "1": 1034
+        },
+        "result_errors": {
+          "0": 2041,
+          "100": 28
+        },
+        "curves": [
+          [
+            4000.0,
+            1168
+          ]
+        ],
+        "feedback": [
+          [
+            67950.0,
+            2
+          ],
+          [
+            68000.0,
+            9
+          ]
+        ],
+        "health": {
+          "map_server": {
+            "status": {
+              "UNKNOWN": 7,
+              "OK": 210
+            },
+            "stationary": 108,
+            "last": "OK"
+          },
+          "decider": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 213
+            },
+            "stationary": 9,
+            "last": "OK"
+          },
+          "move_base": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 213
+            },
+            "stationary": 9,
+            "last": "OK"
+          },
+          "local_decision": {
+            "status": {
+              "DEGRADED": 217
+            },
+            "stationary": 0,
+            "last": "DEGRADED"
+          },
+          "gp": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 213
+            },
+            "stationary": 215,
+            "last": "OK"
+          },
+          "local_planner": {
+            "status": {
+              "UNKNOWN": 4,
+              "OK": 210,
+              "FAULT": 3
+            },
+            "stationary": 9,
+            "last": "FAULT"
+          },
+          "tracker": {
+            "status": {
+              "DEGRADED": 2,
+              "UNKNOWN": 10,
+              "OK": 197,
+              "FAULT": 1
+            },
+            "stationary": 0,
+            "last": "FAULT"
+          }
+        },
+        "issues": {
+          "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+            "n": 217,
+            "first_ros_ms": 1300.0,
+            "last_ros_ms": 67800.0,
+            "next_ok_ros_ms": null
+          },
+          "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+            "n": 1,
+            "first_ros_ms": 1650.0,
+            "last_ros_ms": 1650.0,
+            "next_ok_ros_ms": 5600.0
+          },
+          "tracker/UNAVAILABLE/当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因": {
+            "n": 1,
+            "first_ros_ms": 57900.0,
+            "last_ros_ms": 57900.0,
+            "next_ok_ros_ms": 58850.0
+          },
+          "local_planner/100/原控制计算错误快照；停车/取消与模块异常分别记录": {
+            "n": 3,
+            "first_ros_ms": 66950.0,
+            "last_ros_ms": 67800.0,
+            "next_ok_ros_ms": null
+          },
+          "tracker/WORK_PROGRESS_STALE/真实工作观测超过该模块声明预算": {
+            "n": 1,
+            "first_ros_ms": 68000.0,
+            "last_ros_ms": 68000.0,
+            "next_ok_ros_ms": null
+          }
+        },
+        "ld_valid_degraded": 207,
+        "wall_step_ms": [
+          1340,
+          88.17157,
+          142.17332,
+          1824.55987
+        ],
+        "max_gap": [
+          1824.559875,
+          50.0,
+          1650.0
+        ],
+        "clock_not_50ms": 0,
+        "timings_ms": {
+          "local_planner/INITIALIZATION": [
+            1,
+            0.00456,
+            0.00456,
+            0.00456
+          ],
+          "move_base/CONTROL_CYCLE": [
+            207,
+            1.45561,
+            1.90339,
+            3.16612
+          ],
+          "PREPARE_PLANNING_INPUT": [
+            207,
+            0.02578,
+            0.0346,
+            0.04251
+          ],
+          "WAIT_RESET_RESULT_MUTEX": [
+            207,
+            0.0011,
+            0.00155,
+            0.01663
+          ],
+          "PUBLISH_PLANNING_INPUT": [
+            207,
+            0.11907,
+            0.15524,
+            0.22398
+          ],
+          "WAIT_PLANNING_MUTEX": [
+            207,
+            0.00051,
+            0.00111,
+            0.00505
+          ],
+          "WAIT_PLANNING_RESULT": [
+            207,
+            0.70009,
+            1.01643,
+            2.11497
+          ],
+          "WAIT_GOAL_RESULT_MUTEX": [
+            207,
+            0.00044,
+            0.0011,
+            0.00242
+          ],
+          "CONSUME_GOAL_RESULT": [
+            207,
+            0.03248,
+            0.07896,
+            0.12405
+          ],
+          "WAIT_RESULT_COPY_MUTEX": [
+            207,
+            0.00021,
+            0.00035,
+            0.00077
+          ],
+          "CONSUME_PLANNING_RESULT": [
+            207,
+            0.24784,
+            0.34481,
+            0.77789
+          ],
+          "WAIT_DECIDER_MUTEX": [
+            207,
+            0.00055,
+            0.00134,
+            0.00642
+          ],
+          "PREPARE_DECIDER_INPUT": [
+            207,
+            0.06921,
+            0.11088,
+            0.51646
+          ],
+          "DECIDER_CALL": [
+            207,
+            0.10291,
+            0.14192,
+            0.19727
+          ],
+          "PUBLISH_DECIDER_OUTPUT": [
+            207,
+            0.12037,
+            0.17793,
+            0.90785
+          ],
+          "gp/ROUTE_REQUEST": [
+            1,
+            193.06746,
+            193.06746,
+            193.06746
+          ],
+          "local_planner/CONTROL_COMPUTE": [
+            207,
+            0.51034,
+            0.72544,
+            1.65399
+          ],
+          "local_planner/PLANNING_INPUT": [
+            207,
+            0.42567,
+            0.59779,
+            1.71286
+          ]
+        }
+      },
+      "raw_sha256": {
+        "history.db": "a665ebcb7f69cfc6ac8285a10ac097b0f522fe46fe65e04e2da869bb6232d72d",
+        "manifest.json": "ab98f52eb24c00a56851311cbbb6a930d71ecb80a5b5ad504d0cbcb2276b1be2",
+        "navigation-stages.jsonl": "42e2e650f82a5d9f8721b63db687a5cee8e561987ab88b2ffc10cc095f499f16",
+        "planning-processes.json": "8900ed659f221be95f48816095b7f019845c4046bcdeb1af61a81916d4902565",
+        "control-processes.json": "1d88d447ce9618303c0e6277018c914efa6884deb3d8eb9de3eb486f80be2cec"
+      }
+    },
+    "f824039e79c048dcae9230367c2889ae": {
+      "id": "f824039e79c048dcae9230367c2889ae",
+      "scene": "横车穿行",
+      "task_start_ms": 2650.0,
+      "sdk_end_ms": 72700,
+      "task_duration_ms": 70050.0,
+      "sdk_frames": 1455,
+      "gaps": 0,
+      "plan_status": {
+        "waiting": 64,
+        "valid": 1295,
+        "protective": 96
+      },
+      "tracker": {
+        "not_ready": 15,
+        "no_task_lease": 39,
+        "stale_state": 3,
+        "stale_trajectory": 6,
+        "tracking": 1293,
+        "planner_stop": 76,
+        "trajectory_stop": 21,
+        "stage_arrived": 2
+      },
+      "final_pose": [
+        27770.47200591862,
+        26807.287618219765,
+        -2.9406285776443695
+      ],
+      "final_speed": 0.0,
+      "event_steps": [
+        160
+      ],
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 8400.0,
+        "speed": 1.0809883581474424,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 19550,
+        "x": 27812.995544340138,
+        "y": 26815.879865605373
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "ros": {
+        "raw_sha256": "3ec5fe70e88ac5d4b211b44f9b9f28d5bfc5d2019a41286c59b3b2d4347e899b",
+        "samples": {
+          "clock": 1455,
+          "tf": 1455,
+          "applied": 1455,
+          "control": 2687,
+          "input": 1318,
+          "result": 2635,
+          "decision": 1317,
+          "trajectory": 1317,
+          "feedback": 2
+        },
+        "stage": {
+          "0": 1318,
+          "1": 1317
+        },
+        "result_errors": {
+          "0": 2445,
+          "4": 162,
+          "100": 28
+        },
+        "curves": [
+          [
+            4100.0,
+            1164
+          ]
+        ],
+        "feedback": [
+          [
+            73600.0,
+            2
+          ],
+          [
+            73700.0,
+            9
+          ]
+        ],
+        "health": {
+          "local_decision": {
+            "status": {
+              "DEGRADED": 273
+            },
+            "stationary": 0,
+            "last": "DEGRADED"
+          },
+          "map_server": {
+            "status": {
+              "UNKNOWN": 6,
+              "OK": 239
+            },
+            "stationary": 115,
+            "last": "OK"
+          },
+          "decider": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 269
+            },
+            "stationary": 8,
+            "last": "OK"
+          },
+          "move_base": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 269
+            },
+            "stationary": 8,
+            "last": "OK"
+          },
+          "gp": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 269
+            },
+            "stationary": 270,
+            "last": "OK"
+          },
+          "local_planner": {
+            "status": {
+              "UNKNOWN": 3,
+              "OK": 266,
+              "FAULT": 3
+            },
+            "stationary": 8,
+            "last": "FAULT"
+          },
+          "tracker": {
+            "status": {
+              "UNKNOWN": 6,
+              "DEGRADED": 3,
+              "OK": 259
+            },
+            "stationary": 0,
+            "last": "OK"
+          }
+        },
+        "issues": {
+          "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+            "n": 273,
+            "first_ros_ms": 1300.0,
+            "last_ros_ms": 73600.0,
+            "next_ok_ros_ms": null
+          },
+          "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+            "n": 3,
+            "first_ros_ms": 2100.0,
+            "last_ros_ms": 2100.0,
+            "next_ok_ros_ms": 5400.0
+          },
+          "local_planner/100/原控制计算错误快照；停车/取消与模块异常分别记录": {
+            "n": 3,
+            "first_ros_ms": 72850.0,
+            "last_ros_ms": 73650.0,
+            "next_ok_ros_ms": null
+          }
+        },
+        "ld_valid_degraded": 246,
+        "wall_step_ms": [
+          1454,
+          96.43244,
+          148.61034,
+          1665.10877
+        ],
+        "max_gap": [
+          1665.108775,
+          50.0,
+          2100.0
+        ],
+        "clock_not_50ms": 0,
+        "timings_ms": {
+          "local_planner/INITIALIZATION": [
+            1,
+            0.00481,
+            0.00481,
+            0.00481
+          ],
+          "move_base/CONTROL_CYCLE": [
+            263,
+            1.46674,
+            2.01938,
+            2.73843
+          ],
+          "PREPARE_PLANNING_INPUT": [
+            263,
+            0.02674,
+            0.03886,
+            0.08058
+          ],
+          "WAIT_RESET_RESULT_MUTEX": [
+            263,
+            0.00113,
+            0.0022,
+            0.01069
+          ],
+          "PUBLISH_PLANNING_INPUT": [
+            263,
+            0.11541,
+            0.17545,
+            0.30514
+          ],
+          "WAIT_PLANNING_MUTEX": [
+            263,
+            0.00051,
+            0.00103,
+            0.00436
+          ],
+          "WAIT_PLANNING_RESULT": [
+            263,
+            0.7277,
+            1.13487,
+            1.74459
+          ],
+          "WAIT_GOAL_RESULT_MUTEX": [
+            263,
+            0.00044,
+            0.00108,
+            0.02805
+          ],
+          "CONSUME_GOAL_RESULT": [
+            263,
+            0.03084,
+            0.08072,
+            0.10127
+          ],
+          "WAIT_RESULT_COPY_MUTEX": [
+            263,
+            0.00022,
+            0.00041,
+            0.00079
+          ],
+          "CONSUME_PLANNING_RESULT": [
+            263,
+            0.2438,
+            0.36045,
+            0.71881
+          ],
+          "WAIT_DECIDER_MUTEX": [
+            263,
+            0.00052,
+            0.00129,
+            0.00689
+          ],
+          "PREPARE_DECIDER_INPUT": [
+            263,
+            0.06953,
+            0.10606,
+            0.25214
+          ],
+          "DECIDER_CALL": [
+            263,
+            0.09717,
+            0.13355,
+            0.24148
+          ],
+          "PUBLISH_DECIDER_OUTPUT": [
+            263,
+            0.11667,
+            0.16445,
+            0.33812
+          ],
+          "gp/ROUTE_REQUEST": [
+            1,
+            160.10158,
+            160.10158,
+            160.10158
+          ],
+          "local_planner/CONTROL_COMPUTE": [
+            263,
+            0.53884,
+            0.71677,
+            1.19708
+          ],
+          "local_planner/PLANNING_INPUT": [
+            263,
+            0.45869,
+            0.71704,
+            1.38582
+          ]
+        }
+      },
+      "raw_sha256": {
+        "history.db": "fe4b7fd2c20fdc9487f6985603ab76a6ffc11be6316e36b994f684b92f2dfe16",
+        "manifest.json": "ae216ed74bd968166a63411835887f42627ce644d32cd019192eae59ee306846",
+        "navigation-stages.jsonl": "62008395944c52476010a8db51ba8714835cc5621783810b82f08ddd9f753e85",
+        "planning-processes.json": "d544244245c6133276ca5d40a23f878e9c4aea83c366653f44be375485cbeec7",
+        "control-processes.json": "4c452fe18d54390586f8a214edfaeacd77fdd482d89d37dbca7ed3a4fbdc0ad6"
+      }
+    }
+  },
+  "pressure": {
+    "cancel": {
+      "raw_sha256": "72dd18d1bf27cb867b4768c07d03070849ec447232beeceee704723d82eafdcb",
+      "samples": {
+        "clock": 246,
+        "tf": 245,
+        "applied": 245,
+        "control": 208,
+        "input": 59,
+        "result": 118,
+        "decision": 59,
+        "trajectory": 59,
+        "feedback": 1
+      },
+      "stage": {
+        "0": 59,
+        "1": 59
+      },
+      "result_errors": {
+        "0": 118
+      },
+      "curves": [
+        [
+          3550.0,
+          1102
+        ]
+      ],
+      "feedback": [
+        [
+          10700.0,
+          9
+        ]
+      ],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 19
+          },
+          "stationary": 11,
+          "last": "OK"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 20
+          },
+          "stationary": 10,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 20
+          },
+          "stationary": 10,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 24
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 20
+          },
+          "stationary": 22,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 20
+          },
+          "stationary": 10,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 8,
+            "OK": 12,
+            "DEGRADED": 1
+          },
+          "stationary": 0,
+          "last": "OK"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 24,
+          "first_ros_ms": 1900.0,
+          "last_ros_ms": 13400.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/UNAVAILABLE/当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因": {
+          "n": 1,
+          "first_ros_ms": 6150.0,
+          "last_ros_ms": 6150.0,
+          "next_ok_ros_ms": 8950.0
+        }
+      },
+      "ld_valid_degraded": 13,
+      "wall_step_ms": [
+        245,
+        49.89051,
+        89.56633,
+        485.55175
+      ],
+      "max_gap": [
+        485.551746,
+        50.0,
+        6050.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00611,
+          0.00611,
+          0.00611
+        ],
+        "move_base/CONTROL_CYCLE": [
+          13,
+          1.49385,
+          2.38499,
+          2.38499
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          13,
+          0.02155,
+          0.03069,
+          0.03069
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          13,
+          0.0012,
+          0.00206,
+          0.00206
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          13,
+          0.09891,
+          0.15297,
+          0.15297
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          13,
+          0.00048,
+          0.00107,
+          0.00107
+        ],
+        "WAIT_PLANNING_RESULT": [
+          13,
+          0.59839,
+          1.22017,
+          1.22017
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          13,
+          0.00045,
+          0.0031,
+          0.0031
+        ],
+        "CONSUME_GOAL_RESULT": [
+          13,
+          0.03454,
+          0.07394,
+          0.07394
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          13,
+          0.0003,
+          0.00044,
+          0.00044
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          13,
+          0.22877,
+          0.41695,
+          0.41695
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          13,
+          0.00049,
+          0.00088,
+          0.00088
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          13,
+          0.06904,
+          0.12657,
+          0.12657
+        ],
+        "DECIDER_CALL": [
+          13,
+          0.17095,
+          0.27749,
+          0.27749
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          13,
+          0.11319,
+          0.19967,
+          0.19967
+        ],
+        "gp/ROUTE_REQUEST": [
+          1,
+          0.67947,
+          0.67947,
+          0.67947
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          13,
+          0.5257,
+          0.72455,
+          0.72455
+        ],
+        "local_planner/PLANNING_INPUT": [
+          13,
+          0.43436,
+          0.92206,
+          0.92206
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          162,
+          0.02684,
+          0.0593,
+          1975.94577
+        ],
+        "bridge": [
+          58,
+          0.20505,
+          0.35161,
+          0.38117
+        ],
+        "cycle": [
+          58,
+          1.38134,
+          2.72108,
+          388.11537
+        ]
+      },
+      "id": "fb0f0464817d47b5952dcb85fd78e3a4",
+      "events": [
+        [
+          1881823794913,
+          2600.0,
+          "feedback",
+          5
+        ],
+        [
+          1881823818664,
+          2600.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          1887787530834,
+          8350.0,
+          "cancel",
+          0.7086573718115692
+        ],
+        [
+          1887788341138,
+          8350.0,
+          "cancel_ack",
+          1
+        ],
+        [
+          1887934454933,
+          8450.0,
+          "action_end",
+          5,
+          false,
+          "原生导航失败 (action status 5, feedback 5)"
+        ],
+        [
+          1891729406916,
+          12550.0,
+          "end",
+          0.0,
+          "原生导航失败 (action status 5, feedback 5)"
+        ]
+      ],
+      "plan_status": {
+        "waiting": 52,
+        "valid": 118,
+        "protective": 10,
+        "missing": 72
+      },
+      "speed_max": 0.7384389186277991,
+      "tracker": {
+        "not_ready": 41,
+        "no_task_lease": 14,
+        "tracking": 115,
+        "planner_stop": 1,
+        "canceled": 81
+      },
+      "applied": 114,
+      "steps": 252,
+      "cancel": {
+        "sdk_request_ms": 8350.0,
+        "no_authorization_ms": 8500.0,
+        "stop_ms": 8700.0,
+        "inputs": [
+          [
+            1887886852355,
+            9450.0,
+            [
+              9450.0,
+              false,
+              0,
+              2
+            ]
+          ]
+        ],
+        "trajectory": [
+          [
+            1887847380965,
+            9350.0,
+            [
+              9350.0,
+              0,
+              299,
+              1.0
+            ]
+          ],
+          [
+            1887956655638,
+            9450.0,
+            [
+              9450.0,
+              9,
+              299,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    "failure": {
+      "raw_sha256": "62cf95903d193150786c4debb3768aff6ab435b8c1c6378699af3cb0cf47e49c",
+      "samples": {
+        "clock": 317,
+        "tf": 316,
+        "applied": 316,
+        "control": 308,
+        "input": 139,
+        "result": 278,
+        "decision": 139,
+        "trajectory": 139
+      },
+      "stage": {
+        "0": 139,
+        "1": 139
+      },
+      "result_errors": {
+        "0": 71,
+        "3": 2,
+        "6": 205
+      },
+      "curves": [
+        [
+          3500.0,
+          1102
+        ]
+      ],
+      "feedback": [],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 27
+          },
+          "stationary": 15,
+          "last": "OK"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 12
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 27
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 31
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 27
+          },
+          "stationary": 29,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 8,
+            "OK": 23
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 6,
+            "FAULT": 20
+          },
+          "stationary": 0,
+          "last": "FAULT"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 31,
+          "first_ros_ms": 1900.0,
+          "last_ros_ms": 16550.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/SOURCE_FAULT/cross-track error exceeds 0.5 m": {
+          "n": 20,
+          "first_ros_ms": 7100.0,
+          "last_ros_ms": 16600.0,
+          "next_ok_ros_ms": null
+        }
+      },
+      "ld_valid_degraded": 27,
+      "wall_step_ms": [
+        316,
+        50.02877,
+        98.22136,
+        202.092
+      ],
+      "max_gap": [
+        202.091996,
+        50.0,
+        7750.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00641,
+          0.00641,
+          0.00641
+        ],
+        "move_base/CONTROL_CYCLE": [
+          27,
+          1.55621,
+          1.93833,
+          2.00023
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          27,
+          0.02426,
+          0.03065,
+          0.03132
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          27,
+          0.00109,
+          0.00167,
+          0.00172
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          27,
+          0.10947,
+          0.14819,
+          0.29944
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          27,
+          0.00051,
+          0.00083,
+          0.00083
+        ],
+        "WAIT_PLANNING_RESULT": [
+          27,
+          0.69697,
+          1.0539,
+          1.19952
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          27,
+          0.00041,
+          0.00091,
+          0.001
+        ],
+        "CONSUME_GOAL_RESULT": [
+          27,
+          0.02327,
+          0.07941,
+          0.08723
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          27,
+          0.00033,
+          0.0006,
+          0.00064
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          27,
+          0.23421,
+          0.31323,
+          0.41038
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          27,
+          0.00067,
+          0.00091,
+          0.00136
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          27,
+          0.07667,
+          0.11303,
+          0.12548
+        ],
+        "DECIDER_CALL": [
+          27,
+          0.17258,
+          0.22786,
+          0.23667
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          27,
+          0.12875,
+          0.16409,
+          0.18531
+        ],
+        "gp/ROUTE_REQUEST": [
+          1,
+          0.73147,
+          0.73147,
+          0.73147
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          27,
+          0.59272,
+          0.8212,
+          1.03521
+        ],
+        "local_planner/PLANNING_INPUT": [
+          27,
+          0.48988,
+          0.66559,
+          0.67757
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          299,
+          0.02764,
+          0.03984,
+          40.3655
+        ],
+        "bridge": [
+          139,
+          0.22402,
+          0.39368,
+          0.61244
+        ],
+        "cycle": [
+          139,
+          1.62311,
+          2.20663,
+          3.43869
+        ]
+      },
+      "id": "3caac6c073fa429c9f55f3a3f9cdd754",
+      "events": [
+        [
+          2046901481907,
+          2550.0,
+          "feedback",
+          5
+        ],
+        [
+          2046901507476,
+          2550.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          2050291234287,
+          5500.0,
+          "injection",
+          "failure",
+          0.5081915918737652,
+          0.768250270513818
+        ],
+        [
+          2060694654917,
+          16000.0,
+          "end",
+          0.0,
+          ""
+        ]
+      ],
+      "plan_status": {
+        "waiting": 51,
+        "valid": 62,
+        "protective": 208
+      },
+      "speed_max": 0.5251998927444221,
+      "tracker": {
+        "not_ready": 39,
+        "no_task_lease": 14,
+        "tracking": 60,
+        "cross-track error exceeds 0.5 m": 208
+      },
+      "applied": 268,
+      "steps": 321,
+      "response": {
+        "stop_ms": 5800.0,
+        "stop_x": 0.8658923326345195,
+        "authorized_at_stop": true,
+        "commands": {
+          "0": 104
+        },
+        "zero_length_histogram": {
+          "299": 104
+        },
+        "failed_control_codes": {
+          "3": 1,
+          "6": 103
+        }
+      }
+    },
+    "long": {
+      "raw_sha256": "2959404027a9874b30c2668c7c26e74acb594bc3e00d7030a19137402a966140",
+      "samples": {
+        "clock": 208,
+        "applied": 206,
+        "tf": 205,
+        "control": 376,
+        "decision": 359,
+        "trajectory": 359,
+        "result": 360,
+        "input": 359
+      },
+      "stage": {
+        "1": 233,
+        "0": 127
+      },
+      "result_errors": {
+        "0": 360
+      },
+      "curves": [],
+      "feedback": [],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 3,
+            "OK": 5
+          },
+          "stationary": 1,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 98
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 3,
+            "OK": 196
+          },
+          "stationary": 2,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 3,
+            "OK": 45
+          },
+          "stationary": 2,
+          "last": "OK"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 3
+          },
+          "stationary": 2,
+          "last": "UNKNOWN"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 3,
+            "OK": 1
+          },
+          "stationary": 2,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 2,
+            "DEGRADED": 16
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 98,
+          "first_ros_ms": 1900.0,
+          "last_ros_ms": 11550.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/UNAVAILABLE/当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因": {
+          "n": 16,
+          "first_ros_ms": 3500.0,
+          "last_ros_ms": 11450.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+          "n": 4,
+          "first_ros_ms": 7400.0,
+          "last_ros_ms": 10400.0,
+          "next_ok_ros_ms": null
+        }
+      },
+      "ld_valid_degraded": 95,
+      "wall_step_ms": [
+        207,
+        631.7439,
+        941.87911,
+        1064.03132
+      ],
+      "max_gap": [
+        1064.031318,
+        50.0,
+        4400.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00375,
+          0.00375,
+          0.00375
+        ],
+        "move_base/CONTROL_CYCLE": [
+          45,
+          7.36997,
+          16.97064,
+          17.95348
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          45,
+          0.03177,
+          0.0392,
+          0.05426
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          45,
+          0.00119,
+          0.00171,
+          0.00244
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          45,
+          0.11881,
+          0.16463,
+          0.26044
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          45,
+          0.00057,
+          0.00109,
+          0.0082
+        ],
+        "WAIT_PLANNING_RESULT": [
+          45,
+          3.14456,
+          12.77913,
+          13.2453
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          45,
+          0.00077,
+          0.00119,
+          0.00124
+        ],
+        "CONSUME_GOAL_RESULT": [
+          45,
+          0.0782,
+          0.10269,
+          0.11895
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          45,
+          0.00029,
+          0.0005,
+          0.00058
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          45,
+          1.70187,
+          2.19855,
+          2.52763
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          45,
+          0.00165,
+          0.00286,
+          0.00306
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          45,
+          0.69989,
+          0.82194,
+          0.84995
+        ],
+        "DECIDER_CALL": [
+          45,
+          1.38207,
+          1.65956,
+          1.75788
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          45,
+          0.12957,
+          0.17114,
+          0.17598
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          1,
+          2.37249,
+          2.37249,
+          2.37249
+        ],
+        "local_planner/PLANNING_INPUT": [
+          1,
+          1.94051,
+          1.94051,
+          1.94051
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          2236,
+          0.03007,
+          0.04503,
+          7298.20744
+        ],
+        "bridge": [
+          1146,
+          1.46224,
+          2.00746,
+          3.65018
+        ],
+        "cycle": [
+          1146,
+          7.52623,
+          18.03037,
+          42.07146
+        ]
+      },
+      "id": "8555a40bab934ba19c867ea89addfdb2",
+      "events": [
+        [
+          1734905863520,
+          2050.0,
+          "feedback",
+          5
+        ],
+        [
+          1734905888416,
+          2050.0,
+          "accepted",
+          true,
+          [
+            650.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          1848548397426,
+          10550.0,
+          "end",
+          0.0,
+          ""
+        ]
+      ],
+      "plan_status": {
+        "waiting": 41,
+        "valid": 136,
+        "missing": 35
+      },
+      "speed_max": 0.0,
+      "tracker": {
+        "not_ready": 20,
+        "no_task_lease": 192
+      },
+      "applied": 1,
+      "steps": 212
+    },
+    "overshoot": {
+      "raw_sha256": "54ed2d58361252e1cec273283c361e48c35d565548fb4a6e6742180b91108070",
+      "samples": {
+        "clock": 302,
+        "tf": 302,
+        "applied": 302,
+        "control": 299,
+        "input": 140,
+        "result": 279,
+        "decision": 139,
+        "trajectory": 139
+      },
+      "stage": {
+        "0": 140,
+        "1": 139
+      },
+      "result_errors": {
+        "0": 143,
+        "4": 4,
+        "100": 132
+      },
+      "curves": [
+        [
+          3100.0,
+          82
+        ]
+      ],
+      "feedback": [],
+      "health": {
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 26
+          },
+          "stationary": 2,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 26
+          },
+          "stationary": 2,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 13,
+            "FAULT": 13
+          },
+          "stationary": 2,
+          "last": "FAULT"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 15,
+            "FAULT": 11
+          },
+          "stationary": 0,
+          "last": "FAULT"
+        },
+        "map_server": {
+          "status": {
+            "UNKNOWN": 3,
+            "OK": 26
+          },
+          "stationary": 13,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 29
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 3,
+            "OK": 26
+          },
+          "stationary": 27,
+          "last": "OK"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 29,
+          "first_ros_ms": 2550.0,
+          "last_ros_ms": 16550.0,
+          "next_ok_ros_ms": null
+        },
+        "local_planner/100/原控制计算错误快照；停车/取消与模块异常分别记录": {
+          "n": 13,
+          "first_ros_ms": 10600.0,
+          "last_ros_ms": 16600.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/SOURCE_FAULT/destination_overshoot_outside_arrival_tolerance": {
+          "n": 11,
+          "first_ros_ms": 11950.0,
+          "last_ros_ms": 16950.0,
+          "next_ok_ros_ms": null
+        }
+      },
+      "ld_valid_degraded": 27,
+      "wall_step_ms": [
+        301,
+        50.00938,
+        50.43866,
+        51.04078
+      ],
+      "max_gap": [
+        51.040777,
+        50.0,
+        4900.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00656,
+          0.00656,
+          0.00656
+        ],
+        "move_base/CONTROL_CYCLE": [
+          27,
+          0.82733,
+          1.36751,
+          1.73615
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          27,
+          0.02187,
+          0.02507,
+          0.02542
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          27,
+          0.00109,
+          0.00147,
+          0.00149
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          27,
+          0.09035,
+          0.10741,
+          0.11153
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          27,
+          0.00045,
+          0.00062,
+          0.00076
+        ],
+        "WAIT_PLANNING_RESULT": [
+          27,
+          0.34502,
+          0.93048,
+          1.10651
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          27,
+          0.00035,
+          0.00081,
+          0.00213
+        ],
+        "CONSUME_GOAL_RESULT": [
+          27,
+          0.02301,
+          0.07251,
+          0.16508
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          27,
+          0.00031,
+          0.00047,
+          0.00089
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          27,
+          0.09269,
+          0.1198,
+          0.18233
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          27,
+          0.00037,
+          0.0007,
+          0.00071
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          27,
+          0.03187,
+          0.04492,
+          0.05391
+        ],
+        "DECIDER_CALL": [
+          27,
+          0.07761,
+          0.12709,
+          0.13802
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          27,
+          0.14008,
+          0.20257,
+          0.20616
+        ],
+        "gp/ROUTE_REQUEST": [
+          1,
+          0.80228,
+          0.80228,
+          0.80228
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          27,
+          0.25522,
+          0.41801,
+          0.76637
+        ],
+        "local_planner/PLANNING_INPUT": [
+          27,
+          0.21877,
+          0.79099,
+          0.8965
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          291,
+          0.02278,
+          0.03216,
+          362.77068
+        ],
+        "bridge": [
+          140,
+          0.08045,
+          0.11463,
+          0.157
+        ],
+        "cycle": [
+          140,
+          0.86421,
+          1.09854,
+          1.94583
+        ]
+      },
+      "id": "ab2792aef35c42f5843f916432267244",
+      "events": [
+        [
+          2079360835894,
+          2150.0,
+          "feedback",
+          5
+        ],
+        [
+          2079360862177,
+          2150.0,
+          "accepted",
+          true,
+          [
+            4.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          2079661610683,
+          2450.0,
+          "feedback",
+          7
+        ],
+        [
+          2082713115206,
+          5500.0,
+          "injection",
+          "overshoot",
+          0.5041363131254911,
+          0.804766887129215
+        ],
+        [
+          2093211833073,
+          16000.0,
+          "end",
+          0.0,
+          ""
+        ]
+      ],
+      "plan_status": {
+        "waiting": 43,
+        "valid": 142,
+        "protective": 136
+      },
+      "speed_max": 0.8581935791298747,
+      "tracker": {
+        "not_ready": 22,
+        "no_task_lease": 23,
+        "tracking": 140,
+        "planner_stop": 4,
+        "trajectory_stop": 28,
+        "destination_overshoot_outside_arrival_tolerance": 104
+      },
+      "applied": 276,
+      "steps": 321,
+      "response": {
+        "stop_ms": 9800.0,
+        "stop_x": 4.2834394600045345,
+        "authorized_at_stop": true,
+        "commands": {
+          "0": 105
+        },
+        "zero_length_histogram": {
+          "162": 1,
+          "160": 65
+        },
+        "failed_control_codes": {
+          "100": 66
+        }
+      }
+    },
+    "pause": {
+      "raw_sha256": "bdaffc8c5dad10afa04f5465c831a5c35bc765477f700dc6632254ffa33159b4",
+      "samples": {
+        "clock": 317,
+        "tf": 315,
+        "applied": 315,
+        "control": 368,
+        "input": 172,
+        "result": 343,
+        "decision": 171,
+        "trajectory": 171
+      },
+      "stage": {
+        "0": 172,
+        "1": 171
+      },
+      "result_errors": {
+        "0": 343
+      },
+      "curves": [
+        [
+          3500.0,
+          1102
+        ]
+      ],
+      "feedback": [],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 16
+          },
+          "stationary": 6,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 38
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 34
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 34
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 34
+          },
+          "stationary": 36,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 34
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "DEGRADED": 5,
+            "UNKNOWN": 5,
+            "OK": 7
+          },
+          "stationary": 0,
+          "last": "OK"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 38,
+          "first_ros_ms": 1950.0,
+          "last_ros_ms": 16900.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/TRUTH_STALE/实际控制周期未得到满足原0.5秒安全门的真值": {
+          "n": 5,
+          "first_ros_ms": 2400.0,
+          "last_ros_ms": 6550.0,
+          "next_ok_ros_ms": 7800.0
+        },
+        "tracker/UNAVAILABLE/当前上下文请求控制，但原租约门本次判定无有效租约；不推断锁闭唯一根因": {
+          "n": 3,
+          "first_ros_ms": 6550.0,
+          "last_ros_ms": 6550.0,
+          "next_ok_ros_ms": 7800.0
+        }
+      },
+      "ld_valid_degraded": 34,
+      "wall_step_ms": [
+        316,
+        50.08884,
+        105.64926,
+        2574.65828
+      ],
+      "max_gap": [
+        2574.658278,
+        50.0,
+        6550.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00592,
+          0.00592,
+          0.00592
+        ],
+        "move_base/CONTROL_CYCLE": [
+          34,
+          1.66398,
+          2.17345,
+          2.30661
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          34,
+          0.02679,
+          0.05061,
+          0.05849
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          34,
+          0.00135,
+          0.00222,
+          0.00286
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          34,
+          0.10911,
+          0.21141,
+          0.29807
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          34,
+          0.00053,
+          0.00132,
+          0.0024
+        ],
+        "WAIT_PLANNING_RESULT": [
+          34,
+          0.77039,
+          1.29524,
+          1.35421
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          34,
+          0.00051,
+          0.00092,
+          0.00107
+        ],
+        "CONSUME_GOAL_RESULT": [
+          34,
+          0.03074,
+          0.07407,
+          0.07951
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          34,
+          0.00032,
+          0.00053,
+          0.00053
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          34,
+          0.26506,
+          0.39853,
+          0.56825
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          34,
+          0.00055,
+          0.00134,
+          0.00382
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          34,
+          0.06814,
+          0.11879,
+          0.12512
+        ],
+        "DECIDER_CALL": [
+          34,
+          0.19331,
+          0.2632,
+          0.31342
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          34,
+          0.13173,
+          0.21529,
+          0.25903
+        ],
+        "gp/ROUTE_REQUEST": [
+          1,
+          0.82801,
+          0.82801,
+          0.82801
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          34,
+          0.55787,
+          0.84649,
+          1.57715
+        ],
+        "local_planner/PLANNING_INPUT": [
+          34,
+          0.52669,
+          0.94199,
+          0.99361
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          360,
+          0.03239,
+          0.05894,
+          463.46507
+        ],
+        "bridge": [
+          172,
+          0.23483,
+          0.4,
+          0.77291
+        ],
+        "cycle": [
+          172,
+          1.65037,
+          2.33116,
+          3.44994
+        ]
+      },
+      "id": "78e10f79d21f4afda8a3ba1c6470176b",
+      "events": [
+        [
+          2098009509884,
+          2550.0,
+          "feedback",
+          5
+        ],
+        [
+          2098009538756,
+          2550.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          2101023415020,
+          5550.0,
+          "injection",
+          "pause",
+          0.501687159575522,
+          0.7912041636882349
+        ],
+        [
+          2103525504407,
+          5550.0,
+          "resume"
+        ],
+        [
+          2115024603521,
+          16050.0,
+          "end",
+          1.00613382022275,
+          ""
+        ]
+      ],
+      "plan_status": {
+        "waiting": 51,
+        "valid": 271
+      },
+      "speed_max": 1.0997347966462259,
+      "tracker": {
+        "not_ready": 38,
+        "stale_state": 2,
+        "no_task_lease": 16,
+        "tracking": 266
+      },
+      "applied": 266,
+      "steps": 322,
+      "response": {
+        "stop_ms": 5750.0,
+        "stop_x": 0.8331524980353942,
+        "authorized_at_stop": true,
+        "commands": {
+          "0": 140
+        },
+        "zero_length_histogram": {},
+        "failed_control_codes": {}
+      }
+    },
+    "replace": {
+      "raw_sha256": "46c3b305058adc8501f753522e21d4b5628edd48021778c583f4a8286369c78e",
+      "samples": {
+        "clock": 218,
+        "tf": 216,
+        "applied": 216,
+        "control": 203,
+        "input": 88,
+        "result": 176,
+        "decision": 88,
+        "trajectory": 88,
+        "feedback": 1
+      },
+      "stage": {
+        "0": 88,
+        "1": 88
+      },
+      "result_errors": {
+        "0": 176
+      },
+      "curves": [
+        [
+          3550.0,
+          1102
+        ],
+        [
+          3800.0,
+          701
+        ],
+        [
+          3850.0,
+          902
+        ]
+      ],
+      "feedback": [
+        [
+          4850.0,
+          9
+        ]
+      ],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 17
+          },
+          "stationary": 10,
+          "last": "OK"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 17
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 17
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 21
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 17
+          },
+          "stationary": 19,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 17
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 16
+          },
+          "stationary": 0,
+          "last": "OK"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 21,
+          "first_ros_ms": 2000.0,
+          "last_ros_ms": 11950.0,
+          "next_ok_ros_ms": null
+        }
+      },
+      "ld_valid_degraded": 17,
+      "wall_step_ms": [
+        217,
+        49.98982,
+        82.61952,
+        130.64656
+      ],
+      "max_gap": [
+        130.64656,
+        50.0,
+        3950.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.005,
+          0.005,
+          0.005
+        ],
+        "move_base/CONTROL_CYCLE": [
+          17,
+          1.41582,
+          2.51646,
+          2.51646
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          17,
+          0.02242,
+          0.03618,
+          0.03618
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          17,
+          0.0012,
+          0.00173,
+          0.00173
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          17,
+          0.10351,
+          0.15601,
+          0.15601
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          17,
+          0.00054,
+          0.00493,
+          0.00493
+        ],
+        "WAIT_PLANNING_RESULT": [
+          17,
+          0.6534,
+          1.49776,
+          1.49776
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          17,
+          0.00055,
+          0.00153,
+          0.00153
+        ],
+        "CONSUME_GOAL_RESULT": [
+          17,
+          0.05597,
+          0.09157,
+          0.09157
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          17,
+          0.00031,
+          0.00046,
+          0.00046
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          17,
+          0.19314,
+          0.31914,
+          0.31914
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          17,
+          0.00048,
+          0.00108,
+          0.00108
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          17,
+          0.05683,
+          0.09471,
+          0.09471
+        ],
+        "DECIDER_CALL": [
+          17,
+          0.12381,
+          0.35675,
+          0.35675
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          17,
+          0.13044,
+          0.3249,
+          0.3249
+        ],
+        "gp/ROUTE_REQUEST": [
+          1,
+          0.74057,
+          0.74057,
+          0.74057
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          17,
+          0.47488,
+          1.03773,
+          1.03773
+        ],
+        "local_planner/PLANNING_INPUT": [
+          17,
+          0.48697,
+          1.27006,
+          1.27006
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          193,
+          0.02232,
+          0.0342,
+          394.51182
+        ],
+        "bridge": [
+          86,
+          0.18196,
+          0.31552,
+          0.36679
+        ],
+        "cycle": [
+          86,
+          1.40164,
+          2.04988,
+          2.53369
+        ]
+      },
+      "id": "b998260201f544638e07729458fc7a5a",
+      "events": [
+        [
+          1870532673563,
+          2600.0,
+          "feedback",
+          5
+        ],
+        [
+          1870532699621,
+          2600.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          1870625350804,
+          2700.0,
+          "request",
+          35.0
+        ],
+        [
+          1870626120591,
+          2700.0,
+          "replacement_accepted",
+          35.0,
+          true
+        ],
+        [
+          1870699467208,
+          2800.0,
+          "action_end",
+          6,
+          false,
+          "原生导航失败 (action status 6, feedback 5)"
+        ],
+        [
+          1870699601741,
+          2800.0,
+          "request",
+          45.0
+        ],
+        [
+          1870700684194,
+          2800.0,
+          "replacement_accepted",
+          45.0,
+          true
+        ],
+        [
+          1870799162530,
+          2850.0,
+          "replacement_result",
+          35.0,
+          6
+        ],
+        [
+          1878923120637,
+          11100.0,
+          "end",
+          0.0,
+          "原生导航失败 (action status 6, feedback 5)"
+        ]
+      ],
+      "plan_status": {
+        "waiting": 52,
+        "valid": 171
+      },
+      "speed_max": 0.03449583426117897,
+      "tracker": {
+        "not_ready": 39,
+        "no_task_lease": 15,
+        "tracking": 3,
+        "canceled": 166
+      },
+      "applied": 4,
+      "steps": 223
+    },
+    "slow": {
+      "raw_sha256": "d42d05aefa0759ae60c8cdfe2f0d09d3e07d2641c109a487750877b97ef8f276",
+      "samples": {
+        "clock": 344,
+        "tf": 342,
+        "applied": 341,
+        "control": 326,
+        "feedback": 1,
+        "input": 90,
+        "result": 180,
+        "decision": 90,
+        "trajectory": 89
+      },
+      "stage": {
+        "0": 90,
+        "1": 90
+      },
+      "result_errors": {
+        "0": 180
+      },
+      "curves": [
+        [
+          10550.0,
+          1102
+        ]
+      ],
+      "feedback": [
+        [
+          8600.0,
+          9
+        ]
+      ],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 7,
+            "FAULT": 1,
+            "OK": 16
+          },
+          "stationary": 12,
+          "last": "OK"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 32
+          },
+          "stationary": 17,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 32
+          },
+          "stationary": 16,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 36
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 8,
+            "OK": 24,
+            "DEGRADED": 4
+          },
+          "stationary": 33,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 32
+          },
+          "stationary": 17,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 8,
+            "DEGRADED": 11,
+            "OK": 14
+          },
+          "stationary": 0,
+          "last": "OK"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 36,
+          "first_ros_ms": 1950.0,
+          "last_ros_ms": 18350.0,
+          "next_ok_ros_ms": null
+        },
+        "tracker/TRAJECTORY_STALE/任务有许可但轨迹未通过原新鲜度门": {
+          "n": 11,
+          "first_ros_ms": 3750.0,
+          "last_ros_ms": 10250.0,
+          "next_ok_ros_ms": 12350.0
+        },
+        "gp/1001/路网地图服务调用失败": {
+          "n": 4,
+          "first_ros_ms": 8950.0,
+          "last_ros_ms": 10450.0,
+          "next_ok_ros_ms": 12600.0
+        },
+        "map_server/WORK_PROGRESS_STALE/真实调用/周期工作超过声明预算；心跳不证明计算进展": {
+          "n": 1,
+          "first_ros_ms": 9250.0,
+          "last_ros_ms": 9250.0,
+          "next_ok_ros_ms": 11450.0
+        }
+      },
+      "ld_valid_degraded": 18,
+      "wall_step_ms": [
+        343,
+        50.02484,
+        96.56861,
+        192.39571
+      ],
+      "max_gap": [
+        192.395711,
+        50.0,
+        10700.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00575,
+          0.00575,
+          0.00575
+        ],
+        "gp/ROUTE_REQUEST": [
+          2,
+          735.52136,
+          5001.51852,
+          5001.51852
+        ],
+        "move_base/CONTROL_CYCLE": [
+          18,
+          1.59519,
+          1.95548,
+          1.95548
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          18,
+          0.02444,
+          0.04362,
+          0.04362
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          18,
+          0.00117,
+          0.00226,
+          0.00226
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          18,
+          0.102,
+          0.18404,
+          0.18404
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          18,
+          0.00046,
+          0.00137,
+          0.00137
+        ],
+        "WAIT_PLANNING_RESULT": [
+          18,
+          0.67504,
+          1.07317,
+          1.07317
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          18,
+          0.00055,
+          0.00156,
+          0.00156
+        ],
+        "CONSUME_GOAL_RESULT": [
+          18,
+          0.04275,
+          0.0853,
+          0.0853
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          18,
+          0.00033,
+          0.00087,
+          0.00087
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          18,
+          0.25045,
+          0.57509,
+          0.57509
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          18,
+          0.00058,
+          0.00138,
+          0.00138
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          18,
+          0.07174,
+          0.11414,
+          0.11414
+        ],
+        "DECIDER_CALL": [
+          18,
+          0.1899,
+          0.25022,
+          0.25022
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          18,
+          0.13693,
+          0.19251,
+          0.19251
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          18,
+          0.49049,
+          0.69487,
+          0.69487
+        ],
+        "local_planner/PLANNING_INPUT": [
+          18,
+          0.45523,
+          0.69876,
+          0.69876
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          253,
+          0.02587,
+          0.03886,
+          1989.4037
+        ],
+        "bridge": [
+          90,
+          0.22368,
+          0.31913,
+          0.66428
+        ],
+        "cycle": [
+          90,
+          1.62797,
+          2.46968,
+          4.49477
+        ]
+      },
+      "id": "6dad1e94e0014fc5a2579ad23bb0c25c",
+      "events": [
+        [
+          1851009315401,
+          2000.0,
+          "map_pause",
+          73861
+        ],
+        [
+          1851625459818,
+          2600.0,
+          "feedback",
+          2
+        ],
+        [
+          1851625529516,
+          2600.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          1856606531252,
+          7600.0,
+          "feedback",
+          21
+        ],
+        [
+          1856606561692,
+          7600.0,
+          "action_end",
+          6,
+          false,
+          "全局规划未找到可行路线 (action status 6, feedback 21)"
+        ],
+        [
+          1857257117790,
+          8250.0,
+          "map_resume"
+        ],
+        [
+          1857257178932,
+          8250.0,
+          "retry"
+        ],
+        [
+          1857307483446,
+          8300.0,
+          "feedback",
+          null
+        ],
+        [
+          1857907557564,
+          8900.0,
+          "feedback",
+          2
+        ],
+        [
+          1857907583220,
+          8900.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          1858722278056,
+          9600.0,
+          "feedback",
+          5
+        ],
+        [
+          1867545106732,
+          17400.0,
+          "end",
+          1.0342994414619173,
+          ""
+        ]
+      ],
+      "plan_status": {
+        "waiting": 192,
+        "valid": 157
+      },
+      "speed_max": 1.0806853634538127,
+      "tracker": {
+        "not_ready": 39,
+        "stale_state": 1,
+        "no_task_lease": 25,
+        "stale_trajectory": 113,
+        "canceled": 14,
+        "tracking": 157
+      },
+      "applied": 156,
+      "steps": 349
+    },
+    "takeover": {
+      "raw_sha256": "529c0b4976186b35c010eb05122f299f5bd1968eeb13cf45207cb9b0700a21c5",
+      "samples": {
+        "clock": 316,
+        "tf": 314,
+        "applied": 314,
+        "control": 299,
+        "input": 136,
+        "result": 271,
+        "decision": 135,
+        "trajectory": 135
+      },
+      "stage": {
+        "0": 136,
+        "1": 135
+      },
+      "result_errors": {
+        "0": 271
+      },
+      "curves": [
+        [
+          3550.0,
+          1102
+        ]
+      ],
+      "feedback": [],
+      "health": {
+        "map_server": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 14
+          },
+          "stationary": 7,
+          "last": "OK"
+        },
+        "decider": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 26
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "move_base": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 27
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "local_decision": {
+          "status": {
+            "DEGRADED": 31
+          },
+          "stationary": 0,
+          "last": "DEGRADED"
+        },
+        "gp": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 27
+          },
+          "stationary": 29,
+          "last": "OK"
+        },
+        "local_planner": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 27
+          },
+          "stationary": 3,
+          "last": "OK"
+        },
+        "tracker": {
+          "status": {
+            "UNKNOWN": 4,
+            "OK": 26
+          },
+          "stationary": 0,
+          "last": "OK"
+        }
+      },
+      "issues": {
+        "local_decision/INPUT_UNAVAILABLE/vehicle_state missing or stale": {
+          "n": 31,
+          "first_ros_ms": 2000.0,
+          "last_ros_ms": 17000.0,
+          "next_ok_ros_ms": null
+        }
+      },
+      "ld_valid_degraded": 27,
+      "wall_step_ms": [
+        315,
+        50.01448,
+        92.07976,
+        137.46497
+      ],
+      "max_gap": [
+        137.464967,
+        50.0,
+        11250.0
+      ],
+      "clock_not_50ms": 0,
+      "timings_ms": {
+        "local_planner/INITIALIZATION": [
+          1,
+          0.00596,
+          0.00596,
+          0.00596
+        ],
+        "move_base/CONTROL_CYCLE": [
+          27,
+          1.56056,
+          2.2688,
+          2.47113
+        ],
+        "PREPARE_PLANNING_INPUT": [
+          27,
+          0.0227,
+          0.03159,
+          0.03518
+        ],
+        "WAIT_RESET_RESULT_MUTEX": [
+          27,
+          0.0012,
+          0.00187,
+          0.00191
+        ],
+        "PUBLISH_PLANNING_INPUT": [
+          27,
+          0.09775,
+          0.15319,
+          0.16398
+        ],
+        "WAIT_PLANNING_MUTEX": [
+          27,
+          0.00051,
+          0.00105,
+          0.00131
+        ],
+        "WAIT_PLANNING_RESULT": [
+          27,
+          0.71038,
+          1.003,
+          1.79458
+        ],
+        "WAIT_GOAL_RESULT_MUTEX": [
+          27,
+          0.00044,
+          0.00125,
+          0.0013
+        ],
+        "CONSUME_GOAL_RESULT": [
+          27,
+          0.02872,
+          0.08784,
+          0.10083
+        ],
+        "WAIT_RESULT_COPY_MUTEX": [
+          27,
+          0.00034,
+          0.00052,
+          0.00063
+        ],
+        "CONSUME_PLANNING_RESULT": [
+          27,
+          0.25815,
+          0.43813,
+          0.53115
+        ],
+        "WAIT_DECIDER_MUTEX": [
+          27,
+          0.00085,
+          0.00136,
+          0.00245
+        ],
+        "PREPARE_DECIDER_INPUT": [
+          27,
+          0.07027,
+          0.12258,
+          0.12501
+        ],
+        "DECIDER_CALL": [
+          27,
+          0.20652,
+          0.32941,
+          0.40548
+        ],
+        "PUBLISH_DECIDER_OUTPUT": [
+          27,
+          0.13631,
+          0.27016,
+          0.30304
+        ],
+        "gp/ROUTE_REQUEST": [
+          1,
+          0.80137,
+          0.80137,
+          0.80137
+        ],
+        "local_planner/CONTROL_COMPUTE": [
+          27,
+          0.52662,
+          0.85837,
+          0.98159
+        ],
+        "local_planner/PLANNING_INPUT": [
+          27,
+          0.50961,
+          0.71777,
+          0.78111
+        ]
+      },
+      "probe_ms": {
+        "pose_tf": [
+          292,
+          0.02513,
+          0.05092,
+          71.35005
+        ],
+        "bridge": [
+          136,
+          0.22868,
+          0.38278,
+          0.61708
+        ],
+        "cycle": [
+          136,
+          1.55072,
+          2.16049,
+          3.21512
+        ]
+      },
+      "id": "34a4ce01ff884490b144d6237bc4c3f7",
+      "events": [
+        [
+          2063584879696,
+          2600.0,
+          "feedback",
+          5
+        ],
+        [
+          2063584905013,
+          2600.0,
+          "accepted",
+          true,
+          [
+            55.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          2066501588965,
+          5550.0,
+          "injection",
+          "takeover",
+          0.5000069118104876,
+          0.7785748986876572
+        ],
+        [
+          2077002820242,
+          16050.0,
+          "end",
+          1.0080203089106352,
+          ""
+        ]
+      ],
+      "plan_status": {
+        "waiting": 52,
+        "valid": 270
+      },
+      "speed_max": 1.0979930370231157,
+      "tracker": {
+        "not_ready": 41,
+        "no_task_lease": 13,
+        "tracking": 256,
+        "trajectory_stop": 12
+      },
+      "applied": 269,
+      "steps": 322,
+      "response": {
+        "stop_ms": 5850.0,
+        "stop_x": 0.873697337944072,
+        "authorized_at_stop": true,
+        "commands": {
+          "0": 105
+        },
+        "zero_length_histogram": {
+          "299": 6
+        },
+        "failed_control_codes": {}
+      }
+    }
+  }
+}

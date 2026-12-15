@@ -24,6 +24,14 @@
 .map-interaction>.t100-tool {display:inline-grid;place-items:center;width:26px;height:25px;padding:0;font:17px/1 sans-serif;cursor:pointer}
 .t100-tool:hover,.t100-tool:focus-visible,.t100-tool[aria-expanded="true"]:not(.t100-fold) {color:#20c1ed;border-color:#2a91aa}
 .t100-tool:disabled {opacity:.45;cursor:default}
+/* Continue the native select / pan / rotate strip through the fourth tool. */
+.stage .map-interaction>.border.end {border-radius:0;border-right:1px solid #202020}
+#t100-waypoints {width:28px;height:24px;background:#111;color:#ffffffe6;border:0;border-radius:0 5px 5px 0}
+#t100-waypoints:hover {color:#01aac8}
+#t100-waypoints:focus-visible {outline:1px solid #01aac8;outline-offset:-2px}
+#t100-waypoints[aria-pressed="true"] {background:#181818;color:#01aac8}
+.map-interaction.t100-placing>.border.active {background:#111}
+.map-interaction.t100-placing>.border.active:not(:hover) {color:#ffffffe6}
 .stage .t100-fold {position:absolute;top:48%;z-index:10;width:17px;height:44px;font-size:18px;padding:0;cursor:pointer}
 .stage .t100-fold.left {left:0}.stage .t100-fold.right {right:0}
 #main.t100-fold-left>.left-bar,#main.t100-fold-right>.right-bar,#main.t100-fold-right>.chart-bar {display:none!important}

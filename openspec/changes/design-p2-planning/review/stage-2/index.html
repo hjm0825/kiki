@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>综合测试场 · TAD Sim / 节点二交互设计</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0c121b;--panel:#141e2a;--line:#293645;--sub:#a1b1c5;--hl:#47dfc3;--blue:#73baff;--amber:#ffc06b;--bad:#ff8585;--muted:#7e94a9;--side:clamp(305px,23vw,385px)}
+body{background:var(--bg);color:#edf5ff;font:14px/1.55 "Inter","Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin:0;font-variant-numeric:tabular-nums;overflow:hidden}
+button,select,input{font:inherit;color:inherit;background:#1c2937;border:1px solid #344456;border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap;transition:background .15s}button:hover,select:hover{background:#2c4051;border-color:#5c788f}button[disabled]{opacity:.48;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hl)}
+button,.flex,header,nav,.bar,.r,.split,.line,.tag,.mrow,.controls{display:flex;align-items:center;gap:9px}.split{justify-content:space-between}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}.bare,nav button,.mrow{background:transparent;border-color:transparent}.active,.active:hover{color:var(--hl);background:#193d3d;border-color:#28645f}.primary,.primary:hover{background:var(--hl);color:#092723;font-weight:650;border-color:transparent;justify-content:center}.primary:hover{filter:brightness(1.12)}.warning{background:#3d3022;color:var(--amber);border-color:#735131}.danger{background:#38252c;color:var(--bad);border-color:#65404b}
+a{color:var(--hl)}h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:17px}h3{font-size:14px}small,.small{color:var(--sub);font-size:12px}p{color:var(--sub);line-height:1.8;font-size:13px}.muted{color:var(--muted)}.teal{color:var(--hl)}.blue{color:var(--blue)}.gold{color:var(--amber)}.red{color:var(--bad)}.mono,time,.num{font-family:"SFMono-Regular",Consolas,"DejaVu Sans Mono",monospace;letter-spacing:-.25px}
+svg{display:block}.ico{width:17px;height:17px;flex:none}header{height:60px;background:#101822;border-bottom:1px solid var(--line);padding:0 22px;gap:22px}.logo{font:bold 19px Arial;letter-spacing:.4px}.logo svg{width:31px;height:31px;color:var(--hl)}nav{gap:5px;height:100%}nav button{border-radius:0;height:100%;padding:0 16px;color:var(--sub);border-width:0 0 2px;font-weight:500}nav button.sel{color:var(--hl);border-bottom-color:var(--hl);background:linear-gradient(transparent,#143130)}
+.tag{display:inline-flex;gap:6px;border-radius:4px;padding:3px 7px;font-size:12px;background:#253344;white-space:nowrap}.tag.gold{background:#392f24}.tag.teal{background:#153a38}.dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;flex:none}.bar{height:56px;padding:0 18px;background:#151f2b;border-bottom:1px solid #34414e;gap:12px}.bar select{border-color:transparent;background:#1c2b3b}.vr{width:1px;height:20px;background:#354455;margin:0 4px}.layout{display:grid;grid-template-columns:minmax(0,1fr) var(--side);height:calc(100vh - 116px)}.layout.closed{grid-template-columns:1fr}.closed aside{display:none}.left{display:flex;flex-direction:column;min-width:0;min-height:0}.map{position:relative;flex:1;min-height:0;overflow:hidden;background:#202e39;isolation:isolate}.world{width:100%;height:100%;position:absolute;inset:0}.glass{border:1px solid #465360;background:#0d1722ed;box-shadow:0 4px 15px #050b142e;border-radius:8px}.float{position:absolute;top:16px;left:16px}.badge{padding:9px 13px}.metrics{position:absolute;bottom:15px;left:16px;display:flex;align-items:center;padding:10px 0}.metrics>div{padding:0 17px;border-right:1px solid #33404d}.metrics>div:last-child{border:0}.num{font-size:22px;line-height:1.24}.metrics small{display:block;margin-bottom:2px}.tools{position:absolute;top:16px;right:15px;display:grid;gap:6px}.tools button{padding:9px;justify-content:center}.legend{position:absolute;right:16px;bottom:16px;padding:7px 12px;gap:14px;color:#d8e2ee;font-size:12px}.swatch{width:18px;height:3px;background:currentColor;display:inline-block}.layers{position:absolute;right:64px;top:16px;padding:14px;width:180px}.layers label{display:flex;gap:8px;align-items:center;padding:6px 0}input{accent-color:var(--hl);min-width:0}input[type=range]{width:100%;padding:0}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}.pad{padding:17px 19px}.section{padding:16px 19px;border-bottom:1px solid var(--line)}.stack{display:grid;align-content:start;gap:11px}.card.stack>.tabs{align-items:center}.card.stack .item{background:#192737}.gap{height:12px}.rail{height:5px;border-radius:5px;background:#2e3e51;overflow:hidden}.rail i{height:100%;background:var(--hl);display:block}.mrow{width:100%;border-radius:0;border-bottom:1px solid #24313e;padding:12px 0;text-align:left}.mrow b{font-weight:550;min-width:58px}.mrow span{font-size:13px}.mrow code{color:#91b1c9;font:12px monospace;width:32px}.mrow:hover{background:#1b2c3c}.note{padding:11px 13px;background:#1b2a39;border:1px solid #293c50;border-radius:7px}.note p{font-size:12px;margin-top:4px}
+.timeline{background:#111b27;border-top:1px solid #324456;padding:12px 20px 14px}.ticks{position:relative;height:86px;margin:4px 11px 0}.tick,.event{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}.tick{top:0}.event{bottom:0;padding:3px 7px;border-radius:4px;line-height:17px;font-size:12px}.plot{position:absolute;width:100%;height:40px;top:21px;cursor:crosshair}.cursor{position:absolute;top:18px;height:45px;border-left:2px solid #fff;pointer-events:none}.cursor:before{content:'';display:block;width:8px;height:8px;background:#fff;border-radius:100%;margin-left:-5px}.evidence{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:10px}.evidence div{padding:7px 10px;background:#1d2b3c;border-radius:5px;position:relative}.evidence div+div:before{content:'›';position:absolute;top:13px;left:-9px;color:#7196ad}.evidence span{display:block;font-size:13px}.line{justify-content:space-between;padding:6px 0;font-size:13px}.line>*:first-child{color:var(--sub)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields label,.label{font-size:12px;color:var(--sub);display:grid;gap:5px}.fields select,.fields input,.label select{width:100%;color:#f2f6fb;font-size:13px}.fields label{min-width:0}.shade{position:fixed;inset:0;background:#060c16a8;display:grid;place-items:center;z-index:20;padding:20px}.dialog{background:#172332;width:min(570px,98vw);border:1px solid #3a4c5f;border-radius:13px;box-shadow:0 24px 85px #02070eb0;max-height:93vh;overflow:auto}.dialog>.pad{padding:20px 24px}.dialog h2{font-size:19px}.foot{display:flex;gap:10px;justify-content:flex-end;padding-top:17px}.item{border:1px solid #32465b;border-radius:7px;padding:12px}.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 20px;z-index:40;border-color:var(--hl);max-width:86vw}.page{height:calc(100vh - 60px);overflow:auto;padding:22px 3vw 40px}.container{max-width:1500px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}.cols{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:16px 0}.mini{position:relative;height:clamp(150px,24vh,300px);overflow:hidden;background:#202e39}.mini .glass{position:absolute;left:11px;top:11px;padding:6px 12px}.table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}td,th{padding:10px 16px;border-bottom:1px solid var(--line)}th{color:var(--sub);background:#1a2735;font-weight:500}td button{padding:2px 7px;font-size:12px}.tabs{display:flex;gap:6px}.tabs button{padding:6px 11px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.head{margin-bottom:16px}.wide{width:100%;justify-content:center}#app{min-width:920px}.tag,.bar,header{flex-shrink:0}.scroll{overflow:auto}button b{font-weight:550}
+@media(max-height:820px){header{height:50px}.bar{height:48px}.layout{height:calc(100vh - 98px)}.page{height:calc(100vh - 50px);padding:16px 2vw}.section{padding:11px 15px}.mrow{padding:8px 0}.timeline{padding:8px 16px}.stack{gap:8px}.metrics{padding:7px 0}.num{font-size:19px}.evidence div{padding:4px 7px}.evidence{margin-top:6px}.mini{height:20vh}.gap{height:8px}}
+@media(max-width:1320px){header{gap:12px;padding:0 14px}nav button{padding:0 10px}.bar{gap:7px;padding:0 12px;font-size:13px}button,select{padding:6px 8px}.metrics>div{padding:0 11px}.legend{gap:8px}.page{padding:14px 2vw}.evidence{gap:10px}.evidence span{font-size:12px}.bar .optional,header .optional{display:none}}
+@media(max-width:1120px){.legend,.opt,nav svg{display:none}.bar{font-size:12px;gap:4px}header{gap:9px}nav button{padding:0 7px}.metrics{font-size:12px}.evidence div{padding:3px 5px}.evidence{gap:8px}.table td,.table th{padding:8px}.tag{font-size:11px}}
+@media(max-width:919px){body{overflow:auto}}
+select{appearance:none;-webkit-appearance:none;padding-right:29px;background-image:linear-gradient(45deg,transparent 50%,#9fb4c9 50%),linear-gradient(135deg,#9fb4c9 50%,transparent 50%)!important;background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+@media(max-height:760px){.mrow{padding:6px 0}.section{padding:9px 14px}.section .note{padding:8px 10px}.section .note p{line-height:1.55}.timeline .ticks{height:80px}.event{padding:2px 5px}.timeline .flex button{padding:5px 7px}.dialog .mini{height:132px}.dialog>.pad{padding:15px 20px}}
+</style><body><div id="app"></div><div id="modal"></div><div id="msg"></div>
+<script>
+const $=q=>document.querySelector(q), icons={
+logo:'M12 2 22 8 12 14 2 8Z M2 12l10 6 10-6M2 16l10 6 10-6',
+map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',edit:'M4 16 17 3l4 4L8 20l-6 2zM14 6l4 4M12 21h10',
+box:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',history:'M3 12a9 9 0 1 0 3-7L3 8M3 2v6h6M12 7v5l4 2',
+compare:'M3 3h7v18H3zM14 3h7v18h-7z',pause:'M8 5v14m8-14v14',play:'M6 3v18l15-9z',back:'M20 12H4m6-6-6 6 6 6',next:'M9 6l6 6-6 6',x:'M6 6l12 12M6 18 18 6',plus:'M12 4v16M4 12h16',minus:'M4 12h16',focus:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',alert:'M12 2 2 21h20zM12 9v4m0 4v.1',route:'M4 18v-6h15l-5 5M19 12l-5-5M4 12V6',car:'M4 11l2-6h12l2 6M3 11h18v7H3zM5 18v2m14-2v2M6 14h2m8 0h2',chart:'M3 18l6-8 4 4 8-10',panel:'M3 4h18v16H3zM14 4v16',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2',flag:'M5 22V4l7-2 7 3v9l-7-3-7 2',pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',check:'M4 12l6 6L21 5',gear:'M4 7h16M4 17h16M8 4v6m8 4v6'}
+function I(k){return k?'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>':''}
+const B=(n,a,c='',ic='',tip='')=>'<button class="'+c+'" onclick="'+a+'" '+(tip?'title="'+tip+'" aria-label="'+tip+'"':'')+'>'+I(ic)+n+'</button>', tag=(t,c='')=>'<span class="tag '+c+'">'+t+'</span>', line=(a,b,c='')=>'<div class="line"><span>'+a+'</span><span class="'+c+'">'+b+'</span></div>',sel=(list,v,a,title='切换选项')=>'<select aria-label="'+title+'" onchange="'+a+'">'+list.map((n,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+n+'</option>').join('')+'</select>',times=v=>'00:'+String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.floor(v%60)).padStart(2,'0')+'.'+Math.round(v*10)%10,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const names=['实况监控','场景编辑','运行组合','历史回放','评测对比'],scenes=['单静态障碍物','多静态障碍物','窄通道','动态交通','Traffic 授权','月台靠近','区域检测','持续阻塞','故障恢复'],presets=['绕行锥桶','连续绕行','入口会车','仓库口横穿','访问放行','月台限速','厂门侧方行人','道路封闭','定位切换超时']
+let page=0,s=3,t=24,world=false,nav=false,playing=false,zoom=1,collapsed=false,layerMenu=false,dev=false,evid=false,who=0,active=-1,alt=0,lock=0,traffic=false,tab=0,pair=0,rate=1,stopAt=0,selected=0,pc=[1,1,1],cc=[1,1,1],plugin=0,mode=0,weather=0,pending=[],logs=[],editX=740,editY=365,editObject=0,showObject=false,trafficHold=false,trigger=0,historyIndex=0
+const layers=['全局路线','局部轨迹','候选路径','车体扫掠','感知视野','冲突区域','分级防护','道路边界','最近净距'],on=[true,true,false,true,false,true,true,false,false],vers=['P1.0.0','P2.0.0','P2.1.0'],controls=['C1.0.0','C2.0.0','C2.1.0'],cars=['A · T100','B · T100','C · T100'],weatherList=['晴朗','小雨','浓雾']
+let toastId
+function toast(x){$('#msg').innerHTML='<div class="toast glass">'+x+'</div>';clearTimeout(toastId);toastId=setTimeout(()=>$('#msg').innerHTML='',3600)}
+function closeBox(){$('#modal').innerHTML=''}
+function dialog(n,h,f=''){playing=false;$('#modal').innerHTML='<div class="shade" onclick="if(event.target===this)closeBox()"><div role="dialog" aria-label="'+n.replace(/<[^>]+>/g,'')+'" class="dialog"><div class="section split"><h2>'+n+'</h2>'+B('','closeBox()','bare','x','关闭')+'</div><div class="pad stack">'+h+(f?'<div class="foot">'+f+'</div>':'')+'</div></div></div>'}
+document.onkeydown=e=>{if(e.key==='Escape'){closeBox();layerMenu=false;render()}}
+
+const rect=(x,y,w,h,f,r=0,o='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" rx="'+r+'" '+o+'/>',path=(d,c,w,a='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+a+'/>',g=(x,y,a,v)=>'<g transform="translate('+x+' '+y+') rotate('+a+')">'+v+'</g>',txt=(x,y,m,c='#dae4ee',fs=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+fs+'" font-weight="550" fill="'+c+'">'+m+'</text>'
+function label(x,y,m,c='#e5f1fa',w=m.length*14+25){return g(x,y,12,rect(-w/2,-14,w,28,'#101c29',5,'stroke="'+c+'" stroke-opacity=".53"')+txt(0,5,m,c,14))}
+function roof(x,y,w,h,m){return g(x,y,0,rect(10,14,w,h,'#0e161e99',4)+rect(0,6,w,h,'#172431',3)+rect(0,0,w,h,'url(#roof)',3,'stroke="#6b7f8e" stroke-width="3"')+rect(6,h/2-2,w-12,5,'#627380')+rep(Math.floor(w/86),i=>rect(17+i*86,h-38,49,19,'#273947',2)+rep(4,j=>rect(20+i*86+11*j,h-36,9,14,'#486378')))+txt(w/2,h/2-16,m,'#c0d1df',20)+rep(Math.floor(w/90),i=>rect(28+i*90,h+2,33,9,'#92a3aa')+rect(26+i*90,h+12,38,4,'url(#warn)')))}
+function car(x,y,rot,c,truck=false){return g(x,y,rot,rect(-25,-11,55,28,'#06121bb0',6)+rep(2,i=>rect(-18,12-i*28,10,5,'#0b1723',2)+rect(12,12-i*28,10,5,'#0b1723',2))+rect(-25,-14,50,28,c,5,'stroke="#101b21"')+rect(-20,-12,35,24,'#122330',4)+rect(truck?-4:-13,-10,truck?14:21,20,c,2)+path('M13 -10L16 0L13 10','#6691a6',2)+rect(22,-11,3,6,'#efffff',1)+rect(22,5,3,6,'#efffff',1)+(truck?rect(-21,-10,13,20,'#435865',2)+rect(-28,-3,10,6,'#8998a5',1)+rect(0,-5,8,10,'#faaf46',2):''))}
+const cone=(x,y)=>g(x,y,0,rect(-7,-7,14,14,'#101b24',2)+'<circle r="6" fill="#ff9457"/><circle r="3" fill="#fff2cc"/>')
+function road(x,y,a){return g(x,y,a,rep(2,i=>g(0,0,i*180,rect(112,-90,1100,180,'#394655')+path('M116 -81H1250M116 81H1250','#b2bbc2',2)+path('M107 0H1250','#d9b46b',3,'stroke-dasharray="26 14"')+path('M110 -6v-70','#c4cdd3',5)+rep(4,j=>g(225+j*225,-42,180,'<path d="M-20 -3h28v-7L25 0 8 10V3h-28z" fill="#a1adb7"/>')))))}
+function block(x,y,a){return g(x,y,a,rect(91,90,1200,580,'#81909a',35)+rect(94,93,1200,580,'#46545d',33)+rect(108,107,1200,580,'#213a39',24)+rect(124,125,1200,580,'#303e49',18)+rep(11,i=>g(152+i*73,110,0,'<circle cx="3" cy="5" r="13" fill="#14272d"/><circle r="12" fill="#2b554b"/><circle cx="-3" cy="-4" r="8" fill="#3a6a5a"/><circle cx="5" cy="1" r="6" fill="#315e4e"/>'))+rep(9,i=>path('M'+(145+i*42)+' 135v69h42v-69','#75828b',1.3)))}
+function place(){
+return '<defs><pattern id="roof" width="8" height="6" patternUnits="userSpaceOnUse">'+rect(0,0,8,6,'#475865')+rect(0,0,1,6,'#354653')+'</pattern><pattern id="warn" width="12" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">'+rect(0,0,12,8,'#26313a')+rect(0,0,6,8,'#d7aa51')+'</pattern><pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'+rect(0,0,3,10,'#f7a94755')+'</pattern><linearGradient id="view"><stop stop-color="#58e4cd" stop-opacity=".25"/><stop offset="1" stop-color="#58e4cd" stop-opacity=".03"/></linearGradient></defs>'+
+rect(-500,-500,2300,1600,'#394655')+road(670,265,0)+road(670,265,90)+block(670,265,0)+block(670,265,180)+g(670,265,0,'<g transform="scale(-1 1)">'+block(0,0,0)+'</g><g transform="scale(1 -1)">'+block(0,0,0)+'</g>')+
+rep(3,i=>g(670,265,90*i,rep(10,j=>rect(97,-73+j*15,25,8,'#b4bfc6'))))+
+roof(-160,-180,680,227,'01    转 运 仓')+roof(68,500,448,199,'02    装 卸 仓')+roof(813,488,520,260,'03')+roof(894,-212,420,256,'04')+
+rep(5,i=>car(170+i*44,98,90,['#748c9e','#c2cad0','#42678a','#546878','#c07554'][i]))+rep(3,i=>car(479-i*42,435,90,['#c7d4dd','#63788b','#36607d'][i]))+
+rep(4,i=>rect(823+i*46,66,39,66,'#1b2933',3)+rect(821+i*46,63,38,65,i%2?'#854e40':'#396583',2)+rep(6,j=>rect(823+i*46,66+j*10,34,2,'#ffffff25')))+
+rep(2,i=>rect(92+i*135,411,123,52,'#26343e',4)+rect(90+i*135,408,122,50,i?'#305473':'#754d43',3)+rep(15,j=>rect(94+i*135+8*j,411,2,43,'#ffffff20')))+
+rect(378,132,142,22,'url(#warn)',3)+label(411,93,'北仓 · 01 月台','#dae2ea',137)+label(221,505,'南仓 · 装卸区','#cbd7e2',122)+label(916,408,'B 区停车场','#cbd7e2',110)+
+txt(257,239,'东    环    路','#909fad',15)+g(605,51,90,txt(0,0,'仓 储 北 路','#99abbc',14))+car(958,222,180,'#b2c1cf')+car(74,222,180,'#92a7ba')
+}
+const ground=place()
+function pose(v=t){
+let d=v<=24?110+v*14:v<32?446+(v-24)*8:v<40?510:510+(v-40)*15
+if(s===7||s===8)d=446;if(s===2||s===6)d=Math.min(d,446);if(s===4&&!traffic)d=510
+if(s===4&&!traffic)d=Math.min(d,526)
+if(s===0||s===1)d=110+v*14;if(pauses[0]&&page!==3)d=stopAt
+return {x:d,y:s===0||s===1?310-55*Math.exp(-(((d-635)/86)**2)):310,fy:trafficHold?161:Math.max(-250,Math.min(920,161+(v-24)*14))}}
+function map(v=t,mini=false,base=false){
+let {x,y,fy}=pose(v),c='#44efd0',w='#ffb656',b='#7bb9ff',z=mini?1:zoom,roadPath='M-320 310H1500',other='M-100 310H490Q625 310 625 195V-400',bend='M-320 310H473C554 310 550 255 630 255S717 310 810 310H1550',route=s<2?bend:roadPath
+let body=ground+ (on[7]?path('M-100 187h1380M-100 345h1380','#a78dff',3,'stroke-dasharray="7 4"'):'')+
+(s===2?rep(10,i=>rect(540+i*35,251,32,14,'url(#warn)')+rect(540+i*35,340,32,14,'url(#warn)')):'')+
+(s===3&&on[5]?rect(587,193,166,152,'url(#cross)',10,'stroke="#ecaa54" stroke-width="2" stroke-dasharray="9 5"'):'')+
+(s===5?rect(590,340,400,41,'url(#warn)',2)+label(714,399,'月台边缘 · 0.42 m',w,162):'')+
+(s===6||s===4?rect(570,185,193,167,'#9879ff29',8,'stroke="#b89fff" stroke-dasharray="7 4" stroke-width="2"')+label(717,164,s===4?'T07 · 许可区':'厂门 · 检测区','#cfbfff',140):'')+
+(on[0]?path(route,'#6ba8fa30',17)+path(route,b,3,'stroke-dasharray="11 7"'):'')+
+(on[2]||s===7?path(other,'#c59afa',4,'stroke-dasharray="9 6"'):'')+
+(on[4]?g(x,y,0,'<path d="M0 0L280 -205Q405 0 280 205Z" fill="url(#view)" stroke="#50dec8" stroke-dasharray="7 5"/>'):'')+
+(on[3]?path(s<2?bend:s===7&&alt!==1?'M-100 310H505':route,'#41e4c422',40):'')+
+(on[1]?path(s<2?bend:'M-240 310H'+(s===3&&v<40?561:s===4&&!traffic?539:s===7||s===8?485:x+175),c,5,'stroke-linecap="round"'):'')+
+(s===3&&v<40?path('M561 275v66',w,5)+path('M625 '+fy+'V413',w,3,'stroke-dasharray="9 7"')+label(553,386,'让行点',w,79):'')+
+(s===0||s===1||s===7?rep(s===7?6:3,i=>cone(640,289+i*13))+(s!==0?rep(3,i=>cone(812,208+i*15)):'')+label(653,221,s===7?'R17 · 道路封闭':'静态障碍',w,148):'')+
+(s===6?g(650,330,0,rect(-10,-6,20,12,w,5)+'<circle r="6" fill="#ffdfb2"/>'):'')+
+(s===3?g(625,fy,90,rect(-33,-18,65,36,'none',4,'stroke="#ffc06b" stroke-width="2"')+car(0,0,0,'#ffac45',true)+path('M24 -9h19M24 9h19','#dadde3',3))+label(735,fy-8,'F02 · 叉车',w,106):'')+
+(on[6]?g(x,y,0,rep(4,i=>rect(-57+i*9,-45+i*8,169-i*35,90-i*16,['#54d7aa13','#f6ce5c10','#fd9a5211','#ff726b12'][i],12-i*2,'stroke="'+['#54d7aa','#f6ce5c','#fd9a52','#ff726b'][i]+'" stroke-opacity=".75" stroke-width="1.6"'))):'')+
+car(x,y,0,c,true)+label(x-14,y-77,'A  ·  T100',c,103)+path('M'+x+' '+(y-57)+'v19',c,1.4)+
+(on[8]?label(x+90,y-54,'净距 2.4 m',c,106):'')+
+(mode?car(712,70+v*3,270,b,true)+label(826,70+v*3,'B · T100',b,93):'')+(mode===2?car(175,310,0,b,true)+label(175,258,'C · T100',b,94):'')+
+(showObject||page===1?g(editX,editY,0,rect(-33,-25,66,50,'#70b9ff11',3,'stroke="#91ccff" stroke-dasharray="4 3" stroke-width="2"')+(editObject===0?rep(3,i=>cone(-18+18*i,0)):editObject===1?car(0,0,0,'#66acf5'):'<circle r="10" fill="#f5c379"/>'))+label(editX,editY-52,'E01 · '+(page===1?'预览':'已加入'),b,115):'')+
+(weather?rect(-300,-300,1900,1400,weather===2?'#c7d5dd66':'#4689ca22'):'')
+return '<svg class="world" viewBox="0 0 1080 550" preserveAspectRatio="xMidYMid slice" '+(page===1?'style="cursor:crosshair" onclick="moveHere(event)"':'')+'><g class="plane" transform="translate(540 275) scale('+z+') rotate(-12) translate(-540 -275)">'+body+'</g></svg>'}
+function moveHere(e){let p=e.currentTarget.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(e.currentTarget.querySelector('.plane').getScreenCTM().inverse());editX=Math.round(p.x);editY=Math.round(p.y);render()}
+
+const steps=[4,15,24,32,40,54], events=['任务生效','驶近路口','预测冲突','实测停稳','冲突解除','驶离路口'],details=[
+['锥桶 E01','左侧可行','向左绕行','净距 0.68 m','前进跟踪','1.20 m/s'],
+['错位障碍组','两侧受限','连续绕行','保持左偏','平稳回正','1.20 m/s'],
+['入口宽 3.4 m','会车冲突','入口等待','停车线前','保持制动','0.00 m/s'],
+['F02 横穿','路口让行','减速停车','目标 0 m/s','制动请求','1.60 m/s'],
+['进入 T07','缺本次许可','等待放行','停车点 S07','驻停','0.00 m/s'],
+['右侧月台','净距 0.42 m','限速靠近','上限 0.5 m/s','低速跟踪','0.50 m/s'],
+['厂门行人','检测区占用','禁止绕障','停车等待','保持制动','0.00 m/s'],
+['R17 封闭','原路不可用','申请改路','候选 R18','驻停待命','0.00 m/s'],
+['定位超时','位置不可信','独立锁定','撤销轨迹','停止回执','0.00 m/s']]
+function ix(){return Math.max(0,steps.filter(n=>t>=n).length-1)}
+function data(){
+ let d=details[s].slice(),i=ix()
+ if(s===3)d=[['任务 M08','通行有效','正常跟踪','路线 R17','前进','2.40 m/s'],['F02 接近','预测观测','保持车道','减速准备','前进','2.10 m/s'],details[3],['进入冲突区','让行未解除','等待横穿','零速保持','驻停确认','0.00 m/s'],['F02 已离开','复核通过','恢复行驶','新轨迹 #44','起步','0.85 m/s'],['路口已清空','限速 3 m/s','保持车道','轨迹 #56','前进','2.40 m/s']][i]
+ if(s===3&&trafficHold&&ix()>=2)d=['F02 已暂停','通行待核实','等待横穿','零速保持','驻停确认','0.00 m/s']
+ if(s===4&&traffic)d=['T07 已授权','访问 03','复核通行','新轨迹 #45','起步','0.50 m/s']
+ if(s===7&&alt)d[2]=alt===1?'已同意 · 复核中':'拒绝 · 等待原路'
+ if(lock)d=[lock===4?'急停触发':s===8?'定位超时':'出口遮挡','禁止起步',lock+' 级锁定','撤销轨迹','驻停确认','0.00 m/s']
+ if(waiting[who]&&world&&page!==3&&!lock)return [d[0],'用户暂停','停稳待核实','撤销轨迹','等待回执','—'];if(nav&&!lock&&page!==3)d=[d[0],'用户暂停','等待继续','目标 0 m/s','驻停确认','0.00 m/s']
+ if(who>0&&!nav&&!lock)d=['收到让行请求','A 车优先','路口外等待','速度上限 0','保持制动','0.00 m/s']
+ return d
+}
+function go(n){if(n===4){scene(3);mode=0;trafficHold=false}if(n===3)nav=false;else nav=!!pauses[who];closeBox();playing=false;layerMenu=false;page=n;active=-1;collapsed=false;evid=n===3;render()}
+function scene(n){s=n;t=24;alt=0;lock=n===8?3:0;traffic=false;nav=false;pauses.fill(false);waiting.fill(false);world=false;pending=[];playing=false;active=-1;who=0;logs=[];showObject=false;trafficHold=false;render()}
+function seek(n){if(world&&page===0)return toast('仿真已冻结');t=Math.round(Math.max(0,Math.min(60,n))*10)/10;render()}
+function jump(i){if(world&&page===0)return toast('仿真已冻结，可在历史回放查看其他时刻');playing=false;evid=true;seek(steps[i])}
+function play(){if(world&&page!==3)return toast("仿真已冻结，请先恢复仿真");if(t>=60)t=0;playing=!playing;render()}
+function freeze(){world=!world;if(!world)waiting.fill(false);render();toast(world?'世界、车辆与业务时间已冻结，冻结不证明停稳':nav?'世界已恢复 · 主车仍暂停':'世界已恢复 · 重新核验执行条件')}
+function pauseNav(){if(nav&&(world||lock))return toast(world?'请先恢复仿真，重新核验车辆状态':'独立锁定未解除');if(!nav&&!who)stopAt=pose().x;nav=!nav;pauses[who]=nav;waiting[who]=world&&nav;render();if(waiting[who])return toast('已登记导航暂停 · 仿真冻结，停稳证据待恢复后获取');toast(nav?'主车 '+cars[who][0]+' 已暂停 · 模拟停稳回执已到 · 世界不冻结':'已解除本次用户暂停，其他停因仍独立生效')}
+function render(){
+ $('#app').innerHTML='<header><div class="logo flex">'+I('logo')+'TAD SIM</div><div class="vr"></div><nav>'+names.map((n,i)=>B(n,'go('+i+')',page===i?'sel':'',['map','edit','box','history','compare'][i])).join('')+'</nav><div class="grow"></div>'+tag('设计预览 · 模拟数据','gold')+B(dev?'开发模式':'演示模式','dev=!dev;render()','bare','gear','切换开发与演示模式')+'</header>'+(page===4?report():page===2?config():main())
+}
+function main(){
+ let replay=page===3,ed=page===1,d=data(),paused=d[5].startsWith('0.00')
+ return '<div class="bar">'+I('map')+'<b>综合测试场</b><span class="muted">/</span>'+sel(scenes.map((x,i)=>'0'+(i+1)+'  '+x),s,'scene(+this.value)','场景预设')+'<div class="vr"></div>'+sel(cars.slice(0,mode+1),who,'switchCar(+this.value)','主车')+'<small class="optional">'+vers[pc[who]]+'　'+controls[cc[who]]+'</small><div class="grow"></div>'+
+ (replay?tag('回放 · 只读','blue')+B('录制列表','recordings()','','history'):ed?tag('编辑预览','teal')+B('返回实况','go(0)','','back'):
+ B(world?'恢复仿真':'暂停仿真','freeze()',world?'warning':'',world?'play':'pause')+B(nav?'继续导航':'暂停导航','pauseNav()',nav?'warning':'',nav?'play':'flag'))+
+ B('','collapsed=!collapsed;render()',collapsed?'active':'bare','panel','展开或折叠侧栏')+'</div><div class="layout '+(collapsed?'closed':'')+'"><div class="left"><div class="map">'+map()+
+ '<div class="float glass badge flex">'+(ed?I('edit'):'<span class="dot '+(world?'gold':'teal')+'"></span>')+'<b>'+(ed?'点击地图定位':replay?'回放定位':world?'仿真暂停':nav?'导航暂停':lock?'已锁定':paused?'停车等待':d[2])+'</b><span class="vr"></span>'+presets[s]+'<span class="vr opt"></span><span class="small opt">'+weatherList[weather]+'</span></div>'+
+ '<div class="tools">'+B('','layerMenu=!layerMenu;render()',layerMenu?'active':'glass','logo','图层')+B('','zoom=Math.min(1.75,zoom+.15);render()','glass','plus','放大')+B('','zoom=Math.max(.8,zoom-.15);render()','glass','minus','缩小')+B('','zoom=1;render()','glass','focus','复位视角')+'</div>'+
+ (layerMenu?'<div class="glass layers"><h3>地图图层</h3>'+layers.map((n,i)=>'<label><input type="checkbox" '+(on[i]?'checked':'')+' onchange="on['+i+']=this.checked;render()">'+n+'</label>').join('')+'</div>':'')+
+ '<div class="metrics glass">'+[['车速 · m/s',d[5].split(' ')[0]],['目标 · m/s',paused||nav||lock||s===3&&(ix()===2||ix()===3)?'0.00':d[5].split(' ')[0]],['净距 · m',s===5?'0.42':s===3&&ix()===3?'1.85':'2.40'],['规划 · ms',pc[who]===0?'—':'18.6']].map(([a,b],i)=>'<div><small>'+a+'</small><span class="num '+(i===0?'teal':'')+'">'+b+'</span></div>').join('')+'</div>'+
+ '<div class="legend glass flex">'+[['blue','全局路线'],['teal','局部轨迹'],['gold','冲突区']].map((x,i)=>on[[0,1,5][i]]?'<span class="swatch '+x[0]+'"></span>'+x[1]:'').join('')+'</div></div>'+timeline()+'</div><aside>'+(ed?editor():side(d,replay))+'</aside></div>'
+}
+function side(d,replay){
+ let obj=pc[who]===0,idx=ix(),rows=[['任务','转运任务 08',lock?'锁定':nav?'已暂停':'执行中','任务 M08 · 东门 → 北仓 → 月台，当前阶段为导航。'],['NAV','导航管理',lock?'已锁定':nav?'用户暂停':d[2],'任务阶段 02 · 实例 A03。暂停与独立锁定逐项解除。'],['GP','全局规划',alt===1?'复核 R18':s===7?'R17 受阻':'R17 已生效','基础图 V03 · 业务配置 V05 · 策略为综合最优。'],['LD','场景决策',d[1],'当前输入为 '+d[0]+'，约束叠加后取最严限制。'],['LP','局部规划',d[3],'标准驾驶 · 轨迹有效期 180 ms · 候选 3 条。'],['C','执行控制',d[4],'当前执行端 '+controls[cc[who]]+' · 车体反馈 '+d[5]+'。']]
+ let op=s===7?B('查看改路申请','routeDialog()','warning wide','route'):lock?B('查看锁定与恢复','faultDialog()','danger wide','alert'):s===4?B(traffic?'本次已放行 · 重置访问':'授权本次通行','traffic=!traffic;render()','primary wide','flag'):B('改路授权','routeDialog()','grow','route')+B('异常处置','faultDialog()','grow','alert')
+ return '<div class="section"><div class="split"><h2>'+cars[who]+'</h2>'+tag(replay?'录制回放':lock?'已锁定':nav?'已暂停':'导航阶段',lock?'red':'teal')+'</div><div class="gap"></div><div class="split"><small>东门　→　北仓 01 月台</small><b class="mono">'+Math.round(t*1.27)+'%</b></div><div class="rail" style="margin-top:8px"><i style="width:'+t*1.27+'%"></i></div></div>'+
+ '<div class="section"><div class="split"><h3>模块状态</h3>'+B('任务队列','queue()','bare small','next')+'</div>'+
+ rows.map(([k,n,v,ex],i)=>{let missing=obj&&[1,3,4].includes(i);return '<button class="mrow" onclick="active=active==='+i+'?-1:'+i+';render()"><code>'+k+'</code><b>'+n+'</b><span class="grow"></span><span class="'+(missing?'muted':lock?'red':i===3?'gold':i===5?'teal':'')+'">'+(missing?'证据不足':v)+'</span>'+I('next')+'</button>'+(active===i||dev?'<p class="note">'+(missing?'P1 未提供相应的 P2 事件，不能推断生效。':ex+'<br>模拟来源 · '+k+'　'+times(t)+'　'+(12+i*3)+' ms')+'</p>':'')}).join('')+'</div>'+
+ '<div class="section stack"><div class="split"><h3>当前决策</h3><small>事件 #0'+(idx+1)+'</small></div><div class="note"><b class="'+(lock?'red':'gold')+'">'+(obj?'旧版证据不足':d[0]+' · '+d[2])+'</b><p>'+(obj?'P1 缺失事件不使用 P2 数据补齐。':waiting[who]?'恢复世界后核验停稳，导航仍保持暂停。':nav?'等待用户继续，其他停因独立保留。':lock?'运动权限已撤销，独立锁定待解除。':s===3&&idx===2&&!trafficHold?'叉车预计 2.8 s 后进入冲突区，主车在让行点前停车。':'限制依据为'+d[1]+'，执行反馈为'+d[4]+'。')+'</p></div>'+
+ (replay?B('查看录制信息','recordings()','wide','history'): '<div class="flex">'+op+'</div>')+'</div>'+
+ '<div class="pad small">基础图 V03　·　业务配置 V05<br>观测来自仿真，F02 为脚本交通车。</div>'
+}
+function timeline(){
+ let list=s===3?events:['任务下发','接近区域',presets[s],'状态反馈','条件复核','结果记录'],d=data()
+ return '<div class="timeline"><div class="split"><div class="flex">'+B('','play()','active',playing?'pause':'play',playing?'暂停样例':'播放样例')+'<b class="mono">'+times(t)+'</b><small class="mono">/ 01:00.0</small><div class="vr"></div><b>决策时间线</b><small class="opt">点击事件查看证据</small></div><div class="flex">'+sel(['0.5 ×','1.0 ×','2.0 ×'],[.5,1,2].indexOf(rate),'rate=[.5,1,2][+this.value]','样例播放速度')+B(evid?'收起证据':'展开证据','evid=!evid;render()',evid?'active':'bare','chart')+'</div></div>'+
+ '<div class="ticks">'+rep(7,i=>'<span class="tick mono" style="left:'+i*100/6+'%">'+i*10+'s</span>')+
+ '<svg class="plot" viewBox="0 0 600 40" preserveAspectRatio="none" onclick="seek(60*(event.clientX-this.getBoundingClientRect().left)/this.getBoundingClientRect().width)">'+rep(31,i=>path('M'+(i*20)+' 0v40','#2e4154',.7))+
+ '<path fill="#47dfc31e" d="M0 33 Q20 5 60 5H145L240 16Q285 19 320 37H393Q428 8 460 7H600V40H0Z"/>'+path('M0 33 Q20 5 60 5H145L240 16Q285 19 320 37H393Q428 8 460 7H600','#4fceb9',1.7)+'</svg><div class="cursor" style="left:'+t*100/60+'%"></div>'+
+ list.map((m,i)=>'<button class="event '+(ix()===i?'active':'')+'" style="left:'+steps[i]*100/60+'%" onclick="jump('+i+')">'+m+'</button>').join('')+'</div>'+
+ (evid?'<div class="evidence">'+['输入变化','通行限制','行为','轨迹','控制','实速'].map((n,i)=>'<div><small>'+n+'</small><span>'+(pc[who]===0&&[1,2,3].includes(i)?'缺失':d[i])+'</span></div>').join('')+'</div>':'')+'</div>'
+}
+function switchCar(i){who=i;nav=page!==3&&!!pauses[i];render()}
+let pauses=[false,false,false],waiting=[false,false,false]
+function queue(){dialog('任务队列 · '+cars[who],['转运任务 08 · 北仓月台','定位切换 · 仓库入口','返程任务 09 · 东门'].map((n,i)=>'<div class="item split">'+n+tag(i?'排队中':lock?'锁定':nav?'暂停':'执行中',i?'':'teal')+'</div>').join('')+'<p>当前阶段完成并确认停稳后推进。暂停或锁定期间保留队列位置。</p>',B('关闭','closeBox()'))}
+function routeDialog(){if(s!==7){scene(7)} 
+ dialog('全局改路申请　'+tag('等待授权','gold'),'<p>东环路 R17 持续阻塞。当前任务 M08 保持停车，申请 #42 仅对应本次 R18 候选。</p><div class="mini card">'+map()+'</div><table class="table"><tr><th>路线</th><th>距离</th><th>预计时间</th><th>限制</th></tr><tr><td class="blue">R17 原路</td><td>186 m</td><td>缺少估计</td><td>封闭</td></tr><tr><td style="color:#c59afa">R18 北侧</td><td>242 m</td><td>106 s</td><td>待复核</td></tr></table><p>绕行增加 56 m。未操作或拒绝均不切换。授权后重新核验封路、通行权限、车体和其他停因。</p>',B('保持等待','closeBox()')+B('拒绝','decide(2)')+B('同意并复核','decide(1)','primary','check'))
+}
+function decide(a){closeBox();s=7;alt=a;render();toast(a===1?'已记录同意，R18 等待复核 · 未授予运动权':'已拒绝，R17 仍受阻 · 停车等待')}
+function faultDialog(k=lock||3){if(s!==8)scene(8);lock=k;render();
+ dialog('异常处置　'+tag(k===4?'四级 · 人工复位':'三级 · 待确认','red'),'<div class="tabs">'+B('三级 · 定位超时','faultDialog(3)',k===3?'active':'')+B('四级 · 紧急事件','faultDialog(4)',k===4?'active':'')+'</div><div class="note"><b class="red">'+(k===4?'实体急停信号触发':'仓库入口定位切换超时')+'</b><p>撤销自动运动许可，锁定整个任务队列。取消或重启不能清除锁定。</p></div>'+line('当前实速','0.00 m/s · 模拟停稳','teal')+line('自动控制权','已撤销','gold')+line('风险解除','待核验','gold')+line('恢复条件',k===4?'人工复位并重新评估任务':'定位恢复且本次用户确认')+'<p>此处预览独立异常样例。模拟风险解除后进入人工处理步骤。</p>',B('保持锁定','applyFault('+k+')')+B('模拟风险解除','recover('+k+')','primary'))
+}
+function applyFault(k){s=8;lock=k;closeBox();render()}
+function recover(k){applyFault(k);dialog('风险已解除 · 仍在锁定',line('停稳回执','已核实 · 模拟','teal')+line('风险复核','通过 · 模拟','teal')+'<p>本次操作仅解除该独立锁定。返回任务前须重新核验定位、执行权限和新轨迹。</p>',B('暂不处理','closeBox()')+B(k===4?'人工复位并重评':'确认本次恢复','lock=0;stopAt=446;nav=true;pauses[who]=true;closeBox();s=3;render();toast(\'锁定已解除 · 保持暂停，等待重新授权\')','primary'))}
+
+function editor(){
+let inputs=[['位置偏移','障碍物数量'],['错位间距','障碍物数量'],['入口宽度','通道长度'],['叉车速度','横穿时刻'],['许可区域','访问编号'],['月台净距','限速档位'],['检测距离','安全持续时间'],['封闭路段','触发时刻'],['超时预算','断流时长']][s]
+let vals=[['0.5 m','1'],['2 m','3'],['3.4 m','18 m'],['1.2 m/s','24 s'],['T07','03'],['0.42 m','低速'],['1.5 m','2 s'],['R17','24 s'],['3 s','5 s']][s]
+return '<div class="section stack"><div class="split"><h2>场景干预</h2>'+tag('预设 0'+(s+1),'teal')+'</div><h3>'+presets[s]+'</h3><div class="fields">'+inputs.map((n,i)=>'<label>'+n+'<input value="'+(pending[i]||vals[i])+'" onchange="pending['+i+']=this.value.replace(/[^A-Za-z0-9. /一-龥]/g,\'\')"></label>').join('')+'</div><label class="label">触发方式'+sel(['按相对距离 · 同条件','按世界时间 · 固定世界','立即应用'],trigger,'trigger=+this.value')+'</label><label class="label">原生天气'+sel(weatherList,weather,'weather=+this.value;render()')+'</label><small>路宽、车道与静态几何修改后需重载。</small></div>'+
+ '<div class="section stack"><div class="split"><b>现场对象 E01</b>'+tag('点击地图移动')+'</div><div class="tabs">'+['锥桶组','交通车','行人'].map((n,i)=>B(n,'editObject='+i+';render()',i===editObject?'active':'')).join('')+'</div>'+line('位置 · 场地坐标',editX+' , '+editY+'　示意')+'<div class="flex">'+B('放到主车处','editX=pose().x;editY=pose().y;render()','grow')+B('重置位置','editX=740;editY=365;render()')+'</div><p>应用时检查主车、周围实体及移动扫掠。此稿演示主车重叠拒绝。</p>'+B('预览应用结果','applyEdit()','primary wide','check')+'<div class="flex">'+B(trafficHold?'启动叉车':'暂停叉车','trafficHold=!trafficHold;render()','grow')+B('移除对象','showObject=false;go(0);toast(\'E01 已移除\')')+'</div></div>'+
+ '<div class="section"><b>事件记录</b><div class="gap"></div>'+(logs.join('')||'<p>本次预览尚未应用干预</p>')+'</div>'}
+function applyEdit(){
+ let p=pose(),bad=(Math.abs(editX-p.x)<62&&Math.abs(editY-p.y)<42)||(s===3&&Math.abs(editX-625)<54&&Math.abs(editY-p.fy)<60)
+ let result=bad?'拒绝 · 重叠，样本无效':'已加入 · 模拟回执'
+ logs.unshift(line(times(t),result,bad?'red':'teal'))
+ if(!bad)showObject=true;render()
+ dialog('干预结果',tag(result,bad?'red':'teal')+line('方式',['同条件触发','固定世界','立即'][trigger])+line('预览时刻',times(t))+line('生效时刻',bad?'未生效':times(t))+'<p>'+(bad?'保留原实体位置，不移动障碍物，不计为算法碰撞。':'已加入对象 E01。生效后如发生碰撞，计入安全评估。')+'</p>',B('返回编辑','closeBox()')+(bad?'':B('查看实况','go(0)','primary')))
+}
+function recordings(){
+ dialog('历史录制 · 综合测试场',['仓库口横穿','道路持续阻塞','定位切换失败','旧测试包 P2_Planning'].map((n,i)=>'<div class="item split"><div><b>'+n+'</b><p>R0'+(i+1)+'　'+(i===3?'原构建缺失 · 仅回看':vers[pc[who]]+' / '+controls[cc[who]])+'</p></div>'+B('回看','loadRun('+i+')','','history')+'</div>').join('')+'<p>录制为设计样例。实跑时须匹配完整构建、配置和插件。缺失原包时禁止静默替换重跑。</p>',B('关闭','closeBox()'))}
+function loadRun(i){closeBox();if(i===3)return dialog('旧测试包 P2_Planning',line('录制','R04 · 旧测试变体')+line('结果','证据不足')+line('原构建','缺失 · 不能重跑','gold')+'<p>保存原身份与已有帧。旧版本没有 NAV 事件，不能映射为 P2.0.0。</p>',B('返回列表','recordings()'));scene([3,7,8][i]);go(3)}
+function config(){
+ const ok=pc.every((p,i)=>i>mode||(p===0?cc[i]===0:cc[i]>0))
+ return '<div class="page"><div class="container"><div class="split head"><div><h1>运行组合</h1><p>综合测试场　/　基础图 V03　·　业务配置 V05　·　版本均为示例</p></div>'+B('预览组合','launchPreview()','primary','play')+'</div><div class="cols"><div class="card pad stack"><h2>主车与运行版本</h2><div class="tabs">'+['单车 + 脚本','双主车','三主车'].map((n,i)=>B(n,'mode='+i+';who=0;render()',mode===i?'active':'')).join('')+'</div>'+
+ rep(mode+1,i=>'<div class="item stack"><div class="split"><b>主车 '+cars[i]+'</b>'+tag((pc[i]===0?cc[i]===0:cc[i]>0)?'样例匹配':'协议不匹配',(pc[i]===0?cc[i]===0:cc[i]>0)?'teal':'red')+'</div><div class="fields"><label>规划版本'+sel(vers,pc[i],'pc['+i+']=+this.value;render()')+'</label><label>控制版本'+sel(controls,cc[i],'cc['+i+']=+this.value;render()')+'</label></div></div>')+'<div class="note"><div class="split"><b>场景收尾</b>'+tag('等待全部主车','teal')+'</div>'+line('先到车辆','停稳后继续占用场地')+line('提前终止','按车保留未完成原因')+'</div><p>每车独立选择完整版本、任务与控制权。F02 为脚本交通车，不参加主车统计。所有指定主车结束后再统一收尾。</p></div>'+
+ '<div class="card pad stack"><h2>算法与场景</h2><div class="fields"><label>主车 A · 局部规划'+sel(pc[0]===0?['P1 原算法']:['基准求解器','Lattice 候选','Hybrid A* 候选'],pc[0]===0?0:plugin,'plugin=+this.value;render()')+'</label><label>感知输入'+sel(['真值派生','加入感知噪声','模拟丢帧'],settings[0],'settings[0]=+this.value')+'</label><label>选路策略'+sel(['最短距离','最短时间','通行优先','综合最优','自定义'],settings[1],'settings[1]=+this.value;render()')+'</label><label>驾驶风格'+sel(['平稳','标准','效率'],settings[2],'settings[2]=+this.value')+'</label><label>超车策略'+sel(['保守','标准','效率'],settings[3],'settings[3]=+this.value')+'</label><label>场景预设'+sel(scenes,s,'scene(+this.value)')+'</label></div>'+
+ (settings[1]>=3?'<div class="note">距离 / 时间 / 通行权重　'+(settings[1]===4?'<div class="stats">'+weights.map((v,i)=>'<input type="number" min="0" value="'+v+'" onchange="weights['+i+']=Math.max(0,+this.value)">').join('')+'</div>':'1 / 1 / 1')+'<p>硬约束优先，缺失估计项单列。改变全局路线须重新授权。</p></div>':'')+
+ '<div class="split"><h3>发车前检查</h3>'+tag(ok?'模拟匹配':'阻止发车',ok?'teal':'red')+'</div><div>'+line('车型与挂载','T100 · 单车头')+line('运行身份',ok?'待启动后核对':'协议版本不一致',ok?'blue':'red')+line('固定放行注入','已关闭','teal')+'</div><p>候选插件与版本配对仅用于展示界面。真实组合必须核对构建、授权、参数与能力声明。</p></div></div></div></div>'}
+let settings=[0,3,1,1],weights=[1,1,1]
+function launchPreview(){if(pc.some((p,i)=>i<=mode&&(p===0?cc[i]!==0:cc[i]===0)))return toast('示例协议不匹配 · 禁止发车，不自动替换版本');who=0;go(0);toast('已载入示例组合 · 未启动仿真进程')}
+const metrics=[['安全性','最小净距','m',1.48,1.85,1.92,32],['任务能力','终点偏差','m',.26,.16,.12,54],['决策合理性','响应时间','s',.52,.38,.33,24],['通行效率','等待时间','s',6.4,8,7.1,40],['运动平顺性','峰值加加速度','m/s³',2.4,1.86,1.57,32],['系统性能','规划耗时 P95','ms',23.6,19.4,17.2,15]]
+function report(){
+ let [l,r]=[[0,1],[1,2],[0,2]][pair]
+ return '<div class="page"><div class="container"><div class="split wrap"><div><h1>评测对比</h1><p>综合测试场　/　仓库口横穿　·　同条件触发　·　仅为布局样例</p></div><div class="tabs">'+['六维对比','局部规划专项','批量回归'].map((n,i)=>B(n,'tab='+i+';render()',tab===i?'active':'')).join('')+'</div></div><div class="gap"></div><div class="flex wrap">'+sel(['架构迁移　P1.0.0 → P2.0.0','算法优化　P2.0.0 → P2.1.0','累计变化　P1.0.0 → P2.1.0'],pair,'pair=+this.value;render()')+tag('控制固定 · C1.0.0（假定已适配）')+tag('示意数值 · 未实跑','gold')+'<div class="grow"></div>'+B('对齐冲突帧','seek(24)','','focus')+'</div>'+
+ (tab===2?'<div class="gap"></div>'+table(['场景','样本数','结果','样本说明','证据'],scenes.map((n,i)=>[n,[12,8,12,9,4,4,5,6,4][i],tag(['提升','退化','未验证','条件不同','新增','不支持','未触发','干预被拒','缺失'][i],i===0?'teal':'gold'),['已对齐','换侧次数增加','缺少扫掠记录','触发距离不同','独立验收','组合缺能力','行人未进入','生成点重叠','反馈缺帧'][i],B('样例','scene('+i+');go(3)')])) :
+ '<div class="cols">'+[l,r].map((j,i)=>'<div class="mini card">'+map(i?t:Math.min(60,t+1.2),true)+'<div class="glass"><b class="'+(i?'teal':'blue')+'">'+vers[j]+'</b>　<time>'+times(i?t:t+1.2)+'</time></div></div>').join('')+'</div><div class="flex head">'+I('clock')+'<b>事件对齐</b><input class="grow" type="range" min="0" max="58" step=".1" value="'+t+'" onchange="seek(+this.value)"><time>'+times(t)+'</time>'+B('查看回放','scene(3);go(3)','','history')+'</div>'+
+ table(['维度','指标',vers[l],vers[r],'差值','示例门限','证据'],(tab===0?metrics:[['局部规划','场景通过','',1,1,1,54],['局部规划','最小净距','m',1.48,1.85,1.92,32],['局部规划','绕行距离','m',0,0,0,40],['局部规划','换侧次数','次',0,0,0,24],['局部规划','横向加速度峰值','m/s²',.28,.24,.23,15],metrics[5]]).map((a,i)=>{let diff=a[3+r]-a[3+l],good=(i===0||tab===1&&i===1)?diff>=0:diff<=0;return [a[0],a[1],a[3+l]+' '+a[2],a[3+r]+' '+a[2],'<span class="'+(good?'teal':'gold')+'">'+(diff>0?'+':'')+diff.toFixed(2)+'</span>','待标定',B('↗ '+a[6]+' s','scene(3);go(3);seek('+a[6]+')','bare teal')]})))+
+ '<div class="gap"></div><p>安全违规直接判失败。证据缺失、未触发或条件不同的样本不能计为通过。示例未验证版本兼容性或性能。</p></div></div>'
+}
+function table(h,rows){return '<div class="card scroll"><table class="table"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+setInterval(()=>{if(playing&&(!world||page===3)&&!document.hidden){if(t>=60)playing=false;else t=Math.round(Math.min(60,t+.2*rate)*10)/10;render()}},200)
+render()
+const jumpTo={edit:1,config:2,replay:3,compare:4}
+let key=location.hash.slice(1)
+if(Object.prototype.hasOwnProperty.call(jumpTo,key))go(jumpTo[key])
+if(key==='route')routeDialog()
+if(key==='fault')faultDialog()
+if(key==='evidence')jump(2)
+</script></body></html>

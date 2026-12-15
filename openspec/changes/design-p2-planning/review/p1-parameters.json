@@ -1,0 +1,80 @@
+{
+  "来源": "S/runs/基线-20261215/闭环/runs/<运行号>/planning-processes.json 的 argv 和最后一份参数文件",
+  "运行号": [
+    "0d4d23ce90114a0c8dd2d20f04ab1e95",
+    "6f985d96010040e384ea8d33dbfa9b07",
+    "7f007b24aaaa48b2a357352dbc98b2f5",
+    "c6a5e02fe800494bbaa1a4bca12879a7",
+    "e34f38927f78497eae73ad3581dfe2a9",
+    "f824039e79c048dcae9230367c2889ae"
+  ],
+  "六轮一致的启动参数": {
+    "local_path_planner": {
+      "顺序": [
+        "vehicle.yaml",
+        "gridmap_generator.yaml",
+        "lidar.yaml",
+        "control.yaml",
+        "planning.yaml"
+      ],
+      "覆盖": {
+        "control.max_steering": 0.4363323129985824,
+        "vehicle.base_link2back": 0.8194394243254929,
+        "vehicle.chassis_length": 2.58743936364802,
+        "vehicle.chassis_width": 1.426981312654612,
+        "vehicle.vehicle_length": 2.58743936364802,
+        "vehicle.vehicle_width": 1.426981312654612,
+        "vehicle.wheel_base": 1.1989967077011539
+      },
+      "覆盖文件SHA256": "469ede5fcd0069eccf0ab65f341611926030f579d3975701fdfc6c769affd39a"
+    },
+    "move_base": {
+      "顺序": [
+        "move_base_params.yaml",
+        "planning.yaml"
+      ],
+      "覆盖": {
+        "vehicle.chassis_length": 2.58743936364802,
+        "vehicle.chassis_width": 1.426981312654612,
+        "vehicle.front_overhang": 0.5690032316213731,
+        "vehicle.rear_overhang": 0.8194394243254929,
+        "vehicle.wheel_base": 1.1989967077011539
+      },
+      "覆盖文件SHA256": "d7209e36c6665d646673ee5c88b0825093e3a3229b7e8136010d0c700635ed11"
+    }
+  },
+  "以下为另行复核的独立启动": "新构建 P1 LP，采用相同启动参数。下列为程序原始日志节选。每次启动观察 2 s 后发 SIGINT，timeout 退出码均为 124，无车辆任务。",
+  "默认": [
+    "I1215 15:15:06.343369 447872 local_path_planner.cpp:516] === 调试使能参数: debug_enable_1=0, debug_enable_2=0 ===",
+    "I1215 15:15:06.354395 447872 local_path_planner.cpp:1216] pp-controller: new left 1.163491",
+    "I1215 15:15:06.354411 447872 local_path_planner.cpp:1217] pp-controller: new right 1.163491",
+    "I1215 15:15:06.354671 447872 local_path_planner.cpp:1286] [STOP_DISTANCE_CONFIG] yaml_value=8.000 m, ignore_topic_override=false",
+    "I1215 15:15:06.359853 447872 local_path_planner.cpp:1375] [local_decision_adapter] subscribed: /local_decision/local_decision_frame, qos=best_effort, callback_group=dedicated",
+    "I1215 15:15:06.359899 447872 local_path_planner.cpp:1377] [NARROW_CONFIG] timeout=0.5 projection=5 heading=0.52 lateral=5 cycle_jump=0.2 blend(entry/hold/exit)=0/0/4 min_exit=1 vehicle_to_centerline=0.8 max_exit_curvature=0.5 confirm(enter/exit)=2/5 stop(invalid/timeout)=1/1 allow_reverse=0",
+    "I1215 15:15:06.359935 447872 local_path_planner.cpp:1416] [DYNAMIC_CONFIG] topic=/local_planner/dynamic_decision_trajectory, decision_topic=/local_decision/local_decision_frame, preview_margin=2, history_distance=2, rate=20, timeout=0.5, stamp_cache=32",
+    "I1215 15:15:06.359975 447872 main.cpp:72] LocalPathPlanner node started, waiting for move_base connections...",
+    "[INFO] [1797318908.282722180] [rclcpp]: signal_handler(SIGINT/SIGTERM)",
+    "[ERROR] [1797318908.284127703] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid"
+  ],
+  "vehicle.trailer_width:=2.4": [
+    "I1215 15:15:08.485330 447931 local_path_planner.cpp:1216] pp-controller: new left 1.163491",
+    "I1215 15:15:08.485348 447931 local_path_planner.cpp:1217] pp-controller: new right 1.163491",
+    "I1215 15:15:08.491148 447931 main.cpp:72] LocalPathPlanner node started, waiting for move_base connections...",
+    "[INFO] [1797318910.416435456] [rclcpp]: signal_handler(SIGINT/SIGTERM)",
+    "[ERROR] [1797318910.417691609] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid"
+  ],
+  "trailer.trailer_width:=2.4": [
+    "I1215 15:15:10.617185 448000 local_path_planner.cpp:1216] pp-controller: new left 1.650000",
+    "I1215 15:15:10.617208 448000 local_path_planner.cpp:1217] pp-controller: new right 1.650000",
+    "I1215 15:15:10.622799 448000 main.cpp:72] LocalPathPlanner node started, waiting for move_base connections...",
+    "[INFO] [1797318912.549922615] [rclcpp]: signal_handler(SIGINT/SIGTERM)",
+    "[ERROR] [1797318912.551254554] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid"
+  ],
+  "trailer.trailer_width:=0.4": [
+    "I1215 15:15:12.749217 448060 local_path_planner.cpp:1216] pp-controller: new left 1.163491",
+    "I1215 15:15:12.749233 448060 local_path_planner.cpp:1217] pp-controller: new right 1.163491",
+    "I1215 15:15:12.754777 448060 main.cpp:72] LocalPathPlanner node started, waiting for move_base connections...",
+    "[INFO] [1797318914.680980475] [rclcpp]: signal_handler(SIGINT/SIGTERM)",
+    "[ERROR] [1797318914.682667336] [HeartBeatPub]: [HeartBeatPub] Send failed: uninitialized or ROS2 invalid"
+  ]
+}
