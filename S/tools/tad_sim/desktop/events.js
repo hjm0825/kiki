@@ -3,13 +3,14 @@ window.t100Events=(()=>{
   const entries=Object.entries,keys=Object.keys,copy=v=>JSON.parse(JSON.stringify(v))
   const kinds={time:'仿真时间',distance:'相对距离',line:'经过触发线',region:'进出区域',speed:'车辆速度',
     state:'车辆状态',complete:'事件完成',manual:'人工触发',all:'全部满足',any:'任一满足'}
-  const operations={add:'放置路障',move:'移动路障',remove:'撤除路障',velocity:'脚本调速',permit:'区域许可'}
+  const operations={add:'放置路障',move:'移动路障',remove:'撤除路障',velocity:'脚本调速',permit:'区域许可',perception:'感知干预'}
   const actors={ego:'主车',vehicle:'车辆',pedestrian:'行人',static:'静物'}
   const element=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n}
   const fresh=(type='time')=>({type,...({time:{ms:1000},state:{hold_ms:3000,value:.05},
     distance:{value:15,points:[]},region:{edge:'enter',points:[]},speed:{value:1,compare:'ge'},
     complete:{event:''},line:{points:[]},all:{items:[]},any:{items:[]}}[type]||{})})
   const command=(op,id=1)=>op==='permit'?{op,target:'',mode:'once'}:op==='velocity'?{op,actor:null,speed:1.5}:
+    op==='perception'?{op,ego:'Ego_001',action:'interrupt'}:
     {op,id,...(op==='remove'?{}:{x:0,y:0,yaw:0}),...(op==='add'?{length:2,width:2,height:1}:{})}
   const action=()=>({command:command('add')})
   function unique(obj,prefix){let i=1;while(Object.hasOwn(obj,prefix+i))i++;return prefix+i}
@@ -284,6 +285,28 @@ window.t100Events=(()=>{
           if(cmd.metadata?.expires_ms!=null)field('过期仿真 ms','expires_ms',cmd.metadata.expires_ms,v=>cmd.metadata.expires_ms=v)
         }
         aside.append(element('small','P1 仅识别区域编号。访问与有效期由 S 记录。完成表示发送流程结束。'))
+      }else if(cmd.op==='perception'){
+        field('Ego_001 感知','action',cmd.action,action=>{
+          a.command={...command('perception'),action}
+          if(action==='perturb')a.command.values={miss_rate:1}
+        },{interrupt:'断流',recover:'恢复场景配置',perturb:'模拟扰动'})
+        if(cmd.action==='perturb'){
+          toggle('指定对象漏检',cmd.target_id!=null,v=>{
+            if(v){cmd.target_id=1;cmd.values={miss_rate:1}}else delete cmd.target_id
+          })
+          if(cmd.target_id!=null)field('完整对象编号','target_id',cmd.target_id,v=>cmd.target_id=v)
+          for(const [k,name] of entries({miss_rate:'漏检率 0–1',noise_m:'位置标准差 m',false_rate:'误检率 0–1',
+            delay_ms:'感知延迟 ms',seed:'随机种子'})){
+            if(cmd.target_id!=null&&!['miss_rate','seed'].includes(k))continue
+            toggle(name, k in cmd.values,v=>{if(v)cmd.values[k]=0;else delete cmd.values[k]})
+            if(k in cmd.values)field(name,k,cmd.values[k],v=>cmd.values[k]=v)
+          }
+        }
+        if(cmd.action!=='recover'){
+          toggle('按更新周期恢复',cmd.frames!=null,v=>{if(v)cmd.frames=1;else delete cmd.frames})
+          if(cmd.frames!=null)field('更新周期数','frames',cmd.frames,v=>cmd.frames=v)
+        }
+        aside.append(element('small','完成表示 S 已应用配置。实际采样、交付与算法接收分别核对。'))
       }else if(cmd.op==='velocity'){
         chooseActor(cmd)
         field('脚本速度 m/s','speed',cmd.speed,v=>cmd.speed=v)

@@ -88,6 +88,58 @@ window.t100Modules = (() => {
     },'sensor-accept')
     actions.append(accept)
   }
+  function weatherDialog(initial,submit){
+    const {body,actions,status,close}=popup('场景天气 · 确定后请保存主车配置')
+    const cfg=JSON.parse(JSON.stringify(initial))
+    const flags=row()
+    for(const [k,name] of Object.entries({visual:'视觉',perception:'感知',physics:'车辆物理',algorithm:'P1 输入'})){
+      const label=field('label',name),el=field('input')
+      el.type='checkbox';el.id='weather-'+k;el.checked=cfg.effects[k]
+      el.onchange=()=>cfg.effects[k]=el.checked
+      label.prepend(el);flags.append(label)
+    }
+    const override=field('input')
+    override.type='checkbox';override.id='weather-override';override.checked=cfg.override_file
+    override.onchange=()=>cfg.override_file=override.checked
+    const choice=field('label','已有原生天气文件时，仅覆盖运行副本（保留原文件）')
+    choice.prepend(override)
+    body.append(flags,row(choice),field('p','各项独立。原生渲染无反馈，视觉仅供二维模拟预览。P1 输入会隔离默认天气。模型未经标定，附着系数为推算值。'))
+    const inputs=[]
+    function group(title,model,fields){
+      const grid=field('div','','sensor-fields')
+      for(const [key,name] of Object.entries(fields)){
+        const label=field('label',name),el=field('input')
+        el.type='number';el.step='any';el.id='weather-'+key;el.value=model[key]
+        inputs.push(()=>{
+          if(!Number.isFinite(el.valueAsNumber))throw Error(name+' 需要数字')
+          model[key]=el.valueAsNumber
+        })
+        label.append(el);grid.append(label)
+      }
+      body.append(field('strong',title),grid)
+    }
+    group('原生初值 · 白昼',cfg.initial,{rain_mmh:'降雨 mm/h',visibility_m:'能见度 m',sun_lux:'光照 lx'})
+    group('线性模型 v1 · 以下前四项为降雨达到参考值时的参数',cfg.model,
+      {full_rain_mmh:'参考降雨 mm/h',range_ratio:'距离倍率',noise_m:'附加标准差 m',miss_rate:'附加漏检率',
+        dry_mu:'无雨附着系数',wet_mu:'参考雨量附着系数'})
+    const points=field('textarea')
+    points.rows=4;points.id='weather-timeline';points.style.width='100%'
+    points.value=cfg.timeline.map(({at_ms,values:v,duration_ms})=>[at_ms,v.rain_mmh,v.visibility_m,v.sun_lux,duration_ms||0].join(', ')).join('\n')
+    body.append(field('strong','原生定时切换 · 每行依次填仿真毫秒、降雨、能见度、光照、渐变毫秒'),points,
+      field('small','例如 4000, 30, 120, 5000, 10000。时间为 50 ms 的整数倍。原生生效以消息回读为准。'))
+    actions.append(button('确定',async()=>{
+      try{
+        inputs.forEach(read=>read())
+        cfg.timeline=points.value.split('\n').filter(s=>s.trim()).map(line=>{
+          const cols=line.split(',').map(s=>s.trim())
+          if(cols.length!==5||cols.some(s=>!s||!Number.isFinite(Number(s))))throw Error('每行需要五个数字，用英文逗号分隔')
+          const [at_ms,rain_mmh,visibility_m,sun_lux,duration_ms]=cols.map(Number)
+          return {at_ms,duration_ms,values:{rain_mmh,visibility_m,sun_lux}}
+        })
+        await submit(cfg);close()
+      }catch(e){status.textContent=e.message}
+    },'weather-accept'))
+  }
   function info(title,content){
     const box=popup(title)
     box.body.append(field('pre',content))
@@ -373,6 +425,8 @@ window.t100Modules = (() => {
       content.append(row(field('b',modes[config.observation.mode]),button('感知配置',()=>
         observation('当前主车 · '+active.name+' · 确定后请保存主车配置',config.observation,
           observation=>update({...changes,observation})),'sensor-edit')))
+      content.append(row(field('b',config.weather.initial.rain_mmh+' mm/h'),button('场景天气',()=>
+        weatherDialog(config.weather,weather=>update({...changes,weather})),'weather-edit')))
     }
     current={
       save:guard(()=>update(changes,'save')),

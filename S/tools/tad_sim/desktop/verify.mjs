@@ -1107,11 +1107,48 @@ try{
     assert.equal(frames[4050]['a:动作2'],'已完成')
     assert(Object.values(frames[950]).every(v=>!v))
     await mouseClick(q('#t100-event-panel #close'))
-  }else if(['drive','zone-drive','event-drive','pause-drive','temporary-drive','intervention-drive'].includes(action)){
+  }else if(action==='weather-current'){
+    const id=await evaluate(q('#t100-status')+'.dataset.runId')
+    assert.equal(id,arg)
+    await weatherSample(id)
+  }else if(['drive','zone-drive','event-drive','pause-drive','temporary-drive','intervention-drive','sensor-drive','weather-drive'].includes(action)){
     await openScene(arg)
-    if(['temporary-drive','intervention-drive'].includes(action)){
+    if(action==='weather-drive')await dismissSaved()
+    if(['temporary-drive','intervention-drive','sensor-drive','weather-drive'].includes(action)){
       await wait('!Array.from(document.querySelectorAll(".el-overlay-dialog")).some(n=>n.offsetWidth)',30000)
       await new Promise(r=>setTimeout(r,850))
+    }
+    if(action==='weather-drive'){
+      await openAlgorithms()
+      await click(q('#weather-edit'))
+      for(const k of ['visual','perception','physics','algorithm','override']){
+        if(!await evaluate(q('#weather-'+k)+'.checked'))await click(q('#weather-'+k))
+      }
+      await fill(q('#weather-timeline'),'4500,30,120,5000,1000')
+      await screenshot('场景天气')
+      await click(q('#weather-accept'))
+      await wait('!'+q('#weather-accept'))
+      await persist()
+      await closeConfig()
+      const cfg=(await sceneVersion()).weather
+      assert(Object.values(cfg.effects).every(Boolean))
+      assert.equal(cfg.timeline[0].duration_ms,1000)
+    }
+    if(action==='sensor-drive'){
+      await openAlgorithms()
+      await click(q('#sensor-edit'))
+      await set(q('#sensor-mode'),'simulated')
+      await fill(q('#sensor-front_m'),'20')
+      await fill(q('#sensor-seed'),'17')
+      await screenshot('主车感知配置')
+      await click(q('#sensor-accept'))
+      await wait('!'+q('#sensor-accept'))
+      await persist()
+      await closeConfig()
+      const observation=(await sceneVersion()).observation
+      assert.equal(observation.mode,'simulated')
+      assert.equal(observation.front_m,20)
+      assert.equal(observation.seed,17)
     }
     if(!(await sceneVersion()).selected.planning){
       await openAlgorithms()
@@ -1127,8 +1164,44 @@ try{
     await mouseClick(q('#t100-nav-goal'));await mouseClick(q('#t100-record'));await mouseClick(q('#t100-confirm-goal'))
     if(await evaluate('!!'+q('#t100-save-now')))await mouseClick(q('#t100-save-now'))
     const id=await wait(q('#t100-status')+'.dataset.sampleMs && '+q('#t100-status')+'.dataset.runId',120000)
-    await wait('Number('+q('#t100-status')+'.dataset.sampleMs)>1500')
-    if(action==='intervention-drive'){
+    await wait('Number('+q('#t100-status')+'.dataset.sampleMs)>1500',120000)
+    if(action==='weather-drive'){
+      await weatherSample(id)
+    }else if(action==='sensor-drive'){
+      const f='t100Navigation.current().frame',s=f+'.observation'
+      await wait('t100Navigation.current().sample_ms>5000 && '+f+'.navigation.active',30000)
+      await mouseClick(q('#player-controls-pause'))
+      await wait('t100Native.desktop.phase==="paused"')
+      const initial=await evaluate(f+'.sdk_ms')
+      await mouseClick(q('#t100-intervene'))
+      await click(find('#t100-intervention summary','场景对象'))
+      await click(find('#t100-intervention summary','环境与感知'))
+      const inject=async key=>{
+        await click(q('#iv-'+key))
+        await wait('t100Navigation.previews().length===1')
+        await mouseClick(q('#t100-single-step'))
+        await wait('t100Native.desktop.phase==="paused" && t100Navigation.previews().length===0')
+      }
+      await inject('relative')
+      await wait(s+'.state==="observed"')
+      const visible=await evaluate(s+'.capture.ids')
+      assert(visible.length)
+      await inject('interrupt')
+      await wait(s+'.state==="interrupted"')
+      await screenshot('感知断流')
+      await inject('recover')
+      await wait(s+'.recovered_delivery_ms==='+String(initial+150))
+      assert.deepEqual(await evaluate(s+'.capture.ids'),visible)
+      await fill(q('#iv-miss_rate'),'1')
+      await inject('perturb')
+      await wait(s+'.state==="empty" && '+s+'.override.command.values.miss_rate===1')
+      assert.deepEqual(await evaluate(s+'.capture.missed'),visible)
+      await screenshot('感知漏检')
+      const history=await evaluate(q('#iv-history')+'.innerText')
+      assert.equal(await evaluate(f+'.sdk_ms'),initial+200)
+      await evaluate('t100Navigation.stop()')
+      await record({id,initial,history,visible,config:config.observation})
+    }else if(action==='intervention-drive'){
       const f='t100Navigation.current().frame',ms='t100Navigation.current().sample_ms'
       const iv=k=>q('#iv-'+k)
       const use=async key=>{
@@ -1480,3 +1553,18 @@ with tempfile.TemporaryDirectory() as tmp:
   }else throw Error('未知验收动作 '+action)
 }catch(e){console.error(e.message,JSON.stringify(await status().catch(()=>null)));process.exitCode=1}
 finally{ws.close()}
+
+async function weatherSample(id){
+  const f='t100Navigation.current().frame',w=f+'.weather'
+  await wait('t100Navigation.current().sample_ms>6000 && '+w+'.current?.values.rain_mmh===30',30000)
+  if(await evaluate('t100Native.desktop.phase!=="paused"'))await mouseClick(q('#player-controls-pause'))
+  await wait('t100Native.desktop.phase==="paused"')
+  await wait(q('#t100-weather-view')+'?.innerText.includes("30.00 mm/h")')
+  const sample=await evaluate('({time:'+f+'.sdk_ms,weather:'+w+',sensor:'+f+'.observation.capture.weather})')
+  assert.equal(sample.sensor.front_m,12.5)
+  assert.equal(sample.weather.applied_motion.mu,.25)
+  assert.equal(sample.weather.algorithm.message.weather_type,2)
+  await screenshot('天气联动')
+  await evaluate('t100Navigation.stop()')
+  await record({id,sample})
+}

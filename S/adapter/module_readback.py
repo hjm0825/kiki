@@ -48,6 +48,17 @@ def readback(runtime):
         member = runtime.binding[role]
         registration = json.loads((run/(role+'-registration.json')).read_bytes())
         processes = check_processes(runtime.root, role, member, registration)
+        if role=='planning' and runtime.binding.get('weather',{}).get('effects',{}).get('algorithm'):
+            from .launch_parameters import WEATHER_REMAP, WEATHER_TOPIC
+            remapped = [p['entry'] for p in processes if WEATHER_REMAP in p['argv']]
+            readers = runtime.node.get_subscriptions_info_by_topic(WEATHER_TOPIC)
+            writers = runtime.node.get_publishers_info_by_topic(WEATHER_TOPIC)
+            if (len(remapped)!=1 or not remapped[0].endswith('/local_decision_node')
+                    or [r.node_name for r in readers]!=['local_decision_node']
+                    or [w.node_name for w in writers]!=['tad_t100_runtime']
+                    or any(r.node_name=='local_decision_node' for r in
+                           runtime.node.get_subscriptions_info_by_topic('/environment/context'))):
+                raise ValueError('LD 天气输入未隔离或发布来源冲突')
         (run/(role+'-processes.json')).write_text(json.dumps(processes, ensure_ascii=False))
         if member['values'].keys() & expected.keys():
             raise ValueError('模块覆盖了任务注入参数或其他模块的参数')

@@ -29,6 +29,26 @@ def exercise():
     from adapter.sensor_config import factory
     from adapter.adapter_core import Pose2D
     from adapter.observation import Sensor
+    from adapter.weather import factory as weather_config,Weather
+    from types import SimpleNamespace
+
+    def brake_distance(wet):
+        runtime = sdk.TadRosRuntime.__new__(sdk.TadRosRuntime)
+        runtime.state = sdk.State(0.,0.,0.,1.5)
+        import yaml
+        runtime.spec = yaml.safe_load((Path(__file__).resolve().parents[2]/'vehicle/t100.yaml').read_text())
+        cfg = weather_config()
+        cfg['effects']['physics'] = True
+        runtime.weather = Weather(cfg)
+        status = runtime.weather.step(0,dict(quality='valid',values=dict(cfg['initial'],rain_mmh=30 if wet else 0)))
+        assert status['applied_motion'] is None
+        cmd = SimpleNamespace(brake=1.,throttle=0.,steer=0.)
+        for _ in range(20):
+            runtime._advance(cmd,.05)
+        assert runtime.state.speed==0
+        return runtime.state.x
+    assert brake_distance(False)==pytest.approx(.375)
+    assert brake_distance(True)==pytest.approx(1.5**2/(2*.25*9.80665))
 
     def publish(mode, x, **changes):
         runtime = sdk.TadRosRuntime.__new__(sdk.TadRosRuntime)

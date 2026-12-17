@@ -207,6 +207,28 @@ def materialize(scene, destination, manifest, profile=None):
                 if source.is_dir() and not target.exists():
                     shutil.copytree(source, target)
     planner = doc.find('planner')
+    weather = manifest.get('binding',{}).get('weather')
+    if weather:
+        from adapter.weather import factory,write_native
+        original = (doc.findtext('environment') or '').strip()
+        if original and not weather['override_file']:
+            if weather != factory():
+                raise ValueError('场景已有原生天气文件，请在场景天气中勾选仅覆盖运行副本并保存')
+            manifest['weather_source'] = 'original'
+        else:
+            if original:
+                manifest['original_weather'] = dict(file=original,sha256=hashlib.sha256(
+                    (path.parent/original).read_bytes()).hexdigest())
+            ref = doc.find('environment')
+            if ref is None:
+                ref = ET.SubElement(doc.getroot(),'environment')
+            ref.text = 's-weather.xml'
+            index = 0
+            while (path.parent/ref.text).exists():
+                index += 1
+                ref.text = f's-weather-{index}.xml'
+            write_native(path.parent/ref.text, weather)
+            manifest['weather_source'] = 'generated'
     goal = manifest['snapshot'].get('goal_wgs84')
     geometry = manifest['snapshot'].get('ego_geometry')
     if geometry:

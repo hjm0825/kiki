@@ -38,7 +38,7 @@ def probe(control,events=False,permits=False,observation=False):
     objects=dict(start=dict(kind='start',pose=[10,0,0]),goal=dict(kind='goal',pose=[30,0,0]))
     if observation:
         from observation_probe import probe as observe
-        return observe(control,objects,original)
+        return observe(control,objects,original,observation)
     if permits:
         objects['goal']['pose'][0]=37
     a,b=[call('new_scene',2,name=k,objects=objects) for k in ('甲','乙')]

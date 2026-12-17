@@ -3,7 +3,7 @@ import uuid
 from timing import archived, wait_until
 
 
-def probe(control, objects, site):
+def probe(control, objects, site, mode):
     def create(name):
         body = dict(action='new_scene', name=name, map_id='yard', revision=2, objects=objects,
                     request_id=uuid.uuid4().hex)
@@ -27,6 +27,16 @@ def probe(control, objects, site):
               event(900,'move',2,22.,4.)]
     control.scene_config(dict(args,action='save',revision=1,defaults_revision=1,request_id='save',
                               changes={},barriers=events))
+    if mode=='faults':
+        def trigger(t, action, **kw):
+            return dict(condition=dict(type='time',ms=t),actions=dict(setup=dict(
+                command=dict(op='perception',ego='Ego_001',action=action,**kw))))
+        program = dict(lag=trigger(1100,'perturb',values=dict(delay_ms=100,seed=17,noise_m=.05,false_rate=1.)),
+                       miss=trigger(1400,'perturb',values=dict(miss_rate=1.),frames=2),
+                       cut=trigger(1650,'interrupt',frames=3))
+        result=control.scene_config(dict(action='save_elements',scene_id=args['scene_id'],revision=0,
+            bundle=site.bundle.identity,draft=dict(events=program)))
+        assert not result['issues'],result['issues']
     token = uuid.uuid4().hex
     control.prepare_v2(dict(mode='manual',request_id=token,scene_id=args['scene_id'],revision=2))
     job = control.sessions[token]
@@ -40,6 +50,19 @@ def probe(control, objects, site):
     run = control.recorded_run(token)
     assert run.manifest['binding']['observation'] == profile
     frames = archived(run.path)
+    if mode=='faults':
+        logs = {int(t):frame['observation'] for t,frame in frames.items()}
+        assert all(logs[t]['state']=='pending' for t in (1100,1150))
+        assert logs[1200]['sample_ms']==1100 and len(logs[1200]['objects'])==3
+        assert logs[1400]['state']==logs[1450]['state']=='empty'
+        assert logs[1450]['discarded']==[dict(ms=1350,reason='late')]
+        assert logs[1500]['recovered_delivery_ms']==1500
+        for t in (1650,1700,1750):
+            assert logs[t]['state']=='interrupted' and 'cdr_zlib' not in logs[t]
+        assert logs[1800]['recovered_delivery_ms']==1800
+        return dict(token=token,snapshot=run.manifest['snapshot']['scene_digest'],steps=len(frames),
+                    samples={t:{k:v for k,v in log.items() if k!='cdr_zlib'} for t,log in logs.items()
+                             if 1100<=t<=1800})
     a,b = (1<<30)+1,(1<<30)+2
     evidence = {}
     for t, frame in frames.items():

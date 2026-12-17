@@ -137,13 +137,25 @@ class ModuleRegistry:
             if len(previous) != 2 or previous[1] != ['Scene', 99999, 0] or previous[0][2] != 1:
                 raise ValueError('无法确认原调度选择')
             original = dict(groups=previous, members=self._members(db, previous[0][1]))
+            owned = {}
+            if manifest.get('binding', {}).get('weather'):
+                row = db.execute("SELECT exec_period,response_time,auto_launch,so_path,bin_path,init_args "
+                                 "FROM module_config WHERE name='Enviroment'").fetchone()
+                library = self.root/'vendor/tadsim-1.0.0/opt/tadsim/resources/app/service/envpb/libenvpb.so'
+                if (not row or row[:3] != (50,50,1) or not row[3] or Path(row[3]).resolve()!=library.resolve()
+                        or row[4] or row[5]):
+                    raise ValueError('原生天气模块入口或周期不符')
+                before, = db.execute('SELECT modules FROM module_scheme WHERE id=99999').fetchone()
+                if 'Enviroment:50' not in before.splitlines() or 'Traffic:50' not in before.splitlines():
+                    raise ValueError('原生场景模块与天气配置冲突')
+                owned['scene'] = before
             set_ego_scheme(db, target)
             current = [['Ego_001', target, 1], ['Scene', 99999, 0]]
             if self._groups(db) != current:
                 raise ValueError('未能切换调度选择')
             db.execute('INSERT INTO s_ego_owner VALUES(1,?,?,?)',
                        (manifest['request_id'], json.dumps(original),
-                        json.dumps(dict(groups=current, members=encoded))))
+                        json.dumps(dict(groups=current, members=encoded, **owned))))
 
     def check_owner(self, token, restore=False):
         with self.connection() as db:
@@ -154,6 +166,9 @@ class ModuleRegistry:
             previous, target = map(json.loads, row)
             if self._groups(db) != target['groups']:
                 raise ValueError('运行中调度选择被其他操作改变')
+            if 'scene' in target:
+                if db.execute('SELECT modules FROM module_scheme WHERE id=99999').fetchone() != (target['scene'],):
+                    raise ValueError('运行中原生场景模块被其他操作改变')
             if not restore:
                 if self._members(db, target['groups'][0][1]) != target['members']:
                     raise ValueError('加载期间调度成员已变化')

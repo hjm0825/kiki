@@ -8,6 +8,7 @@ window.t100Intervention=(()=>{
   const live=()=>!window.t100Native.desktop.history&&['running','paused'].includes(phase())&&frame()?.world
   const types={static:'路障',vehicle:'车辆',pedestrian:'行人'}
   const labels={add:'添加',script:'调整脚本',move:'移动',remove:'删除'}
+  const channel=c=>c.op==='perception'?({interrupt:'感知断流',recover:'恢复感知',perturb:'模拟扰动'}[c.action]):null
   const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text??'';return n}
   const local=(o,u,v)=>[o.x+Math.cos(o.yaw)*u-Math.sin(o.yaw)*v,o.y+Math.sin(o.yaw)*u+Math.cos(o.yaw)*v]
   const inverse=(o,x,y)=>[(x-o.x)*Math.cos(o.yaw)+(y-o.y)*Math.sin(o.yaw),(y-o.y)*Math.cos(o.yaw)-(x-o.x)*Math.sin(o.yaw)]
@@ -262,7 +263,10 @@ window.t100Intervention=(()=>{
       <details><summary>交通控制</summary><select id="iv-objects"></select><div id="iv-target"></div><small>启动与调速沿原脚本剩余路线执行。到站后须另设路线。</small></details>
       <details><summary>场景事件与 Traffic 放行</summary><select id="iv-events"></select><div id="iv-commands"></div>
         <textarea id="iv-patch" aria-label="冻结事件修改" rows="5"></textarea></details>
-      <details><summary>环境与感知</summary><small>当前运行暂无天气调整、感知故障注入回执。</small></details>
+      <details><summary>环境与感知</summary>
+        <output id="iv-sample"></output><div id="iv-sensor"></div>
+        <small>周期数为 0 时持续至恢复。指定对象仅影响该对象漏检，使用完整编号。恢复后核对首次新观测。</small>
+        <div id="iv-inject"></div></details>
       <details><summary>算法调试</summary><div id="iv-params"><select id="iv-key"></select>
         <small id="iv-info"></small><input aria-label="参数目标值" id="iv-value"></div></details>
       <details><summary>改路与异常</summary><small>实况 · 冻结 P1 缺候选授权、三级确认与四级复位回执。模拟演示独立于运行，不向主车发送指令。</small><div id="iv-demo"></div></details>
@@ -295,12 +299,34 @@ window.t100Intervention=(()=>{
     button(get('iv-commands'),'手动触发',()=>submit({trigger:events.value}))
     button(get('iv-commands'),'查看执行节点',()=>document.querySelector('#t100-event-trace').click())
     button(events.parentNode,'冻结修改未触发事件',()=>submit({event_edit:JSON.parse(get('iv-patch').value)}))
+    const sensor=get('iv-sensor')
+    for(const [k,label] of Object.entries({frames:'更新周期数',delay_ms:'延迟 ms',noise_m:'标准差 m',
+      miss_rate:'漏检率 0–1',false_rate:'误检率 0–1',seed:'随机种子',target_id:'对象编号（可空）'})){
+      const line=el('label',label),n=el('input')
+      n.type='number';n.step='any';n.id='iv-'+k
+      if(k!=='target_id')n.value=k==='seed'?frame().observation.seed:0
+      line.append(n);sensor.append(line)
+    }
+    for(const action of ['perturb','interrupt','recover']){
+      const base={op:'perception',ego:'Ego_001',action}
+      button(get('iv-inject'),channel(base),()=>{
+        const command={...base}
+        if(action!=='recover'&&val('frames'))command.frames=val('frames')
+        if(action==='perturb'){
+          const keys=['miss_rate','seed']
+          if(get('iv-target_id').value)command.target_id=val('target_id')
+          else keys.push('delay_ms','noise_m','false_rate')
+          command.values=Object.fromEntries(keys.map(k=>[k,val(k)]))
+        }
+        return submit({command})
+      },action)
+    }
     configure()
     button(get('iv-export'),'将所选操作转为事件',()=>{
       check()
-      const rows=nav().interventions().filter(i=>['barrier','script_actor'].includes(i.action)&&
+      const rows=nav().interventions().filter(i=>['barrier','script_actor','perception'].includes(i.action)&&
         selected.has(i.data.event)&&i.data.effective_ms!=null).map(i=>i.data)
-      if(!rows.length)throw Error('请勾选已生效的对象操作')
+      if(!rows.length)throw Error('请勾选已生效的操作')
       const snap=nav().record().snapshot
       window.t100Events.transfer({rows,run:session,bundle:snap.bundle_id,scene:snap.scene_name})
       show('已选 '+rows.length+' 条。停止后在原场景或同图另存副本点「事件 → 导入干预」，调整后主动保存。')
@@ -329,6 +355,11 @@ window.t100Intervention=(()=>{
     const area=bounds?.width>=210?bounds:stage().getBoundingClientRect()
     Object.assign(panel.style,{left:area.left+'px',top:area.top+'px',width:Math.min(area.width,282)+'px',height:area.height+'px'})
     const f=frame(),sel=get('iv-objects')
+    const s=f.observation
+    if(s)get('iv-sample').textContent='S · '+({observed:'有目标',empty:'空观测',pending:'等待交付',
+      expired:'已过期',interrupted:'断流',between_samples:'采样间隔'}[s.state])+
+      ' · 采样 '+(s.sample_ms??'—')+' / 交付 '+(s.delivered_ms??'—')+' ms'+
+      (s.override?' · '+channel(s.override.command)+' '+s.override.effective_ms+' ms 起':'')
     list(sel,f.objects.map(a=>[String(a.id),(a.source||'Traffic')+' · '+types[a.kind]+' '+(a.script_id??a.native_id??a.id)+(a.created_ms!=null?' · '+a.created_ms+' ms':'')]))
     if(!sel.value)get('iv-target').replaceChildren()
     list(get('iv-events'),Object.keys(definitions()).map(k=>[k,k]))
@@ -347,6 +378,7 @@ window.t100Intervention=(()=>{
         else if(r.undo)detail='撤销冻结申请 '+r.undo
         else if(r.trigger)detail='已请求触发 '+r.trigger+' · 结果见执行节点'
         else if(r.event_edit)detail='修改事件 '+Object.keys(r.event_edit).join('、')
+        else if(c&&channel(c))detail=channel(c)+' · '+(r.error||'S 已应用配置')
         else if(c)detail=labels[c.op]+types[c.kind||'static']+' '+c.id+' · '+
           (r.error?'拒绝 · '+r.error:'已生效')+(m?' · 间距 '+m.projected_gap_m.toFixed(3)+' / 净距 '+m.clearance_m.toFixed(3)+' m':'')
         const line=el('div',ms+' ms · '+(detail||'未执行'))
@@ -358,7 +390,7 @@ window.t100Intervention=(()=>{
         }
         return line
       })
-      for(const r of nav().previews())nodes.push(el('div','冻结预览 · '+(r.command?labels[r.command.op]+types[r.command.kind||'static']+' '+r.command.id:r.tune?.key||r.navigation||r.trigger||'修改事件')))
+      for(const r of nav().previews())nodes.push(el('div','冻结预览 · '+(r.command?channel(r.command)||labels[r.command.op]+types[r.command.kind||'static']+' '+r.command.id:r.tune?.key||r.navigation||r.trigger||'修改事件')))
       get('iv-history').replaceChildren(...nodes.reverse(),...log.map(v=>el('div',v)))
     }
     draw()

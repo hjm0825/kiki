@@ -7,7 +7,7 @@ import sqlite3
 from copy import deepcopy
 
 from release_store import identity, verify
-from adapter import sensor_config
+from adapter import sensor_config, weather
 
 ROLES = ('planning', 'control')
 INITIAL = dict(planning='P1.0.0', control='C1.0.0')
@@ -67,9 +67,14 @@ class EgoConfig:
                    (scene_key(scene_id, 'Ego_001'), 1, encode(config)))
 
     def edit(self, config, defaults, changes, *, global_edit=False):
-        if not isinstance(changes, dict) or changes.keys() - {*ROLES, 'observation'}:
+        if not isinstance(changes, dict) or changes.keys() - {*ROLES, 'observation','weather'}:
             raise ValueError('未知主车模块类别')
         for role, patch in changes.items():
+            if role == 'weather':
+                if global_edit:
+                    raise ValueError('天气仅能保存至场景')
+                config[role] = weather.validate(patch)
+                continue
             if role == 'observation':
                 config[role] = sensor_config.validate(patch)
                 continue
@@ -183,6 +188,8 @@ class EgoConfig:
             if 'observation' not in config:
                 # Configs predating sensors use the shipped profile, never subsequent user edits.
                 config['observation'] = sensor_config.factory()
+            if not global_edit:
+                config.setdefault('weather',weather.factory())
             if action in ('save', 'preview', 'batch'):
                 self.edit(config, defaults, body['changes'], global_edit=global_edit)
             elif 'changes' in body:

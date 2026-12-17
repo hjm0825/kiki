@@ -2,8 +2,9 @@
 from hashlib import sha256
 import json
 from pathlib import Path
-import sqlite3
 import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from history import RecordedRun
 
 
 def check(out):
@@ -13,9 +14,9 @@ def check(out):
     mode='expired' if expired else 'permits'
     token=result[mode]['token']
     path=out/'S/runs/tad-sim/runs'/token
-    with sqlite3.connect(f'file:{path}/history.db?mode=ro',uri=True) as db:
-        frames={int(t):json.loads(raw) for t,raw in db.execute('select t,data from frames order by t')}
-        events=[json.loads(raw) for raw, in db.execute('select data from events order by rowid')]
+    run = RecordedRun(path)
+    frames = {int(f['sim_ms']):f for f in run.frames()}
+    events = run.events
     assert list(frames)==list(range(0,len(frames)*50,50))
     assert all(f['traffic_input_source']=='scene' and not f['fixed_inputs'] for f in frames.values())
     topic,service=[json.loads((path/file).read_bytes()) for file in ('map-readback.json','route-map-service.json')]

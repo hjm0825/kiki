@@ -76,7 +76,7 @@ window.t100Workspace = (() => {
     playerVisible=active
     if(active){connectCamera();return}
     releaseCamera?.();releaseCamera=null;resizeObserver?.disconnect();cameraHost=null
-    latest=null;closeStates();window.t100Events.closeTrace();window.t100Intervention.close()
+    latest=null;showWeather();closeStates();window.t100Events.closeTrace();window.t100Intervention.close()
   }
 
   const finite=v=>typeof v==='number'&&Number.isFinite(v)
@@ -114,6 +114,16 @@ window.t100Workspace = (() => {
     else rows.push(['目标点 · 地图坐标',o.goalLocal.slice(0,2).map(v=>fmt(v,'m')).join(', ')])
     if(o.reason)rows.push(['控制状态',String(o.reason).includes('cross-track error exceeds')?
       '横向偏差超过 0.5 m，保护制动':o.reason])
+    if(o.id==='ego'&&f.weather){
+      const w=f.weather,v=w.current?.values
+      rows.push(['天气来源',w.current?.source||'未知 · '+w.native.quality],
+        ['原生降雨',fmt(w.native.values?.rain_mmh,'mm/h')+' · '+w.native.quality],
+        ['当前降雨',fmt(v?.rain_mmh,'mm/h')],['能见度',fmt(v?.visibility_m,'m')],
+        ['附着推算',fmt(w.current?.mu,'')+' · 未标定'],
+        ['感知距离倍率',w.perception?fmt(w.perception.range_ratio,'倍'):'未应用'],
+        ['纵向加速度上限',w.applied_motion?fmt(w.applied_motion.longitudinal_limit_mps2,'m/s²'):'原车模型'],
+        ['算法天气',w.effects.algorithm?'S 发送于 '+w.algorithm.sent_ms+' ms · 无逐帧回执':'P1 默认输入'])
+    }
     readings.replaceChildren(...rows.flatMap(([key,value])=>[element('dt','',key),element('dd','',value)]))
   }
   function toggleStates(){
@@ -125,8 +135,27 @@ window.t100Workspace = (() => {
     document.querySelector('#t100-vehicle-states').setAttribute('aria-expanded','true')
     displayStates()
   }
+  function showWeather(w){
+    const old=document.querySelector('#t100-weather-view'),view=stage()?.querySelector('.player')
+    if(!view||!w?.effects.visual){old?.remove();return}
+    const layer=old||element('div'),v=w.current?.values
+    if(!old){
+      layer.id='t100-weather-view'
+      layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2'
+      const tag=element('span')
+      tag.style.cssText='position:absolute;top:34px;left:10px;background:#102331db;color:#def;padding:5px 8px;font-size:12px'
+      layer.append(tag);view.append(layer)
+    }
+    const wet=w.current?.rain_intensity||0,fog=v?.visibility_m>0?Math.min(.45,30/v.visibility_m):0
+    const dim=v?.sun_lux>=0 ? .3*(1-Math.min(1,v.sun_lux/80000)) : 0
+    const tint='rgba(210,225,240,'+fog+')'
+    layer.style.background='linear-gradient('+tint+','+tint+'),repeating-linear-gradient(112deg,transparent 0 13px,rgba(158,201,239,'+
+      (.2*wet)+') 13px 14px),rgba(9,25,47,'+dim+')'
+    layer.firstChild.textContent='S 二维示意 · '+(v?fmt(v.rain_mmh,'mm/h')+' · '+fmt(v.visibility_m,'m'):'天气未知')+' · 原生渲染无回执'
+  }
   function frame(packet,record,trigger){
     latest={packet,record,trigger};connectCamera();displayStates()
+    showWeather(packet.frame?.weather)
     window.t100Events.frame(packet,record,trigger)
   }
 

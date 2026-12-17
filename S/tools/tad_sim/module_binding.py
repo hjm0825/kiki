@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ego_config import encode, ROLES
 from adapter.sensor_config import validate as validate_observation
+from adapter import weather
 from release_store import identity, verify
 
 
@@ -21,6 +22,7 @@ def bind(service, scene_id, revision):
     config = result['config']
     binding = dict(scene_id=scene_id, revision=revision, ego='Ego_001')
     binding['observation'] = validate_observation(config['observation'])
+    binding['weather'] = weather.validate(config['weather'])
     if 'barriers' in config:
         binding['barriers']=config['barriers']
     for role in ROLES:
@@ -32,6 +34,11 @@ def bind(service, scene_id, revision):
         values = entry.validate(fixed['values'])
         changes = {k: v for k, v in values.items() if v != entry.values[k]}
         binding[role] = dict(identity=entry.identity, values=values, overrides=changes, rules=entry.rules)
+    flags = binding['weather']['effects']
+    if flags['algorithm'] and not binding['planning']['identity'].get('frozen'):
+        raise ValueError('仅已核验的冻结 P1 支持环境输入')
+    if flags['perception'] and binding['observation']['mode']=='truth':
+        raise ValueError('全局真值调试不支持天气裁剪，请切换到理想或模拟感知')
     return binding
 
 

@@ -1,11 +1,12 @@
 """原生天气、仿真暂停与真实步进的隔离试验。"""
 import json
+import sys
 from pathlib import Path
-import sqlite3
 import time
 from xml.etree import ElementTree as ET
 
 from world import rows
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 
 def weather_message():
@@ -29,8 +30,7 @@ def configure_weather(service, config, state):
     template = (service / 'local_service.config.in').read_text()
     native = next(c for c in json.loads(template.replace('@{InstallDirectory}', str(service)))['defaultLaunch']
                   if c['name'] == 'Enviroment')
-    config['configs'].append(native)
-    config['scheme']['schemes'][-1]['modules'].append(dict(name=native['name'], priority=50))
+    config['configs'] = [c for c in config['configs'] if c['name'] != native['name']] + [native]
     directory = state / 'desktop/userdata/data/scenario/scene'
     scene = directory / '横车穿行.sim'
     xml = ET.parse(scene)
@@ -62,8 +62,8 @@ def wait_until(control, job, ms):
 
 
 def archived(path):
-    with sqlite3.connect(f'file:{path}/history.db?mode=ro', uri=True) as db:
-        return {t: json.loads(raw) for t, raw in db.execute('SELECT t,data FROM frames ORDER BY t')}
+    from history import RecordedRun
+    return {f['sim_ms']: f for f in RecordedRun(path).frames()}
 
 
 def probe(control):

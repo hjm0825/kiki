@@ -60,6 +60,10 @@ def configure(root, app, profile):
     traffic.update(execPeriod=50, responseTime=50, initArgs={'random_seed': '55'},
                    cmdTimeout=TRAFFIC_COMMAND_TIMEOUT_MS)
     config['configs'] = [traffic]
+    weather = next((c for c in config.get('defaultLaunch', []) if c['name']=='Enviroment'), None)
+    if weather:
+        weather.update(execPeriod=50, responseTime=50)
+        config['configs'].append(weather)
     for item in entries:
         name = item['name']
         config['configs'].append(dict(name=name, execPeriod=50, responseTime=50,
@@ -83,11 +87,21 @@ def configure(root, app, profile):
             # The native coordinator keeps settings in SQLite once the profile exists.
             db.execute("UPDATE module_config SET cmd_timeout=? WHERE name='Traffic' AND cmd_timeout < ?",
                        (TRAFFIC_COMMAND_TIMEOUT_MS, TRAFFIC_COMMAND_TIMEOUT_MS))
+            if weather:
+                db.execute('INSERT OR IGNORE INTO module_config '
+                           '(name,exec_period,response_time,init_args,auto_launch,dep_paths,so_path,'
+                           'bin_path,bin_args,cmd_timeout,step_timeout,category,shadow_id) '
+                           "VALUES ('Enviroment',50,50,'',1,?,?,'','',?,?,1,0)",
+                           ('\n'.join(weather['depPaths']), weather['soPath'],
+                            weather['cmdTimeout'], weather['stepTimeout']))
         db.execute('CREATE TABLE IF NOT EXISTS multiego_scheme '
                    '(name TEXT PRIMARY KEY NOT NULL, scheme_id INTEGER, type INTEGER)')
         existing = {}
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='module_scheme'").fetchone():
             existing = dict(db.execute('SELECT name, id FROM module_scheme'))
+            if weather:
+                db.execute("UPDATE module_scheme SET modules=? WHERE id=99999 AND name='TADSIM_GLOBAL' "
+                           "AND modules='Traffic:50'", ('Traffic:50\nEnviroment:50',))
         previous = db.execute("SELECT scheme_id FROM multiego_scheme WHERE name='Ego_001'").fetchone()
         next_id = max((value for value in existing.values() if 0 < value < 99999), default=0) + 1
         schemes = []
@@ -110,6 +124,8 @@ def configure(root, app, profile):
         active_id = previous[0] if previous and any(s['id'] == previous[0] for s in schemes) else schemes[0]['id']
         set_ego_scheme(db, active_id)
     schemes.append(dict(id=99999,name='TADSIM_GLOBAL',modules=[dict(name='Traffic',priority=50)]))
+    if weather:
+        schemes[-1]['modules'].append(dict(name=weather['name'],priority=50))
     config['scheme'] = dict(active=active_id,schemes=schemes)
     config.update(defaultLaunch=[], playControlRate=100, scenarioTimeLimit=0,
                   coordinationMode=1, autoReset=True)

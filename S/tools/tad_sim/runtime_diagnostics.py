@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import re
 import struct
+import sqlite3
 import sys
 from functools import lru_cache
 from threading import Event, Lock, Thread
@@ -23,7 +24,9 @@ def topic_types():
     from location_pb2 import Location
     from trajectory_pb2 import Trajectory
     from traffic_pb2 import Traffic
-    return {'LOCATION': Location, 'TRAJECTORY': Trajectory, 'TRAFFIC': Traffic}
+    from adapter.weather import weather_message
+    return {'LOCATION': Location, 'TRAJECTORY': Trajectory, 'TRAFFIC': Traffic,
+            'ENVIRONMENTAL':weather_message()}
 
 
 def decode_raw(raw):
@@ -116,6 +119,8 @@ class RuntimeDiagnostics:
             name = manifest[role]['id']
             self.rows['Ego_001-'+name] = self._row(name, 'Ego_001')
         self.rows['Traffic'] = self._row('Traffic', 'global')
+        if manifest.get('weather_source'):
+            self.rows['Enviroment'] = self._row('Enviroment', 'global')
         self.names = {row['name']: wire for wire, row in self.rows.items()}
         self.topics = []
         self.error = ''
@@ -123,6 +128,10 @@ class RuntimeDiagnostics:
         self.done = Event()
         self.readers = []
         self.raw = None
+        self.archive = None
+        if manifest.get('record'):
+            from evidence_blocks import Diagnostics
+            self.archive = Diagnostics(self.directory.resolve())
 
     @staticmethod
     def _row(name, group):
@@ -155,6 +164,9 @@ class RuntimeDiagnostics:
             while not self.done.is_set():
                 raw = socket.recv()
                 if not raw:
+                    if not self.done.is_set():
+                        with self.lock:
+                            self.error = f'{channel} 诊断流中断'
                     break
                 with self.lock:
                     if self.done.is_set():
@@ -164,7 +176,7 @@ class RuntimeDiagnostics:
                     elif len(raw) >= 12 and struct.unpack_from('<I', raw, 8)[0]:
                         # Keep one SDK sample. Protobuf decoding occurs only when requested by the desktop.
                         self.raw = raw
-        except (OSError, ValueError, websocket.WebSocketException) as error:
+        except (OSError, ValueError, sqlite3.Error, websocket.WebSocketException) as error:
             if not self.done.is_set():
                 with self.lock:
                     self.error = f'{channel}: {error}'
@@ -172,6 +184,8 @@ class RuntimeDiagnostics:
     def _apply(self, packet):
         stamp = packet.get('stepMessage') or {}
         messages = stamp.get('msgInfo') or []
+        if self.archive:
+            self.archive.append(packet,stamp.get('timestamp') if messages or stamp.get('timestamp') else None)
         if messages:
             self.topics = [dict(timestamp=stamp.get('timestamp'), **item) for item in messages if isinstance(item,dict)]
         for entry in packet.get('initStatus') or []:
@@ -234,3 +248,5 @@ class RuntimeDiagnostics:
                 pass
             thread.join(timeout=1)
             socket.shutdown()
+        if self.archive:
+            self.archive.close(self.error)

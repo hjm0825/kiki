@@ -1,8 +1,9 @@
 """Join the renderer camera samples to SDK simulation time in a desktop test copy."""
 from pathlib import Path
 import json
-import sqlite3
 import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from history import RecordedRun
 
 
 def check(root):
@@ -13,8 +14,7 @@ def check(root):
     assert all(len({row[k] for row in rows})==1 for k in ('run','map','scene','owned'))
     assert all(a['t']<b['t'] for a,b in zip(rows,rows[1:]))
     assert rows[-2]['height']<rows[-1]['height']
-    db=sqlite3.connect((folder/'history.db').as_uri()+'?mode=ro',uri=True)
-    frames=[json.loads(v) for v, in db.execute('SELECT data FROM frames ORDER BY t')]
+    frames=list(RecordedRun(folder).frames())
     assert [v['sim_ms'] for v in frames]==list(range(0,int(frames[-1]['sim_ms'])+1,snap['step_ms']))
     assert frames[-1]['sim_ms']>=rows[-1]['t']
     starts={v['task_start_ms'] for v in frames if v['task_start_ms'] is not None}

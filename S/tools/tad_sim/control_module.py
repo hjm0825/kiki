@@ -32,7 +32,8 @@ class ControlModule(SimModule):
         self.token = request['request_id']
         session = self.state/'sessions'/request['request_id']
         self.handshake = session/'control-start.json'
-        self.work_root = self.state/'runs' if request.get('record') is True else session/'work'
+        from live_session import persistent_recording
+        self.work_root = self.state/'runs' if persistent_recording(request) else session/'work'
 
     def on_step(self, helper):
         if self.child:

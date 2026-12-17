@@ -82,3 +82,83 @@ def test_frequency():
     sensor = Sensor(dict(factory(),hz=7))
     updates = [t for t in range(0,1000,50) if sensor.step(t,ORIGIN,[])[0]]
     assert updates == [0,150,300,450,600,750,900]
+
+def command(action,**kw):
+    return dict(op='perception',ego='Ego_001',action=action,**kw)
+
+
+def test_deterministic_perturbation_and_delay():
+    def run(seed):
+        sensor = Sensor(dict(factory(),mode='simulated',noise_m=.2,delay_ms=80,false_rate=1.,seed=seed))
+        steps = [sensor.step(ms,Pose2D(ms/100.,0,0),[actor()]) for ms in range(0,201,50)]
+        assert steps[0][1]['state'] == steps[1][1]['state'] == 'pending'
+        sample, log = steps[2]
+        assert log['delivered_ms'] == 100 and log['sample_ms'] == 0 and log['pose']['x'] == 0
+        assert sample.objects[0]['x'] == pytest.approx(5+steps[0][1]['capture']['offsets_m']['1'][0])
+        assert len(sample.objects) == 2 and steps[0][1]['capture']['false_ids'] == [3<<30]
+        return steps
+    assert run(17) == run(17) != run(18)
+
+
+def test_empty_interrupt_recovery_expiry_and_late():
+    sensor = Sensor(factory())
+    assert sensor.step(0,ORIGIN,[])[1]['state'] == 'empty'
+    sensor.apply(50,'lag',command('perturb',values=dict(delay_ms=150)))
+    sensor.step(50,ORIGIN,[actor()])
+    sensor.apply(100,'drop',command('interrupt'))
+    sample, log = sensor.step(100,ORIGIN,[actor()])
+    assert not sample and log['state']=='interrupted' and log['capture'] is None
+    assert log['discarded']==[dict(ms=50,reason='interrupt')]
+    assert sensor.step(150,ORIGIN,[actor()])[0] is None
+    sensor.apply(200,'up',command('recover'))
+    sample, log = sensor.step(200,ORIGIN,[actor()])
+    assert sample.ms == log['recovered_delivery_ms'] == log['recovery_ms'] == 200
+    sensor.apply(250,'lag2',command('perturb',values=dict(delay_ms=100),frames=1))
+    assert not sensor.step(250,ORIGIN,[actor()])[0]
+    assert sensor.step(300,ORIGIN,[])[1]['state']=='empty'
+    sample, log = sensor.step(350,ORIGIN,[])
+    assert sample.ms == 350 and log['discarded']==[dict(ms=250,reason='late')]
+    sensor = Sensor(dict(factory(),mode='simulated',delay_ms=150,ttl_ms=50))
+    for t in (0,50,100):
+        sample, log = sensor.step(t,ORIGIN,[actor()])
+        assert not sample
+    assert log['state']=='expired' and log['discarded']==[dict(ms=0,reason='expired')]
+
+
+@pytest.mark.parametrize('n',[1,2,5,10,20])
+def test_wall_miss_in_update_cycles(n):
+    sensor = Sensor(factory())
+    sensor.apply(0,'wall',command('perturb',values=dict(miss_rate=1.),target_id=1,frames=n))
+    for t in range(0,n*50+1,50):
+        sample, log = sensor.step(t,ORIGIN,[actor(y=2.),actor(2,y=-2.)])
+        if t < n*50:
+            assert log['capture']['missed']==[1] and log['capture']['ids']==[2]
+            assert cell(sample.grid,5,2)==255 and cell(sample.grid,5,-2)==100
+            assert all(y<0 for x,y,z in sample.cloud)
+        else:
+            assert len(sample.objects)==2 and log['recovered_delivery_ms']==n*50
+
+
+def test_command_evidence():
+    from adapter.editable_world import Owner, Receiver, validate, schedule
+    from types import SimpleNamespace
+    cmd = command('interrupt',frames=1)
+    event = dict(condition=dict(type='time',ms=0),actions=dict(cut=dict(command=cmd)))
+    program = dict(events=dict(outage=event))
+    shape = dict(front=1.,rear=1.,left=.5,right=.5)
+    state = SimpleNamespace(x=0.,y=0.,yaw=0.,speed=0.)
+    owner = Owner('run',1,shape,[],[],program=program)
+    receiver = Receiver('run',1,program,shape)
+    sensor = Sensor(factory())
+    for t in (0,50):
+        packet = owner.step(t,state,[],[],channels={'perception':sensor.apply})
+        assert receiver.accept(t,packet,[],[],state)==[]
+        sample, log = sensor.step(t,state,[])
+        assert (sample is None)==(t==0)
+        assert log['transitions'][0]['effective_ms']==t
+    with pytest.raises(ValueError):
+        schedule([dict(command=cmd,event='bad',at_ms=0)])
+    for bad in (dict(cmd,ego='Ego_002'),dict(cmd,frames=0),command('recover',frames=1),
+                command('perturb',target_id=1,values=dict(delay_ms=50))):
+        with pytest.raises(ValueError):
+            validate(bad)

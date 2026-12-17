@@ -1,6 +1,7 @@
 """Native TAD Sim SDK module for the project's T100 and scripted scenario."""
 
 import argparse
+import base64
 import json
 import math
 import os
@@ -31,6 +32,7 @@ class T100Module(SimModule):
 
     def on_init(self, helper):
         helper.subscribe('TRAFFIC')
+        helper.subscribe('ENVIRONMENTAL')
         for topic in ('LOCATION', 'TRAJECTORY'):
             helper.publish(topic)
 
@@ -40,6 +42,7 @@ class T100Module(SimModule):
         request = json.loads(scenario.with_suffix('.t100.json').read_text())
         manifest = request
         snapshot = manifest['snapshot']
+        self.weather_source = manifest.get('weather_source')
         self.centers = VehicleCenters(scenario, snapshot['scene_objects'])
         release_id = json.loads((self.root/'release.json').read_bytes())['id']
         if snapshot.setdefault('simulation_release', release_id) != release_id:
@@ -124,6 +127,7 @@ class T100Module(SimModule):
                 run_dir=str(self.archive.path), start_pose=self.start, goal_pose=self.goal,
                 vehicle_spec=vehicle, scene_epoch=epoch,world=world,
                 tuning_enabled=tuning_allowed(manifest),
+                recording=self.archive.archive is not None,
                 session_dir=str(self.state/'sessions'/manifest['request_id']), start_speed=snapshot['start_speed'],
                 waypoints=snapshot['waypoints'], binding=manifest.get('binding'),
                 business_id=snapshot['bundle_id'] if snapshot.get('map_kind') == 'business' else None))
@@ -145,7 +149,10 @@ class T100Module(SimModule):
             sample = trajectory.point.add()
             sample.x, sample.y = self.ring.wgs84(*point[:2])
         for topic, msg in (('LOCATION', location), ('TRAJECTORY', trajectory)):
-            helper.publish_message(topic, msg.SerializeToString())
+            payload = msg.SerializeToString()
+            helper.publish_message(topic, payload)
+            if 'native_messages' in frame:
+                frame['native_messages'][topic] = base64.b64encode(payload).decode()
 
     def on_step(self, helper):
         t = round(helper.timestamp())
@@ -174,8 +181,15 @@ class T100Module(SimModule):
         tuning=[r for r in edits if 'tune' in r]
         patch={k:v for r in edits for k,v in r.get('event_edit',{}).items()}
         navigation=[r for r in edits if 'navigation' in r]
+        native_weather = None
+        environmental = None
+        if self.weather_source:
+            from adapter.weather import EPOCH, read_native
+            environmental = helper.get_subscribed_message('ENVIRONMENTAL') or b''
+            native_weather = read_native(t,environmental,
+                                         EPOCH if self.weather_source=='generated' else None)
         frame = self.worker.request(dict(sim_ms=t, traffic=actors,manual=manual,navigation=navigation,patch=patch,
-                                         tuning=tuning))
+                                         tuning=tuning,native_weather=native_weather))
         if self.world:
             frame['manual_requests']=requests
             if [r['event'] for r in frame['tuning']['events'] if r['processed_ms']==t] != [r['event'] for r in tuning]:
@@ -210,6 +224,10 @@ class T100Module(SimModule):
             packet.update(traffic_received=bool(raw),traffic_time=traffic.time if raw else None,observed_ms=t)
             frame['script_feedback']=self.scripts.update(t,self.timed_inputs.get(t,()),actors)
             actors.extend(barriers)
+        if self.archive.archive:
+            frame['native_messages'] = dict(TRAFFIC=base64.b64encode(raw or b'').decode())
+            if environmental is not None:
+                frame['native_messages']['ENVIRONMENTAL'] = base64.b64encode(environmental).decode()
         self._publish(helper, t, frame, actors)
         self.task_start = frame['task_start_ms']
         frame['sim_ms'] = t - self.first_tick

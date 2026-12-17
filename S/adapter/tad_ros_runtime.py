@@ -53,6 +53,8 @@ from .adapter_core import (ControlGate, ControlRequest, GridSpec,
 
 from .process_evidence import evidence
 from .observation import Sensor
+from .weather import Weather
+from .launch_parameters import WEATHER_TOPIC
 from .editable_world import ego_box
 from .traffic_permits import TOPIC, REPLY, ORIGIN_MS, wire
 from .tracker_core import LeaseGate, Point, State, trajectory_speed
@@ -128,7 +130,7 @@ def _private_domain(root):
 class TadRosRuntime:
     def __init__(self, project_root, map_file, run_dir, start_pose, goal_pose,
                  vehicle_spec, scene_epoch, session_dir, start_speed=0., waypoints=(), binding=None, business_id=None,
-                 world=None, tuning_enabled=False):
+                 world=None, tuning_enabled=False, recording=False):
         self.business_id = business_id
         self.binding = binding
         self.root, self.run_dir = Path(project_root).resolve(), Path(run_dir).resolve()
@@ -176,6 +178,8 @@ class TadRosRuntime:
         self.wall_start = None
         self.last_lease_ms = -math.inf
         self.sensor = Sensor(binding['observation']) if binding else None
+        self.weather = Weather(binding['weather']) if binding and binding.get('weather') else None
+        self.weather_log = None
         self.grid_spec = self.sensor.view.grid if self.sensor else GridSpec()
         self.domain, self.lock = _private_domain(self.root)
         self.processes_verified = False
@@ -190,6 +194,10 @@ class TadRosRuntime:
             rclpy.init(args=[], context=self.ctx, domain_id=self.domain,
                        signal_handler_options=SignalHandlerOptions.NO)
             self.node = Node('tad_t100_runtime', context=self.ctx)
+            self.wire = None
+            if recording:
+                from .recording import Wire
+                self.wire = Wire(self.node,_CLOCK_ORIGIN_MS)
             self.executor = SingleThreadedExecutor(context=self.ctx)
             self.executor.add_node(self.node)
             if self.owner:
@@ -223,6 +231,11 @@ class TadRosRuntime:
         (self.run_dir/'planning-registration.json').write_text(json.dumps(dict(
             registration=os.environ['T100_MODULE_NAME'], pid=self.children[0].pid,command=launch)))
 
+    def _send(self, topic, msg):
+        self.pub[topic].publish(msg)
+        if getattr(self,'wire',None):
+            self.wire.save(topic,msg,'S.tx')
+
     def _interfaces(self):
         n = self.node
         durable = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -236,27 +249,31 @@ class TadRosRuntime:
             ('/sim/control_lease', ControlLease), ('/sim/applied_control', AppliedControl),
             ('/crosscheck_control', PointStamped), (TOPIC, PointStamped),
         ]
+        if self.weather and self.weather.effects['algorithm']:
+            from ld_local_decision_output_msgs.msg import EnvironmentContextMsg
+            channels.append((WEATHER_TOPIC, EnvironmentContextMsg))
         for topic, cls in channels:
             self.pub[topic] = n.create_publisher(cls, topic, 10)
         for topic, cls in [('/sim/task_context', TaskContext), ('/sim/vehicle_geometry', VehicleGeometry)]:
             self.pub[topic] = n.create_publisher(cls, topic, durable)
-        self.map_subscription = n.create_subscription(GeometryGraph, '/json_route_map', self._on_map, 1)
+        subscribe = self.wire.subscribe if self.wire else n.create_subscription
+        self.map_subscription = subscribe(GeometryGraph, '/json_route_map', self._on_map, 1)
         if self.owner:
             from sta_ui_msgs.msg import VehicleState
-            n.create_subscription(VehicleState, '/vehicle_state', self._vehicle_state, 10)
+            subscribe(VehicleState, '/vehicle_state', self._vehicle_state, 10)
             for topic in ('/ui/pause','/ui/continue'):
                 self.pub[topic]=n.create_publisher(PointStamped, topic, 10)
         if self.traffic_map is not None:
             from sta_nav_msgs.msg import RoutePath
-            n.create_subscription(PointStamped, REPLY, self._on_permit, 10)
-            n.create_subscription(RoutePath, '/global_route_path', self._route_sample, 10)
+            subscribe(PointStamped, REPLY, self._on_permit, 10)
+            subscribe(RoutePath, '/global_route_path', self._route_sample, 10)
         n.create_subscription(DetectedObjectArray, '/perception/prediction/objects',
                               self._read_perception, 1)
-        n.create_subscription(ControlCommand, '/sim/control_cmd', self._on_control, 10)
-        n.create_subscription(String, '/sim/tracker_status', self._on_tracker, 10)
-        n.create_subscription(TrajectoryInfos, '/trajectory_infos', self._on_plan, 10)
-        n.create_subscription(PlanningResult, '/local_planner/planning_result', self._on_compute, 10)
-        n.create_subscription(LocalDecisionFrameMsg, '/local_decision/local_decision_frame',
+        subscribe(ControlCommand, '/sim/control_cmd', self._on_control, 10)
+        subscribe(String, '/sim/tracker_status', self._on_tracker, 10)
+        subscribe(TrajectoryInfos, '/trajectory_infos', self._on_plan, 10)
+        subscribe(PlanningResult, '/local_planner/planning_result', self._on_compute, 10)
+        subscribe(LocalDecisionFrameMsg, '/local_decision/local_decision_frame',
                               self._on_decision, 10)
         self.action = ActionClient(n, MoveBase, '/move_base_action')
         self.tf = TransformBroadcaster(n)
@@ -268,7 +285,7 @@ class TadRosRuntime:
         geometry = VehicleGeometry(wheelbase_m=float(self.spec['dimensions']['wheelbase_m']),
                                    max_steer_rad=math.radians(self.spec['equivalent_front_steer_limit_deg']),
                                    speed_kmh=[0.], steer_fraction=[1.])
-        self.pub['/sim/vehicle_geometry'].publish(geometry)
+        self._send('/sim/vehicle_geometry', geometry)
 
     def _on_permit(self, msg):
         stamp = msg.header.stamp
@@ -304,7 +321,7 @@ class TadRosRuntime:
     def _signal(self, raw, topic=TOPIC):
         msg = PointStamped(header=Header(stamp=Time(**raw['header']['stamp']),frame_id=raw['header']['frame_id']))
         msg.point.x, msg.point.y, msg.point.z = (raw['point'][k] for k in 'xyz')
-        self.pub[topic].publish(msg)
+        self._send(topic,msg)
 
     def _vehicle_state(self, msg):
         self.last_vehicle_state = dict(ros_ms=_ms(msg.header.stamp),run_state=msg.run_state,
@@ -431,6 +448,8 @@ class TadRosRuntime:
                 raise error
 
     def _on_navigation_feedback(self, msg):
+        if self.wire:
+            self.wire.save('/move_base_action/feedback',msg,'S.rx')
         self.navigation_feedback = int(msg.feedback.statecode)
 
     def _stage_event(self, event, **values):
@@ -524,6 +543,8 @@ class TadRosRuntime:
                 return
             request = MoveBase.Goal(actiontype=10, start=_pose(*self.start), goal=_pose(*self.goal))
             self.goal_future = self.action.send_goal_async(request, feedback_callback=self._on_navigation_feedback)
+            if self.wire:
+                self.wire.save('/move_base_action/goal',request,'S.tx')
             self.attempt_ms = self.sim_ms
             self.dispatch_xy = (self.state.x,self.state.y)
             self._stage_event('dispatched', publisher='move_base', subscriber=self.control_node)
@@ -540,6 +561,9 @@ class TadRosRuntime:
         self._check_stage()
         if self.result_future and self.result_future.done() and self.cancel_future is None and not (self.failed or self.arrived):
             reply = self.result_future.result()
+            if self.wire and self.result_future is not getattr(self,'recorded_result',None):
+                self.wire.save('/move_base_action/result',reply,'S.rx')
+                self.recorded_result = self.result_future
             if reply.status != GoalStatus.STATUS_SUCCEEDED or not reply.result.finsh:
                 reason = ('全局规划未找到可行路线' if self.navigation_feedback == 21
                           else '原生导航失败')
@@ -569,11 +593,11 @@ class TadRosRuntime:
         context.phase_code = (TaskContext.SUCCEEDED if self.arrived else TaskContext.FAILED if self.failed
                               else TaskContext.CONTROLLER_ACTIVE if active else TaskContext.IDLE)
         context.header = context.goal.header
-        self.pub['/sim/task_context'].publish(context)
+        self._send('/sim/task_context',context)
         self.lease_seq += 1
         grant = ControlLease(header=Header(stamp=stamp, frame_id='base_link'), scene_epoch=self.epoch,
                              task_id=self.task, sequence=self.lease_seq, enabled=active)
-        self.pub['/sim/control_lease'].publish(grant)
+        self._send('/sim/control_lease',grant)
         now = _ms(stamp)/1000
         self.lease.receive(self.epoch, self.task, self.lease_seq, active, now, now, time.monotonic())
         if active and self.legacy:
@@ -581,6 +605,35 @@ class TadRosRuntime:
                 raw=wire(value,int(self.sim_ms))
                 self._signal(raw,topic)
                 self.fixed_inputs.append(dict(topic=topic,raw=raw))
+
+    def _weather_input(self, extra, native):
+        ms = int(self.sim_ms)
+        status = extra['weather'] = self.weather.step(ms,native)
+        self.sensor.weather = self.weather.sensor
+        if WEATHER_TOPIC not in self.pub:
+            return
+        from ld_local_decision_output_msgs.msg import EnvironmentContextMsg
+        tx = status['algorithm']
+        msg = EnvironmentContextMsg(**tx['message'])
+        self.pub[WEATHER_TOPIC].publish(msg)
+        tx.update(sent_ms=ms, topic=WEATHER_TOPIC,
+                  cdr=base64.b64encode(serialize_message(msg)).decode())
+        # This log has neither SDK timestamps nor query IDs. Retain original lines,
+        # never assign a callback to this publication just because it was read now.
+        if self.weather_log is None:
+            path = self.run_dir/'glog/LOCAL_DECISION.INFO'
+            if not path.is_file():
+                return
+            self.weather_log = path.open('rb')
+        stream = self.weather_log
+        while True:
+            offset = stream.tell()
+            line = stream.readline()
+            if not line.endswith(b'\n'):
+                stream.seek(offset)
+                break
+            if any(key in line for key in (b'OnEnvironment:',b'[EnvRisk]',b'[EnvAdjust]',b'env_severe=1')):
+                tx['feedback'].append(dict(offset=offset,read_ms=ms,line=line.decode(errors='replace').strip()))
 
     def _advance(self, cmd, dt):
         s, cfg = self.state, self.spec['kinematics']
@@ -590,6 +643,9 @@ class TadRosRuntime:
             a = cmd.throttle * cfg['drive_acceleration_mps2']
         else:
             a = -cfg['coasting_deceleration_mps2']
+        if self.weather and self.weather.physics:
+            limit = self.weather.physics['longitudinal_limit_mps2']
+            a = min(limit,max(-limit,a))
         v, ds = _integrate_speed(s.speed, a, dt, cfg['maximum_speed_mps'])
         # Tracker control is normalized right-positive; the business map is ENU.
         angle = -cmd.steer * math.radians(self.spec['equivalent_front_steer_limit_deg'])
@@ -606,8 +662,8 @@ class TadRosRuntime:
         odom = Odometry(header=Header(stamp=stamp, frame_id='odom'), child_frame_id='base_link')
         odom.pose.pose = _pose(s.x, s.y, s.yaw)
         odom.twist.twist.linear.x, odom.twist.twist.angular.z = s.speed, yaw_rate
-        self.pub['/chassis/odom'].publish(odom)
-        self.pub['/pose'].publish(Location(header=Header(stamp=stamp, frame_id='map'), pose=odom.pose.pose))
+        self._send('/chassis/odom',odom)
+        self._send('/pose',Location(header=Header(stamp=stamp, frame_id='map'), pose=odom.pose.pose))
         trans = TransformStamped(header=odom.header, child_frame_id='base_link')
         trans.transform.translation.x, trans.transform.translation.y = s.x, s.y
         trans.transform.rotation = odom.pose.pose.orientation
@@ -615,11 +671,11 @@ class TadRosRuntime:
         chassis = ChassisInfo(header=Header(stamp=stamp, frame_id='base_link'), vcu_status='SIMULATED_PARTIAL',
                               real_speed=s.speed*3.6, real_angle=steer_deg, left_wheel_speed=s.speed*3.6,
                               right_wheel_speed=s.speed*3.6)
-        self.pub['/chassis_info'].publish(chassis)
+        self._send('/chassis_info',chassis)
         for topic in ('/locate_type', '/up_control_stop', '/up_control_stop_all'):
-            self.pub[topic].publish(UInt8(data=0))
-        self.pub['/chassis/state'].publish(UInt8MultiArray(data=[1]))
-        self.pub['/trouble/diagnose'].publish(UInt16(data=0))
+            self._send(topic,UInt8(data=0))
+        self._send('/chassis/state',UInt8MultiArray(data=[1]))
+        self._send('/trouble/diagnose',UInt16(data=0))
 
     def _traffic(self, stamp, traffic):
         s = self.state
@@ -673,7 +729,10 @@ class TadRosRuntime:
         messages = {'/perception/prediction/objects': detections, '/occupancy_grid': grid,
                     '/segmented_cloud_pure': _point_cloud(stamp, cloud)}
         for topic, message in messages.items():
-            self.pub[topic].publish(message)
+            if self.sensor:
+                self.pub[topic].publish(message)  # already serialized in observation.cdr_zlib
+            else:
+                self._send(topic,message)
         if self.sensor:
             self.observation.update(cloud_points=len(cloud), occupied=sample.grid.count(100),
                                     unknown=sample.grid.count(255), cdr_zlib={
@@ -714,7 +773,7 @@ class TadRosRuntime:
                 self.nav_request=dict(task=self.task,op=op,sent_ms=self.sim_ms)
         return commands
 
-    def step(self, sim_ms, traffic, manual=(), navigation=(),patch=None,tuning=()):
+    def step(self, sim_ms, traffic, manual=(), navigation=(),patch=None,tuning=(),native_weather=None):
         sim_ms = float(sim_ms)
         if not math.isfinite(sim_ms) or sim_ms < 0 or (self.sim_ms is not None and sim_ms <= self.sim_ms):
             raise ValueError('nonmonotonic SDK step')
@@ -740,9 +799,13 @@ class TadRosRuntime:
         source_ms = self.previous_control_stamp_ms if cmd.accepted else None
         self.sim_ms = sim_ms
         self.frame += 1
+        if self.wire:
+            self.wire.sdk_ms = sim_ms
+            if self.frame % (20 if self.task_start_ms is not None else 4) == 1:
+                self.wire.discover(self.pub)
         yaw_rate, acceleration, steer_deg = self._advance(cmd, (sim_ms-prev)/1000)
         stamp = _stamp(sim_ms + _CLOCK_ORIGIN_MS)
-        self.pub['/clock'].publish(Clock(clock=stamp))
+        self._send('/clock',Clock(clock=stamp))
         self.history.append((sim_ms, self.state))
         self._truth(stamp, yaw_rate, steer_deg)
         self.fixed_inputs = []
@@ -757,6 +820,8 @@ class TadRosRuntime:
             self.replies=[]
             traffic=[*traffic,*packet['entities']]
             extra['world']=packet
+        if self.weather:
+            self._weather_input(extra,native_weather)
         clearance, polygons, cells = self._traffic(stamp, traffic)
         if self.sensor:
             extra['observation'] = self.observation
@@ -767,7 +832,7 @@ class TadRosRuntime:
                                  task_id=self.task, source_sequence=cmd.source_sequence, applied_frame=self.frame,
                                  throttle=cmd.throttle, brake=cmd.brake, steer=cmd.steer,
                                  accepted=cmd.accepted, reason=cmd.reason)
-        self.pub['/sim/applied_control'].publish(applied)
+        self._send('/sim/applied_control',applied)
         self._spin(.002)
         self._drain_ready()
         self._task_tick(stamp)
@@ -799,6 +864,8 @@ class TadRosRuntime:
         if self.frame % 20 == 1:
             readers = self.node.get_subscriptions_info_by_topic('/perception/prediction/objects')
             self.perception_subscribers = sorted({reader.node_name for reader in readers})
+        if self.wire:
+            extra.update(self.wire.drain())
         return dict(x=self.state.x,y=self.state.y,yaw=self.state.yaw,speed=self.state.speed,
                     yaw_rate=yaw_rate,acceleration=acceleration,collision=self.collision,
                     arrived=self.arrived,failed=self.failed,task_start_ms=self.task_start_ms,
@@ -837,5 +904,7 @@ class TadRosRuntime:
             self.ctx.shutdown()
         if self.traffic_log:
             self.traffic_log.close()
+        if self.weather_log:
+            self.weather_log.close()
         self.log.close()
         self.lock.close()

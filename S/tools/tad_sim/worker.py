@@ -58,7 +58,8 @@ def serve(fd):
                     result = True
                 else:
                     result = runtime.step(req['sim_ms'], req['traffic'], req.get('manual',[]),
-                                          req.get('navigation',[]),req.get('patch'),req.get('tuning',[]))
+                                          req.get('navigation',[]),req.get('patch'),req.get('tuning',[]),
+                                          req.get('native_weather'))
                 stream.write(json.dumps({'result': result}, allow_nan=False).encode() + b'\n')
                 stream.flush()
         except Exception as exc:

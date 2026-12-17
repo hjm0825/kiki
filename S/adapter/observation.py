@@ -5,6 +5,7 @@ import random
 
 from .adapter_core import Pose2D
 from .sensor_config import validate, fault
+from .weather import degrade
 from .visibility import View, world_point
 
 
@@ -25,6 +26,8 @@ class Sensor:
     def __init__(self, config):
         self.config = validate(config)
         self.view = View(config)
+        self.weather = None
+        self.range_ratio = 1.
         self.mode = config['mode']
         self.pending = []
         self.latest = None
@@ -57,10 +60,16 @@ class Sensor:
         return ''
 
     def capture(self, ms, pose, traffic, cfg, log):
+        ratio = self.weather['range_ratio'] if self.weather else 1.
+        base = degrade(self.config,self.weather)
+        cfg = degrade(cfg,self.weather)
+        if ratio!=self.range_ratio:
+            self.view = View(cfg)
+            self.range_ratio = ratio
         missed, offsets = [], {}
         target = self.override['command'].get('target_id') if self.override else None
         def perturb(key):
-            params = cfg if target is None or key==target else self.config
+            params = cfg if target is None or key==target else base
             if params['mode'] != 'simulated':
                 return (0, 0)
             rng = random.Random(f"{params['seed']}/{ms}/{key}")
@@ -101,6 +110,9 @@ class Sensor:
                         self.override['event'] if self.override else None)
         log['capture'] = dict(ms=ms, due_ms=sample.due, expires_ms=sample.expires, missed=missed,
                               offsets_m=offsets, false_ids=false, ids=[o['id'] for o in objects])
+        if self.weather:
+            log['capture']['weather'] = dict(self.weather,front_m=cfg['front_m'],
+                                              combined_noise_m=cfg['noise_m'],combined_miss_rate=cfg['miss_rate'])
         self.pending.append(sample)
 
     def step(self, ms, state, traffic):

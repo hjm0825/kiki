@@ -14,15 +14,28 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+import evidence_blocks as blocks
+
 
 def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
 
 
-def _save(path, value):
+def _save(path, value, *, durable=False):
     tmp = path.with_suffix('.tmp')
-    tmp.write_text(_json(value) + '\n', encoding='utf-8')
+    with tmp.open('w',encoding='utf-8') as file:
+        file.write(_json(value) + '\n')
+        if durable:
+            file.flush()
+            os.fsync(file.fileno())
     os.replace(tmp, path)
+    if durable:
+        for directory in (path.parent, path.parent.parent):
+            fd = os.open(directory,os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
 
 
 def _finite(value):
@@ -42,15 +55,26 @@ class RunArchive:
         self.lock = (self.path / '.writer').open('wb')
         fcntl.flock(self.lock, fcntl.LOCK_EX)
         self.db = sqlite3.connect(self.path / 'history.db')
-        self.db.executescript("""
-          CREATE TABLE frames(t REAL PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, data TEXT NOT NULL);
-          CREATE TABLE events(seq INTEGER PRIMARY KEY, t REAL NOT NULL, data TEXT NOT NULL);
-        """)
+        blocks.create(self.db)
+        self.writer = blocks.Writer(self.path,'sdk')
+        self.frame_count = self.event_count = 0
+        self.failure = None
         self.last_t = self.last_event = -1
-        self.manifest = dict(manifest, run_id=self.run_id, schema=1, status='recording',
+        self.manifest = dict(manifest, run_id=self.run_id, schema=2, status='recording',
                              events_complete=False, deceleration_rule=calibration(),
                              created_utc=datetime.now(timezone.utc).isoformat())
-        _save(self.path / 'manifest.json', self.manifest)
+        _save(self.path / 'manifest.json', self.manifest, durable=True)
+
+    def _commit(self, t, parts, **options):
+        if self.failure:
+            raise OSError(self.failure)
+        try:
+            self.writer.commit(self.db, t, parts, **options)
+        except (OSError, sqlite3.Error, ValueError, TypeError) as exc:
+            self.failure = f'{t} ms 录制中断：{exc}'
+            self.manifest['failed_ms'] = t
+            self.interrupt(self.failure)
+            raise
 
     def append(self, frame):
         t = frame['sim_ms']
@@ -58,24 +82,28 @@ class RunArchive:
             raise ValueError('车辆时刻或位姿无效')
         if t < 0 or t <= self.last_t:
             raise ValueError('运行帧时刻必须严格递增')
-        with self.db:
-            self.db.execute('INSERT INTO frames VALUES(?,?,?,?)', (t, frame['x'], frame['y'], _json(frame)))
+        self._commit(t, blocks.split(frame), position=(frame['x'],frame['y']))
+        self.frame_count += 1
         self.last_t = t
 
     def event(self, sim_ms, object_id, action, params):
         if not _finite(sim_ms) or sim_ms < 0 or sim_ms < self.last_event:
             raise ValueError('外部事件时刻无效')
-        with self.db:
-            self.db.execute('INSERT INTO events(t,data) VALUES(?,?)', (sim_ms, _json(
-                dict(sim_ms=sim_ms, object_id=object_id, action=action, params=params))))
+        item = dict(sim_ms=sim_ms, object_id=object_id, action=action, params=params)
+        self._commit(sim_ms, [('event','S.event',sim_ms,None,'recorded',item)], event=True)
+        self.event_count += 1
         self.last_event = sim_ms
 
     def _close(self, status, outcome):
         if not self.lock.closed:
-            self.db.close()
-            self.manifest.update(status=status, events_complete=status == 'complete', outcome=outcome)
-            _save(self.path / 'manifest.json', self.manifest)
-            self.lock.close()
+            try:
+                self.db.close()
+                self.writer.file.close()
+                self.manifest.update(status=status, events_complete=status == 'complete', outcome=outcome,
+                                     frame_count=self.frame_count, event_count=self.event_count, last_ms=self.last_t)
+                _save(self.path / 'manifest.json', self.manifest, durable=True)
+            finally:
+                self.lock.close()
 
     def finish(self, outcome):
         self._close('complete', outcome)
@@ -89,6 +117,9 @@ class RecordedRun:
         self.path = path
         self.manifest = json.loads((path / 'manifest.json').read_text(encoding='utf-8'))
         self.run_id = self.manifest['run_id']
+        self.schema = self.manifest.get('schema',1)
+        if self.schema not in (1,2):
+            raise ValueError(f'不支持录制格式 schema={self.schema}')
         self.status = self.manifest['status']
         if self.status == 'recording':
             with (path / '.writer').open('rb') as lock:
@@ -103,14 +134,148 @@ class RecordedRun:
                     if self.status == 'recording':
                         self.status = 'interrupted'
         self.outcome = self.manifest.get('outcome', {})
+        self.expected_last = max(self.manifest.get('last_ms',-1),self.manifest.get('failed_ms',-1))
+        self.sdk_error = None
+        if self.schema == 2 and self.status != 'recording':
+            try:
+                sdk = json.loads((self.path/'sdk-execution.json').read_bytes())
+                if sdk.get('steps'):
+                    self.expected_last = max(self.expected_last,sdk['last_sdk_ms']-sdk['first_sdk_ms'])
+            except FileNotFoundError:
+                if self.manifest.get('binding'):
+                    self.sdk_error = 'SDK 结束回执缺失'
+            except (ValueError, TypeError, KeyError, OSError):
+                self.sdk_error = 'SDK 结束回执损坏'
+            if (self.path/'worker-error.log').is_file():
+                self.sdk_error = '规划进程异常，详见 worker-error.log'
+            if self.sdk_error:
+                self.outcome = dict(self.outcome,sdk_error=self.sdk_error)
+        if self.status == 'interrupted' and self.manifest['status']=='recording':
+            self.outcome = dict(reason='写入进程异常中断，末尾未提交的数据缺失')
+            self.manifest.update(events_complete=False)
 
     def connect(self):
-        return closing(sqlite3.connect((self.path / 'history.db').resolve().as_uri() + '?mode=ro', uri=True))
+        options = '?mode=ro'
+        if (self.status!='recording' and not (self.path/'history.db-wal').exists()
+                and not blocks.diagnostics_active(self.path)):
+            options += '&immutable=1'
+        return closing(sqlite3.connect((self.path / 'history.db').resolve().as_uri() + options, uri=True))
 
     @property
     def events(self):
         with self.connect() as db:
-            return [json.loads(d) for d, in db.execute('SELECT data FROM events ORDER BY seq')]
+            if self.schema == 1:
+                return [json.loads(d) for d, in db.execute('SELECT data FROM events ORDER BY seq')]
+            items = []
+            for seq,t,block in db.execute('SELECT seq,t,block FROM events ORDER BY seq'):
+                if seq!=len(items)+1:
+                    items.append(dict(sim_ms=None,missing={'event':'事件序号不连续'}))
+                data, gaps = blocks.read(self.path,db,block,t)
+                items.append(data.get('event',dict(sim_ms=t,missing=gaps or {'event':'事件缺失'})))
+            if len(items)!=self.manifest.get('event_count',len(items)):
+                items.append(dict(sim_ms=None,missing={'event':'事件数量不符'}))
+            return items
+
+    def _sample(self, db, t, ref, only=None):
+        if self.schema == 1:
+            return json.loads(ref), {}
+        data, gaps = blocks.read(self.path,db,ref,t,only)
+        frame = blocks.unpack(data)
+        if frame.get('sim_ms') != t:
+            gaps['motion'] = '运动帧缺失或时刻不符'
+            return None, gaps
+        return frame, gaps
+
+    @property
+    def _ref(self):
+        return 'block' if self.schema == 2 else 'data'
+
+    def frames(self, only=None):
+        """Raw frames for verification. Never repair, interpolate or silently skip damage."""
+        with self.connect() as db:
+            for t, ref in db.execute(f'SELECT t,{self._ref} FROM frames ORDER BY t'):
+                frame, gaps = self._sample(db,t,ref,None if only is None else set(only)|{'motion'})
+                if gaps:
+                    raise ValueError(f'{t} ms 录制缺失：{gaps}')
+                yield frame
+
+    def channel(self, name, start, end):
+        if self.schema == 1:
+            return dict(status='legacy',samples=[])
+        if not _finite(start) or not _finite(end) or end < start:
+            raise ValueError('通道时间范围无效')
+        samples = []
+        with self.connect() as db:
+            for block,t,source,stamp,expires,quality in db.execute(
+                    'SELECT b.id,b.t,c.source,c.sample_ms,c.expires_ms,c.quality FROM blocks b '
+                    'LEFT JOIN channels c ON c.block=b.id AND c.name=? WHERE b.t BETWEEN ? AND ? '
+                    'AND (c.block IS NOT NULL OR EXISTS(SELECT 1 FROM json_each(b.catalog) WHERE key=?)) '
+                    'ORDER BY b.t,b.id',(name,start,end,name)):
+                data,gaps = blocks.read(self.path,db,block,t,{name})
+                gaps = {k:v for k,v in gaps.items() if k in (name,'index','sdk','diagnostics')}
+                samples.append(dict(block=block,sim_ms=t,source=source,sample_ms=stamp,expires_ms=expires,
+                                    quality=quality if not gaps else 'missing',gaps=gaps,value=data.get(name)))
+        status = 'missing' if any(s['gaps'] for s in samples) else 'ok' if samples else 'unavailable'
+        return dict(status=status,samples=samples)
+
+    def audit(self):
+        """Verify the complete committed stream, independently of the visible layers."""
+        if self.schema == 1:
+            return dict(status='legacy',gaps=[],channels=[])
+        gaps, unsupported = [], {}
+        def gap(t, channel, reason):
+            gaps.append(dict(sim_ms=t,channel=channel,reason=reason))
+        if self.sdk_error:
+            gap(None,'sdk',self.sdk_error)
+        if self.manifest['status']=='recording' and self.status=='interrupted' or self.manifest.get('failed_ms') is not None:
+            gap(self.manifest.get('failed_ms'),'sdk',self.outcome['reason'])
+        step, expected = self.manifest['step_ms'], 0
+        frames = events = 0
+        diag_end = False
+        sdk_times, diag_times = {}, set()
+        with self.connect() as db:
+            db.execute('BEGIN')
+            channels = [dict(name=n,count=count,first_ms=first,last_ms=last) for n,count,first,last in
+                        db.execute('SELECT name,count(*),min(t),max(t) FROM channels GROUP BY name')]
+            for t,block,x,y,pos in db.execute('SELECT t,block,x,y,position_digest FROM frames ORDER BY t'):
+                frames += 1
+                if abs(t-expected)>1e-4:
+                    gap(expected,'frame',f'帧时刻不连续，下一个时刻 {t} ms')
+                expected = t+step
+                frame, damage = self._sample(db,t,block)
+                for channel, reason in damage.items():
+                    gap(t,channel,reason)
+                if frame:
+                    if (x,y)!=(frame['x'],frame['y']) or blocks.position_digest(t,x,y)!=pos:
+                        gap(t,'motion','位置索引与原始记录不符')
+                    sdk_times[frame.get('sdk_ms',t)] = t
+                    unsupported.update(frame.get('wire_status',{}).get('unsupported',{}))
+            for seq,t,block in db.execute('SELECT seq,t,block FROM events ORDER BY seq'):
+                events += 1
+                parts,damage = blocks.read(self.path,db,block,t)
+                if seq!=events or damage or parts.get('event',{}).get('sim_ms')!=t:
+                    gap(t,'event',str(damage or '事件序号或时间不符'))
+            for t,block in db.execute("SELECT t,id FROM blocks WHERE stream='diagnostics' ORDER BY id"):
+                parts,damage = blocks.read(self.path,db,block,t)
+                packet = parts.get('diagnostics',{}).get('packet',{})
+                diag_end = packet.get('end') is True
+                if t>=0:
+                    diag_times.add(t)
+                if damage or diag_end and packet.get('error'):
+                    gap(t,'diagnostics',str(damage or packet['error']))
+            if self.manifest.get('record') and not blocks.diagnostics_active(self.path):
+                if not diag_end:
+                    gap(None,'diagnostics','协调器诊断未完整结束')
+                missing = sdk_times.keys()-diag_times
+                if missing:
+                    gap(sdk_times[min(missing)],'diagnostics',f'协调器缺少 {len(missing)} 步记录')
+            for key,count in [('event',events),('frame',frames)]:
+                if count != self.manifest.get(key+'_count',count):
+                    gap(None,key,'清单计数与索引不符')
+            if expected<=self.expected_last or not frames:
+                gap(expected,'frame','末尾缺帧')
+        return dict(status='missing' if gaps else 'verified' if self.status!='recording' else 'recording',
+                    gaps=gaps,unsupported=unsupported,channels=channels)
 
     def at(self, sim_ms):
         if sim_ms is not None and not _finite(sim_ms):
@@ -120,34 +285,44 @@ class RecordedRun:
             first, last = db.execute('SELECT (SELECT min(t) FROM frames), (SELECT max(t) FROM frames)').fetchone()
             if sim_ms is None:
                 sim_ms = last if last is not None else 0
-            row = db.execute('SELECT t,data FROM frames WHERE t<=? ORDER BY t DESC LIMIT 1', (sim_ms,)).fetchone()
-            path = [list(p) for p in db.execute('SELECT x,y FROM frames WHERE t<=? ORDER BY t', (sim_ms,))]
+            row = db.execute(f'SELECT t,{self._ref} FROM frames WHERE t<=? ORDER BY t DESC LIMIT 1', (sim_ms,)).fetchone()
+            frame, gaps = self._sample(db,*row) if row else (None,{})
+            if self.schema == 1:
+                path = [list(p) for p in db.execute('SELECT x,y FROM frames WHERE t<=? ORDER BY t', (sim_ms,))]
+            else:
+                path = []
+                for t,x,y,digest in db.execute('SELECT t,x,y,position_digest FROM frames WHERE t<=? ORDER BY t',(sim_ms,)):
+                    if blocks.position_digest(t,x,y)==digest:
+                        path.append([x,y])
+                    else:
+                        gaps['actual_path']=f'{t} ms 位置索引校验失败'
             # SDK delivery may lag a ROS publication. Index decisions by their native
             # publication time while keeping the ego pose on the SDK truth timeline.
             validity = self.manifest.get('plan_valid_ms', 500)
-            publications = db.execute('SELECT data FROM frames WHERE t BETWEEN ? AND ? ORDER BY t',
-                                      (sim_ms - validity, sim_ms + validity))
+            publications = () if 'binding' in self.manifest else db.execute(
+                f'SELECT t,{self._ref} FROM frames WHERE t BETWEEN ? AND ? ORDER BY t',
+                (sim_ms - validity, sim_ms + validity))
             plan = None
-            for raw, in publications:
-                candidate = json.loads(raw)
+            for moment, ref in publications:
+                candidate, damage = self._sample(db,moment,ref,{'motion','plan'})
+                if damage:
+                    continue
                 stamp = candidate.get('plan_ms')
                 if (_finite(stamp) and 0 <= candidate['sim_ms'] - stamp <= validity
                         and 0 <= sim_ms - stamp <= validity
                         and (plan is None or stamp > plan['plan_ms'])):
                     plan = candidate
         status = 'ok'
-        frame = None
         if first is None:
             status = 'missing'
         elif sim_ms < first:
-            status = 'before_start'
+            status = 'missing' if self.schema==2 and sim_ms>=0 else 'before_start'
         elif sim_ms > last:
-            status = 'ended'
-        elif sim_ms - row[0] >= self.manifest['step_ms']:
+            status = 'missing' if sim_ms <= self.expected_last else 'ended'
+        elif sim_ms - row[0] >= self.manifest['step_ms'] or frame is None:
             status = 'missing'
         else:
-            frame = json.loads(row[1])
-            if plan is not None and (frame.get('plan_status') != 'missing' or
+            if plan is not None and 'plan' not in gaps and (frame.get('plan_status') != 'missing' or
                                      plan['plan_ms'] >= frame['sim_ms']):
                 for k in ('trajectory', 'plan_status', 'plan_ms', 'plan_valid', 'plan_speed', 'target_speed'):
                     frame[k] = plan.get(k)
@@ -155,19 +330,28 @@ class RecordedRun:
                 frame['trajectory'] = []
                 if frame.get('plan_status') == 'valid':
                     frame.update(plan_status='missing', plan_valid=False)
-        return dict(status=status, sample_ms=row[0] if frame else None, frame=frame,
+        if status != 'ok':
+            frame = None
+        if status=='missing' and not gaps:
+            gaps['frame']='该时刻无已提交帧'
+        return dict(status=status, gaps=gaps, sample_ms=row[0] if frame else None, frame=frame,
                     actual_path=path, plan_status=frame.get('plan_status') if frame else None,
                     plan_ms=frame.get('plan_ms') if frame else None)
 
     def listing(self):
         with self.connect() as db:
             count, first, last = db.execute('SELECT count(*),min(t),max(t) FROM frames').fetchone()
-        return dict(run_id=self.run_id, baseline_id=self.manifest.get('baseline_id'),
+        return dict(run_id=self.run_id, schema=self.schema, baseline_id=self.manifest.get('baseline_id'),
+                    recording=self.manifest.get('recording'),locked=self.locked,
                     version=self.manifest['version'], control=self.manifest.get('control'),
                     request_id=self.manifest.get('request_id'), snapshot=self.manifest['snapshot'],
                     scheme_name=self.manifest.get('scheme_name'),
                     status=self.status, outcome=self.outcome, frame_count=count,
                     first_ms=first, last_ms=last, created_utc=self.manifest['created_utc'])
+
+    @property
+    def locked(self):
+        return self.manifest.get('recording')=='locked'
 
     def summary(self):
         result = self.listing()
@@ -192,9 +376,10 @@ def list_runs(root):
         if (path / 'manifest.json').is_file():
             try:
                 listings.append(read_run(root, path.name).listing())
-            except (FileNotFoundError, sqlite3.OperationalError):
+            except (OSError, sqlite3.Error, KeyError, TypeError, ValueError) as exc:
                 if path.exists():
-                    raise
+                    listings.append(dict(run_id=path.name,locked=True,status='unreadable',created_utc='',
+                                         outcome=dict(reason=str(exc)),frame_count=0,snapshot={},version={}))
     return sorted(listings, key=lambda r: r['created_utc'], reverse=True)
 
 
@@ -210,8 +395,13 @@ def delete_run(root, run_id):
         if path.is_symlink() or trash.is_symlink():
             raise ValueError('无效的录制目录')
         if path.exists():
-            if trash.exists() or read_run(root, run_id).run_id != run_id:
+            if blocks.diagnostics_active(path):
+                raise ValueError('录制诊断仍在写入')
+            run = read_run(root, run_id)
+            if trash.exists() or run.run_id != run_id:
                 raise ValueError('录制标识与目录不一致')
+            if run.locked:
+                raise ValueError('录制已锁定，禁止删除')
             with (path / '.writer').open('rb') as writer:
                 try:
                     fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -255,8 +445,12 @@ def _measure(run):
     collision = arrived = False
     previous_speeds = deque()
     with run.connect() as db:
-        for raw, in db.execute('SELECT data FROM frames ORDER BY t'):
-            frame = json.loads(raw)
+        for moment, ref in db.execute(f'SELECT t,{run._ref} FROM frames ORDER BY t'):
+            frame, damage = run._sample(db,moment,ref,{'motion','plan'})
+            if damage:
+                incomplete = stop_gap = True
+                stop_candidate = None
+                continue
             t = frame['sim_ms']
             collision |= frame.get('collision') is True
             arrived |= frame.get('arrived') is True
@@ -331,6 +525,10 @@ def compare_runs(baseline, candidate, repeats=()):
     """Compare only runs with the same initial world, tick and effective input log."""
     def conditions(run):
         return (run.manifest['snapshot'], run.manifest['step_ms'], run.events)
+
+    for run in (baseline,candidate,*repeats):
+        if run.schema==2 and run.audit()['gaps']:
+            raise ValueError('录制存在缺帧或损坏，无法完整比较')
 
     expected = conditions(baseline)
     if (candidate.manifest['snapshot'], candidate.manifest['step_ms']) != expected[:2]:

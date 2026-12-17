@@ -372,3 +372,32 @@ P1 仅匹配编号，无法核验访问或有效期。重入重播和过期两�
 * 独立复核按线段交点和视野比对 5 万条射线及 4 万格点。修复完全隐藏的第三目标分割其他目标、两侧可见时中心落入未知区、栅格多占一行和业务新场景首次打开才继承配置。复验见 test_hidden_and_partial_surfaces、test_no_phantom_row 及原生探测。原生坐标转换约 0.3 nm 误差曾造成 2 m 方块多占 40 格，现将距格线小于 10 nm 的边对齐。
 * 运行 `python3 -B S/tools/tad_sim/probes/isolated.py observation`。首次在无桌面地图服务的私有域调用注册入口被拒绝。改用已落地的业务地图和同一新建主车事务。[运行 a8320f59](observation.json) 在 /tmp/s-probe-dz51epl9。新建后修改默认距离 25 → 30 m，旧主车和发车快照仍为 25 m。84 帧，50 ms 真值净距 37.232 m，空对象、0 点、0 占用。300 ms 移入 5 cm，42 点、40 格。500 ms 进入视野内，1600 格。600–850 ms 世界两个实体，感知一个，遮挡未知 46480 格。900 ms 第二目标移出遮挡后两个均可见。原服务与受保护目录摘要前后一致。
 * S 侧发布记录和 s_rx 自订阅分列，未证实冻结 P1 按帧收取、保留未知格或正确处理。本次为移动实体探测，未执行首测。
+
+## 5.3 模拟扰动与断流恢复
+
+* 操作及模型说明见 [WORLD.md](../../../../S/tools/tad_sim/WORLD.md)。执行 `python3 -B S/tools/tad_sim/probes/isolated.py faults`。[运行 b4d6ff22](sensor-faults.json) 在 /tmp/s-probe-dsq5r2ms。84 帧，1100 ms 触发 100 ms 延迟、0.05 m 位置标准差和每帧误检，种子 17。1200 ms 交付两目标及一误检。1400 ms 转为连续两帧全漏检，1300 ms 样本被同一步新样本取代，1350 ms 样本于 1450 ms 迟到丢弃。1500 ms 恢复观测。1650、1700、1750 ms 断流无发布，1800 ms 再次交付。原服务与受保护文件未变。
+* 在 /tmp/s-window-sn4xwcci 运行 `verify.mjs sensor-drive 横车穿行 P1.0.0 C1.0.0`。[主车配置](editor/主车感知配置.png)模拟感知、前向 20 m、种子 17。首轮 045684d1 原车不在视野，无法据空观测验证漏检。[复验 11dc5487](editor/sensor-drive-横车穿行-P1.0.0-C1.0.0.json) 只读核对 history.db，0 至 5750 ms 共 116 帧。5550 ms 冻结，5600 ms 新增可见路障 1073741825，净距 5 m。5650 ms [断流](editor/感知断流.png)无发布，5700 ms 恢复同编号，5750 ms [全漏检](editor/感知漏检.png)空观测已发布，missed 仅此目标，仍有两个世界实体、净距约 4.982 m。桌面与私有协调器均已退出。
+* `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/tools/tad_sim S/maps S/adapter S/tools/tad_sim/probes/check_join.py --disable-warnings --tb=short`，203 项通过。包含同种子重放与异种子对照、过期丢弃及 1、2、5、10、20 次指定墙体漏检。此处验证 S 的采样和发布，P1 实际处理仍须逐项核验。
+
+
+## 6.1 新旧录制策略
+
+5.4 运行中天气归属待确认期间独立验证录制契约。执行 `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/tools/tad_sim S/maps S/adapter S/tools/tad_sim/probes/check_join.py --disable-warnings --tb=short`，224 项通过。沙箱内单跑 ROS 测试无法读取初始化脚本，完整回归在沙箱外执行。
+
+* [策略契约测试](../../../../S/tools/tad_sim/test_recording_policy.py) 用场景 1 修订 3、模拟准备及真实 LiveSession、历史库验证日常默认 auto、locked、off，旧入口缺省关闭并严格接受布尔值。关闭时没有历史数据库。平台检查强制 locked，禁止用旧删除入口移除。批次与基线的策略检查拒绝降级，仍须经第 7 组准入，未启动采集。
+* 两个并发相同请求复用一次准备结果。相同编号不同内容、冲突修订、旧入口重复和释放后的旧 token 均被拒绝。仅记录已受理的编号以防关闭录制后令牌重用。历史锁定管理及自动清理按 6.3 验证，桌面选择按 6.4 验证。
+
+* 独立复核补测两种降级风险。含新版字段但缺少有效绑定的清单，规划和控制 SDK 都拒绝。先到的 stop 即使没有会话也登记编号，清空取消缓存后迟到的准备仍失败。
+
+## 5.4 原生时表和天气通道（部分验证）
+
+执行 `python3 -B S/tools/tad_sim/probes/isolated.py weather` 及 `python3 -B S/tools/tad_sim/probes/isolated.py weather_ramp`，同一隔离城区副本配置，分别为独立运行。下列探测不计首测或正式采集。操作见 [场景天气](../../../../S/tools/tad_sim/WORLD.md)。
+
+* ddfdd29c 在运行时修改全局方案成员，SQLite 已写入但实际协调器仍只加载 Traffic。全程缺测，LD 日志为 valid=0。改为在独立配置启动前注册发行版 Enviroment，使用原库 libenvpb.so，50 ms 调度，旧入口保持原算法话题。复验 97240bef 在 /tmp/s-probe-dh9xxmpr，首帧缺测，4100 和 6100 ms 分别收到原生降雨及恢复。独立核对 143 帧和 LD 日志，未知 1、晴 102、雨 40。对照实际进程，仅 LD 订阅重映射。复核另发现雨型却无强度可能被判晴，现按矛盾输入标记，不用原生文件推定默认晴天。
+* 3c0051f4 在 /tmp/s-probe-mrn3zp1d 首次跑完 55 s，发现 11 帧取整后相差 51 ms。原生时间插值向下取整，保留原始值，按此版本同步步容许 1 ms 取整误差。a57af4b8 与回归并行时超过探测墙钟等待，保留该次中断。探测在 25 s 加进度检查，未改仿真步长、控制保护或门限。
+* [21211350 完整复验](weather-ramp.json) 在 /tmp/s-probe-k9li9quu，仅启用算法输入。1102 帧，首帧未知，其余 1101 帧均核对时间、降水、能见度及光照。4 s 开始渐变，4.15 s 首次读到 0.15 mm/h，14.10 s 达 30 mm/h，保持至 44.10 s，54.10 s 恢复无雨。按顺序在 9.10、14.10、44.10、49.10、54.10 s 实速为 1.080、0、0、0.586、1.034 m/s。LD 回调见原文，EnvAdjust 记录速度目标 1 → 0.5 及严重天气时 1 → 0。不能从 EnvRisk 初值、回调读取时刻和同帧车速反推作用关系。410 项参数读回无差异。原服务和受保护资源前后摘要一致。
+* [通道回归](../../../../S/adapter/test_weather.py) 单开四项、联动及全关，覆盖有雨无强度、过期、未来、缺测、未核实时基和模型标记。[物理计算对照](../../../../S/tools/tad_sim/test_sensor_wire.py) 以 1.5 m/s 初速满制动推进真实的 S 积分函数，干燥 0.375 m，模拟附着 0.25 时约 0.459 m。仅为未标定纵向限幅模型，未证明实车附着或原生渲染。
+
+* 窗口 /tmp/s-window-4z2zphx_ 首次点击落到相邻控件。重试发现原生编辑器在保存时自动增加了环境文件，干燥同时标强度 0.5。原方案因此拒绝发车。修正为显式选择仅覆盖运行副本。在 /tmp/s-window-vb0a6w4d 用 `verify.mjs weather-drive 横车穿行 P1.0.0 C1.0.0` 保存[四项配置](editor/场景天气.png)，启动等候超时返回时已到 6400 ms。改长测试等待并用 `weather-current 73b9b716f5661e21022f3b498c448be2` 核对同一运行，29 s 冻结并手动结束。[运行帧](editor/weather-current-73b9b716.json)和[桌面示意](editor/天气联动.png)可查。截图上方标识被原生标题遮挡，后续将标签下移了 26 px，尚未复拍。
+* 只读核查 73b9b716 共 581 帧连续，录制 auto，状态 interrupted。原生环境文件摘要与运行清单原件摘要一致。5600 ms 达 30 mm/h，感知前向距离从 25 m 降到 12.5 m。5650 ms 车辆才应用附着推算值 0.25。两帧实速 0.19537 → 0.07279 m/s，纵向减速度 2.45166 m/s²，与该段模型限幅一致。新旧契约、保留原件和异常输入等完整回归共 225 项通过。三份桌面脚本语法、git diff --check 和 OpenSpec 严格校验通过。
+* 手动或按区域等运行条件触发时，原生 Enviroment 没有在线更新入口。是否允许另以 S 模拟天气驱动这些操作尚待用户决定。未改厂商引擎，5.4 保持未勾选。

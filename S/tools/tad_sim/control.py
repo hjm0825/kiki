@@ -1,6 +1,7 @@
 """Local TAD Sim desktop API for task preparation and recorded comparisons."""
 
 import argparse
+from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -20,6 +21,7 @@ from xml.etree.ElementTree import ParseError
 from legacy_map import _sample_bezier
 from coordinator_commands import NativeCommandRejected, play_command, SETUP_HTTP_TIMEOUT_S
 from history import delete_run, list_runs, read_run
+from live_session import recording_policy
 from replay_map import ReplayMap, CITY_NAME, archive_map, install_replay_maps, site_view
 from site_map import SiteMap, matches_id
 from map_store import MapStore
@@ -55,6 +57,7 @@ class Session:
     binding: dict = field(default_factory=dict)
     prepare_digest: str = ''
     prepared_reply: dict = field(default_factory=dict)
+    prepared: threading.Event = field(default_factory=threading.Event)
     action_receipts: dict = field(default_factory=dict)
     previews: dict = field(default_factory=dict)
     saved_tuning: list = field(default_factory=list)
@@ -104,7 +107,7 @@ class Control:
             CITY_NAME, self.city.manifest['crs'], (self.city.bundle.origin_x, self.city.bundle.origin_y))}
         service = self.map_source.parents[2]/'service'
         self.engine_hashes = {name:digest_file(service/name) for name in
-                              ('traffic/txSimTraffic','txsim-local-service','local_service.config.in')}
+                              ('traffic/txSimTraffic','txsim-local-service','local_service.config.in','envpb/libenvpb.so')}
 
     def replay_map(self, bundle_id):
         if bundle_id not in self.replay_maps:
@@ -403,34 +406,64 @@ class Control:
         if body.keys() - {'request_id', 'scene_id', 'revision', 'mode', 'recording', 'goal_wgs84'}:
             raise ValueError('存在不支持的准备参数')
         token = request_token(body.get('request_id'))
-        if body.get('mode') != 'manual' or body.get('recording', 'auto') not in ('auto', 'off'):
-            raise ValueError('当前仅支持手动试验的自动录制或关闭录制')
+        policy = recording_policy(body)
+        if body['mode'] not in ('manual','platform_check'):
+            raise ValueError('批量和正式基线须经批次准入，禁止直接发车')
         signature = digest(body)
         with self.lock:
             old = self.sessions.get(token)
             if old:
-                if old.prepare_digest == signature and old.prepared_reply and not old.cancelled:
-                    return old.prepared_reply
-                raise ValueError('准备请求编号冲突或尚未完成')
+                if old.prepare_digest != signature:
+                    raise ValueError('准备请求编号冲突')
+        if old:
+            return self._prepared_response(old)
         binding = bind(self, body['scene_id'], body['revision'])
+        if body['mode']=='platform_check' and any(
+                not binding[r]['identity']['frozen'] or binding[r]['overrides'] for r in ('planning','control')):
+            raise ValueError('平台检查要求冻结 P1/C1 及原始参数')
         return self.prepare(dict(request_id=token, mode=body['mode'], scene_id=body['scene_id'], goal_wgs84=body.get('goal_wgs84'),
-                                 record=body.get('recording') != 'off',
+                                 record=policy!='off', recording=policy,
                                  version=binding['planning']['identity']['registration'],
                                  control=binding['control']['identity']['registration']),
                             binding=binding, signature=signature)
 
+    def _prepared_response(self, job):
+        job.prepared.wait()
+        with self.lock:
+            if (self.sessions.get(job.token) is not job or job.cancelled or job.completed.is_set()
+                    or not job.prepared_reply):
+                raise ValueError('准备请求已取消、失败或过期')
+            return job.prepared_reply
+
+    def _reserve_token(self, token):
+        with closing(sqlite3.connect(self.state/'requests.sqlite')) as db,db:
+            db.execute('CREATE TABLE IF NOT EXISTS used(token TEXT PRIMARY KEY)')
+            return db.execute('INSERT OR IGNORE INTO used VALUES(?)',(token,)).rowcount
+
     def prepare(self, body, *, binding=None, signature=''):
+        if not binding and body.keys() & {'recording','revision','mode','binding','batch_id','baseline'}:
+            raise ValueError('旧准备入口不接受新版运行配置')
         token = request_token(body.get('request_id', body.get('token', uuid.uuid4().hex)))
         if type(body.get('record', False)) is not bool:
             raise ValueError('无效录制开关')
         job = Session(token, self.state/'sessions'/token, binding=binding or {}, prepare_digest=signature)
         with self.lock:
             self.cancelled = {k:v for k,v in self.cancelled.items() if time.monotonic()-v < 180}
-            if token in self.cancelled or token in self.sessions or (self.runs/token).exists():
-                raise ValueError('该运行请求已提交或已取消')
-            job.directory.mkdir(parents=True, exist_ok=False)
-            (job.directory/'.live-session').touch()
-            self.sessions[token] = job
+            pending = self.sessions.get(token)
+            if pending:
+                if not binding or pending.prepare_digest!=signature:
+                    raise ValueError('该运行请求已提交或已取消')
+            else:
+                if token in self.cancelled or (self.runs/token).exists():
+                    raise ValueError('该运行请求已提交或已取消')
+                # A released off-mode run has no archive to guard against token reuse.
+                if not self._reserve_token(token):
+                    raise ValueError('该运行请求已提交或已取消')
+                job.directory.mkdir(parents=True, exist_ok=False)
+                (job.directory/'.live-session').touch()
+                self.sessions[token] = job
+        if pending:
+            return self._prepared_response(pending)
         try:
             self._prepare(job, body)
             with self.lock:
@@ -439,7 +472,8 @@ class Control:
                 job.phase = 'ready'
                 job.prepared_reply = dict(token=token, scenario_path=job.path)
                 if binding:
-                    job.prepared_reply.update(phase='ready',snapshot_digest=job.manifest['snapshot']['scene_digest'],
+                    job.prepared_reply.update(phase='ready',recording=body['recording'],
+                                              snapshot_digest=job.manifest['snapshot']['scene_digest'],
                                               manifest_digest=digest(job.manifest),binding=binding)
                 return job.prepared_reply
         except Exception:
@@ -449,6 +483,8 @@ class Control:
                 shutil.rmtree(job.directory)
                 job.completed.set()
             raise
+        finally:
+            job.prepared.set()
 
     def _prepare(self, job, body):
         old = None
@@ -462,6 +498,8 @@ class Control:
                 raise ValueError('旧录制缺少城区场景快照或独立控制版本，可回看已有帧')
             if old.status != 'complete' or not old.manifest.get('events_complete'):
                 raise ValueError('基线尚未完成，无法恢复全部输入')
+            if old.schema==2 and old.audit()['gaps']:
+                raise ValueError('录制不完整，无法恢复全部输入')
             for key, value in self.resources().items():
                 if snapshot.get(key) != value:
                     raise ValueError('重跑条件缺失或已改变：' + key)
@@ -528,6 +566,7 @@ class Control:
                             baseline_id=baseline_id, request_id=job.token, created_utc=datetime.now(timezone.utc).isoformat())
         if job.binding:
             job.manifest['binding'] = job.binding
+            job.manifest['recording'] = body['recording']
             job.manifest['mode'] = body.get('mode')
             archive=self.scenes if job.manifest['record'] else EditorScenes(self.scenes.userdata,job.directory/'inputs')
             scene=archive.seal(scene,snapshot,job.binding)
@@ -723,6 +762,8 @@ class Control:
         with self.lock:
             job = self.sessions.get(token)
             self.cancelled[token] = time.monotonic()
+            if job is None:
+                self._reserve_token(token)
             if job is None or job.completed.is_set():
                 return dict(token=token, code=0)
             phase = job.cancel_phase or job.phase
@@ -776,6 +817,7 @@ class Control:
             if packet:
                 packet['native'] = self.replay_map(job.manifest['snapshot']['bundle_id']).frame(packet)
             record = dict(job.manifest, run_id=token, status=latest.get('status', 'recording'),
+                          locked=job.manifest.get('recording')=='locked',
                           outcome=latest.get('outcome', {}), frame_count=latest.get('count', 0),
                           first_ms=0 if packet else None, last_ms=packet['sample_ms'] if packet else None)
             return dict(phase=phase, record=record if latest else None, packet=packet, error=job.error or None,
@@ -826,6 +868,12 @@ class Control:
             repeats = [read_run(self.runs, r['run_id']) for r in list_runs(self.runs)
                        if r.get('baseline_id') == baseline.run_id and r['version'] == baseline.manifest['version']]
             return compare_runs(baseline, candidate, repeats)
+        evidence = re.fullmatch(r'/api/v2/runs/([\w-]+)', path)
+        if evidence:
+            run = self.recorded_run(evidence[1])
+            if 'channel' in query:
+                return run.channel(query['channel'][0],float(query['start'][0]),float(query['end'][0]))
+            return dict(run=run.listing(),events=run.events,evidence=run.audit())
         match = re.fullmatch(r'/api/runs/([\w.-]+)(/frame)?', path)
         if match:
             run = self.recorded_run(match[1])
