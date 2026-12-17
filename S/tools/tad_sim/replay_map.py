@@ -64,15 +64,21 @@ def archive_map(root, bundle_id):
     return ReplayMap(name, crs, origin), road
 
 
-def install_replay_maps(root, state):
+def site_view(site):
+    return ReplayMap(site.name, site.manifest['crs'], (site.bundle.origin_x, site.bundle.origin_y))
+
+
+def install_replay_maps(root, state, sites=()):
     """Register archived maps with the map service used by the native player."""
     base = 'http://127.0.0.1:9000'
     with urlopen(base + '/hadmaplist', timeout=10) as response:
         names = {m['name'] for m in json.load(response)['data']}
     with tempfile.TemporaryDirectory(dir=state) as scratch:
         pending = []
-        for manifest in sorted((root / 'maps/imports').glob('et3-*/map_manifest.json')):
-            view, original = archive_map(root, manifest.parent.name[4:])
+        pairs = [archive_map(root, manifest.parent.name[4:]) for manifest in
+                 sorted((root / 'maps/imports').glob('et3-*/map_manifest.json'))]
+        pairs.extend((site_view(site), site.bundle.xodr_path) for site in sites)
+        for view, original in pairs:
             if view.name in names:
                 matches = [state / 'desktop/userdata' / owner / 'scenario/hadmap' / view.name
                            for owner in ('data', 'sys')]

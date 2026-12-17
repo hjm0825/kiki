@@ -48,6 +48,19 @@ def exercise(directory):
             tick(first_ms + 45_000)
             assert runtime.failed == '等待本段规划或控制器通信就绪超时'
             assert not runtime.lease.enabled
+            runtime.failed=''
+            runtime.goal_handle=Mock(accepted=True)
+            runtime._check_stage=Mock()
+            runtime.fixed_inputs=[]
+            tick(first_ms+45_100)
+            assert [(i['topic'],i['raw']['point']['x']) for i in runtime.fixed_inputs]==[
+                ('/crosscheck_control',1.),('/ui/traffic_state',48.)]
+            runtime.legacy=False
+            runtime.fixed_inputs=[]
+            tick(first_ms+45_200)
+            assert not runtime.fixed_inputs
+            for topic in ('/crosscheck_control','/ui/traffic_state'):
+                runtime.pub[topic].publish.assert_called_once()
         finally:
             runtime.close()
 

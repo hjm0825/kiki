@@ -57,7 +57,8 @@ def serve(fd):
                     runtime = TadRosRuntime(**req)
                     result = True
                 else:
-                    result = runtime.step(req['sim_ms'], req['traffic'])
+                    result = runtime.step(req['sim_ms'], req['traffic'], req.get('manual',[]),
+                                          req.get('navigation',[]),req.get('patch'),req.get('tuning',[]))
                 stream.write(json.dumps({'result': result}, allow_nan=False).encode() + b'\n')
                 stream.flush()
         except Exception as exc:

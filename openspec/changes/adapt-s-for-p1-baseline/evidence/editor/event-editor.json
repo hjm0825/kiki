@@ -1,0 +1,139 @@
+{
+  "run": "2510f096cd46a4e8fd40b99d9a8a1ada",
+  "scene": "dc0d39ada7e708dfe3514f8b4bab6bffb87f5aeea5d5a7526676e80bad5fb38b",
+  "business": "0c7879e4b9567e93b9f25c92dffc1b65f401d8307da991a065a76a162b2bb0fc",
+  "program": {
+    "事件1": {
+      "actions": {
+        "动作1": {
+          "command": {
+            "height": 1,
+            "id": 1,
+            "length": 2,
+            "op": "add",
+            "width": 2,
+            "x": 0,
+            "y": 0,
+            "yaw": 0
+          },
+          "until": {
+            "ms": 2000,
+            "type": "time"
+          },
+          "wait": []
+        },
+        "动作2": {
+          "command": {
+            "id": 1,
+            "op": "remove"
+          },
+          "delay_ms": 2000,
+          "wait": [
+            "动作1"
+          ]
+        }
+      },
+      "condition": {
+        "items": [
+          {
+            "ms": 1000,
+            "type": "time"
+          },
+          {
+            "points": [
+              [
+                27590.593188788698,
+                25095.840921982614
+              ]
+            ],
+            "type": "distance",
+            "value": 1900
+          }
+        ],
+        "type": "all"
+      },
+      "limit": 1
+    }
+  },
+  "status": "interrupted",
+  "stop": {
+    "reason": "场景在任务完成前停止"
+  },
+  "frames": 94,
+  "start_ms": 0,
+  "end_ms": 4650,
+  "actions": [
+    {
+      "origin": "event",
+      "event": "事件1/1/动作1",
+      "command": {
+        "height": 1,
+        "id": 1,
+        "length": 2,
+        "op": "add",
+        "width": 2,
+        "x": 0,
+        "y": 0,
+        "yaw": 0
+      },
+      "trigger_ms": 1000,
+      "scene_epoch": 1797483674312203,
+      "target_created_ms": null,
+      "dispatch_ms": 1000,
+      "effective_ms": 1000,
+      "error": ""
+    },
+    {
+      "origin": "event",
+      "event": "事件1/1/动作2",
+      "command": {
+        "id": 1,
+        "op": "remove"
+      },
+      "trigger_ms": 4000,
+      "scene_epoch": 1797483674312203,
+      "target_created_ms": null,
+      "dispatch_ms": 4000,
+      "effective_ms": 4000,
+      "error": ""
+    }
+  ],
+  "view": {
+    "950": {
+      "c.0": "",
+      "c.1": "",
+      "c": "",
+      "a:动作1": "",
+      "u:动作1": "",
+      "a:动作2": "",
+      "d:动作2": ""
+    },
+    "1500": {
+      "c.0": "",
+      "c.1": "",
+      "c": "触发",
+      "a:动作1": "执行中",
+      "u:动作1": "执行中",
+      "a:动作2": "",
+      "d:动作2": ""
+    },
+    "2500": {
+      "c.0": "",
+      "c.1": "",
+      "c": "触发",
+      "a:动作1": "已完成",
+      "u:动作1": "已完成",
+      "a:动作2": "",
+      "d:动作2": "计时"
+    },
+    "4050": {
+      "c.0": "",
+      "c.1": "",
+      "c": "触发",
+      "a:动作1": "已完成",
+      "u:动作1": "已完成",
+      "a:动作2": "已完成",
+      "d:动作2": "已完成"
+    }
+  }
+}

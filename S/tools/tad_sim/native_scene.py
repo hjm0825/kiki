@@ -1,4 +1,5 @@
 """Prepare an isolated native scenario and translate TAD traffic truth to ROS inputs."""
+import hashlib
 import json
 import math
 import os
@@ -7,6 +8,7 @@ import re
 import shutil
 from xml.etree import ElementTree as ET
 from pyproj import Geod
+from ego_geometry import expected, scene_geometry, validate_scene
 
 _GEODESIC = Geod(ellps='WGS84')
 
@@ -72,6 +74,12 @@ def scene_task(scene, city, vehicle, goal_wgs84=None):
     ego = planner.find('egolist/egoinfo')
     if ego is None:
         ego = planner
+    geometry = None
+    if 'dimensions' in vehicle:
+        geometry = expected(vehicle)
+        # Bundled legacy examples omitted both fields. Supply them in the private copy only.
+        if scene_geometry(doc, geometry)['status'] != 'absent':
+            validate_scene(doc, geometry)
     route = ego.find('route')
     if route is None or route.get('type') != 'start_end':
         raise ValueError('主车缺少可执行的起终点路线')
@@ -82,7 +90,11 @@ def scene_task(scene, city, vehicle, goal_wgs84=None):
         raise ValueError('请先在地图上选择并确认导航目标')
     goal_geo = lonlat(route.attrib['end'])
     goal = city.xy(*goal_geo)
-    city.road_pose(*start, yaw)
+    if 'envelope_m' in vehicle:
+        from start_area import assess
+        assess(city,(*start,yaw),vehicle['envelope_m'])
+    else:
+        city.road_pose(*start)
     initial_speed = float(ego.findtext('start_v', '0'))
     if not 0 <= initial_speed <= vehicle['kinematics']['maximum_speed_mps']:
         raise ValueError(f'场景起步速度 {initial_speed} m/s 超出 T100 模型范围')
@@ -92,8 +104,10 @@ def scene_task(scene, city, vehicle, goal_wgs84=None):
     waypoints = [city.xy(*lonlat(v)) for v in path.attrib['points'].split(';') if v] if path is not None else []
     if waypoints and (math.dist(waypoints[0], start) > .2 or math.dist(waypoints[-1], goal) > .2):
         raise ValueError('任务路径两端与主车路线不一致')
-    return dict(start_pose=[*start, yaw], goal_pose=city.road_pose(*goal), goal_wgs84=goal_geo,
-                waypoints=[city.road_pose(*pt) for pt in waypoints[1:-1]], start_speed=initial_speed)
+    via=waypoints[1:-1]
+    return dict(ego_geometry=geometry, start_pose=[*start, yaw], goal_pose=city.road_pose(*goal), goal_wgs84=goal_geo,
+                waypoints=[city.road_pose(*pt) for pt in via], start_speed=initial_speed,
+                coincident_goal_waypoints=[i for i,p in enumerate(via) if tuple(p)==tuple(goal)])
 
 
 def traffic_inputs(scene):
@@ -161,6 +175,17 @@ def timed_inputs(snapshot, step_ms):
     return indexed
 
 
+def loaded_inputs(path):
+    root=path.parent.parent.resolve()
+    doc=ET.parse(path)
+    paths=[path,root/'revision.json']
+    for key in ('traffic','mapfile','environment','sensor','grading'):
+        ref=(doc.findtext(key) or '').strip()
+        if ref:
+            paths.append(path.parent/ref)
+    return {str(p.resolve().relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
 def materialize(scene, destination, manifest, profile=None):
     # Tencent v1 resolves both catalog trees relative to data/scenario/scene.
     root = scene.root
@@ -183,6 +208,11 @@ def materialize(scene, destination, manifest, profile=None):
                     shutil.copytree(source, target)
     planner = doc.find('planner')
     goal = manifest['snapshot'].get('goal_wgs84')
+    geometry = manifest['snapshot'].get('ego_geometry')
+    if geometry:
+        if scene_geometry(doc, geometry)['status'] == 'absent':
+            scene_geometry(doc, geometry, fix=True)
+        validate_scene(doc, geometry)
     if goal is not None:
         apply_navigation_goal(planner, goal)
     planner.set('type', 'car')
@@ -190,6 +220,10 @@ def materialize(scene, destination, manifest, profile=None):
     for node in planner.iter('ego'):
         node.attrib.update(type='car', name='T100', group='Ego_001')
     doc.write(path, encoding='utf-8', xml_declaration=True)
+    if 'native_scene_digest' in manifest['snapshot']:
+        manifest['loaded_inputs']=loaded_inputs(path)
+        if manifest['loaded_inputs']['revision.json']!=manifest['snapshot']['scene_digest']:
+            raise ValueError('加载副本与已冻结场景不一致')
     path.with_suffix('.t100.json').write_text(json.dumps(manifest, ensure_ascii=False))
     return path
 

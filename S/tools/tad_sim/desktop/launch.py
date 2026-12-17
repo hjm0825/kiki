@@ -133,6 +133,21 @@ def extend_main(source):
     return source
 
 
+def geometry_patches():
+    # The v1.0.0 scene service writes boundingBoxCenter into dimensions.
+    # Keep the native save/split-file workflow and validate its output before announcing success.
+    return [
+        ('const Ue=ze,qe=SimuSceneParser.saveSceneURL,',
+         'const sizeTicket=ae.infos.type==="sim"?await window.t100BeforeSave(V,z):null,'
+         'Ue=ze,qe=SimuSceneParser.saveSceneURL,'),
+        ('return ae.infos.sceneId=Pt.sceneid,Pt;',
+         'return sizeTicket&&await window.t100AfterSave(Pt.id??Pt.sceneid,sizeTicket),'
+         'ae.infos.sceneId=Pt.id??Pt.sceneid,Pt;'),
+        ('V("updateState",{trafficAI:oe}),!0}async function unloadScenario',
+         'V("updateState",{trafficAI:oe}),await window.t100InspectGeometry(ae),!0}async function unloadScenario'),
+    ]
+
+
 def workspace_patches():
     """Bind project sessions to the pinned native Vue components without driving WorldSim."""
     state = 'window.t100Native.desktop'
@@ -230,8 +245,13 @@ def main():
             raise RuntimeError('无法识别 TAD Sim 编辑器入口')
         return source.replace('</body>', '<link rel="stylesheet" href="./t100-native-shell.css">'
                               '<script src="./t100-native-replay.js"></script>'
+                              '<script src="./t100-intervention.js"></script>'
                               '<script src="./t100-workspace.js"></script>'
                               '<script src="./t100-modules.js"></script>'
+                              '<script src="./t100-map-editor.js"></script>'
+                              '<script src="./t100-zones.js"></script>'
+                              '<script src="./t100-elements.js"></script>'
+                              '<script src="./t100-events.js"></script>'
                               '<script src="./t100-entry.js"></script></body>')
 
     def extend_editor(source):
@@ -255,9 +275,7 @@ def main():
              'goalMarker:()=>new Mesh(new SphereGeometry(.65,16,12),new MeshBasicMaterial({color:0x19c4ea,depthTest:false})),'
              'createScene:wrapper=>new PlayerScene({wrapper}),'
              'createRecordedBox:(l,w,h)=>new Mesh(new BoxGeometry(l,w,h),new MeshLambertMaterial({color:0x8f9eae})),'
-             'saveController:async(ego,name)=>{const data=formatModel3d(ego,false);'
-             'data.catalogParams[0].properties.controller=name;'
-             'await saveModel("-1",{...data,sensor:undefined})}};return viz})(),conversion='),
+             'unSetup:cb=>electron$e.modules.unSetup(cb)};return viz})(),conversion='),
             (r'function validateScenarioName(e){return/^[a-z0-9][\w+\-.()]*$/i.test(e)}',
              r'function validateScenarioName(e){return/^[a-z0-9\p{Script=Han}][\w+\-.()\p{Script=Han}]*$/iu.test(e)}'),
             ('场景名称前缀只能包含字母、数字、加号、减号、下划线、点号和括号，且首字符必须是字母、数字',
@@ -281,15 +299,27 @@ def main():
              '"onUpdate:modelValue":name=>ae.sceneName=name,'
              'disabled:!e.scenarioList.some(item=>item.id===e.presentScenario.id),'
              'onChange:ie.onSceneNameChange},{append:()=>[ae.nameExt]})'),
-            ('createBaseVNode("div",_hoisted_23$5,[createVNode(Ue,{id:"module-set-save"',
-             'createBaseVNode("div",_hoisted_23$5,[ae.form.id&&ae.form.name!=="TADSIM_GLOBAL"?'
-             'createVNode(Ue,{id:"t100-use-scheme",onClick:()=>window.dispatchEvent('
-             'new CustomEvent("t100-select-scheme",{detail:{id:ae.form.id,name:ae.form.name,'
-             'close:()=>e.$emit("close")}}))},{default:()=>[createTextVNode("用于导航")]}):createCommentVNode("",!0),'
-             'createVNode(Ue,{id:"module-set-save"'),
+            ('case"controller":return"车辆控制器"', 'case"controller":return"算法配置"'),
+            ('createTextVNode("控制器")])],2)]),createVNode($e,',
+             'createTextVNode("算法配置")])],2)]),createVNode($e,'),
+            ('createVNode(le,{class:"param-cell",label:"控制器"}',
+             'e.currentPlanner.variable==="T100"?createBaseVNode("div",{id:"t100-ego-config"}):'
+             'createVNode(le,{class:"param-cell",label:"控制器"}'),
+            ('createVNode(pe,{label:"控制器",prop:"catalogParams[0].properties.controller"}',
+             'de.modelValue.variable==="T100"?createCommentVNode("",!0):'
+             'createVNode(pe,{label:"控制器",prop:"catalogParams[0].properties.controller"}'),
+            ('createBaseVNode("div",_hoisted_33,[createVNode(Ue,{onClick:ie.reset}',
+             'createBaseVNode("div",_hoisted_33,[createVNode(Ue,{onClick:()=>'
+             'document.getElementById("t100-ego-config")?window.t100Modules.restore():ie.reset()}'),
+            ('createVNode(Ue,{onClick:ie.saveP}', 'createVNode(Ue,{onClick:()=>'
+             'document.getElementById("t100-ego-config")?window.t100Modules.save():ie.saveP()}'),
+            ('{sim:{planner:{egolist:oe}}}=ie,ue=oe.map(le=>{const de=re.find(he=>he.variable===le.name);',
+             '{sim:{planner:{egolist:oe}}}=ie;if(oe.some(item=>item.name==="T100"))return true;'
+             'const ue=oe.map(le=>{const de=re.find(he=>he.variable===le.name);'),
             ('open:"打开",recent:"打开最近"', 'open:"打开场景",recent:"打开最近"'),
             ('open:"Open",recent:', 'open:"Open scenario",recent:'),
         ]
+        patches.extend(geometry_patches())
         patches.extend(workspace_patches())
         for old, new in patches:
             if old.startswith('open:"Open"') and old not in source:
@@ -310,7 +340,7 @@ def main():
         (renderer / legacy).unlink(missing_ok=True)
     shutil.copyfile(HERE / 'native-replay.js', renderer / 't100-native-replay.js')
     shutil.copyfile(HERE / 'native-shell.css', renderer / 't100-native-shell.css')
-    for name in ('workspace', 'modules', 'entry'):
+    for name in ('intervention', 'workspace', 'modules', 'map-editor', 'zones', 'elements', 'events', 'entry'):
         (renderer / f't100-{name}.js').write_text((HERE / f'{name}.js').read_text().replace(
             "'@@API@@'", json.dumps(args.api.rstrip('/'))))
     os.environ['NO_PROXY'] = 'localhost,127.0.0.1,::1'

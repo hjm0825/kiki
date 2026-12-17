@@ -12,24 +12,16 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 
-from release_store import NAME, digest_file, fingerprint, module_metadata, verify
+from release_store import (FROZEN, NAME, PLATFORM, PORTS, PROTOCOL, VERSION, check_binding,
+                           contract, digest_file, fingerprint,
+                           identity, module_metadata, verify)
 
 ROOT = Path(__file__).resolve().parents[2]
-PLATFORM = 'ubuntu-22.04-amd64'
-PROTOCOL = '4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21'
-PORTS = {
-    'planning': (['pose', 'traffic', 'task'], ['trajectory']),
-    'control': (['pose', 'trajectory'], ['control']),
-}
 MAX_EXPANDED = 2 * 1024 ** 3
 
 
-def ports(names):
-    return [dict(name=name, interface='t100-ros-v1') for name in names]
-
-
 def check_contract(spec):
-    if not isinstance(spec, dict) or spec.get('format') != 'tadsim-module/v1':
+    if not isinstance(spec, dict) or spec.get('format') not in ('tadsim-module/v1', 'tadsim-module/v2'):
         raise ValueError('未知模块包格式')
     for field in ('id', 'version', 'role', 'platform', 'entry'):
         if not isinstance(spec.get(field), str) or not spec[field].strip():
@@ -37,6 +29,9 @@ def check_contract(spec):
     for field in ('source_sha256', 'build_sha256', 'protocol_sha256', 'parameter_sha256'):
         if not re.fullmatch('[0-9a-f]{64}', str(spec.get(field))):
             raise ValueError('清单缺少有效摘要 ' + field)
+    if spec['format'] == 'tadsim-module/v2':
+        if not VERSION.fullmatch(spec['version']) or not spec['id'].startswith(spec['version'][0]):
+            raise ValueError('模块包缺少与类别一致的完整版本')
     for field in ('inputs', 'outputs'):
         value = spec.get(field)
         if not isinstance(value, list) or not all(isinstance(p, dict) and
@@ -50,17 +45,6 @@ def check_contract(spec):
         raise ValueError('启动入口必须位于安装前缀内')
 
 
-def contract(data):
-    role = data['kind']
-    ins, outs = PORTS[role]
-    return dict(format='tadsim-module/v1', id=data['id'], role=role,
-                version=data['id'].split('_',1)[0][1:],
-                platform=PLATFORM, requires=['ros-humble', 't100-ros-v1'],
-                inputs=ports(ins), outputs=ports(outs),
-                entry=f"share/{data['launch_package']}/launch/{data['launch_file']}",
-                **{k:data[k] for k in ('source_sha256','build_sha256','protocol_sha256','parameter_sha256')})
-
-
 def pack(source, prefix, dest):
     name = json.loads((source/'release.json').read_text())['name']
     if not NAME.fullmatch(name):
@@ -68,6 +52,7 @@ def pack(source, prefix, dest):
     info = dict(id=name, source_sha256=fingerprint(source, source_tree=True),
                 build_sha256=fingerprint(prefix), **module_metadata(source, prefix, name))
     spec = contract(info)
+    identity(info)
     if spec['protocol_sha256'] != PROTOCOL:
         raise ValueError('构建使用的 ROS 接口与桌面版本不符')
     dest.mkdir(parents=True, exist_ok=True)
@@ -147,9 +132,24 @@ def unpack(archive_path, scratch):
               **module_metadata(None,prefix,name))
     if contract(data)!=spec or not (prefix/'local_setup.bash').is_file():
         raise ValueError('模块内容、入口或接口与清单不一致')
+    identity(data)
     (stage/'package.json').write_text(json.dumps(spec,sort_keys=True))
     (stage/'import.json').write_text(json.dumps(data,sort_keys=True))
     return stage,data
+
+
+def verify_frozen(path, store):
+    """Verify the delivery, payload and installed entry independently."""
+    with tempfile.TemporaryDirectory() as scratch:
+        copy = Path(scratch)/'delivery.tadmod'
+        shutil.copyfile(path, copy)
+        _, record = unpack(copy, Path(scratch))
+        resolved = identity(record)
+        if not resolved['frozen'] or digest_file(copy) != FROZEN[record['id']]['archive']:
+            raise ValueError('模块包与冻结交付物不一致')
+        if record != verify(store, record['id']):
+            raise ValueError('已安装模块与冻结交付物不一致')
+        return resolved
 
 
 def install_package(path, store, expected=None, register=None):
@@ -169,6 +169,7 @@ def install_package(path, store, expected=None, register=None):
         target=store/data['id']
         with (store/'.import.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
+            check_binding(store, data)
             existing=target.exists()
             if existing:
                 if verify(store,data['id'])!=data:

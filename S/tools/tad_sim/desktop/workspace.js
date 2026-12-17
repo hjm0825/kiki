@@ -76,7 +76,7 @@ window.t100Workspace = (() => {
     playerVisible=active
     if(active){connectCamera();return}
     releaseCamera?.();releaseCamera=null;resizeObserver?.disconnect();cameraHost=null
-    latest=null;closeStates()
+    latest=null;closeStates();window.t100Events.closeTrace();window.t100Intervention.close()
   }
 
   const finite=v=>typeof v==='number'&&Number.isFinite(v)
@@ -96,10 +96,10 @@ window.t100Workspace = (() => {
     const objects=[{id:'ego',name:'自车 T100 · '+egoId,coords:packet.native?.ego,speed:f.speed,
       acceleration:f.acceleration,goal:snap.goal_wgs84,goalLocal:snap.goal_pose,reason:f.tracker_reason}]
     for(const o of packet.native?.objects||[]){
-      if(o.kind!=='vehicle')continue
+      if(o.kind!=='vehicle'&&o.kind!=='pedestrian')continue
       const def=snap.scene_objects?.find(x=>x.kind==='vehicle'&&x.id===o.id)
       const end=def?.route?.end?.split(',').map(Number)
-      objects.push({id:'v'+o.id,name:'交通车 · '+(o.native_id??o.id),coords:[o.lon,o.lat],
+      objects.push({id:'v'+o.id,name:(o.source==='S'?'临时':'原生')+(o.kind==='vehicle'?'车辆':'行人')+' · '+(o.script_id??o.native_id??o.id),coords:[o.lon,o.lat],
         speed:o.speed,acceleration:o.acceleration??o.showAbsAcc,goal:end})
     }
     const selection=vehicleSelect.value
@@ -125,8 +125,9 @@ window.t100Workspace = (() => {
     document.querySelector('#t100-vehicle-states').setAttribute('aria-expanded','true')
     displayStates()
   }
-  function frame(packet,record){
-    latest={packet,record};connectCamera();displayStates()
+  function frame(packet,record,trigger){
+    latest={packet,record,trigger};connectCamera();displayStates()
+    window.t100Events.frame(packet,record,trigger)
   }
 
   let pickSession=null
@@ -323,12 +324,15 @@ window.t100Workspace = (() => {
     }
     s.nav=nav;s.phase=d.phase;s.time=finite(d.sample_ms)?d.sample_ms:(nav?s.time:0)
     document.body.classList.toggle('t100-navigation',nav)
+    updateSteps(d.phase)
+    window.t100Intervention.refresh()
     if(!nav)mode(false)
   })
   let historyTime=null
   window.addEventListener('t100-history-time',({detail:d})=>{
     const s=desktop();if(!s)return
     historyTime=d.active?d:null;s.history=d.active;s.playing=d.playing
+    window.t100Intervention.refresh()
     if(d.active)s.time=d.time
     document.body.classList.toggle('t100-archive',d.active)
     install()
@@ -356,6 +360,135 @@ window.t100Workspace = (() => {
       else await window.t100HistoryPlayback[action==='stop'?'stop':'toggle']()
     }catch(err){notice(err)}
   },true)
+  function temporaryTraffic(){
+    const nav=window.t100Navigation,initial=nav.current(),f=initial.frame
+    if(desktop().phase!=='paused'||historyTime)throw Error('请先冻结当前世界')
+    const dialog=element('dialog');dialog.id='t100-temporary'
+    dialog.innerHTML='<header>临时脚本交通 · S</header><small>相对主车后轴，前、左为正。距离单位为米。</small>'+
+      '<label>对象<select id="participant"></select></label><label>操作<select id="operation"></select></label>'+
+      '<div class="fields"></div><canvas width="360" height="160"></canvas>'+
+      '<small>蓝色为主车后轴，黄色为脚本对象与路线。只按脚本运动，到终点停车。</small>'+
+      '<output></output><footer><button id="cancel">取消</button><button id="preview">加入冻结预览</button></footer>'
+    const get=s=>dialog.querySelector(s),list=get('#participant'),ops=get('#operation'),box=get('.fields')
+    const actors=f.world.entities.filter(a=>a.script_id!=null)
+    const names={vehicle:'车辆',pedestrian:'行人'}
+    list.add(new Option('新增行人','pedestrian'));list.add(new Option('新增车辆','vehicle'))
+    for(const a of actors)list.add(new Option(names[a.kind]+' '+a.script_id,String(a.id)))
+    const c=Math.cos(f.yaw),s=Math.sin(f.yaw)
+    const xy=(x,y)=>[f.x+x*c-y*s,f.y+x*s+y*c]
+    const actor=()=>actors.find(a=>String(a.id)===list.value)
+    const kind=()=>actor()?.kind||list.value
+    function fields(){
+      const a=actor(),car=kind()==='vehicle',op=ops.value
+      const x=a?(a.x-f.x)*c+(a.y-f.y)*s:car?-8:7
+      const y=a?(f.x-a.x)*s+(a.y-f.y)*c:car?0:-1.4
+      let id=1
+      while(actors.some(v=>v.kind===kind()&&v.script_id===id)||
+            nav.previews().some(p=>p.command?.kind===kind()&&p.command.id===id))id++
+      box.replaceChildren()
+      const input=(label,key,value)=>{
+        const row=element('label','',label),node=element('input')
+        node.type='number';node.step='any';node.id=key;node.value=Number(value.toFixed(5))
+        row.append(node);box.append(row)
+      }
+      if(op==='add')input('编号','id',id)
+      if(['move','add'].includes(op)){
+        input('纵向','x',x);input('横向','y',y)
+        input('相对朝向 °','yaw',a?(a.yaw-f.yaw)*180/Math.PI:car?0:90)
+      }
+      if(op==='add'){
+        input('长','length',car?3:.45);input('宽','width',car?1.4:.55);input('高','height',car?1.5:1.7)
+      }
+      if(['add','script','speed'].includes(op))input('速度 m/s','speed',a?.speed??(car?1:1.4))
+      if(['add','script'].includes(op)){
+        input('终点纵向','gx',car?x+2:x);input('终点横向','gy',car?y:y+4.2)
+      }
+      const val=(key,fallback)=>get('#'+key)?.valueAsNumber??fallback
+      const canvas=get('canvas'),ctx=canvas.getContext('2d')
+      function draw(){
+        const u=val('x',x),v=val('y',y),gx=val('gx',u),gy=val('gy',v)
+        const scale=Math.min(12,152/Math.max(1,Math.abs(u),Math.abs(gx)),60/Math.max(1,Math.abs(v),Math.abs(gy)))
+        ctx.setTransform(1,0,0,1,180,80);ctx.clearRect(-180,-80,360,160)
+        ctx.fillStyle='#53c2ff';ctx.fillRect(-3,-3,6,6);ctx.fillText('前 →',8,4)
+        ctx.strokeStyle=ctx.fillStyle='#ffce77';ctx.beginPath();ctx.moveTo(u*scale,-v*scale)
+        ctx.lineTo(gx*scale,-gy*scale);ctx.stroke();ctx.fillRect(gx*scale-2,-gy*scale-2,4,4)
+        ctx.translate(u*scale,-v*scale);ctx.rotate(-val('yaw',a?(a.yaw-f.yaw)*180/Math.PI:0)*Math.PI/180)
+        const l=scale*val('length',a?.length),w=scale*val('width',a?.width)
+        ctx.strokeRect(-l/2,-w/2,l,w)
+      }
+      draw();box.oninput=draw
+      get('#preview').onclick=async()=>{
+        try{
+          const now=nav.current()
+          if(desktop().phase!=='paused'||historyTime||now?.sample_ms!==initial.sample_ms||
+              now.frame.world.epoch!==f.world.epoch)throw Error('冻结帧已变化，请关闭后重试')
+          if([...box.querySelectorAll('input')].some(n=>!Number.isFinite(n.valueAsNumber)))throw Error('请完整输入数值')
+          const command={op:op==='speed'?'script':op,kind:kind(),id:a?.script_id??val('id')}
+          if(get('#x'))[command.x,command.y]=xy(val('x'),val('y'))
+          if(get('#yaw'))command.yaw=f.yaw+val('yaw')*Math.PI/180
+          if(get('#gx'))command.route=[xy(val('gx'),val('gy'))]
+          for(const k of ['length','width','height','speed'])if(get('#'+k))command[k]=val(k)
+          await nav.intervene({command,...(a?{target_created_ms:a.created_ms}:{})})
+          dialog.close();notice('已加入预览，下一步校验实际落点')
+        }catch(err){get('output').textContent=err.message}
+      }
+    }
+    list.onchange=()=>{
+      ops.replaceChildren()
+      for(const [k,name] of Object.entries(actor()?{speed:'调速',script:'修改路线和速度',move:'移动',remove:'移除'}:{add:'新增'}))
+        ops.add(new Option(name,k))
+      fields()
+    }
+    ops.onchange=fields;get('#cancel').onclick=()=>dialog.close()
+    dialog.onclose=()=>dialog.remove()
+    document.body.append(dialog);list.onchange();dialog.showModal()
+  }
+  function updateSteps(phase){
+    const host=document.querySelector('#t100-step-controls')
+    if(!host)return
+    const nav=window.t100Navigation,f=nav?.current()?.frame,n=f?.navigation
+    host.hidden=!n||!['running','paused'].includes(phase)||!!historyTime
+    if(host.hidden)return
+    const btn=host.querySelector('#t100-nav-pause')
+    const paused=n.requested?.op==='pause'
+    btn.textContent=paused?'继续导航':'暂停导航'
+    btn.disabled=!n.active||nav.previews().some(x=>x.navigation)
+    btn.title='仅向 P1 请求，世界时钟独立 · 最近状态 '+(n.latest?.run_state??'未知')+' · 实速 '+f.speed.toFixed(3)+' m/s'
+    host.querySelector('.t100-step-options').hidden=phase!=='paused'
+    const undo=host.querySelector('#t100-preview-undo'),last=nav.previews().at(-1)
+    undo.hidden=!last
+    if(last)undo.title='撤销 '+JSON.stringify(last)
+  }
+  function stepControls(panel){
+    if(!panel||panel.querySelector('#t100-step-controls'))return
+    const host=element('span')
+    host.id='t100-step-controls';host.hidden=true
+    const options=element('span','t100-step-options')
+    const nav=()=>window.t100Navigation
+    function add(parent,id,label,fn){
+      const b=element('button','',label)
+      b.id=id;b.type='button'
+      b.onclick=()=>Promise.resolve().then(fn).catch(notice)
+      parent.append(b)
+    }
+    add(host,'t100-nav-pause','暂停导航',()=>nav().intervene({
+      navigation:nav().current().frame.navigation.requested?.op==='pause'?'continue':'pause'}))
+    add(host,'t100-intervene','运行干预',window.t100Intervention.open)
+    add(options,'t100-temporary-edit','临时交通',temporaryTraffic)
+    add(options,'t100-single-step','单步',()=>nav().intervene({steps:1}))
+    const amount=element('input'),unit=element('select')
+    amount.type='number';amount.step='any';amount.min='0.05';amount.value='0.5'
+    amount.setAttribute('aria-label','步进量');unit.setAttribute('aria-label','步进单位')
+    unit.add(new Option('秒','s'));unit.add(new Option('步','n'))
+    options.append(amount,unit)
+    add(options,'t100-multi-step','前进',()=>{
+      const v=amount.valueAsNumber
+      if(!Number.isFinite(v)||v<=0)throw Error('请输入正数')
+      return nav().intervene(unit.value==='s'?{duration_ms:v*1000}:{steps:v})
+    })
+    add(options,'t100-preview-undo','撤销预览',()=>nav().intervene({undo:nav().previews().at(-1).request_id}))
+    host.append(options);panel.append(host)
+  }
   function historyControls(panel){
     if(!panel||panel.querySelector('#t100-native-seek'))return
     const range=element('input','t100-history-control')
@@ -395,7 +528,8 @@ window.t100Workspace = (() => {
       pts.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'+
         '<path d="M4 2h2v1c5-3 9 4 15 0v12c-6 4-10-3-15 0v7H4Z"/></svg>'
       const cars=button('t100-vehicle-states','车辆状态','▤',toggleStates)
-      cars.setAttribute('aria-expanded','false');toolbar.append(pts,cars)
+      const events=button('t100-event-trace','事件执行节点','◇',()=>latest&&window.t100Events.trace(latest))
+      cars.setAttribute('aria-expanded','false');toolbar.append(pts,cars,events)
     }
     for(const [side,name] of [['left','左栏'],['right','右栏']]){
       if(view.querySelector('#t100-fold-'+side))continue
@@ -412,6 +546,7 @@ window.t100Workspace = (() => {
       view.style.setProperty('--t100-tools-bottom',bottom+'px')
     }
     historyControls(document.querySelector('.player-controls-panel'))
+    stepControls(document.querySelector('.player-controls-panel'))
     if(pickSession&&store()?.state.scenario.currentScenario?.id!==pickSession.sceneId)cancelPick()
     syncFlag()
     connectCamera()

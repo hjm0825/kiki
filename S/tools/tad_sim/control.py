@@ -20,12 +20,17 @@ from xml.etree.ElementTree import ParseError
 from legacy_map import _sample_bezier
 from coordinator_commands import NativeCommandRejected, play_command, SETUP_HTTP_TIMEOUT_S
 from history import delete_run, list_runs, read_run
-from replay_map import ReplayMap, CITY_NAME, archive_map, install_replay_maps
+from replay_map import ReplayMap, CITY_NAME, archive_map, install_replay_maps, site_view
+from site_map import SiteMap, matches_id
+from map_store import MapStore
 from city_map import CityMap
 from editor_scenes import EditorScenes
+from ego_config import EgoConfig, legacy_versions
+from module_parameters import parameters, tuning_allowed, tuning_target
+from module_binding import bind, check_prepared, check_receipts, digest
 from module_registry import ModuleRegistry, set_ego_scheme
 from native_scene import materialize, scene_task, traffic_inputs, timed_inputs
-from release_store import registered, verify, digest_file, fingerprint
+from release_store import registered, verify, digest_file, fingerprint, identity
 
 
 
@@ -47,6 +52,14 @@ class Session:
     stop_ack: bool = False
     diagnostics: object = None
     diagnostics_error: str = ''
+    binding: dict = field(default_factory=dict)
+    prepare_digest: str = ''
+    prepared_reply: dict = field(default_factory=dict)
+    action_receipts: dict = field(default_factory=dict)
+    previews: dict = field(default_factory=dict)
+    saved_tuning: list = field(default_factory=list)
+    step_error: str = ''
+    step_ended: bool = False
 
 
 def request_token(value):
@@ -69,6 +82,7 @@ class Control:
         self.runs = state / 'runs'
         self.runs.mkdir(parents=True, exist_ok=True)
         self.sessions = {}
+        self.geometry_saves = {}
         self.cancelled = {}
         self.lock = threading.RLock()
         self.active_token = None
@@ -77,8 +91,14 @@ class Control:
 
         self.scenes = EditorScenes(state/'desktop/userdata', state/'scene-snapshots')
         self.vehicle = root/'vehicle/t100.yaml'
+        self.egos = EgoConfig(state/'ego-config.sqlite', self.parameter_set, self.scenes._row,
+                              lambda name: legacy_versions(self.modules, name))
         self.map_source = root/'vendor/tadsim-1.0.0/opt/tadsim/resources/app/scenario/hadmap/sim_map_downtown_001.xodr'
         self.city = CityMap.open(self.map_source, state/'maps')
+        self.map_store = MapStore(state)
+        if (self.map_store.root/'pending-scenes').exists():
+            with self.map_store.transaction():
+                pass
         self.road_cache = {}
         self.replay_maps = {self.city.bundle.identity: ReplayMap(
             CITY_NAME, self.city.manifest['crs'], (self.city.bundle.origin_x, self.city.bundle.origin_y))}
@@ -88,7 +108,10 @@ class Control:
 
     def replay_map(self, bundle_id):
         if bundle_id not in self.replay_maps:
-            view, _ = archive_map(self.root, bundle_id)
+            if matches_id(bundle_id) and (self.state/'sites'/bundle_id).is_dir():
+                view = site_view(SiteMap.load(self.state, bundle_id))
+            else:
+                view, _ = archive_map(self.root, bundle_id)
             self.replay_maps[bundle_id] = view
         return self.replay_maps[bundle_id]
 
@@ -98,8 +121,11 @@ class Control:
         is_city = bundle_id == city.bundle.identity
         if not is_city and not re.fullmatch('[0-9a-f]{64}', bundle_id):
             raise ValueError('地图标识无效')
+        site = SiteMap.load(self.state, bundle_id) if not is_city and (self.state/'sites'/bundle_id).is_dir() else None
         if include_roads and bundle_id not in self.road_cache:
-            if is_city:
+            if site:
+                path = site.bundle.effective_path
+            elif is_city:
                 path = city.bundle.effective_path
             else:
                 path = self.root/'maps/imports'/('et3-'+bundle_id)/'effective.json'
@@ -108,21 +134,200 @@ class Control:
                 geo, props = feature['geometry'], feature['properties']
                 if geo['type'] not in ('LineString', 'MultiPoint'):
                     continue
+                if site and props['id'] not in site.source.references:
+                    continue
                 points = [p[:2] for p in geo['coordinates']]
                 if geo['type'] == 'MultiPoint':
                     points = _sample_bezier(points, resolution=0.3)
-                key = props.get('xodr_lane', props['id'])
+                key = props['id'] if site else props.get('xodr_lane', props['id'])
                 if key in roads and roads[key]['points'][-1] == points[0]:
                     roads[key]['points'].extend(points[1:])
                 else:
                     roads[key] = dict(points=points,width=props['lanewidth'])
+                    if site:
+                        ref = site.source.references[key]
+                        roads[key].update(id=key, boundary=ref['width'], surface=ref['surface'],
+                                          level=ref['level'], permissions=ref['permissions'])
             self.road_cache[bundle_id] = list(roads.values())
         entries = registered(self.state/'modules')
         return dict(**self.selected_pair(),schemes=self.modules.list_schemes(),versions=[v for v in entries if v['id'].startswith('P')],
                     controls=[c for c in entries if c['id'].startswith('C')],
-                    map_name='腾讯城区' if is_city else '园区单向环道', bundle_id=bundle_id,
+                    map_name='腾讯城区' if is_city else site.name if site else '园区单向环道', bundle_id=bundle_id,
                     native_map=self.replay_map(bundle_id).name,
                     roads=self.road_cache[bundle_id] if include_roads else [], step_ms=50)
+
+    def parameter_set(self, version):
+        return parameters(self.modules.store, self.vehicle, version)
+
+    def module_config(self, body):
+        action = body.get('action', 'read')
+        if action == 'list':
+            return dict(versions=[identity(item) for item in registered(self.modules.store)],
+                        **self.egos.request({}, global_edit=True))
+        if action == 'describe':
+            entry = self.parameter_set(body['version'])
+            item = entry.identity
+            meta = json.loads((self.modules.store/item['registration']/'install/share'/
+                               item['launch_package']/'release.json').read_bytes())
+            return dict(**entry.describe(), plugins=meta.get('plugins', []),
+                        notes=meta.get('description', meta.get('notes', '')))
+        if action == 'compare':
+            source = self.parameter_set(body['source'])
+            target = self.parameter_set(body['version'])
+            return target.compare(source)
+        return self.egos.request(body, global_edit=True)
+
+    def map_config(self,body):
+        if body.get('action') in ('new_scene','upgrade'):
+            with self.lock:
+                if self.active_token:
+                    raise ValueError('请先结束当前运行再创建或更新场景')
+                rows=self.map_store.request(dict(action='history',map_id=body['map_id']))['versions']
+                published=[v for v in rows if v['bundle_id']]
+                if not published:
+                    raise ValueError('请先发布地图')
+                target=body.get('target',published[0]['revision'])
+                site=next((v for v in published if v['revision']==target),None)
+                if not site:
+                    raise ValueError('指定地图版本未发布')
+                install_replay_maps(self.root,self.state,[SiteMap.load(self.state,site['bundle_id'])])
+                if body['action']=='new_scene':
+                    # Initialise the schema before the editor attaches the ego database.
+                    with self.egos.transaction():
+                        pass
+                    return self.map_store.request(body, create_ego=self.egos.create_attached)
+                return self.map_store.request(body)
+        return self.map_store.request(body)
+
+    def scene_config(self, body):
+        if body.get('action') in ('elements','check_elements','save_elements'):
+            from business_elements import request
+            return request(self.map_store,self.city,body,self.scenes.event_actors)
+        if body.get('ego') != 'Ego_001':
+            raise ValueError('当前运行场景只支持 T100 主车 Ego_001')
+        if body.get('action')=='convert_barriers':
+            from world_actions import convert
+            recording=self.recorded_run(body['run_id'])
+            if recording.status=='recording':
+                raise ValueError('请在运行结束后选择人工操作')
+            if recording.manifest['snapshot']['scene_id']!=body['scene_id']:
+                raise ValueError('录制不属于该场景')
+            return dict(barriers=convert(recording,body['events']))
+        return self.egos.request(body)
+
+    def save_tuning(self, job, body, frame, t):
+        if set(body) != {'request_id','scene_epoch','save_tuning','revision','defaults_revision'}:
+            raise ValueError('保存调参须指定原申请和配置修订')
+        binding = job.binding
+        revision = job.saved_tuning[-1]['revision'] if job.saved_tuning else binding['revision']
+        if type(body['revision']) is not int or body['revision'] != revision:
+            raise ValueError('主车配置修订已变化')
+        item = next((v for v in frame['tuning']['latest'] if v['event'] == body['save_tuning']), None)
+        if (not item or item['status'] not in ('next_start','effective')
+                or item['scene_epoch'] != body['scene_epoch'] or item['token'] != job.token):
+            raise ValueError('只能保存本次已确认的参数或下次发车的待选值')
+        change = item['tune']
+        _, value = tuning_target(binding, change)
+        request = dict(action='save', scene_id=binding['scene_id'], ego=binding['ego'],
+                       revision=revision, defaults_revision=body['defaults_revision'],
+                       request_id=digest([job.token, body['request_id']]),
+                       changes={change['role']: dict(values={change['key']:value})})
+        reply = dict(token=job.token, scene_epoch=body['scene_epoch'], event=body['request_id'],
+                     source_event=item['event'], scope='scene', status='saved', saved_ms=t,
+                     scene_id=binding['scene_id'], ego=binding['ego'], tune=change)
+        result = self.egos.request(request, tuning_receipt=reply)
+        reply['revision'] = result['revision']
+        job.saved_tuning.append(reply)
+        return reply
+
+    def world_action(self, token, body):
+        from world_actions import enqueue
+        from coordinator_commands import advance_paused,step_count
+        with self.lock:
+            job=self.sessions.get(request_token(token))
+        if not job:
+            raise ValueError('当前会话已结束')
+        ident=body.get('request_id')
+        if not isinstance(ident,str) or not re.fullmatch('[a-zA-Z0-9_-]{1,100}',ident):
+            raise ValueError('无效操作编号')
+        raw=json.dumps(body,sort_keys=True,allow_nan=False)
+        with job.transition:
+            with self.lock:
+                if (self.active_token!=token or job.cancelled or not job.binding
+                        or job.phase not in ('running','paused') or job.manifest.get('baseline_id')):
+                    raise ValueError('当前会话不能执行人工操作')
+                if ident in job.action_receipts:
+                    original,reply=job.action_receipts[ident]
+                    if original!=raw:
+                        raise ValueError('操作编号已用于其他请求')
+                    return reply
+                if job.step_error:
+                    raise ValueError(job.step_error)
+                latest=self.latest(job)
+                if latest.get('status')!='recording' or not latest.get('packet'):
+                    raise ValueError('需要完整的当前世界帧')
+                frame=latest['packet']['frame']
+                world=frame['world']
+                if (world['token']!=token or type(body.get('scene_epoch')) is not int
+                        or body['scene_epoch']!=world['epoch']):
+                    raise ValueError('状态与当前会话或代次不一致')
+                t=int(latest['packet']['sample_ms'])
+                if 'steps' not in body and 'duration_ms' not in body:
+                    if (job.phase=='paused' and (type(body.get('frozen_ms')) is not int or body['frozen_ms']!=t)
+                            or job.phase!='paused' and 'frozen_ms' in body):
+                        raise ValueError('冻结帧已变化，请重新预览')
+                    if 'undo' in body and (job.phase!='paused' or not isinstance(body['undo'],str)
+                                           or body['undo'] not in job.previews):
+                        raise ValueError('只能撤销本次冻结尚未执行的修改')
+                    if 'navigation' in body:
+                        nav=frame.get('navigation',{})
+                        if (not nav.get('active') or body.get('task')!=nav.get('task') or
+                                any('navigation' in v for v in job.previews.values())):
+                            raise ValueError('导航任务未激活、已切换或有待执行的暂停操作')
+                    if 'event_edit' in body and job.phase!='paused':
+                        raise ValueError('须先冻结世界再修改未触发事件')
+                    if 'tune' in body or 'save_tuning' in body:
+                        if not tuning_allowed(job.manifest):
+                            raise ValueError('基线、批量或非手动运行已锁定调参')
+                        if not frame.get('tuning',{}).get('ready'):
+                            raise ValueError('请等待模块启动参数核验')
+                        if 'save_tuning' in body:
+                            reply=self.save_tuning(job,{k:v for k,v in body.items() if k!='frozen_ms'},frame,t)
+                            job.action_receipts[ident]=(raw,reply)
+                            return reply
+                        tuning_target(job.binding,body['tune'])
+                    reply=enqueue(job,{k:v for k,v in body.items() if k!='frozen_ms'},t,world['epoch'],world)
+                    if 'undo' in body:
+                        del job.previews[body['undo']]
+                        reply['status']='withdrawn'
+                    elif job.phase=='paused':
+                        job.previews[ident]=body
+                        reply['status']='preview'
+                    job.action_receipts[ident]=(raw,reply)
+                    return reply
+                count=step_count(body)
+                if job.phase!='paused' or type(body.get('at_ms')) is not int or body['at_ms']!=t:
+                    raise ValueError('须从当前冻结帧步进')
+                job.phase='stepping'
+            try:
+                with job.interrupt_lock:
+                    result=advance_paused(self,job,latest,count)
+            except Exception as exc:
+                with self.lock:
+                    job.step_error='步进未确认，停止后重新初始化。'+str(exc)
+                    if not job.cancelled:
+                        job.phase='paused'
+                raise
+            with self.lock:
+                job.previews.clear()
+                if not job.cancelled:
+                    job.phase=result['phase']
+                    if job.phase=='ended':
+                        job.step_ended=True
+                        job.resumed.set()
+                reply=dict(token=token,event=ident,scene_epoch=world['epoch'],**result)
+                job.action_receipts[ident]=(raw,reply)
+                return reply
 
     def selected_pair(self):
         return self.modules.selected()
@@ -133,31 +338,92 @@ class Control:
                 raise ValueError('请先结束当前运行')
             return self.modules.activate(body)
 
-    def resources(self):
+    def resources(self, site=None):
+        site = site or self.city
         files = [Path(__file__).with_name(n) for n in
-                 ('module.py','native_scene.py','control_module.py','worker.py')]
+                 ('module.py','native_scene.py','ego_geometry.py','control_module.py','worker.py',
+                  'module_binding.py','module_parameters.py','ego_config.py','world_actions.py')]
         files.extend(sorted((self.root/'adapter').glob('*.py')))
+        files.extend(self.root/'maps'/name for name in ('start_area.py','business_elements.py'))
         world = hashlib.sha256(json.dumps([(f.name,digest_file(f)) for f in files]).encode())
         catalogs = self.state/'native-profile/data/scenario/Catalogs'
         release = json.loads((self.root/'release.json').read_bytes())
-        return dict(simulation_release=release['id'], catalogs_sha256=fingerprint(catalogs), bundle_id=self.city.bundle.identity, map_sha256=self.city.bundle.map_sha256,
-                    xodr_sha256=self.city.bundle.xodr_sha256, model_sha256=digest_file(self.vehicle),
+        return dict(simulation_release=release['id'], catalogs_sha256=fingerprint(catalogs), bundle_id=site.bundle.identity, map_sha256=site.bundle.map_sha256,
+                    xodr_sha256=site.bundle.xodr_sha256, model_sha256=digest_file(self.vehicle),
                     environment_sha256=world.hexdigest(), native_engines=self.engine_hashes, simulator=release['simulator'], step_ms=50,
-                    **self.city.snapshot_fields)
+                    **site.snapshot_fields)
 
     def initialize_scenes(self, body):
         self.scenes.seed_examples()
-        install_replay_maps(self.root, self.state)
+        sites = [SiteMap.load(self.state, p.name) for p in (self.state/'sites').glob('*') if matches_id(p.name)]
+        install_replay_maps(self.root, self.state, sites)
         return dict(ok=True)
 
     def rename_scene(self, body):
         return self.scenes.rename(body.get('id'), body.get('new_name'))
 
-    def prepare(self, body):
+    def scene_geometry(self, body):
+        with self.lock:
+            spec = yaml.safe_load(self.vehicle.read_text())
+            op, key = body.get('action', 'inspect'), body.get('id')
+            if op == 'inspect':
+                return self.scenes.geometry(key, spec)
+            now = time.monotonic()
+            self.geometry_saves = {k: v for k, v in self.geometry_saves.items() if v[0] > now}
+            if op == 'begin':
+                name = body.get('name')
+                if type(key) is not int or not isinstance(name, str) or not name:
+                    raise ValueError('保存场景需要编号和名称')
+                if key > 0:
+                    before = self.scenes.geometry(key, spec)
+                    if before['status'] in ('center_as_size', 'mismatch'):
+                        raise ValueError('原件尺寸异常，请另存修正副本')
+                    if self.scenes._row(key)[0] != name:
+                        raise ValueError('场景名称已变化，请重新打开')
+                else:
+                    self.scenes.require_new_name(name)
+                ticket = uuid.uuid4().hex
+                self.geometry_saves[ticket] = (now + 180, key, name)
+                return dict(ticket=ticket)
+            if op != 'finish' or not isinstance(body.get('ticket'), str):
+                raise ValueError('未知的场景保存操作')
+            save = self.geometry_saves.pop(body['ticket'], None)
+            if not save or (save[1] > 0 and save[1] != key) or self.scenes._row(key)[0] != save[2]:
+                raise ValueError('场景保存标识不一致或已过期')
+            saved = self.scenes.geometry(key, spec)
+            if saved['status'] == 'other':
+                return saved
+            result=self.scenes.geometry(key, spec, saved_revision=saved['revision'])
+            if hasattr(self,'map_store'):
+                from map_scenes import after_save
+                after_save(self.map_store,self.scenes,key)
+            return result
+
+    def prepare_v2(self, body):
+        if body.keys() - {'request_id', 'scene_id', 'revision', 'mode', 'recording', 'goal_wgs84'}:
+            raise ValueError('存在不支持的准备参数')
+        token = request_token(body.get('request_id'))
+        if body.get('mode') != 'manual' or body.get('recording', 'auto') not in ('auto', 'off'):
+            raise ValueError('当前仅支持手动试验的自动录制或关闭录制')
+        signature = digest(body)
+        with self.lock:
+            old = self.sessions.get(token)
+            if old:
+                if old.prepare_digest == signature and old.prepared_reply and not old.cancelled:
+                    return old.prepared_reply
+                raise ValueError('准备请求编号冲突或尚未完成')
+        binding = bind(self, body['scene_id'], body['revision'])
+        return self.prepare(dict(request_id=token, mode=body['mode'], scene_id=body['scene_id'], goal_wgs84=body.get('goal_wgs84'),
+                                 record=body.get('recording') != 'off',
+                                 version=binding['planning']['identity']['registration'],
+                                 control=binding['control']['identity']['registration']),
+                            binding=binding, signature=signature)
+
+    def prepare(self, body, *, binding=None, signature=''):
         token = request_token(body.get('request_id', body.get('token', uuid.uuid4().hex)))
         if type(body.get('record', False)) is not bool:
             raise ValueError('无效录制开关')
-        job = Session(token, self.state/'sessions'/token)
+        job = Session(token, self.state/'sessions'/token, binding=binding or {}, prepare_digest=signature)
         with self.lock:
             self.cancelled = {k:v for k,v in self.cancelled.items() if time.monotonic()-v < 180}
             if token in self.cancelled or token in self.sessions or (self.runs/token).exists():
@@ -171,7 +437,11 @@ class Control:
                 if job.cancelled:
                     raise ValueError('导航加载已取消')
                 job.phase = 'ready'
-            return dict(token=token, scenario_path=job.path)
+                job.prepared_reply = dict(token=token, scenario_path=job.path)
+                if binding:
+                    job.prepared_reply.update(phase='ready',snapshot_digest=job.manifest['snapshot']['scene_digest'],
+                                              manifest_digest=digest(job.manifest),binding=binding)
+                return job.prepared_reply
         except Exception:
             with self.lock:
                 job.phase = 'failed'
@@ -185,6 +455,8 @@ class Control:
         baseline_id = body.get('baseline_id')
         if baseline_id:
             old = read_run(self.runs, baseline_id)
+            if old.manifest.get('binding'):
+                raise ValueError('固定配置录制须从新版重跑入口检查')
             snapshot = old.manifest['snapshot']
             if not snapshot.get('scene_digest') or not old.manifest.get('control'):
                 raise ValueError('旧录制缺少城区场景快照或独立控制版本，可回看已有帧')
@@ -195,14 +467,46 @@ class Control:
                     raise ValueError('重跑条件缺失或已改变：' + key)
             scene = self.scenes.restore(snapshot['scene_digest'])
         else:
+            if not job.binding and hasattr(self, 'egos') and self.egos.path.exists():
+                if self.scene_config(dict(scene_id=body.get('scene_id'), ego='Ego_001'))['revision']:
+                    raise ValueError('场景已固定算法配置，请使用新版准备入口')
             scenes = self.scenes if body.get('record') else EditorScenes(self.scenes.userdata, job.directory/'inputs')
+            if job.binding:
+                scenes=EditorScenes(self.scenes.userdata,job.directory/'native-inputs')
             scene = scenes.capture(body.get('scene_id'))
-            if digest_file(scene.map_path) != self.city.bundle.xodr_sha256:
+            site = self.city
+            if scene.map_path.name.startswith('site_'):
+                if not job.binding:
+                    raise ValueError('业务地图需要固定主车配置和新版准备入口')
+                site = SiteMap.for_scene(self.state, scene.map_path)
+            elif digest_file(scene.map_path) != self.city.bundle.xodr_sha256:
                 raise ValueError(f'{scene.name} 引用的地图与腾讯城区规划路网不匹配')
-            task = scene_task(scene, self.city, yaml.safe_load(self.vehicle.read_text()),
+            task = scene_task(scene, site, yaml.safe_load(self.vehicle.read_text()),
                               goal_wgs84=body.get('goal_wgs84'))
-            snapshot = dict(self.resources(), **task, scene_digest=scene.digest, scene_name=scene.name,
-                            map_name='腾讯城区', scene_id=scene.scene_id, **traffic_inputs(scene))
+            snapshot = dict(self.resources(site), **task, scene_digest=scene.digest, scene_name=scene.name,
+                            map_name='腾讯城区' if site is self.city else site.name,
+                            scene_id=scene.scene_id, **traffic_inputs(scene))
+            if hasattr(self,'map_store'):
+                from business_elements import freeze
+                config=freeze(self.map_store,scene.scene_id,site,snapshot['scene_objects'])
+                if config and not job.binding:
+                    raise ValueError('业务场景需要新版准备入口')
+                snapshot.update(config)
+            if job.binding:
+                from adapter.editable_world import schedule,STATIC
+                snapshot['barriers']=schedule(job.binding.get('barriers',[]))
+                from start_area import initial_barriers
+                initial=initial_barriers(snapshot)
+                if initial:
+                    from start_area import check_actors,footprint
+                    from adapter.editable_world import box
+                    shape=yaml.safe_load(self.vehicle.read_text())['envelope_m']
+                    check_actors(footprint(snapshot['start_pose'],shape),initial)
+                    for n,obj in enumerate(initial):
+                        check_actors(box(obj),initial[:n])
+                native={obj['id'] for obj in snapshot['scene_objects']}
+                if any(STATIC+item['command']['id'] in native for item in snapshot['barriers']):
+                    raise ValueError('路障与原生静物编号冲突')
         timed_inputs(snapshot, 50)
         selected = (dict(selected_version=old.manifest['version']['id'],
                          selected_control=old.manifest['control']['id']) if old else self.selected_pair())
@@ -212,7 +516,7 @@ class Control:
                 version[key] != control[key] for key in ('interface','protocol_sha256')):
             raise ValueError('主车规划和控制模块不兼容')
         scheme_id = body.get('scheme_id')
-        if scheme_id is None and version['id']==selected.get('selected_version') and control['id']==selected.get('selected_control'):
+        if not job.binding and scheme_id is None and version['id']==selected.get('selected_version') and control['id']==selected.get('selected_control'):
             scheme_id = old.manifest.get('scheme_id') if old else selected.get('selected_scheme_id')
         scheme = self.modules.resolve(scheme_id, version['id'], control['id'])
         if old:
@@ -222,9 +526,36 @@ class Control:
         job.manifest = dict(snapshot=snapshot, version=version, control=control, step_ms=50,
                             scheme_id=scheme['id'], scheme_name=scheme['name'], record=body.get('record') is True,
                             baseline_id=baseline_id, request_id=job.token, created_utc=datetime.now(timezone.utc).isoformat())
+        if job.binding:
+            job.manifest['binding'] = job.binding
+            job.manifest['mode'] = body.get('mode')
+            archive=self.scenes if job.manifest['record'] else EditorScenes(self.scenes.userdata,job.directory/'inputs')
+            scene=archive.seal(scene,snapshot,job.binding)
+            snapshot.update(native_scene_digest=snapshot['scene_digest'],scene_digest=scene.digest)
         if job.cancelled:
             raise ValueError('导航加载已取消')
         job.path = str(materialize(scene, job.directory, job.manifest, self.state/'native-profile'))
+
+    def native_session(self, body):
+        """The official player drives setup and playback itself, with the same member checks."""
+        token = request_token(body['token'])
+        with self.lock:
+            job = self.sessions.get(token)
+            if not job or not job.binding or job.cancelled:
+                raise ValueError('原生播放会话已失效')
+            if body['action'] == 'claim' and job.phase == 'ready' and not self.active_token:
+                check_prepared(self, job)
+                self.modules.claim(job.manifest)
+                self.active_token = token
+                job.phase = 'native_loading'
+            elif self.active_token == token and body['action'] == 'confirm' and job.phase == 'native_loading':
+                self.modules.check_owner(token)
+                check_receipts(job)
+                job.phase = 'native_ready'
+            elif self.active_token != token or (body.get('action'), job.phase) not in (
+                    ('claim', 'native_loading'), ('confirm', 'native_ready')):
+                raise ValueError('原生播放加载顺序错误或已有运行')
+            return dict(token=token, phase=job.phase)
 
     def start(self, body):
         token = request_token(body.get('token'))
@@ -234,12 +565,26 @@ class Control:
                 raise ValueError('请求尚未准备好或已取消')
             if self.active_token:
                 raise ValueError('请先结束当前运行')
-            with sqlite3.connect(self.state/'native-profile/data/service.sqlite') as db:
-                set_ego_scheme(db, job.manifest['scheme_id'])
+            if job.binding:
+                check_prepared(self, job)
+                self.modules.claim(job.manifest)
+            else:
+                with sqlite3.connect(self.state/'native-profile/data/service.sqlite') as db:
+                    db.execute('BEGIN IMMEDIATE')
+                    ModuleRegistry.require_idle(db)
+                    set_ego_scheme(db, job.manifest['scheme_id'])
             self.play_error = None
             self.active_token = token
             job.phase = 'loading'
-            threading.Thread(target=self._drive, args=(job,), daemon=True).start()
+            try:
+                threading.Thread(target=self._drive, args=(job,), daemon=True).start()
+            except RuntimeError:
+                self.active_token = None
+                job.phase = 'failed'
+                job.completed.set()
+                if job.binding:
+                    self.modules.check_owner(job.token, restore=True)
+                raise
         return dict(code=0, token=token)
 
     def diagnostics_for(self, job):
@@ -258,6 +603,11 @@ class Control:
             if job.cancelled:
                 return
             self.command('run', dict(scenarioPath=job.path, pauseOnStart=True), timeout=SETUP_HTTP_TIMEOUT_S)
+            if job.binding and not job.cancelled:
+                self.modules.check_owner(job.token)
+                receipts = check_receipts(job)
+                folder = self.runs if job.manifest['record'] else job.directory/'work'
+                (folder/job.token/'sdk-members.json').write_text(json.dumps(receipts))
             while not job.cancelled:
                 with self.lock:
                     if job.cancelled:
@@ -267,15 +617,22 @@ class Control:
                     job.phase = 'running'
                 try:
                     self.command('resume', {})
-                finally:
-                    job.resume_ended.set()
+                except BaseException:
+                    with self.lock:
+                        if not job.cancelled:
+                            job.phase='failed'
+                        job.resume_ended.set()
+                    raise
                 with self.lock:
+                    job.resume_ended.set()
                     if job.cancelled or job.phase not in ('pausing','paused','continuing'):
                         break
                 job.resumed.wait()
+                if job.step_ended:
+                    break
             if job.cancelled:
                 self._stop_native(job)
-        except (OSError, ValueError, RuntimeError) as e:
+        except (OSError, ValueError, RuntimeError, sqlite3.Error) as e:
             if not job.cancelled:
                 job.error = str(e)
             # A failed reset can leave other successfully reset modules alive with an
@@ -301,6 +658,12 @@ class Control:
                 else:
                     job.phase = 'failed'
                     job.error = job.error or '原生调度已结束，未收到任务完成状态'
+                if job.binding:
+                    try:
+                        self.modules.check_owner(job.token, restore=True)
+                    except (OSError, ValueError, sqlite3.Error) as exc:
+                        job.phase = 'failed'
+                        job.error = (job.error+' 调度恢复失败，禁止继续发车。'+str(exc)).strip()
                 self.play_error = job.error or None
                 self.active_token = None
                 job.completed.set()
@@ -345,8 +708,12 @@ class Control:
         token = request_token(body.get('token'))
         with self.lock:
             job = self.sessions[token]
+        with job.transition, self.lock:
             if self.active_token != token or job.phase != 'paused':
                 raise ValueError('只能继续已暂停的导航')
+            if job.step_error:
+                raise ValueError(job.step_error)
+            job.previews.clear()
             job.phase = 'continuing'
             job.resumed.set()
         return dict(token=token, phase='running')
@@ -362,12 +729,19 @@ class Control:
             job.cancel_phase = phase
             job.cancelled = True
             job.resumed.set()
-            if phase == 'ready':
+            if phase in ('native_loading', 'native_ready') and self.active_token == token:
+                try:
+                    self.modules.check_owner(token, restore=True)
+                finally:
+                    self.active_token = None
+                    job.phase = 'interrupted'
+                    job.completed.set()
+            elif phase == 'ready':
                 job.phase = 'interrupted'
                 job.completed.set()
             elif phase != 'preparing':
                 job.phase = 'stopping'
-        if phase in ('loading','running','pausing','paused','continuing','stopping'):
+        if phase in ('loading','running','pausing','paused','stepping','continuing','stopping'):
             try:
                 self._stop_native(job, loading=phase == 'loading')
             except (ValueError, OSError):
@@ -404,7 +778,9 @@ class Control:
             record = dict(job.manifest, run_id=token, status=latest.get('status', 'recording'),
                           outcome=latest.get('outcome', {}), frame_count=latest.get('count', 0),
                           first_ms=0 if packet else None, last_ms=packet['sample_ms'] if packet else None)
-            return dict(phase=phase, record=record if latest else None, packet=packet, error=job.error or None)
+            return dict(phase=phase, record=record if latest else None, packet=packet, error=job.error or None,
+                        interventions=latest.get('interventions',[]),
+                        previews=list(job.previews.values()),saved_tuning=list(job.saved_tuning),step_error=job.step_error)
 
     def command(self, name, payload, timeout=None):
         play_command(self.coordinator, name, payload, timeout)
@@ -499,7 +875,16 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise ValueError('请求必须为 JSON 对象')
+            action=re.fullmatch(r'/api/v2/sessions/([0-9a-f]{32})/actions',self.path)
+            if action:
+                self.reply(200,self.server.control.world_action(action[1],body))
+                return
             method = {'/api/prepare': self.server.control.prepare,
+                      '/api/v2/prepare': self.server.control.prepare_v2,
+                      '/api/v2/native': self.server.control.native_session,
+                      '/api/v2/modules': self.server.control.module_config,
+                      '/api/v2/maps': self.server.control.map_config,
+                      '/api/v2/scenes': self.server.control.scene_config,
                       '/api/runs/delete': self.server.control.delete_recording,
                       '/api/modules/scan': self.server.control.modules.scan,
                       '/api/modules/import': self.server.control.modules.install,
@@ -507,12 +892,17 @@ class Handler(BaseHTTPRequestHandler):
                       '/api/schemes/activate': self.server.control.activate_scheme,
                       '/api/scenes/initialize': self.server.control.initialize_scenes,
                       '/api/scenes/rename': self.server.control.rename_scene,
+                      '/api/scenes/geometry': self.server.control.scene_geometry,
                       '/api/pause': self.server.control.pause,
                       '/api/resume': self.server.control.resume,
                       '/api/release': self.server.control.release,
                       '/api/stop': self.server.control.stop,
                       '/api/start': self.server.control.start}[self.path]
-            self.reply(200, method(body))
+            from config_transfer import ROUTES,transfer
+            if self.path in ROUTES and body.get('action') in ('config_part','config_apply'):
+                self.reply(200,transfer(self.server.control.map_store,self.path,body,method))
+            else:
+                self.reply(200,method(body))
         except (TypeError, KeyError, ValueError, OSError, RuntimeError, sqlite3.Error, ParseError) as error:
             self.reply(400, dict(error=str(error)))
 

@@ -7,7 +7,8 @@ import signal
 import subprocess
 
 from txsim_module import SimModule, SimModuleService
-from release_store import verify
+from module_binding import sdk_receipt
+from adapter.launch_parameters import configure
 from adapter.process_evidence import evidence
 
 
@@ -26,8 +27,9 @@ class ControlModule(SimModule):
         self.recorded = False
         scene = Path(helper.scenario_file_path())
         request = json.loads(scene.with_suffix('.t100.json').read_text())
-        if verify(self.state/'modules', self.name) != request['control']:
-            raise ValueError('协调器选中的控制模块与发车版本不一致')
+        sdk_receipt(self.state, request, self.name, 'control')
+        self.binding = request.get('binding')
+        self.token = request['request_id']
         session = self.state/'sessions'/request['request_id']
         self.handshake = session/'control-start.json'
         self.work_root = self.state/'runs' if request.get('record') is True else session/'work'
@@ -36,7 +38,7 @@ class ControlModule(SimModule):
         if self.child:
             if self.child.poll() is not None:
                 raise RuntimeError('所选控制模块提前退出')
-            if not self.recorded:
+            if not self.recorded and not self.binding:
                 prefix = self.state/'modules'/self.name/'install'
                 nodes = evidence(self.child.pid, prefix)
                 loaded = any(path.startswith(str(prefix) + '/') and 'typesupport' in path
@@ -48,6 +50,8 @@ class ControlModule(SimModule):
         if not self.handshake.is_file():
             return
         context = json.loads(self.handshake.read_text())
+        if context['run_id'] != self.token:
+            raise ValueError('控制启动请求与重置会话不一致')
         directory = self.work_root/context['run_id']
         self.directory = directory
         env = dict(os.environ, ROS_DOMAIN_ID=str(context['domain']), ROS_LOCALHOST_ONLY='1',
@@ -55,6 +59,7 @@ class ControlModule(SimModule):
         self.log = (directory/'native-control.log').open('a')
         command = ['ros2','launch', self.name.lower(),'control.launch.py',
                    'task_id:='+context['run_id'],'scene_epoch:='+str(context['epoch'])]
+        command = configure(command, directory, 'control', self.binding)
         self.child = subprocess.Popen(command, env=env, stdout=self.log, stderr=subprocess.STDOUT,
                                       stdin=subprocess.DEVNULL, start_new_session=True)
         (directory/'control-registration.json').write_text(json.dumps(dict(

@@ -17,6 +17,22 @@ class TestMap:
         return x, y, yaw
 
 
+def test_goal_equal_to_waypoint_keeps_source_and_marks_index(tmp_path):
+    src=Path(__file__).parent/'desktop/scenes/横车穿行.sim'
+    path=tmp_path/'start.sim'
+    doc=ET.parse(src)
+    for ego in (doc.find('planner'),doc.find('planner/egolist/egoinfo')):
+        route=ego.find('route')
+        ego.find('InputPath').set('points',';'.join([route.get('start'),route.get('end'),route.get('end')]))
+    doc.write(path,encoding='utf-8')
+    before=path.read_bytes()
+    result=scene_task(SimpleNamespace(scenario_path=path,name='重合'),TestMap(),
+                      {'kinematics':{'maximum_speed_mps':3.}})
+    assert result['coincident_goal_waypoints']==[0]
+    assert result['waypoints']==[result['goal_pose']]
+    assert path.read_bytes()==before
+
+
 @pytest.mark.parametrize('has_end', [False, True])
 def test_confirmed_goal_survives_materialization_and_rerun(tmp_path, has_end):
     root = tmp_path / 'captured'

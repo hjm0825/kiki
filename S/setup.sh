@@ -12,7 +12,7 @@ flock 8
 installed() {
     dpkg-query -W -f='${binary:Package} ${Status}\n' "$1" 2>/dev/null | grep -Ex "$1(:amd64)? install ok installed" >/dev/null
 }
-dependencies=(ca-certificates curl python3-venv python3-yaml ros-humble-desktop
+dependencies=(ca-certificates curl python3-venv python3-yaml python3-numpy ros-humble-desktop
     ros-humble-nav2-core ros-humble-nav2-planner ros-humble-pcl-ros ros-humble-cv-bridge
     ros-humble-image-transport ros-humble-rosbag2 libgoogle-glog0v5 libjsoncpp25 libflann1.9
     libnotify4 libxtst6 libnss3 libgtk-3-0 libgbm1 libasound2 libxss1 libgl1-mesa-dri

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
+from ego_geometry import expected, require_equal, scene_geometry, validate_scene
 
 
 def _sha(data):
@@ -37,6 +38,7 @@ class CapturedScene:
     scenario_path: Path
     map_path: Path
     traffic_path: Path
+    configuration: dict = None
 
 
 class EditorScenes:
@@ -101,6 +103,77 @@ class EditorScenes:
                     raise ValueError(f'场景 {name} 的索引格式与文件不一致')
                 return name, source, root
         raise ValueError(f'找不到场景 {name} 的原生文件')
+
+    def event_actors(self, scene_id, site):
+        """Read the saved native route anchors without opening or converting a scene."""
+        from native_scene import lonlat, traffic_inputs
+        from types import SimpleNamespace
+        name, source, root = self._row(scene_id)
+        if source.suffix.lower() == '.xosc':
+            companion = source.with_name(source.stem + '_convert.sim')
+            if not companion.is_file() or companion.stat().st_mtime_ns < source.stat().st_mtime_ns:
+                raise ValueError('请先用原生编辑器打开场景并保存，再关联交通对象')
+            source = root / _relative(root, companion)
+        doc = ET.parse(source)
+        route = doc.find('planner/egolist/egoinfo/route')
+        if route is None:
+            route = doc.find('planner/route')
+        def anchor(route):
+            return site.xy(*lonlat(route['start'])) if route.get('start') else None
+        actors = [dict(id='ego', kind='ego', xy=anchor(route.attrib) if route is not None else None)]
+        ref = (doc.findtext('traffic') or '').strip()
+        if ref:
+            path = root / _relative(root, source.parent/ref)
+            objects = traffic_inputs(SimpleNamespace(name=name, traffic_path=path))['scene_objects']
+            actors.extend(dict(id=o['id'], kind=o['kind'], native_id=o['native_id'], xy=anchor(o['route']))
+                          for o in objects)
+        return actors
+
+    def require_new_name(self, name):
+        db_path = self.userdata / 'sys/scenario/simu_scene.sqlite'
+        with sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True) as db:
+            if db.execute('SELECT 1 FROM scenes WHERE name=?', (name,)).fetchone():
+                raise ValueError('场景已存在，请另存为不同名称')
+        if (self.userdata/'data/scenario/scene'/(name+'.sim')).exists():
+            raise ValueError('同名场景文件已存在')
+
+    def geometry(self, scene_id, spec, *, saved_revision=None):
+        name, source, root = self._row(scene_id)
+        if source.suffix.lower() != '.sim':
+            return dict(status='other', differences=[])
+        raw = source.read_bytes()
+        doc = ET.fromstring(raw)
+        target = expected(spec)
+        result = scene_geometry(doc, target)
+        revision = _sha(raw)
+        if saved_revision is None or result['status'] == 'other':
+            return dict(result, name=name, revision=revision)
+        if saved_revision != revision:
+            raise ValueError('场景文件已变化，请重新打开')
+        if root != self.userdata/'data/scenario' or source.parent != root/'scene':
+            raise ValueError('系统场景须另存为用户场景')
+        catalog = root/'Catalogs/Vehicles/default.xosc'
+        model = ET.parse(catalog).find(".//Vehicle[@name='T100']/BoundingBox")
+        if model is None:
+            raise ValueError('场景车型目录缺少 T100')
+        require_equal({name: dict(model.find(tag).attrib) if model.find(tag) is not None else {}
+                       for name, tag in [('boundingBoxCenter', 'Center'), ('dimensions', 'Dimensions')]},
+                      target, '编辑器车型目录')
+        if result['status'] != 'valid':
+            scene_geometry(doc, target, fix=True)
+            validate_scene(doc, target)
+            with tempfile.NamedTemporaryFile(dir=source.parent, delete=False) as temp:
+                pending = Path(temp.name)
+            try:
+                ET.ElementTree(doc).write(pending, encoding='utf-8', xml_declaration=True)
+                validate_scene(ET.parse(pending), target)
+                if self._row(scene_id)[1] != source or source.read_bytes() != raw:
+                    raise ValueError('场景保存期间已被更改')
+                pending.replace(source)
+            finally:
+                pending.unlink(missing_ok=True)
+        validate_scene(ET.parse(source), target)
+        return dict(status='valid', corrected=result['status'] != 'valid', revision=_sha(source.read_bytes()))
 
     def rename(self, scene_id, new_name):
         if not isinstance(new_name, str) or not re.fullmatch(r'[^\W_][\w+().-]*', new_name):
@@ -222,6 +295,28 @@ class EditorScenes:
                 (root / path).read_bytes() != (observed_source if path==source_path else data)
                 for path, data in files.items()):
             raise ValueError(f'场景 {name} 在准备运行期间被修改，请重新发车')
+        return self._publish(header,files,digest)
+
+    def seal(self,scene,snapshot,binding):
+        """Bind native files and normalized S inputs, independent of run token and wall time."""
+        manifest=(scene.root/'revision.json').read_bytes()
+        if _sha(manifest)!=scene.digest or scene.digest!=snapshot['scene_digest']:
+            raise ValueError('原生快照与当前场景不一致')
+        header=json.loads(manifest)
+        if ('configuration' in header or header['scene_id']!=binding['scene_id']
+                or header['scene_id']!=snapshot['scene_id']):
+            raise ValueError('场景与主车绑定标识不一致')
+        header['configuration']=dict(schema=2,snapshot=snapshot,binding=binding)
+        files={}
+        for name,expected in header['files'].items():
+            path=_relative(scene.root,scene.root/name)
+            raw=(scene.root/path).read_bytes()
+            if _sha(raw)!=expected:
+                raise ValueError(f'冻结时原生资源已改变 {name}')
+            files[path]=raw
+        return self._publish(header,files,_sha(_canonical(header)))
+
+    def _publish(self,header,files,digest):
         self.archive.mkdir(parents=True, exist_ok=True)
         target = self.archive / digest
         if not target.is_dir():
@@ -259,6 +354,11 @@ class EditorScenes:
                 raise ValueError(f'场景「{header["name"]}」的快照缺少文件：{name}') from e
             if _sha(content) != expected:
                 raise ValueError(f'场景「{header["name"]}」的快照资源已改变：{name}')
+        config=header.get('configuration')
+        if config is not None:
+            native={k:v for k,v in header.items() if k!='configuration'}
+            if config.get('schema')!=2 or config['snapshot']['scene_digest']!=_sha(_canonical(native)):
+                raise ValueError('场景快照原生版本与 S 配置不匹配')
         return CapturedScene(digest, header['name'], header['scene_id'], root,
                              root / header['scenario'], root / header['refs']['mapfile'],
-                             root / header['refs']['traffic'])
+                             root / header['refs']['traffic'],config)

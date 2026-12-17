@@ -1,0 +1,95 @@
+{
+  "catalog": {
+    "a": [
+      "横车穿行.sim",
+      "路口转弯.sim"
+    ],
+    "b": [
+      "横车穿行.sim",
+      "路口转弯.sim"
+    ]
+  },
+  "parameters": {
+    "initial": 0.5,
+    "saved": 0.6,
+    "unchangedPlanner": true,
+    "conflictRejected": true,
+    "cancelled": true
+  },
+  "check-restore": {
+    "scene": "路口转弯",
+    "before": 0.5,
+    "after": 0.5
+  },
+  "check-restore-reset": {
+    "scene": "横车穿行",
+    "before": 0.6,
+    "after": 0.5
+  },
+  "repair": {
+    "packages": [
+      "C1_Control",
+      "C2_Control",
+      "P1_Planning",
+      "P2_Planning",
+      "P31_Planning"
+    ],
+    "repair": true
+  },
+  "defaults-test": {
+    "selected": {
+      "control": "C1.0.0",
+      "planning": "P3.1.0"
+    },
+    "original": {
+      "control": "C1.0.0",
+      "planning": "P1.0.0"
+    },
+    "unchanged": true,
+    "restored": true
+  },
+  "savecopy-测试主车副本": {
+    "scene": "测试主车副本",
+    "dirty": false,
+    "scenes": [
+      "测试主车副本",
+      "横车穿行",
+      "路口转弯"
+    ],
+    "mission": null,
+    "text": "",
+    "controller": "P1_Planning + C1_Control",
+    "view": false,
+    "dialogs": []
+  },
+  "final": {
+    "42/Ego_001": {
+      "revision": 1,
+      "selected": {
+        "control": "C1.0.0",
+        "planning": "P1.0.0"
+      }
+    },
+    "41/Ego_001": {
+      "revision": 4,
+      "selected": {
+        "control": "C1.0.0",
+        "planning": "P3.1.0"
+      }
+    },
+    "43/Ego_001": {
+      "revision": 2,
+      "selected": {
+        "control": "C1.0.0",
+        "planning": "P1.0.0"
+      }
+    },
+    "defaults": {
+      "revision": 3,
+      "selected": {
+        "control": "C1.0.0",
+        "planning": "P1.0.0"
+      }
+    }
+  }
+}

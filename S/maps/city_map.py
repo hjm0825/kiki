@@ -300,15 +300,17 @@ class CityMap:
         if not all(math.isfinite(v) for v in (x,y)) or (yaw is not None and not math.isfinite(yaw)):
             raise ValueError('无效城区坐标或朝向')
         if self._segments is None:
-            self._segments = []
+            segments = []
             for f in json.loads(self.bundle.effective_path.read_bytes())['features']:
                 if f['geometry']['type'] == 'LineString':
                     a,b = f['geometry']['coordinates']
                     dx,dy=b[0]-a[0],b[1]-a[1]
                     length = math.hypot(dx,dy)
-                    self._segments.append((a[0],a[1],dx/length,dy/length,length,f['properties']['lanewidth']/2))
+                    p=f['properties']
+                    segments.append((p.get('xodr_lane'),a[0],a[1],dx/length,dy/length,length,p['lanewidth']/2))
+            self._segments=segments
         choices = []
-        for ax,ay,dx,dy,length,half_width in self._segments:
+        for _,ax,ay,dx,dy,length,half_width in self._segments:
             along=(x-ax)*dx+(y-ay)*dy
             lateral=abs((y-ay)*dx-(x-ax)*dy)
             if -1e-7 <= along <= length+1e-7 and lateral<=half_width:

@@ -6,6 +6,7 @@ import math
 import os
 import time
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import yaml
 from location_pb2 import Location
@@ -14,9 +15,11 @@ from trajectory_pb2 import Trajectory
 from txsim_module import SimModule, SimModuleService
 
 from city_map import CityMap
+from ego_geometry import expected, require_equal, sdk_geometry, validate_scene
 from native_scene import VehicleCenters, grid_yaw, native_pose, traffic_objects, timed_inputs
 
-from release_store import verify
+from module_binding import sdk_receipt
+from module_parameters import tuning_allowed
 from worker import PlanningWorker
 
 
@@ -41,7 +44,13 @@ class T100Module(SimModule):
         release_id = json.loads((self.root/'release.json').read_bytes())['id']
         if snapshot.setdefault('simulation_release', release_id) != release_id:
             raise ValueError('发车快照和当前仿真迭代不一致')
-        self.ring = CityMap.open(Path(helper.map_file_path()), self.state/'maps')
+        if snapshot.get('map_kind') == 'business':
+            from site_map import SiteMap
+            self.ring = SiteMap.load(self.state, snapshot['bundle_id'], helper.map_file_path())
+            if any(snapshot.get(k) != v for k,v in self.ring.snapshot_fields.items()):
+                raise ValueError('业务地图来源、坐标变换或转换记录与发车快照不符')
+        else:
+            self.ring = CityMap.open(Path(helper.map_file_path()), self.state/'maps')
         if self.ring.bundle.identity != snapshot['bundle_id']:
             raise ValueError('场景加载的 TAD 地图与已配对路网不一致')
         location = Location.FromString(helper.ego_start_location())
@@ -55,11 +64,20 @@ class T100Module(SimModule):
                                  start_wgs84=[location.position.x, location.position.y],
                                  start_yaw=location.rpy.z, start_grid_yaw=self.start[2],
                                  goal_wgs84=list(destination[:2]))
-        if abs(math.remainder(self.start[2] - snapshot['start_pose'][2], math.tau)) > .002:
-            raise ValueError('TAD Sim 主车初始朝向与起点通行方向不一致')
-        for actual, key in ((self.start, 'start_pose'), (self.goal, 'goal_pose')):
-            if math.dist(actual[:2], snapshot[key][:2]) > 0.03:
-                raise ValueError(f'TAD Sim 回读的 {key} 与发车快照不同')
+        vehicle = yaml.safe_load((self.root/'vehicle/t100.yaml').read_text())
+        if snapshot.get('ego_geometry'):
+            target = expected(vehicle)
+            require_equal(snapshot['ego_geometry'], target, '场景快照')
+            validate_scene(ET.parse(scenario), target)
+        self.native_reset['measured_geometry'] = sdk_geometry(
+            self.native_reset['vehicle_measurements'], vehicle)
+        from start_area import verify_reset,assess,initial_barriers
+        verify_reset(self.start,self.goal,snapshot)
+        if 'native_scene_digest' in snapshot:
+            from native_scene import loaded_inputs
+            if loaded_inputs(scenario)!=manifest.get('loaded_inputs'):
+                raise ValueError('SDK 加载副本与准备时的原生依赖不符')
+        self.initial_contour=assess(self.ring,self.start,vehicle['envelope_m'],initial_barriers(snapshot))
         sdk_path = helper.ego_path()
         self.native_reset['waypoints_wgs84'] = sdk_path
         if snapshot['waypoints']:
@@ -74,19 +92,41 @@ class T100Module(SimModule):
         self.first_tick = None
         self.task_start = self.last_tick = self.outcome = None
         self.name = os.environ['T100_MODULE_NAME']
-        if verify(self.state/'modules',self.name) != manifest['version']:
-            raise ValueError('协调器选中的规划模块与发车版本不一致')
+        sdk_receipt(self.state, manifest, self.name, 'planning')
         env = dict(os.environ, LD_LIBRARY_PATH=os.environ['T100_ROS_LIBRARY_PATH'])
         from live_session import LiveSession
         self.archive = LiveSession(self.state, manifest)
         try:
-            spec = self.root/'vehicle/t100.yaml'
+            from adapter.editable_world import Receiver
+            from world_actions import Inbox,ScriptFeedback,TrafficSource
+            epoch=time.time_ns()//1000
+            session=self.state/'sessions'/manifest['request_id']
+            self.inbox=Inbox(session,epoch)
+            self.scripts=ScriptFeedback()
+            self.world=None
+            world=None
+            if 'barriers' in snapshot:
+                if snapshot['barriers']!=manifest['binding'].get('barriers',[]):
+                    raise ValueError('场景路障事件与固定修订不同')
+                business=snapshot.get('business',{})
+                program=dict(events=business.get('draft',{}).get('events',{}),elements=business.get('elements',{}))
+                self.world=Receiver(manifest['request_id'],epoch,program,vehicle['envelope_m'])
+                self.observations={}
+                self.event_latest={}
+                self.traffic_source=TrafficSource(snapshot['scene_objects'])
+                self.planned={}
+                for event in snapshot['barriers']:
+                    self.planned.setdefault(event['at_ms'],[]).append(event)
+                world=dict(events=snapshot['barriers'],declared=[o['id'] for o in snapshot['scene_objects']],
+                           end_ms=self.traffic_source.end,program=program)
             self.worker = PlanningWorker(env, dict(
                 project_root=str(self.root), map_file=str(self.ring.bundle.effective_path),
                 run_dir=str(self.archive.path), start_pose=self.start, goal_pose=self.goal,
-                vehicle_spec=yaml.safe_load(spec.read_text()), scene_epoch=time.time_ns() // 1000,
+                vehicle_spec=vehicle, scene_epoch=epoch,world=world,
+                tuning_enabled=tuning_allowed(manifest),
                 session_dir=str(self.state/'sessions'/manifest['request_id']), start_speed=snapshot['start_speed'],
-                waypoints=snapshot['waypoints']))
+                waypoints=snapshot['waypoints'], binding=manifest.get('binding'),
+                business_id=snapshot['bundle_id'] if snapshot.get('map_kind') == 'business' else None))
         except BaseException:
             self.close()
             raise
@@ -115,9 +155,61 @@ class T100Module(SimModule):
         if self.first_tick is None:
             self.first_tick = t
         self.ticks += 1
-        traffic = Traffic.FromString(helper.get_subscribed_message('TRAFFIC'))
+        raw=helper.get_subscribed_message('TRAFFIC')
+        traffic = Traffic.FromString(raw)
         actors = traffic_objects(traffic,self.ring,self.centers)
-        frame = self.worker.request(dict(sim_ms=t, traffic=actors))
+        if self.world:
+            native=[*traffic.cars,*traffic.staticObstacles,*traffic.dynamicObstacles]
+            actors=[dict(a,source='Traffic',source_ms=item.t) for a,item in zip(actors,native,strict=True)]
+            self.traffic_source.check(t,actors)
+        if t-self.first_tick<=self.step_ms:
+            from start_area import check_actors
+            check_actors(self.initial_contour,[a for a in actors if a.get('source_ms',0)==0])
+        requests=self.inbox.poll() if self.world else []
+        withdrawn={r['undo'] for r in requests if 'undo' in r}
+        if withdrawn-{r['event'] for r in requests if 'undo' not in r}:
+            raise ValueError('待撤销操作已经执行或不存在')
+        edits=[r for r in requests if 'undo' not in r and r['event'] not in withdrawn]
+        manual=[r for r in edits if not r.keys() & {'navigation','event_edit','tune'}]
+        tuning=[r for r in edits if 'tune' in r]
+        patch={k:v for r in edits for k,v in r.get('event_edit',{}).items()}
+        navigation=[r for r in edits if 'navigation' in r]
+        frame = self.worker.request(dict(sim_ms=t, traffic=actors,manual=manual,navigation=navigation,patch=patch,
+                                         tuning=tuning))
+        if self.world:
+            frame['manual_requests']=requests
+            if [r['event'] for r in frame['tuning']['events'] if r['processed_ms']==t] != [r['event'] for r in tuning]:
+                raise ValueError('调参回执与当前下发不一致')
+            if [r['request'] for r in frame['navigation']['commands']]!=navigation:
+                raise ValueError('导航回执与下发请求不一致')
+            packet=frame.get('world')
+            updates=[r for r in packet['results'] if r['command']['op']=='perception' and not r['error']]
+            if updates:
+                transition,=frame['observation']['transitions']
+                update,=updates
+                if (transition['event']!=update['event'] or transition['effective_ms']!=t or
+                        transition['action']!=update['command']['action']):
+                    raise ValueError('感知干预和传感器侧状态不一致')
+            sent=[(origin,e['event'],e['at_ms'],e['command'])
+                  for origin,events in [('scene',self.planned.get(t,())),('manual',manual)] for e in events if 'trigger' not in e]
+            from types import SimpleNamespace
+            state=SimpleNamespace(x=frame['x'],y=frame['y'],yaw=frame['yaw'],speed=frame['speed'])
+            barriers=self.world.accept(t,packet,actors,sent,state,manual,patch)
+            # Only after independent SDK readback. This is world state, not perception.
+            for record in packet['events']:
+                for key,action in record['actions'].items():
+                    if action['effective_ms'] is not None:
+                        uid=(record['event'],record['occurrence'],key)
+                        source='S_sensor_config' if action['command']['op']=='perception' else 'sdk_world'
+                        action.update(observed_ms=self.observations.setdefault(uid,t),observation_source=source)
+                name=record['event']
+                if record['occurrence']>=self.event_latest.get(name,{}).get('occurrence',0):
+                    self.event_latest[name]=record
+            if self.event_latest:
+                packet['latest_events']=dict(self.event_latest)
+            packet.update(traffic_received=bool(raw),traffic_time=traffic.time if raw else None,observed_ms=t)
+            frame['script_feedback']=self.scripts.update(t,self.timed_inputs.get(t,()),actors)
+            actors.extend(barriers)
         self._publish(helper, t, frame, actors)
         self.task_start = frame['task_start_ms']
         frame['sim_ms'] = t - self.first_tick
@@ -143,6 +235,25 @@ class T100Module(SimModule):
         self.previous_actors = current
         for actor_id, event in self.timed_inputs.get(t, []):
             self.archive.event(frame['sim_ms'], actor_id, 'native_time_condition', event)
+        if self.world:
+            from adapter.editable_world import object_id
+            for request in requests:
+                self.archive.event(frame['sim_ms'],0,'manual_request',request)
+            for result in frame['navigation']['commands']:
+                self.archive.event(frame['sim_ms'],0,'navigation',result)
+            for result in frame['tuning']['events']:
+                self.archive.event(frame['sim_ms'],0,'tuning',result)
+            for kind in ('sends','replies'):
+                for result in frame['world']['permits'][kind]:
+                    self.archive.event(frame['sim_ms'],0,'traffic_'+kind,result)
+            for result in frame['world']['results']:
+                cmd=result['command']
+                if cmd['op']=='perception':
+                    self.archive.event(frame['sim_ms'],0,cmd['op'],result)
+                    continue
+                self.archive.event(frame['sim_ms'],object_id(cmd),'script_actor' if 'kind' in cmd else 'barrier',result)
+            for result in frame['script_feedback']:
+                self.archive.event(frame['sim_ms'],result['actor'],result['kind'],result)
         self.archive.append(frame)
         if frame['arrived'] or frame['failed']:
             self.outcome = dict(arrived=frame['arrived'], collision=frame['collision'],
@@ -153,6 +264,9 @@ class T100Module(SimModule):
     def close(self):
         try:
             if self.archive:
+                if self.last_tick is not None and self.world:
+                    for request in self.inbox.poll():
+                        self.archive.event(self.last_tick-self.first_tick,0,'manual_unprocessed',request)
                 (self.archive.path / 'sdk-execution.json').write_text(json.dumps(dict(
                     sdk='v1.0.0', first_sdk_ms=self.first_tick, last_sdk_ms=self.last_tick,
                     steps=self.ticks, task_start_ms=self.task_start, start=self.start, goal=self.goal,

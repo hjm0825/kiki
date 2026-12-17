@@ -1,166 +1,394 @@
-// Native desktop module library, validated file chooser and named P/C schemes.
+// The native editor owns the vehicle, scenario and Save / Restore buttons.
 window.t100Modules = (() => {
-  const node = (tag, content, style) => {
-    const n = document.createElement(tag)
-    if (content) n.textContent = content
-    if (style) n.className = style
-    return n
+  'use strict'
+  const roles={planning:'规划',control:'控制'}
+  const modes={ideal:'理想感知',simulated:'模拟感知',truth:'全局真值 · 调试',real:'真实感知 · 未接入'}
+  const field=(tag,text,cls)=>{
+    const item=document.createElement(tag)
+    if(text!==undefined)item.textContent=text
+    if(cls)item.className=cls
+    return item
   }
-  function installStyles() {
-    if (document.getElementById('t100-module-styles')) return
-    const style = node('style')
-    style.id = 't100-module-styles'
-    style.textContent = `
-      .module-management > .el-tabs {display:none}
-      .module-management .t100-settings {display:grid;align-content:start;gap:14px;padding:16px;overflow:auto;max-height:100%;box-sizing:border-box}
-      .t100-settings .module-row {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-      .t100-settings .module-label {min-width:56px;color:#cbd1d7}
-      .t100-settings .module-row button {margin:0}
-      .t100-settings .module-block {cursor:grab;padding:6px 12px;border-radius:4px}
-      .t100-settings .module-block[data-role="planning"] {border-left:3px solid #4dbdd7}
-      .t100-settings .module-block[data-role="control"] {border-left:3px solid #b197eb}
-      .t100-settings .module-slot {min-width:135px;border:1px dashed #69808e;padding:9px;color:#eee}
-      .t100-settings .module-slot:focus,.t100-settings .module-block:hover {border-color:#49cae9}
-      .t100-settings .module-name {background:#16191c;color:#eee;border:1px solid #4d555d;padding:6px}
-      .t100-settings .module-feedback {font-size:12px;color:#b9d7e0}
-      .t100-settings .module-feedback[data-error="true"] {color:#ffc1ba}
-      .t100-settings .package-list button {text-align:left}
-    `
-    document.head.append(style)
+  const row=(...items)=>{
+    const line=field('div','','module-row')
+    line.append(...items)
+    return line
   }
-  function mount(host, {request, selectScheme}) {
-    if (host.querySelector('.t100-settings')) return
-    installStyles()
-    const panel = node('section', '', 't100-settings')
-    panel.setAttribute('aria-label', 'TAD SIM 主车算法')
+  const button=(text,run,id)=>{
+    const el=field('button',text)
+    if(id)el.id=id
+    el.type='button'
+    el.onclick=run
+    return el
+  }
+  const select=(title,list,value)=>{
+    const el=field('select')
+    el.setAttribute('aria-label',title)
+    for(const item of list)el.add(new Option(item,item))
+    el.value=value
+    return el
+  }
+  const pretty=v=>typeof v==='string'?v:JSON.stringify(v)
+  function popup(title){
+    const dialog=field('dialog','','t100-parameters')
+    const heading=field('h3',title)
+    const status=field('output','','module-feedback')
+    status.setAttribute('role','alert')
+    const close=()=>dialog.close()
+    const body=field('section'),actions=row(status,button('取消',close,'t100-dismiss'))
+    dialog.append(heading,body,actions)
+    document.body.append(dialog)
+    dialog.onclose=()=>dialog.remove()
+    dialog.showModal()
+    return {dialog,body,actions,close,status}
+  }
+  function observation(title,initial,submit){
+    const {body,actions,status,close}=popup(title)
+    const values=JSON.parse(JSON.stringify(initial))
+    const mode=field('select')
+    mode.id='sensor-mode'
+    for(const [k,label] of Object.entries(modes)){
+      const item=new Option(label,k)
+      item.disabled=k==='real'
+      mode.add(item)
+    }
+    mode.value=values.mode
+    const opaque=field('input')
+    opaque.type='checkbox';opaque.checked=values.occlusion
+    body.append(row(field('b','模式'),mode,opaque,field('span','物理遮挡')),
+      field('p','安装位置相对后轴，朝向逆时针为正。范围和方形盲区沿传感器轴线。全局真值忽略视野与遮挡。'))
+    const inputs=[]
+    function group(label,model,fields){
+      body.append(field('strong',label))
+      const grid=field('div','','sensor-fields')
+      for(const [k,name] of Object.entries(fields)){
+        const el=field('input'),label=field('label',name)
+        el.type='number';el.step='any';el.value=model[k];el.id='sensor-'+k
+        label.append(el);grid.append(label)
+        inputs.push(()=>{if(!Number.isFinite(el.valueAsNumber))throw Error(name+' 需要数字')
+          model[k]=el.valueAsNumber})
+      }
+      body.append(grid)
+    }
+    group('传感器',values,{x_m:'向前 m',y_m:'向左 m',yaw_deg:'朝向 °',hz:'更新频率 Hz',
+      front_m:'前向 m',rear_m:'后向 m',left_m:'左侧 m',right_m:'右侧 m',fov_deg:'视场角 °',
+      blind_m:'盲区半边长 m',ttl_ms:'有效期 ms'})
+    group('后轴栅格 · 横向居中',values.grid,{resolution:'分辨率 m',width:'纵向格数',height:'横向格数',origin_x:'纵向起点 m'})
+    group('模拟感知 · 其他模式忽略扰动',values,{seed:'随机种子',noise_m:'位置标准差 m',delay_ms:'延迟 ms',
+      miss_rate:'逐目标漏检率 0–1',false_rate:'每帧误检率 0–1'})
+    const accept=button('确定',async()=>{
+      accept.disabled=true
+      try{
+        inputs.forEach(read=>read())
+        values.mode=mode.value;values.occlusion=opaque.checked
+        values.grid.origin_y=-values.grid.height*values.grid.resolution/2
+        await submit(values);close()
+      }catch(e){status.textContent=e.message}
+      finally{accept.disabled=false}
+    },'sensor-accept')
+    actions.append(accept)
+  }
+  function info(title,content){
+    const box=popup(title)
+    box.body.append(field('pre',content))
+    box.actions.lastChild.textContent='关闭'
+  }
+  function difference(a,b,diff){
+    const parts=[]
+    for(const [key,label] of Object.entries({added:'新增',removed:'删除',changed:'变化',incompatible:'不可继承'})){
+      parts.push(label+'  '+diff[key].length)
+      for(const name of diff[key])parts.push(name+'   '+(pretty(a.values[name])??'—')+' → '+(pretty(b.values[name])??'—'))
+    }
+    return parts.join('\n')+'\n插件   '+pretty(a.plugins)+' → '+pretty(b.plugins)
+  }
+  const limits=rule=>Object.entries(rule.limits).map(([key,v])=>({gt:'>',ge:'≥',lt:'<',le:'≤'})[key]+' '+v).join('，')||'按声明类型'
+  function parameters(title,entry,defaults,initial,submit){
+    const {body,actions,status,close}=popup(title)
+    const values={...initial}
+    const search=field('input'),only=field('input'),label=field('label')
+    search.type='search'
+    search.placeholder='中文名称或原始参数名'
+    search.id='t100-search'
+    only.type='checkbox'
+    only.id='t100-changed'
+    label.append(only,' 仅显示修改项')
+    const clear=()=>{Object.assign(values,defaults);render()}
+    const tools=row(search,label,button('恢复本模块默认',clear,'t100-reset-module'))
+    const heading=field('div','','param-row')
+    for(const text of ['参数','默认值','当前值','单位',''])heading.append(field('span',text))
+    const list=field('section','','param-list'),detail=field('p','','param-detail')
+    body.append(tools,heading,list,detail)
+    const items=[]
+    function render(){
+      const query=search.value.toLowerCase().trim()
+      status.textContent=''
+      for(const item of items){
+        const {key,line,input}=item,changed=pretty(values[key])!==pretty(defaults[key])
+        if(input!==document.activeElement)input.value=pretty(values[key])
+        line.classList.toggle('difference',changed)
+        line.hidden=!!((only.checked&&!changed)||!item.words.includes(query))
+      }
+      for(const group of list.children){
+        group.hidden=!group.querySelector('.param-row:not([hidden])')
+        if(query||only.checked)group.open=!group.hidden
+      }
+      const first=items.find(i=>!i.line.hidden)
+      detail.textContent=first?first.text:'没有匹配的参数'
+    }
+    const groups=new Map()
+    const keys=Object.keys(values).sort((a,b)=>Number(!!entry.rules[b])-Number(!!entry.rules[a])||a.localeCompare(b))
+    for(const key of keys){
+      const [node,name]=key.split('/'),rule=entry.rules[key]
+      const groupName=(rule?'可编辑':'只读')+' · '+node+' · '+(name.includes('.')?name.split('.')[0]:'基础参数')
+      if(!groups.has(groupName)){
+        const group=field('details')
+        group.open=!!rule
+        group.append(field('summary',groupName))
+        list.append(group)
+        groups.set(groupName,group)
+      }
+      const line=field('div','','param-row')
+      line.dataset.key=key
+      const caption=field('span',rule?.label||name)
+      caption.title=key
+      const base=field('span',pretty(defaults[key]))
+      base.title=base.textContent
+      const input=field('input')
+      input.setAttribute('aria-label',caption.textContent)
+      input.readOnly=!rule
+      const type=typeof defaults[key]
+      if(rule&&type==='number'){input.type='number';input.step='any'}
+      const effect={next_start:'下次发车',immediate:'即时',conditional:'满足条件后'}[rule?.effect]
+      const text=key+'   '+(rule?[rule.meaning,limits(rule),effect,rule.condition].filter(Boolean).join(' · '):'未声明可调范围')+
+        '   来源 '+entry.sources[key].map(x=>x.source).join(' → ')
+      const show=()=>{detail.textContent=text}
+      input.onfocus=show
+      line.onclick=show
+      input.oninput=()=>{
+        values[key]=type==='number'?(input.value===''?null:Number(input.value)):type==='boolean'?
+          ({true:true,false:false}[input.value]??null):input.value
+        render();show()
+      }
+      const reset=button('恢复',()=>{values[key]=defaults[key];render()})
+      reset.disabled=!rule
+      line.append(caption,base,input,field('span',rule?.unit||'—'),reset)
+      groups.get(groupName).append(line)
+      items.push({line,input,key,text,words:(key+' '+caption.textContent).toLowerCase()})
+    }
+    search.oninput=only.onchange=render
+    render()
+    const ok=button('确定',async()=>{
+      ok.disabled=true
+      try{
+        const changed=Object.fromEntries(keys.filter(k=>pretty(values[k])!==pretty(initial[k])).map(k=>[k,values[k]]))
+        await submit(changed)
+        close()
+      }catch(error){status.textContent=error.message}
+      finally{ok.disabled=false}
+    },'t100-accept')
+    actions.append(ok)
+    search.focus()
+  }
+
+  let current=null
+  function mount(host,{request,token,scene,sceneConfig,ensureConfig,running}){
+    if(host.querySelector('.t100-settings'))return
+    const full=host.classList.contains('module-management')
+    const panel=field('section','','t100-settings')
+    const status=field('output','','module-feedback')
+    status.setAttribute('role','status')
+    const content=field('div','','module-content')
+    panel.append(content,status)
     host.prepend(panel)
-    const full = host.classList.contains('module-management')
-    const feedback = node('output', '', 'module-feedback')
-    feedback.setAttribute('role', 'status')
-    function say(message, error = false) {
-      feedback.textContent = message
-      feedback.dataset.error = String(error)
+    const modules=data=>request('/api/v2/modules',data)
+    const describe=version=>modules({action:'describe',version})
+    const say=(msg,error=false)=>{status.textContent=msg;status.dataset.error=String(error)}
+    const guard=fn=>async()=>{
+      if(panel.hasAttribute('aria-busy'))return
+      panel.setAttribute('aria-busy','true')
+      content.inert=true
+      say('正在核对…')
+      try{await fn();if(status.textContent==='正在核对…')say('')}
+      catch(e){say(e.message,true)}
+      finally{panel.removeAttribute('aria-busy');content.inert=false}
     }
-    let pending = false
-    async function action(work) {
-      if (pending) return
-      pending = true
-      panel.setAttribute('aria-busy', 'true')
-      try { await work() } catch (error) { say(error.message || String(error), true) }
-      finally { pending = false; panel.removeAttribute('aria-busy') }
+    const act=(label,fn,id)=>button(label,guard(fn),id)
+    let library,role='planning'
+    const versions=role=>library.versions.filter(x=>x.role===role&&x.version).map(x=>x.version)
+    const defaultValues=entry=>library.config.versions[entry.identity.version]?.values||entry.values
+    const detail=async version=>{
+      const entry=await describe(version),id=entry.identity
+      info(roles[id.role]+' · '+version,[id.frozen?'冻结交付':'导入版本',entry.notes||'未提供版本说明',
+        '注册名  '+id.registration,'启动入口  '+id.launch_package+'/'+id.launch_file,
+        '协议  '+id.interface,'构建  '+id.build_sha256,'源码  '+id.source_sha256,
+        '参数  '+id.parameter_sha256,'消息  '+id.protocol_sha256,
+        '插件  '+(Object.keys(entry.plugins).length?pretty(entry.plugins):'未声明'),
+        '未由节点声明  '+(Object.keys(entry.unused).join('、')||'无')].join('\n'))
     }
-    function button(label, work, id) {
-      const b = node('button', label)
-      b.type = 'button'
-      if (id) b.id = id
-      b.onclick = () => action(work)
-      return b
+    const refresh=async()=>{library=await modules({action:'list'})}
+    const changeDefaults=async(kind,patch,action='save')=>{
+      const result=await modules({action,revision:library.revision,request_id:token(),changes:{[kind]:patch}})
+      if(action==='save'){
+        Object.assign(library,result)
+        renderLibrary()
+        say('已保存版本默认配置')
+      }
     }
-    function row(label) {
-      const r = node('div', '', 'module-row')
-      if (label) r.append(node('span', label, 'module-label'))
-      panel.append(r)
-      return r
-    }
-    const schemes = node('select')
-    schemes.id = 't100-schemes'
-    schemes.setAttribute('aria-label', '已保存的模组')
-    row('主车模组').append(schemes, button('应用到 T100', async () => {
-      await selectScheme(schemes.value)
-      say('已应用 ' + schemes.value)
-    }, 't100-apply'))
-    let config
-    let renderBlocks = () => {}
-    async function refresh(select) {
-      config = await request('/api/config?roads=0')
-      schemes.replaceChildren()
-      for (const s of config.schemes) schemes.add(new Option(s.name, s.name))
-      schemes.value = select || config.selected_scheme || schemes.options[0]?.value || ''
-      renderBlocks()
-    }
-    if (full) {
-      const candidates = node('div', '', 'module-row package-list')
-      const scan = async directory => {
-        say('正在校验模块包…')
+    function renderLibrary(){
+      const categories=field('nav'),main=field('div','','version-list')
+      content.replaceChildren(categories,main)
+      main.append(row(field('strong','T100'),field('span',modes[library.config.observation.mode]),
+        button('车型感知默认值',()=>observation('T100 · 仅影响新增主车和主动恢复默认',library.config.observation,
+          async observation=>{
+            const reply=await modules({action:'save',revision:library.revision,request_id:token(),changes:{observation}})
+            Object.assign(library,reply)
+            renderLibrary();say('已保存车型默认值，既有场景未改动')
+          }),'sensor-defaults')))
+      for(const [kind,label] of Object.entries(roles)){
+        const tab=button(label,()=>{role=kind;renderLibrary();say('')},'t100-tab-'+kind)
+        tab.setAttribute('aria-pressed',String(role===kind))
+        categories.append(tab)
+      }
+      const candidates=field('div','','package-list')
+      const scan=async directory=>{
+        say('正在校验交付包…')
+        const {packages}=await request('/api/modules/scan',{directory})
         candidates.replaceChildren()
-        const result = await request('/api/modules/scan', {directory})
-        for (const pkg of result.packages) {
-          const load = button('导入 ' + pkg.file, async () => {
-            say('正在导入 ' + pkg.name)
-            await request('/api/modules/import', {token:pkg.token})
-            await refresh()
-            say('已导入 ' + pkg.name)
+        for(const item of packages){
+          const load=act('导入 '+roles[item.kind]+' · '+item.file,async()=>{
+            await request('/api/modules/import',{token:item.token})
+            role=item.kind
+            await refresh();renderLibrary()
+            say('已导入 '+item.name)
           })
-          load.dataset.package = pkg.name
+          load.dataset.package=item.name
           candidates.append(load)
         }
-        say(result.packages.length ? '找到 ' + result.packages.length + ' 个合规模块包' : '此文件夹没有兼容的模块包')
+        say(packages.length?'选择已校验的模块包':'没有兼容的模块包')
       }
-      row('本地模块包').append(button('选择文件夹', async () => {
-        const directory = await window.t100Native.chooseModuleFolder()
-        if (directory) await scan(directory)
-      }, 't100-scan-packages'), button('发行版模块包', () => scan(''), 't100-scan-default'))
-      panel.append(candidates)
-      const planLibrary = row('规划模块'), controlLibrary = row('控制模块')
-      const slots = {}, members = {}, library = {planning:planLibrary, control:controlLibrary}
-      const compose = row('组合模组')
-      const title = {planning:'规划', control:'控制'}
-      function choose(role, name) {
-        members[role] = name
-        slots[role].textContent = title[role] + ' · ' + (name || '拖入模块')
-        slots[role].dataset.member = name || ''
+      main.append(row(field('strong',roles[role]+'模块'),act('选择文件夹',async()=>{
+        const path=await window.t100Native.chooseModuleFolder()
+        if(path)await scan(path)
+      },'t100-scan-packages'),act('发行版模块包',()=>scan(''),'t100-scan-default')),candidates)
+      const chosen=library.config.selected[role]
+      if(!versions(role).includes(chosen))main.append(field('p',chosen+' 缺包，请导入原包','module-warning'))
+      for(const item of library.versions.filter(x=>x.role===role)){
+        const v=item.version
+        if(!v){main.append(field('p',item.registration+' · 旧包未确认完整版本'));continue}
+        const selectDefault=act('设为默认',()=>changeDefaults(role,{version:v,select:true}))
+        selectDefault.disabled=v===chosen
+        const edit=act('参数管理',async()=>{
+          const entry=await describe(v),kind=item.role
+          parameters('版本默认参数 · '+roles[kind]+' · '+v,entry,entry.values,defaultValues(entry),
+            values=>changeDefaults(kind,{version:v,select:false,values}))
+        })
+        const line=row(field('strong',v),field('span',v===chosen?'默认':'已安装'),
+          act('版本详情',()=>detail(v)),edit,selectDefault)
+        line.dataset.module=item.registration
+        main.append(line)
       }
-      for (const role of Object.keys(library)) {
-        const slot = node('button', '', 'module-slot')
-        slot.type = 'button'
-        slot.id = 't100-slot-' + role
-        slot.title = '拖入' + title[role] + '模块，点击清空'
-        slot.onclick = () => choose(role, '')
-        slot.ondragover = event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }
-        slot.ondrop = event => {
-          event.preventDefault()
-          const id = event.dataTransfer.getData('text/plain')
-          const options = role === 'planning' ? config.versions : config.controls
-          if (!options.some(item => item.id === id)) return say('此槽只接受一块' + title[role] + '模块', true)
-          choose(role, id)
-          say('')
-        }
-        slots[role] = slot
-        choose(role, '')
-        compose.append(slot)
-      }
-      renderBlocks = () => {
-        for (const role of Object.keys(library)) {
-          const container = library[role]
-          for (const b of container.querySelectorAll('.module-block')) b.remove()
-          const entries = role === 'planning' ? config.versions : config.controls
-          for (const item of entries) {
-            const b = button(item.id, () => { choose(role, item.id); say('') })
-            b.className = 'module-block'
-            b.dataset.role = role
-            b.dataset.module = item.id
-            b.draggable = true
-            b.ondragstart = event => {
-              event.dataTransfer.setData('text/plain', item.id)
-              event.dataTransfer.effectAllowed = 'copy'
-            }
-            container.append(b)
-          }
-        }
-      }
-      const name = node('input', '', 'module-name')
-      name.id = 't100-scheme-name'
-      name.placeholder = '模组名称'
-      name.setAttribute('aria-label', '模组名称')
-      row('保存组合').append(name, button('保存模组', async () => {
-        if (!members.planning || !members.control) throw Error('请各选择一块规划和控制模块')
-        const saved = await request('/api/schemes/save', {name:name.value, ...members})
-        await refresh(saved.name)
-        say('已保存 ' + saved.name)
-      }, 't100-save-scheme'))
+      const list=versions(role)
+      if(list.length>1){
+        const a=select('对照版本',list,list[0]),b=select('目标版本',list,list[1])
+        main.append(row(a,field('span','→'),b,act('版本对比',async()=>{
+          if(a.value===b.value)throw Error('请选择两个不同的版本')
+          const d=await modules({action:'compare',source:a.value,version:b.value})
+          info(a.value+' → '+b.value,difference(await describe(a.value),await describe(b.value),d))
+        },'t100-compare-versions')))
+      }else main.append(field('p','导入同类的另一完整版本后可对比参数和插件。'))
     }
-    panel.append(feedback)
-    action(() => refresh())
+    if(full){guard(async()=>{await refresh();renderLibrary()})();return}
+
+    const active=scene(),scene_id=Number(active?.id)
+    let saved,draft,changes={}
+    const ensureActive=()=>{
+      if(!host.isConnected||Number(scene()?.id)!==scene_id)throw Error('场景已切换，请重新打开配置')
+      if(running())throw Error('请先结束当前运行')
+      if(!saved)throw Error('当前场景主车配置尚未加载')
+    }
+    const update=async(next,action='preview')=>{
+      ensureActive()
+      const reply=await sceneConfig({scene_id,action,changes:next,revision:saved.revision,
+        defaults_revision:library.revision,request_id:token()})
+      if(action==='save'){saved=reply;changes={}}else changes=next
+      draft=reply
+      renderScene()
+      say(action==='save'?'已保存到 '+active.name+' · Ego_001':'尚未保存')
+    }
+    const choose=async(kind,version)=>{
+      const source=draft.config.selected[kind]
+      const patch={version}
+      if(source&&!draft.blockers[kind]&&!draft.config.versions[version]){
+        const d=await modules({action:'compare',source,version})
+        const from=await describe(source),to=await describe(version)
+        const box=popup('换版 · '+source+' → '+version)
+        box.body.append(field('pre',difference(from,to,d)))
+        const list=[]
+        for(const name of d.compatible){
+          const check=field('input'),label=field('label')
+          check.type='checkbox'
+          label.append(check,' 继承 '+name)
+          box.body.append(row(label))
+          list.push([name,check])
+        }
+        const accepted=await new Promise(resolve=>{
+          box.dialog.addEventListener('close',()=>resolve(false))
+          box.actions.append(button('确定',()=>{resolve(true);box.close()}))
+        })
+        if(!accepted)return renderScene()
+        patch.values=Object.fromEntries(list.filter(([,c])=>c.checked).map(([name])=>
+          [name,draft.config.versions[source].values[name]]))
+        patch.inherit=Object.keys(patch.values)
+      }
+      await update({...changes,[kind]:patch})
+    }
+    function renderScene(){
+      content.replaceChildren(field('strong',active.name),field('small','T100 · Ego_001'))
+      const {config,blockers}=draft
+      if(config.legacy_error&&Object.keys(blockers).length)
+        content.append(field('p',config.legacy_error,'module-warning'))
+      for(const [kind,label] of Object.entries(roles)){
+        const v=config.selected[kind],available=versions(kind)
+        if(!available.includes(v))available.unshift(v||'请选择')
+        const picker=select(label+'版本',available,v||'请选择')
+        picker.id='t100-version-'+kind
+        picker.onchange=guard(async()=>{
+          try{await choose(kind,picker.value)}
+          catch(e){renderScene();throw e}
+        })
+        const edit=act('参数',async()=>{
+          const entry=await describe(v)
+          parameters('当前场景主车参数 · '+active.name+' · Ego_001 · '+label+' · '+v,
+            entry,defaultValues(entry),config.versions[v].values,async values=>{
+              const patch=changes[kind]||{version:v}
+              await update({...changes,[kind]:{...patch,values:{...patch.values,...values}}})
+            })
+        },'t100-params-'+kind)
+        const details=act('详情',()=>detail(v))
+        edit.disabled=details.disabled=!v||!versions(kind).includes(v)
+        const status=field('small',blockers[kind]||'兼容',blockers[kind]?'module-warning':'compatible')
+        content.append(row(field('b',label),picker,edit),row(status,details))
+      }
+      if(Object.keys(blockers).length)content.append(field('p','请在主车算法管理导入原包或手动选择其他版本。'))
+      content.append(row(field('b',modes[config.observation.mode]),button('感知配置',()=>
+        observation('当前主车 · '+active.name+' · 确定后请保存主车配置',config.observation,
+          observation=>update({...changes,observation})),'sensor-edit')))
+    }
+    current={
+      save:guard(()=>update(changes,'save')),
+      restore:guard(async()=>{
+        ensureActive()
+        await refresh()
+        await update({observation:library.config.observation,...Object.fromEntries(Object.entries(library.config.selected)
+          .map(([k,v])=>[k,{version:v,reset:true}]))})
+      })
+    }
+    guard(async()=>{
+      if(!scene_id)throw Error('请先保存或打开一个 T100 场景')
+      await refresh()
+      saved=draft=await ensureConfig(scene_id)
+      renderScene()
+    })()
   }
-  return {mount}
+  return {mount,save:()=>current?.save(),restore:()=>current?.restore()}
 })()

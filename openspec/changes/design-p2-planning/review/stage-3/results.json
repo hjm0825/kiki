@@ -1,0 +1,687 @@
+{
+  "sdk_vehicle_sha256": "009e0009b7cfe098869279ffdb6c29a2e75503e6d128307b5ed517d952b02d3e",
+  "dimensions_m": [
+    2.58743936364802,
+    1.426981312654612,
+    2.4770000001298293,
+    1.1989967077011539
+  ],
+  "reference": "f824039e79c048dcae9230367c2889ae",
+  "control": {
+    "build_sha256": "be356df1a39be66e480dff4a7f016da95b0d1ee1c253a15015fba53e774a289c",
+    "id": "C1_Control",
+    "interface": "t100-ros-v1",
+    "kind": "control",
+    "launch_file": "control.launch.py",
+    "launch_package": "c1_control",
+    "name": "C1_Control",
+    "parameter_sha256": "d74f7072e21e37dd62bbb3eecd18e1ed7f6453175d424e3effc732766e21601c",
+    "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21",
+    "source_sha256": "d9ab36927df0ef205512412836b2b21ffe7f2abba6ed4855b82ce1bf9fde1e01"
+  },
+  "planning": {
+    "build_sha256": "1126c63005c2e374815c5d335a6496218300dec9c5526f6f1668c536c9114d11",
+    "id": "P1_Planning",
+    "interface": "t100-ros-v1",
+    "kind": "planning",
+    "launch_file": "planning.launch.py",
+    "launch_package": "p1_planning",
+    "name": "P1_Planning",
+    "parameter_sha256": "185b2808e025bcaa4ae114419c7c1289b29240f74810bbabedd2067acb044e34",
+    "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21",
+    "source_sha256": "2dac80b621ab84b65197b9643d7babf12514be1c1dfcf3239f0ebb8a8f203054"
+  },
+  "runs": [
+    {
+      "id": "b074981eab0e6ecedb9f95d921c66746",
+      "scene": "横车穿行",
+      "map": "腾讯城区",
+      "scenario_digest": "28649467fb44d4fdd934543cd8a60b72b8260bb9455c08e6bbdfea557d09c89e",
+      "inputs": {
+        "hadmap/sim_map_downtown_001.xodr": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "scene/横车穿行.prj": "74b2ad0a20bcdd9d90f24e97e3afa701fa919f08f7ed1d8ad0b442adad4e3599",
+        "scene/横车穿行.sim": "f3f20447c26fa7751b120b68341af959230460641fa4c5dfb5baeb17d2cbc020",
+        "scene/横车穿行_environment.xml": "6d72ea05bab6b99e57c0681ff3af0097be0a70d50a6e8ffbfb0ea82c65e8553f",
+        "scene/横车穿行_traffic.xml": "f489e2e1e0d2521db7ec3484b42308a56cc313a3f85f6bd5762f59929a4191f5"
+      },
+      "diff_from_reference": [
+        "goal_pose",
+        "goal_wgs84",
+        "scene_digest",
+        "scene_id",
+        "scene_objects",
+        "start_pose"
+      ],
+      "start_pose": [
+        27831.27585046715,
+        26820.11750630103,
+        -2.945435327188176
+      ],
+      "goal_pose": [
+        27776.41969570727,
+        26808.499188614078,
+        -2.9406285709292495
+      ],
+      "waypoints": [],
+      "xml_dimensions": {
+        "height": "0.47428",
+        "length": "0.00493607",
+        "width": "1.2385"
+      },
+      "processes": [
+        "local_decision_node",
+        "local_path_planner",
+        "move_base",
+        "route_planner_node",
+        "route_map_server",
+        "tracker"
+      ],
+      "scheme": "P1_Planning + C1_Control",
+      "status": "interrupted",
+      "events_complete": false,
+      "stages": [
+        {
+          "sdk_ms": 3300.0,
+          "task": "b074981eab0e6ecedb9f95d921c66746/1",
+          "event": "dispatched",
+          "publisher": "move_base",
+          "subscriber": "c1_control"
+        },
+        {
+          "sdk_ms": 3550.0,
+          "task": "b074981eab0e6ecedb9f95d921c66746/1",
+          "event": "controller_received_curve",
+          "stage_stamp": 4.5
+        }
+      ],
+      "sdk_frames": 773,
+      "end_ms": 38600,
+      "task_ms": 3300.0,
+      "speed_max": 0.0,
+      "end_speed": 0.0,
+      "end_error_m": 56.068961559206166,
+      "yaw_span_deg": 0.0,
+      "arrival_frames": 0,
+      "failure_frames": 0,
+      "collision_frames": 0,
+      "min_clearance_m_ms": [
+        34.61726687953263,
+        16400
+      ],
+      "events_ms": [
+        8000
+      ],
+      "first_actor_moving_ms": 8100,
+      "tracker": {
+        "not_ready": 46,
+        "no_task_lease": 23,
+        "stale_trajectory": 11,
+        "cross-track error exceeds 0.5 m": 693
+      },
+      "planning_status": {
+        "waiting": 71,
+        "valid": 702
+      },
+      "area_messages": {
+        "XXXX, msg_id: s_48, traffic_wait: 0, traffic_run_: 0": 353
+      },
+      "cte_ms_m": [
+        4000,
+        38600,
+        0.5340370047671833,
+        0.5340370047671833
+      ],
+      "first_control": {
+        "sequence": 38,
+        "throttle": 0.0,
+        "brake": 1.0,
+        "steer": 0.0,
+        "accepted": true,
+        "reason": "accepted",
+        "frame": 81,
+        "source_ms": 3950.0,
+        "sdk_source_ms": 3950.0
+      },
+      "replay_ms_ego_error_m_actor_errors_m": [
+        [
+          8000,
+          0,
+          [
+            0
+          ]
+        ],
+        [
+          22000,
+          0,
+          [
+            0
+          ]
+        ],
+        [
+          38600,
+          0,
+          [
+            0
+          ]
+        ],
+        [
+          4000,
+          0,
+          [
+            0
+          ]
+        ]
+      ],
+      "sha256": {
+        "manifest.json": "edd9f9fa63536754acf5d79910c09752ef6207e141976bad3a82e7b24b2e5b0a",
+        "history.db": "65140e193643fb3218af47c24d14f4a6d01f9e660720393d31d8107472f78e50",
+        "sdk-execution.json": "f12511a9c4c0d0e3c88837d7d949c7f8093fc33c374df99d189e549c8e4a8066",
+        "planning-processes.json": "5f60fadafa0477f9dd4eee90465840c3f9fc20a643d43dfe7e2f0fb1beaa4327",
+        "control-processes.json": "e39dda1987725ed0fa1a4ce67a3ae0c7f5fd02abae76245836add9ba0d187902",
+        "navigation-stages.jsonl": "c18deab5baabbf64508eb85acc3354b14d04c5baf3e761ca0219071740f0d37e",
+        "move_base_32369_1797390871764.log": "b6cc49e3bb625b3c64c5bb212a54b97053a26eedc5978e7051f5c91df555c985"
+      },
+      "deceleration": {
+        "status": "insufficient",
+        "sim_ms": null,
+        "speed": null,
+        "target_speed": null,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "insufficient",
+        "sim_ms": null,
+        "x": null,
+        "y": null
+      },
+      "outcome": {
+        "reason": "场景在任务完成前停止",
+        "arrived": false,
+        "collision": false
+      },
+      "first_xy": [
+        27831.276076512877,
+        26820.118262503296
+      ],
+      "snapshot": {
+        "bundle_id": "17d24f42d0d9a5a0340c1f0a849ed744aa5bf9a1d79d1c3450763a01e38948b7",
+        "map_sha256": "3b9b00dc0730b152da96d51333f382763125976849cdd1743be59b041515498f",
+        "xodr_sha256": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "model_sha256": "1305ec956a6f51af3725b7817833f71d55985bd5986afc2d86c7bd12c7d2e365",
+        "traffic_random_seed": 55,
+        "step_ms": 50,
+        "traffic_events": [
+          {
+            "id": "1",
+            "name": "横车启动",
+            "type1": "time_trigger",
+            "condition1": "trigger_time:8.0,equation_op:gte",
+            "conditionNumber": "1",
+            "endCondition": "type:none,value:0.0",
+            "action": "[{actionid:0,type:velocity,value:1.4,subtype:none,offset:0.0,multi:{}}]",
+            "info": ""
+          }
+        ],
+        "scene_objects": [
+          {
+            "id": 1,
+            "native_id": 1,
+            "kind": "vehicle",
+            "source": {
+              "id": "1",
+              "routeID": "1",
+              "laneID": "-1",
+              "start_s": "0.000",
+              "start_t": "0.000",
+              "start_v": "0.000",
+              "max_v": "1.400",
+              "l_offset": "0.000",
+              "length": "5.007",
+              "width": "2.015",
+              "height": "1.495",
+              "boundingBoxCenterX": "1.452",
+              "boundingBoxCenterY": "0",
+              "boundingBoxCenterZ": "0.748",
+              "accID": "1",
+              "mergeID": "1",
+              "vehicleType": "Sedan",
+              "behavior": "UserDefine",
+              "eventId": "1",
+              "angle": "0",
+              "start_angle": "279.58880401021725"
+            },
+            "route": {
+              "id": "1",
+              "type": "start_end",
+              "start": "-30.56075451959944,51.17377181037185,0.000165523961186409",
+              "info": "-30.56075451959947,51.17377181282806,0.000165523961186409"
+            },
+            "event_ids": [
+              "1"
+            ]
+          }
+        ],
+        "native_engines": {
+          "traffic/txSimTraffic": "9b1c029f236c13e2fb39b85dedcc161a5300f6c87f411e8ba916b263b859de48",
+          "txsim-local-service": "53cd74c9a74d001083da7a5e029d69c1844dd4619a653926c40c555ab152cdaa",
+          "local_service.config.in": "5183a14086741dec82585c02f7a8aa9844d6361083bc0f6c741af4e9ae2e8f66"
+        }
+      },
+      "source_snapshots": {
+        "vehicle_sdk": "009e0009b7cfe098869279ffdb6c29a2e75503e6d128307b5ed517d952b02d3e",
+        "scene_id": 41
+      },
+      "cte_first_frame": {
+        "x": 27831.276076512877,
+        "y": 26820.118262503296,
+        "speed": 0.0,
+        "plan_ms": 3900.0,
+        "plan_status": "valid",
+        "tracker_reason": "cross-track error exceeds 0.5 m",
+        "control": {
+          "sequence": 38,
+          "throttle": 0.0,
+          "brake": 1.0,
+          "steer": 0.0,
+          "accepted": true,
+          "reason": "accepted",
+          "frame": 81,
+          "source_ms": 3950.0,
+          "sdk_source_ms": 3950.0
+        },
+        "first_segment": [
+          [
+            27831.38016138707,
+            26819.594466873852
+          ],
+          [
+            27831.3311202509,
+            26819.584721774423
+          ]
+        ],
+        "projection_xy": [
+          27831.38016138707,
+          26819.594466873852
+        ]
+      }
+    },
+    {
+      "id": "bba24769d94d56a5fe4c58468ca75c67",
+      "scene": "路口转弯",
+      "map": "腾讯城区",
+      "scenario_digest": "a22af15f464f371f9fc078aedd7ab47117ddd3d128b7e26a6643e4c088cfb6a1",
+      "inputs": {
+        "hadmap/sim_map_downtown_001.xodr": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "scene/路口转弯.prj": "568a70e4488caac8f3f3281e4f042f4228e59e5059c2a791bef89c9f6f285907",
+        "scene/路口转弯.sim": "83270784a9efb5929ffaae6bbe0506321bed2fff071b3f2640098d5e8feb0739",
+        "scene/路口转弯_environment.xml": "8e116b5c77a6270830e1891bc981e7c37194757c9abfd8f53c451329948a6317",
+        "scene/路口转弯_traffic.xml": "69027aca3d8dee4434f751496fe7d3dcbecfa466c208de20e7345211267cb8ff"
+      },
+      "diff_from_reference": [
+        "goal_pose",
+        "goal_wgs84",
+        "scene_digest",
+        "scene_id",
+        "scene_name",
+        "scene_objects",
+        "start_pose",
+        "traffic_events",
+        "waypoints"
+      ],
+      "start_pose": [
+        27832.66147821443,
+        26819.830156524666,
+        -2.94543524959769
+      ],
+      "goal_pose": [
+        27780.563977812883,
+        26809.261150307022,
+        -2.9406285709292495
+      ],
+      "waypoints": [
+        [
+          27780.563977812883,
+          26809.261150307022,
+          -2.9406285709292495
+        ]
+      ],
+      "xml_dimensions": {
+        "height": "0.47428025749851704",
+        "length": "0.004936074424759795",
+        "width": "1.2385000000649147"
+      },
+      "processes": [
+        "local_decision_node",
+        "local_path_planner",
+        "move_base",
+        "route_planner_node",
+        "route_map_server",
+        "tracker"
+      ],
+      "scheme": "P1_Planning + C1_Control",
+      "status": "complete",
+      "events_complete": true,
+      "stages": [
+        {
+          "sdk_ms": 3050.0,
+          "task": "bba24769d94d56a5fe4c58468ca75c67/1",
+          "event": "dispatched",
+          "publisher": "move_base",
+          "subscriber": "c1_control"
+        },
+        {
+          "sdk_ms": 3300.0,
+          "task": "bba24769d94d56a5fe4c58468ca75c67/1",
+          "event": "controller_received_curve",
+          "stage_stamp": 4.25
+        },
+        {
+          "sdk_ms": 65250.0,
+          "task": "bba24769d94d56a5fe4c58468ca75c67/2",
+          "event": "dispatched",
+          "publisher": "move_base",
+          "subscriber": "c1_control"
+        }
+      ],
+      "sdk_frames": 1308,
+      "end_ms": 65350,
+      "task_ms": 3050.0,
+      "speed_max": 1.0906732001225468,
+      "end_speed": 0.0,
+      "end_error_m": 0.08692905201928698,
+      "yaw_span_deg": 2.489191700518395,
+      "arrival_frames": 1,
+      "failure_frames": 0,
+      "collision_frames": 0,
+      "min_clearance_m_ms": null,
+      "events_ms": [],
+      "first_actor_moving_ms": null,
+      "tracker": {
+        "not_ready": 51,
+        "no_task_lease": 45,
+        "stale_trajectory": 3,
+        "tracking": 1181,
+        "planner_stop": 1,
+        "trajectory_stop": 23,
+        "stage_arrived": 4
+      },
+      "planning_status": {
+        "waiting": 66,
+        "valid": 1180,
+        "protective": 34,
+        "missing": 28
+      },
+      "area_messages": {
+        "XXXX, msg_id: s_48, traffic_wait: 0, traffic_run_: 0": 606
+      },
+      "cte_ms_m": null,
+      "first_control": null,
+      "replay_ms_ego_error_m_actor_errors_m": [
+        [
+          4000,
+          0,
+          []
+        ],
+        [
+          30000,
+          0,
+          []
+        ],
+        [
+          60000,
+          0,
+          []
+        ]
+      ],
+      "sha256": {
+        "manifest.json": "eb4450046160aeefa20d0dfb84ad9d5a999ffb5aa9b75e8bbcaeff2b18dcd479",
+        "history.db": "b4dcfa964ab0b256f026ab80975c95a458b64ff630ed5d19deb80c41afd8b44b",
+        "sdk-execution.json": "05f66e1749dc9ec3c0bb5ef73971c3b62846096b76db3b3625b6a14097fdfc03",
+        "planning-processes.json": "5e946d3fed4800fa09d436226250f2962f584a569d068a83f9dbe3a663a3fa17",
+        "control-processes.json": "0f4634ac26bf9dd3bd6fe3b16ba0f08824ec2189946074c6cf6501c6b3b80a94",
+        "navigation-stages.jsonl": "4b7be9e03c0d26755afec6b16a97749b48f98af169d335349a86e629f78653d4",
+        "move_base_34474_1797390956698.log": "b08c46389b3c13b841b27e8e83161bf7597a36bdfccf78bdccf581351209dda4"
+      },
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 8300.0,
+        "speed": 1.0821776244789365,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 59400,
+        "x": 27780.66718367173,
+        "y": 26809.36453489435
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "first_xy": [
+        27832.66126119299,
+        26819.83031862788
+      ],
+      "missing_frames": {
+        "start_ms": 64000,
+        "end_ms": 65350,
+        "reasons": {
+          "no_task_lease": 28
+        },
+        "max_speed_mps": 0.0
+      },
+      "snapshot": {
+        "bundle_id": "17d24f42d0d9a5a0340c1f0a849ed744aa5bf9a1d79d1c3450763a01e38948b7",
+        "map_sha256": "3b9b00dc0730b152da96d51333f382763125976849cdd1743be59b041515498f",
+        "xodr_sha256": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "model_sha256": "1305ec956a6f51af3725b7817833f71d55985bd5986afc2d86c7bd12c7d2e365",
+        "traffic_random_seed": 55,
+        "step_ms": 50,
+        "traffic_events": [],
+        "scene_objects": [],
+        "native_engines": {
+          "traffic/txSimTraffic": "9b1c029f236c13e2fb39b85dedcc161a5300f6c87f411e8ba916b263b859de48",
+          "txsim-local-service": "53cd74c9a74d001083da7a5e029d69c1844dd4619a653926c40c555ab152cdaa",
+          "local_service.config.in": "5183a14086741dec82585c02f7a8aa9844d6361083bc0f6c741af4e9ae2e8f66"
+        }
+      },
+      "source_snapshots": {
+        "vehicle_sdk": "009e0009b7cfe098869279ffdb6c29a2e75503e6d128307b5ed517d952b02d3e",
+        "scene_id": 42
+      }
+    },
+    {
+      "id": "7ee56582ac2c41f59cde49b9bcf6a7c6",
+      "scene": "横车穿行",
+      "map": "腾讯城区",
+      "scenario_digest": "923aebe8e3e2c9363408c38a47305cd14bc3fe705ca609bd377852482ced199b",
+      "inputs": {
+        "hadmap/sim_map_downtown_001.xodr": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "scene/横车穿行.sim": "45175c439c589181296f898725a27532c31937c0b04cf579a85ff2a096419dad",
+        "scene/横车穿行_traffic.xml": "23bc19d84aab78468d7a9e76ed5c2c0c6587460b94f1971dc67dde3a86f26344"
+      },
+      "diff_from_reference": [],
+      "start_pose": [
+        27826.762770373025,
+        26818.67693237122,
+        -2.9454351298970294
+      ],
+      "goal_pose": [
+        27770.45769164432,
+        26807.284702207893,
+        -2.9406285709292495
+      ],
+      "waypoints": [],
+      "xml_dimensions": null,
+      "processes": [
+        "local_decision_node",
+        "local_path_planner",
+        "move_base",
+        "route_planner_node",
+        "route_map_server",
+        "tracker"
+      ],
+      "scheme": "P1_Planning + C1_Control",
+      "status": "complete",
+      "events_complete": true,
+      "stages": [
+        {
+          "sdk_ms": 1650.0,
+          "task": "7ee56582ac2c41f59cde49b9bcf6a7c6/1",
+          "event": "dispatched",
+          "publisher": "move_base",
+          "subscriber": "c1_control"
+        },
+        {
+          "sdk_ms": 2150.0,
+          "task": "7ee56582ac2c41f59cde49b9bcf6a7c6/1",
+          "event": "controller_received_curve",
+          "stage_stamp": 3.1
+        }
+      ],
+      "sdk_frames": 1439,
+      "end_ms": 71900,
+      "task_ms": 1650.0,
+      "speed_max": 1.0934584560280196,
+      "end_speed": 0.0,
+      "end_error_m": 0.014330207151392868,
+      "yaw_span_deg": 2.4475086809791677,
+      "arrival_frames": 1,
+      "failure_frames": 0,
+      "collision_frames": 0,
+      "min_clearance_m_ms": [
+        13.277968564333687,
+        28850
+      ],
+      "events_ms": [
+        8000
+      ],
+      "first_actor_moving_ms": 8100,
+      "tracker": {
+        "not_ready": 2,
+        "stale_state": 6,
+        "no_task_lease": 32,
+        "stale_trajectory": 8,
+        "tracking": 1293,
+        "planner_stop": 76,
+        "trajectory_stop": 20,
+        "stage_arrived": 2
+      },
+      "planning_status": {
+        "waiting": 43,
+        "valid": 1297,
+        "protective": 99
+      },
+      "area_messages": {
+        "XXXX, msg_id: s_48, traffic_wait: 0, traffic_run_: 0": 702
+      },
+      "cte_ms_m": null,
+      "first_control": null,
+      "replay_ms_ego_error_m_actor_errors_m": [],
+      "sha256": {
+        "manifest.json": "64836496c58a2b92c51c05113dbec9748ebb243e2d0f003affb910dc92cd27e2",
+        "history.db": "0225ddf7ffe4c9cbfe7d6f58530256aca5691c02c5f470773902e377c935896f",
+        "sdk-execution.json": "7f0a4a47cde2d221933bc6d453b894933d7409e41ab0cc42be0bc1f462c87720",
+        "planning-processes.json": "9e6d12c60af841f5e37ea1775370e05bf803f5123608973da78c80b96e5a87b3",
+        "control-processes.json": "be85a76bc4f1eb9bbe3738f941eee341742941f42444df45e53a557c2e9d7246",
+        "navigation-stages.jsonl": "69c8761998e4f04be7defb19511fda65643849317bd47dfdbba698012594b97d",
+        "move_base_33776_1797390927912.log": "5d14d1aa3b51e1c771982306872e03c3ae4065b44bbae0f55210228b4f3571e5"
+      },
+      "deceleration": {
+        "status": "event",
+        "sim_ms": 7200.0,
+        "speed": 1.0831847690977152,
+        "target_speed": 1.0,
+        "tolerance_mps": 0.08,
+        "criterion": "projected-speed-v1",
+        "calibration_sha256": "ce73b180149f69176248af0e54f0a97a2cf411837c4b9fcb2beee4428d503d6c"
+      },
+      "stop": {
+        "status": "event",
+        "sim_ms": 19550,
+        "x": 27812.32929096221,
+        "y": 26815.740562423776
+      },
+      "outcome": {
+        "arrived": true,
+        "collision": false,
+        "status": "arrived",
+        "reason": ""
+      },
+      "first_xy": [
+        27826.762770373025,
+        26818.67693237122
+      ],
+      "snapshot": {
+        "bundle_id": "17d24f42d0d9a5a0340c1f0a849ed744aa5bf9a1d79d1c3450763a01e38948b7",
+        "map_sha256": "3b9b00dc0730b152da96d51333f382763125976849cdd1743be59b041515498f",
+        "xodr_sha256": "d9070ae559997953886282c13d32f3660a32493e8ced41878280f774c1342753",
+        "model_sha256": "1305ec956a6f51af3725b7817833f71d55985bd5986afc2d86c7bd12c7d2e365",
+        "traffic_random_seed": 55,
+        "step_ms": 50,
+        "traffic_events": [
+          {
+            "id": "1",
+            "name": "横车启动",
+            "type1": "time_trigger",
+            "condition1": "trigger_time:8.0,equation_op:gte",
+            "conditionNumber": "1",
+            "endCondition": "type:none,value:0.0",
+            "action": "[{actionid:0,type:velocity,value:1.4,subtype:none,offset:0.0,multi:{}}]",
+            "info": ""
+          }
+        ],
+        "scene_objects": [
+          {
+            "id": 1,
+            "native_id": 1,
+            "kind": "vehicle",
+            "source": {
+              "id": "1",
+              "routeID": "1",
+              "laneID": "-1",
+              "start_s": "0",
+              "start_t": "0",
+              "start_v": "0",
+              "max_v": "1.4",
+              "l_offset": "0",
+              "length": "4.5",
+              "width": "1.8",
+              "height": "1.5",
+              "accID": "1",
+              "mergeID": "1",
+              "vehicleType": "Sedan",
+              "behavior": "UserDefine",
+              "eventId": "1"
+            },
+            "route": {
+              "id": "1",
+              "type": "start_end",
+              "start": "-30.56075451959944,51.17377181037185,0",
+              "end": "-30.560641297625935,51.17335705611433,0"
+            },
+            "event_ids": [
+              "1"
+            ]
+          }
+        ],
+        "native_engines": {
+          "traffic/txSimTraffic": "9b1c029f236c13e2fb39b85dedcc161a5300f6c87f411e8ba916b263b859de48",
+          "txsim-local-service": "53cd74c9a74d001083da7a5e029d69c1844dd4619a653926c40c555ab152cdaa",
+          "local_service.config.in": "5183a14086741dec82585c02f7a8aa9844d6361083bc0f6c741af4e9ae2e8f66"
+        }
+      },
+      "source_snapshots": {
+        "vehicle_sdk": "009e0009b7cfe098869279ffdb6c29a2e75503e6d128307b5ed517d952b02d3e",
+        "scene_id": 2
+      }
+    }
+  ]
+}

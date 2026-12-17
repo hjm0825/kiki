@@ -19,6 +19,47 @@ class NativeCommandRejected(ValueError):
     """Another native workspace owns the coordinator. Leave its scenario intact."""
 
 
+def step_count(body):
+    keys = set(body) - {'request_id','scene_epoch','at_ms'}
+    if keys == {'steps'}:
+        count = body['steps']
+    elif keys == {'duration_ms'}:
+        ms = body['duration_ms']
+        if type(ms) is not int or ms % 50:
+            raise ValueError('步进时长须为 50 ms 的正整数倍')
+        count = ms // 50
+    else:
+        raise ValueError('请指定步数或时长中的一项')
+    if type(count) is not int or count < 1:
+        raise ValueError('仿真步数须为正整数')
+    return count
+
+
+def advance_paused(control, job, initial, count):
+    """A lost HTTP receipt is never retried. Check the actual SDK sample after each call."""
+    packet = initial['packet']
+    epoch = packet['frame']['world']['epoch']
+    start = packet['sample_ms']
+    samples = []
+    for i in range(1,count+1):
+        if job.cancelled:
+            raise ValueError('步进期间运行已取消')
+        control.command('step', {}, timeout=20)
+        latest = control.latest(job)
+        sample = latest.get('packet') or {}
+        frame = sample.get('frame',{})
+        world = frame.get('world',{})
+        t = start+i*50
+        if (sample.get('sample_ms') != t or frame.get('sdk_ms') != packet['frame']['sdk_ms']+i*50
+                or world.get('ms') != t or world.get('epoch') != epoch or world.get('token') != job.token
+                or latest.get('count') != initial['count']+i):
+            raise ValueError(f'第 {i} 步回读不一致，预期 {t} ms，实际 {sample.get("sample_ms")} ms')
+        samples.append(t)
+        if latest.get('status') != 'recording' or frame.get('failed') or frame.get('arrived'):
+            return dict(phase='ended',samples=samples)
+    return dict(phase='paused',samples=samples)
+
+
 class NativeReceipt:
     """Only run/resume publish progress and a final command result on this native feed."""
     def __init__(self, coordinator):
