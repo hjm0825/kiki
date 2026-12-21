@@ -42,11 +42,13 @@ window.t100Zones=(()=>{
       s.editorControls.update()
       s.onTopCameraChange(true)
     }else{
+      window.t100Layers.free()
       cam.position.x=cx;cam.position.y=cy
       s.topSceneZoomFactor=half/s.topSceneRange
       s.zoomCameraTop(s.topSceneZoomFactor)
     }
     cam.updateMatrixWorld(true);s.renderScene()
+    if(!cam.isPerspectiveCamera)window.t100Layers.redraw()
     selected=bar.value=id
   }
   function extent(rect){

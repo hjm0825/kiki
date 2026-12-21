@@ -131,7 +131,7 @@ class EgoConfig:
                 errors['control'] = '规划与控制协议不兼容'
         return errors
 
-    def request(self, body, *, global_edit=False, tuning_receipt=None):
+    def request(self, body, *, global_edit=False, tuning_receipt=None, preview_legacy=None):
         action = body.get('action', 'read')
         if action not in (('read', 'save', 'preview') if global_edit else
                           ('read', 'create', 'copy', 'save', 'preview', 'batch', 'restore', 'migrate')):
@@ -153,6 +153,10 @@ class EgoConfig:
                 self.lookup(body['scene_id'])
             rev, config = self.read(db, key)
             default_rev, defaults = self.read(db, 'defaults')
+            if not rev and not global_edit and action == 'read' and preview_legacy is not None:
+                # Resolve the old controller without persisting a migration on cancel.
+                action = 'migrate'
+                body = dict(body, revision=0, defaults_revision=default_rev, legacy=preview_legacy)
             if 'observation' not in defaults:
                 defaults['observation'] = sensor_config.factory()
             if action != 'read':

@@ -3,13 +3,14 @@ window.t100Events=(()=>{
   const entries=Object.entries,keys=Object.keys,copy=v=>JSON.parse(JSON.stringify(v))
   const kinds={time:'仿真时间',distance:'相对距离',line:'经过触发线',region:'进出区域',speed:'车辆速度',
     state:'车辆状态',complete:'事件完成',manual:'人工触发',all:'全部满足',any:'任一满足'}
-  const operations={add:'放置路障',move:'移动路障',remove:'撤除路障',velocity:'脚本调速',permit:'区域许可',perception:'感知干预'}
+  const operations={add:'放置路障',move:'移动路障',remove:'撤除路障',velocity:'脚本调速',permit:'区域许可',perception:'感知干预',weather:'天气调整'}
   const actors={ego:'主车',vehicle:'车辆',pedestrian:'行人',static:'静物'}
   const element=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n}
   const fresh=(type='time')=>({type,...({time:{ms:1000},state:{hold_ms:3000,value:.05},
     distance:{value:15,points:[]},region:{edge:'enter',points:[]},speed:{value:1,compare:'ge'},
     complete:{event:''},line:{points:[]},all:{items:[]},any:{items:[]}}[type]||{})})
   const command=(op,id=1)=>op==='permit'?{op,target:'',mode:'once'}:op==='velocity'?{op,actor:null,speed:1.5}:
+    op==='weather'?{op,action:'set',values:{rain_mmh:30,visibility_m:120,sun_lux:5000},duration_ms:10000}:
     op==='perception'?{op,ego:'Ego_001',action:'interrupt'}:
     {op,id,...(op==='remove'?{}:{x:0,y:0,yaw:0}),...(op==='add'?{length:2,width:2,height:1}:{})}
   const action=()=>({command:command('add')})
@@ -91,7 +92,7 @@ window.t100Events=(()=>{
   }
 
   let live=null,transfer=null
-  async function open(request,scene,latest){
+  async function open(request,scene,latest,locate){
     if(document.querySelector('#t100-event-panel'))return
     const readonly=!!latest
     if(!readonly&&!scene)throw Error('请先打开已保存的场景')
@@ -113,6 +114,7 @@ window.t100Events=(()=>{
       return b
     }
     let selected=keys(draft.events)[0]||'',focus='c',canvas=readonly,view,drag,pick,link,model
+    if(locate&&Object.hasOwn(draft.events,locate))selected=locate
     let issues=src.issues||[],undo=[],redo=[],dirty=false,occurrence=null
     const current=()=>draft.events[selected]
     const state=()=>copy({events:draft.events,selected,focus})
@@ -223,6 +225,15 @@ window.t100Events=(()=>{
         region:'依次点击区域顶点，右键完成',distance:'点击地图选择目标位置',place:'点击地图设置路障中心'})[type]+' · Esc 取消')
     }
     function editCondition(c){
+      if(c.clearance){
+        const cfg=c.clearance
+        aside.append(element('strong','起步后接近路障 '+cfg.barrier.id+' 并停稳'))
+        field('后轴至近端 m','approach_m',cfg.approach_m,v=>cfg.approach_m=v)
+        field('实速绝对值上限 m/s','value',c.value,v=>c.value=v)
+        field('连续低速确认 ms','hold_ms',c.hold_ms,v=>c.hold_ms=v)
+        field('确认后等待 ms','wait_ms',cfg.wait_ms,v=>cfg.wait_ms=v)
+        return
+      }
       field('条件类型','type',c.type,t=>{
         for(const k of keys(c))delete c[k]
         Object.assign(c,fresh(t))
@@ -254,7 +265,7 @@ window.t100Events=(()=>{
     function editAction(a,key){
       const cmd=a.command
       if(cmd.kind)aside.append(element('b','临时'+actors[cmd.kind]+' · '+({add:'加入',move:'移动',remove:'移除',script:'脚本'}[cmd.op])))
-      else field('执行动作','op',cmd.op,v=>{a.command=command(v,cmd.id);if(v==='permit')delete a.until},operations)
+      else field('执行动作','op',cmd.op,v=>{a.command=command(v,cmd.id);if(['permit','weather'].includes(v))delete a.until},operations)
       if(cmd.op==='permit'){
         const areas=entries(rows).filter(([,r])=>r.kind==='traffic'&&r.enabled!==false)
         field('目标区域','target',cmd.target,v=>cmd.target=v,{'':'请选择区域',...Object.fromEntries(
@@ -285,6 +296,15 @@ window.t100Events=(()=>{
           if(cmd.metadata?.expires_ms!=null)field('过期仿真 ms','expires_ms',cmd.metadata.expires_ms,v=>cmd.metadata.expires_ms=v)
         }
         aside.append(element('small','P1 仅识别区域编号。访问与有效期由 S 记录。完成表示发送流程结束。'))
+      }else if(cmd.op==='weather'){
+        field('天气来源','action',cmd.action,v=>a.command=v==='set'?command('weather'):{op:'weather',action:v},
+          {set:'S 模拟',native:'恢复原生读回'})
+        if(cmd.action==='set'){
+          for(const [k,label] of entries({rain_mmh:'降雨 mm/h',visibility_m:'能见度 m',sun_lux:'照度 lx'}))
+            field(label,k,cmd.values[k],v=>cmd.values[k]=v)
+          field('渐变 ms','duration_ms',cmd.duration_ms,v=>cmd.duration_ms=v)
+        }
+        aside.append(element('small','仅驱动已开启的影响。渐变按 50 ms 步进，到达目标后保持至下次调整。原生天气独立记录。'))
       }else if(cmd.op==='perception'){
         field('Ego_001 感知','action',cmd.action,action=>{
           a.command={...command('perception'),action}
@@ -324,7 +344,7 @@ window.t100Events=(()=>{
         }
       }
       field('前置满足后延时 ms','delay_ms',a.delay_ms||0,v=>a.delay_ms=v)
-      if(cmd.op!=='permit'||cmd.mode==='periodic')
+      if(!['permit','weather'].includes(cmd.op)||cmd.mode==='periodic')
         toggle(cmd.op==='permit'?'设置停止条件':'等待指定结果',!!a.until,v=>{if(v)a.until=fresh('region');else delete a.until})
       toggle('设置反馈超时',a.timeout_ms!=null,v=>{if(v)a.timeout_ms=5000;else delete a.timeout_ms})
       if(a.timeout_ms!=null)field('超时 ms','timeout_ms',a.timeout_ms,v=>a.timeout_ms=v)
@@ -380,6 +400,7 @@ window.t100Events=(()=>{
       }))
       button(nav,'等待完成',()=>change(()=>{
         if(!n?.a)throw Error('请先选择动作节点')
+        if(n.a.command.op==='weather')throw Error('天气动作自动等待渐变结束')
         n.a.until??=fresh('region');focus='u:'+n.key
       }))
       if(!canvas)return

@@ -3,6 +3,7 @@ from collections import deque
 from pathlib import Path
 
 from history import RunArchive, _save
+import view_messages
 
 
 def recording_policy(body):
@@ -37,13 +38,22 @@ class LiveSession:
         self.trail = deque(maxlen=1024)
         self.count = 0
         self.packet = None
+        self.view_inputs = {}
         self.interventions = []
         self.archive = None
+        self.constraints = None
         persistent = persistent_recording(manifest)
+        if manifest.get('binding'):
+            from decision_status import Constraints
+            self.constraints = Constraints(manifest)
         root = Path(state) / 'runs' if persistent else self.session / 'work'
         self.path = root / self.run_id
         if persistent or (manifest.get('baseline_id') and 'binding' not in manifest):
-            self.archive = RunArchive(root, manifest, self.run_id)
+            if manifest.get('mode')=='formal':
+                from formal_writer import FormalArchive
+                self.archive = FormalArchive(root,manifest,self.run_id)
+            else:
+                self.archive = RunArchive(root, manifest, self.run_id)
         else:
             self.path.mkdir(parents=True)
         self.report('recording', {})
@@ -56,14 +66,17 @@ class LiveSession:
         ms, _, action, data = args
         if (action in ('navigation','tuning','manual_unprocessed')
                 or action=='manual_request' and data.keys() & {'undo','trigger','event_edit'}
-                or action in ('barrier','script_actor','perception') and data.get('origin')=='manual'):
+                or action in ('barrier','script_actor','perception','weather') and data.get('origin')=='manual'):
             self.interventions.append(dict(ms=ms, action=action, data=data))
         if self.archive:
             self.archive.event(*args)
 
     def append(self, frame):
+        if self.constraints and 'outputs' in frame and 'navigation' in frame:
+            frame['constraints'] = self.constraints.update(frame)
         if self.archive:
             self.archive.append(frame)
+        self.view_inputs = view_messages.latest(self.view_inputs,frame)
         if 'wire' in frame:
             frame = {k:v for k,v in frame.items() if k not in ('wire','native_messages')}
         xy = (frame['x'], frame['y'])
@@ -72,11 +85,18 @@ class LiveSession:
         self.count += 1
         self.packet = dict(status='ok', sample_ms=frame['sim_ms'], frame=frame, actual_path=list(self.trail),
                            plan_status=frame.get('plan_status'), plan_ms=frame.get('plan_ms'))
+        self.packet['view_inputs'] = dict(self.view_inputs)
+        if self.view_inputs.get('previous') is frame.get('observation'):
+            self.packet['view_inputs'].pop('previous',None)
         self.report('recording', {})
 
     def finish(self, outcome):
         if self.archive:
-            self.archive.finish(outcome)
+            try:
+                self.archive.finish(outcome)
+            except Exception as exc:
+                self.report('interrupted',dict(reason=str(exc)))
+                raise
         self.report('complete', outcome)
 
     def interrupt(self, reason):

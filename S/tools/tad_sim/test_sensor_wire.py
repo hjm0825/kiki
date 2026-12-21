@@ -32,6 +32,53 @@ def exercise():
     from adapter.weather import factory as weather_config,Weather
     from types import SimpleNamespace
 
+    from adapter.recording import Wire
+    from adapter.planning_result import summary
+    from geometry_msgs.msg import PoseStamped
+    from rclpy.serialization import serialize_message
+    topic = '/local_planner/planning_result'
+    node = Mock()
+    captured = []
+    recorder = Wire(node,1000)
+    recorder.subscribe(sdk.PlanningResult,topic,captured.append,10)
+    receive = node.create_subscription.call_args.args[2]
+    result = sdk.PlanningResult(result_stage=1, error_code=-3, plan_status=7,
+                                obstacle_index=-4, obstacle_distance=3.25,
+                                is_bypass=False, compute_result_valid=True,compute_success=False)
+    result.header.frame_id = result.local_path.header.frame_id = 'map'
+    result.header.stamp = sdk.Time(sec=3,nanosec=555000000)
+    result.compute_stamp = sdk.Time(sec=2,nanosec=30000000)
+    pose = PoseStamped()
+    pose.header.frame_id = 'map'
+    for n in (0,1,2,1762):
+        result.local_path.poses = [pose]*n
+        raw = serialize_message(result)
+        receive(raw)
+        item = captured.pop()
+        assert isinstance(item,sdk.PlanningResult) == (n==0)
+        for k in ('result_stage','error_code','plan_status','obstacle_index','obstacle_distance',
+                  'compute_result_valid','compute_success'):
+            assert getattr(item,k)==getattr(result,k)
+        assert item.compute_stamp.sec==2 and item.compute_stamp.nanosec==30000000
+        row, = recorder.drain()['wire'][topic]
+        assert row['ros_ns']==3555000000 and row['type']=='ld_decider_msgs/msg/PlanningResult'
+        assert zlib.decompress(base64.b64decode(row['cdr_zlib']))==raw
+        assert summary(raw[:-1],sdk.PlanningResult) is None
+    pose.header.frame_id = 'odom'
+    receive(serialize_message(result))
+    assert captured.pop()==result
+    from carla_sim_msgs.msg import ModuleHealth
+    wire = Wire(None,1000)
+    trajectory = sdk.TrajectoryInfos()
+    wire.save('/trajectory_infos',trajectory,'S.rx')
+    assert wire.drain()['safety_events']==[]
+    trajectory.estop_command.command = 1
+    wire.save('/trajectory_infos',trajectory,'S.rx')
+    wire.save('/sim/module_health',ModuleHealth(health='FAULT'),'S.monitor')
+    wire.save('/sim/tracker_status',sdk.String(data='{"fault":"bad_state"}'),'S.rx')
+    assert [x['reason'] for x in wire.drain()['safety_events']]==['emergency_stop','severe','tracker_fault']
+    assert not wire.drain()['safety_events']
+
     def brake_distance(wet):
         runtime = sdk.TadRosRuntime.__new__(sdk.TadRosRuntime)
         runtime.state = sdk.State(0.,0.,0.,1.5)
@@ -76,6 +123,24 @@ def exercise():
         detections = messages['/perception/prediction/objects'].objects
         grid = messages['/occupancy_grid']
         cloud = messages['/segmented_cloud_pure']
+        if mode:
+            from view_messages import decode
+            view = decode(runtime.observation,{},100)
+            assert len(view['cloud'])==cloud.width
+            assert view['pose']==dict(x=10.,y=0.,yaw=0.)
+            assert view['grid']['width']==grid.info.width and view['grid']['height']==grid.info.height
+            restored = bytearray(len(grid.data))
+            for a,b,n in view['grid']['spans']:
+                restored[a:b]=bytes([n%256])*(b-a)
+            assert bytes(restored)==grid.data.tobytes()
+            assert [o['id'] for o in view['objects']]==[o.id for o in detections]
+            for item,msg in zip(view['objects'],detections):
+                assert item['prediction']==[[p.point.x,p.point.y] for p in msg.predicted_trajectory]
+            broken = dict(runtime.observation['cdr_zlib'])
+            broken['/segmented_cloud_pure'] = 'broken'
+            stale = decode(dict(runtime.observation,cdr_zlib=broken),{},601)
+            assert stale['expired'] and stale['grid']==view['grid'] and 'cloud' not in stale
+            assert 'grid' not in decode(runtime.observation,{},99)
         if detections:
             a, = detections
             assert len(a.predicted_trajectory) == 101

@@ -58,6 +58,7 @@ window.t100Replay = (() => {
     state.run = null
     if (!scene.hadmap.findHadmap(config.native_map)) await scene.hadmap.loadHadmapinfo()
     if (!await scene.loadHadmap(config.native_map)) throw Error('腾讯地图服务无法打开 '+config.native_map)
+    state.base=new Map(scene.scene.children.filter(m=>!m.isLight&&!m.isCamera).map(m=>[m,m.visible]))
     // The mutable editor library can be renamed/deleted after recording. The native
     // player needs only the recorded map and catalog identity to rebuild the ego.
     scene.sceneParser.planners = [{id:'1',name:'T100'}]
@@ -72,10 +73,22 @@ window.t100Replay = (() => {
   function wipe(player) {
     const scene=runtime(player)
     scene.resetSelf()
+    for (const path of scene.trjMap.values()) path.reset()
     for(const ego of scene.egoMap.values())if(ego.model)ego.model.visible=false
     scene.clearDynamicSceneData()
     clearBoxes(player)
     perPlayer(player).trail?.reset()
+    scene.renderScene()
+  }
+  function visibility(player,base,world,overlay=true){
+    const scene=runtime(player),state=perPlayer(player)
+    state.layers=overlay?[base,world]:null
+    for(const [item,visible] of state.base||[])item.visible=base&&visible
+    for(const table of [scene.egoMap,scene.trafficVMap,scene.trafficOMap,scene.trafficPMap])
+      for(const actor of table.values())if(actor.model)actor.model.visible=world
+    for(const mesh of state.boxes.values())mesh.visible=world
+    for(const path of scene.trjMap.values())path.setVisible(!overlay)
+    if(state.trail)state.trail.line.visible=!overlay
     scene.renderScene()
   }
   const valid = (...numbers) => numbers.every(Number.isFinite)
@@ -182,7 +195,7 @@ window.t100Replay = (() => {
     if (id===undefined) throw Error('原生场景未加载 T100 主车')
     const ego=scene.egoMap.get(id)
     const [lon,lat,yaw]=native.ego, vel=Number(frame.speed)||0
-    ego.model.visible=true
+    ego.model.visible=state.layers?.[1]??true
     const models=drawTraffic(player,native.objects || [],run,packet.sample_ms)
     const location=scene.processSelfLoc([{id,pos:{x:lon,y:lat,z:0},rpy:{x:0,y:0,z:yaw},angular:{x:0,y:0,z:0},
       vel:{x:vel*Math.cos(yaw),y:vel*Math.sin(yaw),z:0},time:packet.sample_ms}])
@@ -204,11 +217,13 @@ window.t100Replay = (() => {
       state.centered=true
       state.frameRun=run.run_id
     }
-    scene.renderScene()
+    if(state.layers)visibility(player,...state.layers)
+    else scene.renderScene()
     return Promise.all([location,models]).then(()=>{
       // Stock model loading attaches FBX children asynchronously. A paused
       // seek must paint those children even if there is no following tick.
-      scene.renderScene()
+      if(state.layers)visibility(player,...state.layers)
+      else scene.renderScene()
       return {status:packet.status,actors:(native.objects || []).length,ego:[lon,lat,yaw]}
     })
   }
@@ -244,6 +259,7 @@ window.t100Replay = (() => {
       scene.halfWidth=width/2;scene.halfHeight=height/2
       scene.zoomCameraTop(scene.topSceneZoomFactor)
       scene.renderScene()
+      onViewport({})
     }
     const releaseCamera=window.t100Workspace.bindCamera(view,scene,onViewport)
     const observer=new ResizeObserver(resize)
@@ -268,7 +284,7 @@ window.t100Replay = (() => {
     ('车态 '+sec(packet.sample_ms)+' · '+(packet.frame?.plan_valid?'规划 '+sec(packet.plan_ms):'规划轨迹缺数'))
   const runLabel = r=>[r.snapshot?.scene_name || r.snapshot?.map_name || '园区导航',
     label(r.version)+' / '+label(r.control), new Date(r.created_utc).toLocaleString('zh-CN')].join(' · ')
-  function mount(host,{api,close,central,setPlayerVisible,baselineId,candidateId}) {
+  function mount(host,{api,close,central,setPlayerVisible,baselineId,candidateId,initialTime=0}) {
     const shell=host.closest?.('#main')
     const outer=make('section',null,'t100-replay')
     host.append(outer)
@@ -300,11 +316,24 @@ window.t100Replay = (() => {
       const l=make('label',title),s=make('select');s.id=id;l.append(s);actions.append(l);return s
     }
     const baseline=select('录制','t100-baseline'), candidate=select('对比','t100-candidate')
-    const plan=select('重跑规划','t100-candidate-planning'),control=select('重跑控制','t100-candidate-control')
     baseline.parentElement.hidden=true
-    const recordLabel=make('label','录制此次重跑'),record=make('input')
-    record.type='checkbox';record.id='t100-rerun-record'
-    recordLabel.prepend(record);actions.append(recordLabel)
+    const dialog=make('dialog',null,'t100-confirm')
+    dialog.id='t100-rerun-dialog'
+    dialog.style.cssText='width:min(720px,85vw);max-height:78vh;overflow:auto;pointer-events:auto'
+    outer.append(dialog)
+    const mode=select('重跑方式','t100-rerun-mode')
+    choice(mode,[['original','按原记录'],['custom','自定义']],'original')
+    const plan=select('规划','t100-candidate-planning'),control=select('控制','t100-candidate-control')
+    const record=select('录制','t100-rerun-record')
+    choice(record,[['auto','自动录制'],['locked','录制并锁定'],['off','不录制']],'auto')
+    const fields=make('fieldset'),details=make('pre'),confirm=make('button','确认重跑')
+    const check=make('button','检查差异'),cancel=make('button','取消')
+    confirm.id='t100-rerun-start';check.id='t100-rerun-check'
+    fields.style.cssText='margin:10px 0;display:grid;gap:6px'
+    details.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:25vh;overflow:auto'
+    dialog.append(make('h3','闭环重跑 · 仅本次生效'),...[mode,record,plan,control].map(s=>s.parentElement),
+      fields,details,check,confirm,cancel)
+    cancel.onclick=()=>dialog.close()
     const rerun=make('button','闭环重跑'),exit=make('button','退出回放')
     rerun.id='t100-rerun';actions.append(rerun,exit)
     const play=make('button','播放'),slider=make('input'),at=make('output'),error=make('output')
@@ -321,12 +350,42 @@ window.t100Replay = (() => {
     let rate=1, clockStart=0, clockPosition=0, job=null
     function notifyTransport(active=!closed){
       window.dispatchEvent(new CustomEvent('t100-history-time',{detail:{active,playing,speed:rate,
-        time:Number(slider.value),max:Number(slider.max)}}))
+        time:Number(slider.value),min:Number(slider.min),max:Number(slider.max)}}))
     }
+    const heading=make('div',null,'record-title'),title=make('strong')
+    const previous=make('button','上一事件'),events=make('select'),next=make('button','下一事件')
+    events.id='t100-marker';events.setAttribute('aria-label','跳至录制事件')
+    heading.append(title,previous,events,next);host.append(heading)
+    let stamps=[]
+    function syncMarkers(){
+      const t=Number(slider.value)
+      previous.disabled=!stamps.some(v=>v<t)
+      next.disabled=!stamps.some(v=>v>t)
+      events.value=stamps.includes(t)?String(t):''
+    }
+    function setMarkers(entries){
+      const labels=new Map()
+      for(const {sim_ms:t,name} of entries){
+        if(!Number.isFinite(t)||t<0)continue
+        if(!labels.has(t))labels.set(t,[])
+        labels.get(t).push(name)
+      }
+      stamps=[...labels.keys()].sort((a,b)=>a-b)
+      events.replaceChildren(new Option(stamps.length?'跳至事件 · '+stamps.length:'无已记录事件',''))
+      events.options[0].disabled=true
+      for(const t of stamps)events.append(new Option(sec(t)+' '+labels.get(t).join('、'),String(t)))
+      events.disabled=!stamps.length
+      slider.max=String(Math.max(Number(slider.max),stamps.at(-1)||0))
+      syncMarkers()
+    }
+    previous.onclick=()=>seek(stamps.filter(t=>t<Number(slider.value)).at(-1))
+    next.onclick=()=>seek(stamps.find(t=>t>Number(slider.value)))
+    events.onchange=()=>seek(Number(events.value))
     const centralPlayer=window.t100Native.player
     function visible(value){if(setPlayerVisible)setPlayerVisible(value);else if(central)central.hidden=!value}
     function playingState(value) {
       playing=value;play.textContent=value?'暂停':'播放'
+      syncMarkers()
       clockPosition=Number(slider.value);clockStart=lastPlay=performance.now();notifyTransport()
     }
     function showError(e) {if(!closed)error.textContent=e?.message || String(e)}
@@ -336,50 +395,124 @@ window.t100Replay = (() => {
       runs=[...(data.runs||[])]
       if(job?.sample && !runs.some(r=>r.run_id===job.token))runs.push(job.sample)
       choice(baseline,(data.runs||[]).map(r=>[r.run_id,runLabel(r)]),baseline.value || baselineId)
-      const children=runs.filter(r=>r.baseline_id===baseline.value)
+      const children=candidates()
       choice(candidate,[['','单条回放'],...children.map(r=>[r.run_id,runLabel(r)])],candidate.value || candidateId)
     }
     function showIdentity(i,r,sample) {
       const node=identity[i], shortId=r.run_id.slice(0,8)
       node.dataset.runId=r.run_id
       node.title=runLabel(r)+' · '+r.run_id+'（点击复制完整运行编号）'
-      node.textContent=[i?'候选':'录制',r.snapshot?.scene_name || r.snapshot?.map_name || '园区导航',
-        label(r.version)+' / '+label(r.control),shortId,sample].filter(Boolean).join(' · ')
+      node.textContent=selected.length===2?[i?'候选':'基线',shortId,sample].filter(Boolean).join(' · '):
+        ['录制',r.snapshot?.scene_name || r.snapshot?.map_name || '园区导航',
+          label(r.version)+' / '+label(r.control),shortId,sample].filter(Boolean).join(' · ')
       node.onclick=async()=>{
         try{await navigator.clipboard.writeText(r.run_id);error.textContent='已复制 '+shortId+' 的完整运行编号'}
         catch{error.textContent=r.run_id}
       }
     }
-    let baselineIdentity
+    let baselineIdentity,checked,revision=0
+    function invalidate(){
+      revision++;checked=null;confirm.disabled=true
+      details.textContent='请检查差异后确认'
+    }
+    function edits(){
+      if(mode.value==='original')return {}
+      const changes={events:{}}
+      for(const [role,node] of [['planning',plan],['control',control]]){
+        changes[role]={version:node.value,values:{}}
+      }
+      for(const input of fields.querySelectorAll('input')){
+        const {event,key,role}=input.dataset
+        if(input.value===input.defaultValue)continue
+        if(event)changes.events[event]=JSON.parse(input.value)
+        else changes[role].values[key]=JSON.parse(input.value)
+      }
+      return changes
+    }
+    function field(text,value,attrs){
+      const label=make('label',text+' '),input=make('input')
+      input.defaultValue=JSON.stringify(value);Object.assign(input.dataset,attrs)
+      input.style.cssText='width:100%;box-sizing:border-box'
+      label.append(input);fields.append(label)
+    }
+    async function preview(reset=false){
+      invalidate()
+      const generation=revision
+      details.textContent='正在核对原始输入和完整性…'
+      try{
+        const changes=edits()
+        const result=await request(api,'/api/v2/rerun/check',{baseline_id:baseline.value,changes})
+        if(closed||generation!==revision)return
+        if(reset){
+          fields.replaceChildren()
+          for(const [role,params] of Object.entries(result.parameters))
+            for(const [key,v] of Object.entries(params))field(key,v,{role,key})
+          for(const {event,at_ms,tune} of result.tuning)
+            field('调参 '+event+' · 修改申请毫秒或参数，填 null 取消',{at_ms,tune},{event})
+          if(!fields.childElementCount)fields.append(make('span','无可编辑初值或调参事件'))
+        }
+        details.textContent=[record.value==='off'?'不录制仅提供实时显示和必要诊断，结束后无法对照。':'新录制关联原始编号，保留原档。',
+          ...result.blockers,...result.differences.map(d=>d.path+'  '+JSON.stringify(d.before)+' → '+JSON.stringify(d.after)),
+          result.runnable&&!result.differences.length?'与原版本、初值和调参申请一致':''].filter(Boolean).join('\n')
+        if(result.runnable){
+          checked={changes,checked_digest:result.checked_digest}
+          confirm.disabled=false
+        }
+      }catch(e){if(generation===revision)details.textContent=e.message}
+    }
+    function configure(){
+      const custom=mode.value==='custom'
+      plan.disabled=control.disabled=fields.disabled=!custom
+      fields.replaceChildren()
+      if(!custom){
+        plan.value=selected[0]?.selected?.planning||''
+        control.value=selected[0]?.selected?.control||''
+      }
+      preview(true)
+    }
+    fields.oninput=invalidate;check.onclick=()=>preview()
+    mode.onchange=plan.onchange=control.onchange=configure
+    record.onchange=()=>preview()
+    function candidates(){
+      const a=runs.find(r=>r.run_id===baseline.value)?.campaign
+      return runs.filter(r=>r.baseline_id===baseline.value||(a?.side===0&&a.kind==='original'&&
+        r.campaign?.side===1&&['batch','cid','rep','kind'].every(k=>a[k]===r.campaign[k])))
+    }
     function syncChoices() {
-      const children=runs.filter(r=>r.baseline_id===baseline.value)
+      const children=candidates()
       choice(candidate,[['','单条回放'],...children.map(r=>[r.run_id,runLabel(r)])],candidate.value)
       selected=[baseline.value,candidate.value].filter(Boolean).map(id=>runs.find(r=>r.run_id===id))
       if(selected[0] && selected[0].run_id!==baselineIdentity && plan.options.length){
         baselineIdentity=selected[0].run_id
         const base=selected[0]
-        if([...plan.options].some(o=>o.value===base.version?.id))plan.value=base.version.id
-        if([...control.options].some(o=>o.value===base.control?.id))control.value=base.control.id
+        plan.value=base.selected?.planning||''
+        control.value=base.selected?.control||''
       }
+      title.textContent=selected.map(r=>[r.snapshot?.scene_name||'未命名录制',r.snapshot?.map_name||r.snapshot?.bundle_id,r.run_id.slice(0,8)].join(' · ')).join(' / ')
+      title.title=title.textContent
       const parent=selected[0]?.baseline_id
       const orphan=parent && !runs.some(r=>r.run_id===parent)
       baselineNote.hidden=!orphan
       if(orphan)baselineNote.textContent='原基线已删除，可独立回看此录制。'
-      slider.max=String(Math.max(0,...selected.map(r=>r.last_ms || 0)))
-      play.disabled=!selected.length
-      rerun.disabled=!selected[0]?.snapshot?.scene_digest || selected[0]?.status==='recording' ||
-        !!pending || !plan.value || !control.value
+      candidate.parentElement.hidden=selected.length!==2
+      for(const button of [previous,events,next])button.hidden=selected.length===2
+      if(!compare)slider.max=String(Math.max(0,...selected.map(r=>r.last_ms || 0)))
+      else if(!compare.origin().reason)slider.max=String(Math.max(0,...selected.map((r,i)=>r.last_ms-compare.origin().origins[i])))
+      play.disabled=!selected.length || !!(pending&&!pending.keep) || !!compare?.origin().reason
+      candidate.disabled=!!(pending&&!pending.keep)
+      rerun.disabled=!selected.length || selected[0]?.status==='recording' || !!pending
       record.disabled=!!pending
       notifyTransport()
       identity[1].hidden=selected.length!==2
-      selected.forEach((r,i)=>showIdentity(i,r))
+      selected.forEach((r,i)=>{if(identity[i].dataset.runId!==r.run_id)showIdentity(i,r)})
     }
     function teardownViews() {for(const view of views)view.dispose();views=[]}
     async function readMetrics(key) {
       metrics.replaceChildren()
       if(!selected.length)return
       const [base,child]=selected
-      const result=await request(api,child?'/api/compare?baseline='+base.run_id+'&candidate='+child.run_id:'/api/runs/'+base.run_id)
+      if(child)return
+      const result=await request(api,'/api/runs/'+base.run_id)
       if(closed || key!==epoch)return
       function addStats(r,name){
         const yn=v=>v===true?'是':v===false?'否':'待判定'
@@ -389,40 +522,73 @@ window.t100Replay = (() => {
           button.onclick=()=>seek(r.deceleration.sim_ms);metrics.append(button)
         }else metrics.append(make('span',name+'首次减速 '+(r.deceleration?.status==='none'?'未要求减速':'数据不足')))
       }
-      addStats(child?result.baseline:result,'录制')
-      if(child){
-        addStats(result.candidate,'候选')
-        for(const [k,title,unit] of [['deceleration_seconds','减速时差','s'],['stop_distance_m','停车位置差','m']]){
-          const metric=result[k] || {}
-          const classification={within:'波动范围内',outside:'超出波动范围',unmeasured:'波动范围待测',unavailable:'数据不足'}
-          metrics.append(make('span',title+' '+(Number.isFinite(metric.delta)?metric.delta.toFixed(2)+' '+unit:'—')+' · '+
-            (classification[metric.classification] || '数据不足')+(Number.isFinite(metric.range_max)?'（0–'+metric.range_max.toFixed(2)+' '+unit+'）':'')))
-        }
+      addStats(result,'录制')
+      if(!child){
+        const data=await request(api,'/api/v2/runs/'+base.run_id+'?markers=1')
+        if(closed||key!==epoch)return
+        if(result.deceleration?.status==='event')data.markers.push({sim_ms:result.deceleration.sim_ms,name:'首次减速'})
+        setMarkers(data.markers)
       }
     }
-    // Each native scene owns its camera. Keep both showing the same geographic
-    // window, including when one side has already stopped or has a missing tick.
-    let focus=null,offset=[0,0],scale=.4
-    function alignCameras(gesture={}){
-      if(gesture.scale)scale=Math.max(.04,Math.min(16,scale*gesture.scale))
-      offset[0]+=gesture.dx || 0;offset[1]+=gesture.dy || 0
-      if(!focus || views.length!==2)return
-      const left=runtime(views[0].player).cameraTop
-      for(const v of views){
-        const scene=runtime(v.player),cam=scene.cameraTop
-        scene.cameraFollowPlanner=false
-        const [x,y]=scene.hadmap.ct.lonlat2xyz(focus[0],focus[1],0)
-        cam.position.set(x+offset[0],y+offset[1],50)
-        cam.quaternion.copy(left.quaternion)
-        if(scene.topSceneZoomFactor!==scale){scene.topSceneZoomFactor=scale;scene.zoomCameraTop(scale)}
-        cam.updateMatrixWorld(true)
-        scene.renderScene()
+    const paired=make('section',null,'pair-review')
+    outer.insertBefore(paired,metrics)
+    let compare=null,latestPair=[],cameras=[],shared={scale:.4,x:0,y:0}
+    function alignCameras(gesture={},index=0,reset=false){
+      if(!compare||views.length!==2||!latestPair.length)return
+      const mode=compare.camera.value
+      const positions=latestPair.map(p=>p.native?.ego)
+      const center=positions[0]||positions[1]
+      if(!center)return
+      if(reset||!cameras.length){
+        cameras=views.map((v,i)=>({center:positions[i]||center,x:0,y:0,scale:shared.scale}))
+        shared.x=shared.y=0
       }
+      const moving=mode==='free'?cameras[index]:shared
+      if(gesture.scale)moving.scale=Math.max(.04,Math.min(16,moving.scale*gesture.scale))
+      if(mode!=='follow'){moving.x+=gesture.dx||0;moving.y+=gesture.dy||0}
+      views.forEach(({player,view},i)=>{
+        const scene=runtime(player),cam=scene.cameraTop
+        scene.cameraFollowPlanner=false
+        const s=mode==='free'?cameras[i]:shared
+        const pt=mode==='free'?s.center:mode==='follow'?positions[i]||center:center
+        const [x,y]=scene.hadmap.ct.lonlat2xyz(pt[0],pt[1],0)
+        cam.position.set(x+s.x,y+s.y,50)
+        if(scene.topSceneZoomFactor!==s.scale){scene.topSceneZoomFactor=s.scale;scene.zoomCameraTop(s.scale)}
+        cam.updateMatrixWorld(true)
+        const kind=compare.tracks.value
+        for(const path of scene.trjMap.values())path.setVisible(!kind)
+        const trail=perPlayer(player).trail
+        if(trail)trail.line.visible=!kind
+        scene.renderScene()
+        window.t100Comparison.overlay(view,scene,latestPair,kind)
+      })
+    }
+    function onOrigin(choice){
+      ++seq;playingState(false)
+      delete renders.dataset.time
+      play.disabled=!!choice.reason
+      if(choice.reason){
+        latestPair=[]
+        for(const {player,view} of views){
+          wipe(player)
+          view.querySelector('.pair-tracks')?.remove()
+        }
+        for(const id of identity){id.textContent=choice.reason;delete id.dataset.simMs}
+        return
+      }
+      slider.min=String(-Math.max(...choice.origins))
+      slider.max=String(Math.max(0,...selected.map((r,i)=>r.last_ms-choice.origins[i])))
+      slider.value='0'
+      notifyTransport()
+      renderSeek()
     }
     async function draw() {
       if(closed || !selected.length || readyEpoch!==epoch) return
       const version=++seq,key=epoch,t=Number(slider.value),ids=selected.map(r=>r.run_id)
-      const packets=await Promise.all(ids.map(id=>request(api,'/api/runs/'+id+'/frame?native=1&sim_ms='+t)))
+      if(ids.length===2&&(!compare||compare.origin().reason))return
+      const times=ids.map((_,i)=>t+(compare?.origin().origins[i]||0))
+      const packets=await Promise.all(ids.map((id,i)=>times[i]<0?{status:'before_start'}:
+        request(api,'/api/runs/'+id+'/frame?native=1&sim_ms='+times[i])))
       if(closed || version!==seq || key!==epoch)return
       // Both packets resolve before either scene is painted; an ended/missing side is cleared.
       const players=views.length===2?views.map(v=>v.player):[centralPlayer]
@@ -430,25 +596,37 @@ window.t100Replay = (() => {
       await Promise.all(players.map((player,i)=>paint(player,packets[i],selected[i])))
       if(closed || version!==seq || key!==epoch)return
       if(players.length===2){
-        const track=packets[0].native?.actual_path || []
-        focus=packets[0].native?.ego || track[track.length-1] || packets[1].native?.ego || focus
+        latestPair=packets
+        compare.frame(t,packets)
         alignCameras()
       }
       for(let i=0;i<players.length;i++){
-        showIdentity(i,selected[i],when(packets[i]))
+        showIdentity(i,selected[i],compare?'原始 '+sec(times[i])+' · '+(packets[i].status==='ok'?
+          (packets[i].frame?.plan_valid?'规划 '+sec(packets[i].plan_ms):'规划缺失'):when(packets[i])):when(packets[i]))
         identity[i].dataset.status=packets[i].status
-        identity[i].dataset.simMs=String(t)
+        identity[i].dataset.simMs=String(times[i])
       }
       if(players.length===1)window.t100Workspace.frame(packets[0],selected[0])
-      at.textContent=sec(t);notifyTransport()
+      at.textContent=sec(t);syncMarkers();notifyTransport()
       renders.dataset.time=String(t)
     }
     function load(reset=true) {
+      compare?.dispose();compare=null;paired.replaceChildren()
+      slider.min='0';latestPair=[];cameras=[]
+      window.t100Analysis.close()
+      window.t100Layers.close()
       const key=++epoch
       ++seq;playingState(false);if(reset)slider.value='0'
       metrics.replaceChildren()
       delete renders.dataset.time
       syncChoices()
+      setMarkers([])
+      if(initialTime){
+        slider.max=String(Math.max(Number(slider.max),initialTime))
+        slider.value=String(initialTime)
+        initialTime=0
+        playingState(false)
+      }
       const targets=[...selected]
       queue=queue.catch(()=>{}).then(async()=>{
         if(closed || key!==epoch)return
@@ -459,10 +637,10 @@ window.t100Replay = (() => {
         if(!targets.length)return
         try{
           if(targets.length===2){
-            focus=null;offset=[0,0];scale=.4
+            shared={scale:.4,x:0,y:0}
             for(let i=0;i<2;i++) {
               if(closed || key!==epoch)break
-              const extra=await extraView(renders,alignCameras)
+              const extra=await extraView(renders,g=>alignCameras(g,i))
               if(closed || key!==epoch){extra.dispose();return}
               views.push(extra)
             }
@@ -473,7 +651,12 @@ window.t100Replay = (() => {
           if(closed || key!==epoch)return
           readyEpoch=key
           error.textContent=''
-          await Promise.all([draw(),readMetrics(key)])
+          if(targets.length===2){
+            const panel=await window.t100Comparison.mount({host:paired,request:path=>request(api,path),runs:targets,seek,
+              onView:reset=>alignCameras({},0,reset),onOrigin,error:showError})
+            if(closed||key!==epoch){panel.dispose();return}
+            compare=panel;panel.reset()
+          }else await Promise.all([draw(),readMetrics(key)])
           if(targets.some(r=>r.status==='recording'))scheduleRefresh()
         }catch(e){if(key===epoch)showError(e)}
       })
@@ -492,9 +675,25 @@ window.t100Replay = (() => {
           const live=await request(api,'/api/live/'+current.token)
           if(closed || pending!==current)return
           if(live.error)throw Error(live.error)
+          if(!current.keep){
+            const ended=['complete','interrupted','failed'].includes(live.phase)
+            if(live.packet){
+              await paint(centralPlayer,live.packet,live.record)
+              window.t100Workspace.frame(live.packet,live.record)
+              showIdentity(0,live.record,'实时 · 不录制')
+              error.textContent='实时重跑 · '+sec(live.packet.sample_ms)+' · 不录制'
+            }
+            if(!ended){scheduleRefresh();return}
+            pending=null
+            await request(api,'/api/release',{token:current.token})
+            job=null
+            await load()
+            error.textContent='重跑已结束 · 未录制，已返回原记录'
+            return
+          }
           if(live.record?.frame_count)current.sample=live.record
           if(['complete','interrupted','failed'].includes(live.phase)){
-            pending=null;record.checked=false
+            pending=null
             if(!current.sample)throw Error('重跑结束，未收到有效采样')
           }
         }
@@ -507,7 +706,8 @@ window.t100Replay = (() => {
           syncChoices()
           if(old.some(([id,t,status])=>{const r=selected.find(item=>item.run_id===id);return r && (r.last_ms!==t || r.status!==status)})){
             await draw()
-            if(selected.every(r=>r.status!=='recording'))await readMetrics(epoch)
+            if(selected.every(r=>r.status!=='recording'))await load(false)
+            else if(compare)await compare.refresh(selected)
           }
         }
         if(pending || selected.some(r=>r.status==='recording'))scheduleRefresh()
@@ -515,20 +715,31 @@ window.t100Replay = (() => {
     }
     baseline.onchange=()=>{candidateId='';candidate.value='';load()}
     candidate.onchange=()=>{candidateId=candidate.value;load()}
-    plan.onchange=control.onchange=syncChoices
-    rerun.onclick=async()=>{
-      if(pending)return
+    rerun.onclick=()=>{
+      playingState(false)
+      mode.value='original';record.value='auto';dialog.showModal();configure()
+    }
+    confirm.onclick=async()=>{
+      if(pending||!checked)return
+      const approved=checked
+      dialog.close()
       const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')
-      const next={token,base:baseline.value,keep:record.checked}
+      const next={token,base:baseline.value,keep:record.value!=='off',policy:record.value}
       pending=next;record.disabled=rerun.disabled=true;playingState(false)
       try{
         const previous=job
         if(previous)await request(api,'/api/release',{token:previous.token})
         if(closed || pending!==next)return
         job=next
-        const req=await request(api,'/api/prepare',{request_id:next.token,baseline_id:next.base,
-          version:plan.value,control:control.value,record:next.keep})
+        const req=await request(api,'/api/v2/prepare',{request_id:next.token,baseline_id:next.base,
+          ...approved,mode:'manual',recording:next.policy})
         if(closed || pending!==next)return
+        if(!next.keep){
+          candidateId='';candidate.value=''
+          await load()
+          if(closed||pending!==next)return
+          play.disabled=candidate.disabled=true
+        }
         await request(api,'/api/start',{token:req.token})
         if(closed)return
         error.textContent='等待候选运行的第一帧…';scheduleRefresh()
@@ -547,8 +758,9 @@ window.t100Replay = (() => {
     }
     function seek(value){
       const max=Number(slider.max),step=Number(slider.step)
-      if(!Number.isFinite(value)||!Number.isFinite(max))return
-      slider.value=String(Math.max(0,Math.min(max,Math.round(value/step)*step)))
+      if(!Number.isFinite(value)||!Number.isFinite(max)||pending&&!pending.keep)return
+      if(compare?.origin().reason)return
+      slider.value=String(Math.max(Number(slider.min),Math.min(max,Math.round(value/step)*step)))
       playingState(false)
       ++seq
       renderSeek()
@@ -557,7 +769,7 @@ window.t100Replay = (() => {
     let dragging=null
     function seekPointer(e){
       const rect=slider.getBoundingClientRect()
-      if(rect.width)seek((e.clientX-rect.left)/rect.width*Number(slider.max))
+      if(rect.width)seek(Number(slider.min)+(e.clientX-rect.left)/rect.width*(Number(slider.max)-Number(slider.min)))
     }
     slider.style.touchAction='none'
     slider.onpointerdown=e=>{
@@ -583,7 +795,7 @@ window.t100Replay = (() => {
       e.preventDefault();e.stopPropagation();seek(targets[e.key])
     }
     slider.onkeyup=e=>e.stopPropagation()
-    play.onclick=()=>{if(!playing && Number(slider.value)>=Number(slider.max))slider.value=0;playingState(!playing)}
+    play.onclick=()=>{if(play.disabled)return;if(!playing && Number(slider.value)>=Number(slider.max))slider.value=0;playingState(!playing)}
     async function cycle(now){
       if(closed)return
       tick=requestAnimationFrame(cycle)
@@ -610,7 +822,7 @@ window.t100Replay = (() => {
       const released=job?request(api,'/api/release',{token:job.token}):Promise.resolve()
       clearTimeout(timer);cancelAnimationFrame(tick)
       shell?.classList.remove('t100-compare-layout')
-      outer.remove()
+      compare?.dispose();heading.remove();outer.remove()
       // A map read may still be building geometry inside the native renderer.
       // Finish it before freeing its WebGL context or yielding the central player.
       cleanup=Promise.all([queue.catch(()=>{}),released]).finally(()=>{
@@ -622,10 +834,11 @@ window.t100Replay = (() => {
     exit.onclick=()=>{dispose();close?.()}
     const ready=(async()=>{
       await sources()
-      const cfg=await request(api,'/api/config?roads=0')
+      const cfg=await request(api,'/api/v2/modules',{action:'list'})
       if(closed)return
-      choice(plan,(cfg.versions||[]).map(v=>[v.id,label(v)]),cfg.selected_version)
-      choice(control,(cfg.controls||[]).map(c=>[c.id,label(c)]),cfg.selected_control)
+      for(const [role,node] of [['planning',plan],['control',control]]){
+        choice(node,[['','缺少版本'],...cfg.versions.filter(v=>v.role===role&&v.version).map(v=>[v.version,v.version])],'')
+      }
       await load()
       if(!closed)tick=requestAnimationFrame(cycle)
     })().catch(showError)
@@ -635,5 +848,5 @@ window.t100Replay = (() => {
     }
     return {dispose,ready,refresh}
   }
-  return {mount,prepare,paint,clear:wipe}
+  return {mount,prepare,paint,clear:wipe,visibility}
 })()

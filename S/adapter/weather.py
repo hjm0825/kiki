@@ -31,6 +31,18 @@ def check_fields(values, limits):
             raise ValueError(f'天气参数 {key} 应在 {low} 至 {high} 之间')
 
 
+def validate_action(cmd):
+    if cmd == {'op':'weather', 'action':'native'}:
+        return cmd
+    if set(cmd) != {'op','action','values','duration_ms'} or cmd['action']!='set' or cmd['op']!='weather':
+        raise ValueError('天气操作须指定模拟目标或恢复原生读回')
+    duration = cmd['duration_ms']
+    if type(duration) is not int or not 0 <= duration <= 86400000 or duration % 50:
+        raise ValueError('天气渐变须为 0 至一天内的 50 ms 整数倍')
+    check_fields(cmd['values'], FIELDS)
+    return cmd
+
+
 def validate(cfg):
     if not isinstance(cfg,dict) or cfg.keys()!=factory().keys():
         raise ValueError('天气配置字段不符')
@@ -186,29 +198,69 @@ class Weather:
         self.effects = cfg['effects']
         self.physics = self.sensor = None
         self.last = None
+        self.override = None
+        self.transition = None
+
+    def values(self, ms, native):
+        change = self.override
+        if not change:
+            return native['values'] if native['quality']=='valid' else None
+        duration = change['duration_ms']
+        fraction = (ms-change['effective_ms'])/duration if duration else 1
+        return mix(change['start'],change['values'],fraction)
+
+    def apply(self, ms, event, command, native):
+        validate_action(command)
+        if command['action']=='native':
+            if not self.override:
+                return '当前已使用原生天气'
+            self.override = None
+        else:
+            start = self.values(ms,native)
+            if command['duration_ms'] and not start:
+                return '缺少有效起始天气，不能渐变'
+            self.override = dict(event=event,effective_ms=ms,start=start,
+                                 duration_ms=command['duration_ms'],values=command['values'])
+        self.transition = dict(event=event,effective_ms=ms,action=command['action'])
+        return ''
 
     def step(self, ms, native):
         cfg, flags, model = self.cfg,self.effects,self.cfg['model']
-        current = native['values'] if native['quality']=='valid' else None
-        source = 'ENVIRONMENTAL'
+        current = self.values(ms,native)
+        source = 'S_simulated' if self.override else 'ENVIRONMENTAL'
         frame = dict(native=native,setting=None if native.get('file')=='original' else scheduled(cfg,ms),
+                     override=self.override,transition=self.transition,
                      units=UNITS,effects=flags,
                      model='linear-v1',parameters=model,validated=False,
                      applied_motion=self.physics, visual='no_render_feedback' if flags['visual'] else 'off')
+        self.transition = None
         # Hold the last response on dropout, but never reissue a stale observation to LD.
         if current:
             weight = min(current['rain_mmh']/model['full_rain_mmh'],1.)
             mu = model['dry_mu']*(1-weight)+model['wet_mu']*weight
             self.last = dict(source=source,effective_ms=ms,values=current,mu=mu,rain_intensity=weight)
             if flags['physics']:
-                self.physics = dict(from_ms=ms,mu=mu,longitudinal_limit_mps2=mu*9.80665)
+                self.physics = dict(source=source,from_ms=ms,mu=mu,longitudinal_limit_mps2=mu*9.80665)
             if flags['perception']:
-                self.sensor = dict(from_ms=ms,range_ratio=1-weight*(1-model['range_ratio']),
+                self.sensor = dict(source=source,from_ms=ms,range_ratio=1-weight*(1-model['range_ratio']),
                                    noise_m=model['noise_m']*weight,miss_rate=model['miss_rate']*weight)
         frame.update(current=self.last if current else None,held=self.last if not current else None,
                      perception=self.sensor,next_motion=self.physics,
                      algorithm=dict(source='S' if flags['algorithm'] else 'P1_default', sent_ms=None,
                                     received_ms=None, feedback=[]))
         if flags['algorithm']:
+            frame['algorithm']['weather_source'] = source
             frame['algorithm']['message'] = context(ms,current,weight if current else None,mu if current else None)
         return frame
+
+
+def verify_step(mirror, ms, native, results, actual):
+    """Replay accepted commands on the SDK side against the original native sample."""
+    for row in results:
+        if row['command']['op']=='weather' and not row['error']:
+            if mirror.apply(ms,row['event'],row['command'],native):
+                raise ValueError('天气操作与起始状态不一致')
+    expected = mirror.step(ms,native)
+    if (any(actual.get(k)!=v for k,v in expected.items() if k!='algorithm') or
+            actual['algorithm'].get('message')!=expected['algorithm'].get('message')):
+        raise ValueError('天气回读与原生消息或模拟操作不一致')

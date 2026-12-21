@@ -9,12 +9,14 @@ import re
 import shutil
 import sqlite3
 import uuid
+import time
 from collections import deque
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
 import evidence_blocks as blocks
+import retention
 
 
 def _json(value):
@@ -59,8 +61,10 @@ class RunArchive:
         self.writer = blocks.Writer(self.path,'sdk')
         self.frame_count = self.event_count = 0
         self.failure = None
+        self.protected = False
         self.last_t = self.last_event = -1
         self.manifest = dict(manifest, run_id=self.run_id, schema=2, status='recording',
+                             retention_managed=manifest.get('recording') in ('auto','locked'),
                              events_complete=False, deceleration_rule=calibration(),
                              created_utc=datetime.now(timezone.utc).isoformat())
         _save(self.path / 'manifest.json', self.manifest, durable=True)
@@ -82,7 +86,15 @@ class RunArchive:
             raise ValueError('车辆时刻或位姿无效')
         if t < 0 or t <= self.last_t:
             raise ValueError('运行帧时刻必须严格递增')
+        if not self.protected and self.manifest['retention_managed']:
+            reason = retention.anomaly(frame)
+            if reason:
+                retention.protect(self.path,reason,t)
+                self.protected = True
+        start=time.monotonic_ns()
         self._commit(t, blocks.split(frame), position=(frame['x'],frame['y']))
+        if self.manifest.get('pilot') or self.manifest.get('formal'):
+            self.manifest.setdefault('frame_write_us',[]).append((time.monotonic_ns()-start)//1000)
         self.frame_count += 1
         self.last_t = t
 
@@ -156,8 +168,10 @@ class RecordedRun:
 
     def connect(self):
         options = '?mode=ro'
-        if (self.status!='recording' and not (self.path/'history.db-wal').exists()
-                and not blocks.diagnostics_active(self.path)):
+        # 只读 SQLite 也可能重写共享内存头。已关停且没有待合并事务的归档独立读取。
+        wal=self.path/'history.db-wal'
+        if (self.status=='complete' and not blocks.diagnostics_active(self.path)
+                and not retention.active(self.path) and (not wal.exists() or wal.stat().st_size==0)):
             options += '&immutable=1'
         return closing(sqlite3.connect((self.path / 'history.db').resolve().as_uri() + options, uri=True))
 
@@ -277,7 +291,7 @@ class RecordedRun:
         return dict(status='missing' if gaps else 'verified' if self.status!='recording' else 'recording',
                     gaps=gaps,unsupported=unsupported,channels=channels)
 
-    def at(self, sim_ms):
+    def at(self, sim_ms, *, observed=False):
         if sim_ms is not None and not _finite(sim_ms):
             raise ValueError('请选择有效时刻')
         with self.connect() as db:
@@ -322,6 +336,9 @@ class RecordedRun:
         elif sim_ms - row[0] >= self.manifest['step_ms'] or frame is None:
             status = 'missing'
         else:
+            if observed:
+                from decision_status import plan_sample
+                original = plan_sample(frame)
             if plan is not None and 'plan' not in gaps and (frame.get('plan_status') != 'missing' or
                                      plan['plan_ms'] >= frame['sim_ms']):
                 for k in ('trajectory', 'plan_status', 'plan_ms', 'plan_valid', 'plan_speed', 'target_speed'):
@@ -335,14 +352,33 @@ class RecordedRun:
         if status=='missing' and not gaps:
             gaps['frame']='该时刻无已提交帧'
         return dict(status=status, gaps=gaps, sample_ms=row[0] if frame else None, frame=frame,
+                    **({'observed_plan':original} if observed and frame else {}),
                     actual_path=path, plan_status=frame.get('plan_status') if frame else None,
                     plan_ms=frame.get('plan_ms') if frame else None)
 
     def listing(self):
         with self.connect() as db:
             count, first, last = db.execute('SELECT count(*),min(t),max(t) FROM frames').fetchone()
+        binding = self.manifest.get('binding',{})
+        selected = {role:binding[role]['identity']['version'] for role in ('planning','control')
+                    if isinstance(binding.get(role),dict) and isinstance(binding[role].get('identity'),dict)
+                    and binding[role]['identity'].get('version')}
+        members = {}
+        if selected:
+            try:
+                receipts = json.loads((self.path/'sdk-members.json').read_bytes())
+                for role in selected:
+                    item = receipts[role]
+                    if (item['role']==role and item['token']==self.run_id and
+                            item['scheme_id']==self.manifest['scheme_id'] and
+                            item['identity']==binding[role]['identity']):
+                        members[role] = item['identity']
+            except (OSError, ValueError, KeyError, TypeError):
+                members = {}
         return dict(run_id=self.run_id, schema=self.schema, baseline_id=self.manifest.get('baseline_id'),
-                    recording=self.manifest.get('recording'),locked=self.locked,
+                    campaign=self.manifest.get('campaign'),
+                    selected=selected, sdk_members=members, ego=binding.get('ego'),
+                    recording=self.manifest.get('recording'),mode=self.manifest.get('mode'),**retention.state(self),
                     version=self.manifest['version'], control=self.manifest.get('control'),
                     request_id=self.manifest.get('request_id'), snapshot=self.manifest['snapshot'],
                     scheme_name=self.manifest.get('scheme_name'),
@@ -351,7 +387,7 @@ class RecordedRun:
 
     @property
     def locked(self):
-        return self.manifest.get('recording')=='locked'
+        return retention.state(self)['locked']
 
     def summary(self):
         result = self.listing()
@@ -362,7 +398,13 @@ class RecordedRun:
 def read_run(root, run_id):
     if not isinstance(run_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', run_id):
         raise ValueError('无效的运行编号')
-    return RecordedRun(Path(root) / run_id)
+    path = Path(root) / run_id
+    if path.is_symlink():
+        raise ValueError('无效的录制目录')
+    run = RecordedRun(path)
+    if run.run_id != run_id:
+        raise ValueError('录制标识与目录不一致')
+    return run
 
 
 def list_runs(root):
@@ -388,28 +430,33 @@ def delete_run(root, run_id):
     root = Path(root)
     if not isinstance(run_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', run_id):
         raise ValueError('无效的录制编号')
+    with retention.guard(root):
+        return _delete_guarded(root,run_id)
+
+
+def _delete_guarded(root,run_id):
     path = root / run_id
     trash = root / ('.deleting-' + run_id)
-    with (root / '.delete.lock').open('a') as guard:
-        fcntl.flock(guard, fcntl.LOCK_EX)
-        if path.is_symlink() or trash.is_symlink():
-            raise ValueError('无效的录制目录')
-        if path.exists():
-            if blocks.diagnostics_active(path):
-                raise ValueError('录制诊断仍在写入')
-            run = read_run(root, run_id)
-            if trash.exists() or run.run_id != run_id:
-                raise ValueError('录制标识与目录不一致')
-            if run.locked:
-                raise ValueError('录制已锁定，禁止删除')
-            with (path / '.writer').open('rb') as writer:
-                try:
-                    fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    raise ValueError('录制仍在写入') from None
-                path.rename(trash)
-        if trash.is_dir():
-            shutil.rmtree(trash)
+    if path.is_symlink() or trash.is_symlink():
+        raise ValueError('无效的录制目录')
+    if path.exists():
+        if blocks.diagnostics_active(path) or retention.active(path):
+            raise ValueError('录制仍在写入')
+        run = read_run(root, run_id)
+        if trash.exists() or run.run_id != run_id:
+            raise ValueError('录制标识与目录不一致')
+        if run.locked:
+            raise ValueError('录制已锁定，禁止删除')
+        if run.manifest.get('retention_managed') and run_id in retention.references(root):
+            raise ValueError('录制仍被其他运行引用')
+        with (path / '.writer').open('rb') as writer:
+            try:
+                fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError('录制仍在写入') from None
+            path.rename(trash)
+    if trash.is_dir():
+        shutil.rmtree(trash)
     return dict(deleted=run_id)
 
 

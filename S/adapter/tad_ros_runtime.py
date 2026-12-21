@@ -15,6 +15,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import struct
@@ -52,10 +53,12 @@ from .adapter_core import (ControlGate, ControlRequest, GridSpec,
 
 
 from .process_evidence import evidence
+from .decision_view import Outputs
 from .observation import Sensor
 from .weather import Weather
 from .launch_parameters import WEATHER_TOPIC
 from .editable_world import ego_box
+from .scene_events import location_input
 from .traffic_permits import TOPIC, REPLY, ORIGIN_MS, wire
 from .tracker_core import LeaseGate, Point, State, trajectory_speed
 
@@ -130,7 +133,7 @@ def _private_domain(root):
 class TadRosRuntime:
     def __init__(self, project_root, map_file, run_dir, start_pose, goal_pose,
                  vehicle_spec, scene_epoch, session_dir, start_speed=0., waypoints=(), binding=None, business_id=None,
-                 world=None, tuning_enabled=False, recording=False):
+                 world=None, tuning_enabled=False, recording=False, pilot=False):
         self.business_id = business_id
         self.binding = binding
         self.root, self.run_dir = Path(project_root).resolve(), Path(run_dir).resolve()
@@ -147,7 +150,9 @@ class TadRosRuntime:
         self.last_vehicle_state = None
         self.nav_request = None
         elements = (world or {}).get('program', {}).get('elements', {})
-        map_file, self.traffic_map = project(Path(map_file), self.run_dir, elements)
+        self.pilot_inputs = {k:v for k,v in elements.items() if pilot and v.get('enabled',True)}
+        self.occupied_since = None
+        map_file, self.traffic_map = project(Path(map_file), self.run_dir, elements, pilot=pilot)
         self.owner = None
         if world is not None:
             from .editable_world import Owner
@@ -170,11 +175,13 @@ class TadRosRuntime:
         self.navigation_feedback = None
         self.task_start_ms = None
         self.arrived, self.failed, self.collision = False, '', False
+        self.algorithm_failure = None
         self.seen_map, self.tracker, self.plan = False, {}, None
         self.pending_plans, self.compute_results = {}, {}
         self.perception_sample = None
         self.perception_subscribers = []
         self.decisions = deque(maxlen=16)
+        self.outputs = Outputs(_CLOCK_ORIGIN_MS) if binding else None
         self.wall_start = None
         self.last_lease_ms = -math.inf
         self.sensor = Sensor(binding['observation']) if binding else None
@@ -186,7 +193,7 @@ class TadRosRuntime:
         self.ctx, self.node, self.executor = Context(), None, None
         self.children = []
         self.log = (self.run_dir / 'native-planning.log').open('a', buffering=1)
-        self.traffic_log = open(self.log.name,'rb') if self.traffic_map is not None else None
+        self.traffic_log = open(self.log.name,'rb') if self.traffic_map is not None or binding else None
         self.last_traffic_check = None
         try:
             # A dedicated worker process owns the context and its launch children.
@@ -249,6 +256,10 @@ class TadRosRuntime:
             ('/sim/control_lease', ControlLease), ('/sim/applied_control', AppliedControl),
             ('/crosscheck_control', PointStamped), (TOPIC, PointStamped),
         ]
+        if 'q24_dock' in self.pilot_inputs:
+            from std_msgs.msg import Float64
+            from .traffic_map import DISTANCE_TOPIC
+            channels.append((DISTANCE_TOPIC, Float64))
         if self.weather and self.weather.effects['algorithm']:
             from ld_local_decision_output_msgs.msg import EnvironmentContextMsg
             channels.append((WEATHER_TOPIC, EnvironmentContextMsg))
@@ -258,6 +269,18 @@ class TadRosRuntime:
             self.pub[topic] = n.create_publisher(cls, topic, durable)
         subscribe = self.wire.subscribe if self.wire else n.create_subscription
         self.map_subscription = subscribe(GeometryGraph, '/json_route_map', self._on_map, 1)
+        self.display_wire = None
+        if self.sensor:
+            # Register before the first route publication. Off retains only the latest display.
+            from .recording import Wire
+            from nav_msgs.msg import Path as GlobalPath
+            from ld_local_decision_output_msgs.msg import ObstacleMapContextMsg
+            self.display_wire = self.wire or Wire(n,_CLOCK_ORIGIN_MS)
+            for cls,topic in ((GlobalPath,'/move_base/GlobalPlanner/plan'),
+                              (GlobalPath,'/local_planner/narrow_route_plan'),
+                              (GlobalPath,'/local_planner/narrow_fused_static_plan'),
+                              (ObstacleMapContextMsg,'/perception/obstacle_map')):
+                self.display_wire.monitor(cls,topic)
         if self.owner:
             from sta_ui_msgs.msg import VehicleState
             subscribe(VehicleState, '/vehicle_state', self._vehicle_state, 10)
@@ -306,7 +329,12 @@ class TadRosRuntime:
             if b'[INFO]' not in line or b'[move_base]:' not in line:
                 continue
             body=line.split(b'[move_base]:',1)[1].strip()
-            if body.startswith(b'robot_area_id'):
+            delay = re.fullmatch(rb'wait for ([0-9]+[.][0-9]+) seconds to go',body)
+            if delay:
+                kind='timed_wait'
+            elif body.startswith(b'setcontrolplan, start control, path '):
+                kind='control_plan'
+            elif body.startswith(b'robot_area_id'):
                 kind='area'
             elif body in (b'traffic allow run',b'instop point no traffic allow'):
                 kind='allow' if body==b'traffic allow run' else 'wait'
@@ -314,7 +342,9 @@ class TadRosRuntime:
                 continue
             item=dict(offset=offset,line=line.decode(errors='replace').strip(),kind=kind,read_ms=self.sim_ms)
             records.append(item)
-            if kind!='area':
+            if delay:
+                item['duration_ms']=round(float(delay[1])*1000)
+            if kind in ('wait','allow'):
                 self.last_traffic_check=item
         return records
 
@@ -360,6 +390,8 @@ class TadRosRuntime:
 
     def _on_tracker(self, msg):
         self.tracker = json.loads(msg.data)
+        if self.outputs:
+            self.outputs.tracker(self.tracker)
 
     def _on_control(self, msg):
         if self.sim_ms is None:
@@ -374,6 +406,8 @@ class TadRosRuntime:
     def _on_decision(self, msg):
         decision = msg.behavior_decision
         self.decisions.append((round(msg.header.timestamp * 1000) - _CLOCK_ORIGIN_MS, decision))
+        if self.outputs:
+            self.outputs.receive(msg)
 
     def _on_compute(self, result):
         if result.result_stage != PlanningResult.CONTROL_STAGE or not result.compute_result_valid:
@@ -480,6 +514,7 @@ class TadRosRuntime:
         # action must also receive an acknowledgment of the new task context.
         suffix = f'{self.segment_number}' + ('-retry' if self.retried else '')
         self.task = f'{self.run_dir.name}/{suffix}'
+        self.last_vehicle_state = self.last_traffic_check = None
         self.lease.reset(self.epoch,self.task)
         self.gate.reset()
         self.previous_control_stamp_ms = self.navigation_feedback = None
@@ -558,6 +593,7 @@ class TadRosRuntime:
                 self.result_future = self.goal_handle.get_result_async()
             else:
                 self.failed = '原生规划拒绝任务'
+                self.algorithm_failure = self.failed
         self._check_stage()
         if self.result_future and self.result_future.done() and self.cancel_future is None and not (self.failed or self.arrived):
             reply = self.result_future.result()
@@ -568,6 +604,7 @@ class TadRosRuntime:
                 reason = ('全局规划未找到可行路线' if self.navigation_feedback == 21
                           else '原生导航失败')
                 self.failed = f'{reason} (action status {reply.status}, feedback {self.navigation_feedback})'
+                self.algorithm_failure = self.failed
             elif abs(self.state.speed) < DEFAULT_ACCEPTANCE_THRESHOLDS['stopped_speed_mps']:
                 pos = math.hypot(self.state.x-self.goal[0], self.state.y-self.goal[1])
                 yaw = abs(math.remainder(self.state.yaw-self.goal[2], math.tau))
@@ -605,6 +642,24 @@ class TadRosRuntime:
                 raw=wire(value,int(self.sim_ms))
                 self._signal(raw,topic)
                 self.fixed_inputs.append(dict(topic=topic,raw=raw))
+
+    def _pilot_business(self, extra, traffic):
+        from .traffic_map import DISTANCE_TOPIC, dock_input, side_observation
+        shape = self.spec['envelope_m']
+        ms = int(self.sim_ms)
+        if 'q24_dock' in self.pilot_inputs:
+            from std_msgs.msg import Float64
+            sample = dock_input(self.pilot_inputs['q24_dock'], self.state, shape)
+            self._send(DISTANCE_TOPIC, Float64(data=sample['input_m']))
+            extra['pilot_business'] = dict(sample, topic=DISTANCE_TOPIC, sent_ms=ms)
+        elif 'q25_area' in self.pilot_inputs:
+            sample = side_observation(self.pilot_inputs['q25_area'], self.state, shape, traffic)
+            if not sample['occupied']:
+                self.occupied_since = None
+            elif self.occupied_since is None:
+                self.occupied_since = ms
+            extra['pilot_business'] = dict(sample, sdk_ms=ms, occupied_since_ms=self.occupied_since,
+                occupied_ms=0 if self.occupied_since is None else ms-self.occupied_since)
 
     def _weather_input(self, extra, native):
         ms = int(self.sim_ms)
@@ -672,10 +727,13 @@ class TadRosRuntime:
                               real_speed=s.speed*3.6, real_angle=steer_deg, left_wheel_speed=s.speed*3.6,
                               right_wheel_speed=s.speed*3.6)
         self._send('/chassis_info',chassis)
-        for topic in ('/locate_type', '/up_control_stop', '/up_control_stop_all'):
+        location = location_input(self.pilot_inputs, s)
+        self._send('/locate_type',UInt8(data=location['code'] if location else 0))
+        for topic in ('/up_control_stop', '/up_control_stop_all'):
             self._send(topic,UInt8(data=0))
         self._send('/chassis/state',UInt8MultiArray(data=[1]))
         self._send('/trouble/diagnose',UInt16(data=0))
+        return location
 
     def _traffic(self, stamp, traffic):
         s = self.state
@@ -799,6 +857,8 @@ class TadRosRuntime:
         source_ms = self.previous_control_stamp_ms if cmd.accepted else None
         self.sim_ms = sim_ms
         self.frame += 1
+        if self.display_wire:
+            self.display_wire.sdk_ms = sim_ms
         if self.wire:
             self.wire.sdk_ms = sim_ms
             if self.frame % (20 if self.task_start_ms is not None else 4) == 1:
@@ -807,19 +867,26 @@ class TadRosRuntime:
         stamp = _stamp(sim_ms + _CLOCK_ORIGIN_MS)
         self._send('/clock',Clock(clock=stamp))
         self.history.append((sim_ms, self.state))
-        self._truth(stamp, yaw_rate, steer_deg)
+        location = self._truth(stamp, yaw_rate, steer_deg)
         self.fixed_inputs = []
         extra = dict(traffic_input_source='legacy_fixed' if self.legacy else 'scene',
                      fixed_inputs=self.fixed_inputs)
+        if location:
+            extra['location_input'] = location
         if self.owner:
             extra['tuning'] = self.tuning.step(int(sim_ms), self.processes_verified, tuning, self.state.speed)
             nav_commands=self._navigation(navigation,active and self.cancel_future is None and
                                            not (self.result_future and self.result_future.done()))
-            packet=self.owner.step(int(sim_ms),self.state,traffic,manual,self.replies,self._signal,patch,
-                                   {'perception':self.sensor.apply})
+            channels={'perception':self.sensor.apply}
+            if self.weather:
+                channels['weather']=lambda t,event,cmd:self.weather.apply(t,event,cmd,native_weather)
+            packet=self.owner.step(int(sim_ms),self.state,traffic,manual,self.replies,self._signal,patch,channels,
+                                   dispatch_ms=self.task_start_ms)
             self.replies=[]
             traffic=[*traffic,*packet['entities']]
             extra['world']=packet
+        if self.pilot_inputs:
+            self._pilot_business(extra, traffic)
         if self.weather:
             self._weather_input(extra,native_weather)
         clearance, polygons, cells = self._traffic(stamp, traffic)
@@ -835,17 +902,28 @@ class TadRosRuntime:
         self._send('/sim/applied_control',applied)
         self._spin(.002)
         self._drain_ready()
+        applied_task = self.task
         self._task_tick(stamp)
+        if self.algorithm_failure:
+            extra['algorithm_failure'] = self.algorithm_failure
+        if self.outputs:
+            extra['outputs'] = self.outputs.sample(self,cmd,steer_deg)
+            extra['outputs']['applied_task'] = applied_task
+            if self.task != applied_task:
+                extra['outputs']['tracker'] = None
         if self.owner:
             self.owner.permits.receive(self.replies,'after')
             self.replies=[]
+            checks = self._traffic_checks() if self.traffic_log else []
+            if self.task != applied_task:
+                self.last_traffic_check = None
             extra['navigation'] = dict(states=self.vehicle_states, latest=self.last_vehicle_state,
                                        routes=self.route_samples, task=self.task,
                                        active=bool(self.goal_handle and self.goal_handle.accepted and
                                                    self.cancel_future is None and not (self.failed or self.arrived)),
                                        requested=self.nav_request if self.nav_request and
                                        self.nav_request['task']==self.task else None,commands=nav_commands,
-                                       checks=self._traffic_checks() if self.traffic_log else [],
+                                       checks=checks,
                                        last_check=self.last_traffic_check)
             self.vehicle_states, self.route_samples = [], []
             extra['monotonic_ns']=time.monotonic_ns()
@@ -866,6 +944,8 @@ class TadRosRuntime:
             self.perception_subscribers = sorted({reader.node_name for reader in readers})
         if self.wire:
             extra.update(self.wire.drain())
+        elif self.display_wire:
+            extra['wire'] = self.display_wire.drain()['wire']
         return dict(x=self.state.x,y=self.state.y,yaw=self.state.yaw,speed=self.state.speed,
                     yaw_rate=yaw_rate,acceleration=acceleration,collision=self.collision,
                     arrived=self.arrived,failed=self.failed,task_start_ms=self.task_start_ms,

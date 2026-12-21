@@ -12,6 +12,7 @@ class Wire:
     def __init__(self, node, origin_ms):
         self.node, self.origin = node, origin_ms
         self.rows = {}
+        self.safety = []
         self.watched = set()
         self.unsupported = {}
         self.since = {}
@@ -34,6 +35,20 @@ class Wire:
             cls = type(msg)
             typename = '/'.join([*cls.__module__.split('.')[:2],cls.__name__])
         self.sequence += 1
+        reason = None
+        if topic=='/trajectory_infos' and msg.estop_command.command==1:
+            reason = 'emergency_stop'
+        elif topic in ('/sim/module_health','/diagnostics/module_health'):
+            health = msg
+            if health is not None and (health.health=='FAULT' or
+                    any(issue.active and issue.severity>=2 for issue in health.issues)):
+                reason = 'severe'
+        elif topic=='/sim/tracker_status':
+            import json
+            if json.loads(msg.data).get('fault'):
+                reason = 'tracker_fault'
+        if reason:
+            self.safety.append(dict(reason=reason,topic=topic,sequence=self.sequence))
         # /json_route_map has a wall-clock header even when use_sim_time is set.
         # Only convert channels with a known simulation-clock contract.
         simulated = ros_ns is not None and (source=='S.tx' or topic in (
@@ -48,11 +63,22 @@ class Wire:
 
     def subscribe(self, cls, topic, callback, depth):
         self.watched.add(topic)
+        typename = '/'.join([*cls.__module__.split('.')[:2],cls.__name__])
+        from .planning_result import summary
         def receive(raw):
-            msg = deserialize_message(raw,cls)
-            self.save(topic,msg,'S.rx',raw)
+            msg = summary(raw,cls) if (topic=='/local_planner/planning_result'
+                    and typename=='ld_decider_msgs/msg/PlanningResult') else None
+            if msg is None:
+                msg = deserialize_message(raw,cls)
+            self.save(topic,msg,'S.rx',raw,typename)
             callback(msg)
         return self.node.create_subscription(cls,topic,receive,depth,raw=True)
+
+    def monitor(self, cls, topic):
+        typename = '/'.join([*cls.__module__.split('.')[:2],cls.__name__])
+        self._observe(cls,topic,typename,[QoSProfile(depth=10)])
+        self.watched.add(topic)
+        self.since[topic] = self.sdk_ms
 
     def discover(self, publishers):
         # Only the run's private ROS domain. Keep optional debug channels in
@@ -79,7 +105,8 @@ class Wire:
 
     def _observe(self, cls, topic, typename, profiles):
         def observe(raw):
-            self.save(topic,None,'S.monitor',raw,typename)
+            msg = deserialize_message(raw,cls) if topic in ('/sim/module_health','/diagnostics/module_health') else None
+            self.save(topic,msg,'S.monitor',raw,typename)
         qos = QoSProfile(depth=100)
         if all(p.durability==DurabilityPolicy.TRANSIENT_LOCAL for p in profiles):
             qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
@@ -89,5 +116,6 @@ class Wire:
 
     def drain(self):
         rows, self.rows = self.rows, {}
-        return dict(wire=rows, wire_status=dict(unsupported=self.unsupported,
+        safety, self.safety = self.safety, []
+        return dict(wire=rows, safety_events=safety, wire_status=dict(unsupported=self.unsupported,
                     watched=sorted(self.watched), monitor_since_ms=self.since, last_sequence=self.sequence))

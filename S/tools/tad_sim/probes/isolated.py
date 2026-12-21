@@ -152,6 +152,9 @@ def inside(mode):
             elif mode in ('observation','faults'):
                 from version_probe import probe
                 result[mode]=probe(control,observation=mode)
+            elif mode=='weather_dynamic':
+                from weather_probe import dynamic
+                result[mode]=dynamic(control)
             elif mode in ('weather','weather_ramp'):
                 from weather_probe import probe
                 result[mode]=probe(control,mode=='weather_ramp')
@@ -243,7 +246,7 @@ def run(mode):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=['smoke', 'straight', 'traffic', 'script', 'static','observation','faults','weather',
-                                         'clock','weather_ramp', 'navigation', 'barrier', 'mixed', 'mixed_base', 'geometry', 'binding','tuning',
+                                         'clock','weather_dynamic','weather_ramp', 'navigation', 'barrier', 'mixed', 'mixed_base', 'geometry', 'binding','tuning',
                                          'roads','editing','production_world','map_versions','yard','permission','start_pose','event_clock','permits','expired','paused','temporary'])
     parser.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()

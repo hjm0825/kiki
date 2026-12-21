@@ -43,6 +43,9 @@ class T100Module(SimModule):
         manifest = request
         snapshot = manifest['snapshot']
         self.weather_source = manifest.get('weather_source')
+        if self.weather_source:
+            from adapter.weather import Weather
+            self.weather_check = Weather(manifest['binding']['weather'])
         self.centers = VehicleCenters(scenario, snapshot['scene_objects'])
         release_id = json.loads((self.root/'release.json').read_bytes())['id']
         if snapshot.setdefault('simulation_release', release_id) != release_id:
@@ -56,6 +59,21 @@ class T100Module(SimModule):
             self.ring = CityMap.open(Path(helper.map_file_path()), self.state/'maps')
         if self.ring.bundle.identity != snapshot['bundle_id']:
             raise ValueError('场景加载的 TAD 地图与已配对路网不一致')
+        if snapshot.get('first_case') or 'q18' in manifest:
+            from first_cases import sdk_site
+            self.ring=sdk_site(self.ring,manifest)
+        self.formal=manifest.get('formal')
+        if 'formal' in manifest or manifest.get('mode')=='formal':
+            import formal,formal_scene
+            formal_identity,row=formal.verify_run(self.state,manifest)
+            formal.require(self.formal==formal_identity,'SDK 正式条件')
+            self.ring=formal_scene.geometry(self.ring,row)
+        self.pilot = manifest.get('pilot')
+        if 'pilot' in manifest or manifest.get('mode')=='pilot':
+            from pilot import verify_run, require, geometry
+            expected_pilot,row=verify_run(self.state,manifest)
+            require(self.pilot==expected_pilot,'SDK 试跑身份')
+            self.ring=geometry(self.ring,row)
         location = Location.FromString(helper.ego_start_location())
         start_geo = location.position.x, location.position.y
         self.start = (*self.ring.xy(*start_geo), grid_yaw(self.ring,*start_geo,location.rpy.z))
@@ -95,6 +113,8 @@ class T100Module(SimModule):
         self.first_tick = None
         self.task_start = self.last_tick = self.outcome = None
         self.name = os.environ['T100_MODULE_NAME']
+        from adapter.q18_timing import TaskClock
+        self.task_clock = TaskClock(manifest) if 'q18' in manifest else None
         sdk_receipt(self.state, manifest, self.name, 'planning')
         env = dict(os.environ, LD_LIBRARY_PATH=os.environ['T100_ROS_LIBRARY_PATH'])
         from live_session import LiveSession
@@ -105,6 +125,9 @@ class T100Module(SimModule):
             epoch=time.time_ns()//1000
             session=self.state/'sessions'/manifest['request_id']
             self.inbox=Inbox(session,epoch)
+            from rerun import dispatch
+            self.replay_inputs=dispatch(manifest,epoch)
+            self.replaying=bool(manifest.get('rerun'))
             self.scripts=ScriptFeedback()
             self.world=None
             world=None
@@ -113,6 +136,8 @@ class T100Module(SimModule):
                     raise ValueError('场景路障事件与固定修订不同')
                 business=snapshot.get('business',{})
                 program=dict(events=business.get('draft',{}).get('events',{}),elements=business.get('elements',{}))
+                if self.formal and self.formal.get('obstacle_trigger'):
+                    program['formal_obstacle']=self.formal['obstacle_trigger']
                 self.world=Receiver(manifest['request_id'],epoch,program,vehicle['envelope_m'])
                 self.observations={}
                 self.event_latest={}
@@ -125,8 +150,8 @@ class T100Module(SimModule):
             self.worker = PlanningWorker(env, dict(
                 project_root=str(self.root), map_file=str(self.ring.bundle.effective_path),
                 run_dir=str(self.archive.path), start_pose=self.start, goal_pose=self.goal,
-                vehicle_spec=vehicle, scene_epoch=epoch,world=world,
-                tuning_enabled=tuning_allowed(manifest),
+                vehicle_spec=vehicle, scene_epoch=epoch,world=world,pilot=bool(self.pilot),
+                tuning_enabled=tuning_allowed(manifest) or self.replaying,
                 recording=self.archive.archive is not None,
                 session_dir=str(self.state/'sessions'/manifest['request_id']), start_speed=snapshot['start_speed'],
                 waypoints=snapshot['waypoints'], binding=manifest.get('binding'),
@@ -173,6 +198,14 @@ class T100Module(SimModule):
             from start_area import check_actors
             check_actors(self.initial_contour,[a for a in actors if a.get('source_ms',0)==0])
         requests=self.inbox.poll() if self.world else []
+        if self.replaying:
+            if requests:
+                raise ValueError('重跑中禁止混入临时干预')
+            requests=self.replay_inputs.pop(t-self.first_tick,[])
+        if self.formal and (actors or requests):
+            raise ValueError('静态正式条件收到未声明交通或干预')
+        if self.task_clock and (actors or requests):
+            raise ValueError('首测收到未声明的原生交通或临时干预')
         withdrawn={r['undo'] for r in requests if 'undo' in r}
         if withdrawn-{r['event'] for r in requests if 'undo' not in r}:
             raise ValueError('待撤销操作已经执行或不存在')
@@ -208,13 +241,17 @@ class T100Module(SimModule):
                   for origin,events in [('scene',self.planned.get(t,())),('manual',manual)] for e in events if 'trigger' not in e]
             from types import SimpleNamespace
             state=SimpleNamespace(x=frame['x'],y=frame['y'],yaw=frame['yaw'],speed=frame['speed'])
-            barriers=self.world.accept(t,packet,actors,sent,state,manual,patch)
+            barriers=self.world.accept(t,packet,actors,sent,state,manual,patch,dispatch_ms=self.task_start)
+            if self.weather_source:
+                from adapter.weather import verify_step
+                verify_step(self.weather_check,t,native_weather,packet['results'],frame['weather'])
             # Only after independent SDK readback. This is world state, not perception.
             for record in packet['events']:
                 for key,action in record['actions'].items():
                     if action['effective_ms'] is not None:
                         uid=(record['event'],record['occurrence'],key)
-                        source='S_sensor_config' if action['command']['op']=='perception' else 'sdk_world'
+                        source={'perception':'S_sensor_config','weather':'S_weather_config'}.get(
+                            action['command']['op'],'sdk_world')
                         action.update(observed_ms=self.observations.setdefault(uid,t),observation_source=source)
                 name=record['event']
                 if record['occurrence']>=self.event_latest.get(name,{}).get('occurrence',0):
@@ -266,23 +303,58 @@ class T100Module(SimModule):
                     self.archive.event(frame['sim_ms'],0,'traffic_'+kind,result)
             for result in frame['world']['results']:
                 cmd=result['command']
-                if cmd['op']=='perception':
+                if cmd['op'] in ('perception','weather'):
                     self.archive.event(frame['sim_ms'],0,cmd['op'],result)
                     continue
                 self.archive.event(frame['sim_ms'],object_id(cmd),'script_actor' if 'kind' in cmd else 'barrier',result)
             for result in frame['script_feedback']:
                 self.archive.event(frame['sim_ms'],result['actor'],result['kind'],result)
+        if self.archive.archive and self.archive.archive.manifest.get('campaign'):
+            now,cpu=time.monotonic(),time.process_time()
+            previous=getattr(self,'resource_sample',None)
+            self.resource_sample=(now,cpu)
+            frame['resources']={}
+            if previous and now>previous[0] and frame['sim_ms']>0:
+                frame['resources']['cpu_pct']=100*(cpu-previous[1])/(now-previous[0])
+            try:
+                pages=int(Path('/proc/self/statm').read_text().split()[1])
+                frame['resources']['rss_mib']=pages*os.sysconf('SC_PAGE_SIZE')/2**20
+            except (OSError,ValueError,IndexError):
+                pass
+        timeout = self.task_clock.step(frame) if self.task_clock else None
+        if (self.formal and not frame['failed'] and not frame['arrived'] and self.task_start is not None
+                and t-self.task_start>=self.formal['observation_ms']):
+            timeout=dict(arrived=False,collision=frame['collision'],status='timeout',reason='正式观察时限')
+        if self.pilot and not frame['failed'] and not frame['arrived']:
+            follow=self.pilot['condition_id'].startswith('S04-')
+            elapsed=frame['sim_ms'] if follow else t-self.task_start if self.task_start is not None else 0
+            if elapsed>=self.pilot['observation_ms']:
+                timeout=dict(arrived=False,collision=frame['collision'],
+                             status='observed' if follow else 'timeout',
+                             reason='跟车观察期结束' if follow else '试跑观察时限')
+        if self.task_clock:
+            for notice in frame['q18']['notices']:
+                self.archive.event(frame['sim_ms'],0,'task_timeout',notice)
         self.archive.append(frame)
-        if frame['arrived'] or frame['failed']:
+        if timeout:
+            self.outcome = timeout
+            helper.stop_scenario(timeout['reason'])
+        elif frame['failed'] or (frame['arrived'] and
+                (not self.task_clock or frame['q18']['goal_stable_ms'] is not None)):
             self.outcome = dict(arrived=frame['arrived'], collision=frame['collision'],
                                 status='arrived' if frame['arrived'] else 'failed',
                                 reason=frame['failed'])
+            if self.task_clock:
+                self.outcome['algorithm_failure'] = frame.get('algorithm_failure')
             helper.stop_scenario(frame['failed'] or 'T100 已在终点停稳')
 
     def close(self):
         try:
             if self.archive:
                 if self.last_tick is not None and self.world:
+                    for remaining in self.replay_inputs.values():
+                        for request in remaining:
+                            self.archive.event(self.last_tick-self.first_tick,0,'manual_unprocessed',request)
                     for request in self.inbox.poll():
                         self.archive.event(self.last_tick-self.first_tick,0,'manual_unprocessed',request)
                 (self.archive.path / 'sdk-execution.json').write_text(json.dumps(dict(
@@ -300,9 +372,22 @@ class T100Module(SimModule):
                 self.worker = None
 
     def on_stop(self, helper):
-        if self.archive:
-            helper.set_feedback('T100运行', self.archive.run_id)
-        self.close()
+        try:
+            if self.archive:
+                helper.set_feedback('T100运行', self.archive.run_id)
+                if (self.task_clock and not self.outcome and self.archive.packet
+                        and self.ticks==self.archive.count
+                        and self.last_tick==self.archive.packet['frame']['sdk_ms']):
+                    try:
+                        receipt=json.loads((self.archive.session/'q18-stop.json').read_bytes())
+                    except (OSError,ValueError):
+                        receipt=None
+                    outcome=self.task_clock.stopped(receipt,self.archive.run_id,self.archive.packet['frame'])
+                    if outcome:
+                        self.archive.event(self.last_tick-self.first_tick,0,'manual_stop',receipt)
+                        self.outcome=outcome
+        finally:
+            self.close()
 
 
 if __name__ == '__main__':

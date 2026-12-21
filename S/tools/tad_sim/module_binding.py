@@ -17,6 +17,10 @@ def bind(service, scene_id, revision):
     result = service.scene_config(dict(scene_id=scene_id, ego='Ego_001'))
     if type(revision) is not int or revision < 1 or result['revision'] != revision:
         raise ValueError('场景主车配置修订已变化，请重新准备')
+    return bind_config(service, scene_id, revision, result)
+
+
+def bind_config(service, scene_id, revision, result):
     if result['blockers']:
         raise ValueError('主车模块无法加载 '+encode(result['blockers']))
     config = result['config']
@@ -63,9 +67,16 @@ def check_receipts(job):
     evidence = {}
     for role in ROLES:
         receipt = json.loads((job.directory/(role+'-reset.json')).read_bytes())
+        if not isinstance(receipt, dict):
+            raise ValueError(f'{role} 重置回执格式错误')
         if receipt != dict(token=job.token, role=role, identity=job.manifest['binding'][role]['identity'],
                            scheme_id=job.manifest['scheme_id'], manifest_digest=digest(job.manifest)):
-            raise ValueError(f'{role} 重置回执与当前会话或固定成员不一致')
+            def version(entry):
+                return entry.get('version', '缺失') if isinstance(entry, dict) else '未知'
+            expected = job.manifest['binding'][role]['identity']
+            actual = receipt.get('identity')
+            raise ValueError(f"{role} 重置回执与当前会话或固定成员不一致，"
+                             f"选定 {version(expected)}，回执 {version(actual)}")
         evidence[role] = receipt
     return evidence
 
@@ -73,7 +84,25 @@ def check_receipts(job):
 def check_prepared(service, job):
     manifest = job.manifest
     binding = manifest['binding']
-    if bind(service, binding['scene_id'], binding['revision']) != binding:
+    if manifest.get('baseline_id'):
+        from rerun import checked
+        from native_scene import loaded_inputs
+        rerun = manifest['rerun']
+        _, snapshot, expected, plan = checked(service,dict(baseline_id=manifest['baseline_id'],
+                                                          changes=rerun['changes'],checked_digest=rerun['checked_digest']))
+        frozen=dict(snapshot,scene_digest=manifest['snapshot']['scene_digest'],
+                    native_scene_digest=snapshot['scene_digest'])
+        if (digest([expected,plan,frozen]) != digest([binding,rerun,manifest['snapshot']])
+                or digest(json.loads(Path(job.path).with_suffix('.t100.json').read_bytes()))!=digest(manifest)
+                or loaded_inputs(Path(job.path))!=manifest['loaded_inputs']):
+            raise ValueError('重跑配置或原生依赖已改变')
+        return
+    if manifest.get('campaign'):
+        from batch_runtime import override
+        expected = override(service, manifest['campaign'])
+    else:
+        expected = bind(service, binding['scene_id'], binding['revision'])
+    if expected != binding:
         raise ValueError('主车配置已变化，请重新准备')
     if digest(json.loads(Path(job.path).with_suffix('.t100.json').read_bytes())) != digest(manifest):
         raise ValueError('准备清单已变化，请重新准备')
@@ -94,7 +123,8 @@ def check_prepared(service, job):
     site = SiteMap.for_scene(service.state, scene.map_path) if manifest['snapshot'].get('map_kind') == 'business' else None
     if hasattr(service,'map_store'):
         from business_elements import freeze
-        current=freeze(service.map_store,binding['scene_id'],site or service.city)
+        current=freeze(service.map_store,binding['scene_id'],site or service.city,
+                       snapshot.get('scene_objects', []))
         if current.get('business_sha256')!=manifest['snapshot'].get('business_sha256'):
             raise ValueError('场景业务配置已变化，请重新准备')
     for key, value in service.resources(site).items():

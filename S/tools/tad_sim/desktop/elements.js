@@ -7,7 +7,7 @@ window.t100Elements=(()=>{
   const clone=value=>JSON.parse(JSON.stringify(value))
   const keys=Object.keys
   const node=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e}
-  async function open({request,scene,model,edit}){
+  async function open({request,scene,model,edit,locate}){
     if(document.querySelector('#t100-elements'))return
     const map=!!model
     if(!map&&!scene)throw Error('请先打开已保存的场景')
@@ -266,7 +266,9 @@ window.t100Elements=(()=>{
     const resize=new ResizeObserver(()=>paint())
     panel.onclose=()=>{resize.disconnect();panel.remove()}
     document.body.append(panel);panel.showModal()
-    fit();resize.observe(svg);choose(keys(rows())[0]||'')
+    fit();resize.observe(svg)
+    if(locate&&Object.hasOwn(rows(),locate))choose(locate,true)
+    else choose(keys(rows())[0]||'')
     await check()
   }
   return {open}

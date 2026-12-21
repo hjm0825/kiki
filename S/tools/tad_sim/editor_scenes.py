@@ -239,12 +239,16 @@ class EditorScenes:
                     old_prj.unlink()
         return dict(ok=True, id=scene_id, name=new_name)
 
-    def capture(self, scene_id):
+    def capture(self, scene_id, *, preview=False):
         name, source, root = self._row(scene_id)
         sim = source
         before = source.read_bytes()
         observed_source = before
-        if source.suffix.lower() == '.xosc':
+        if preview and source.suffix.lower() == '.xosc':
+            sim = root / _relative(root, source.with_name(source.stem + '_convert.sim'))
+            if not sim.is_file() or sim.stat().st_mtime_ns < source.stat().st_mtime_ns:
+                raise ValueError('请重新打开场景，核对原生转换结果')
+        elif source.suffix.lower() == '.xosc':
             # Opening the exact saved ID asks the editor's native parser to
             # regenerate the companion SIM and traffic files for this revision.
             req = Request('http://127.0.0.1:9000/openscene/v2',
@@ -295,15 +299,28 @@ class EditorScenes:
                 (root / path).read_bytes() != (observed_source if path==source_path else data)
                 for path, data in files.items()):
             raise ValueError(f'场景 {name} 在准备运行期间被修改，请重新发车')
+        if preview:
+            return CapturedScene(digest, name, scene_id, root, sim,
+                                 root / refs['mapfile'], root / refs['traffic'])
         return self._publish(header,files,digest)
 
-    def seal(self,scene,snapshot,binding):
+    def reseal(self,scene,snapshot,binding):
+        """Republish the archived native inputs with an independently verified binding."""
+        if not scene.configuration:
+            raise ValueError('重跑缺少已绑定的原始快照')
+        return self.seal(scene,snapshot,binding,rerun=True)
+
+    def seal(self,scene,snapshot,binding,*,rerun=False):
         """Bind native files and normalized S inputs, independent of run token and wall time."""
         manifest=(scene.root/'revision.json').read_bytes()
-        if _sha(manifest)!=scene.digest or scene.digest!=snapshot['scene_digest']:
+        if _sha(manifest)!=scene.digest:
             raise ValueError('原生快照与当前场景不一致')
         header=json.loads(manifest)
-        if ('configuration' in header or header['scene_id']!=binding['scene_id']
+        if rerun:
+            if header.pop('configuration')['snapshot']!=snapshot:
+                raise ValueError('原始快照不同')
+        if (_sha(_canonical(header))!=snapshot['scene_digest'] or
+                'configuration' in header or header['scene_id']!=binding['scene_id']
                 or header['scene_id']!=snapshot['scene_id']):
             raise ValueError('场景与主车绑定标识不一致')
         header['configuration']=dict(schema=2,snapshot=snapshot,binding=binding)

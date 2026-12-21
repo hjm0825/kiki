@@ -59,7 +59,7 @@ def enqueue(job,body,at_ms,epoch,world=None):
             keys.add('reference')
             if cmd['op']!='add' or body['reference'] not in ('boundary','axle'):
                 raise ValueError('仅新增对象可按车体边界或后轴放置')
-    if 'command' in keys and body['command']['op'] not in ('add','perception'):
+    if 'command' in keys and body['command']['op'] not in ('add','perception','weather'):
         keys.add('target_created_ms')
         if type(body.get('target_created_ms')) is not int or not 0<=body['target_created_ms']<=at_ms:
             raise ValueError('缺少有效的路障实例创建时刻')

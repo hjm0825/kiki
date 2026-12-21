@@ -1,0 +1,253 @@
+"""Read-only comparison in simulation time. No automatic change of time origin."""
+import math
+from collections import defaultdict
+from types import SimpleNamespace
+
+from adapter.adapter_core import convex_polygons_distance
+from adapter.editable_world import box, ego_box
+from module_binding import digest
+from runtime_diagnostics import analysis_page
+
+
+def anchors(run):
+    """Distinguish the scheduled instant, trigger and observed change."""
+    snapshot = run.manifest['snapshot']
+    events = snapshot.get('business',{}).get('draft',{}).get('events',{}).copy()
+    native = {e['id']:e for e in snapshot.get('traffic_events',[])}
+    result = {}
+    requests = defaultdict(list)
+    for e in run.events:
+        if e.get('action')=='manual_request':
+            requests[e['sim_ms']].append(e['params'])
+    def add(key,name,t,condition):
+        if t is not None and condition is not None:
+            result.setdefault(key,dict(name=name,ms=int(t),condition=digest(condition)))
+    for f in samples(run,{'motion','navigation','world'}):
+        if not f:
+            continue
+        t=f['sim_ms']
+        offset=t-f.get('sdk_ms',t)
+        if f.get('task_start_ms') is not None:
+            add('task','任务派发',f['task_start_ms']+offset,'task')
+        for r in requests[t]:
+            events.update(r.get('event_edit',{}))
+        for rec in (f.get('world') or {}).get('events',[]):
+            name=rec['event']
+            idx=rec['occurrence']
+            key=f'scene/{name}/{idx}'
+            rule=events.get(name)
+            if not rule:
+                continue
+            label=f'{name} · 第 {idx} 次'
+            add(key,label+'触发',rec['trigger_ms']+offset,rule)
+            for action,v in rec['actions'].items():
+                if v.get('effective_ms') is not None:
+                    add(key+'/'+action,label+' · '+action+' 生效',v['effective_ms']+offset,rule)
+        for row in f.get('script_feedback',[]):
+            if row.get('observed_ms') is None:
+                continue
+            ident=row['event']
+            actor=row['actor']
+            add(f'native/{actor}/{ident}/1',f'原生 #{actor} · {ident} 首次观测',
+                row['observed_ms']+offset,native.get(ident))
+        for row in (f.get('world') or {}).get('results',[]):
+            if row.get('origin') in ('scene','manual') and row.get('effective_ms') is not None:
+                add(row['origin']+'/'+row['event'],row['event']+' 生效',row['effective_ms']+offset,
+                    [row.get('at_ms',row.get('requested_ms')),row['command']])
+    return result
+
+
+def samples(run,channels):
+    with run.connect() as db:
+        db.execute('BEGIN')
+        previous=None
+        for t,ref in db.execute(f'SELECT t,{run._ref} FROM frames ORDER BY t'):
+            if previous is not None and t!=previous+run.manifest['step_ms']:
+                yield None
+            previous=t
+            frame,gaps=run._sample(db,t,ref,channels)
+            yield frame if not gaps else None
+
+
+def options(a,b):
+    result=[]
+    for key in dict.fromkeys(['task',*a,*b]):
+        left,right=a.get(key),b.get(key)
+        reason=None
+        if not left or not right:
+            side='双侧' if not left and not right else '基线' if not left else '候选'
+            reason=side+('缺少任务派发证据' if key=='task' else '未触发或缺少该次事件证据')
+        elif left['condition']!=right['condition']:
+            reason='触发条件或动作不同'
+        result.append(dict(key=key,name=(left or right or {}).get('name','任务派发'),reason=reason,
+                           origins=[(item or {}).get('ms') for item in (left,right)]))
+    return result
+
+
+def aligned_rows(runs, origins, start, end):
+    if len(runs)!=2 or len(origins)!=2 or not all(type(o) is int for o in origins):
+        raise ValueError('缺少对齐时刻')
+    step=runs[0].manifest['step_ms']
+    if step!=50 or runs[1].manifest['step_ms']!=step or start%step or end%step or end<start or end-start>=400*step:
+        raise ValueError('请选择不超过 400 步的相同采样时段')
+    tables=[]
+    for run,zero in zip(runs,origins):
+        first,last=run.listing()['first_ms'],run.listing()['last_ms']
+        page=analysis_page(run,max(0,zero+start),max(0,zero+end))
+        index={r['t']:r for r in page['rows']}
+        table=[]
+        for dt in range(start,end+1,step):
+            t=dt+zero
+            item=index.get(t,dict(t=t,states=[None]*7,values={},marks=[],gaps={}))
+            state=('尚未开始' if t<0 else '数据缺失' if first is None else
+                   ('尚未录制' if run.status=='recording' else '已结束') if t>max(last,run.expected_last) else
+                   '数据缺失' if item['gaps'] else 'ok')
+            table.append(dict(item,status=state))
+        tables.append(table)
+    return paired(tables[0],tables[1],origins)
+
+
+def paired(a,b,origins):
+    result=[]
+    for left,right in zip(a,b,strict=True):
+        dt=left['t']-origins[0]
+        if dt!=right['t']-origins[1]:
+            raise ValueError('两侧相对时刻不一致')
+        # Both sides are generated by analysis_sample, with the same SI units and rules.
+        x,y=left['values'],right['values']
+        delta={k:round(y[k]-x[k],10) for k in x.keys()&y.keys()
+               if math.isfinite(x[k]) and math.isfinite(y[k])}
+        result.append(dict(t=dt,sides=[left,right],delta=delta))
+    if result:
+        result[0]['transitions']=transitions(result)
+    return result
+
+
+def transitions(rows):
+    """Match measured state changes within the observed interval, never across a gap."""
+    changes=[]
+    for lane in range(7):
+        sides=[defaultdict(list),defaultdict(list)]
+        complete=[True,True]
+        previous=[None,None]
+        for row in rows:
+            for i,s in enumerate(row['sides']):
+                v=s['states'][lane]
+                if s['status']!='ok' or (v is None and lane!=0):
+                    complete[i]=False
+                if v is not None and v!=previous[i] and (lane==0 or previous[i] is not None):
+                    sides[i][v].append(row['t'])
+                previous[i]=v
+        for value in dict.fromkeys([*sides[0],*sides[1]]):
+            a,b=(side[value] for side in sides)
+            known=all(complete)
+            unique=len(a)==len(b)==1
+            for j in range(max(len(a),len(b))):
+                x=a[j] if j<len(a) else None
+                y=b[j] if j<len(b) else None
+                d=y-x if known and unique else None
+                reason=('数据缺失' if not known else '窗口内仅单侧' if not a or not b
+                        else '对应关系未确认' if not unique else None)
+                changes.append(dict(lane=lane,value=value,t=x if x is not None else y,
+                                    baseline=x,candidate=y,delta_ms=d,reason=reason))
+    return changes
+
+
+def _nearest(frame,shape):
+    if not shape or not frame.get('objects'):
+        return {}
+    ego=ego_box(SimpleNamespace(**{k:frame[k] for k in ('x','y','yaw')}),shape)
+    return {str(obj['id']):convex_polygons_distance(ego,box(obj)) for obj in frame['objects']
+            if all(k in obj for k in ('id','x','y','yaw','length','width'))}
+
+
+def avoidance(run):
+    geo=run.manifest['snapshot'].get('ego_geometry')
+    shape=None
+    if geo:
+        b,c=geo['dimensions'],geo['boundingBoxCenter']
+        shape=dict(front=b['length']/2+c['x'],rear=b['length']/2-c['x'],
+                   left=b['width']/2+c['y'],right=b['width']/2-c['y'])
+    return episodes(samples(run,{'motion','world','decision'}),shape)
+
+
+def episodes(frames,shape=None):
+    """An explicit continuous zone takes precedence over provisional LD intervals."""
+    segments=[]
+    active=best=previous=side=None
+    incomplete=False
+    for f in frames:
+        if f is None:
+            incomplete=True
+            if active:
+                active['status']='证据不足'
+            active=previous=None
+            continue
+        t=f['sim_ms']
+        value=f.get('clearance')
+        if value is not None and (best is None or value<best['m']):
+            objects=_nearest(f,shape)
+            best=dict(ms=t,m=value,object=min(objects,key=objects.get) if objects else None)
+        evidence=f.get('avoidance') or {}
+        ld=(f.get('outputs') or {}).get('ld') or {}
+        fresh=ld.get('valid') and 0<=f.get('sdk_ms',t)-ld['sdk_ms']<=500
+        key=evidence.get('region') or ('LD' if fresh and ld.get('behavior')==4 else None)
+        if active and active['region']!=key:
+            if not fresh and not evidence:
+                active['status']='证据不足'
+            active=None
+        if not key:
+            continue
+        if not active:
+            side=previous=None
+            active=dict(region=key,start=t,end=t,distance_m=0.,extra_m=None,nearest=None,objects={},
+                        switches=[],max_lat=None,lp_ms=[],status='未完成' if evidence else 'LD 绕障或换道，未确认范围')
+            segments.append(active)
+        active['end']=t
+        if previous:
+            active['distance_m']+=math.dist(previous,[f['x'],f['y']])
+        previous=[f['x'],f['y']]
+        if value is not None and (not active['nearest'] or value<active['nearest']['m']):
+            active['nearest']=dict(ms=t,m=value)
+        for obj,d in _nearest(f,shape).items():
+            if obj not in active['objects'] or d<active['objects'][obj]['m']:
+                active['objects'][obj]=dict(ms=t,m=d)
+        if f.get('speed') is not None and f.get('yaw_rate') is not None:
+            lat=abs(f['speed']*f['yaw_rate'])
+            if not active['max_lat'] or lat>active['max_lat']['mps2']:
+                active['max_lat']=dict(ms=t,mps2=lat)
+        direction=evidence.get('effective_side')
+        if direction in ('left','right'):
+            if side and direction!=side:
+                active['switches'].append(dict(ms=t,xy=previous,side=direction))
+            side=direction
+        if evidence.get('lp_elapsed_ms') is not None:
+            active['lp_ms'].append(dict(ms=t,value=evidence['lp_elapsed_ms']))
+        if f.get('collision') or evidence.get('violation'):
+            active['status']='失败'
+        if evidence.get('completed'):
+            if active['status']!='失败':
+                active['status']='通过' if evidence.get('obligations_met') else '证据不足'
+            if evidence.get('reference_m') is not None:
+                active['extra_m']=active['distance_m']-evidence['reference_m']
+            active=None
+    return dict(nearest=best,incomplete=incomplete,segments=segments)
+
+
+def review(base,child,query):
+    a,b=base.manifest.get('campaign') or {},child.manifest.get('campaign') or {}
+    paired_batch=(a.get('side')==0 and b.get('side')==1 and a.get('kind')=='original'
+                  and all(a.get(k) is not None and a[k]==b.get(k) for k in ('batch','cid','rep','kind')))
+    if child.manifest.get('baseline_id')!=base.run_id and not paired_batch:
+        raise ValueError('候选未关联此原始录制')
+    if base.manifest['snapshot'].get('bundle_id')!=child.manifest['snapshot'].get('bundle_id'):
+        raise ValueError('地图坐标系不同，不能叠加')
+    runs=[base,child]
+    choices=options(*(anchors(run) for run in runs))
+    if 'start' not in query:
+        return dict(choices=choices,avoidance=[avoidance(run) for run in runs],
+                    changes=child.manifest.get('rerun',{}).get('differences',[]))
+    choice=next((c for c in choices if c['key']==query['anchor'][0]),None)
+    if not choice or choice['reason']:
+        raise ValueError(choice['reason'] if choice else '没有指定的对齐事件')
+    return dict(rows=aligned_rows(runs,choice['origins'],int(query['start'][0]),int(query['end'][0])))

@@ -38,6 +38,10 @@ class ControlModule(SimModule):
     def on_step(self, helper):
         if self.child:
             if self.child.poll() is not None:
+                from history import _save
+                _save(self.directory/'control-exit.json',
+                      dict(registration=self.name,exit_code=self.child.returncode,
+                           sdk_ms=helper.timestamp()),durable=True)
                 raise RuntimeError('所选控制模块提前退出')
             if not self.recorded and not self.binding:
                 prefix = self.state/'modules'/self.name/'install'

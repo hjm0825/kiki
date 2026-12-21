@@ -67,6 +67,33 @@ def test_sdk_and_diagnostics(tmp_path):
     assert run.channel('internal_map',0,900)['status']=='unavailable'
 
 
+@pytest.mark.parametrize('late',[True,False])
+def test_drain_status_before_close_preserves_real_gaps(tmp_path,late):
+    from threading import Timer
+    m=manifest(record=True,request_id='run',control=dict(id='C1'))
+    telemetry=RuntimeDiagnostics(tmp_path,'http://localhost',m)
+    a=RunArchive(tmp_path/'runs',m,'run')
+    a.append(fixture(0))
+    a.append(fixture(100))
+    def apply(t):
+        telemetry._apply(dict(stepMessage=dict(timestamp=t,msgInfo=[dict(topic='LOCATION')])))
+    apply(150)
+    a.finish({})
+    (a.path/'sdk-execution.json').write_text('{"last_sdk_ms":250}')
+    telemetry.readers=[object()]
+    if late:
+        timer=Timer(.025,apply,(250,))
+        timer.start()
+    telemetry._drain(.5 if late else .01)
+    assert telemetry.last_recorded==(250 if late else 150)
+    telemetry.readers=[]
+    telemetry.close()
+    audit=read_run(a.path.parent,a.run_id).audit()
+    assert audit['status']==('verified' if late else 'missing')
+    if not late:
+        assert [(g['channel'],g['sim_ms']) for g in audit['gaps']]==[('diagnostics',100)]
+
+
 def test_partial_damage_and_index_gaps(tmp_path):
     run = create(tmp_path)
     with sqlite3.connect(run.path/'history.db') as db:

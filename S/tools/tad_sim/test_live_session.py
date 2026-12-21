@@ -46,6 +46,21 @@ def isolated_control(tmp_path):
     return control
 
 
+@pytest.mark.parametrize('payload',['{','null'])
+def test_cancel_with_broken_last_packet_restores_owner(tmp_path,payload):
+    from unittest.mock import Mock
+    from control import Session
+    api=isolated_control(tmp_path)
+    api.modules=Mock()
+    api.active_token=token=uuid.uuid4().hex
+    job=Session(token,tmp_path,cancelled=True,binding={'planning':{}})
+    (tmp_path/'latest.json').write_text(payload)
+    api._drive(job)
+    api.modules.check_owner.assert_called_once_with(token,restore=True)
+    assert api.active_token is None and job.completed.is_set()
+    assert job.phase=='interrupted' and '末帧' in job.diagnostics_error
+
+
 def test_diagnostics_failure_isolated_from_native_commands(tmp_path):
     control = isolated_control(tmp_path)
     control._prepare = prepare_fixture

@@ -32,6 +32,19 @@ def inside(point,poly):
     return flag
 
 
+def location_input(pilot_inputs, state):
+    """定位真值连续。仅为明确配置的 GPS 试跑区切换模拟定位输入，不发定位放行。"""
+    area = pilot_inputs.get('q27_gps')
+    if not area or not area.get('enabled', True):
+        return None
+    if area['kind'] != 'location' or area.get('mode') != 'gps':
+        raise ValueError('试跑定位区与指定的 GPS 模式不符')
+    gps = inside((state.x, state.y), area['points'])
+    # LP 以 2 识别 GPS。沿用 0 走非 GPS 分支，不能据此声称 LP 确认了室内定位。
+    return dict(source='S', simulated='室外' if gps else '室内', area='q27_gps',
+                inside=gps, topic='/locate_type', code=2 if gps else 0)
+
+
 def crosses(p,q,a,b):
     def side(x,y,t):
         return (y[0]-x[0])*(t[1]-x[1])-(y[1]-x[1])*(t[0]-x[0])
@@ -58,6 +71,9 @@ def validate_condition(c,elements):
         raise ValueError('缺少触发条件')
     milliseconds(c.get('hold_ms',0))
     op=c['type']
+    if 'clearance' in c:
+        from .q18_timing import validate_clearance
+        validate_clearance(c)
     if op in ('all','any'):
         if not isinstance(c.get('items'),list) or not c['items']:
             raise ValueError('组合条件需要子项')
@@ -125,6 +141,8 @@ def validate_event(event,elements,validate_command=None):
             validate(cmd,elements)
             if 'until' in action and cmd.get('mode')!='periodic':
                 raise ValueError('仅周期许可可设置额外停止条件')
+        elif isinstance(cmd,dict) and cmd.get('op')=='weather' and 'until' in action:
+            raise ValueError('天气动作按实际渐变结束确认，请另设后续条件')
         elif validate_command:
             validate_command(action['command'])
     sequence=order(actions,lambda a:a.get('after',[])+a.get('wait',[]))
@@ -163,6 +181,7 @@ class Engine:
                                 saved['sent_ms']<item['trigger_ms'] or saved['command']!=event['actions'][action]['command']):
                             raise ValueError('固定世界动作或时刻与原记录不符')
         self.order=order(self.parents,lambda deps:sorted(deps))
+        self.weather_event=None
         self.active=[]
         self.done={}
         self.completed_count={}
@@ -170,11 +189,17 @@ class Engine:
         self.latched=set()
         self.since={}
         self.history={}
+        self.clearances={}
         self.last=None
 
     def evaluate(self,c,key,occurrence):
         op=c['type']
         flag=False
+        if 'clearance' in c:
+            from .q18_timing import clearance_tick
+            clock=clearance_tick(self.clearances.get(key),self.ms,self.dispatch_ms,self.actors,c)
+            self.clearances[key]=clock
+            return clock['trigger_ms']==self.ms
         if op in ('all','any'):
             # Advance all clocks even when a sibling short-circuits the logical result.
             values=[self.evaluate(child,key+(i,),occurrence) for i,child in enumerate(c['items'])]
@@ -296,10 +321,11 @@ class Engine:
             self.completed_count[name]=self.completed_count.get(name,0)+1
         return all(r['status'] in ('blocked','failed','done') for r in states.values())
 
-    def step(self,ms,actors,dispatch,manual=(),feedback=None,permit=None):
+    def step(self,ms,actors,dispatch,manual=(),feedback=None,permit=None,dispatch_ms=None):
         if type(ms) is not int or ms!=(self.last+50 if self.last is not None else 0):
             raise ValueError('事件仿真时钟必须从零开始连续步进')
         self.ms=self.last=ms
+        self.dispatch_ms=dispatch_ms
         self.actors,self.manual=actors,set(manual)
         changes=[]
         for key in self.order:

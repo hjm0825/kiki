@@ -21,6 +21,8 @@ from xml.etree.ElementTree import ParseError
 from legacy_map import _sample_bezier
 from coordinator_commands import NativeCommandRejected, play_command, SETUP_HTTP_TIMEOUT_S
 from history import delete_run, list_runs, read_run
+import retention
+import view_messages
 from live_session import recording_policy
 from replay_map import ReplayMap, CITY_NAME, archive_map, install_replay_maps, site_view
 from site_map import SiteMap, matches_id
@@ -29,7 +31,7 @@ from city_map import CityMap
 from editor_scenes import EditorScenes
 from ego_config import EgoConfig, legacy_versions
 from module_parameters import parameters, tuning_allowed, tuning_target
-from module_binding import bind, check_prepared, check_receipts, digest
+from module_binding import bind, bind_config, check_prepared, check_receipts, digest
 from module_registry import ModuleRegistry, set_ego_scheme
 from native_scene import materialize, scene_task, traffic_inputs, timed_inputs
 from release_store import registered, verify, digest_file, fingerprint, identity
@@ -63,6 +65,7 @@ class Session:
     saved_tuning: list = field(default_factory=list)
     step_error: str = ''
     step_ended: bool = False
+    sdk_members: dict = field(default_factory=dict)
 
 
 def request_token(value):
@@ -216,6 +219,8 @@ class Control:
             if recording.manifest['snapshot']['scene_id']!=body['scene_id']:
                 raise ValueError('录制不属于该场景')
             return dict(barriers=convert(recording,body['events']))
+        if body.get('action') == 'check_navigation':
+            return self.check_navigation(body)
         return self.egos.request(body)
 
     def save_tuning(self, job, body, frame, t):
@@ -259,6 +264,13 @@ class Control:
                 if (self.active_token!=token or job.cancelled or not job.binding
                         or job.phase not in ('running','paused') or job.manifest.get('baseline_id')):
                     raise ValueError('当前会话不能执行人工操作')
+                if job.manifest.get('formal'):
+                    raise ValueError('正式采集只允许已绑定的规定干预')
+                if job.manifest.get('pilot'):
+                    raise ValueError('试跑仅允许预定事件')
+                if job.manifest.get('q18') and (body.keys()-{'request_id','scene_epoch','steps','duration_ms','at_ms'}
+                        or not {'steps','duration_ms'}.intersection(body)):
+                    raise ValueError('首测禁止临时干预，仅允许冻结和步进')
                 if ident in job.action_receipts:
                     original,reply=job.action_receipts[ident]
                     if original!=raw:
@@ -345,7 +357,13 @@ class Control:
         site = site or self.city
         files = [Path(__file__).with_name(n) for n in
                  ('module.py','native_scene.py','ego_geometry.py','control_module.py','worker.py',
-                  'module_binding.py','module_parameters.py','ego_config.py','world_actions.py')]
+                  'module_binding.py','module_parameters.py','ego_config.py','world_actions.py','rerun.py','first_cases.py')]
+        if site is not self.city:
+            from pilot import BUNDLE
+            if site.bundle.identity==BUNDLE:
+                files.extend(self.root/'tools/tad_sim'/name for name in
+                             ('pilot.py','pilot_business.py','pilot_events.py','batch_runtime.py'))
+                files.append(self.root/'maps/pilot_yard.py')
         files.extend(sorted((self.root/'adapter').glob('*.py')))
         files.extend(self.root/'maps'/name for name in ('start_area.py','business_elements.py'))
         world = hashlib.sha256(json.dumps([(f.name,digest_file(f)) for f in files]).encode())
@@ -402,8 +420,144 @@ class Control:
                 after_save(self.map_store,self.scenes,key)
             return result
 
+    def _scene_snapshot(self, scene, binding, goal, summary=None, *, pilot_row=None, formal_row=None):
+        from xml.etree import ElementTree as ET
+        if binding:
+            for node in ET.parse(scene.scenario_path).findall('planner//ego'):
+                if node.get('group', 'Ego_001') != 'Ego_001' or node.get('name') != 'T100':
+                    raise ValueError('场景主车声明与 T100 · Ego_001 不一致，请核对主车配置')
+        site = self.city
+        if scene.map_path.name.startswith('site_'):
+            if not binding:
+                raise ValueError('业务地图需要固定主车配置和新版准备入口')
+            site = SiteMap.for_scene(self.state, scene.map_path)
+        elif digest_file(scene.map_path) != self.city.bundle.xodr_sha256:
+            raise ValueError(f'{scene.name} 引用的地图与腾讯城区规划路网不匹配')
+        if summary is not None:
+            summary.update(map_name='腾讯城区' if site is self.city else site.name,
+                           bundle=site.bundle.identity)
+        from first_cases import NAMES, native_site
+        case=next((k for k,name in NAMES.items() if scene.name==name and site is not self.city),None)
+        geometry=native_site(site,scene) if case else site
+        if pilot_row is not None:
+            import pilot
+            geometry=pilot.native_site(site,scene,pilot_row)
+        if formal_row is not None:
+            import formal_scene
+            geometry=formal_scene.native_site(site,scene,formal_row)
+        task = scene_task(scene, geometry, yaml.safe_load(self.vehicle.read_text()),
+                          goal_wgs84=goal)
+        snapshot = dict(self.resources(site), **task, scene_digest=scene.digest, scene_name=scene.name,
+                        map_name='腾讯城区' if site is self.city else site.name,
+                        scene_id=scene.scene_id, **traffic_inputs(scene))
+        if summary is not None:
+            active = {i for obj in snapshot['scene_objects'] for i in obj['event_ids']}
+            summary['traffic_events'] = len(active)
+        if hasattr(self,'map_store'):
+            from business_elements import freeze
+            config=freeze(self.map_store,scene.scene_id,site,snapshot['scene_objects'])
+            if config and not binding:
+                raise ValueError('业务场景需要新版准备入口')
+            snapshot.update(config)
+        if binding:
+            from adapter.editable_world import schedule,STATIC
+            snapshot['barriers']=schedule(binding.get('barriers',[]))
+            from start_area import initial_barriers
+            initial=initial_barriers(snapshot)
+            if initial:
+                from start_area import check_actors,footprint
+                from adapter.editable_world import box
+                shape=yaml.safe_load(self.vehicle.read_text())['envelope_m']
+                check_actors(footprint(snapshot['start_pose'],shape),initial)
+                for n,obj in enumerate(initial):
+                    check_actors(box(obj),initial[:n])
+            native={obj['id'] for obj in snapshot['scene_objects']}
+            if any(STATIC+item['command']['id'] in native for item in snapshot['barriers']):
+                raise ValueError('路障与原生静物编号冲突')
+        if pilot_row is not None:
+            pilot.validate(snapshot,binding,pilot_row)
+        if formal_row is not None:
+            formal_scene.validate(snapshot,binding,formal_row)
+        if case:
+            import first_cases
+            snapshot['first_case']=case
+            first_cases.validate(snapshot,binding)
+            if summary is not None:
+                front=yaml.safe_load(self.vehicle.read_text())['envelope_m']['front']
+                summary.update(first_cases.summary(snapshot,binding,front))
+        return snapshot
+
+    def check_navigation(self, body):
+        """Read saved inputs without creating a job, snapshot, scheme or migration."""
+        from business_elements import InvalidDraft
+        from adapter.weather import factory
+        from xml.etree import ElementTree as ET
+        i = body['scene_id']
+        result = self.egos.request(dict(scene_id=i, ego='Ego_001'), preview_legacy=body.get('legacy', ''))
+        cfg = result['config']
+        revision = result['revision'] or 1
+        issues = [dict(target=k, error=v) for k,v in result['blockers'].items()]
+        if issues and cfg.get('legacy_error'):
+            issues.insert(0,dict(target='ego', error=cfg['legacy_error']))
+        summary = dict(ego='Ego_001', selected=cfg['selected'], mode=cfg['observation']['mode'],
+                       weather=cfg['weather']['initial'], barriers=len(cfg.get('barriers', [])))
+        binding = None
+        if not issues:
+            try:
+                binding = bind_config(self, i, revision, result)
+            except (KeyError, OSError, ValueError) as exc:
+                issues.append(dict(target='ego', error=str(exc)))
+        reply = dict(scene_id=i, revision=revision, summary=summary, issues=issues)
+        try:
+            scene = self.scenes.capture(i, preview=True)
+            summary['name'] = scene.name
+            env = (ET.parse(scene.scenario_path).findtext('environment') or '').strip()
+            if env and not cfg['weather']['override_file']:
+                summary.update(weather=None, environment=env)
+                from editor_scenes import _relative
+                path = scene.root / _relative(scene.root, scene.scenario_path.parent / env)
+                envs = ET.parse(path).findall('Catalog/Environment')
+                initial = [e for e in envs if e.find(
+                    "ParameterDeclarations/ParameterDeclaration[@name='TimeStamp'][@value='0']") is not None]
+                if len(initial) == 1:
+                    weather = initial[0].find('Weather')
+                    if weather is not None:
+                        summary['native_initial'] = dict(cloud=weather.get('cloudState'),
+                            precipitation=weather.find('Precipitation').get('precipitationType')
+                            if weather.find('Precipitation') is not None else None,
+                            visibility=weather.find('Fog').get('visualRange') if weather.find('Fog') is not None else None)
+                if cfg['weather'] != factory():
+                    issues.append(dict(target='ego', error='已有原生天气，请确认是否覆盖运行副本'))
+            snapshot = self._scene_snapshot(scene, binding or cfg, body.get('goal_wgs84'), summary)
+            timed_inputs(snapshot, 50)
+            business = snapshot.get('business', {})
+            if not issues and body.get('goal_wgs84') is not None:
+                reply['checked_digest'] = digest([binding, snapshot])
+        except InvalidDraft as exc:
+            business = exc.info
+            for item in business['issues']:
+                name = item['object']
+                event = name.startswith('event/')
+                issues.append(dict(target='events' if event else 'elements',
+                                   key=name[6:] if event else name, error=item['error']))
+        except (KeyError, OSError, ValueError, ParseError) as exc:
+            issues.append(dict(target='scene', error=str(exc)))
+            return reply
+        summary['business_revision'] = business.get('revision', 0)
+        events = business.get('draft', {}).get('events', {})
+        summary['enabled'] = sum(e.get('enabled', True) for e in events.values())
+        return reply
+
+    def rerun_check(self, body):
+        from rerun import inspect
+        if body.keys()-{'baseline_id','changes'}:
+            raise ValueError('重跑检查只接受原录制和差异')
+        return inspect(self,body['baseline_id'],body.get('changes',{}))[0]
+
     def prepare_v2(self, body):
-        if body.keys() - {'request_id', 'scene_id', 'revision', 'mode', 'recording', 'goal_wgs84'}:
+        rerunning='baseline_id' in body
+        source={'baseline_id','changes'} if rerunning else {'scene_id','revision','goal_wgs84'}
+        if body.keys() - source - {'request_id', 'mode', 'recording', 'checked_digest'}:
             raise ValueError('存在不支持的准备参数')
         token = request_token(body.get('request_id'))
         policy = recording_policy(body)
@@ -417,12 +571,21 @@ class Control:
                     raise ValueError('准备请求编号冲突')
         if old:
             return self._prepared_response(old)
+        if rerunning:
+            from rerun import checked
+            if body['mode']!='manual':
+                raise ValueError('日常重跑不能作为平台或正式采集')
+            scene,snapshot,binding,plan=checked(self,body)
+            return self.prepare(dict(body,record=policy!='off',recording=policy,
+                                     version=binding['planning']['identity']['registration'],
+                                     control=binding['control']['identity']['registration'],
+                                     restored=(scene,snapshot,plan)),binding=binding,signature=signature)
         binding = bind(self, body['scene_id'], body['revision'])
         if body['mode']=='platform_check' and any(
                 not binding[r]['identity']['frozen'] or binding[r]['overrides'] for r in ('planning','control')):
             raise ValueError('平台检查要求冻结 P1/C1 及原始参数')
         return self.prepare(dict(request_id=token, mode=body['mode'], scene_id=body['scene_id'], goal_wgs84=body.get('goal_wgs84'),
-                                 record=policy!='off', recording=policy,
+                                 record=policy!='off', recording=policy, checked_digest=body.get('checked_digest'),
                                  version=binding['planning']['identity']['registration'],
                                  control=binding['control']['identity']['registration']),
                             binding=binding, signature=signature)
@@ -489,7 +652,9 @@ class Control:
     def _prepare(self, job, body):
         old = None
         baseline_id = body.get('baseline_id')
-        if baseline_id:
+        if baseline_id and job.binding:
+            scene,snapshot,plan=body['restored']
+        elif baseline_id:
             old = read_run(self.runs, baseline_id)
             if old.manifest.get('binding'):
                 raise ValueError('固定配置录制须从新版重跑入口检查')
@@ -512,41 +677,14 @@ class Control:
             if job.binding:
                 scenes=EditorScenes(self.scenes.userdata,job.directory/'native-inputs')
             scene = scenes.capture(body.get('scene_id'))
-            site = self.city
-            if scene.map_path.name.startswith('site_'):
-                if not job.binding:
-                    raise ValueError('业务地图需要固定主车配置和新版准备入口')
-                site = SiteMap.for_scene(self.state, scene.map_path)
-            elif digest_file(scene.map_path) != self.city.bundle.xodr_sha256:
-                raise ValueError(f'{scene.name} 引用的地图与腾讯城区规划路网不匹配')
-            task = scene_task(scene, site, yaml.safe_load(self.vehicle.read_text()),
-                              goal_wgs84=body.get('goal_wgs84'))
-            snapshot = dict(self.resources(site), **task, scene_digest=scene.digest, scene_name=scene.name,
-                            map_name='腾讯城区' if site is self.city else site.name,
-                            scene_id=scene.scene_id, **traffic_inputs(scene))
-            if hasattr(self,'map_store'):
-                from business_elements import freeze
-                config=freeze(self.map_store,scene.scene_id,site,snapshot['scene_objects'])
-                if config and not job.binding:
-                    raise ValueError('业务场景需要新版准备入口')
-                snapshot.update(config)
-            if job.binding:
-                from adapter.editable_world import schedule,STATIC
-                snapshot['barriers']=schedule(job.binding.get('barriers',[]))
-                from start_area import initial_barriers
-                initial=initial_barriers(snapshot)
-                if initial:
-                    from start_area import check_actors,footprint
-                    from adapter.editable_world import box
-                    shape=yaml.safe_load(self.vehicle.read_text())['envelope_m']
-                    check_actors(footprint(snapshot['start_pose'],shape),initial)
-                    for n,obj in enumerate(initial):
-                        check_actors(box(obj),initial[:n])
-                native={obj['id'] for obj in snapshot['scene_objects']}
-                if any(STATIC+item['command']['id'] in native for item in snapshot['barriers']):
-                    raise ValueError('路障与原生静物编号冲突')
+            pilot_args={'pilot_row':body['pilot_row']} if body.get('mode')=='pilot' else {}
+            if body.get('mode')=='formal':
+                pilot_args={'formal_row':body['formal_row']}
+            snapshot = self._scene_snapshot(scene, job.binding, body.get('goal_wgs84'), **pilot_args)
+            if body.get('checked_digest') is not None and body['checked_digest'] != digest([job.binding, snapshot]):
+                raise ValueError('场景、地图或配置与导航确认时不一致，请重新检查')
         timed_inputs(snapshot, 50)
-        selected = (dict(selected_version=old.manifest['version']['id'],
+        selected = {} if job.binding else (dict(selected_version=old.manifest['version']['id'],
                          selected_control=old.manifest['control']['id']) if old else self.selected_pair())
         version = verify(self.state/'modules', body.get('version') or selected.get('selected_version'))
         control = verify(self.state/'modules', body.get('control') or selected.get('selected_control'))
@@ -568,8 +706,25 @@ class Control:
             job.manifest['binding'] = job.binding
             job.manifest['recording'] = body['recording']
             job.manifest['mode'] = body.get('mode')
+            if snapshot.get('first_case'):
+                from first_cases import run_config
+                job.manifest['q18']=run_config(job.manifest)
+            elif body.get('mode')=='platform_check':
+                raise ValueError('平台首测仅允许已核验的 A/B/C 预设')
+            if body.get('campaign'):
+                job.manifest['campaign'] = body['campaign']
+            if body.get('mode')=='pilot':
+                from pilot import verify_run
+                job.manifest['pilot'],_=verify_run(self.state,job.manifest)
+            if body.get('mode')=='formal':
+                from formal import verify_run
+                job.manifest['formal'],_=verify_run(self.state,job.manifest)
             archive=self.scenes if job.manifest['record'] else EditorScenes(self.scenes.userdata,job.directory/'inputs')
-            scene=archive.seal(scene,snapshot,job.binding)
+            if baseline_id:
+                job.manifest['rerun']=plan
+                scene=archive.reseal(scene,snapshot,job.binding)
+            else:
+                scene=archive.seal(scene,snapshot,job.binding)
             snapshot.update(native_scene_digest=snapshot['scene_digest'],scene_digest=scene.digest)
         if job.cancelled:
             raise ValueError('导航加载已取消')
@@ -604,6 +759,8 @@ class Control:
                 raise ValueError('请求尚未准备好或已取消')
             if self.active_token:
                 raise ValueError('请先结束当前运行')
+            if getattr(self,'dispatching',None) and not job.manifest.get('campaign'):
+                raise ValueError('请先等待本批分派结束')
             if job.binding:
                 check_prepared(self, job)
                 self.modules.claim(job.manifest)
@@ -631,9 +788,12 @@ class Control:
         return RuntimeDiagnostics(self.state, self.coordinator, job.manifest)
 
     def _drive(self, job):
+        marker = None
         try:
             if job.cancelled:
                 return
+            if job.manifest.get('recording') in ('auto','locked'):
+                marker = retention.begin(self.runs,job.token)
             try:
                 job.diagnostics = self.diagnostics_for(job)
                 job.diagnostics.start()
@@ -645,6 +805,7 @@ class Control:
             if job.binding and not job.cancelled:
                 self.modules.check_owner(job.token)
                 receipts = check_receipts(job)
+                job.sdk_members = {role:r['identity'] for role,r in receipts.items()}
                 folder = self.runs if job.manifest['record'] else job.directory/'work'
                 (folder/job.token/'sdk-members.json').write_text(json.dumps(receipts))
             while not job.cancelled:
@@ -685,12 +846,21 @@ class Control:
             if job.diagnostics is not None:
                 try:
                     job.diagnostics.close()
+                    job.diagnostics_error = getattr(job.diagnostics,'error','') or job.diagnostics_error
                 except Exception as exc:
                     job.diagnostics_error = f'模块诊断关闭失败：{exc}'
             # A delayed stop from this job must finish before a new job may load.
             with job.interrupt_lock, self.lock:
-                last = self.latest(job)
-                if last.get('status') == 'complete':
+                try:
+                    last = self.latest(job)
+                    if not isinstance(last,dict):
+                        raise ValueError('实况末帧格式无效')
+                except (OSError,ValueError) as exc:
+                    last = {}
+                    job.diagnostics_error = f'读取实况末帧失败：{exc}'
+                if job.manifest.get('mode')=='formal' and job.error:
+                    job.phase = 'failed'
+                elif last.get('status') == 'complete':
                     job.phase, job.error = 'complete', ''
                 elif job.cancelled or (last.get('status') == 'interrupted' and not job.error):
                     job.phase = 'interrupted'
@@ -703,7 +873,13 @@ class Control:
                     except (OSError, ValueError, sqlite3.Error) as exc:
                         job.phase = 'failed'
                         job.error = (job.error+' 调度恢复失败，禁止继续发车。'+str(exc)).strip()
-                self.play_error = job.error or None
+                if marker:
+                    try:
+                        retention.end(marker,self.runs/job.token,job.error or job.diagnostics_error)
+                        retention.clean(self.runs)
+                    except Exception as exc:
+                        job.diagnostics_error = f'录制留存检查失败：{exc}'
+                self.play_error = job.error or job.diagnostics_error or None
                 self.active_token = None
                 job.completed.set()
 
@@ -757,7 +933,7 @@ class Control:
             job.resumed.set()
         return dict(token=token, phase='running')
 
-    def stop(self, body):
+    def stop(self, body, *, releasing=False):
         token = request_token(body.get('token'))
         with self.lock:
             job = self.sessions.get(token)
@@ -767,6 +943,22 @@ class Control:
             if job is None or job.completed.is_set():
                 return dict(token=token, code=0)
             phase = job.cancel_phase or job.phase
+            if (not releasing and body.get('manual') is True and not job.cancelled
+                    and self.active_token==token and not (job.error or job.step_error or job.diagnostics_error)
+                    and phase in ('running','paused','pausing','continuing','stepping')
+                    and job.manifest.get('q18') and job.manifest.get('mode')=='platform_check'):
+                from adapter.q18_timing import stop_receipt
+                from history import _save
+                try:
+                    latest=self.latest(job)
+                    if latest.get('status')=='recording':
+                        packet=latest.get('packet') or {}
+                        receipt=stop_receipt(job.manifest,packet.get('frame'))
+                        if receipt:
+                            _save(job.directory/'q18-stop.json',receipt)
+                except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+                    # 取证失败不能阻止原生停止。无回执时 SDK 仍按中断收尾。
+                    job.diagnostics_error=f'手动首测停止回执缺失：{exc}'
             job.cancel_phase = phase
             job.cancelled = True
             job.resumed.set()
@@ -793,7 +985,7 @@ class Control:
 
     def release(self, body):
         token = request_token(body.get('token'))
-        self.stop(body)
+        self.stop(body,releasing=True)
         with self.lock:
             job = self.sessions.pop(token, None)
             if job and job.directory.exists():
@@ -815,11 +1007,15 @@ class Control:
             phase = job.phase
             phase = {'ready':'loading','preparing':'loading','pausing':'running','continuing':'paused'}.get(phase, phase)
             if packet:
-                packet['native'] = self.replay_map(job.manifest['snapshot']['bundle_id']).frame(packet)
+                view = self.replay_map(job.manifest['snapshot']['bundle_id'])
+                packet['native'] = view.frame(packet)
+                view_messages.project(packet,job.manifest,view)
             record = dict(job.manifest, run_id=token, status=latest.get('status', 'recording'),
-                          locked=job.manifest.get('recording')=='locked',
+                          locked=job.manifest.get('recording')=='locked', sdk_members=job.sdk_members,
                           outcome=latest.get('outcome', {}), frame_count=latest.get('count', 0),
                           first_ms=0 if packet else None, last_ms=packet['sample_ms'] if packet else None)
+            if latest and job.manifest.get('recording') in ('auto','locked') and (self.runs/token/'manifest.json').exists():
+                record.update(retention.state(read_run(self.runs,token)))
             return dict(phase=phase, record=record if latest else None, packet=packet, error=job.error or None,
                         interventions=latest.get('interventions',[]),
                         previews=list(job.previews.values()),saved_tuning=list(job.saved_tuning),step_error=job.step_error)
@@ -861,6 +1057,11 @@ class Control:
             return self.config(query.get('bundle_id',[None])[0], query.get('roads') != ['0'])
         if path == '/api/runs':
             return dict(runs=list_runs(self.runs), error=self.play_error)
+        if path == '/api/v2/retention':
+            return retention.settings(self.runs)
+        if path == '/api/v2/compare':
+            from comparison import review
+            return review(self.recorded_run(query['baseline'][0]),self.recorded_run(query['candidate'][0]),query)
         if path == '/api/compare':
             from history import compare_runs
             baseline = self.recorded_run(query['baseline'][0])
@@ -871,6 +1072,12 @@ class Control:
         evidence = re.fullmatch(r'/api/v2/runs/([\w-]+)', path)
         if evidence:
             run = self.recorded_run(evidence[1])
+            if query.get('markers') == ['1']:
+                from runtime_diagnostics import replay_markers
+                return dict(markers=replay_markers(run))
+            if query.get('analysis') == ['1']:
+                from runtime_diagnostics import analysis_page
+                return analysis_page(run,int(query['start'][0]),int(query['end'][0]))
             if 'channel' in query:
                 return run.channel(query['channel'][0],float(query['start'][0]),float(query['end'][0]))
             return dict(run=run.listing(),events=run.events,evidence=run.audit())
@@ -880,10 +1087,12 @@ class Control:
             if not match[2]:
                 return run.summary()
             stamp = query['sim_ms'][0]
-            result = run.at(None if stamp == 'latest' else float(stamp))
+            result = run.at(None if stamp == 'latest' else float(stamp), observed=query.get('native') == ['1'])
             result.update(run_status=run.status, outcome=run.outcome)
             if query.get('native') == ['1']:
-                result['native'] = self.replay_map(run.manifest['snapshot']['bundle_id']).frame(result)
+                view = self.replay_map(run.manifest['snapshot']['bundle_id'])
+                result['native'] = view.frame(result)
+                view_messages.project(result,run.manifest,view,run)
             return result
         raise KeyError(path)
 
@@ -927,8 +1136,12 @@ class Handler(BaseHTTPRequestHandler):
             if action:
                 self.reply(200,self.server.control.world_action(action[1],body))
                 return
+            from batch_api import request as batch_request
             method = {'/api/prepare': self.server.control.prepare,
+                      '/api/v2/batches': lambda data: batch_request(self.server.control,data),
+                      '/api/v2/retention': lambda data: retention.change(self.server.control.runs,data),
                       '/api/v2/prepare': self.server.control.prepare_v2,
+                      '/api/v2/rerun/check': self.server.control.rerun_check,
                       '/api/v2/native': self.server.control.native_session,
                       '/api/v2/modules': self.server.control.module_config,
                       '/api/v2/maps': self.server.control.map_config,
@@ -955,6 +1168,20 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400, dict(error=str(error)))
 
 
+class DesktopServer(ThreadingHTTPServer):
+    next_check = 0
+
+    def service_actions(self):
+        # A desktop can stay open past the expiry date without another drive.
+        if time.monotonic() < self.next_check or self.control.active_token:
+            return
+        self.next_check = time.monotonic()+3600
+        try:
+            retention.clean(self.control.runs)
+        except (OSError,sqlite3.Error,ValueError,TypeError) as exc:
+            self.control.play_error = f'录制留存检查失败：{exc}'
+
+
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser()
@@ -963,6 +1190,6 @@ if __name__ == '__main__':
     parser.add_argument('--coordinator', default='http://127.0.0.1:8302')
     parser.add_argument('--port', type=int, default=8786)
     args = parser.parse_args()
-    with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as server:
+    with DesktopServer(('127.0.0.1', args.port), Handler) as server:
         server.control = Control(root, args.state.resolve(), args.data.resolve(), args.coordinator)
         server.serve_forever()

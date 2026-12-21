@@ -6,6 +6,7 @@ import sqlite3
 import time
 import fcntl
 import zlib
+from recording_storage import open_binary
 
 
 def encode(value):
@@ -49,6 +50,7 @@ GROUPS = {
     'weather': ('weather',),
     'navigation': ('navigation','manual_requests','tuning','fixed_inputs'),
     'control': ('control','tracker_reason'),
+    'decision': ('outputs','constraints'),
     'plan': ('trajectory','plan_ms','target_speed','plan_speed','plan_valid','plan_status'),
 }
 
@@ -142,16 +144,19 @@ class Diagnostics:
         self.lock = self.marker.open('xb')
         fcntl.flock(self.lock,fcntl.LOCK_EX)
 
-    def append(self, packet, stamp=None):
+    def append(self, packet, stamp=None, received_ns=None):
         if self.failed:
             return
-        self.pending.append((stamp,dict(packet=packet,monotonic_ns=time.monotonic_ns())))
+        self.pending.append((stamp,dict(packet=packet,monotonic_ns=time.monotonic_ns() if received_ns is None else received_ns)))
         try:
             if not self.writer:
                 if not (self.path/'manifest.json').is_file():
                     return
                 self.db = sqlite3.connect((self.path/'history.db').as_uri()+'?mode=rw', uri=True,
                                           check_same_thread=False)
+                if getattr(self,'queued',False):
+                    self.db.execute('PRAGMA busy_timeout=60000')
+                    self.db.execute('PRAGMA synchronous=FULL')
                 self.writer = Writer(self.path,'diagnostics')
                 directory = os.open(self.path,os.O_DIRECTORY)
                 try:
@@ -193,7 +198,7 @@ def read(path, db, block, t, only=None):
     data = {}
     gaps = {name:'通道索引缺失' for name in expected_entries.keys()-{e[0] for e in entries}}
     try:
-        with (path/(stream+'.blocks')).open('rb') as file:
+        with open_binary(path,stream+'.blocks') as file:
             for entry in entries:
                 name, _, source, sample, expires, quality, offset, size, expected = entry
                 if checksum(encode(entry)) != expected_entries.get(name):

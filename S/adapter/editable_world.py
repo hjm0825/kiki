@@ -6,6 +6,7 @@ from .adapter_core import convex_polygons_distance, oriented_box_corners
 from . import script_actor
 
 
+CHANNELS = ('perception','weather')
 STATIC = 1 << 30
 POSE = ('x','y','yaw')
 SIZE = ('length','width','height')
@@ -16,6 +17,9 @@ def object_id(cmd):
 
 
 def validate(command):
+    if isinstance(command,dict) and command.get('op')=='weather':
+        from .weather import validate_action
+        return validate_action(command)
     if isinstance(command,dict) and command.get('op')=='perception':
         from .sensor_config import fault
         return fault(command)
@@ -50,7 +54,7 @@ def schedule(entries):
         if type(t) is not int or t<0 or t%50:
             raise ValueError('路障时刻须在 50 ms 仿真步上')
         validate(entry['command'])
-        if 'kind' in entry['command'] or entry['command']['op']=='perception':
+        if 'kind' in entry['command'] or entry['command']['op'] in CHANNELS:
             raise ValueError('临时脚本请使用事件或人工操作，不可写入固定路障列表')
     return sorted(entries,key=lambda item:item['at_ms'])
 
@@ -208,7 +212,8 @@ def engine(program):
     if not program:
         return None
     from .scene_events import Engine
-    return Engine(**program,validate_command=validate)
+    regular={k:v for k,v in program.items() if k!='formal_obstacle'}
+    return Engine(**regular,validate_command=validate)
 
 
 def revise(runner,patch):
@@ -222,6 +227,7 @@ def revise(runner,patch):
     updated=engine(dict(events={**runner.events,**patch},elements=runner.elements,
                         baseline=runner.baseline))
     updated.last=runner.last
+    updated.weather_event=runner.weather_event
     updated.history=runner.history
     updated.count.update(runner.count)
     updated.active=runner.active
@@ -229,10 +235,11 @@ def revise(runner,patch):
     updated.done=runner.done
     updated.latched=runner.latched-patch.keys()
     updated.since={k:v for k,v in runner.since.items() if k[0] not in patch}
+    updated.clearances={k:v for k,v in runner.clearances.items() if k[0] not in patch}
     return updated
 
 
-def event_step(runner,ms,state,traffic,manual,dispatch,permits):
+def event_step(runner,ms,state,traffic,manual,dispatch,permits,results,dispatch_ms):
     if not runner:
         return []
     actors={obj['id']:obj for obj in traffic}
@@ -240,8 +247,32 @@ def event_step(runner,ms,state,traffic,manual,dispatch,permits):
     def send(uid,cmd):
         event='/'.join(map(str,uid))
         receipt=dispatch(event,cmd)
-        return dict(error=receipt['error'],effective_ms=receipt['effective_ms'],completed_ms=receipt['effective_ms'])
-    return runner.step(ms,actors,send,[e['trigger'] for e in manual if 'trigger' in e],permit=permits.tick)
+        ramp = cmd['op']=='weather' and cmd.get('duration_ms')
+        return dict(error=receipt['error'],effective_ms=receipt['effective_ms'],
+                    completed_ms=None if ramp else receipt['effective_ms'])
+    # A successful dispatch starts a ramp. Only reaching its endpoint satisfies wait dependencies.
+    feedback = {}
+    for record in runner.active:
+        for key,action in record['actions'].items():
+            cmd = action['command']
+            start = action['effective_ms']
+            if cmd['op']!='weather' or start is None or not cmd.get('duration_ms'):
+                continue
+            uid = (record['event'],record['occurrence'],key)
+            if runner.weather_event!='/'.join(map(str,uid)):
+                feedback[uid] = dict(error='天气渐变被新操作替代')
+            elif ms>=start+cmd['duration_ms']:
+                feedback[uid] = dict(completed_ms=ms)
+    trace = runner.step(ms,actors,send,[e['trigger'] for e in manual if 'trigger' in e],
+                        feedback=feedback,permit=permits.tick,dispatch_ms=dispatch_ms)
+    for row in results:
+        if row['command']['op']=='weather' and not row['error']:
+            runner.weather_event=row['event']
+    return trace
+
+
+def clearances(runner):
+    return {'/'.join(map(str,k)):dict(v) for k,v in runner.clearances.items()} if runner else {}
 
 
 class Owner:
@@ -249,6 +280,8 @@ class Owner:
         from .traffic_permits import Permits
         self.permits=Permits((program or {}).get('elements',{}))
         self.runner=engine(program)
+        from .formal_obstacles import create
+        self.obstacle_trigger=create(program,shape)
         self.overrides={}
         self.token,self.epoch,self.shape=token,epoch,shape
         self.live,self.planned={},{}
@@ -286,7 +319,7 @@ class Owner:
         self.live[key]=candidate
         return ''
 
-    def step(self,ms,state,traffic,manual,replies=(),publish=None,patch=None,channels=None):
+    def step(self,ms,state,traffic,manual,replies=(),publish=None,patch=None,channels=None,dispatch_ms=None):
         if (self.previous is not None and ms!=self.previous+50) or (self.previous is None and ms!=0):
             raise RuntimeError('路障世界帧时钟不连续')
         self.previous=ms
@@ -309,7 +342,7 @@ class Owner:
         def apply(origin,event):
             command=validate(event['command'])
             measured=None
-            channel=command['op']=='perception'
+            channel=command['op'] in CHANNELS
             if origin=='manual' and not channel:
                 command,measured=placement(event,state,self.shape)
             if type(event['at_ms']) is not int or not 0<=event['at_ms']<=ms:
@@ -337,6 +370,14 @@ class Owner:
             return results[-1]
         for e in self.planned.get(ms,[]):
             apply('scene',e)
+        extra={}
+        if self.obstacle_trigger:
+            if manual or traffic or patch:
+                raise RuntimeError('正式静障条件出现未声明输入')
+            proof,action=self.obstacle_trigger.step(ms,state,before,dispatch_ms)
+            extra['formal_obstacle']=proof
+            if action:
+                apply('formal',action)
         for e in manual:
             if 'trigger' not in e:
                 apply('manual',e)
@@ -344,10 +385,10 @@ class Owner:
                 raise RuntimeError('人工触发目标或代次无效')
         self.permits.begin(ms,state,replies,publish)
         trace=event_step(self.runner,ms,state,[*traffic,*before],manual,
-            lambda key,cmd:apply('event',dict(event=key,command=cmd,at_ms=ms)),self.permits)
+            lambda key,cmd:apply('event',dict(event=key,command=cmd,at_ms=ms)),self.permits,results,dispatch_ms)
         items=[script_actor.public(v) for v in self.live.values()]
-        return dict(token=self.token,epoch=self.epoch,ms=ms,results=results,entities=items,
-                    events=trace,permits=self.permits.frame,event_overrides=dict(self.overrides),
+        return dict(token=self.token,epoch=self.epoch,ms=ms,results=results,entities=items,**extra,
+                    events=trace,clearances=clearances(self.runner),permits=self.permits.frame,event_overrides=dict(self.overrides),
                     manual_triggers=[e for e in manual if 'trigger' in e],
                     script_contacts=initial_contacts,ego_contacts=hits)
 
@@ -360,12 +401,14 @@ class Receiver:
         from .traffic_permits import Permits
         self.permits=Permits((program or {}).get('elements',{}))
         self.runner=engine(program)
+        from .formal_obstacles import create
+        self.obstacle_trigger=create(program,shape)
         self.overrides={}
         self.token,self.epoch=token,epoch
         self.live={}
         self.last=-50
 
-    def accept(self,ms,packet,traffic,expected_actions=None,state=None,manual=(),patch=None):
+    def accept(self,ms,packet,traffic,expected_actions=None,state=None,manual=(),patch=None,dispatch_ms=None):
         if (not isinstance(packet,dict) or packet.get('token')!=self.token or packet.get('epoch')!=self.epoch
                 or ms!=self.last+50 or packet.get('ms')!=ms or not isinstance(packet.get('entities'),list)
                 or not isinstance(packet.get('results'),list)):
@@ -380,6 +423,20 @@ class Receiver:
             self.overrides.update(patch)
         if packet.get('event_overrides',{})!=self.overrides:
             raise RuntimeError('冻结事件修改与运行回读不一致')
+        if self.obstacle_trigger:
+            if manual or traffic or patch:
+                raise RuntimeError('正式静障条件出现未声明输入')
+            proof,action=self.obstacle_trigger.step(ms,state,before,dispatch_ms)
+            if packet.get('formal_obstacle')!=proof:
+                raise RuntimeError('正式静障触发帧或间距与 SDK 复算不符')
+            if action:
+                expected_actions=list(expected_actions or [])
+                expected_actions.append(('formal',action['event'],ms,action['command']))
+                replies=[r for r in packet['results'] if r['origin']=='formal']
+                if len(replies)!=1 or replies[0].get('target_created_ms')!=action['target_created_ms']:
+                    raise RuntimeError('正式动作代次或回执数不符')
+        elif 'formal_obstacle' in packet or any(r['origin']=='formal' for r in packet['results']):
+            raise RuntimeError('未声明的正式静障动作')
         permits=packet.get('permits',{})
         if self.permits.zones:
             replies=permits.get('replies',[])
@@ -395,7 +452,9 @@ class Receiver:
                     raise RuntimeError('事件动作与下发清单不符')
                 expected_actions.append(('event',key,ms,cmd))
                 return reply
-            trace=event_step(self.runner,ms,state,[*traffic,*before],manual,check,self.permits)
+            trace=event_step(self.runner,ms,state,[*traffic,*before],manual,check,self.permits,packet['results'],dispatch_ms)
+            if packet.get('clearances',{})!=clearances(self.runner):
+                raise RuntimeError('清障接近、停稳或等待计时与实测帧不符')
             if packet.get('events')!=trace or next(pending,None):
                 raise RuntimeError('事件条件、动作或反馈记录不一致')
         if self.permits.zones:
@@ -420,7 +479,7 @@ class Receiver:
         manual_targets={e['event']:e.get('target_created_ms') for e in manual}
         for reply in packet['results']:
             cmd=validate(reply['command'])
-            key=cmd['op'] if cmd['op']=='perception' else object_id(cmd)
+            key=cmd['op'] if cmd['op'] in CHANNELS else object_id(cmd)
             if (reply['scene_epoch']!=self.epoch or reply['dispatch_ms']!=ms or
                     reply['effective_ms']!=(None if reply['error'] else ms)):
                 raise RuntimeError('路障动作时间错误')
@@ -428,9 +487,9 @@ class Receiver:
                 if ms==0 and reply['origin']=='scene' and cmd['op']=='add':
                     raise RuntimeError(f"初始路障 {cmd['id']} 未生效：{reply['error']}")
                 continue
-            if cmd['op']=='perception':
+            if cmd['op'] in CHANNELS:
                 if key in changed:
-                    raise RuntimeError('同一步重复应用感知干预')
+                    raise RuntimeError('同一步重复应用通道干预')
                 changed.add(key)
                 continue
             if (key not in expected)!=(cmd['op']=='add') or key in changed:

@@ -57,6 +57,7 @@ window.t100Workspace = (() => {
     if(!playerVisible||!scene?.cameraTop||!view||cameraHost===view)return
     releaseCamera?.();resizeObserver?.disconnect();cameraHost=view
     releaseCamera=bindCamera(view,scene,gesture=>{
+      if(gesture.dx||gesture.dy||gesture.scale&&window.t100Layers.mode()==='route')window.t100Layers.free()
       if(scene.curCamera!==scene.cameraTop)scene.change2TopCamera()
       scene.cameraFollowPlanner=false
       const cam=scene.cameraTop
@@ -66,15 +67,19 @@ window.t100Workspace = (() => {
         scene.zoomCameraTop(scene.topSceneZoomFactor)
       }
       cam.updateMatrixWorld(true);scene.renderScene()
+      window.t100Layers.redraw()
     })
     resizeObserver=new ResizeObserver(()=>{
       if(view.clientWidth&&view.clientHeight)native().player.resize(view.clientWidth,view.clientHeight)
+      window.t100Layers.redraw()
     })
     resizeObserver.observe(view)
   }
   function mode(active){
     playerVisible=active
     if(active){connectCamera();return}
+    window.t100Analysis.close()
+    window.t100Layers.close()
     releaseCamera?.();releaseCamera=null;resizeObserver?.disconnect();cameraHost=null
     latest=null;showWeather();closeStates();window.t100Events.closeTrace();window.t100Intervention.close()
   }
@@ -114,9 +119,15 @@ window.t100Workspace = (() => {
     else rows.push(['目标点 · 地图坐标',o.goalLocal.slice(0,2).map(v=>fmt(v,'m')).join(', ')])
     if(o.reason)rows.push(['控制状态',String(o.reason).includes('cross-track error exceeds')?
       '横向偏差超过 0.5 m，保护制动':o.reason])
+    if(o.id==='ego'&&record?.binding){
+      for(const [role,label] of [['planning','规划'],['control','控制']]){
+        const selected=record.binding[role].identity.version,actual=record.sdk_members?.[role]
+        rows.push([label+' · 选定 / SDK 回执',selected+' / '+(actual?.version||'缺少回执')])
+      }
+    }
     if(o.id==='ego'&&f.weather){
       const w=f.weather,v=w.current?.values
-      rows.push(['天气来源',w.current?.source||'未知 · '+w.native.quality],
+      rows.push(['天气来源',w.override?'S 模拟 · '+w.override.effective_ms+' ms 起':w.current?.source||'未知 · '+w.native.quality],
         ['原生降雨',fmt(w.native.values?.rain_mmh,'mm/h')+' · '+w.native.quality],
         ['当前降雨',fmt(v?.rain_mmh,'mm/h')],['能见度',fmt(v?.visibility_m,'m')],
         ['附着推算',fmt(w.current?.mu,'')+' · 未标定'],
@@ -143,7 +154,7 @@ window.t100Workspace = (() => {
       layer.id='t100-weather-view'
       layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2'
       const tag=element('span')
-      tag.style.cssText='position:absolute;top:34px;left:10px;background:#102331db;color:#def;padding:5px 8px;font-size:12px'
+      tag.style.cssText='position:absolute;left:18px;background:#102331db;color:#def;padding:5px 8px;font-size:12px'
       layer.append(tag);view.append(layer)
     }
     const wet=w.current?.rain_intensity||0,fog=v?.visibility_m>0?Math.min(.45,30/v.visibility_m):0
@@ -151,15 +162,17 @@ window.t100Workspace = (() => {
     const tint='rgba(210,225,240,'+fog+')'
     layer.style.background='linear-gradient('+tint+','+tint+'),repeating-linear-gradient(112deg,transparent 0 13px,rgba(158,201,239,'+
       (.2*wet)+') 13px 14px),rgba(9,25,47,'+dim+')'
-    layer.firstChild.textContent='S 二维示意 · '+(v?fmt(v.rain_mmh,'mm/h')+' · '+fmt(v.visibility_m,'m'):'天气未知')+' · 原生渲染无回执'
+    layer.firstChild.textContent='S 二维示意 · '+(w.override?'S 模拟天气 · ':'原生读回 · ')+(v?fmt(v.rain_mmh,'mm/h')+' · '+fmt(v.visibility_m,'m'):'天气未知')+' · 原生渲染无回执'
   }
   function frame(packet,record,trigger){
     latest={packet,record,trigger};connectCamera();displayStates()
+    window.t100Layers.frame(packet,record)
     showWeather(packet.frame?.weather)
     window.t100Events.frame(packet,record,trigger)
+    window.t100Analysis.frame(packet,record,api)
   }
 
-  let pickSession=null
+  let pickSession=null,opening=null
   function currentGoal(scene){
     const ego=scene.sceneParser?.planners?.[0],route=ego?.route||scene.sceneParser?.routesMap?.get(String(ego?.routeId))
     const pts=route?.endPosArr?.length?route.endPosArr:ego?.endPosArr
@@ -172,34 +185,128 @@ window.t100Workspace = (() => {
     return geo(pair)?pair:null
   }
   function cancelPick(){
+    opening=null
     const s=pickSession
     if(!s)return
     pickSession=null;s.handlers.abort();s.panel.remove()
     s.scene.scene.remove(s.marker);s.marker.geometry.dispose();s.marker.material.dispose();s.scene.renderScene()
     stage()?.classList.remove('t100-picking')
   }
+  function navigationSummary(info){
+    const dl=element('dl')
+    const add=(name,value)=>dl.append(element('dt','',name),element('dd','',value??'未核实'))
+    const modes={ideal:'理想感知',truth:'全局真值 · 调试',simulated:'模拟感知',real:'真实感知 · 未接入'}
+    add('场景',info.name)
+    add('主车','T100 · '+info.ego)
+    add('规划 / 控制',[info.selected.planning,info.selected.control].map(x=>x||'未选择').join(' / '))
+    add('感知',modes[info.mode])
+    add('地图',info.map_name)
+    add('地图版本',info.bundle)
+    add('业务修订',info.business_revision===0?'无覆盖':info.business_revision)
+    if(info.enabled!=null){
+      add('已启用事件',info.enabled+' 个场景 · '+info.traffic_events+' 个原生 · '+info.barriers+' 个路障')
+    }
+    const w=info.weather,n=info.native_initial
+    const names={cloudy:'多云',free:'晴',overcast:'阴',rain:'雨',snow:'雪',dry:'无降水'}
+    const original=n?[names[n.cloud]||n.cloud,names[n.precipitation]||n.precipitation,
+      n.visibility?'能见度 '+Number(n.visibility)+' m':''].filter(Boolean).join(' · '):''
+    add('初始天气',w?w.rain_mmh+' mm/h · 能见度 '+w.visibility_m+' m · '+w.sun_lux+' lx':
+      original||'原生文件未明确初值')
+    if(info.environment)add('天气文件',info.environment)
+    return dl
+  }
   async function pickGoal(){
-    if(pickSession){cancelPick();return}
+    if(pickSession||opening){cancelPick();return}
     if(desktop().nav)return
-    await finishWaypoints(editor())
-    await window.t100Navigation?.editForGoal?.()
+    const ticket=opening={}
+    try{
+      await finishWaypoints(editor())
+      if(opening!==ticket)return
+      await window.t100Navigation.editForGoal()
+      if(opening!==ticket)return
+    }finally{if(opening===ticket)opening=null}
     const scene=editor(),sim=store()?.state.scenario
     if(!sim?.currentScenario?.id||!scene?.sceneParser?.planners?.length)throw Error('请先打开包含自车的场景')
     const marker=native().goalMarker(),panel=element('section','t100-workspace-popover t100-goal-panel')
     marker.renderOrder=310;marker.visible=false;scene.scene.add(marker)
-    const title=element('strong','','导航目标'),hint=element('p'),label=element('label'),record=element('input')
-    record.type='checkbox';record.id='t100-record';label.append(record,'录制本次导航')
+    // Keep the dot legible at city scale and at lane scale, without changing the pick.
+    marker.onBeforeRender=(_renderer,_scene,camera)=>{
+      const depth=-marker.position.clone().applyMatrix4(camera.matrixWorldInverse).z
+      const height=2*(camera.isPerspectiveCamera?depth:1)/camera.projectionMatrix.elements[5]
+      if(height>0&&scene.wrapper.clientHeight){
+        marker.scale.setScalar(5*height/(marker.geometry.parameters.radius*scene.wrapper.clientHeight))
+        marker.updateMatrixWorld(true)
+      }
+    }
+    const title=element('strong','','导航目标'),hint=element('p'),label=element('label','','录制方式')
+    const record=element('select'),details=element('details'),check=element('div','t100-check')
+    const summary=element('summary','','本次运行配置')
+    details.append(summary)
+    check.setAttribute('role','status')
+    for(const [id,name] of [['auto','自动录制'],['locked','录制并锁定'],['off','不录制']])
+      record.add(new Option(name,id))
+    record.id='t100-record';label.append(record)
+    // Electron may keep keyboard focus on the toolbar when opening a native select.
+    record.onpointerdown=()=>record.focus()
     const s={scene,sceneId:sim.currentScenario.id,panel,marker,goal:null,handlers:new AbortController()}
     const confirm=button('t100-confirm-goal','确认导航','确认导航',async()=>{
-      if(s!==pickSession||!s.goal)return
-      const options={goal_wgs84:s.goal.slice(),record:record.checked}
+      if(s!==pickSession||!s.goal||!s.check||confirm.disabled)return
+      if(sim.isDirty)return inspect()
+      const options={goal_wgs84:s.goal.slice(),recording:record.value,check:s.check}
       cancelPick();await window.t100Navigation.start(options)
     })
     const cancel=button('t100-cancel-goal','取消','取消',cancelPick)
-    const actions=element('div','t100-goal-actions');actions.append(cancel,confirm)
-    panel.append(title,hint,label,actions);pickSession=s;stage().append(panel);stage().classList.add('t100-picking')
+    const retry=button('t100-recheck','重新检查','重新检查',inspect)
+    const actions=element('div','t100-goal-actions');actions.append(retry,cancel,confirm)
+    panel.append(title,hint,label,details,check,actions)
+    pickSession=s;stage().append(panel);stage().classList.add('t100-picking')
+    let generation=0
+    async function inspect(){
+      const seq=++generation
+      s.check=null;confirm.disabled=true
+      details.replaceChildren(summary)
+      check.classList.remove('blocked')
+      check.textContent='正在核对场景与主车…'
+      if(sim.isDirty){
+        const save=button('t100-save-now','保存并检查','保存并检查',async()=>{
+          save.disabled=true
+          try{await store().dispatch('scenario/saveScenario')}
+          finally{if(s===pickSession)await inspect()}
+        })
+        check.replaceChildren('场景尚未保存 ',save)
+        return
+      }
+      if(!s.goal){check.textContent='选点后自动检查';return}
+      try{
+        const result=await window.t100Navigation.checkNavigation(s.sceneId,s.goal)
+        if(s!==pickSession||seq!==generation)return
+        details.append(navigationSummary(result.summary))
+        check.replaceChildren()
+        if(result.issues.length){
+          check.classList.add('blocked')
+          const targets={planning:'规划',control:'控制',ego:'主车配置',scene:'场景',events:'事件',elements:'业务元素'}
+          result.issues.forEach((issue,i)=>{
+            const text=[targets[issue.target],issue.key,issue.error].filter(Boolean).join(' · ')
+            const link=button('t100-issue-'+i,'定位 '+text,text,()=>{
+              if(s!==pickSession||seq!==generation)return
+              cancelPick()
+              return window.t100Navigation.locateIssue(result.scene_id,issue)
+            })
+            link.dataset.target=issue.target;check.append(link)
+          })
+        }else if(result.checked_digest){
+          const first=result.summary.first_case
+          if(first){record.value='locked';record.disabled=true}
+          check.textContent=first?'首测 '+first+' · 真实路界核验 · 独立授权未通过':'自动检查通过'
+          s.check=result;confirm.disabled=false
+        }else throw Error('缺少检查结果，请重新检查')
+      }catch(e){
+        if(s!==pickSession||seq!==generation)return
+        check.textContent=e.message;check.classList.add('blocked')
+      }
+    }
     function update(goal,pos){
-      s.goal=goal;confirm.disabled=!goal;marker.visible=!!goal
+      s.goal=goal;marker.visible=!!goal;inspect()
       if(goal){
         const xyz=pos?[pos.x,pos.y,pos.z]:scene.ct.lonlat2xyz(goal[0],goal[1],0)
         marker.position.set(xyz[0],xyz[1],xyz[2]+.35)
@@ -225,7 +332,9 @@ window.t100Workspace = (() => {
     for(const event of ['mousedown','mouseup','click','dblclick'])input.addEventListener(event,e=>{
       if(e.button===0){e.stopImmediatePropagation();e.preventDefault()}
     },opts)
-    window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPick()},opts)
+    window.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&e.target!==record&&!document.querySelector('dialog[open],.el-message-box'))cancelPick()
+    },opts)
   }
   const routeTypes=new Set(['planner','car','moto','bike','pedestrian','animal','machine'])
   // The native editor also considers measurement a route. Only these curves
@@ -366,7 +475,7 @@ window.t100Workspace = (() => {
     document.body.classList.toggle('t100-archive',d.active)
     install()
     const range=document.querySelector('#t100-native-seek'),speed=document.querySelector('#t100-native-speed')
-    if(range){range.max=d.max??0;range.value=d.time??0}
+    if(range){range.min=d.min??0;range.max=d.max??0;range.value=d.time??0}
     if(speed)speed.value=String(d.speed??1)
   })
   document.addEventListener('click',async e=>{
@@ -476,8 +585,12 @@ window.t100Workspace = (() => {
     const host=document.querySelector('#t100-step-controls')
     if(!host)return
     const nav=window.t100Navigation,f=nav?.current()?.frame,n=f?.navigation
-    host.hidden=!n||!['running','paused'].includes(phase)||!!historyTime
+    host.hidden=nav?.reviewing()||!n||!['running','paused'].includes(phase)||!!historyTime
     if(host.hidden)return
+    const lock=host.querySelector('#t100-run-lock'),record=nav.record()
+    lock.hidden=!record?.record
+    lock.disabled=!!record?.locked
+    lock.textContent=record?.locked?'已锁定':'锁定录制'
     const btn=host.querySelector('#t100-nav-pause')
     const paused=n.requested?.op==='pause'
     btn.textContent=paused?'继续导航':'暂停导航'
@@ -503,6 +616,7 @@ window.t100Workspace = (() => {
     add(host,'t100-nav-pause','暂停导航',()=>nav().intervene({
       navigation:nav().current().frame.navigation.requested?.op==='pause'?'continue':'pause'}))
     add(host,'t100-intervene','运行干预',window.t100Intervention.open)
+    add(host,'t100-run-lock','锁定录制',()=>nav().lock())
     add(options,'t100-temporary-edit','临时交通',temporaryTraffic)
     add(options,'t100-single-step','单步',()=>nav().intervene({steps:1}))
     const amount=element('input'),unit=element('select')
@@ -527,7 +641,7 @@ window.t100Workspace = (() => {
     speed.id='t100-native-speed';speed.setAttribute('aria-label','回看倍速')
     for(const v of [.25,.5,1,2,4])speed.add(new Option(v+'×',v))
     speed.value='1';speed.onchange=()=>window.t100HistoryPlayback?.speed(Number(speed.value))
-    if(historyTime){range.max=historyTime.max??0;range.value=historyTime.time??0;speed.value=String(historyTime.speed??1)}
+    if(historyTime){range.min=historyTime.min??0;range.max=historyTime.max??0;range.value=historyTime.time??0;speed.value=String(historyTime.speed??1)}
     panel.append(range,speed)
   }
   function install(){
@@ -536,10 +650,11 @@ window.t100Workspace = (() => {
     main.classList.toggle('t100-chart-open',!!main.querySelector('.chart-bar .module-chart'))
     const play=document.querySelector('#shortcut-play')
     if(play&&!document.querySelector('#t100-nav-goal')){
-      const btn=play.cloneNode(true);btn.id='t100-nav-goal';btn.title='发点导航';btn.disabled=false
+      const btn=play.cloneNode(true);btn.id='t100-nav-goal';btn.title='导航';btn.disabled=false
+      btn.setAttribute('aria-label','导航')
       btn.classList.remove('button-active')
       const [icon,label]=btn.children
-      icon.replaceChildren(element('span','t100-pin'));label.textContent='发点导航'
+      icon.replaceChildren(element('span','t100-pin'));label.textContent='导航'
       btn.onclick=()=>pickGoal().catch(notice);play.after(btn)
     }
     const toolbar=view.querySelector('.map-interaction')
@@ -576,11 +691,12 @@ window.t100Workspace = (() => {
     }
     historyControls(document.querySelector('.player-controls-panel'))
     stepControls(document.querySelector('.player-controls-panel'))
-    if(pickSession&&store()?.state.scenario.currentScenario?.id!==pickSession.sceneId)cancelPick()
+    if(pickSession&&(store()?.state.scenario.currentScenario?.id!==pickSession.sceneId||
+       store()?.state.scenario.status!=='modifying'||desktop().history||playerVisible))cancelPick()
     syncFlag()
     connectCamera()
   }
   const observer=new MutationObserver(install)
   observer.observe(document.body,{childList:true,subtree:true});install()
-  return {mode,frame,bindCamera}
+  return {mode,frame,bindCamera,cancelPick}
 })()

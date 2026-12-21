@@ -103,6 +103,22 @@ def test_cancel_reset(api, job, monkeypatch):
     assert job.phase == 'interrupted' and api.modules.selected()['selected_scheme_id'] == 1
 
 
+@pytest.mark.parametrize('receipt', [[], None, {'identity':{'version':'P9.0.0'}}])
+def test_bad_reset_stops_before_resume(api, job, monkeypatch, receipt):
+    monkeypatch.setattr(control, 'check_prepared', lambda *a: None)
+    calls = []
+    job.binding['planning']['identity'] = dict(version='P1.0.0')
+    (job.directory/'planning-reset.json').write_text(json.dumps(receipt))
+    api.command = lambda name, payload, timeout=None: calls.append(name)
+    api.start(dict(token=job.token))
+    assert job.completed.wait(3) and job.phase == 'failed'
+    assert calls == ['run', 'stop'] and not job.sdk_members
+    assert api.modules.selected()['selected_scheme_id'] == 1
+    assert '回执' in job.error
+    if receipt:
+        assert 'P1.0.0' in job.error and 'P9.0.0' in job.error
+
+
 def test_stale_receipt(job):
     for role in ('planning', 'control'):
         receipt = dict(token=job.token, role=role, identity=job.binding[role]['identity'],

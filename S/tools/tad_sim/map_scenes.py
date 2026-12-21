@@ -165,6 +165,14 @@ def scene_files(store,site,name,objects,source=None):
     filename='s_'+uuid.uuid4().hex
     sim=folder/(filename+'.pending')
     traffic=folder/(filename+'_traffic.xml')
+    doc,roads=scene_documents(site,name,objects,traffic.name,source)
+    for path,data in [(sim,doc),(traffic,roads)]:
+        with path.open('xb') as out:
+            data.write(out,encoding='utf-8',xml_declaration=True)
+    return sim,traffic
+
+
+def scene_documents(site,name,objects,traffic_name,source=None):
     template=Path(__file__).parent/'desktop/scenes'
     doc=ET.parse(source or template/'路口转弯.sim')
     roads=ET.parse((source.parent if source else template)/doc.findtext('traffic'))
@@ -175,7 +183,7 @@ def scene_files(store,site,name,objects,source=None):
     if doc.find('info') is None:
         ET.SubElement(doc.getroot(),'info')
     doc.find('info').text=name
-    doc.find('traffic').text=traffic.name
+    doc.find('traffic').text=traffic_name
     doc.find('mapfile').text='../hadmap/'+site.name
     lon,lat=site.wgs84(0.,0.)
     doc.find('mapfile').attrib.update(lon=str(lon),lat=str(lat),alt='0',unrealLevelIndex='0')
@@ -190,10 +198,7 @@ def scene_files(store,site,name,objects,source=None):
         route.attrib.update(start=geo[0],end=geo[-1])
     spec=yaml.safe_load((Path(__file__).resolve().parents[2]/'vehicle/t100.yaml').read_text())
     scene_geometry(doc,expected(spec),fix=True)
-    for path,data in [(sim,doc),(traffic,roads)]:
-        with path.open('xb') as out:
-            data.write(out,encoding='utf-8',xml_declaration=True)
-    return sim,traffic
+    return doc,roads
 
 
 def persist(store,db,ident,row,name,objects,previous=None):
@@ -297,10 +302,29 @@ def after_save(store,editor,i):
         db.execute('INSERT OR REPLACE INTO scene_maps VALUES(?,?,?)',(i,ident,canonical(ref)))
 
 
-def check_start(store,target,objects):
+def check_start(store,target,objects,name=None):
     from start_area import assess
     site=SiteMap.load(store.state,target['bundle_id'])
     vehicle=yaml.safe_load((Path(__file__).resolve().parents[2]/'vehicle/t100.yaml').read_text())
+    if name and 'static' in site.audit['issues']:
+        from first_cases import creation_site
+        site=creation_site(site,name,objects)
+        if name.startswith(('正式S01-','正式S02-')):
+            import formal_scene
+            from formal import approved
+            rows,candidates,_,_=approved(store.state)
+            row=next((r for r in rows if formal_scene.name(r)==name),None)
+            if row and formal_scene.digest(row) in candidates and set(objects)=={'start','goal'} and all(
+                    objects[k]['pose']==v['pose'] and objects[k].get('anchor',{}).get('road')==v['road']
+                    for k,v in formal_scene.positions(row).items()):
+                site=formal_scene.geometry(site,row)
+        if name.startswith(('试跑S01-','试跑S02-')) and (store.state/'pilot-source.gz').is_file():
+            # 创建阶段只检查起点轮廓。发车另查具体条件、活动批次和七项依据。
+            import pilot
+            row=next((r for r in pilot.selected(store.state/'pilot-source.gz') if pilot.name(r)==name),None)
+            if row and set(objects)=={'start','goal'} and all(
+                    objects[k]['pose']==v['pose'] for k,v in pilot.positions(row).items()):
+                site=pilot.geometry(site,row)
     assess(site,objects['start']['pose'],vehicle['envelope_m'])
 
 
@@ -326,7 +350,7 @@ def scene_request(store,db,body,ident,rows):
         objects,conflicts=relocate(new,new,objects)
         if conflicts:
             raise ValueError(json.dumps(conflicts,ensure_ascii=False))
-        check_start(store,target,objects)
+        check_start(store,target,objects,name)
         created=persist(store,db,ident,target,name,objects)
         if body.get('zone'):
             from view_zones import request

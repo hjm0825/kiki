@@ -79,7 +79,7 @@ class Tuning:
 
     def request(self, req, ready):
         from module_parameters import tuning_target
-        if (not ready or req['scene_epoch'] != self.epoch or not 0 <= req['at_ms'] <= self.ms):
+        if (not self.enabled or req['scene_epoch'] != self.epoch or not 0 <= req['at_ms'] <= self.ms):
             raise ValueError('调参已锁定、启动未核验或申请已失效')
         change = req['tune']
         role, key = change['role'], change['key']
@@ -90,6 +90,10 @@ class Tuning:
                    event=req['event'], requested_ms=req['at_ms'], processed_ms=self.ms, tune=change,
                    before=before, after=value, effect=rule['effect'], condition=rule.get('condition'),
                    sent_ms=None, receipt=None, effective_ms=None, status='unconfirmed')
+        if not ready:
+            row.update(status='rejected', error='申请时启动参数尚未核验，本次不下发')
+            self.latest[key] = row
+            return row
         if key in self.pending:
             row.update(status='rejected', error='同一参数仍有未确认的申请')
             return row

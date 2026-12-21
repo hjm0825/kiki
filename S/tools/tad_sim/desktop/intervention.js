@@ -5,10 +5,11 @@ window.t100Intervention=(()=>{
   const packet=()=>nav().current(),frame=()=>packet()?.frame
   const stage=()=>document.querySelector('.stage'),scene=()=>window.t100Native.player.wrapper.playerScene
   const phase=()=>window.t100Native.desktop.phase
-  const live=()=>!window.t100Native.desktop.history&&['running','paused'].includes(phase())&&frame()?.world
+  const live=()=>!nav().reviewing()&&!window.t100Native.desktop.history&&['running','paused'].includes(phase())&&frame()?.world
   const types={static:'路障',vehicle:'车辆',pedestrian:'行人'}
   const labels={add:'添加',script:'调整脚本',move:'移动',remove:'删除'}
-  const channel=c=>c.op==='perception'?({interrupt:'感知断流',recover:'恢复感知',perturb:'模拟扰动'}[c.action]):null
+  const channel=c=>c.op==='weather'?(c.action==='native'?'恢复原生读回':
+    'S 模拟天气 '+c.values.rain_mmh+' mm/h · '+c.duration_ms+' ms 渐变'):c.op==='perception'?({interrupt:'感知断流',recover:'恢复感知',perturb:'模拟扰动'}[c.action]):null
   const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text??'';return n}
   const local=(o,u,v)=>[o.x+Math.cos(o.yaw)*u-Math.sin(o.yaw)*v,o.y+Math.sin(o.yaw)*u+Math.cos(o.yaw)*v]
   const inverse=(o,x,y)=>[(x-o.x)*Math.cos(o.yaw)+(y-o.y)*Math.sin(o.yaw),(y-o.y)*Math.cos(o.yaw)-(x-o.x)*Math.sin(o.yaw)]
@@ -264,6 +265,9 @@ window.t100Intervention=(()=>{
       <details><summary>场景事件与 Traffic 放行</summary><select id="iv-events"></select><div id="iv-commands"></div>
         <textarea id="iv-patch" aria-label="冻结事件修改" rows="5"></textarea></details>
       <details><summary>环境与感知</summary>
+        <output id="iv-weather-status"></output><div id="iv-weather"></div>
+        <small>模拟值仅作用于已开启项，持续至下次调整或恢复原生。渐变以 50 ms 为步长，0 表示立即切换。模型未标定。</small>
+        <div id="iv-climate"></div><hr>
         <output id="iv-sample"></output><div id="iv-sensor"></div>
         <small>周期数为 0 时持续至恢复。指定对象仅影响该对象漏检，使用完整编号。恢复后核对首次新观测。</small>
         <div id="iv-inject"></div></details>
@@ -299,6 +303,16 @@ window.t100Intervention=(()=>{
     button(get('iv-commands'),'手动触发',()=>submit({trigger:events.value}))
     button(get('iv-commands'),'查看执行节点',()=>document.querySelector('#t100-event-trace').click())
     button(events.parentNode,'冻结修改未触发事件',()=>submit({event_edit:JSON.parse(get('iv-patch').value)}))
+    const weather=get('iv-weather')
+    for(const [key,label] of Object.entries({rain_mmh:'降雨 mm/h',visibility_m:'能见度 m',sun_lux:'照度 lx',duration_ms:'渐变 ms'})){
+      const line=el('label',label),input=el('input')
+      input.type='number';input.step=key==='duration_ms'?50:'any';input.id='iv-'+key
+      input.value=key==='duration_ms'?0:frame().weather?.current?.values[key]??''
+      line.append(input);weather.append(line)
+    }
+    button(get('iv-climate'),'应用 S 模拟天气',()=>submit({command:{op:'weather',action:'set',
+      duration_ms:val('duration_ms'),values:{rain_mmh:val('rain_mmh'),visibility_m:val('visibility_m'),sun_lux:val('sun_lux')}}}),'simulate')
+    button(get('iv-climate'),'恢复原生读回',()=>submit({command:{op:'weather',action:'native'}}),'native')
     const sensor=get('iv-sensor')
     for(const [k,label] of Object.entries({frames:'更新周期数',delay_ms:'延迟 ms',noise_m:'标准差 m',
       miss_rate:'漏检率 0–1',false_rate:'误检率 0–1',seed:'随机种子',target_id:'对象编号（可空）'})){
@@ -324,7 +338,7 @@ window.t100Intervention=(()=>{
     configure()
     button(get('iv-export'),'将所选操作转为事件',()=>{
       check()
-      const rows=nav().interventions().filter(i=>['barrier','script_actor','perception'].includes(i.action)&&
+      const rows=nav().interventions().filter(i=>['barrier','script_actor','perception','weather'].includes(i.action)&&
         selected.has(i.data.event)&&i.data.effective_ms!=null).map(i=>i.data)
       if(!rows.length)throw Error('请勾选已生效的操作')
       const snap=nav().record().snapshot
@@ -355,6 +369,12 @@ window.t100Intervention=(()=>{
     const area=bounds?.width>=210?bounds:stage().getBoundingClientRect()
     Object.assign(panel.style,{left:area.left+'px',top:area.top+'px',width:Math.min(area.width,282)+'px',height:area.height+'px'})
     const f=frame(),sel=get('iv-objects')
+    const w=f.weather
+    const channels={visual:'二维示意',perception:'感知',physics:'物理',algorithm:'P1 输入'}
+    get('iv-weather-status').textContent=w?
+      '原生降雨 '+(w.native.values?.rain_mmh??'—')+' mm/h · '+w.native.quality+' ｜ '+
+      (w.override?'S 模拟':'原生读回')+' '+(w.current?.values.rain_mmh?.toFixed(2)??'未知')+' mm/h · '+
+      (Object.keys(channels).filter(k=>w.effects[k]).map(k=>channels[k]).join('、')||'四项影响均关闭'):'天气通道未接入'
     const s=f.observation
     if(s)get('iv-sample').textContent='S · '+({observed:'有目标',empty:'空观测',pending:'等待交付',
       expired:'已过期',interrupted:'断流',between_samples:'采样间隔'}[s.state])+

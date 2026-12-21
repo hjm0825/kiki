@@ -263,11 +263,17 @@ def request(store,city,body,read_actors=None):
         return result
 
 
+class InvalidDraft(ValueError):
+    def __init__(self, info):
+        self.info = info
+        super().__init__('业务草稿未通过检查：'+'，'.join(e['object']+' '+e['error'] for e in info['issues']))
+
+
 def freeze(store,i,site,actors=()):
     with store.transaction() as db:
         info=describe(db,i,site,actors=actors)
     if info['issues']:
-        raise ValueError('业务草稿未通过检查：'+'，'.join(e['object']+' '+e['error'] for e in info['issues']))
+        raise InvalidDraft(info)
     if not info['elements'] and not info['draft']:
         return {}
     from adapter.editable_world import engine
