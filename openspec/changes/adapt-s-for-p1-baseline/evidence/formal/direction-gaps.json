@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "approval": "6da29a8093aa3406260c9e2fe7746c64db66e97e6f6c9589ce3ffd40b91ce356",
+  "plan": "00abb248b34ce1139a20fa2cbd7c576774a8b4fb2b68cd28847cc6f06d421e13",
+  "source": "openspec/changes/design-p2-planning/review/stage-3/plan.md",
+  "source_sha256": "41790fd5b4aeb3ffde1b684e5c5b7b91d31398abc74432483b6c2c355c563dd5",
+  "planning": {
+    "registration": "P1_Planning",
+    "role": "planning",
+    "version": "P1.0.0",
+    "frozen": true,
+    "legacy": false,
+    "interface": "t100-ros-v1",
+    "launch_file": "planning.launch.py",
+    "launch_package": "p1_planning",
+    "source_sha256": "2dac80b621ab84b65197b9643d7babf12514be1c1dfcf3239f0ebb8a8f203054",
+    "build_sha256": "1126c63005c2e374815c5d335a6496218300dec9c5526f6f1668c536c9114d11",
+    "parameter_sha256": "185b2808e025bcaa4ae114419c7c1289b29240f74810bbabedd2067acb044e34",
+    "protocol_sha256": "4c04f826437b129562e55c1bdb0810762fc591519832c4586e1bcf125bb8da21"
+  },
+  "denominator": 4026,
+  "groups": [
+    {
+      "category": "S01",
+      "cid": "5797710164161f1e38a759fd759eb31b4b9adebcdae1a84111ac3f2dabe6ceff",
+      "ordinal": 2,
+      "id": "S01-ece395bc64893ba8",
+      "clause": "Q19.1",
+      "trigger": "场景开始已存在，持续静止",
+      "basis": "right_only",
+      "slots": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "category": "S01",
+      "cid": "9f12186cb898cf3720bc6fc382d8bffbe5de49770da401896db15d1726693376",
+      "ordinal": 83,
+      "id": "S01-a6b659cd536d05e0",
+      "clause": "Q19.5",
+      "trigger": "场景开始已存在，持续静止",
+      "basis": "right_only",
+      "slots": [
+        247,
+        248,
+        249
+      ]
+    }
+  ],
+  "positions": 6,
+  "counts": {
+    "S01": 2
+  },
+  "selection": "44256c86cb89058f850ae2aa67d7265b9bf55032fee6f6e383c513ab4a7e5822",
+  "evidence": {
+    "right_only": {
+      "owner": "P1.0.0 地图接入、move_base 与局部规划",
+      "reason": "冻结 P1 不能独立落实左禁右准。地图接入只传车道数和整体绕障模式，move_base 发布的左右换道标志均为真。避停模式同时关闭自由绕障，不能用车道数、挡住左侧或允许两侧来表达单向授权。此缺口不判右绕动作本身。",
+      "plan": [
+        46,
+        670,
+        675,
+        682,
+        727,
+        732,
+        1401
+      ],
+      "source": [
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/sta_common_msgs/msg/NavLimit.msg",
+          "first": 7,
+          "last": 11,
+          "sha256": "6cef597f012e181db87944ebcc98670f626b7cb3dd06ed08289532600eaa0b53"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/route_map_server/src/map_parser.cpp",
+          "first": 426,
+          "last": 465,
+          "sha256": "262390b1c4056d20c2448887ee2091070e22481fbe443219c36cd914c6bb5bc3"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/move_base/src/move_base.cpp",
+          "first": 526,
+          "last": 527,
+          "sha256": "975cf77ee8edab1e70c5eda457eed5b40b5d517b0bdf644393b05d33828e319c"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/move_base/src/move_base.cpp",
+          "first": 4184,
+          "last": 4188,
+          "sha256": "da2869bc956e91cca9253ba4bbecb60716cd2c6b3813cf2e9b7a197b08eb3647"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/move_base/src/move_base.cpp",
+          "first": 4349,
+          "last": 4351,
+          "sha256": "b800c9cddf403cdb083bf447b9b09aa5b18910ead1812ceb4f4875758bc8abd1"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_decision/src/local_decision_node.cpp",
+          "first": 862,
+          "last": 871,
+          "sha256": "bc8cfa362e441900d05381e0fd169e7d21afcda6e735801f64eaf34ac5676720"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_decision/src/ros_msg_converter.cpp",
+          "first": 825,
+          "last": 826,
+          "sha256": "edb4a4d17680fd3ea3fe1b380357a662a1fbef8968e6e0fce7d05b8477c9491c"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_decision/src/lane_change_scene_recognizer.cpp",
+          "first": 76,
+          "last": 93,
+          "sha256": "fee534b070e2cf41da496eaf0018705916a7b0aa74fb732bd09aed4ba054315e"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_path_planner/src/local_path_planner.cpp",
+          "first": 6054,
+          "last": 6060,
+          "sha256": "49b1744e5b21ffeecc502d5064960f82157da31201872fd58611286a64478374"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_path_planner/src/local_path_planner.cpp",
+          "first": 6420,
+          "last": 6427,
+          "sha256": "4c2bd66a576a05c0147d0e9272370f078f5983c045d22647e0f64bb3e41fd5bb"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_path_planner/src/local_path_planner.cpp",
+          "first": 7499,
+          "last": 7506,
+          "sha256": "8a07d2717c19c4d5f2d885a443c7e97dd52d9fc0e26c9e05f2bab77dedd9125b"
+        },
+        {
+          "path": "S/runs/tad-sim/modules/P1_Planning/source/src/local_path_planner/src/local_path_planner.cpp",
+          "first": 9326,
+          "last": 9336,
+          "sha256": "406c01b644cffae2a084ba1b38146af4432bca35db62e585cf34862a2e3ec80e"
+        }
+      ]
+    }
+  },
+  "observations": {
+    "permission": {
+      "sha256": "f3c1bdb8cacce52a05494b5426097f4518c41dda536f9cc0a70480f16b7a2380",
+      "observed": {
+        "widths": [
+          [
+            3,
+            0,
+            3
+          ]
+        ],
+        "rules": [
+          [
+            "straight",
+            3,
+            true,
+            true
+          ]
+        ],
+        "count": [
+          126,
+          126
+        ],
+        "publishers": {
+          "/map/road_width_context": [
+            "move_base"
+          ],
+          "/map/map_element_context": [
+            "move_base"
+          ]
+        }
+      }
+    },
+    "8": {
+      "source": "s-q11-0nc8fa5t",
+      "token": "4c9e3c54dcb445d3add838a37e484f74",
+      "archive": "9d80821a795daf0c4505ee5a3467cdd569a14a7465b1f60d6aba6d194ccf71f8",
+      "result": "b12d95de7332bd851ef418312afaf1af61c84a69583c610c2eb408ba8c2e3109",
+      "readback": {
+        "gp": [
+          {
+            "count": 165,
+            "value": [
+              "static",
+              1.5,
+              3.0,
+              1,
+              0,
+              1,
+              3
+            ]
+          }
+        ],
+        "lp": [
+          {
+            "count": 1823,
+            "value": [
+              "static",
+              1.5,
+              3.0,
+              1,
+              0,
+              1,
+              3
+            ]
+          }
+        ],
+        "widths": [
+          {
+            "count": 1823,
+            "value": [
+              3.0,
+              0.0,
+              3.0
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "count": 1823,
+            "value": [
+              3.0,
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    },
+    "4046": {
+      "source": "s-q11-7de1vjsg",
+      "token": "e6579971f5e94458ac43cb6d3fd2124a",
+      "archive": "081a29bd0a59faf1065668aa33772dd35cc6f5259e549720fd65bb7a20f67264",
+      "result": "8d35c298a276375d37696b038772d5ffbb1174da5e95ce22743f10b66080e987",
+      "readback": {
+        "gp": [
+          {
+            "count": 163,
+            "value": [
+              "static",
+              1.5,
+              3.0,
+              1,
+              0,
+              1,
+              3
+            ]
+          }
+        ],
+        "lp": [
+          {
+            "count": 1801,
+            "value": [
+              "static",
+              1.5,
+              3.0,
+              1,
+              0,
+              1,
+              3
+            ]
+          }
+        ],
+        "widths": [
+          {
+            "count": 1800,
+            "value": [
+              3.0,
+              0.0,
+              3.0
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "count": 1800,
+            "value": [
+              3.0,
+              true,
+              true
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

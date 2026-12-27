@@ -127,4 +127,9 @@ def create(program,shape):
         return None
     if program.get('events') or program.get('elements'):
         raise ValueError('正式静障事件不得混入业务或其他事件')
+    if spec.get('version')=='Q28-R1-S03-1':
+        from representative_s03 import Runtime
+        if set(program)-{'formal_obstacle','events','elements'}:
+            raise ValueError('窄通道事件含未声明输入')
+        return Runtime.from_spec(spec,shape)
     return StaticTrigger(spec,shape)

@@ -60,6 +60,9 @@ def run_one(service, job):
         session = service.sessions[token]
         try:
             service.start(dict(token=token))
+            if job['stage']=='formal' and job['data']['clause']=='Q26.8':
+                from representative_freeze import watch
+                watch(service,session)
             session.completed.wait()
             if job['stage']!='formal' and '调度恢复失败' in session.error:
                 raise ValueError(session.error)

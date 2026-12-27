@@ -454,8 +454,8 @@ class Control:
             active = {i for obj in snapshot['scene_objects'] for i in obj['event_ids']}
             summary['traffic_events'] = len(active)
         if hasattr(self,'map_store'):
-            from business_elements import freeze
-            config=freeze(self.map_store,scene.scene_id,site,snapshot['scene_objects'])
+            from representative_cases import frozen_business
+            config=frozen_business(self.map_store,scene.scene_id,site,snapshot['scene_objects'],formal_row)
             if config and not binding:
                 raise ValueError('业务场景需要新版准备入口')
             snapshot.update(config)
@@ -477,6 +477,10 @@ class Control:
         if pilot_row is not None:
             pilot.validate(snapshot,binding,pilot_row)
         if formal_row is not None:
+            if formal_row['category']=='S03':
+                walls=formal_scene.inputs(formal_row).get('s03_walls')
+                if walls:
+                    snapshot['s03_walls']=walls
             formal_scene.validate(snapshot,binding,formal_row)
         if case:
             import first_cases

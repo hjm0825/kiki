@@ -151,7 +151,15 @@ def contacts(objects,barriers):
     return result
 
 
-def advance(live,ms):
+def checked_action(origin,command,trigger):
+    if origin=='formal' and trigger and command.get('speed')==-1.:
+        from representative_s03 import Runtime
+        if isinstance(trigger,Runtime) and trigger.validates_reverse(command):
+            return command
+    return validate(command)
+
+
+def advance(live,ms,trigger=None):
     paths,updated={},{}
     for key,v in live.items():
         if v['kind']=='static':
@@ -159,7 +167,14 @@ def advance(live,ms):
             updated[key]=v
         else:
             paths[key]=[]
-            updated[key]=script_actor.advance(v,ms,paths[key])
+            if v['speed']<0:
+                from representative_s03 import Runtime,advance_reverse
+                if not (isinstance(trigger,Runtime) and trigger.number==1564
+                        and trigger.reversed is not None and trigger.last==ms-50):
+                    raise RuntimeError('未核准的对车倒退')
+                updated[key]=advance_reverse(v,ms,paths[key])
+            else:
+                updated[key]=script_actor.advance(v,ms,paths[key])
     return updated,paths
 
 
@@ -332,7 +347,7 @@ class Owner:
         ego=ego_box(state,self.shape)
         # The vehicle step finishes before any actions at this timestamp.
         # A simultaneous removal cannot retroactively erase a contact.
-        self.live,paths=advance(self.live,ms)
+        self.live,paths=advance(self.live,ms,self.obstacle_trigger)
         before=[script_actor.public(v) for v in self.live.values()]
         initial_contacts=script_contacts(traffic,before,paths)
         hits=ego_contacts(state,self.last_pose,self.shape,before,paths)
@@ -340,7 +355,7 @@ class Owner:
         results=[]
         changed=set()
         def apply(origin,event):
-            command=validate(event['command'])
+            command=checked_action(origin,event['command'],self.obstacle_trigger)
             measured=None
             channel=command['op'] in CHANNELS
             if origin=='manual' and not channel:
@@ -413,7 +428,7 @@ class Receiver:
                 or ms!=self.last+50 or packet.get('ms')!=ms or not isinstance(packet.get('entities'),list)
                 or not isinstance(packet.get('results'),list)):
             raise RuntimeError('路障状态缺失、错代或时刻不一致')
-        expected,paths=advance(self.live,ms)
+        expected,paths=advance(self.live,ms,self.obstacle_trigger)
         before=[script_actor.public(v) for v in expected.values()]
         if self.shape:
             if packet.get('ego_contacts')!=ego_contacts(state,self.last_pose,self.shape,before,paths):
@@ -478,7 +493,7 @@ class Receiver:
         changed=set()
         manual_targets={e['event']:e.get('target_created_ms') for e in manual}
         for reply in packet['results']:
-            cmd=validate(reply['command'])
+            cmd=checked_action(reply['origin'],reply['command'],self.obstacle_trigger)
             key=cmd['op'] if cmd['op'] in CHANNELS else object_id(cmd)
             if (reply['scene_epoch']!=self.epoch or reply['dispatch_ms']!=ms or
                     reply['effective_ms']!=(None if reply['error'] else ms)):

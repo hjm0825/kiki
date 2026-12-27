@@ -72,6 +72,11 @@ def reports(ledger,batch):
             'SELECT a.* FROM attempts a JOIN slots s ON s.slot=a.slot WHERE s.batch=?',(batch,))]
         links=dict(db.execute('SELECT r.* FROM retests r JOIN slots s ON s.slot=r.slot WHERE batch=?',(batch,)))
         rows=ledger._positions(db,batch)
+        entries=None
+        if info['stage']=='formal' and json.loads(info['rules']).get('scope'):
+            from formal_reports import bindings
+            entries=bindings(db)
+            registered=dict(db.execute('SELECT cid,seal FROM formal_scenes WHERE batch=?',(batch,)))
     versions=options['versions']
     rules=json.loads(info['rules'])
     by_condition=defaultdict(list)
@@ -87,7 +92,7 @@ def reports(ledger,batch):
         modes[g['condition'].get('trigger','fixed')].append(g)
     def select(status):
         return [r for r in rows if (r['result'] or {}).get('algorithm') in status]
-    return {'基线总览':dict(summary(groups,versions),batch=batch,name=options['name'],stage=info['stage'],
+    data={'基线总览':dict(summary(groups,versions),batch=batch,name=options['name'],stage=info['stage'],
                           modes={k:summary(v,versions) for k,v in modes.items()}),
             '九类专项':{k:dict(summary(v,versions),groups=v) for k,v in sections.items()},
             '失败用例':select({'失败','场景无效','执行中断'}),
@@ -97,6 +102,10 @@ def reports(ledger,batch):
             '基线版本':dict(config=info['config'],options=options,rules=rules,
                             conditions={cid:rs[0]['data'] for cid,rs in by_condition.items()},
                             attempts=attempts)}
+    if entries is not None:
+        from formal_reports import enrich
+        return enrich(ledger.path.parent,rows,data,entries,registered)
+    return data
 
 
 def export(ledger,batch):

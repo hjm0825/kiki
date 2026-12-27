@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import formal_stop
 from adapter import weather
 from conditions_static import STATIC
 from ego_config import INITIAL
@@ -76,7 +77,24 @@ def event_supported(row):
 
 
 def implemented(row):
+    """已实现的左借例外。严格组须另经 eligible 核对。"""
     return supported(row) or event_supported(row)
+
+
+def representative_eligible(row,candidates):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import eligible as later
+        return later(row,candidates)
+    return eligible(row,candidates)
+
+
+def eligible(row,candidates):
+    """旧批次入口仍只认原静障实现，不能替代代表集分段准入。"""
+    if row['category'] not in ('S01','S02'):
+        return False
+    if formal_stop.matches(row):
+        return digest(row) not in candidates
+    return digest(row) in candidates and implemented(row)
 
 
 def model(lane):
@@ -112,6 +130,11 @@ def narrow_maps():
 
 
 def hashes(row):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import driver
+        return driver(row).hashes(row)
+    if formal_stop.matches(row):
+        return formal_stop.HASHES
     lane=row['params']['lane_m']
     return (BUNDLE,MAP,XODR) if lane==3 else narrow_maps()[WIDTHS.index(lane)]
 
@@ -121,18 +144,27 @@ def name(row):
 
 
 def layout(row):
-    require(implemented(row), '未绑定的条件、方向、道路宽度或触发方式')
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import driver
+        return driver(row).layout(row)
+    require(implemented(row) or formal_stop.matches(row), '未绑定的条件、方向、道路宽度或触发方式')
     lane=row['params']['lane_m']
     return (130., 330.), ('static',), (10., 90.), (-lane/2, lane*1.5)
 
 
 def positions(row):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import driver
+        return driver(row).positions(row)
     (x,y), (road,), (start,goal), _ = layout(row)
     return {k:dict(kind=k,road=road,pose=[x+s,y,0.])
             for k,s in [('start',start),('goal',goal)]}
 
 
 def inputs(row):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import driver
+        return driver(row).inputs(row)
     (x,y), _, _, _ = layout(row)
     barriers = [dict(event=f'formal_{i}',at_ms=0,command=dict(
         op='add',id=i,x=x+obj['s_m'],y=y+obj['y_m'],yaw=0.,length=obj['length_m'],
@@ -141,9 +173,14 @@ def inputs(row):
 
 
 def geometry(site,row):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import driver
+        return driver(row).geometry(site,row)
     *_,(right,left)=layout(row)
     require((site.bundle.identity,site.bundle.map_sha256,site.bundle.xodr_sha256)==hashes(row),
             '综合场地图版本')
+    if formal_stop.matches(row):
+        return formal_stop.geometry(site)
     ref = site.source.references['static']
     require(ref['permissions']['reverse'] == dict(code=0,borrow_left=False,borrow_right=False,
             cross_left=False,cross_right=False) and not ref['curbs']
@@ -166,6 +203,9 @@ def geometry(site,row):
 
 
 def native_site(site,scene,row):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import driver
+        return driver(row).native_site(site,scene,row)
     from map_scenes import scene_documents
     require(scene.name == name(row) and scene.map_path.name == site.name
             and hashlib.sha256(scene.map_path.read_bytes()).hexdigest() == hashes(row)[2], '原生名称或地图')
@@ -176,6 +216,10 @@ def native_site(site,scene,row):
 
 
 def validate(snapshot,binding,row):
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import blockers,driver
+        require(not blockers(row),'缺少已核验的专项接入')
+        return driver(row).validate(snapshot,binding,row)
     origin,roads,_,limits = layout(row)
     require(not {'first_case','q18','pilot'}.intersection(snapshot)
             and snapshot['scene_name'] == name(row) and
@@ -199,6 +243,8 @@ def validate(snapshot,binding,row):
     require(snapshot['barriers'] == binding['barriers'] == expected['barriers'], '静障布置')
     require('business' not in snapshot and 'business_sha256' not in snapshot, '未规定的业务或事件')
     extra={}
+    if formal_stop.matches(row):
+        extra['strict_stop']=True
     if event_supported(row):
         from adapter.formal_obstacles import definition
         extra['obstacle_trigger']=definition(row,expected['barriers'],origin)

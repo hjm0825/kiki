@@ -1,5 +1,6 @@
 """Q28 正式计划。先建全量台账，每段只调度另行重开核验的真实场景。"""
 import gzip
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -31,13 +32,28 @@ def stage_files(state, repo):
     return approved(state)
 
 
-def implementation():
-    root=Path(__file__).parent
-    sources=['formal','formal_gate','formal_scene','formal_review','campaign','campaign_gate',
-             'batch_runtime','campaign_metrics','campaign_results','control','module','map_scenes',
-             'recording_storage','probes/formal_server','formal_incident','formal_precheck','probes/formal_stage',
-             'formal_writer','formal_obstacle_review','formal_transition','formal_sweep','history','evidence_blocks','live_session','runtime_diagnostics']
-    return digest({key:hashlib.sha256((root/(key+'.py')).read_bytes()).hexdigest() for key in sources})
+@lru_cache(maxsize=2048)
+def _code_digest(path,stamp):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def implementation(base=None):
+    """同时覆盖实际场景、世界、接入和复核依赖。控制器及独立监测文件另由派车票据锁定。"""
+    root=Path(__file__).resolve().parents[2] if base is None else base
+    code=root/'tools/tad_sim'
+    probes=code/'probes'
+    paths={}
+    for directory in (code,probes,root/'adapter',root/'maps'):
+        for file in sorted(directory.glob('*.py')):
+            if file.name.startswith('test_') or directory==probes and file.name.startswith('representative_'):
+                continue
+            require(file.is_file() and file.resolve(strict=True)==file,'未锁定的执行文件 '+str(file))
+            st=file.stat()
+            paths[file]=_code_digest(file,(st.st_dev,st.st_ino,st.st_size,st.st_ctime_ns,st.st_mtime_ns))
+    require(code/'representative_evidence.py' in paths and probes/'formal_server.py' in paths
+            and root/'adapter/tad_ros_runtime.py' in paths and root/'maps/pilot_yard.py' in paths,
+            '执行文件集合不全')
+    return digest({str(f.relative_to(root)):v for f,v in paths.items()})
 
 
 def approved(state):
@@ -93,7 +109,7 @@ def admit(state, plan):
 
 def check_binding(row,entry,candidates):
     import formal_scene
-    require(digest(row) in candidates and formal_scene.implemented(row),'该条件没有已核对的执行场景')
+    require(formal_scene.representative_eligible(row,candidates),'该条件没有已核对的执行场景')
     require(entry.get('implementation')==implementation(),'正式采集实现版本')
     require(entry['frozen_cid']==digest(row) and entry['id']==entry['scene_id']
             and entry['name']==formal_scene.name(row) and entry['bundle']==formal_scene.hashes(row)[0]
@@ -120,12 +136,29 @@ _EVENT_CHECKED={
 }
 
 
+# 位置 21 关闭后逐项复算。只接受已执行六个场景对应的新环境，见 log-migration.json。
+_LOG_CHECKED={
+    '080394b8189a783b02be11aae793dd85bbdd6b1973d1b064c7347424f514a972':
+    'f71155fb42b59817fea1c3196f0ca56c2f1a40a48d94572b105e25cec7c98829',
+    '2c8916bccecd5b537a33118bd4eef2bcb5f2e4cf3abba993a3a7050517fa2be9':
+    '1b23c12fc0134ca0c78c2eb234edfe7b96ae3a7ced3a7bdd9102973b4d637425',
+    '3937f3ed3890b6cf3ec3ae3cf89aadc93fd6cef70cda87d50fe18b371fa71a10':
+    '32244649d43af6c7bcac01939d73267e73c4005a025ad3f3c31af0dbd1c9d10d',
+    '457e82e7c4d00e4cdfb5dfb6a35d418f351f525a3d537449440659dae1da9465':
+    '0546eb86d43a899c937bb7e36c43892f2643fc540bbe8853c5928733e3768f27',
+    '6968c2d1da25437e94b79b2d59326c1e3f5934d60aa1270f423693a6a98f533f':
+    '27dd77997d07744059448fe6c5b6e22b19a1d253714cc6bef7c04c4da64b374d',
+    'd01d64e734501feef574b961003864322fc4dffcd31953039076e349266f9f54':
+    '82b25076474c92b23bcec01c54efed5a3204c85945415b9d405a3e0c7db0a346',
+}
+
+
 def continued(prior,entry):
     target=dict(prior,implementation=implementation())
     if prior['checked']!=entry['checked']:
         if len(prior['checked'])!=1:
             return False
-        for step in (_ASYNC_CHECKED,_EVENT_CHECKED):
+        for step in (_ASYNC_CHECKED,_EVENT_CHECKED,_LOG_CHECKED):
             key=target['checked'][0]
             if key in step:
                 target['checked']=[step[key]]
@@ -150,6 +183,11 @@ def register(ledger,batch,row,entry):
         if old and old['data']!=encode(entry):
             # 历史绑定须已在部署凭证中核验，每个旧档继续检查当时的完整 seal。
             prior=bound(db,*key)
+            from representative_transition import NAME,migrate
+            if (state/NAME).exists():
+                migrate(db,state,key,prior,entry)
+                require(bound(db,*key)==entry,'切段后场景未完整登记')
+                return
             allowed={
                 'f7fd6a740dec6a76d8ec739dd3a9bf251ba2fd621d5dd3cb9f6f765b93d9a144',
                 '2b8ef471792fb98ca4bf731a8fff57caf3458eb6e2c169a0d06545270ee157f5',
@@ -157,7 +195,28 @@ def register(ledger,batch,row,entry):
                 '954d88474d69fed0220b4e9f2c0b622a33234fe6660c52b6f1825b93029ef3d0',
                 '753fb9f386466c366fa2e18dcafaa6276926e5787eb2d153da54a3f10c620d6d',
                 '7553f26c77e43b58b8f446508ad709c42dfc946b3f2f71cda5a87b74961fee7c',
-                '56a4ecdbb464ef348b85275309180a6f089b4b7bc58bfde0b69a2a6d5e5d11bc'}
+                '56a4ecdbb464ef348b85275309180a6f089b4b7bc58bfde0b69a2a6d5e5d11bc',
+                # 4046 断点两组，换挂载后只更新调度实现，原有 20 份清单逐一核对。
+                '424b5341a91ac02fd293894e4cf3d7909aec0303ac99e2095b56c5ece0c83a94',
+                'b625169210ae4a1907e2520b6193b918f009f235cde6a106cf7047295b2e2ac2',
+                # 4045 诊断收尾。禁借组使用单独业务图，原两组的地图和 checked 不变。
+                'fd52d3aff96265af03fefb20cbc478ff75cb80b34e3b10bb15c8c31c976efeb9',
+                '62438a69fe37b0bcb7664d0c4033d5b944ee8c7b76084a77b886b606c9f10226',
+                # 位置 10 独立核查续租时，三个已执行场景及所有旧档仍按原绑定核验。
+                '12a8597657f8a63702ab913eea265e416e027f145eac88919f0a414430228a30',
+                '120deeb0cd0bae29f0520972e63c6bc42cf4657c0b3696ebb900c3595ccf2c66',
+                '4245900b6ec344f69d83df8ead260deaa2c5ec7a933cf3a4bfc7e021d9a1600b',
+                # 4058 断点逐一核对 41 份实录。实况改为随帧发布，场景、环境、控制时限不变。
+                '0b012cdf064ec61c165398d2fe2b0c38a9f5dec74b9f6014fd7acb5d8ea2faef',
+                '2e8bdd2cee41b0be4188a1f4dd27893b206c3d8babd6d5824e1a6b52d458b939',
+                '9a16f55ae3ed1b1fe5de98f35dd00d166fb98d062261f64637c3511891bcc679',
+                # 规划日志读取改版前逐项核对的六份旧场景绑定。
+                '2a25cdd3f535f071a59fa76d0f04d0d35814ab2f7eeba301b94d45c20c759b08',
+                '6943e49d16f99e20da5c86ecd8ffd9f46ba79c289312ce0ae4beb8ef7e3bbecd',
+                '8035004c915af88ef5e6878666ed8951d380c00aa07600ea26d922f69ed4918b',
+                '978a66e7aa23887c20009039fa6f1f8cf2e216af9c47a2a2c7d0d4971db4c7f9',
+                'aadb39197838ea38818e91123f138ccc8e878b1b2851be56d0078de0ccd1b6ad',
+                'af9149a62e70935348fd5d6d0922c2573517e28d927cf7a8442f34e4b9391aee'}
             require(old['seal'] in allowed and continued(prior,entry),
                     '已绑定的场景发生变化')
             past=db.execute('''SELECT a.id,a.result FROM attempts a JOIN slots s ON s.slot=a.slot
@@ -211,6 +270,9 @@ def verify_run(state,manifest):
     from formal_gate import check_stamp
     check_stamp(state,stored['evidence'])
     row=json.loads(active['data'])
+    if row['category'] not in ('S01','S02'):
+        from representative_stages import authorization
+        authorization(state,row,active,entry)
     require(digest(row)==active['cid'] and active['side']==0 and active['rep']>=1 and
             (active['kind']=='retest' or active['kind']=='diagnostic' and active['rep']<=7 or
              active['kind']=='original' and active['rep']<=3),'重复号与条件')

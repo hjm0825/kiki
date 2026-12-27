@@ -135,7 +135,20 @@ def renewal_only(run,bad,outcome):
     return True
 
 
-def check_history(state,folder):
+def _history_archive(job):
+    token,(src,manifest,index,has_completion,expected)=job
+    run=read_run(src/'runs',token)
+    info=_verify(run.path,run.path/STORE,False)
+    require(run.run_id==token and run.locked and run.status=='complete'
+            and digest(run.manifest)==manifest and digest(info)==index
+            and run.audit()['status']=='verified','历史异常或复测档案与台账不符')
+    if has_completion or 'write_queue' in run.manifest:
+        from formal_writer import completion
+        require(completion(run)==expected,'历史双流凭证不一致')
+    return token,index
+
+
+def check_history(state,folder,*,preflight=False):
     """恢复前重读已关联停派的原档和复测档，核对的是当时所属的运行目录。"""
     roots=[Path(k) for k in json.loads((state/'prior-archives.json').read_bytes())]
     with closing(sqlite3.connect((state/'batches.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
@@ -145,7 +158,7 @@ def check_history(state,folder):
                             WHERE s.batch=?""",(BATCH,)).fetchall()
         from formal_transition import admission_matches
         active=json.loads(db.execute('SELECT rules FROM batches WHERE id=?',(BATCH,)).fetchone()[0])['evidence']
-        checked=set()
+        jobs={}
         for row in links:
             basis=json.loads(row['review'])
             for label,slot in [('original_result',row['original']),('retry_result',row['retry'])]:
@@ -154,11 +167,34 @@ def check_history(state,folder):
                     continue
                 result=json.loads(row[label])
                 token=result['run_id']
+                from representative_interruption import SLOTS
+                if slot in SLOTS:
+                    interrupted=SLOTS[slot]
+                    from formal_archive import locate
+                    root=state.parents[4]
+                    parent=SLOTS.get(row['original'])
+                    require(token==interrupted.TOKEN and parent is not None and row['retry']==parent.RETRY
+                            and basis==parent.verified(root),'中断修复历史关联不符')
+                    if label=='retry_result':
+                        require(interrupted.PARENT==parent.SLOT and interrupted.KIND=='retest',
+                                '中断补测不能改换原始关联')
+                        interrupted.verified(root)
+                    else:
+                        require(interrupted is parent,'中断原件与来源不符')
+                    interrupted.stopped(db)
+                    m=interrupted.raw(locate(roots,token),root)
+                    prior,=db.execute("""SELECT coalesce(h.seal,f.seal) seal FROM formal_scenes f
+                              LEFT JOIN formal_prior_bindings h ON h.token=? WHERE f.cid=? AND f.batch=?""",
+                              (token,interrupted.CID,BATCH))
+                    require(all(m['campaign'][k]==v for k,v in dict(batch=BATCH,cid=interrupted.CID,
+                            slot=slot,kind=interrupted.KIND,side=0,rep=interrupted.repetition).items())
+                            and m['formal']['scene_binding']==prior['seal'] and
+                            admission_matches(db,token,active,m['formal']['admission']),'中断历史绑定变化')
+                    continue
                 src=next((p for p in roots if (p/'runs'/token/STORE).is_dir()),None)
                 require(src is not None,'历史复测档案缺失')
-                if token not in checked:
+                if token not in jobs:
                     run=read_run(src/'runs',token)
-                    info=_verify(run.path,run.path/STORE,False)
                     m=run.manifest
                     record=db.execute("""SELECT s.*,a.result attempt,coalesce(h.seal,f.seal) seal FROM slots s
                         JOIN attempts a ON s.slot=a.slot JOIN formal_scenes f ON f.batch=s.batch AND f.cid=s.cid
@@ -167,13 +203,11 @@ def check_history(state,folder):
                     require(record and record['attempt']==row[label] and m['request_id']==token
                             and m['mode']=='formal' and m['formal']['scene_binding']==record['seal']
                             and admission_matches(db,token,active,m['formal']['admission'])
-                            and run.locked and run.status=='complete' and run.audit()['status']=='verified'
+                            and run.locked and run.status=='complete'
                             and all(record[k]==m['campaign'][k] for k in ('slot','batch','cid','kind','rep','side')),
                             '历史异常或复测档案与台账不符')
-                    if 'write_queue' in m or 'completion' in result:
-                        from formal_writer import completion
-                        require(completion(run)==result.get('completion'),'历史双流凭证不一致')
-                    checked.add(token)
+                    jobs[token]=(src,digest(m),digest(_index(run.path/STORE)),
+                                 'completion' in result,result.get('completion'))
                 if label=='original_result':
                     path=src/f'incident-{slot}.json'
                     if not path.exists():
@@ -184,6 +218,20 @@ def check_history(state,folder):
                             and proof['result_sha256']==digest(result) and basis['probes'][-1]['ok']
                             and proof['archive_sha256']==digest(_index(src/'runs'/token/STORE)),
                             '历史复核凭证或归档摘要不符')
+    if preflight:
+        from representative_history import checked_map
+        out=state.parents[2]
+        require(not any((out/key).exists() for key in ('prepare','dispatch','progress.jsonl')),
+                '只允许在全新副本启动服务前并行核对复测史')
+        for src in {args[0] for args in jobs.values()}:
+            prior=src.parents[2]
+            require(prior!=out and (prior/'after.json').is_file()
+                    and json.loads((prior/'before.json').read_bytes())==json.loads((prior/'after.json').read_bytes()),
+                    '复测史须来自已关闭的原件')
+        proofs=checked_map(_history_archive,jobs.items())
+    else:
+        proofs=list(map(_history_archive,jobs.items()))
+    require(proofs==[(token,args[2]) for token,args in jobs.items()],'历史异常或复测档案复核不完整')
 
 
 def single_outage(bad):

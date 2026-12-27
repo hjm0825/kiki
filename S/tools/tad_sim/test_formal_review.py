@@ -120,3 +120,116 @@ def test_road_actor_drift_and_control_refusal(plan):
                   dict(objects=[dict(f['objects'][0],width=2.3)]),dict(sdk_ms=100)]:
         with pytest.raises(ValueError):
             _frame(dict(f,**patch),50,'abc',4,setup,{ident:b})
+
+
+def test_stop_does_not_use_left_exception(waiting,plan):
+    row=plan[81]
+    waiting[0]=row
+    data=waiting[-1]
+    with pytest.raises(ValueError,match='禁借核验'):
+        verdict(*waiting)
+    proof=dict(free_bypass_disabled=True,waiting_observed=True,crossing=None,unresolved=[])
+    data['strict_stop']=proof
+    result=verdict(*waiting)
+    assert result['algorithm']=='证据不足' and '独立禁借' in result['reason']
+    assert result['metrics']['unauthorized']['value']==0
+    proof.update(crossing=dict(ms=15200))
+    failure=verdict(*waiting)
+    assert failure['algorithm']=='失败' and failure['ms']==15200
+    assert failure['metrics']['unauthorized']['value']==1
+    waiting[0]=plan[0]
+    with pytest.raises(ValueError,match='禁借核验'):
+        verdict(*waiting)
+
+
+def test_stop_requires_both_planning_inputs():
+    edge=('static',1.5,3,1,0,0,3)
+    other=('static',1.5,3,1,0,1,3)
+    counts=dict(gp={edge:7},lp={edge:11},widths={(3,0,3):20},rules={(3,True,True):20})
+    _road(counts,strict=True)
+    with pytest.raises(ValueError):
+        _road(counts)
+    for changed in (dict(gp={other:1}),dict(lp={other:1}),dict(rules={}),dict(widths={})):
+        with pytest.raises(ValueError):
+            _road(dict(counts,**changed),strict=True)
+
+
+def test_stop_sweeps_body_not_rear_axle():
+    import formal_stop
+    from adapter.editable_world import ego_box
+    from first_trace import T100,yaml
+    audit=formal_stop.StopAudit()
+    shape=yaml.safe_load(T100.read_bytes())['envelope_m']
+    f=dict(sim_ms=50,plan_status='valid',trajectory=[[148,330],[149,331]],
+           outputs={},control=dict(accepted=True),tracker_reason='tracking')
+    pose=SimpleNamespace(x=155,y=330.9,yaw=0.)
+    marks={}
+    audit.sample(f,None,pose,shape,6.,ego_box(pose,shape),0.,marks)
+    assert pose.y<331.5 and marks['forbidden_crossing']==50 and audit.crossing['observed_ms']==50
+    assert audit.peak==dict(ms=50,m=1.)
+
+
+def test_missing_or_rotated_stop_decisions(tmp_path):
+    from formal_stop import lp_decisions
+    assert lp_decisions(tmp_path)['missing']
+    directory=tmp_path/'glog/drive/local_path_planner'
+    directory.mkdir(parents=True)
+    for i in (1,2):
+        (directory/f'local_path_planner_2026122{i}').write_text(
+            '[pathDeciderAndPlanning] is_bypass=0, is_narrow=0, obstype=0, last_speed=0.0')
+    evidence=lp_decisions(tmp_path)
+    assert not evidence['missing'] and len(evidence['files'])==2
+    assert evidence['counts']=={'bypass=0,narrow=0,obstype=0':2}
+
+
+def test_known_failure_survives_stop_observation_timeout(waiting,plan):
+    waiting[0]=plan[81]
+    waiting[-1]['strict_stop']=dict(crossing=None,unresolved=[],waiting_observed=True,
+                                     free_bypass_disabled=True)
+    waiting[2]['jerk'].update(value=60,ms=24700)
+    result=verdict(*waiting)
+    assert result['algorithm']=='失败' and result['ms']==24700
+    assert result['verdicts']['jerk']=='失败' and result['reason']=='jerk 未达标'
+
+
+def test_stop_rejects_stale_ld_and_mismatched_c1():
+    from formal_stop import StopAudit
+    audit=StopAudit()
+    pose=SimpleNamespace(x=149.,y=330.,yaw=0.)
+    marks={'forwarded':350}
+    ld=dict(sdk_ms=300,seq=3,valid=True,stop=True,object='7',reason='stop')
+    tracker=dict(sequence=3,reason='planner_stop')
+    frame=dict(sim_ms=400,plan_status='missing',objects=[dict(id=7)],
+               outputs=dict(ld=ld,tracker=tracker),control=dict(accepted=True,sequence=4))
+    def sample():
+        audit.sample(frame,None,pose,{},5.,[(145.,330.)],0.,marks)
+    sample()
+    assert audit.target is None and audit.accepted==0 and not audit.decisions
+    ld.update(sdk_ms=350)
+    tracker.update(sequence=4)
+    sample()
+    frame.update(sim_ms=450)
+    sample()
+    assert audit.target['sdk_ms']==350 and audit.accepted==2 and audit.decisions=={'stop':1}
+
+
+def test_edge_preserves_independent_threshold_failure(waiting,plan):
+    waiting[0]=plan[5]
+    waiting[2]['completion'].update(value=0,ms=182300)
+    assert verdict(*waiting)['algorithm']=='待判定'
+    waiting[2]['planning.p95'].update(value=85,ms=24500)
+    measured=verdict(*waiting)
+    assert measured['algorithm']=='失败' and measured['ms']==24500 and '协调器实测' in measured['reason']
+    assert 'completion' in measured['not_applicable']
+    waiting[2]['clearance'].update(value=.08,ms=25350)
+    danger=verdict(*waiting)
+    assert danger['algorithm']=='失败' and danger['reason']=='clearance 未达标' and danger['ms']==25350
+
+
+def test_stop_missing_log_retains_proven_crossing(waiting,plan):
+    waiting[0]=plan[81]
+    waiting[-1].update(logs=dict(missing='日志读取失败'),strict_stop=dict(crossing=dict(ms=15500),
+                         unresolved=[],free_bypass_disabled=False,waiting_observed=False))
+    result=verdict(*waiting)
+    assert result['platform']=='证据不足' and result['halt']
+    assert result['algorithm']=='失败' and result['ms']==15500

@@ -78,7 +78,7 @@ def _checked_cache(file):
     return _CACHE_BYTES
 
 
-def _stamp(repo):
+def _inventory(repo):
     # 只监视准入所依赖的原件。报告目录后续还要追加，不能把新正式记录算作漂移。
     roots = [repo/FIRST/k for k in ('runs','maps','sites','campaign-evidence','scene-snapshots')]
     roots += [repo/PILOT/k for k in ('runs','sites','scene-snapshots','batches.sqlite')]
@@ -99,7 +99,11 @@ def _stamp(repo):
                 stats.append((str(f),s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns))
     _require(not any((repo/PILOT/('batches.sqlite'+suffix)).exists()
                      for suffix in ('-wal','-shm','-journal')), '试跑台账未关闭')
-    return digest([ARCHIVE, REVIEWS, RULES, PLAN, CHECKS, stats])
+    return stats
+
+
+def _stamp(repo):
+    return digest([ARCHIVE, REVIEWS, RULES, PLAN, CHECKS, _inventory(repo)])
 
 
 def check_stamp(state, evidence):

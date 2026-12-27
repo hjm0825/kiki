@@ -7,6 +7,7 @@ new world frame. Each instance owns a private ROS context and process groups.
 from __future__ import annotations
 
 from array import array
+from . import log_tail
 import base64
 import zlib
 from collections import deque
@@ -130,10 +131,133 @@ def _private_domain(root):
     raise RuntimeError('No private ROS domain available for TAD Sim')
 
 
+class _WaitObserver(SingleThreadedExecutor):
+    """Frozen Q26.8 only. Keep one Humble ready iterator through its last handler.
+
+    Changing spin_once's timeout between handlers discards the rest of that
+    iterator. A round is an executor observation, never a P1 cycle identifier.
+    """
+    _topics = ('/nav_error_code', '/obstime_count')
+
+    def __init__(self, wire, *, context):
+        super().__init__(context=context)
+        self._wire = wire
+        self._round = 0
+        self._group = self._terminal = None
+        self._pair = []
+        self._handed_off = False
+        wire._wait_monitor = self
+
+    def subscribe(self, cls, topic, callback, qos):
+        from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+        if self._group is None:
+            self._group = MutuallyExclusiveCallbackGroup()
+        if len(self._pair) >= 2 or topic != self._topics[len(self._pair)]:
+            raise RuntimeError('末帧监听身份、顺序或数量不符')
+        self._pair.append(self._wire.node.create_subscription(
+            cls, topic, callback, qos, raw=True, callback_group=self._group))
+
+    def bind_terminal(self):
+        if self._terminal is not None:
+            raise RuntimeError('重复绑定末帧监听')
+        self._terminal = _WaitTerminal(self)
+
+    def prepare_terminal(self):
+        self._terminal.prepare()
+
+    def start_terminal(self):
+        self._terminal.start()
+
+    def finish_terminal(self, stamp):
+        return self._terminal.finish(stamp)
+
+    def cancel_terminal(self):
+        if self._terminal is not None:
+            self._terminal.stop()
+
+    def can_execute(self, entity):
+        # 交接前已耗尽主就绪轮。构造主等待集时排除原两条订阅及其 QoS
+        # 事件。不能先创建 handler 再跳过它，否则实体将一直处于已领取状态。
+        if self._handed_off and entity.callback_group is self._group:
+            return False
+        return super().can_execute(entity)
+
+    def begin(self, sim_ms, phase):
+        self._target_ms = int(sim_ms)
+        self._phase = phase
+
+    def _begin_round(self, timeout):
+        self._round += 1
+        self._timeout_ns = int(timeout * 1e9)
+        self._started = time.monotonic_ns()
+        self._round_wall = time.time_ns()
+        self._clock_end = time.monotonic_ns()
+
+    def snapshot(self, timeout):
+        # _wait_for_ready_callbacks yields one ready set. Its public wrapper
+        # will start another wait on exhaustion, even with identical arguments.
+        if not self._handed_off:
+            self._begin_round(timeout)
+        ready = self._wait_for_ready_callbacks(timeout_sec=timeout)
+        while True:
+            try:
+                handler, _, _ = next(ready)
+            except (StopIteration, TimeoutException):
+                return
+            handler()
+            error = handler.exception()
+            if error is not None:
+                raise error
+
+    def _take_subscription(self, sub):
+        if sub.topic_name not in self._topics:
+            return super()._take_subscription(sub)
+        if self._handed_off:
+            raise RuntimeError('主执行器不得重复取走已交接的末帧监听')
+        return self._take_monitor(sub)
+
+    def _take_monitor(self, sub):
+        # The Humble default discards the second member of take_message.
+        # Observe that same take, without a second reader or a second take.
+        with sub.handle:
+            pair = sub.handle.take_message(sub.msg_type, sub.raw)
+            if pair is None:
+                return None
+            mono, wall = time.monotonic_ns(), time.time_ns()
+            raw, info = pair
+            return raw, dict(source_timestamp_ns=info.get('source_timestamp'),
+                             received_timestamp_ns=info.get('received_timestamp'),
+                             publication_sequence_number=info.get('publication_sequence_number'),
+                             take_mono_ns=mono, take_wall_ns=wall, round=self._round,
+                             phase=self._phase, timeout_ns=self._timeout_ns,
+                             round_started_ns=self._started, round_wall_ns=self._round_wall,
+                             round_clock_end_ns=self._clock_end, sim_ms=self._target_ms)
+
+    async def _execute_subscription(self, sub, msg):
+        if sub.topic_name not in self._topics or msg is None:
+            return await super()._execute_subscription(sub, msg)
+        raw, timing = msg
+        before = self._wire.sequence
+        await super()._execute_subscription(sub, raw)
+        rows = self._wire.rows.get(sub.topic_name)
+        if (not rows or self._wire.sequence != before+1 or rows[-1]['sequence'] != before+1
+                or rows[-1]['source'] != 'S.monitor' or 'q26_observer' in rows[-1]):
+            raise RuntimeError('暂停观测未能唯一对应原始监听回调')
+        self._attach_timing(sub, rows[-1], timing)
+
+    def _attach_timing(self, sub, row, timing):
+        # Graph evidence at callback time is not a per-message writer ID.
+        timing['publishers_at_callback'] = [
+            [p.node_namespace, p.node_name, p.topic_type, bytes(p.endpoint_gid).hex()]
+            for p in self._wire.node.get_publishers_info_by_topic(sub.topic_name)]
+        row['q26_observer'] = timing
+
+
 class TadRosRuntime:
     def __init__(self, project_root, map_file, run_dir, start_pose, goal_pose,
                  vehicle_spec, scene_epoch, session_dir, start_speed=0., waypoints=(), binding=None, business_id=None,
-                 world=None, tuning_enabled=False, recording=False, pilot=False):
+                 world=None, tuning_enabled=False, recording=False, pilot=False, formal_logs=False, formal_cid=None):
+        self.formal_logs = formal_logs
         self.business_id = business_id
         self.binding = binding
         self.root, self.run_dir = Path(project_root).resolve(), Path(run_dir).resolve()
@@ -152,10 +276,42 @@ class TadRosRuntime:
         elements = (world or {}).get('program', {}).get('elements', {})
         self.pilot_inputs = {k:v for k,v in elements.items() if pilot and v.get('enabled',True)}
         self.occupied_since = None
-        map_file, self.traffic_map = project(Path(map_file), self.run_dir, elements, pilot=pilot)
+        from .editable_world import Owner
+        self.representative=None
+        self.lp_restart=None
+        if formal_cid is not None:
+            from representative_cases import by_cid, blockers, driver
+            from formal import require
+            selected=by_cid(formal_cid)
+            require(formal_logs and recording and binding and world and not pilot and not tuning_enabled and
+                    business_id==driver(selected).hashes(selected)[0] and not blockers(selected),
+                    '后段运行缺失正式身份或混入额外动作')
+            program=world['program']
+            if selected['category']=='S04':
+                require(program['formal_s04']['cid']==formal_cid,'S04 程序身份')
+                from representative_s04_world import Owner
+            elif selected['category']=='S03':
+                import representative_s03 as s03
+                require(s03.trigger(selected)==program.get('formal_obstacle') and
+                        ('formal_walls' in program)==('s03_walls' in s03.inputs(selected)),
+                        '窄通道程序身份')
+                if 'formal_walls' in program:
+                    require(program['formal_walls']['cid']==formal_cid,'解析墙程序身份')
+                    from representative_walls import Owner
+            else:
+                from representative_business_runtime import Runtime
+                self.representative=Runtime(selected)
+                if selected['clause']=='Q27.6':
+                    from representative_lp_restart import CID,Restart
+                    require(formal_cid==CID,'非冻结 LP 重启条件')
+                    self.lp_restart=Restart()
+        if self.representative:
+            from representative_business_runtime import project as project_selected
+            map_file, self.traffic_map = project_selected(selected,Path(map_file),self.run_dir,elements)
+        else:
+            map_file, self.traffic_map = project(Path(map_file), self.run_dir, elements, pilot=pilot)
         self.owner = None
         if world is not None:
-            from .editable_world import Owner
             self.owner = Owner(self.run_dir.name,self.epoch,self.spec['envelope_m'],**world)
         self.segment_number = 1
         self.task = f'{self.run_dir.name}/1'
@@ -170,6 +326,10 @@ class TadRosRuntime:
         self.previous_control_stamp_ms = None
         self.history = deque(maxlen=128)
         self.gate = ControlGate()
+        self.control_loss=None
+        if self.representative and self.representative.clause=='Q27.10':
+            from representative_control_loss import Link
+            self.control_loss=Link(formal_cid,self.gate.timeout_seconds)
         self.lease = LeaseGate(self.epoch, self.task)
         self.goal_future = self.goal_handle = self.result_future = None
         self.navigation_feedback = None
@@ -193,7 +353,7 @@ class TadRosRuntime:
         self.ctx, self.node, self.executor = Context(), None, None
         self.children = []
         self.log = (self.run_dir / 'native-planning.log').open('a', buffering=1)
-        self.traffic_log = open(self.log.name,'rb') if self.traffic_map is not None or binding else None
+        self.traffic_log = log_tail.open_log(self.log.name,formal_logs) if self.traffic_map is not None or binding else None
         self.last_traffic_check = None
         try:
             # A dedicated worker process owns the context and its launch children.
@@ -204,9 +364,18 @@ class TadRosRuntime:
             self.wire = None
             if recording:
                 from .recording import Wire
-                self.wire = Wire(self.node,_CLOCK_ORIGIN_MS)
-            self.executor = SingleThreadedExecutor(context=self.ctx)
+                self.wire = Wire(self.node,_CLOCK_ORIGIN_MS,
+                                 decision_projection=bool(formal_logs and formal_cid is not None))
+            self._wait_observer = None
+            if formal_logs and recording and self.representative and self.representative.clause=='Q26.8':
+                from representative_freeze import CID
+                if self.representative.cid != CID:
+                    raise RuntimeError('暂停观测条件身份不符')
+                self._wait_observer = _WaitObserver(self.wire, context=self.ctx)
+            self.executor = self._wait_observer or SingleThreadedExecutor(context=self.ctx)
             self.executor.add_node(self.node)
+            if self._wait_observer is not None:
+                self._wait_observer.bind_terminal()
             if self.owner:
                 from .tuning import Tuning
                 self.tuning = Tuning(self.node, self.run_dir.name, self.epoch, binding, tuning_enabled)
@@ -256,7 +425,11 @@ class TadRosRuntime:
             ('/sim/control_lease', ControlLease), ('/sim/applied_control', AppliedControl),
             ('/crosscheck_control', PointStamped), (TOPIC, PointStamped),
         ]
-        if 'q24_dock' in self.pilot_inputs:
+        if self.representative and self.representative.conflict:
+            from formal_permit_conflict import GLOBAL
+            channels.append((GLOBAL,PointStamped))
+        if 'q24_dock' in self.pilot_inputs or (
+                self.representative and self.representative.clause.startswith('Q24.')):
             from std_msgs.msg import Float64
             from .traffic_map import DISTANCE_TOPIC
             channels.append((DISTANCE_TOPIC, Float64))
@@ -294,6 +467,15 @@ class TadRosRuntime:
                               self._read_perception, 1)
         subscribe(ControlCommand, '/sim/control_cmd', self._on_control, 10)
         subscribe(String, '/sim/tracker_status', self._on_tracker, 10)
+        if self.representative and self.representative.switch:
+            from representative_localization import TOPIC as change_topic,observe,verify_source
+            def on_change(msg):
+                sources=observe(self)
+                self.wire.rows[change_topic][-1]['publishers_at_callback']=sources
+                verify_source(sources)
+                self.representative.switch.receive(self.sim_ms,msg.data)
+            subscribe(String,change_topic,on_change,10)
+            self.locate_owner_seen=False
         subscribe(TrajectoryInfos, '/trajectory_infos', self._on_plan, 10)
         subscribe(PlanningResult, '/local_planner/planning_result', self._on_compute, 10)
         subscribe(LocalDecisionFrameMsg, '/local_decision/local_decision_frame',
@@ -315,6 +497,40 @@ class TadRosRuntime:
         raw = dict(header=dict(frame_id=msg.header.frame_id,stamp=dict(sec=stamp.sec,nanosec=stamp.nanosec)),
                    point=dict(x=msg.point.x,y=msg.point.y,z=msg.point.z))
         self.replies.append(dict(raw=raw,observed_ms=self.sim_ms,monotonic_ns=time.monotonic_ns()))
+
+    def _terminal_wait_checks(self, extra):
+        # Q26.1 最后一步没有下一步可接收已就绪的回调。先封一次日志读界，
+        # 再沿用执行器的零超时收取。原判仍由实录、原始回调和双日志决定。
+        if not (self.formal_logs and self.representative and self.representative.clause=='Q26.1'
+                and self.task_start_ms is not None and self.sim_ms-self.task_start_ms==180000
+                and not self.arrived and not self.failed):
+            return None
+        if self.wire is None or self.traffic_log is None or not self.owner:
+            raise RuntimeError('正式等待末帧缺少监视、原始日志或交通世界')
+        offset=self.traffic_log.tell()
+        checks=self._traffic_checks()
+        end=self.traffic_log.tell()
+        before=self.wire.sequence
+        start_ns=time.monotonic_ns()
+        self._drain_ready()
+        end_ns=time.monotonic_ns()
+        # Humble 每次只处理一次就绪快照。首轮有新消息时，在同一步内
+        # 再取一次快照。记录分界，不按目标话题或预期条数循环等待。
+        second=None
+        if self.wire.sequence>before:
+            second=dict(offset_before=end,sequence_before=self.wire.sequence,first_end_ns=end_ns)
+            checks.extend(self._traffic_checks())
+            end=self.traffic_log.tell()
+            second['start_ns']=time.monotonic_ns()
+            self._drain_ready()
+            end_ns=time.monotonic_ns()
+        # 不重复执行任务推进或重发租约。标明本步判定后才返回、未记录的动作结果。
+        unrecorded=bool(self.result_future is not None and self.result_future.done()
+                        and self.result_future is not getattr(self,'recorded_result',None))
+        extra['wait_terminal_drain']=dict(ms=self.sim_ms,dispatch_ms=self.task_start_ms,
+            offset_before=offset,offset_after=end,sequence_before=before,sequence_after=self.wire.sequence,
+            start_ns=start_ns,end_ns=end_ns,second=second,result_unrecorded=unrecorded)
+        return checks
 
     def _traffic_checks(self):
         # P1 emits both glog and RCLCPP records. Retain the latter with byte offsets.
@@ -396,12 +612,18 @@ class TadRosRuntime:
     def _on_control(self, msg):
         if self.sim_ms is None:
             return
+        # Raw CDR is recorded by Wire before this callback. Only the formal
+        # C1 → actuator loss condition may interrupt delivery to ControlGate.
+        if self.control_loss and self.control_loss.withhold(msg,self):
+            return
         accepted = self.gate.receive(ControlRequest(msg.scene_epoch, msg.task_id, msg.sequence,
                           _ms(msg.header.stamp) / 1000, msg.throttle, msg.brake, msg.steer),
                           scene_epoch=self.epoch, task_id=self.task,
                           now_sim=(self.sim_ms + _CLOCK_ORIGIN_MS) / 1000, now_monotonic=time.monotonic())
         if accepted:
             self.previous_control_stamp_ms = _ms(msg.header.stamp) - _CLOCK_ORIGIN_MS
+        if self.control_loss:
+            self.control_loss.received(msg,self,self.previous_control_stamp_ms,accepted)
 
     def _on_decision(self, msg):
         decision = msg.behavior_decision
@@ -410,6 +632,11 @@ class TadRosRuntime:
             self.outputs.receive(msg)
 
     def _on_compute(self, result):
+        if self.lp_restart is not None and self.lp_restart.defer_output('/local_planner/planning_result', self._apply_compute, result):
+            return
+        self._apply_compute(result)
+
+    def _apply_compute(self, result):
         if result.result_stage != PlanningResult.CONTROL_STAGE or not result.compute_result_valid:
             return
         stamp = _ms(result.compute_stamp) - _CLOCK_ORIGIN_MS
@@ -417,6 +644,14 @@ class TadRosRuntime:
         self._match_plan(stamp)
 
     def _on_plan(self, msg):
+        if self.lp_restart is not None:
+            from representative_lp_restart import publishers
+            self.wire.rows['/trajectory_infos'][-1]['publishers_at_callback']=publishers(self.node)
+            if self.lp_restart.defer_output('/trajectory_infos', self._apply_plan, msg):
+                return
+        self._apply_plan(msg)
+
+    def _apply_plan(self, msg):
         stamp = _ms(msg.header.stamp) - _CLOCK_ORIGIN_MS
         if self.task_start_ms is None or stamp < self.task_start_ms:
             return
@@ -462,12 +697,23 @@ class TadRosRuntime:
                          plan_valid=status == 'valid', plan_status=status, target_speed=target,
                          trajectory=[[p.x, p.y] for p in points] if status == 'valid' else [])
 
-    def _spin(self, duration):
+    def _spin(self, duration, *, terminal=False):
         until = time.monotonic() + duration
+        observer = getattr(self, '_wait_observer', None)
+        if terminal:
+            # 交接耗时占用原 2 ms，不在交接之后重开正等待预算。
+            observer.start_terminal()
+        if observer is not None:
+            while (remaining := until - time.monotonic()) > 0:
+                observer.snapshot(min(.005, remaining))
+            return
         while time.monotonic() < until:
             self.executor.spin_once(timeout_sec=min(.005, max(0., until - time.monotonic())))
 
     def _drain_ready(self):
+        observer = getattr(self, '_wait_observer', None)
+        if observer is not None:
+            return observer.snapshot(0.)
         # With real SDK, IPC and desktop overhead can consume the whole 50ms
         # pacing interval. Independently service every already-ready DDS topic,
         # retaining one timeout value so rclpy's ready iterator visits them all.
@@ -575,7 +821,7 @@ class TadRosRuntime:
                 self.wall_start += time.monotonic()-start
                 self.processes_verified = True
                 # Refresh the tracker and lease on a fresh step after synchronous checks.
-                return
+                return 'module-readback'
             request = MoveBase.Goal(actiontype=10, start=_pose(*self.start), goal=_pose(*self.goal))
             self.goal_future = self.action.send_goal_async(request, feedback_callback=self._on_navigation_feedback)
             if self.wire:
@@ -714,32 +960,73 @@ class TadRosRuntime:
 
     def _truth(self, stamp, yaw_rate, steer_deg):
         s = self.state
+        selected = getattr(self,'representative',None)
+        loc = selected.location(int(self.sim_ms),s) if selected and selected.clause.startswith('Q27.') else None
+        suppressed = loc['suppressed'] if loc else ()
         odom = Odometry(header=Header(stamp=stamp, frame_id='odom'), child_frame_id='base_link')
         odom.pose.pose = _pose(s.x, s.y, s.yaw)
         odom.twist.twist.linear.x, odom.twist.twist.angular.z = s.speed, yaw_rate
-        self._send('/chassis/odom',odom)
-        self._send('/pose',Location(header=Header(stamp=stamp, frame_id='map'), pose=odom.pose.pose))
+        if '/chassis/odom' not in suppressed:
+            self._send('/chassis/odom',odom)
+        if '/pose' not in suppressed:
+            msg=Location(header=Header(stamp=stamp, frame_id='map'), pose=odom.pose.pose)
+            if loc and 'x_dev' in loc:
+                msg.x_dev=loc['x_dev']
+            self._send('/pose',msg)
         trans = TransformStamped(header=odom.header, child_frame_id='base_link')
         trans.transform.translation.x, trans.transform.translation.y = s.x, s.y
         trans.transform.rotation = odom.pose.pose.orientation
-        self.tf.sendTransform(trans)
+        if '/tf' not in suppressed:
+            self.tf.sendTransform(trans)
+            if loc is not None:
+                from tf2_msgs.msg import TFMessage
+                self.wire.save('/tf',TFMessage(transforms=[trans]),'S.tx')
         chassis = ChassisInfo(header=Header(stamp=stamp, frame_id='base_link'), vcu_status='SIMULATED_PARTIAL',
                               real_speed=s.speed*3.6, real_angle=steer_deg, left_wheel_speed=s.speed*3.6,
                               right_wheel_speed=s.speed*3.6)
         self._send('/chassis_info',chassis)
-        location = location_input(self.pilot_inputs, s)
-        self._send('/locate_type',UInt8(data=location['code'] if location else 0))
+        location = loc['input'] if loc else location_input(self.pilot_inputs, s)
+        if '/locate_type' not in suppressed:
+            self._send('/locate_type',UInt8(data=location['code'] if location else 0))
         for topic in ('/up_control_stop', '/up_control_stop_all'):
             self._send(topic,UInt8(data=0))
         self._send('/chassis/state',UInt8MultiArray(data=[1]))
-        self._send('/trouble/diagnose',UInt16(data=0))
+        if not selected or selected.clause not in ('Q27.8','Q27.10'):
+            self._send('/trouble/diagnose',UInt16(data=0))
         return location
+
+    def _representative_inputs(self,extra):
+        inputs=self.representative.step(int(self.sim_ms),self.state,world=extra['world'])
+        extra['representative_business']=inputs
+        if 'emergency' in inputs:
+            from representative_emergency import TOPIC,request
+            self._send(TOPIC,UInt16(data=inputs['emergency']['diagnose']))
+            if inputs['emergency']['attempt']:
+                active=bool(self.goal_handle and self.goal_handle.accepted and not self.failed and not self.arrived
+                            and self.cancel_future is None and not (self.result_future and self.result_future.done()))
+                extra['ordinary_continue']=request(self,active)
+        if inputs.get('global_permit'):
+            signal=inputs['global_permit']
+            self._signal(signal['raw'],signal['topic'])
+        if 'dock' in inputs:
+            dock=inputs['dock']
+            if dock['input_m'] is not None:
+                from std_msgs.msg import Float64
+                self._send(dock['topic'],Float64(data=float(dock['input_m'])))
+        if 'location' in inputs and inputs['location']['input']!=extra.get('location_input'):
+            raise ValueError('定位开关和实际输入不一致')
 
     def _traffic(self, stamp, traffic):
         s = self.state
         ego = ego_box(s, self.spec['envelope_m'])
         polygons, cloud, clearances = [], [], []
         for obj in traffic:
+            if 'analytic_wall' in obj:
+                from representative_s03_geometry import clearance
+                if not self.sensor or obj['kind']!='static' or obj['speed']!=0.:
+                    raise ValueError('解析墙需要冻结的静态真值与传感器')
+                clearances.append(clearance(obj['analytic_wall'],ego))
+                continue
             x, y, yaw = float(obj['x']), float(obj['y']), float(obj['yaw'])
             length, width, height = float(obj['length']), float(obj['width']), float(obj['height'])
             speed = float(obj['speed'])
@@ -756,6 +1043,11 @@ class TadRosRuntime:
         sample_ms = self.sim_ms
         if self.sensor:
             sample, self.observation = self.sensor.step(int(self.sim_ms), s, traffic)
+            selected = getattr(self,'representative',None)
+            if selected and selected.clause=='Q25.7':
+                sample = selected.sample(int(self.sim_ms),sample)
+                self.observation['original_objects']=self.observation['objects']
+                self.observation['objects']=sample.objects
             if sample is None:
                 return minimum, [], []
             traffic, polygons, cloud = sample.objects, sample.polygons, sample.cloud
@@ -832,16 +1124,25 @@ class TadRosRuntime:
         return commands
 
     def step(self, sim_ms, traffic, manual=(), navigation=(),patch=None,tuning=(),native_weather=None):
+        if self.representative is not None and (navigation or manual or tuning or patch):
+            raise ValueError('冻结的代表场景不接受脚本外操作')
+        if self.lp_restart is not None:
+            self.lp_restart.check_child()
         sim_ms = float(sim_ms)
         if not math.isfinite(sim_ms) or sim_ms < 0 or (self.sim_ms is not None and sim_ms <= self.sim_ms):
             raise ValueError('nonmonotonic SDK step')
         if any(p.poll() is not None for p in self.children):
             raise RuntimeError(f'Native planner exited; see {self.log.name}')
+        if self.lp_restart is not None:
+            self.lp_restart.begin_frame()
         if self.wall_start is None:
             self.wall_start = time.monotonic() - sim_ms/1000
         # The tracker runs its safety watchdog on elapsed wall time. Pace the SDK
         # when it runs unbounded so native executors can consume the current frame.
         until = self.wall_start + sim_ms/1000
+        observer = getattr(self, '_wait_observer', None)
+        if observer is not None:
+            observer.begin(sim_ms, 'pre')
         self._spin(max(.001, until - time.monotonic()))
         self._drain_ready()
         prev = self.sim_ms if self.sim_ms is not None else sim_ms
@@ -861,6 +1162,15 @@ class TadRosRuntime:
             self.display_wire.sdk_ms = sim_ms
         if self.wire:
             self.wire.sdk_ms = sim_ms
+            # 正式暂停场景的两路观测始终在首个 SDK 步登记。动态发现可能
+            # 相隔多步才看到第二个发布者。记录真实收取顺序，不重排消息。
+            if self.frame==1 and self.formal_logs and self.representative and self.representative.clause=='Q26.8':
+                from representative_freeze import CID
+                from std_msgs.msg import Int16
+                if self.representative.cid!=CID or sim_ms!=0:
+                    raise RuntimeError('暂停观测必须从冻结条件首帧开始')
+                self.wire.monitor(Int16,'/nav_error_code')
+                self.wire.monitor(PointStamped,'/obstime_count')
             if self.frame % (20 if self.task_start_ms is not None else 4) == 1:
                 self.wire.discover(self.pub)
         yaw_rate, acceleration, steer_deg = self._advance(cmd, (sim_ms-prev)/1000)
@@ -887,6 +1197,24 @@ class TadRosRuntime:
             extra['world']=packet
         if self.pilot_inputs:
             self._pilot_business(extra, traffic)
+        if self.representative:
+            self._representative_inputs(extra)
+            if self.representative.switch and not self.locate_owner_seen and self.state.x>=178.:
+                from representative_localization import observe
+                sources=observe(self)
+                if sources:
+                    extra['locate_publishers']=sources
+                    self.locate_owner_seen=True
+            if self.representative.clause=='Q27.9':
+                from representative_old_plan import request
+                op=extra['representative_business']['old_plan']['op']
+                if op is not None:
+                    nav_commands=request(self,op,active and self.cancel_future is None and
+                                         not (self.result_future and self.result_future.done()))
+        if self.control_loss:
+            self._send('/trouble/diagnose',UInt16(data=self.control_loss.button(int(sim_ms),cmd)))
+        if self.lp_restart is not None:
+            extra['lp_restart']=self.lp_restart.step(self)
         if self.weather:
             self._weather_input(extra,native_weather)
         clearance, polygons, cells = self._traffic(stamp, traffic)
@@ -900,10 +1228,25 @@ class TadRosRuntime:
                                  throttle=cmd.throttle, brake=cmd.brake, steer=cmd.steer,
                                  accepted=cmd.accepted, reason=cmd.reason)
         self._send('/sim/applied_control',applied)
-        self._spin(.002)
+        terminal = observer is not None and observer._terminal is not None
+        elapsed = sim_ms-self.task_start_ms if terminal and self.task_start_ms is not None else None
+        if observer is not None:
+            observer.begin(sim_ms, 'post')
+        if elapsed == 180000:
+            # 首次发任务和重派分支会查询同一节点的图，不能与监听交接重叠。
+            if self.goal_future is None or self.lp_restart is not None:
+                raise RuntimeError('末帧存在重新派发或规划进程切换，无法独立监听')
+            self._spin(.002, terminal=True)
+        else:
+            self._spin(.002)
         self._drain_ready()
+        if getattr(self.lp_restart, 'held', None):
+            self.lp_restart.end_frame(self, extra['lp_restart'], self.wire.rows, final=False)
         applied_task = self.task
-        self._task_tick(stamp)
+        tick=self._task_tick(stamp)
+        terminal_checks=self._terminal_wait_checks(extra)
+        if 'location' in extra.get('representative_business',{}):
+            extra['lease_readback_step']=tick=='module-readback'
         if self.algorithm_failure:
             extra['algorithm_failure'] = self.algorithm_failure
         if self.outputs:
@@ -914,7 +1257,9 @@ class TadRosRuntime:
         if self.owner:
             self.owner.permits.receive(self.replies,'after')
             self.replies=[]
-            checks = self._traffic_checks() if self.traffic_log else []
+            checks = terminal_checks
+            if checks is None:
+                checks = self._traffic_checks() if self.traffic_log else []
             if self.task != applied_task:
                 self.last_traffic_check = None
             extra['navigation'] = dict(states=self.vehicle_states, latest=self.last_vehicle_state,
@@ -926,7 +1271,14 @@ class TadRosRuntime:
                                        checks=checks,
                                        last_check=self.last_traffic_check)
             self.vehicle_states, self.route_samples = [], []
+            if self.formal_logs:
+                extra['planning_log_read']=log_tail.receipt(self.traffic_log)
             extra['monotonic_ns']=time.monotonic_ns()
+            # 此处已确定原截止，之后不得重读或把迟到的处理写回该帧。
+            if elapsed == 180000:
+                extra['wait_terminal_listener'] = observer.finish_terminal(extra['monotonic_ns'])
+            elif elapsed == 179950:
+                observer.prepare_terminal()
         if self.task_start_ms is not None and not self.processes_verified:
             name = os.environ['T100_MODULE_NAME']
             prefix = self.root/'runs/tad-sim/modules'/name/'install'
@@ -944,6 +1296,10 @@ class TadRosRuntime:
             self.perception_subscribers = sorted({reader.node_name for reader in readers})
         if self.wire:
             extra.update(self.wire.drain())
+            if self.lp_restart is not None:
+                self.lp_restart.end_frame(self, extra['lp_restart'], extra['wire'])
+            if self.control_loss:
+                extra['control_link']=self.control_loss.drain()
         elif self.display_wire:
             extra['wire'] = self.display_wire.drain()['wire']
         return dict(x=self.state.x,y=self.state.y,yaw=self.state.yaw,speed=self.state.speed,
@@ -957,6 +1313,16 @@ class TadRosRuntime:
                     tracker_reason=self.tracker.get('reason'), **extra, **plan)
 
     def close(self):
+        observer = getattr(self, '_wait_observer', None)
+        cleanup_error = None
+        if observer is not None:
+            try:
+                observer.cancel_terminal()
+            except Exception as exc:
+                # 仍要清理本实例启动的原生进程组。
+                cleanup_error = exc
+        if getattr(self,'lp_restart',None) is not None:
+            self.lp_restart.close()
         # Launch process groups belong only to this runtime. Descendants may
         # outlive ros2 launch, so signal the owned group for cleanup as well.
         for sig, timeout in ((signal.SIGINT, 6.), (signal.SIGTERM, 2.), (signal.SIGKILL, 1.)):
@@ -976,6 +1342,8 @@ class TadRosRuntime:
             if not active:
                 break
         self.children.clear()
+        if cleanup_error and observer._terminal.thread.is_alive():
+            raise cleanup_error  # 不销毁仍在监听线程使用中的节点和上下文。
         if self.executor is not None:
             self.executor.shutdown()
         if self.node is not None:
@@ -988,3 +1356,207 @@ class TadRosRuntime:
             self.weather_log.close()
         self.log.close()
         self.lock.close()
+        if cleanup_error:
+            raise cleanup_error
+
+
+class _WaitTerminal:
+    """正式 Q26.8 的最后一次 post。只有两条原订阅可以交接，主线程独立封时。"""
+
+    def __init__(self, observer):
+        import threading
+        self.obs, self.wire = observer, observer._wire
+        self.lock = threading.Lock()
+        self.activate = threading.Event()
+        self.thread = self.guard = None
+        self.start_ns = self.first_wait_ns = self.cut = self.failure = None
+        self.first_wait_return_ns = None
+        self.accepted = []
+        self.issued = {}
+        self.rounds = 0
+
+    def _available(self):
+        obs = self.obs
+        if obs.get_nodes() != [self.wire.node] or obs._group is None:
+            raise RuntimeError('监听节点或回调组不符')
+        current = [s for s in self.wire.node.subscriptions if s.topic_name in obs._topics]
+        if (current != obs._pair or tuple(s.topic_name for s in current) != obs._topics
+                or any(not s.raw or s.callback_group is not obs._group
+                       or not obs.can_execute(s) for s in current)):
+            raise RuntimeError('末帧须独占两条原始监听')
+        with obs._tasks_lock:
+            if any(getattr(info.source_entity, 'callback_group', None) is obs._group
+                   and not (task.done() or task.cancelled())
+                   for task, info in obs._pending_tasks.items()):
+                raise RuntimeError('末帧交接前还有未完成的监听回调')
+
+    def prepare(self):
+        # 提前准备线程和私有唤醒句柄。此时不进入 ROS 等待，不读任何消息。
+        import threading
+        from rclpy.guard_condition import GuardCondition
+        if self.thread is not None:
+            raise RuntimeError('重复准备末帧监听')
+        self._available()
+        self.thread = threading.Thread(target=self._run, name='Q26.8-monitor', daemon=True)
+        self.guard = GuardCondition(None, self.obs._group, context=self.obs.context)
+        self.thread.start()
+
+    def start(self):
+        obs = self.obs
+        if self.failure is not None:
+            raise RuntimeError('末帧监听准备失败') from self.failure
+        if (self.start_ns is not None or self.cut is not None or not self.thread
+                or not self.thread.is_alive() or obs._phase != 'post'
+                or self.wire.sdk_ms != obs._target_ms or getattr(self.wire, '_terminal_order', None)):
+            raise RuntimeError('末帧监听未准备、重复启动或帧不符')
+        self._available()
+        self.before = self.wire.sequence
+        self.initial_round = obs._round
+        self.start_ns = time.monotonic_ns()
+        self.wire._terminal_order = self
+        obs._handed_off = True
+        self.activate.set()
+
+    def reserve(self, topic):
+        import threading
+        listener = threading.current_thread() is self.thread
+        if (topic in self.obs._topics) != listener:
+            raise RuntimeError('末帧监听和普通通道写入者错配')
+        with self.lock:
+            now = time.monotonic_ns()
+            self.wire.sequence += 1
+            seq = self.wire.sequence
+        if listener:
+            if topic in self.issued:
+                raise RuntimeError('同一监听回调发生重复写入')
+            self.issued[topic] = now, seq
+        return now, seq
+
+    def _receive(self, sub):
+        # 使用与原执行器相同的 take 和原始同步回调。不可让主执行器
+        # 创建第二个 handler，也不借用它的 guard、计时器或任务队列。
+        obs, topic = self.obs, sub.topic_name
+        if sub._executor_event or not obs._group.beginning_execution(sub):
+            raise RuntimeError('末帧订阅已被占用')
+        try:
+            if self.cut is not None:
+                return
+            pair = obs._take_monitor(sub)
+            if pair is None:
+                return
+            raw, timing = pair
+            n = len(self.wire.rows.get(topic, ()))
+            sub.callback(raw)
+            timing['wire_end_ns'] = time.monotonic_ns()
+            rows = self.wire.rows[topic]
+            row = rows[-1]
+            if (len(rows) != n+1 or row['source'] != 'S.monitor' or 'q26_observer' in row
+                    or self.issued.pop(topic, None) != (row['monotonic_ns'], row['sequence'])):
+                raise RuntimeError('末帧监听的取数与原始录制未唯一对应')
+            # 图查询失败时仍要在异常日志保留这次 take 的双钟和原始字节。
+            row['q26_observer'] = timing
+            obs._attach_timing(sub, row, timing)
+            timing['graph_end_ns'] = time.monotonic_ns()
+        finally:
+            obs._group.ending_execution(sub)
+        timing['callback_end_ns'] = time.monotonic_ns()
+        self.accepted.append(row)
+
+    def _run(self):
+        try:
+            from contextlib import ExitStack
+            from rclpy.impl.implementation_singleton import rclpy_implementation as impl
+            obs = self.obs
+            with ExitStack() as stack:
+                # 在前一帧分配空等待集。交接前不把任何订阅放进第二个集合，
+                # 不取数据、不触碰轮号，末帧 pre 仍由原执行器接收。
+                stack.enter_context(obs.context.handle)
+                watch = impl.WaitSet(2, 1, 0, 0, 0, 0, obs.context.handle)
+                clear, add, wake = watch.clear_entities, watch.add_subscription, watch.add_guard_condition
+                wait, ready_entities = watch.wait, watch.get_ready_entities
+                begin, receive = obs._begin_round, self._receive
+                self.activate.wait()
+                if self.cut is not None:
+                    return
+                stack.enter_context(self.guard.handle)
+                for sub in obs._pair:
+                    stack.enter_context(sub.handle)
+                first, second = obs._pair
+                a, b = first.handle, second.handle
+                signal = self.guard.handle
+                while self.cut is None:
+                    clear()
+                    add(a)
+                    add(b)
+                    wake(signal)
+                    # 单次上限只约束独立等待线程。主线程沿用原正等待、
+                    # 最后一轮零等待和原日志读界，封时后由专用 guard 唤醒。
+                    begin(.002 if self.rounds else 0.)
+                    self.rounds += 1
+                    if self.first_wait_ns is None:
+                        self.first_wait_ns = time.monotonic_ns()
+                    wait(obs._timeout_ns)
+                    if self.first_wait_return_ns is None:
+                        self.first_wait_return_ns = time.monotonic_ns()
+                    if self.cut is not None:
+                        break
+                    ready = ready_entities('subscription')
+                    for sub in (first, second):
+                        if sub.handle.pointer in ready and self.cut is None:
+                            receive(sub)
+        except BaseException as error:
+            self.failure = error
+
+    def stop(self):
+        if self.guard is None:
+            return
+        if self.cut is None:
+            self.cut = time.monotonic_ns()
+        self.activate.set()
+        try:
+            self.guard.trigger()
+        finally:
+            if self.thread.ident is not None:
+                self.thread.join(timeout=1.)
+                if self.thread.is_alive():
+                    raise RuntimeError('末帧监听未退出，保留占用句柄并阻断录制')
+            self.guard.destroy()
+            self.guard = None
+            self.obs._handed_off = False
+
+    def finish(self, stamp):
+        if self.cut is not None or self.start_ns is None or not self.obs._handed_off:
+            raise RuntimeError('末帧监听未交接或已结束')
+        self.cut = stamp
+        try:
+            self.stop()
+            receipt = self._receipt(stamp)
+        except Exception as exc:
+            if self.thread.is_alive():
+                raise RuntimeError(f'原截止 {stamp}，末帧监听未退出，禁止归帧') from exc
+            # 仅供异常原文追查。保留原始两路 CDR、时钟及序号，禁止 drain。
+            evidence = {k: self.wire.rows.get(k, []) for k in self.obs._topics}
+            raise RuntimeError(f'{exc}，原截止 {stamp}，未归帧监听原件 {json.dumps(evidence)}') from exc
+        self.wire._terminal_order = None
+        return receipt
+
+    def _receipt(self, stamp):
+        if self.failure is not None:
+            raise RuntimeError('末帧监听异常') from self.failure
+        if (not self.first_wait_return_ns
+                or not self.start_ns < self.first_wait_ns < self.first_wait_return_ns < stamp
+                or self.issued or self.rounds != self.obs._round-self.initial_round):
+            raise RuntimeError('末帧监听没有可核的窗内等待或尚有未完成记录')
+        last, seq = self.start_ns, self.before
+        for row in self.accepted:
+            q = row['q26_observer']
+            if not (last < q['take_mono_ns'] <= row['monotonic_ns'] < q['wire_end_ns']
+                    < q['graph_end_ns'] < q['callback_end_ns'] < stamp
+                    and seq < row['sequence'] <= self.wire.sequence):
+                raise RuntimeError('末帧监听实收或完成跨过原截止，不得写回末帧')
+            last, seq = q['callback_end_ns'], row['sequence']
+        return dict(ms=self.obs._target_ms, start_ns=self.start_ns, first_wait_ns=self.first_wait_ns,
+                    first_wait_return_ns=self.first_wait_return_ns,
+                    cut_ns=stamp, returned_ns=time.monotonic_ns(), rounds=self.rounds,
+                    round_before=self.initial_round, sequence_before=self.before,
+                    sequence_after=self.wire.sequence, sequences=[r['sequence'] for r in self.accepted])

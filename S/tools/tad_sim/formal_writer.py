@@ -12,16 +12,27 @@ from history import RunArchive
 SDK_LIMITS = (512, 256 * 1024**2)
 DIAG_LIMITS = (2048, 32 * 1024**2)
 VERSION = 'ordered-full-v1'
+LIVE = 'ordered-display-v1'
 MANIFEST_TIMEOUT = 60
+
+
+def _publish(path,raw):
+    """与 history._save 的非持久实况格式一致。临时文件写完才切换可见版本。"""
+    temp=path.with_suffix('.tmp')
+    if temp.write_bytes(raw)!=len(raw):
+        raise OSError('实况快照写入不完整')
+    temp.replace(path)
 
 
 class _Writer:
     """计入正在写入的条目。SDK 和协调器各自只有一个生产者，各保留自己的原始顺序。"""
-    def __init__(self, factory, limits, *, diagnostic=False):
+    def __init__(self, factory, limits, *, diagnostic=False, latest=None):
         self.max_items, self.max_bytes = limits
         if self.max_items < 1 or self.max_bytes < 1:
             raise ValueError('录制队列容量须为正')
         self.diagnostic = diagnostic
+        self.latest = latest
+        self.live_count = 0
         self.stream_hash = hashlib.sha256() if diagnostic else None
         self.condition = threading.Condition()
         self.ready = threading.Event()
@@ -33,6 +44,8 @@ class _Writer:
         self.stats = dict(version=VERSION, max_items=self.max_items, max_bytes=self.max_bytes,
                           peak_items=0, peak_bytes=0, received=0, committed=0, blocked=0,
                           blocked_us=0, max_enqueue_us=0)
+        if latest is not None:
+            self.stats.update(live_frames=0, live_max_us=0, live_last_sha256=None)
         self.thread = threading.Thread(target=self._run, args=(factory,),
                                        name='formal-diagnostics' if diagnostic else 'formal-sdk',
                                        daemon=True)
@@ -44,20 +57,29 @@ class _Writer:
         if self.error:
             raise OSError('正式录制写入失败，保留已提交前缀：'+self.error)
 
-    def send(self, method, *args):
+    def send(self, method, *args, display=None):
         start = time.monotonic_ns()
         try:
             raw = encode(args)
-            if len(raw) > self.max_bytes:
+            if (display is not None)!=(self.latest is not None and method=='append'):
+                raise ValueError('正式帧与实况快照须同时提交')
+            image = b''
+            if display is not None:
+                if (display['status']!='recording' or display['packet']['sample_ms']!=args[0]['sim_ms']
+                        or display['count']!=self.live_count+1):
+                    raise ValueError('实况快照帧号或时刻不一致')
+                image = encode(display)+b'\n'
+            size = len(raw)+len(image)
+            if size > self.max_bytes:
                 raise ValueError('单条录制超过字节容量')
         except Exception as exc:
             self.close(reason='录制快照失败：'+str(exc))
             raise
         with self.condition:
-            if self.count >= self.max_items or self.size + len(raw) > self.max_bytes:
+            if self.count >= self.max_items or self.size + size > self.max_bytes:
                 wait = time.monotonic_ns()
                 self.condition.wait_for(lambda: self.error or self.stop.is_set() or
-                    (self.count < self.max_items and self.size + len(raw) <= self.max_bytes))
+                    (self.count < self.max_items and self.size + size <= self.max_bytes))
                 self.stats['blocked'] += 1
                 self.stats['blocked_us'] += (time.monotonic_ns()-wait)//1000
             self._check()
@@ -65,9 +87,11 @@ class _Writer:
                 raise OSError('录制已结束，拒绝追加')
             if self.diagnostic:
                 self.stream_hash.update(_diagnostic_bytes(*args))
-            self.queue.append((method,raw))
+            self.queue.append((method,raw,image))
             self.count += 1
-            self.size += len(raw)
+            self.size += size
+            if image:
+                self.live_count += 1
             self.stats['received'] += 1
             self.stats['peak_items'] = max(self.stats['peak_items'],self.count)
             self.stats['peak_bytes'] = max(self.stats['peak_bytes'],self.size)
@@ -88,7 +112,7 @@ class _Writer:
                     self.condition.wait_for(lambda: self.queue or self.stop.is_set())
                     if not self.queue:
                         break
-                    method,raw = self.queue.popleft()
+                    method,raw,image = self.queue.popleft()
                 if self.diagnostic:
                     # 协调器先于 SDK 启动。不能把积压挪到无界 pending 数组中。
                     # SDK 重置失败时不能让满队列的生产者持锁等到 close。
@@ -99,11 +123,18 @@ class _Writer:
                         if self.stop.wait(.02) and not (sink.path/'manifest.json').is_file():
                             raise OSError('协调器结束时缺少 SDK 录制清单')
                 getattr(sink,method)(*json.loads(raw))
+                if image:
+                    # 实况与同一帧共用一个队列条目。先提交原档，再发布最新态。
+                    then=time.monotonic_ns()
+                    _publish(self.latest,image)
+                    self.stats['live_frames']+=1
+                    self.stats['live_last_sha256']=hashlib.sha256(image).hexdigest()
+                    self.stats['live_max_us']=max(self.stats['live_max_us'],(time.monotonic_ns()-then)//1000)
                 with self.condition:
                     self.stats['committed'] += 1
                     self.count -= 1
-                    self.size -= len(raw)
-                    del raw
+                    self.size -= len(raw)+len(image)
+                    del raw,image
                     self.condition.notify_all()
             self.stats['drain_us'] = (time.monotonic_ns()-self.closing_ns)//1000
             if self.diagnostic:
@@ -115,6 +146,8 @@ class _Writer:
                     sink.interrupt(self.reason)
                 elif self.stats['received'] != sink.frame_count + sink.event_count:
                     raise OSError('录制入队与落盘计数不符')
+                elif self.latest is not None and self.stats['live_frames']!=sink.frame_count:
+                    raise OSError('实况与正式录制帧数不符')
                 else:
                     sink.finish(self.outcome)
         except BaseException as exc:
@@ -156,15 +189,17 @@ class _Writer:
 
 
 class FormalArchive:
-    def __init__(self, root, manifest, token, *, limits=SDK_LIMITS):
+    def __init__(self, root, manifest, token, *, limits=SDK_LIMITS, latest=None):
         self.path = root/token
+        if latest is not None:
+            manifest=dict(manifest,live_publication=LIVE)
         self.manifest = dict(manifest)
-        self.writer = _Writer(lambda: RunArchive(root,manifest,token),limits)
+        self.writer = _Writer(lambda: RunArchive(root,manifest,token),limits,latest=latest)
         self._abort = weakref.finalize(self,self.writer.abandoned)
         self._abort.atexit = False
 
-    def append(self, frame):
-        self.writer.send('append',frame)
+    def append(self, frame, *, display=None):
+        self.writer.send('append',frame,display=display)
 
     def event(self, *event):
         self.writer.send('event',*event)
@@ -207,6 +242,13 @@ def verify_queue(manifest):
             and all(type(receipt.get(k)) is int and receipt[k]>=0
                     for k in ('blocked','blocked_us','max_enqueue_us','drain_us'))):
         raise ValueError('正式录制队列版本、排空回执或计数不符')
+    if 'live_publication' in manifest or {'live_frames','live_max_us','live_last_sha256'} & receipt.keys():
+        last=receipt.get('live_last_sha256')
+        if not (manifest.get('live_publication')==LIVE and type(receipt.get('live_frames')) is int
+                and receipt['live_frames']==manifest['frame_count'] and type(receipt.get('live_max_us')) is int
+                and receipt['live_max_us']>=0 and isinstance(last,str) and len(last)==64
+                and all(c in '0123456789abcdef' for c in last)):
+            raise ValueError('正式实况发布回执不符')
     return receipt
 
 
@@ -255,15 +297,22 @@ def completion(run, session=None):
         raise ValueError('未取得完整正式录制')
     record=dict(token=run.run_id,manifest_sha256=hashlib.sha256((run.path/'manifest.json').read_bytes()).hexdigest(),
                 sdk=verify_queue(m))
+    from representative_freeze import CID,validate
+    frozen=(m.get('formal') or {}).get('condition_sha256')==CID
     if session is not None:
         if (session.token!=run.run_id or session.phase!='complete' or session.error or
                 session.cancelled or session.diagnostics_error or not session.completed.is_set()):
             raise ValueError(f'正式运行未正常结束：{session.phase} {session.error} {session.diagnostics_error}')
+        if m.get('live_publication')!=LIVE:
+            raise ValueError('新签发须有逐帧实况发布回执')
         writer=getattr(getattr(session.diagnostics,'archive',None),'writer',None)
         if writer is None or writer.thread.is_alive() or writer.error or writer.reason:
             raise ValueError('协调器未正常关闭')
         record['diagnostics']=dict(writer.stats)
         diagnostics_proof(run,record['diagnostics'])
+        if frozen:
+            record['pause']=getattr(session,'formal_pause',None)
+            validate(record['pause'],run.run_id)
         if marker.exists():
             raise ValueError('正式完成凭证已存在')
         _save(marker,record,durable=True)
@@ -273,6 +322,9 @@ def completion(run, session=None):
     if session is None:
         record['diagnostics']=actual['diagnostics']
         diagnostics_proof(run,record['diagnostics'])
+        if frozen:
+            record['pause']=actual.get('pause')
+            validate(record['pause'],run.run_id)
     if record!=actual:
         raise ValueError('正式双流收尾凭证与录制不匹配')
     return record

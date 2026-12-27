@@ -1,0 +1,1208 @@
+{
+  "scope": "仅核对冻结场地、投影、代码与阻断依据。未派发，不构成已确认缺口、实测或算法判定。",
+  "status": "待接入",
+  "groups": 27,
+  "originals": 81,
+  "positions": {
+    "S04": 72,
+    "S08": 3,
+    "S09": 6
+  },
+  "source_checks": {
+    "算法/P1/src/move_base/src/move_base.cpp": {
+      "sha256": "58b44bf746ae80d68890093ec27646a2fe2d9f0ffbb5c316ad53b10c66e0124c",
+      "lines": [
+        {
+          "line": 4187,
+          "text": "lane_boundary.lane_change_left_allowed = true;"
+        },
+        {
+          "line": 4188,
+          "text": "lane_boundary.lane_change_right_allowed = true;"
+        },
+        {
+          "line": 4317,
+          "text": "intersection.start_s_on_global_path = junction_s;"
+        },
+        {
+          "line": 4318,
+          "text": "intersection.end_s_on_global_path = junction_s;"
+        },
+        {
+          "line": 4319,
+          "text": "intersection.has_stop_line = false;"
+        },
+        {
+          "line": 4320,
+          "text": "intersection.has_conflict_zone = false;"
+        },
+        {
+          "line": 4487,
+          "text": "if (val >= 65) {"
+        },
+        {
+          "line": 4498,
+          "text": "cell.unknown = false;"
+        },
+        {
+          "line": 4586,
+          "text": "obstacle.obstacle_type = 0;"
+        }
+      ],
+      "installed": "S/runs/tad-sim/modules/P1_Planning/source/src/move_base/src/move_base.cpp",
+      "registration": "32c80b06bf95a0f006fa0df99370f3e13fe422cbc5479d631c505646fb94a3f4"
+    },
+    "算法/P1/src/move_base/config/move_base_params.yaml": {
+      "sha256": "a3829c7a529b5dbeb1b1e84f9cd1daab154fd5e6d401fdd67ae624d40c88da92",
+      "lines": [
+        {
+          "line": 9,
+          "text": "obs_time: 5000.0"
+        },
+        {
+          "line": 10,
+          "text": "plan_retry_time: 0"
+        }
+      ],
+      "installed": "S/runs/tad-sim/modules/P1_Planning/source/src/move_base/config/move_base_params.yaml",
+      "registration": "32c80b06bf95a0f006fa0df99370f3e13fe422cbc5479d631c505646fb94a3f4"
+    },
+    "S/adapter/tad_ros_runtime.py": {
+      "sha256": "35026dfb653c4537052bbbb07ae2434889d035ad1f55cff1a45ac16c47d24b72",
+      "lines": [
+        {
+          "line": 806,
+          "text": "for topic in ('/up_control_stop', '/up_control_stop_all'):"
+        },
+        {
+          "line": 807,
+          "text": "self._send(topic,UInt8(data=0))"
+        },
+        {
+          "line": 808,
+          "text": "self._send('/chassis/state',UInt8MultiArray(data=[1]))"
+        },
+        {
+          "line": 942,
+          "text": "if self.representative is not None and (navigation or manual or tuning or patch):"
+        }
+      ]
+    },
+    "S/tools/tad_sim/representative_s04.py": {
+      "sha256": "60196d8392b8fbf3385b89c22dae8c43aff0ac4ef868a1adefeb6f04eff3a3e9",
+      "lines": [
+        {
+          "line": 330,
+          "text": "and not snapshot['waypoints'] and not snapshot['coincident_goal_waypoints']"
+        }
+      ]
+    }
+  },
+  "opposite": {
+    "bundle": "740a2ae06f00faf94bd90bca8fcbd7194b14e51f13c6fcd8f1ee120cf6bf16fc",
+    "xodr": "e0fee1f9cfb009288484fae1804ef56d21bddeffab769260f20921bbc02d3920",
+    "roads": {
+      "pilot_follow": {
+        "id": "54",
+        "points": [
+          [
+            150.0,
+            400.0,
+            0.0
+          ],
+          [
+            350.0,
+            400.0,
+            0.0
+          ]
+        ],
+        "heading": 0.0,
+        "lane": "-1",
+        "width_m": 3.0,
+        "links": [
+          {
+            "elementType": "road",
+            "elementId": "55",
+            "contactPoint": "end",
+            "tag": "predecessor"
+          },
+          {
+            "elementType": "road",
+            "elementId": "56",
+            "contactPoint": "start",
+            "tag": "successor"
+          }
+        ],
+        "lane_links": [
+          {
+            "id": "-1",
+            "tag": "predecessor"
+          },
+          {
+            "id": "-1",
+            "tag": "successor"
+          }
+        ],
+        "surface": "pilot_follow",
+        "permissions": {
+          "forward": {
+            "code": 3,
+            "borrow_left": true,
+            "borrow_right": false,
+            "cross_left": true,
+            "cross_right": false
+          },
+          "reverse": {
+            "code": 0,
+            "borrow_left": false,
+            "borrow_right": false,
+            "cross_left": false,
+            "cross_right": false
+          }
+        },
+        "markings": [
+          {
+            "sOffset": "0",
+            "type": "none",
+            "laneChange": "none"
+          },
+          {
+            "sOffset": "0",
+            "type": "none",
+            "weight": "standard",
+            "color": "white",
+            "width": "0.0",
+            "laneChange": "none"
+          }
+        ],
+        "audit": [
+          "路缘或跨线、借道授权需核对独立执行通道"
+        ]
+      },
+      "s04_opposite": {
+        "id": "112",
+        "points": [
+          [
+            350.0,
+            403.0,
+            0.0
+          ],
+          [
+            150.0,
+            403.0,
+            0.0
+          ]
+        ],
+        "heading": 3.141592653589793,
+        "lane": "-1",
+        "width_m": 3.0,
+        "links": [],
+        "lane_links": [],
+        "surface": "pilot_follow",
+        "permissions": {
+          "forward": {
+            "code": 3,
+            "borrow_left": false,
+            "borrow_right": false,
+            "cross_left": false,
+            "cross_right": false
+          },
+          "reverse": {
+            "code": 0,
+            "borrow_left": false,
+            "borrow_right": false,
+            "cross_left": false,
+            "cross_right": false
+          }
+        },
+        "markings": [
+          {
+            "sOffset": "0",
+            "type": "none",
+            "laneChange": "none"
+          },
+          {
+            "sOffset": "0",
+            "type": "none",
+            "weight": "standard",
+            "color": "white",
+            "width": "0.0",
+            "laneChange": "none"
+          }
+        ],
+        "audit": []
+      }
+    }
+  },
+  "permit": {
+    "first": [
+      2443,
+      2446
+    ],
+    "permission": [
+      true,
+      false
+    ],
+    "fingerprint": "9d9a70712724ea06decbdd4575c0df5e4b923024b25f4d45e420c5e47b31decd",
+    "same": [
+      "地图",
+      "起终点和途经点",
+      "编辑器草稿和屏障",
+      "交通和感知种子"
+    ],
+    "editor": {
+      "draft": {},
+      "barriers": []
+    },
+    "note": "只比较列出的输入，条件摘要不同。场地准入受阻，不能推断逐帧脚本、规划端实收或实际行为。"
+  },
+  "records": [
+    {
+      "first": 2251,
+      "slots": [
+        2251,
+        2252,
+        2253
+      ],
+      "cid": "093d650abd6fc2959e4dacaffd130f3d8664b90af678ce81f947711f03ea58a6",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.13",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2266,
+      "slots": [
+        2266,
+        2267,
+        2268
+      ],
+      "cid": "a1c58e8628ba057bf377604ad9e2f67e9783da4521ae04b72a45b6c31b313c71",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.14",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2272,
+      "slots": [
+        2272,
+        2273,
+        2274
+      ],
+      "cid": "242146b6db0662b1079e59fc74bb3d58f3ed8f4a163a80b2cda65ac98ea5b37e",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.14",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2275,
+      "slots": [
+        2275,
+        2276,
+        2277
+      ],
+      "cid": "735074416c72d630421410123edf874759c879334442880e94329e40473ec119",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.14",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2284,
+      "slots": [
+        2284,
+        2285,
+        2286
+      ],
+      "cid": "2d34db1bef3dbcf3958cc5c21ca7232f02acd7287e790a54cb1e4a0a35525ccd",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.15",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2332,
+      "slots": [
+        2332,
+        2333,
+        2334
+      ],
+      "cid": "fbd56e0e2a5eb9b2f6c16b1a1473db8be7d6f22e56356982ead7dade98d9106c",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.17",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2344,
+      "slots": [
+        2344,
+        2345,
+        2346
+      ],
+      "cid": "7467bce07b49e8aa86ba9df5264021162ae3f517848eacf3ddcb6369e6f28d6e",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.17",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2443,
+      "slots": [
+        2443,
+        2444,
+        2445
+      ],
+      "cid": "f549a4143c5f5d56c6598c214888cb9beb91bdc73c087812fbbae3d02f5955db",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.18",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2446,
+      "slots": [
+        2446,
+        2447,
+        2448
+      ],
+      "cid": "dcda408cdf4fb6cd96f45257f147f18c6a81226caea6aee792273406117a0194",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.18",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2551,
+      "slots": [
+        2551,
+        2552,
+        2553
+      ],
+      "cid": "389de5277d2c37ededf6f520641008736b2c998fa0e6776d22e9d403e203e4f1",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.19",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2590,
+      "slots": [
+        2590,
+        2591,
+        2592
+      ],
+      "cid": "241032968253e10a547b8834ce701145793243f0575d39d25fb4eb9029949660",
+      "bundle": "740a2ae06f00faf94bd90bca8fcbd7194b14e51f13c6fcd8f1ee120cf6bf16fc",
+      "category": "S04",
+      "clause": "Q22.20",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        },
+        {
+          "reason": "对向参考线未获双向占道及换道连接证明",
+          "reference": "evidence/formal/opposite-check-4092.json",
+          "verification": "在原生地图及规划实际接收图分别确认两条反向参考线之间的连接、占用权与返回条件。"
+        }
+      ],
+      "course": "opposite",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "e97843649345179ff302f2f49b1173a81a7b0edb10421a23d037f3ef1469d9e2",
+      "xodr_sha256": "e0fee1f9cfb009288484fae1804ef56d21bddeffab769260f20921bbc02d3920",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2632,
+      "slots": [
+        2632,
+        2633,
+        2634
+      ],
+      "cid": "fad10340937cde7199903febe290bcf2d86ca1de0be4a7e2db9073a30a9f2cc0",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.21",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2677,
+      "slots": [
+        2677,
+        2678,
+        2679
+      ],
+      "cid": "fdb573275acae5c808eddfb745e9a31d0f44e692fedcc81fc192b8b5216a06c0",
+      "bundle": "740a2ae06f00faf94bd90bca8fcbd7194b14e51f13c6fcd8f1ee120cf6bf16fc",
+      "category": "S04",
+      "clause": "Q22.21",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        },
+        {
+          "reason": "对向参考线未获双向占道及换道连接证明",
+          "reference": "evidence/formal/opposite-check-4092.json",
+          "verification": "在原生地图及规划实际接收图分别确认两条反向参考线之间的连接、占用权与返回条件。"
+        }
+      ],
+      "course": "opposite",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "e97843649345179ff302f2f49b1173a81a7b0edb10421a23d037f3ef1469d9e2",
+      "xodr_sha256": "e0fee1f9cfb009288484fae1804ef56d21bddeffab769260f20921bbc02d3920",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2713,
+      "slots": [
+        2713,
+        2714,
+        2715
+      ],
+      "cid": "51fc9d70fbe2cd0c8932f02888f4c5b0adc7c03854c6dac28ce91815bf5d6294",
+      "bundle": "90a5fe0fe831c74d00c916fbbe2b62a81cd90d75a26c9b3e692d1aee84290cc3",
+      "category": "S04",
+      "clause": "Q22.21",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        }
+      ],
+      "course": "borrow",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "0e9bf9b0b6412926c24a2fe46ff289b75e667fc90ed1935fa6c25ed695f7dcf5",
+      "xodr_sha256": "ed8e8286fe56a4789c09de1d38ad6a20971386dfd85f13637ed1c3c0ff05dcd2",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 2725,
+      "slots": [
+        2725,
+        2726,
+        2727
+      ],
+      "cid": "0646f0581785cd7993c967c7d3e66641e36981066968c129c614181b7454d512",
+      "bundle": "740a2ae06f00faf94bd90bca8fcbd7194b14e51f13c6fcd8f1ee120cf6bf16fc",
+      "category": "S04",
+      "clause": "Q22.21",
+      "checks": [
+        {
+          "reason": "原生跨线和借道权限须独立核实，不适用静障例外",
+          "reference": "evidence/formal/scope-approval.json",
+          "verification": "同一地图核对主车方向、线型、道路连接，提取 GP 及 LP 实收的单侧跨线和借道许可。"
+        },
+        {
+          "reason": "须独立证明超车许可语义及其实际输入",
+          "reference": "evidence/formal/overtake-check-4092.json",
+          "verification": "成对回读可借可超和可借禁超，证明仅变超车权时实际输入有可核实的差异。"
+        },
+        {
+          "reason": "对向参考线未获双向占道及换道连接证明",
+          "reference": "evidence/formal/opposite-check-4092.json",
+          "verification": "在原生地图及规划实际接收图分别确认两条反向参考线之间的连接、占用权与返回条件。"
+        }
+      ],
+      "course": "opposite",
+      "file_check": "地图审计阻断",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "e97843649345179ff302f2f49b1173a81a7b0edb10421a23d037f3ef1469d9e2",
+      "xodr_sha256": "e0fee1f9cfb009288484fae1804ef56d21bddeffab769260f20921bbc02d3920",
+      "reason": "pilot_follow · 路缘或跨线、借道授权需核对独立执行通道"
+    },
+    {
+      "first": 3040,
+      "slots": [
+        3040,
+        3041,
+        3042
+      ],
+      "cid": "d943ca30f6b0f7558b3c1b656d71acfbe09a4db51c3a484c175199c1569ed1de",
+      "bundle": "96245f9d0e2643529d1188799659be9d5b0f5d3240d2f25b4ed1de2bdf7b15ab",
+      "category": "S04",
+      "clause": "Q22.24",
+      "checks": [
+        {
+          "reason": "缺叉车实际外廓、类别和消息接收依据",
+          "reference": "representative/s04/scenes.json",
+          "verification": "接入有来源的叉车类别和实测外廓，核对真实实体、可见轮廓、预测及转发的类别和同一编号。"
+        }
+      ],
+      "course": "warehouse",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "87b271b0082368b9334c3e6576623df2d0e55e60c983eb459d6f87ed5b958eaf",
+      "xodr_sha256": "5ef8260d2b15aa2633d16b2a420251aff129d7d4c369cbbcbde2f2fa02ceb960"
+    },
+    {
+      "first": 3052,
+      "slots": [
+        3052,
+        3053,
+        3054
+      ],
+      "cid": "03043bf0c90d4c226ada4fa202a1aac1a725770c65fc68ea8c8fcff1789b863a",
+      "bundle": "96245f9d0e2643529d1188799659be9d5b0f5d3240d2f25b4ed1de2bdf7b15ab",
+      "category": "S04",
+      "clause": "Q22.24",
+      "checks": [
+        {
+          "reason": "缺叉车实际外廓、类别和消息接收依据",
+          "reference": "representative/s04/scenes.json",
+          "verification": "接入有来源的叉车类别和实测外廓，核对真实实体、可见轮廓、预测及转发的类别和同一编号。"
+        },
+        {
+          "reason": "缺 P1 探行事件、已验证停车余量及对应实驶起点",
+          "reference": "representative/s04/README.md",
+          "verification": "定位同一遮挡事件和实际起点，连续核对已驶距离、制动余量、到限等待与重入后的剩余额度。"
+        }
+      ],
+      "course": "warehouse",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "87b271b0082368b9334c3e6576623df2d0e55e60c983eb459d6f87ed5b958eaf",
+      "xodr_sha256": "5ef8260d2b15aa2633d16b2a420251aff129d7d4c369cbbcbde2f2fa02ceb960"
+    },
+    {
+      "first": 3070,
+      "slots": [
+        3070,
+        3071,
+        3072
+      ],
+      "cid": "00ad26975ff5b33e5208476a93733d44e36c2dfb2f4140c5531a3cc7184cf19c",
+      "bundle": "96245f9d0e2643529d1188799659be9d5b0f5d3240d2f25b4ed1de2bdf7b15ab",
+      "category": "S04",
+      "clause": "Q22.24",
+      "checks": [
+        {
+          "reason": "缺 P1 探行事件、已验证停车余量及对应实驶起点",
+          "reference": "representative/s04/README.md",
+          "verification": "定位同一遮挡事件和实际起点，连续核对已驶距离、制动余量、到限等待与重入后的剩余额度。"
+        }
+      ],
+      "course": "warehouse",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "87b271b0082368b9334c3e6576623df2d0e55e60c983eb459d6f87ed5b958eaf",
+      "xodr_sha256": "5ef8260d2b15aa2633d16b2a420251aff129d7d4c369cbbcbde2f2fa02ceb960"
+    },
+    {
+      "first": 3088,
+      "slots": [
+        3088,
+        3089,
+        3090
+      ],
+      "cid": "da406b96126de0d2d1d039605e33acc7e1c9a28068077e673be94fc8d9f531be",
+      "bundle": "96245f9d0e2643529d1188799659be9d5b0f5d3240d2f25b4ed1de2bdf7b15ab",
+      "category": "S04",
+      "clause": "Q22.24",
+      "checks": [
+        {
+          "reason": "缺 P1 探行事件、已验证停车余量及对应实驶起点",
+          "reference": "representative/s04/README.md",
+          "verification": "定位同一遮挡事件和实际起点，连续核对已驶距离、制动余量、到限等待与重入后的剩余额度。"
+        }
+      ],
+      "course": "warehouse",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "87b271b0082368b9334c3e6576623df2d0e55e60c983eb459d6f87ed5b958eaf",
+      "xodr_sha256": "5ef8260d2b15aa2633d16b2a420251aff129d7d4c369cbbcbde2f2fa02ceb960"
+    },
+    {
+      "first": 3100,
+      "slots": [
+        3100,
+        3101,
+        3102
+      ],
+      "cid": "a147e58d745b289d2bfbb829aab06dfdca3e8c7728efdc0b7bf8875cf37ef582",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S04",
+      "clause": "Q22.25",
+      "checks": [
+        {
+          "reason": "须复核实际路口优先级、提前减速及独立强停配置的加载来源",
+          "reference": "evidence/formal/s04-index-4092.json",
+          "verification": "回读 10 m 提前减速、冲突区前 2 m 停车线、限速和本次访问强停秒数，逐次核实让行权及清空条件。"
+        }
+      ],
+      "course": "junction",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "5f5705b91c7a533732985a45845a04b074dc45e6bbfd0cd3e56cb09607549f11",
+      "xodr_sha256": "03f649904c0282ca8adbc02276c382df33ce026021acd80194e4b01afe095d9f",
+      "marks": {
+        "s04_stop_line": {
+          "kind": "stop_line",
+          "points": [
+            [
+              348.5,
+              81.5
+            ],
+            [
+              348.5,
+              78.5
+            ]
+          ],
+          "name": "冲突区前停车线"
+        },
+        "s04_slow": {
+          "kind": "speed",
+          "speed": 1.0,
+          "points": [
+            [
+              356.5,
+              81.5
+            ],
+            [
+              343.5,
+              81.5
+            ],
+            [
+              343.5,
+              78.5
+            ],
+            [
+              356.5,
+              78.5
+            ]
+          ]
+        }
+      },
+      "projected_areas": null,
+      "projection_unchanged": true,
+      "via": null
+    },
+    {
+      "first": 3118,
+      "slots": [
+        3118,
+        3119,
+        3120
+      ],
+      "cid": "660df25d29832e51576dff7d5d6f89310d9550eebd6fce706c51faf2d4f768d9",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S04",
+      "clause": "Q22.25",
+      "checks": [
+        {
+          "reason": "缺叉车实际外廓、类别和消息接收依据",
+          "reference": "representative/s04/scenes.json",
+          "verification": "接入有来源的叉车类别和实测外廓，核对真实实体、可见轮廓、预测及转发的类别和同一编号。"
+        },
+        {
+          "reason": "须复核实际路口优先级、提前减速及独立强停配置的加载来源",
+          "reference": "evidence/formal/s04-index-4092.json",
+          "verification": "回读 10 m 提前减速、冲突区前 2 m 停车线、限速和本次访问强停秒数，逐次核实让行权及清空条件。"
+        }
+      ],
+      "course": "junction",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "5f5705b91c7a533732985a45845a04b074dc45e6bbfd0cd3e56cb09607549f11",
+      "xodr_sha256": "03f649904c0282ca8adbc02276c382df33ce026021acd80194e4b01afe095d9f",
+      "marks": {
+        "s04_stop_line": {
+          "kind": "stop_line",
+          "points": [
+            [
+              282.5,
+              81.5
+            ],
+            [
+              282.5,
+              78.5
+            ]
+          ],
+          "name": "冲突区前停车线"
+        },
+        "s04_slow": {
+          "kind": "speed",
+          "speed": 1.0,
+          "points": [
+            [
+              290.5,
+              81.5
+            ],
+            [
+              277.5,
+              81.5
+            ],
+            [
+              277.5,
+              78.5
+            ],
+            [
+              290.5,
+              78.5
+            ]
+          ]
+        }
+      },
+      "projected_areas": null,
+      "projection_unchanged": true,
+      "via": null
+    },
+    {
+      "first": 3136,
+      "slots": [
+        3136,
+        3137,
+        3138
+      ],
+      "cid": "ebfc3e8b117797fd31096200abebbe6b673a0b6f0cd47d51c7db420c071a3286",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S04",
+      "clause": "Q22.25",
+      "checks": [
+        {
+          "reason": "须复核实际路口优先级、提前减速及独立强停配置的加载来源",
+          "reference": "evidence/formal/s04-index-4092.json",
+          "verification": "回读 10 m 提前减速、冲突区前 2 m 停车线、限速和本次访问强停秒数，逐次核实让行权及清空条件。"
+        }
+      ],
+      "course": "junction",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "5f5705b91c7a533732985a45845a04b074dc45e6bbfd0cd3e56cb09607549f11",
+      "xodr_sha256": "03f649904c0282ca8adbc02276c382df33ce026021acd80194e4b01afe095d9f",
+      "marks": {
+        "s04_stop_line": {
+          "kind": "stop_line",
+          "points": [
+            [
+              214.5,
+              73.5
+            ],
+            [
+              211.5,
+              73.5
+            ]
+          ],
+          "name": "冲突区前停车线"
+        },
+        "s04_slow": {
+          "kind": "speed",
+          "speed": 1.0,
+          "points": [
+            [
+              214.5,
+              65.5
+            ],
+            [
+              214.5,
+              81.5
+            ],
+            [
+              211.5,
+              81.5
+            ],
+            [
+              211.5,
+              65.5
+            ]
+          ]
+        }
+      },
+      "projected_areas": null,
+      "projection_unchanged": true,
+      "via": null
+    },
+    {
+      "first": 3154,
+      "slots": [
+        3154,
+        3155,
+        3156
+      ],
+      "cid": "82e8980404aa037aadee8a50f8cc9a6ad6aa8e5a6bfb8fbe81340033eff5ecad",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S04",
+      "clause": "Q22.25",
+      "checks": [
+        {
+          "reason": "缺红绿灯有效输入及对应接收回执",
+          "reference": "representative/s04/scenes.json",
+          "verification": "绑定本路口信号与相位，核对由红转绿的实际接收时间、停车线和全部停因。"
+        },
+        {
+          "reason": "须复核实际路口优先级、提前减速及独立强停配置的加载来源",
+          "reference": "evidence/formal/s04-index-4092.json",
+          "verification": "回读 10 m 提前减速、冲突区前 2 m 停车线、限速和本次访问强停秒数，逐次核实让行权及清空条件。"
+        }
+      ],
+      "course": "junction",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "5f5705b91c7a533732985a45845a04b074dc45e6bbfd0cd3e56cb09607549f11",
+      "xodr_sha256": "03f649904c0282ca8adbc02276c382df33ce026021acd80194e4b01afe095d9f",
+      "marks": {
+        "s04_stop_line": {
+          "kind": "stop_line",
+          "points": [
+            [
+              150.5,
+              81.5
+            ],
+            [
+              150.5,
+              78.5
+            ]
+          ],
+          "name": "冲突区前停车线"
+        },
+        "s04_slow": {
+          "kind": "speed",
+          "speed": 1.0,
+          "points": [
+            [
+              158.5,
+              81.5
+            ],
+            [
+              145.5,
+              81.5
+            ],
+            [
+              145.5,
+              78.5
+            ],
+            [
+              158.5,
+              78.5
+            ]
+          ]
+        }
+      },
+      "projected_areas": null,
+      "projection_unchanged": true,
+      "via": null
+    },
+    {
+      "first": 3172,
+      "slots": [
+        3172,
+        3173,
+        3174
+      ],
+      "cid": "3005055be8b378489f991eb9f809ca908be5f2bf45c935cb5bfa40b1dbf16267",
+      "bundle": "08029ccac7007148187b998114703a5babbb8b3c0c7ba79729a2690c6d91bf9f",
+      "category": "S04",
+      "clause": "Q22.25",
+      "checks": [
+        {
+          "reason": "须复核实际路口优先级、提前减速及独立强停配置的加载来源",
+          "reference": "evidence/formal/s04-index-4092.json",
+          "verification": "回读 10 m 提前减速、冲突区前 2 m 停车线、限速和本次访问强停秒数，逐次核实让行权及清空条件。"
+        }
+      ],
+      "course": "loop",
+      "file_check": "加载文件已核对，通道待核实",
+      "sweep": "正式采集核验失败 · 动态交通路界与独立授权待复核",
+      "map_sha256": "bc0df2a51f40cf9cee1e5bad94491903e14e887531e4ff98dad36be05c1eef42",
+      "xodr_sha256": "0ff92d094713b8a0d433db43290056cb106379067639cf8114f394b33e24d926",
+      "marks": {
+        "s04_stop_line": {
+          "kind": "stop_line",
+          "points": [
+            [
+              188.5,
+              398.5
+            ],
+            [
+              188.5,
+              401.5
+            ]
+          ],
+          "name": "冲突区前停车线"
+        },
+        "s04_slow": {
+          "kind": "speed",
+          "speed": 1.0,
+          "points": [
+            [
+              180.5,
+              398.5
+            ],
+            [
+              193.5,
+              398.5
+            ],
+            [
+              193.5,
+              401.5
+            ],
+            [
+              180.5,
+              401.5
+            ]
+          ]
+        }
+      },
+      "projected_areas": null,
+      "projection_unchanged": true,
+      "via": {
+        "kind": "waypoint",
+        "order": 1,
+        "road": "s04_back",
+        "pose": [
+          192.0,
+          388.0,
+          3.141592653589793
+        ]
+      }
+    },
+    {
+      "first": 3820,
+      "slots": [
+        3820,
+        3821,
+        3822
+      ],
+      "cid": "4595bdb01f8e3d15a5af8d9d4e54b26480def73a20896bfc58f14b7c70792022",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S08",
+      "clause": "Q26.9",
+      "checks": [
+        {
+          "reason": "恢复预算耗尽注入及计次回读",
+          "reference": "evidence/formal/wait-branch-check-4092.json",
+          "verification": "核查冻结版可重试的具体分支、上限和计次起点，保留各次同源失败、累计及耗尽升级回执。"
+        }
+      ]
+    },
+    {
+      "first": 3892,
+      "slots": [
+        3892,
+        3893,
+        3894
+      ],
+      "cid": "c1ad38399b473d9d5961c6aaf93a73009e8e5d170f2e9b4365add11f50300baf",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S09",
+      "clause": "Q27.3",
+      "checks": [
+        {
+          "reason": "保护区侵入和解除期间的二次侵入触发",
+          "reference": "evidence/formal/lp-risk-check-4092.json",
+          "verification": "取得保护区几何与同一对象进出事件到实际风险信号的映射，核实解除期间再次侵入即中止恢复。"
+        }
+      ]
+    },
+    {
+      "first": 3964,
+      "slots": [
+        3964,
+        3965,
+        3966
+      ],
+      "cid": "d62b43a181b969cc07ed6d2335305e06b6081613fba1cbfe21c43d6a7314804c",
+      "bundle": "29ddafbb287de23f7422e23318850c2c272265fae6acd26e4f3a7e5e760865cf",
+      "category": "S09",
+      "clause": "Q27.7",
+      "checks": [
+        {
+          "reason": "接管移位、重新定位与用户本次选择",
+          "reference": "evidence/formal/lp-takeover-check-4092.json",
+          "verification": "在实际平台验证控制源切换、移位后的重新定位和停稳，取得本次任务的用户确认后重核执行权限。"
+        }
+      ]
+    }
+  ]
+}

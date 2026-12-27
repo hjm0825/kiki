@@ -122,9 +122,9 @@ def check_prepared(service, job):
     from site_map import SiteMap
     site = SiteMap.for_scene(service.state, scene.map_path) if manifest['snapshot'].get('map_kind') == 'business' else None
     if hasattr(service,'map_store'):
-        from business_elements import freeze
-        current=freeze(service.map_store,binding['scene_id'],site or service.city,
-                       snapshot.get('scene_objects', []))
+        from representative_cases import active_row, frozen_business
+        current=frozen_business(service.map_store,binding['scene_id'],site or service.city,
+                                snapshot.get('scene_objects', []),active_row(manifest))
         if current.get('business_sha256')!=manifest['snapshot'].get('business_sha256'):
             raise ValueError('场景业务配置已变化，请重新准备')
     for key, value in service.resources(site).items():

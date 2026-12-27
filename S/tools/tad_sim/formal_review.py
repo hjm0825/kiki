@@ -8,6 +8,7 @@ import sys
 from types import SimpleNamespace
 
 import yaml
+import formal_stop
 
 from adapter.adapter_core import convex_polygons_distance
 from adapter.editable_world import box, ego_box, object_id
@@ -77,8 +78,9 @@ def readback(run):
     graph = road['graph']
     lane=-2*m['formal']['lateral_m'][0]
     edge, = [e for e in graph['edges'] if e['id']=='static']
+    mode=0 if m['formal'].get('strict_stop') else 1
     require((edge['width'],edge['roadwidth'],edge['left'],edge['right'],edge['speed'],edge['direction'],
-             edge['obstype'])==(lane,2*lane,1,0,1.5,108,1)
+             edge['obstype'])==(lane,2*lane,1,0,1.5,108,mode)
             and [graph['nodes'][edge[k]] for k in ('start','end')]==[[130,330,0],[230,330,0]],
             'P1 静态直道')
     sdk = load('sdk-execution')
@@ -90,9 +92,12 @@ def readback(run):
                 readback_ms=module['sdk_ms'],dispatch_ms=sdk['task_start_ms'],road=edge)
 
 
-def _road(counts,lane=3.):
-    expected = {('static',1.5,lane,1,0,1,3)}
+def _road(counts,lane=3.,strict=False):
+    expected = {('static',1.5,lane,1,0,0 if strict else 1,3)}
     require(set(counts['gp'])==set(counts['lp'])==expected,'GP 与 LP 实际道路或权限')
+    if strict:
+        require(lane==3 and counts['widths'] and counts['rules'],'禁借场景的宽度与方向上下文')
+        return
     require(set(counts['widths'])=={(lane,0.,lane)} and set(counts['rules'])=={(lane,True,True)},
             'P1 内部宽度或方向标志不属于已审定差异')
 
@@ -127,6 +132,9 @@ def _actions(actions,entries,epoch):
 
 def trace(run,info):
     """只读子进程。每步取控制回执、实际对象和转发时刻，原始感知在关键帧交叉复算。"""
+    if info['condition_id'][:3] not in ('S01','S02'):
+        from representative_evidence import trace as later
+        return later(run,info)
     from pilot_readback import CHANNELS, RULE, OBJECTS, decode, wire
     from first_wire import read_logs
     data = readback(run)
@@ -147,6 +155,8 @@ def trace(run,info):
     shape = yaml.safe_load(T100.read_bytes())['envelope_m']
     radius = math.hypot(shape['front'],shape['left'])
     event=ObstacleAudit(trigger,shape,data['epoch'],run.events) if trigger else None
+    stop=formal_stop.StopAudit() if info.get('strict_stop') else None
+    require(bool(stop)==(info['condition_sha256']==formal_stop.CID) and not (stop and event),'禁借条件身份')
     counts = {k:Counter() for k in ('widths','rules','gp','lp','gate','distance_m')}
     previous = corners = low = None
     last_rule = None
@@ -166,7 +176,7 @@ def trace(run,info):
     def extreme(k,value,high=False,items=extrema):
         if k not in items or (value>items[k]['value'] if high else value<items[k]['value']):
             items[k] = dict(ms=t,value=value)
-    for i,f in enumerate(run.frames(CHANNELS if event else CHANNELS-{'plan'})):
+    for i,f in enumerate(run.frames(CHANNELS if event or stop else CHANNELS-{'plan'})):
         t = i*50
         actions=f['world']['results']
         before=barriers
@@ -218,6 +228,8 @@ def trace(run,info):
                 extreme('clearance_lower_m',near,items=per_object.setdefault(str(key),{}))
                 if near==0:
                     contact(key,1.)
+        if stop:
+            stop.sample(f,previous,pose,shape,radius,swept,error,marks)
         previous,corners = pose,poly
         if f['collision']:
             marks.setdefault('collision',t)
@@ -280,7 +292,7 @@ def trace(run,info):
             marks.setdefault('planner_stop',t)
         if f['arrived']:
             marks.setdefault('arrived',t)
-    _road(counts,lane_width)
+    _road(counts,lane_width,strict=bool(stop))
     require(t==m['last_ms'] and marks.get('dispatch')==data['dispatch_ms'],'末帧或派发时刻')
     outcome = run.outcome
     require(outcome['arrived']==f['arrived'] and bool(outcome['collision'])==('collision' in marks),
@@ -300,6 +312,8 @@ def trace(run,info):
             None if any(e.get('object')==key for e in uncertain) else False)
     data['unresolved_sweep']=uncertain
     marks['last'] = t
+    if stop:
+        data['strict_stop']=stop.finish(run.path,marks,low,counts)
     for ms in sorted(set(marks.values()) | {v['ms'] for v in extrema.values()} | set(boundary[:1])):
         replay = run.at(ms,observed=True)
         require(replay['status']=='ok' and not replay['gaps'] and replay['sample_ms']==ms, '关键帧回放')
@@ -307,10 +321,17 @@ def trace(run,info):
         samples[str(ms)] = dict(s=frame['x']-x,y=frame['y']-y,speed=frame['speed'],
                                 target=frame['target_speed'],accepted=frame['control']['accepted'],
                                 tracker=frame['tracker_reason'],ld=(frame['outputs'].get('ld') or {}).get('reason'))
+    try:
+        log_evidence=read_logs(run.path)
+    except (OSError,ValueError) as exc:
+        if not stop:
+            raise
+        log_evidence=dict(first={},log_rows={},missing=str(exc))
+        data['strict_stop']['free_bypass_disabled']=False
     return dict(data,frames=marks,extrema=extrema,samples=samples,objects=per_object,
                 sensor_samples=decoded,count=i+1,meters=distance,boundary=boundary,
                 goal_error_m=math.dist([f['x'],f['y']],snap['goal_pose'][:2]),
-                final_low_since=low,logs=read_logs(run.path),arrived=f['arrived'],
+                final_low_since=low,logs=log_evidence,arrived=f['arrived'],
                 independent_authorization='未通过',
                 statistics={k:[dict(value=v,count=n) for v,n in c.most_common()] for k,c in counts.items()})
 
@@ -331,6 +352,9 @@ def _read_trace(run,info):
 
 
 def verdict(row,result,metrics,rules,data):
+    if row['category'] not in ('S01','S02'):
+        from representative_verdict import evaluate
+        return evaluate(row,result,metrics,rules,data)
     marks = data['frames']
     last = marks['last']
     case = row['cases'][0]
@@ -410,6 +434,16 @@ def verdict(row,result,metrics,rules,data):
     for k in ('wait','switches','detour'):
         if k not in excluded:
             values[k] = dict(values[k],raw_value=values[k]['value'],value=None,reason='待逐段复核')
+    strict=formal_stop.matches(row)
+    require(strict==('strict_stop' in data),'禁借核验与计划不匹配')
+    if strict:
+        excluded.pop('unauthorized')
+        proof=data['strict_stop']
+        if proof['crossing'] or not proof['unresolved']:
+            set_metric('unauthorized',int(bool(proof['crossing'])),'禁借分界线整车连续扫掠，按首次越线计',
+                       proof['crossing']['ms'] if proof['crossing'] else last,data['count'])
+        else:
+            values['unauthorized']=dict(values['unauthorized'],value=None,reason='禁借扫掠存在未决区间')
     active = {k:v for k,v in rules['metrics'].items() if k not in excluded}
     compare = dict(values)
     acc = values['accel']['value']
@@ -448,6 +482,22 @@ def verdict(row,result,metrics,rules,data):
         safety='collision' if failures else 'boundary'
         outcome.update(algorithm='失败',reason=safety,ms=failures.get('collision') if failures else data['boundary'][0],
                        placement_drift=event['drift'])
+    # 观察期结束本身不证明失败，但也不能覆盖已经核实的适用指标失败。
+    if (outcome['algorithm']=='待判定' and result['outcome']['status']=='timeout'
+            and outcome['platform']=='通过' and triggered and not rejected
+            and not facts.get('input_unconfirmed') and not facts.get('drift')):
+        for key,status in outcome['verdicts'].items():
+            if status!='失败' or values[key].get('ms') is None:
+                continue
+            reason=key+' 未达标'
+            if key.startswith(('planning.','control.')):
+                reason+='（协调器实测，含调度及录制开销）'
+            outcome.update(algorithm='失败',reason=reason,ms=values[key]['ms'])
+            break
+    if strict:
+        outcome=formal_stop.classify(outcome,proof)
+        if data.get('logs',{}).get('missing') or proof.get('lp',{}).get('missing'):
+            outcome.update(platform='证据不足',halt='禁借停车的局部规划日志未完整回读')
     outcome['metrics'] = values
     outcome['review']['pending_metrics'] = [k for k,v in outcome['verdicts'].items()
                                            if v in ('待判定','证据不足')]
@@ -455,7 +505,7 @@ def verdict(row,result,metrics,rules,data):
 
 
 def review(run,row,result,metrics,rules):
-    """审核仅限当前已准入的正式静障场景。平台证据异常阻断下一次派发。"""
+    """逐项审核已准入的正式场景。平台证据异常阻断下一次派发。"""
     try:
         info = identity(run,row,result,rules)
         evidence = _read_trace(run,info)

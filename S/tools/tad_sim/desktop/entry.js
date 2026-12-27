@@ -284,8 +284,12 @@
     const list=document.querySelector('#t100-project-recordings')
     if(!list)return
     const version=++listEpoch
-    const {runs}=await request('/api/runs')
+    const {runs,readonly}=await request('/api/runs')
     if(!list.isConnected||version!==listEpoch)return
+    if(readonly){
+      document.querySelector('#t100-retention-settings').hidden=true
+      document.querySelector('#t100-batches').textContent='正式基线报告与回放'
+    }
     list.replaceChildren()
     if(!runs.length){list.append(el('p','暂无录制'));return}
     for(const r of runs){

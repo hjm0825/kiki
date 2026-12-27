@@ -223,7 +223,7 @@ def test_sdk_vehicle_check_after_identity(tmp_path,monkeypatch,mode):
     mod.grid_yaw=lambda *args:0
     ring=NS(xy=lambda *args:args,road_pose=lambda *args:args,bundle=NS(identity='test'),snapshot_fields={})
     monkeypatch.setattr(SiteMap,'load',lambda *args:ring)
-    monkeypatch.setattr(formal,'verify_run',lambda *args:({'condition_id':'test'},{}))
+    monkeypatch.setattr(formal,'verify_run',lambda *args:({'condition_id':'S01-unit'},{}))
     monkeypatch.setattr(scene,'geometry',lambda site,row:site)
     vehicle=expected(yaml.safe_load((ROOT/'S/vehicle/t100.yaml').read_text()))
     snap=dict(map_kind='business',bundle_id='test',scene_objects=[],ego_geometry=vehicle)
@@ -231,7 +231,7 @@ def test_sdk_vehicle_check_after_identity(tmp_path,monkeypatch,mode):
     path.write_text('<simulation/>')
     manifest=dict(mode=mode,snapshot=snap)
     if mode=='formal':
-        manifest['formal']=dict(condition_id='test')
+        manifest['formal']=dict(condition_id='S01-unit')
     path.with_suffix('.t100.json').write_text(json.dumps(manifest))
     helper=NS(scenario_file_path=lambda:path,map_file_path=lambda:'road',ego_start_location=lambda:None,
               ego_destination=lambda:(1.,2.),vehicle_measurements=lambda:[])

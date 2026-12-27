@@ -63,10 +63,14 @@ class T100Module(SimModule):
             from first_cases import sdk_site
             self.ring=sdk_site(self.ring,manifest)
         self.formal=manifest.get('formal')
+        self.old_plan=None
+        later=None
         if 'formal' in manifest or manifest.get('mode')=='formal':
             import formal,formal_scene
             formal_identity,row=formal.verify_run(self.state,manifest)
             formal.require(self.formal==formal_identity,'SDK 正式条件')
+            from representative_cases import active_row
+            later=active_row(manifest)
             self.ring=formal_scene.geometry(self.ring,row)
         self.pilot = manifest.get('pilot')
         if 'pilot' in manifest or manifest.get('mode')=='pilot':
@@ -136,9 +140,20 @@ class T100Module(SimModule):
                     raise ValueError('场景路障事件与固定修订不同')
                 business=snapshot.get('business',{})
                 program=dict(events=business.get('draft',{}).get('events',{}),elements=business.get('elements',{}))
-                if self.formal and self.formal.get('obstacle_trigger'):
+                receiver=Receiver
+                if later:
+                    from representative_cases import world_program
+                    program=world_program(snapshot,self.formal,later)
+                    if later['category']=='S04':
+                        from representative_s04_world import Receiver as receiver
+                    elif 'formal_walls' in program:
+                        from representative_walls import Receiver as receiver
+                elif self.formal and self.formal.get('obstacle_trigger'):
                     program['formal_obstacle']=self.formal['obstacle_trigger']
-                self.world=Receiver(manifest['request_id'],epoch,program,vehicle['envelope_m'])
+                self.world=receiver(manifest['request_id'],epoch,program,vehicle['envelope_m'])
+                if later and later['clause']=='Q27.9':
+                    from representative_old_plan import Navigation
+                    self.old_plan=Navigation(self.formal['condition_sha256'],manifest['request_id'],epoch)
                 self.observations={}
                 self.event_latest={}
                 self.traffic_source=TrafficSource(snapshot['scene_objects'])
@@ -151,6 +166,8 @@ class T100Module(SimModule):
                 project_root=str(self.root), map_file=str(self.ring.bundle.effective_path),
                 run_dir=str(self.archive.path), start_pose=self.start, goal_pose=self.goal,
                 vehicle_spec=vehicle, scene_epoch=epoch,world=world,pilot=bool(self.pilot),
+                formal_logs=bool(self.formal),
+                formal_cid=self.formal['condition_sha256'] if later else None,
                 tuning_enabled=tuning_allowed(manifest) or self.replaying,
                 recording=self.archive.archive is not None,
                 session_dir=str(self.state/'sessions'/manifest['request_id']), start_speed=snapshot['start_speed'],
@@ -227,7 +244,9 @@ class T100Module(SimModule):
             frame['manual_requests']=requests
             if [r['event'] for r in frame['tuning']['events'] if r['processed_ms']==t] != [r['event'] for r in tuning]:
                 raise ValueError('调参回执与当前下发不一致')
-            if [r['request'] for r in frame['navigation']['commands']]!=navigation:
+            if self.old_plan is not None:
+                self.old_plan.check(t,frame)
+            elif [r['request'] for r in frame['navigation']['commands']]!=navigation:
                 raise ValueError('导航回执与下发请求不一致')
             packet=frame.get('world')
             updates=[r for r in packet['results'] if r['command']['op']=='perception' and not r['error']]
@@ -322,7 +341,10 @@ class T100Module(SimModule):
             except (OSError,ValueError,IndexError):
                 pass
         timeout = self.task_clock.step(frame) if self.task_clock else None
-        if (self.formal and not frame['failed'] and not frame['arrived'] and self.task_start is not None
+        if self.formal and 's04' in self.formal:
+            from representative_s04 import observation_end
+            timeout=observation_end(self.formal,frame)
+        elif (self.formal and not frame['failed'] and not frame['arrived'] and self.task_start is not None
                 and t-self.task_start>=self.formal['observation_ms']):
             timeout=dict(arrived=False,collision=frame['collision'],status='timeout',reason='正式观察时限')
         if self.pilot and not frame['failed'] and not frame['arrived']:

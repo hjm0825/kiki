@@ -1,5 +1,7 @@
 # S 平台适配验证记录
 
+> [Git 交付与验收入口](../README.md)列出随附文件。以下历史记录按采集机目录引用原件，截图、日志、运行目录及中间凭证依赖本机归档。
+
 ## 1.1 隔离启动与退出
 
 2026-12-17，在已安装发行版、已导入 P1 和 C1 的 Ubuntu 主机，从仓库根目录执行 `python3 -B S/tools/tad_sim/probes/isolated.py smoke`。需要用户命名空间、网络命名空间和本机回环权限。
@@ -283,7 +285,7 @@ PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cach
 在新的隔离副本 `/tmp/s-window-niu71pv7` 启动桌面，使用 1200 × 720 窗口依次运行下列验收。第一轮在该尺寸发现原生标签栏遮挡业务元素，已缩短标签间距。长链自动分行。主车配置弹窗开启动画曾引起鼠标落点变化，重试后完成，验收脚本增加等待。
 
 ```bash
-driver=/home/leador/planning-sim-dev/S/tools/tad_sim/desktop/verify.mjs
+driver="$PWD"/S/tools/tad_sim/desktop/verify.mjs
 node_bin=/usr/lib/chatgpt/resources/cua_node/bin/node
 "$node_bin" "$driver" events
 "$node_bin" "$driver" event-drive 横车穿行 P1.0.0 C1.0.0
@@ -401,3 +403,173 @@ P1 仅匹配编号，无法核验访问或有效期。重入重播和过期两�
 * 窗口 /tmp/s-window-4z2zphx_ 首次点击落到相邻控件。重试发现原生编辑器在保存时自动增加了环境文件，干燥同时标强度 0.5。原方案因此拒绝发车。修正为显式选择仅覆盖运行副本。在 /tmp/s-window-vb0a6w4d 用 `verify.mjs weather-drive 横车穿行 P1.0.0 C1.0.0` 保存[四项配置](editor/场景天气.png)，启动等候超时返回时已到 6400 ms。改长测试等待并用 `weather-current 73b9b716f5661e21022f3b498c448be2` 核对同一运行，29 s 冻结并手动结束。[运行帧](editor/weather-current-73b9b716.json)和[桌面示意](editor/天气联动.png)可查。截图上方标识被原生标题遮挡，后续将标签下移了 26 px，尚未复拍。
 * 只读核查 73b9b716 共 581 帧连续，录制 auto，状态 interrupted。原生环境文件摘要与运行清单原件摘要一致。5600 ms 达 30 mm/h，感知前向距离从 25 m 降到 12.5 m。5650 ms 车辆才应用附着推算值 0.25。两帧实速 0.19537 → 0.07279 m/s，纵向减速度 2.45166 m/s²，与该段模型限幅一致。新旧契约、保留原件和异常输入等完整回归共 225 项通过。三份桌面脚本语法、git diff --check 和 OpenSpec 严格校验通过。
 * 手动或按区域等运行条件触发时，原生 Enviroment 没有在线更新入口。是否允许另以 S 模拟天气驱动这些操作尚待用户决定。未改厂商引擎，5.4 保持未勾选。
+
+## 6.2 无损录制、故障与恢复
+
+新写入使用 schema 2。SDK 与协调器分别写 sdk.blocks、diagnostics.blocks，按通道压缩后同步到盘，随后以 SQLite 事务提交时间索引、位置及 SHA-256。未提交尾部不参与回看。旧格式只读。用 GET /api/v2/runs/{运行编号} 查证据、事件及缺口，加 channel、start 和 end 按通道及毫秒范围读原始成员。wire 前缀表示 ROS 记录，S.tx、S.rx 和 S.monitor 分别表示发布、适配器接收和旁路，均不能直接证明算法收取。未核实时基保留原文，不套用仿真偏移。旁路从发现发布端后开始，保留开始时刻，不能证明发现前的消息。读取时 verified 仅表示已录成员和索引核对一致，须另查 unsupported、各通道质量及运行结果。
+
+* 执行 `python3 -B S/tools/tad_sim/probes/isolated.py faults`。之前的 observation 试验 5a5c3f20 在 600 ms 因冻结包 ld_logger_msgs 的 Python 代码 self.from 语法错误中断。保留失败记录，改为按话题列出缺证。首次恢复试验 2e357b18 中独立复核指出地图消息时基、诊断写入期间删除及清单落盘风险，已分别修正。中间开发格式仅在对应临时副本中读取。
+* 最终复验入口 /tmp/s-probe-44rmppv7/S/runs/tad-sim/runs/7f820a52b2ae4cf6b3f2564cff2d911b，快照 20ba3ef2820b33b81d8a99b31c32cc54cfe1a3639d0cef24d324fe041f663111。加载 ROS Humble 和已安装 P1 的 local_setup.bash 后执行 `S/venv/bin/python -B S/tools/tad_sim/probes/check_blocks.py /tmp/s-probe-44rmppv7`。84 步主动停止，68 个通道、2894 个压缩成员、8 个事件、2147 条连续 ROS 记录。另有对象、栅格、点云各 79 条，1100 和 1150 ms 延迟等待，1650–1750 ms 断流，1800 ms 恢复。逐条原始消息反序列化核对 3 条全局路线、37 条 LD、21 条轨迹、67 条控制请求、84 条应用。39 条被接受的应用均按代次、任务、源序号、三项执行量和时间匹配。首帧原生天气缺测。仅 /system/logger 消息类型不可加载。受保护文件摘要和服务清单前后一致。
+* 两份压缩流摘要依次为 34759f9f68e2c7198a3908f84d7cac93f01da0b0d1a66e70b1e8423ef9b576c6、d63c54e934fd0abb3c1f43782b08d538cc5a61a6ae4784b07f411c5ac74573d7。[隔离故障测试](../../../../S/tools/tad_sim/test_evidence_blocks.py) 比对原始字节及跨块倒拖，注入坏块、缺索引、缺首尾帧、提交前进程退出、ENOSPC 与终态替换失败。断电用强退模拟，未对机器断电。运行 check_legacy.py 核验三份旧记录不变。全套 S 回归 230 项通过。
+
+## 6.3 锁定与留存
+
+锁定与运行结果分列。独立元数据保存在运行根目录 .retention.sqlite。日常默认 7 天、20 GB（十进制文件字节数），按运行创建时刻从旧到新选择。锁定、写入、诊断收尾、存在引用、旧格式及未加入新管理的录制受保护。禁用后不做自动清理。运行结束、保存设置和解锁时重查，服务启动和随后每小时在空闲时检查。只删录制本身，保留共享场景和地图，不沿符号链接清理。
+
+* [隔离测试](../../../../S/tools/tad_sim/test_retention.py) 使用临时目录和稀疏文件，覆盖仅超期、仅超容量、均超、均未超、运行中加锁、锁定不计额度、禁用与解锁重查、并发写入、清单身份不符及旧格式。独立复核发现旧档错指新编号及删除引用方后选择顺序问题，已拦截错配并重新检查引用。A 最老，B 引用 A，C 最新，容量仅容一条时先删 B 再删 A，保留 C。控制模块提前退出另存回执，避免随后手动停止覆盖原因。LP 的 ESTOP_COMMAND=1 可由避障等待产生，按指令锁定，不判算法故障。严重诊断依据模块 FAULT 或活动问题 severity≥2，另测真实 ROS 消息类型、故障锁和独立脚本碰撞。
+* `python3 -B S/tools/tad_sim/probes/isolated.py map_versions` 在 /tmp/s-probe-dko5swnz 运行 2689e4ef5f0b43e6891aaea171a81248，快照 e5fb64045f3faf2488d6068e99774c193b78d3756d53ae322e8cd52af1fdfb01。无障碍 82 步后手停，未锁定，通道审计无坏块或缺步。地图升级后仍按原地图回看 3000 ms，原服务和受保护文件摘要未变。
+* 临时桌面 /tmp/s-window-c0doeed4 仅复制 6.2 新探测的 7f820a52，运行 `verify.mjs retention 7f820a52b2ae4cf6b3f2564cff2d911b`。[锁定](editor/历史录制锁定.png)后删除禁用，从系统设置保存 9 天与 24 GB，在历史列表[重新打开](editor/历史留存设置.png)，确认解锁后[核对编号](editor/retention-7f820a52.json)和两份压缩流摘要未变。原项目设置不变。桌面和探测已退出。回归 248 项通过，新增空闲定时检查后再跑留存、录制策略、ROS 和故障测试 31 项通过。
+
+## 6.4 导航确认与实际加载
+
+使用临时桌面 `/tmp/s-window-aeplvbgp`，原生窗口 1200 × 720，运行 `verify.mjs open 横车穿行`。选点使用原生车道拾取，检查读取已保存的主车、地图、原生依赖、事件和天气。旧场景只预览迁移结果。未保存的修改须点击「保存并检查」后再确认。原生播放预览显式关闭录制。
+
+* 在临时场景 41 的配置副本中构造指向未安装版本 P31.0.0 的引用，未变更安装包。`verify.mjs nav-blocked P31.0.0 P1.0.0 C1.0.0` 验证[阻断](editor/导航阻断.png)、[定位到原版本](editor/导航定位版本.png)、[主动改回及复查](editor/nav-blocked-P31.0.0-P1.0.0-C1.0.0.json)。修复前原选择和参数保持不变，取消没有新运行。
+* `verify.mjs nav-drift 41` 在真实服务上按修订 3 准备，保持内容相同再次保存为修订 4。旧令牌 [097aa690](editor/nav-drift-41.json) 启动得到 HTTP 400，未生成历史，已释放。另用[独立测试](../../../../S/tools/tad_sim/test_navigation_check.py)验证业务修订漂移、原生对象引用、分组冲突、缺包和失效事件定位。[加载反例](../../../../S/tools/tad_sim/test_module_binding.py)模拟空值、数组和错误版本回执，均停止原生加载并恢复原调度选择，没有继续运行或发布已核对成员。
+* `verify.mjs waypoints` 使用另存副本，先用原生点击将发行样例主车从两点补到四点。首次重开时原生窗口遮挡旗帜，补充等待后复跑。[原生轨迹点结果](editor/navigation-waypoints.json)中主车 4→3→2 点，横车 2→1 点，保留起点，保存重开一致。再分别添加并删除两车点位，核对退出、导航选点、测距与回看保护。
+* `verify.mjs nav-picked` 先在折叠状态核对默认「自动录制」，切换到「不录制」并取消，重开选择「录制并锁定」。原生下拉曾把 Esc 送到工具栏，现显式聚焦，已用键盘和鼠标复测。[无效点](editor/导航无效点保留.png)保留目标，[改选](editor/改选目标确认录制.png)保留策略并刷新摘要。初始多云、无降水和 30000 m 能见度来自原生环境文件，运行中的原生读回不支持，单独标注。首轮 2c09e966 手停，最终[操作记录](editor/nav-picked.json)为 0fe39ecce97c3e901905bb5190a25678，快照 e23f923184d618922855c74943abe68ab570d743de449a338fd3050b84adc2ae，确认的终点与归档一致。4.40 s [车辆状态](editor/导航实际加载.png)显示选定及两路 SDK 重置回执，归档 sdk-members.json 中两侧身份及令牌逐项匹配。8.00 s 手停，历史状态 interrupted、仍锁定，RecordedRun.audit 未见缺口。以上不推定任务到达或算法成功。
+* `verify.mjs nav-history 0fe39ecce97c3e901905bb5190a25678` 在选点中打开同场景的[历史录制](editor/nav-history-0fe39ecc.json)，确认框退出，没有导航或新增运行。原生桌面已停止。沿用 6.1 全套回归命令，255 项通过。
+
+## 6.5 世界主图与主车感知
+
+实况和单条回看共用[同一绘图入口](../../../../S/tools/tad_sim/desktop/layers.js)。原生地图及真值对象保持独立。主图的紫色虚线取 move_base 发布的完整全局路径 `/move_base/GlobalPlanner/plan`，青绿色实线取当时有效的 LP 轨迹，蓝线取截至该时刻的实驶位置。调试图层分列 LP 原始参考与静态融合参考，按相邻轨迹点切向与车型轮廓复算扫掠示意，不用于安全判定。没有对应输出的候选、通行边界和四级防护区域给出缺证提示。
+
+小窗按[冻结的消息布局](../../../../S/tools/tad_sim/view_messages.py)从 S 已发消息还原感知对象、预测轨迹、点云和有符号栅格，局部坐标取采样时后轴姿态。单列 [move_base 输出](../../../../算法/P1/src/move_base/src/move_base.cpp#L4398)的 `/perception/obstacle_map`。此层只保留占用格，无法区分未知与空闲。其时效由 S 旁路时刻按本次配置复算，不能证明 [LD 收取或使用](../../../../算法/P1/src/local_decision/src/local_decision_node.cpp#L887)。LP 内部碰撞地图未输出，标注不支持。图层开关仅存于桌面用户偏好。
+
+* 临时桌面 `/tmp/s-window-aeplvbgp`，原生 1200 × 720。运行 `verify.mjs open 横车穿行`，再执行 `verify.mjs layers 7f820a52b2ae4cf6b3f2564cff2d911b`，快照同 6.2。1.20 s [两层栅格](editor/双层栅格.png)对应 1.10 s 的采样，1.65 s [断流](editor/感知断流.png)时 S 层清空，旁路保留独立的 1.60 s 样本。4.00 → 1.65 → 1.20 → 4.00 s，实驶点数 81 → 34 → 25 → 81，GP 在回退后消失，再次前进时恢复。[操作记录](editor/layers-7f820a52.json)核对滚轮、边角拖动、[放大](editor/感知小窗放大.png)、还原、收起与展开、主图相机不变、关闭重开后的独立偏好及[同帧视图](editor/世界主图与感知.png)。首次图层菜单被回放标题挡住，已改为窗内展开。拖动复测使用连续指针移动。
+* `verify.mjs layers-turn bba24769d94d56a5fe4c58468ca75c67` 在旧录制副本的 5.35 和 49.50 s 切换朝向再倒拖。[六次实测](editor/layers-turn-bba24769.json)中后轴中心偏移均小于 0.005 像素，车头朝上与原生 ENU 航向分别吻合。[旧录制](editor/旧录制缺层与朝向.png)保留 LP，缺少原始栅格和点云。实测航向变化约 0.0434 rad。另用 `verify.mjs layers-quality 7f820a52b2ae4cf6b3f2564cff2d911b` 在绘图副本旋转 90°、分别注入两层过期、点云缺失和整帧缺失。首次时效说明掩盖了稀疏层的过期提示，修复并[复测通过](editor/layers-quality-7f820a52.json)。这些反例没有写入实际运行或录制。
+* [原始消息测试](../../../../S/tools/tad_sim/test_sensor_wire.py)逐格对照 ROS 反序列化结果，核对对象、预测点和点云数。[时间测试](../../../../S/tools/tad_sim/test_view_messages.py)覆盖非零首步、延迟交付、断流、零超时、跨任务和回退。独立只读复核 7f820a52、0fe39ecc、2c09e966 共 431 帧后，修正了时钟换算、旁路超时口径、最大栅格尺寸、冻结编辑后的事件和调试参考线来源。执行 6.1 全套回归 256 项通过，另跑 `probes/check_legacy.py` 核对三份旧档及摘要。
+* `verify.mjs layers-drive 横车穿行 P1.0.0 C1.0.0` 切回原生编辑器首次等待 30 s 超时，延长验收等待后实跑两次，均手停，快照 388b0ddc1609acacd701d30a12f287d6a8b4027e7675c7b6a67c935bb963e30e。[两次归档](editor/layers-archive.json)的块与索引审计通过。4fe69c7d 在 3.80 s 核对实况和回放图层相同，GP 3.55 s 共 1164 点，LP 3.65 s 共 299 点。发现模块耗时表遮住图层按钮，下移图表后在 ec751743 实测按钮和菜单可点击。[第二次核对](editor/layers-drive-横车穿行-P1.0.0-C1.0.0.json)在 3.75 s，S 与旁路样本均为 3.75 s。LP 从 3.70 s 起进入保护状态，[实况](editor/实况主图与感知.png)和归档均不再显示 3.65 s 查看时仍有效的旧轨迹。两次结果不推定任务通过。临时桌面已退出，端口释放。
+
+## 5.4 补验运行中天气（2026-12-21）
+
+用户确认允许 S 模拟驱动已开启的影响，原生时表及消息保留。按 [WORLD.md](../../../../S/tools/tad_sim/WORLD.md) 操作。先前的在线更新缺口由此明确归属。厂商引擎仍无在线编辑或原生渲染回执。
+
+* `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/adapter/test_weather.py S/adapter/test_scene_events.py` 共 30 项通过。原生、模拟两路分别验证四项单开、全开及全关，10 秒渐变、保持 30 秒后恢复，另测进出区域、替代未完成动作、过期、断流和恢复。测试中首步负来源时间确实被判无效，已改用有效的零时刻样本验证进出区域。
+* `python3 -B S/tools/tad_sim/probes/isolated.py weather_dynamic` 初次隔离副本脚本含空字节，未启动任务。重写脚本并检查编译后，在 /tmp/s-probe-2dmgw_nn/S/runs/tad-sim/runs/ec952caffad443ec954b4f6c73e21e7b 运行横车穿行。快照 54a701050f7bc348553a977054dc71ad9c88ef6ef069e833e7cede4a61b3e7cd。手停，共 130 帧，RecordedRun.audit 返回 verified，原始服务与八处摘要一致。[动作与关键帧](weather-dynamic.json)记录冻结撤销后只执行三次动作。在区内 4400 ms 启动，4650 ms 为 15 mm/h，4900 ms 达 30 mm/h，4950 ms 车辆应用推算附着 0.25。手动 5050–5550 ms 逐步恢复无雨，5900 ms 切回原生。首帧原生缺测，之后逐帧原生为 0 mm/h。LD 日志有雨及恢复，不能配对单条发布。四项联动的视觉为 S 二维示意，模型未经实车标定。本次不计首测。
+* 隔离桌面运行 `verify.mjs weather-drive 横车穿行 P1.0.0 C1.0.0` 两次。两次录制均手停，块与索引审计 verified。f2caddc7 在 6.55 s 切换 S 无雨，6.60 s 恢复原生，车辆应用附着比设定晚一帧，原生读回保持 30 mm/h。初次模块表遮挡标源，已改窄栏。重试中一次点击撞上原生窗口动画，从载入场景重试成功。[1cde15c3](editor/weather-drive-横车穿行-P1.0.0-C1.0.0.json) 快照 22778655ce5903aa8d3c4677ec02a59d1842b00957cc5e044802746e6af5b506。在 6.25 s 冻结，6.30 s [切换模拟](editor/手动天气-simulate.png)，6.35 s [恢复原生](editor/手动天气-native.png)。核验原生降雨未改、感知、下一步运动和算法天气来源逐帧一致。
+
+## 6.6 运行决策和车辆状态（2026-12-21）
+
+* 在 /tmp/s-window-qs_b47mf 的 1200 × 720 原生桌面先打开路口转弯，再依次对 b074981e、ec952caf 运行 `verify.mjs decision <完整运行号>`。首次编辑器有待保存弹窗，两次驱动重叠干扰滚轮，改为在临时副本内先保存，再串行复测。两次均未新增运行。返回主车、自由视角、[全局路线](editor/全局视角-ec952caf.png)切换保留时刻和感知小窗坐标，回到主车时恢复缩放。旧档没有 GP 时仅按导航点定位。原生编辑器顶栏仍显示当前编辑场景，录制单列身份，标题统一留待 6.8。
+* [旧档三帧](editor/decision-b074981e.json)的[车态](editor/旧档车态-b074981e.png)显示 4.00 s 实速 0、目标 0.20 m/s，横偏 0.534 m 为 S 轨迹投影复算，使用当时已观测的 3.90 s 轨迹。主图按发布时间显示。3.95 s 制动指令与 4.00 s 首次记录的横偏超限报告无关联证明。[动态天气四帧](editor/decision-ec952caf.json)中 4.50 → 5.05 → 5.65 → 5.05 s，两次 5.05 s 的[决策面板](editor/决策面板-ec952caf.png)内容一致，LD 合并上限与按启动配置、LD 风险复算的天气上限分列。控制报告仅在任务和指令序号匹配时关联。
+* [约束测试](../../../../S/tools/tad_sim/test_decision_status.py)验证等待与放行、访问变化、缺失、计时和任务切换。冻结 P1 的车态码互斥，[路口强停分支](../../../../算法/P1/src/move_base/src/move_base.cpp#L4319)未提供该组合的直接输出，不能用许可回显替代实际放行。运行 `verify.mjs decision-links ec952caffad443ec954b4f6c73e21e7b`，只对 5.05 s 的显示副本注入合成约束。[结果](editor/decision-links-ec952caf.json)显示仅移除 Traffic 等待后仍保留行人、强停倒计时，道路、天气、月台上限分别为 3、2、1 m/s，先撤天气再离开月台，最小值依次为 1、1、3 m/s。定位障碍物、区域和停车点后，画布中心检测到 291、357、322 个高亮像素。此项验证显示行为，未向算法写入动作，也不证明算法实际同时触发三种停车。
+
+## 6.7 运行分析与历史查看（2026-12-21）
+
+* [分析读取器](../../../../S/tools/tad_sim/runtime_diagnostics.py)按原始交付顺序读取，每页最多 400 帧，额外取一帧核对 Jerk。缺帧、跨任务不作差分。NAV 使用当步实收，GP 仅标实际发布，不以世界真值替代感知接收。[断点测试](../../../../S/tools/tad_sim/test_analysis.py)覆盖缺帧、时间范围、过期、跨页和未关联。独立复核后修正返回时过早解锁、跨页显示页首值、旧导航状态延续和原始话题名。无录制只显示当下诊断。没有可靠关联的前车量、TTC、目标转向角及模块耗时显示不可用，未以协调器耗时替代算法耗时。
+* 隔离桌面 `verify.mjs analysis-drive 横车穿行 P1.0.0 C1.0.0`，[实跑记录](editor/analysis-drive-横车穿行-P1.0.0-C1.0.0.json) d22e0765，快照同 1cde15c3。仿真 4.60 s 时回看 1.20 s，确认仿真继续至 5.15 s。历史直接下发步进被拒绝，查看下一帧到 1.25 s。[暂停确认](editor/实时回溯.png) 5.80 s，[返回实时](editor/返回冻结帧.png)仍为暂停且同一时刻。手停后审计 verified，录制到 5.80 s，事件数 0，未计入首测。
+* `verify.mjs analysis b074981eab0e6ecedb9f95d921c66746` 核对[旧档六环节](editor/analysis-b074981e.json)与[运行分析](editor/旧档运行分析.png)。4.00 s 跳到 3.95 s 指令再回 4.00 s，控制报告与已应用指令分列。单击 8.10 s 标记定位交通对象运动，与同号对象脚本 8.00 s 相差 100 ms，未认定上游因果。执行同一编号的 `analysis-curves`，核对[自定义曲线](editor/自定义曲线.png)同单位叠加、单条放大、排序、重开、删除及[偏好与缺失](editor/analysis-curves-b074981e.json)。两次回看均未发车。完整回归 273 项通过。
+
+## 6.8 统一录制入口与事件定位（2026-12-21）
+
+* 在同一隔离桌面执行 `verify.mjs open 路口转弯`、`verify.mjs failure-marker b074981eab0e6ecedb9f95d921c66746`。第一轮在标题中心命中了编辑器 mapName，确认有遮挡。限定回放态隐藏编辑器状态栏并上移录制标题层级，复测[标题与失败帧](editor/录制标题与失败事件.png)来自「横车穿行 · 腾讯城区 · b074981e」，编辑器仍为路口转弯，退出回放恢复原栏。[检查记录](editor/failure-marker-b074981e.json)包含从 0 暂停、下一事件到 3.90、3.95、4.00 s、上一事件、下拉定位及列表直达 4.00 s。横偏 0.534 m 标作复算，3.95 s 指令来源与 4.00 s 报告无因果推定，运行编号清单未增减。
+* [索引测试](../../../../S/tools/tad_sim/test_analysis.py)在含断点的 120 s 合成记录核对 86 s 碰撞仅标一次、缺帧保留外部事件、真值对象不充当感知。根据 [P1 发布转换](../../../../算法/P1/src/local_decision/src/ros_msg_converter.cpp#L18)，状态 3 表示停车或请求重规划，4 表示绕障或换道。仅在同任务实收路线段编号序列改变时标出变化，不推定获得改路授权。停车沿用 0.05 m/s 以内持续 1 s 的实速复算口径，未曾运动不标停车。
+* 串行复测 6.6、6.7 的五项回放动作后更新截图。完整回归 274 项通过，三份旧档摘要及场景清单复核通过。退出隔离原生桌面，`isolated.protected()` 与启动前一致，服务端口无残留。
+
+## 6.9 闭环重跑（2026-12-21）
+
+* 用 `probes/isolated.py` 的 stage 创建 /tmp/s-window-9yumilno，单独 HOME、桌面、状态库与 ROS 域。运行 `./S/start.sh --debug-port 8791` 后在该目录执行 `node S/tools/tad_sim/desktop/verify.mjs drive 横车穿行 P1.0.0 C1.0.0`。首次打开参数页时控件移动，重试后[从桌面发车](editor/drive-横车穿行-P1.0.0-C1.0.0-baa3760a.json)。等待手动运行中参数核验就绪，按 WORLD.md 的 actions 协议申请将 c1_control/lookahead_base 从 0.50 改为 0.60，事件 tune69。原记录 93.50 s 到达，无碰撞，完整性 verified。此处仅验证日常重跑，非首测或专项。
+* 重开隔离桌面，先执行 `verify.mjs open 路口转弯`，再执行 `verify.mjs rerun-original baa3760aa2e7ec8bf7cba65490b846ce`。查看[预检](editor/重跑检查-rerun-original.png)、[自动录制](editor/rerun-original-baa3760a.json)、[快照摘要和逐次回执](editor/rerun-evidence-baa3760a.json)。播放 → 项目录制 → 横车穿行，按运行号区分两次。以 RecordedRun.events 和 at(processed_ms) 逐项交叉核对。申请均为 12200 ms，原运行在 12300 ms 处理，新运行在 12200 ms 处理。运行编号、代次各自独立，均为 next_start，无实际生效证据。
+* `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/tools/tad_sim/test_{rerun,tuning,comparison}.py` 共 20 项通过。测试覆盖缺包、旧档、初值、调参取消和改时、环境变化、原目录文件逐字节不变，以及 off 不创建历史库、auto、locked。独立复核复现启动前申请抛错及取消后撤销指令悬空。后续修复按原步记录未就绪拒绝，撤销与预览配对处理，复测通过。此两项修复会改变执行环境摘要，以上实录只在对应隔离副本中满足原环境，不迁移或改写旧快照。
+
+## 6.10 闭环双窗与局部明细（2026-12-21）
+
+* 用上节同一隔离桌面的两条完整录制，执行 `verify.mjs pair baa3760aa2e7ec8bf7cba65490b846ce a7b9847c8177bfcfed0d782390aee5ea` 和相同参数的 `history-edge`。原录制 1871 帧，候选 1464 帧，结束时刻 93.50、73.15 s，两侧完整审计均 verified。两次均到达无碰撞，仅作平台检查资料。原始清单与 SDK 压缩块在重跑时和结束后核对摘要一致。
+* [对照操作](editor/pair-baa3760a-a7b9847c8177.json)核对任务派发 2.40、2.30 s，+0.30 s 显示 2.70、2.60 s。原生 1 号车事件 1 首次观测均在 8.10 s，+0.30 s 均显示 8.40 s，不把观测当作脚本执行回执。分别跟车与同区域缩放同为 0.4，独立视角右侧调至 0.51361 后左侧未动。切换 GP、LP、关闭及实驶保持时刻。最初标题遮住时间、详情在可视区外，修正后重开验证[差值曲线](editor/对照-运动曲线.png)、[决策与原始消息](editor/对照-决策时间线.png)、[绕障明细](editor/对照-绕障明细.png)。对照工具仅在历史列表选择关联双窗或重跑形成候选时挂载。单条和实时使用独立分析面板。
+* [边界检查](editor/回放边界-baa3760a.json)用临时库副本删除原侧 22.40 s 一帧，仅测试驱动替换这一帧的读取结果。该侧车辆清空，候选 22.30 s 保留，下一步两侧恢复。[缺帧](editor/双窗-隔离缺帧样本-baa3760a.png)与[提前结束](editor/双窗-提前结束-baa3760a.png)分别显示。原始时间 83.35 s 的基线还在，候选 83.25 s 已结束。
+* [合成反例](../../../../S/tools/tad_sim/test_comparison.py)另核对 10、12 s 同次事件，错条件、未触发、单侧缺证、四个候选减基线差值与 LP 提前 0.9 s。三段绕障中整场最小值分别落在第一段 0.85 m、第二段 0.65 m，连续区域内生效左→右→回正只计一次。此处区间、执行侧与完成义务为合成证据。真实冻结 P1 的 LD 状态 4 不能区分绕障与换道，仅展示线索，缺执行侧、参考弧长或 LP 周期耗时仍标缺失，不认定通过。
+
+## 6.11 新旧桌面操作核对（2026-12-21）
+
+* [新版步骤](../../../../S/README.md#编辑发车和重跑)对照 6.4、6.8 和上两节实机记录。通过「导航」沿用原场景终点，调参后核对参数。冻结期间放置和撤销见 [4.7 操作](editor/intervention-drive-横车穿行-P1.0.0-C1.0.0.json)，原录制锁定和解锁见 [6.3 操作](editor/retention-7f820a52.json)。新版日常自动，旧布尔接口保留原默认关闭。运行中的目标选择和原生轨迹点工具分开。
+* 保留原运行执行环境，在同一临时桌面执行 `verify.mjs rerun-off baa3760aa2e7ec8bf7cba65490b846ce`。核对[选项](editor/重跑检查-rerun-off.png)、[实时提示](editor/rerun-off-baa3760a.json)。d3094b83 在 5.50 s / 第 111 帧时[目录核对](editor/off-storage.json)，没有运行档案、history.db 和压缩块。退出回放后会话目录已释放，[历史列表](editor/exit-replay-d3094b83.json)仍为原四条。
+* 再用 `verify.mjs rerun-check b074981eab0e6ecedb9f95d921c66746` 打开旧档。[回看仍可用](editor/重跑阻断-b074981e.png)，[检查结果](editor/rerun-check-b074981e.json)说明缺原始条件及中断，确认重跑按钮禁用。
+* `verify.mjs rerun-keep baa3760aa2e7ec8bf7cba65490b846ce P1.0.0 C1.0.0` 选择[自定义并锁定](editor/重跑检查-rerun-keep.png)，取消 tune69。[差异预览](editor/rerun-keep-baa3760a-P1.0.0-C1.0.0.json)标出原申请到 null。运行至 12.65 s 未收到该申请，退出回放，手停在 13.70 s。[检查结果](editor/rerun-locked-99083e47.json)为 interrupted 且保持锁定，调参事件数为 0，原档仍保留申请及回执，原清单和 SDK 压缩块摘要未变。隔离桌面退出后复算 `isolated.protected()`，与启动前的文件和服务清单一致。
+* 运行 `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/tools/tad_sim S/maps S/adapter S/tools/tad_sim/probes/check_join.py --disable-warnings --tb=short`。初次沙箱内 8 项受回环和临时文件权限影响，主机重跑 274 项全通过，补入 10 项重跑与对照测试后主机全量 284 项通过。对本轮变更的桌面 JS、verify.mjs 执行 `node --check` 通过。
+
+## 7.1 建立配置、批次、条件、重复和尝试索引
+
+在仓库根目录运行 `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider --tb=short S/tools/tad_sim/test_campaign*.py`。6 项通过。`test_selection` 用 20 个静态场景和 1 个排除项，分别按区域、分类、编号重开配置，核对 60/120 个唯一位置和 0/60 个配对。更换规划版本后旧批次和原场景保持不变，同编号异配置拒绝。版本为测试数据。
+
+## 7.2 接通分批运行、空间预警、失败后继续与断点续跑
+
+沿用 7.1 命令，追加 `S/tools/tad_sim/test_{retention,module_binding,recording_policy}.py`，共 43 项通过。`test_resume` 模拟余量不足、写入中断和档案已写完但账本未提交。重开后分别保留 4、3 条尝试，均为 3 个计划位置、1 失败和 2 通过，同种子、去返任务同次处理。重复分派不再执行。`test_real_archive_recovery` 在临时库用 RunArchive 验证在写拒绝、结束后禁止解锁、调度成员缺失停派和错条件拒绝。这些均为工具验证。
+
+## 7.3 实现两阶段准入、试跑和正式批次隔离
+
+沿用 7.1 命令，含 `test_campaign_gate.py`，合计 53 项通过。夹具逐一删除七项证据、27 组中的各一组、审定依据、版本和门限。日常批次不能代替试跑，检查和续跑均读取服务端依据。独立复核发现无关文件、条件替换、试跑摘要范围、加载期抢跑与更换请求号绕开停派问题。已补验文件内容、编号、帧、实际成员、审定摘要、试跑范围和活动锁，新增反例通过。首测档案标识由 8.1 的预设校验产生，当前未建立实际准入文件。
+
+## 7.4 实现六维原值、单位、统计口径与关键帧追溯
+
+沿用 7.1 命令，53 项通过。`test_campaign_metrics.py` 用 100 个 50 ms 帧，验证第 20 帧净距 0.25 m、换侧一次、派发至末帧 4.85 s、横向加速度绝对峰值 1.98 m/s²、规划模块周期 P95/P99 为 95/99 ms、超时率 2%，资源峰值 99% 和 500 MiB。去除耗时及内存样本不冒充零值。模块耗时来自协调器，不能代称 LP 内部耗时。资源口径限定规划 SDK 进程，首帧无 CPU 差分，原始帧可复算。
+
+## 7.5 实现平台与算法分列、八种结果、达标和变化独立判定
+
+沿用 7.1 命令，59 项通过。`test_campaign_results.py` 的 18.6 与 20.1 ms 仅验证示例达标且退化，去掉方向波动或门限分别保留可判列。四种实测安全失败均优先，注入不代替实测。两组共 6 个计划位置，其中 3 个有未执行依据，另一组三次中失败 1 次，追加 7 个诊断和 1 个复测后通过数仍为 2/6。
+
+## 7.6 接通批量进度、结果筛选、三级展开和六份报告导出，提供批次操作说明
+
+在 /tmp/s-batch-szvoz4dn 按 1.1 隔离桌面流程，临时库调用 test_campaign_reports.example，执行 `node "$PWD"/S/tools/tad_sim/desktop/verify.mjs batch-report`。前两次切换播放时场景未保存或控件尚在移动，原生下拉 Escape 会关闭对话框。先保存副本，按 change 事件选批次，再用鼠标展开和导出。[总览](batch/批量总览.png)和[失败明细](batch/批量失败明细.png)对照[输出](batch/batch-report.json)。合成 60 对，46/60、50/60，条件不同 2、未触发 1、缺数据 2，55 对可比，逐指标分母 55 和 53。两种筛选可见同一碰撞帧 400 ms。7.1 命令共 61 项通过，核对六份 JSON 与报告快照、未执行的倒车依据。使用步骤见 [S 操作说明](../../../../S/README.md#批量测试与报告)。
+
+另以场景 41 横车穿行、P1.0.0 和 C1.0.0 在 /api/v2/batches 保存并启动 city-tool-check，单次日常平台联调。完整[实录结果及 SDK 成员](batch/city.json)对应锁定录制 7d8a8f94aabf420d90fb667672f7e788。任务派发后 80.5 s 到达，无碰撞，1663 帧，未审定门限不判通过。执行 `verify.mjs batch-open 7d8a8f94aabf420d90fb667672f7e788`，由[真实批次](batch/城区日常批次.png)进入[回放 4.00 s](batch/城区批次回放.png)，[编号核对](batch/batch-open-7d8a8f94.json)。不纳入首测、试跑或正式计划。
+
+## 7.7 扩展 desktop/verify.mjs，在小窗口与常用桌面尺寸逐组检查六组界面
+
+在 /tmp/s-batch-szvoz4dn 的原生窗口打开隔离横车穿行，运行仓库的 `desktop/verify.mjs six-views edit`、`six-views replay` 和 `six-views live`。使用 CDP 视口 1200×720、1600×900。逐一按 PNG 文件头核对尺寸及点击坐标，均覆盖 01–06。控件坐标、来源时刻及同名截图索引见[编辑、事件、导航、主车](batch/six-views-edit.json)、[旧档切换、缩放与分析](batch/six-views-replay.json)、[实时干预](batch/six-views-live.json)。首次驱动误用隐藏选择框，改由项目录制列表实际切换。分析面板加载会移动按钮，待图表稳定并在切换前先收起。bba24769 切回 b074981e，4.00 s 的地图复核误差小于 0.02 m，单步至 4.05 s。不录制的实况在 3.05、3.10 s 分别展开干预并修改预览，收起后各走 50 ms，运行清单未增加。
+
+按设计迁移方案回退整个 S。原工作区不切分支。另在 /tmp/s-return-202ew3h5 以 `git -c core.quotePath=false ls-tree -r --name-only cb066414` 和 `git show cb066414:<路径>` 提取旧版 S 工具、适配器、地图、车型和启动文件，沿用隔离依赖和原数据副本。停新版窗口后启动旧版并执行仓库 `verify.mjs rollback b074981eab0e6ecedb9f95d921c66746`。[回退截图](batch/关闭新入口-旧版回放.png)与[清单](batch/rollback-b074981e.json)核对新批量和分析入口未加载，原城区场景和四条旧记录保留，原档回放至 4.00 s。新版历史留在新副本，不写回旧库。
+
+## 7.8 在隔离环境运行 S 地图、适配器、工具与桌面回归，记录命令和结果
+
+在主机根目录用独立临时库、回环和隔离场景运行 `PYTHONPATH=S:S/maps:S/tools/tad_sim S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/tools/tad_sim S/maps S/adapter S/tools/tad_sim/probes/check_join.py --disable-warnings --tb=short`，两轮 345 项全通过，最终 83.47 s。含 test_wrong_members_and_concurrency、test_setup_failure、test_diagnostics_failure_isolated_from_native_commands。隔离桌面用 `ELECTRON_RUN_AS_NODE=1 S/vendor/tadsim-1.0.0/opt/tadsim/tadsim S/tools/tad_sim/desktop/test-scene-ready.cjs`，6 项通过。全部桌面 js、mjs 和 cjs 文件通过 node --check。实机操作见 7.6、7.7。
+
+* `python3 -B S/tools/tad_sim/probes/isolated.py map_versions` 在 /tmp/s-probe-8exhtreb 以私有网络启动，[地图版本](batch/map-versions.json)核对业务图宽 4 → 2.5 m、两场景分别锁定修订 4 与 2，旧记录 3.00 s 仍用原图。城区由 7.6 实录和 7.7 两条旧录制核验。
+* 同一命令换用 `binding` 在 /tmp/s-probe-7ye0_qyp [复核执行与恢复](batch/binding.json)。仅在探测副本内设置测试参数 3.2 和 0.6。P1.0.0、C1.0.0 的 410 项读回无差异，47 项 QoS，1000 ms 核验，1050 ms 派发，原调度已恢复。两次探测的 before.json 和 after.json 一致。
+* 新旧临时桌面均已退出。与创建 /tmp/s-batch-szvoz4dn 前对照，`probes.isolated.protected()` 的[八组摘要与服务清单](batch/protected.json)未变。旧算法、场景、包、历史均未迁移。
+
+## 8.1–8.3 首测预设与时钟
+
+2026-12-21，执行下列命令。首测相关 34 项与第 9 组 13 项共 47 项通过。
+
+```bash
+export PYTHONPATH=S:S/maps:S/tools/tad_sim
+S/venv/bin/python -B -m pytest -q -p no:cacheprovider S/tools/tad_sim/test_{first_cases,q18_timing,campaign_results,analysis,rerun,condition_index,conditions_business}.py S/adapter/test_{q18_clearance,scene_events}.py --disable-warnings --tb=short
+```
+
+- 8.1 用 [生成工具](../../../../S/tools/tad_sim/probes/first_presets.py) 调用本机地图、场景与导航检查。综合场坐标原点取 (130,330)，纵向向东。后轴 10 → 90 m，B、C 初始路障由 S 管理，高度取 1 m。保留原始地图的三处审计。仅在地图版本、原生任务、交通、主车、路障与业务事件均通过核对时，局部位姿计算允许使用 static 实际边界。方向、权限、版本、遮挡、天气、额外对象和专项套用反例均拒绝。独立授权仍未通过。
+- 8.2 测试在 3.30 s 首次派发，未起步 13.30 s、已起步 183.30 s 分别提示。手动继续，批量锁定保存。首次派发后实际速度绝对值超过 0.05 m/s 记为已起步。按实测连续帧计时，墙钟跳跃不影响，缺帧拒绝。通信问题、业务等待、超时和明确算法失败分列。终点另保留连续低速 1 秒的实录。
+- 8.3 接近条件为后轴距该路障近端纵向 0–25 m 且在其横向投影内。核验初始实体及代次，实际速度绝对值 ≤0.05 m/s 满 1 秒后另等 5 秒。S 管理方和 SDK 回读独立核对。模拟冻结 2+3 秒，10、11、16 秒分别低速、停稳、触发。14.00 秒出现 −0.06 m/s，14.05 秒重新计时，15.05 秒确认，20.05 秒才触发。伪造停稳时刻被拒。以上为确定性测试，实际事件另列。
+- 首轮桌面 s-q18-0eadgbno 的两次读取一致（原生文件及截图已留在 `S/runs/s-q18-0eadgbno/editor-evidence`，临时副本已清理），但编辑器另存添加默认阴天和其他路口信号，原生 XML 发生变化，校验拒绝发车。退出后八组保护摘要及服务清单一致。按实际文件核对另存格式，天气由 S 仅在运行副本覆盖。另开全新副本复验。
+
+## 8.4–8.7 实跑
+
+[首轮 A、B 实录及复算方法](first/README.md)。A 已到达，另查墙钟保护干预。B 持续停车，原始手停中断样本不作准入。七项尚未全部通过，未启动试跑。
+
+## 8.4–8.7 首测实跑与准入
+
+[首轮 A/B 和第二轮 C 的问题记录](first/README.md)及[第三轮复测、关键帧和七项检查表](first/s-q18-tohmrtp7/README.md)。第 7 节的准入夹具仅用于测试。
+
+## 9.1–9.11 九类专项离线准备
+
+[复现、分母与取值说明](conditions/README.md)和[业务类原表复核](conditions/business.md)。已独立解压 [冻结清单](conditions/plan.json.gz) 验证 SHA-256 为 00abb248b34ce1139a20fa2cbd7c576774a8b4fb2b68cd28847cc6f06d421e13。仅列计划位置，未启动专项。
+
+## 10.1–10.3 九类试跑与门限审定
+
+[试跑与归因](pilot/README.md) · [逐组回放索引](pilot/index.md) · [六维门限原稿](pilot/thresholds.md)。首轮 27 组均已触发，19 和 27 缺末帧协调器诊断，原始记录与复测分列。独立方向授权仍未通过。试跑不计入正式 4,026 个位置。
+
+### 10.3 用户审定
+
+2026-12-21 用户确认六维门限及允许波动全部通过。[批准原话及所审材料摘要](formal/thresholds-approval.json) · [Q28-T100-20261221-v1](formal/rules.json) · [逐项依据与适用条件](pilot/thresholds-review.md)。六维 33 项的单位、方向、门限及允许波动与原稿逐项相同。波动只用于同条件版本对比。历史审定稿、实测数据保留提交时状态。行为判定范围在 10.4 单独审定。
+
+用临时目录按 [准入实现](../../../../S/tools/tad_sim/campaign_gate.py) 回读批准记录，校验原稿、审定表、实测数据及指标摘要。逐项删除规则或删除门限、波动、维度、方向、单位，共 198 个反例全部拒绝且未回填。错版、错试跑批次或以实测 60 替换加加速度上限 10 均与批准记录不符。批次、条件、试跑相关回归 148 项通过。该检查只覆盖门限，不构成正式发车预检。
+
+## 10.4 正式采集行为范围
+
+[审定稿、九类证据边界与预检进度](formal/README.md) · [按冻结条件分组](formal/scope-draft.json) · [公共配置](formal/preflight.json)。[正式范围批准原话](formal/scope-approval.json) · [正式预检、异常恢复和监控](formal/collection.md)。已核对 4,026 个位置并开始 S01 正式采集，场景和业务按段逐项复核。
+
+## 11.1 S01 单静态障碍物
+
+[首组三次实录、停派及复测依据](formal/collection.md) · [原始位置 1](formal/position-1.json) · [原始位置 2](formal/position-2.json) · [原始位置 3](formal/position-3.json)。本类共 90 组、270 个原始位置，复测和诊断单列。
+
+[首组原始、诊断和复测对账](formal/s01-first-group.json) · [九类逐组准入明细](formal/scene-prechecks.json.gz) · [十档缩窄道路与恢复核验](formal/deployment-4035.json)。

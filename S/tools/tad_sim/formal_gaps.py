@@ -1,4 +1,4 @@
-"""Q28.2 逐组核验 P1.0.0 不能表达的前提，仅对已核验的 82 组出具未执行依据。"""
+"""Q28.2 按独立的核查清单逐组保留未执行原因。原始 82 组的依据及摘要不变。"""
 from collections import Counter
 from contextlib import closing
 import gzip
@@ -106,7 +106,7 @@ def pilot_evidence(repo,docs):
                              report=str((docs/'pilot/reviews'/(token+'.json')).relative_to(repo)))
     return data
 
-def build(repo):
+def material(repo):
     repo=Path(repo).resolve()
     docs=repo/DOCS
     registry=repo/MODULE
@@ -125,8 +125,13 @@ def build(repo):
             fingerprint(registry/'source',source_tree=True)==identity['source_sha256']==registration['source_sha256']
             and fingerprint(registry/'install')==identity['build_sha256']==registration['build_sha256'],
             'P1 版本、源码或构建产物已变化')
+    return plan,identity
+
+
+def citations(repo,specs):
+    registry=repo/MODULE
     basis={}
-    for key,spec in BASIS.items():
+    for key,spec in specs.items():
         spans=[]
         for name,first,last in spec['source']:
             file=registry/'source/src'/name
@@ -135,6 +140,14 @@ def build(repo):
             spans.append(dict(path=str(file.relative_to(repo)),first=first,last=last,
                          sha256=hashlib.sha256(b''.join(lines[first-1:last])).hexdigest()))
         basis[key]=dict(spec,source=spans)
+    return basis
+
+
+def build(repo):
+    repo=Path(repo).resolve()
+    docs=repo/DOCS
+    plan,identity=material(repo)
+    basis=citations(repo,BASIS)
     groups=select(plan)
     return dict(schema=1,approval=APPROVAL,plan=PLAN,source=plan['source'],source_sha256=plan['source_sha256'],
                 planning=identity,denominator=4026,groups=groups,positions=3*len(groups),
@@ -142,10 +155,21 @@ def build(repo):
                 evidence=basis,observations=pilot_evidence(repo,docs))
 
 
+def _reviewed(proof):
+    """只按独立复核的完整摘要选择核查范围，不能由调用方指定位置或条数。"""
+    seal=digest(proof)
+    if seal==PROOF:
+        return SELECTION,246,select
+    import formal_direction
+    require(seal==formal_direction.PROOF,'已复核的能力缺口依据发生变化')
+    return formal_direction.SELECTION,6,formal_direction.select
+
+
 def reconcile(db,proof):
     """检查所有计划行原位保留。任何运行或已登记场景均禁止用缺口替换。"""
-    require(digest(proof)==PROOF and proof['plan']==PLAN and proof['approval']==APPROVAL and proof['selection']==SELECTION and
-            digest([r['cid'] for r in proof['groups']])==SELECTION,'核查范围')
+    selection,expected,_=_reviewed(proof)
+    require(proof['plan']==PLAN and proof['approval']==APPROVAL and proof['selection']==selection and
+            digest([r['cid'] for r in proof['groups']])==selection,'核查范围')
     require(db.execute("SELECT count(*) FROM slots WHERE batch=? AND kind='original'",(BATCH,)).fetchone()[0]==4026,
             '台账分母')
     checked={}
@@ -168,7 +192,7 @@ def reconcile(db,proof):
             require(ran is None and (previous is None or json.loads(previous)==result),
                     '不得覆盖已执行尝试、异常或已登记的其他结果')
             checked[slot]=result
-    require(len(checked)==246,'未执行计划位置数量')
+    require(len(checked)==expected,'未执行计划位置数量')
     return checked
 
 
@@ -187,7 +211,7 @@ def book(ledger,proof):
     from formal_gate import check_stamp
     from formal_precheck import ledger_positions
     state=ledger.path.parent
-    require(digest(proof)==PROOF,'已复核的能力缺口依据发生变化')
+    _,_,selector=_reviewed(proof)
     with ledger.path.with_suffix('.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         with ledger.transaction() as db:
@@ -202,7 +226,7 @@ def book(ledger,proof):
             require(not db.execute('SELECT 1 FROM attempts WHERE result IS NULL').fetchone(),'存在未决尝试')
             frozen=json.loads(gzip.decompress((state/'formal-source.gz').read_bytes()))
             ledger_positions(db,frozen['slots'],BATCH)
-            require(select(frozen)==proof['groups'],'计划与缺口不一致')
+            require(selector(frozen)==proof['groups'],'计划与缺口不一致')
             checked=reconcile(db,proof)
             changes=0
             for slot,result in checked.items():
@@ -214,7 +238,7 @@ def book(ledger,proof):
             return changes
 
 
-def record(repo,state):
+def record(repo,state,*,direction=False):
     import re
     from campaign import Ledger
     repo=Path(repo).resolve(strict=True)
@@ -229,8 +253,14 @@ def record(repo,state):
     file=state/'batches.sqlite'
     require(file.is_file() and not file.is_symlink() and file.stat().st_nlink==1 and _source(state)==repo,
             '既有正式隔离台账与准入源')
-    proof=build(repo)
-    require(proof==json.loads((repo/DOCS/'formal/confirmed-gaps.json').read_bytes()),'缺口凭证与原档不符')
+    if direction:
+        import formal_direction
+        proof=formal_direction.build(repo)
+        name='direction-gaps.json'
+    else:
+        proof=build(repo)
+        name='confirmed-gaps.json'
+    require(proof==json.loads((repo/DOCS/'formal'/name).read_bytes()),'缺口凭证与原档不符')
     return book(Ledger(state),proof)
 
 

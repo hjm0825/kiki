@@ -94,6 +94,10 @@ def review_interruption(state,source,evidence):
     from formal import require,digest
     import time
     data=json.loads(evidence.read_bytes())
+    # 多段异步拒控仅接受在已退出的来源目录上独立解码的完整凭证。
+    if data.get('kind')=='lease_review':
+        from formal_lease import link
+        return link(Ledger(state),source.resolve(strict=True),data,check_writer)
     from formal_transition import INCIDENT
     transition=data.get('kind')=='q18_cache' and digest(data)==INCIDENT
     require(data['source']==source.resolve().name and data['control_rejections']

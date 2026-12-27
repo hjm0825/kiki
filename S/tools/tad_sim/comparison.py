@@ -157,8 +157,14 @@ def _nearest(frame,shape):
     if not shape or not frame.get('objects'):
         return {}
     ego=ego_box(SimpleNamespace(**{k:frame[k] for k in ('x','y','yaw')}),shape)
-    return {str(obj['id']):convex_polygons_distance(ego,box(obj)) for obj in frame['objects']
-            if all(k in obj for k in ('id','x','y','yaw','length','width'))}
+    distances={}
+    for obj in frame['objects']:
+        if 'analytic_wall' in obj:
+            from representative_s03_geometry import clearance
+            distances[str(obj['id'])]=clearance(obj['analytic_wall'],ego)
+        elif all(k in obj for k in ('id','x','y','yaw','length','width')):
+            distances[str(obj['id'])]=convex_polygons_distance(ego,box(obj))
+    return distances
 
 
 def avoidance(run):

@@ -199,6 +199,9 @@ class View:
 
     def observe(self, pose, traffic, perturb=None):
         """Only present kinematics and observed footprints may leave this boundary."""
+        if any('analytic_wall' in obj for obj in traffic):
+            from representative_wall_view import observe
+            return observe(self,pose,traffic,perturb)
         data = self.empty.copy()
         boxes, masks = {}, {}
         for obj in sorted(traffic, key=lambda obj: obj['id']):

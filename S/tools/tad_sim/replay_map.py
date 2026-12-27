@@ -41,7 +41,15 @@ class ReplayMap:
         native['trajectory'] = self.points(frame.get('trajectory') or [])
         for obj in frame.get('objects', []):
             lon, lat, yaw = native_pose(self, obj['x'], obj['y'], obj.get('yaw', 0))
-            native['objects'].append(dict(obj, lon=lon, lat=lat, yaw_enu=yaw, native_model_id=obj.get('native_type')))
+            record=dict(obj, lon=lon, lat=lat, yaw_enu=yaw, native_model_id=obj.get('native_type'))
+            if 'analytic_wall' in obj:
+                from representative_s03_geometry import mesh
+                parts=mesh(obj['analytic_wall'])
+                coords=self.points([point for part in parts for point in part])
+                if len(coords)!=4*len(parts):
+                    raise ValueError('回放墙体分块不完整')
+                record['wall_faces']=[coords[i:i+4] for i in range(0,len(coords),4)]
+            native['objects'].append(record)
         return native
 
 

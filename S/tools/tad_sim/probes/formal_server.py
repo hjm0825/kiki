@@ -19,22 +19,31 @@ from control import Control,DesktopServer,Handler
 from first_cases import observation
 from formal import (APPROVAL,BATCH,GIB,INITIAL,approved,digest,options,register,require)
 import formal_scene as scene
+import formal_stop
 from formal_precheck import inspect
 from formal import implementation
 
 
 def publish(service,row):
-    lane=row['params']['lane_m']
-    model=scene.model(lane)
-    map_id='formal_v1' if lane==3 else 'formal_w'+str(round(lane*20))
-    prefix='q11' if lane==3 else 'q11_w'+str(round(lane*20))
+    if row['category'] in ('S01','S02'):
+        lane=row['params']['lane_m']
+        stop=formal_stop.matches(row)
+        model=formal_stop.model() if stop else scene.model(lane)
+        map_id='formal_v1' if lane==3 else 'formal_w'+str(round(lane*20))
+        prefix='q11' if lane==3 else 'q11_w'+str(round(lane*20))
+        if stop:
+            map_id,prefix='formal_stop','q11_stop'
+        title='Q28静障禁借' if stop else 'Q28正式综合测试场' if lane==3 else 'Q28道路'+str(lane*2)+'m'
+    else:
+        from representative_cases import map_source
+        map_id,prefix,title,model=map_source(row)
     def maps(op,key,revision=0,**kwargs):
         return service.map_config(dict(action=op,map_id=map_id,request_id=prefix+'_'+key,
                                        revision=revision,**kwargs))
     parts=[model.raw[i:i+40000] for i in range(0,len(model.raw),40000)]
     for i,part in enumerate(parts):
         maps('part','part'+str(i),upload=prefix,part=i,sha256=sha(part),data=base64.b64encode(part).decode())
-    maps('import','import',name='Q28正式综合测试场' if lane==3 else 'Q28道路'+str(lane*2)+'m',upload=prefix,count=len(parts),
+    maps('import','import',name=title,upload=prefix,count=len(parts),
          sha256=sha(model.raw),simulation=model.supplement)
     require(maps('publish','publish',1)['bundle_id']==scene.hashes(row)[0],'正式综合场')
     return maps
@@ -51,7 +60,10 @@ def restore_scenes(service,rows):
     src=Path(json.loads(chain.read_bytes())[0])/'desktop/userdata'
     directory=service.scenes.userdata/'data/scenario/scene'
     table='sys/scenario/simu_scene.sqlite'
-    names={scene.name(r):scene.hashes(r)[0] for r in rows if scene.implemented(r)}
+    from representative_cases import selected
+    names={scene.name(r):scene.hashes(r)[0] for r in rows if
+           scene.implemented(r) or formal_stop.matches(r) or
+           (r['category'] not in ('S01','S02') and digest(r) in selected() and scene.representative_eligible(r,()))}
     with closing(sqlite3.connect((src/table).as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
         records=db.execute("SELECT id,name,map,type FROM scenes WHERE name LIKE '正式S%' ORDER BY id").fetchall()
     with closing(sqlite3.connect(service.scenes.userdata/table)) as db,db:
@@ -80,6 +92,9 @@ def prepare_row(service,ledger,maps,row):
         service.scene_config(dict(query,action='save',request_id='q11_ego_'+row['id'],revision=1,
             defaults_revision=config['defaults_revision'],barriers=data['barriers'],
             changes=dict(observation=observation(),weather=dict(weather.factory(),override_file=True))))
+    if row['category'] not in ('S01','S02'):
+        from representative_cases import save_business
+        save_business(service,i,row)
     entry=dict(id=i,name=name,category=row['category'],zone=row['zone'],scope=APPROVAL,
                frozen_cid=digest(row),bundle=scene.hashes(row)[0],implementation=implementation())
     frozen=freeze(service,entry,[INITIAL],formal_row=row)
@@ -162,16 +177,20 @@ def drive(service,out):
         checked=inspect(service.state)
         (service.state/'precheck.json').write_text(json.dumps(checked,ensure_ascii=False))
         log('逐项预检',counts=checked['counts'],digest=checked['record_digest'])
-        maps={3:publish(service,rows[0])}
+        maps={scene.hashes(rows[0])[0]:publish(service,rows[0])}
         def reopen(row,bind=True):
-            lane=row['params']['lane_m']
-            if lane not in maps:
-                maps[lane]=publish(service,row)
-            return prepare_row(service,ledger if bind else None,maps[lane],row)
+            bundle=scene.hashes(row)[0]
+            if bundle not in maps:
+                maps[bundle]=publish(service,row)
+            return prepare_row(service,ledger if bind else None,maps[bundle],row)
         key=ledger.save(options(),rows)
+        from formal_transition import resume_monitor
+        monitor = resume_monitor(ledger, proof)
+        if monitor:
+            log('断点监视复核', **monitor)
         ledger.create(key,BATCH,stage='formal')
         require(ledger.progress(BATCH)['planned']==4026,'计划总数')
-        ready=[r for r in rows if digest(r) in candidates and scene.implemented(r)]
+        ready=[r for r in rows if scene.eligible(r,candidates)]
         require(ready and ready[0]==rows[0],'首组')
         threading.Thread(target=watch,daemon=True).start()
         # 已执行过的场景可能跨段，未逐项复核前不恢复任何历史调度。
@@ -182,6 +201,8 @@ def drive(service,out):
             capacity()
             if digest(row) in past:
                 log('原场景重开',entry=reopen(row))
+            elif formal_stop.matches(row):
+                log('禁借场地重开',entry=reopen(row,False))
             elif row['clause']=='Q19.4' and row['params']['road_m']!=6:
                 # 提前核对原生场地，不赋予后续段发车资格。
                 log('缩窄场地重开',entry=reopen(row,False))

@@ -33,8 +33,8 @@ def test_packet_received_during_drain(tmp_path,wire,failed):
 def streams(tmp_path):
     d=FormalDiagnostics(tmp_path/'x')
     d.append({'initStatus':[]})
-    sdk=FormalArchive(tmp_path,spec(record=True),'x')
-    sdk.append(fixture(0))
+    sdk=FormalArchive(tmp_path,spec(record=True),'x',latest=tmp_path/'latest.json')
+    sdk.append(fixture(0),display=dict(status='recording',count=1,packet=dict(sample_ms=0)))
     d.append({'sequence':1},150)
     d.append({'sequence':2},150)
     session=SimpleNamespace(token='x',phase='complete',cancelled=False,error='',diagnostics_error='',
@@ -120,3 +120,19 @@ def test_tail_write_failure(tmp_path,monkeypatch):
     assert run.audit()['status']=='missing' and not blocks.diagnostics_active(run.path)
     with pytest.raises(ValueError,match='未正常关闭'):
         completion(run,session)
+
+
+def test_old_writer_cannot_issue_new_completion(tmp_path):
+    d=FormalDiagnostics(tmp_path/'x')
+    sdk=FormalArchive(tmp_path,spec(record=True),'x')
+    sdk.append(fixture(0))
+    d.append({'sequence':1},150)
+    sdk.finish({})
+    d.close('')
+    run=read_run(tmp_path,'x')
+    session=SimpleNamespace(token='x',phase='complete',cancelled=False,error='',diagnostics_error='',
+                            diagnostics=SimpleNamespace(archive=d),completed=threading.Event())
+    session.completed.set()
+    with pytest.raises(ValueError,match='实况发布回执'):
+        completion(run,session)
+    assert not (run.path/'formal-finished.json').exists()

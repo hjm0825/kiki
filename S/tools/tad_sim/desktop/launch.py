@@ -280,6 +280,9 @@ def main():
              'goalMarker:()=>new Mesh(new SphereGeometry(.65,16,12),new MeshBasicMaterial({color:0x19c4ea,depthTest:false})),'
              'createScene:wrapper=>new PlayerScene({wrapper}),'
              'createRecordedBox:(l,w,h)=>new Mesh(new BoxGeometry(l,w,h),new MeshLambertMaterial({color:0x8f9eae})),'
+             # The v1 BoxGeometry wrapper converts buffers into legacy faces.
+             # Only analytic replay walls replace the position attribute.
+             'createRecordedWall:()=>new Mesh(new BoxBufferGeometry(1,1,1),new MeshLambertMaterial({color:0x8f9eae})),'
              'unSetup:cb=>electron$e.modules.unSetup(cb)};return viz})(),conversion='),
             (r'function validateScenarioName(e){return/^[a-z0-9][\w+\-.()]*$/i.test(e)}',
              r'function validateScenarioName(e){return/^[a-z0-9\p{Script=Han}][\w+\-.()\p{Script=Han}]*$/iu.test(e)}'),

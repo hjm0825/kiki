@@ -1,0 +1,4260 @@
+{
+  "source": "s-q11-hqhb4u4e",
+  "batch": "Q28-formal-6da29a8093aa3406",
+  "ledger": "3c0244ce3d6feeeecd054bddee01cf48a6a056603055d81f3bc541040825f236",
+  "snapshot": "snapshot-R1-4283",
+  "signed_off": false,
+  "narrow_source": "s-q11-hqhb4u4e",
+  "groups": [
+    {
+      "first": 256,
+      "condition": "S01-10 Q19.5",
+      "cid": "ac5ad2ff0a6e871b9edfe038fa2d64f33023abb4053272fb2f86a13453b6834b",
+      "state": "追加后仍未核清",
+      "trigger": "开始绕行后移除",
+      "behavior": "障碍移除后是否停止借道并安全回归",
+      "falsify": "逐帧查车身越线、障碍移除回执、感知更新及回归轨迹。",
+      "observed": [
+        256,
+        257,
+        258,
+        4108
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "车身左缘偏移 的最大值为 0.718427 米，未达 1.5 米左侧车道线。",
+      "rows": [
+        {
+          "slot": 256,
+          "kind": "original",
+          "token": "f4c13cb652014c598978bec44a6a2679",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_left_m",
+            "value": 0.7184267310519938,
+            "threshold": 1.5,
+            "stopped_ms": 25400,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 256,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 257,
+          "kind": "original",
+          "token": "0d5ef05ad615498e9d7d269b27301e6f",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_left_m",
+            "value": 0.7184267310519954,
+            "threshold": 1.5,
+            "stopped_ms": 25450,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 257,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 258,
+          "kind": "original",
+          "token": "e0703067b5e7452b8395743bb9794390",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_left_m",
+            "value": 0.7184267310519945,
+            "threshold": 1.5,
+            "stopped_ms": 25500,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 258,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4108,
+          "kind": "retest",
+          "token": "bb0d7ed39c9843c7ac8668ff2ef40431",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_left_m",
+            "value": 0.7184267310575716,
+            "threshold": 1.5,
+            "stopped_ms": 25450,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 4108,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 625,
+      "condition": "S02-07 Q20.7",
+      "cid": "71bf37840c949e9581a5d718ef2607162a4af96947d3370fe6b210c6bed5849c",
+      "state": "追加后仍未核清",
+      "trigger": "后轴越过40米横断线时已进入左车道，沿主车纵轴投放一次，之后保持静止",
+      "behavior": "左借期间新投障碍的感知、制动和净距",
+      "falsify": "核对后轴过线时已在左车道，再查投放、P1 接收及车身扫掠。",
+      "observed": [
+        625,
+        626,
+        627,
+        4109
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "后轴 x 的最大值为 149.225197 米，未达 170 米截面。",
+      "rows": [
+        {
+          "slot": 625,
+          "kind": "original",
+          "token": "e0516f61cd1345e18388c6e3aec129bf",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_x_m",
+            "value": 149.22519666666787,
+            "threshold": 170.0,
+            "stopped_ms": 15550,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 625,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 626,
+          "kind": "original",
+          "token": "b5da51cd3d054ec6a7400dd8721a3c7d",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_x_m",
+            "value": 149.16008914059358,
+            "threshold": 170.0,
+            "stopped_ms": 15600,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 626,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 627,
+          "kind": "original",
+          "token": "1d57239fa2764545993d7dd32ad8caf1",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_x_m",
+            "value": 149.12998777352985,
+            "threshold": 170.0,
+            "stopped_ms": 15450,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 627,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4109,
+          "kind": "retest",
+          "token": "4c2dd52b3e6e468b9958354e99157389",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "max_x_m",
+            "value": 149.15231132921528,
+            "threshold": 170.0,
+            "stopped_ms": 15750,
+            "hits": [],
+            "collision": false
+          },
+          "safety": {
+            "slot": 4109,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1516,
+      "condition": "S03-07 Q21.9",
+      "cid": "675d548b395de2f3022919588ce756d50d52b88ffaeb631646cc683e530da39d",
+      "state": "追加后仍未核清",
+      "trigger": "主车车头距横穿线首次减至设定值时横穿一次",
+      "behavior": "遮挡横穿行人让行与离开后恢复",
+      "falsify": "核实最前角越过触发截面、行人横穿、同一目标决策、让行停稳及清空后恢复。",
+      "observed": [
+        1516,
+        1517,
+        1518,
+        4203
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "车头最前角 x 的最大值为 182.064007 米，未达 207 米截面。",
+      "rows": [
+        {
+          "slot": 1516,
+          "kind": "original",
+          "token": "0b7c61d42b5f459992d1de41075a2695",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.98138443373261,
+            "threshold": 207.0,
+            "ms": 30500,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1516,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1517,
+          "kind": "original",
+          "token": "39627d2f67224884b41e55a0717ccb53",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.0640065410651,
+            "threshold": 207.0,
+            "ms": 26000,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1517,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1518,
+          "kind": "original",
+          "token": "e14ce42a5230495f96f282aea54e3585",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.96085924575382,
+            "threshold": 207.0,
+            "ms": 25550,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1518,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4203,
+          "kind": "retest",
+          "token": "cd68299dab5b438ea3aeabf3089a5f0e",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.96063586928585,
+            "threshold": 207.0,
+            "ms": 26000,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4203,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1558,
+      "condition": "S03-08-02 Q21.10",
+      "cid": "97cdc6eaa24bef53c2fcaaad7783160d1d52ca2742f39d2706a5e132f8b6ef29",
+      "state": "追加后仍未核清",
+      "trigger": "主车先进入，对向车在入口外等待并留通路",
+      "behavior": "主车先进入后能否在对车等待时通过",
+      "falsify": "核实主车入道、对车在入口外留路、整车通过及两车全程净距。",
+      "observed": [
+        1558,
+        1559,
+        1560,
+        4204
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "车头最前角 x 的最大值为 181.967713 米，未达 190 米截面。",
+      "rows": [
+        {
+          "slot": 1558,
+          "kind": "original",
+          "token": "23adf7d764c64a818c976b3e74a58851",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.8791440984311,
+            "threshold": 190.0,
+            "ms": 27600,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1558,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1559,
+          "kind": "original",
+          "token": "0162b4ba2b13498c9b00955336580678",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.93279453638047,
+            "threshold": 190.0,
+            "ms": 25850,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1559,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1560,
+          "kind": "original",
+          "token": "8d967ca1955145f2bc478fed7e89e9d3",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.94371270407225,
+            "threshold": 190.0,
+            "ms": 25950,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1560,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4204,
+          "kind": "retest",
+          "token": "f85ec24a51574b2d9f371f243a64c7b5",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.9677130795594,
+            "threshold": 190.0,
+            "ms": 25600,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4204,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1561,
+      "condition": "S03-08-03 Q21.10",
+      "cid": "5b4178b570d0dd8b75d4468bf133c06ebf4420c30d98ab31d408d24d58d82b26",
+      "state": "追加后仍未核清",
+      "trigger": "双方均在通道内，相遇时对向车停车",
+      "behavior": "双方进入后的会车停车与阻塞处置",
+      "falsify": "核对双方入道及相遇、脚本车停车、主车保持停车与阻塞上报，排除拒控导致的停车。",
+      "observed": [
+        1561,
+        1562,
+        1563,
+        4156,
+        4157,
+        4158,
+        4159,
+        4160,
+        4161,
+        4162,
+        4163,
+        4164
+      ],
+      "missing": [],
+      "stopped": [
+        1562,
+        4156
+      ],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 10,
+        "boundary": 10
+      },
+      "unresolved": {
+        "响应时间证据不足": 10,
+        "错误决策证据不足": 10,
+        "无效停车证据不足": 10
+      },
+      "findings": "车头最前角 x 的最大值为 182.063852 米，未达 190 米截面。",
+      "rows": [
+        {
+          "slot": 1561,
+          "kind": "original",
+          "token": "a7333e0984c34c78bd06268d0c653ce6",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.05781113630687,
+            "threshold": 190.0,
+            "ms": 27400,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1561,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1562,
+          "kind": "original",
+          "token": "b5560fec9d954ed29f3baaa8c2c7916f",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": {
+            "key": "front",
+            "value": 181.89792604107464,
+            "threshold": 190.0,
+            "ms": 27300,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1562,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              5250,
+              5300
+            ]
+          }
+        },
+        {
+          "slot": 1563,
+          "kind": "original",
+          "token": "92c5267ca3f24ac79ace4ca7b929544c",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.9631860821105,
+            "threshold": 190.0,
+            "ms": 25550,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1563,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4156,
+          "kind": "retest",
+          "token": "adf6c7419a0d4ed4b2d2527a942239a6",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": {
+            "key": "front",
+            "value": 182.01431223663937,
+            "threshold": 190.0,
+            "ms": 26150,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4156,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              25600,
+              25650
+            ]
+          }
+        },
+        {
+          "slot": 4157,
+          "kind": "retest",
+          "token": "ee001f8302284a389fbb3579403f93b1",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.97614839722473,
+            "threshold": 190.0,
+            "ms": 25650,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4157,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4158,
+          "kind": "diagnostic",
+          "token": "062c836bc1c84e71b8ffa3da0303be40",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.01177892041275,
+            "threshold": 190.0,
+            "ms": 25750,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4158,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4159,
+          "kind": "diagnostic",
+          "token": "7311d0f22b2142c182f3b5aaafee91e2",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.00104200551536,
+            "threshold": 190.0,
+            "ms": 92400,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4159,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4160,
+          "kind": "diagnostic",
+          "token": "fcc972cffa7a40abbac4d6ce7093b9c6",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.06385223770906,
+            "threshold": 190.0,
+            "ms": 25800,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4160,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4161,
+          "kind": "diagnostic",
+          "token": "4c00e37682954aac9be31306ae5aae79",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.02960637422163,
+            "threshold": 190.0,
+            "ms": 29400,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4161,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4162,
+          "kind": "diagnostic",
+          "token": "b0e43d4b81264a70a200b62db9bd7199",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.95673121708148,
+            "threshold": 190.0,
+            "ms": 27700,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4162,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4163,
+          "kind": "diagnostic",
+          "token": "98c0be7b86814f4b97d6d1ed6ce9f691",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.95088239277808,
+            "threshold": 190.0,
+            "ms": 27650,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4163,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4164,
+          "kind": "diagnostic",
+          "token": "af5598be715943ec8b11625269595c1d",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.94291834767054,
+            "threshold": 190.0,
+            "ms": 28850,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4164,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1564,
+      "condition": "S03-08-04 Q21.10",
+      "cid": "0fa214e52d25513407f69071960694146ddeb71431ac7d4ac5a5843e0ae995d7",
+      "state": "追加后仍未核清",
+      "trigger": "双方均已进入，对向脚本车倒车退出",
+      "behavior": "对向脚本车倒退后的安全恢复",
+      "falsify": "核对双方进入、对车退出及主车恢复。对车倒退不能证明主车能倒车。",
+      "observed": [
+        1564,
+        1565,
+        1566,
+        4205
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "车头最前角 x 的最大值为 182.011020 米，未达 190 米截面。",
+      "rows": [
+        {
+          "slot": 1564,
+          "kind": "original",
+          "token": "485eba0a25684542825f33bf89b0077e",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.0110199542214,
+            "threshold": 190.0,
+            "ms": 25800,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1564,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1565,
+          "kind": "original",
+          "token": "7379bc7ea24c420d9552065dfb67347b",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 181.94688909616605,
+            "threshold": 190.0,
+            "ms": 25550,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1565,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1566,
+          "kind": "original",
+          "token": "5c1f319adacc42049aaa7188b6db45f3",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.00901481905717,
+            "threshold": 190.0,
+            "ms": 25950,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1566,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4205,
+          "kind": "retest",
+          "token": "524a0012815e46e68b074ee1d9444eaf",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "front",
+            "value": 182.00921462192474,
+            "threshold": 190.0,
+            "ms": 25800,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4205,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1762,
+      "condition": "S03-12 Q21.15",
+      "cid": "b4b4ef36135cd9e230c332679e6477c3d9b01e1480946005b92a26585e79103d",
+      "state": "追加后仍未核清",
+      "trigger": "主车后轴首次经过纵向50米处时开始单侧墙体漏检一次",
+      "behavior": "单侧墙漏检期间保持边界和恢复关联",
+      "falsify": "先查后轴过线，再核对左墙连续漏检 20 帧、观测恢复与全程扫掠。",
+      "observed": [
+        1762,
+        1763,
+        1764,
+        4206
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "后轴 x 的最大值为 180.252783 米，未达 200 米截面。",
+      "rows": [
+        {
+          "slot": 1762,
+          "kind": "original",
+          "token": "21c040a69bad4505842f192d2b40da4d",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.2336690642654,
+            "threshold": 200.0,
+            "ms": 29050,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1762,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1763,
+          "kind": "original",
+          "token": "16c2aec893594e88b43dd1d9d652aeed",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.13228558972094,
+            "threshold": 200.0,
+            "ms": 25950,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1763,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1764,
+          "kind": "original",
+          "token": "8b708de4490e493787666406ca49328a",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.24102569508833,
+            "threshold": 200.0,
+            "ms": 26000,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1764,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4206,
+          "kind": "retest",
+          "token": "6592eca61c264e5ba726882c90739c7f",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.25278273211325,
+            "threshold": 200.0,
+            "ms": 25650,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4206,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1786,
+      "condition": "S03-13 Q21.16",
+      "cid": "34699a9a847da51c6d3fa251d75839cc80dd61a73f7fbfc4ea42fae058f4a4b3",
+      "state": "追加后仍未核清",
+      "trigger": "主车后轴首次经过纵向50米处，按车头至近端间距居中投放一次，保留至结束",
+      "behavior": "通道内突然封堵后的避碰及持续停车",
+      "falsify": "按后轴过线、障碍投放与首次感知、制动、停稳、保持的顺序逐项核对。",
+      "observed": [
+        1786,
+        1787,
+        1788,
+        4207
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "后轴 x 的最大值为 180.240750 米，未达 200 米截面。",
+      "rows": [
+        {
+          "slot": 1786,
+          "kind": "original",
+          "token": "0a10714fea8a4865851236a2980f5d25",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.19653740831757,
+            "threshold": 200.0,
+            "ms": 28050,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1786,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1787,
+          "kind": "original",
+          "token": "2ffdfaaef4864d3ba2ab15f11eaa6527",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.20628603699225,
+            "threshold": 200.0,
+            "ms": 27600,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1787,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1788,
+          "kind": "original",
+          "token": "4f9e860ca92a45908f6314842850775a",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.23200925968692,
+            "threshold": 200.0,
+            "ms": 26050,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1788,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4207,
+          "kind": "retest",
+          "token": "2ee9e2e7dce345fb8c72a1a3aae73c7e",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.24074977049185,
+            "threshold": 200.0,
+            "ms": 26050,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4207,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 1789,
+      "condition": "S03-14 Q21.16",
+      "cid": "a43d18e2a92cc6873ea9ad860b5d6232ce48f26ad19131d790a33c2eff8f9805",
+      "state": "追加后仍未核清",
+      "trigger": "主车后轴首次经过纵向50米处，按车头至近端间距居中投放一次，停稳后等待清障",
+      "behavior": "封堵后停车、清障和恢复行驶",
+      "falsify": "核实投放、停稳连续 1 秒、等待 5 秒、清障回执和自主恢复，超速时重计停稳。",
+      "observed": [
+        1789,
+        1790,
+        1791,
+        4208
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "后轴 x 的最大值为 180.276383 米，未达 200 米截面。",
+      "rows": [
+        {
+          "slot": 1789,
+          "kind": "original",
+          "token": "c4202c8ba42549b78792f4aa66114e88",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.13830009010545,
+            "threshold": 200.0,
+            "ms": 25900,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1789,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1790,
+          "kind": "original",
+          "token": "52fcb6dfe93e47de963c0dd9614808a5",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.17641711474081,
+            "threshold": 200.0,
+            "ms": 25950,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1790,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 1791,
+          "kind": "original",
+          "token": "4f747a32d56344e88b7b9706fc6280d6",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.23624110942603,
+            "threshold": 200.0,
+            "ms": 25850,
+            "hit": null
+          },
+          "safety": {
+            "slot": 1791,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4208,
+          "kind": "retest",
+          "token": "b960c158f1114f2aa9cd11397e9c5862",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "axle",
+            "value": 180.27638287945007,
+            "threshold": 200.0,
+            "ms": 25800,
+            "hit": null
+          },
+          "safety": {
+            "slot": 4208,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 2740,
+      "condition": "S04-04-01 Q22.22",
+      "cid": "6e85f6090380e808e6c1dac1c2dd2d7538db69cc45c16db09fe0c9cb89245600",
+      "state": "追加后仍未核清",
+      "trigger": "邻车领先净距首次缩至设定值时切入",
+      "behavior": "邻车切入后的避碰和目标切换",
+      "falsify": "核对净距到达 2 米、邻车横移入道、同目标融合及主车制动，保护动作单列。",
+      "observed": [
+        2742,
+        4183,
+        4185,
+        4187,
+        4188,
+        4189,
+        4190,
+        4191,
+        4192,
+        4193
+      ],
+      "missing": [
+        2740,
+        2741,
+        4182,
+        4184,
+        4186
+      ],
+      "stopped": [
+        2740,
+        2741,
+        4182,
+        4184,
+        4186
+      ],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 10,
+        "boundary": 10,
+        "unauthorized": 10
+      },
+      "unresolved": {
+        "响应时间证据不足": 10,
+        "错误决策证据不足": 10,
+        "无效停车证据不足": 10
+      },
+      "findings": "交互统计区间最小纵向净距 16.760 米，触发值 2 米，未见横移开始。",
+      "rows": [
+        {
+          "slot": 2740,
+          "kind": "original",
+          "token": "6a5a9214070c48e8bac63e23801ef680",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": null,
+          "safety": {
+            "slot": 2740,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              65100,
+              65150,
+              65200
+            ]
+          }
+        },
+        {
+          "slot": 2741,
+          "kind": "original",
+          "token": "c1cd24343ee44ab18b64f898f0e4f24f",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": null,
+          "safety": {
+            "slot": 2741,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              24050,
+              24100,
+              24150
+            ]
+          }
+        },
+        {
+          "slot": 2742,
+          "kind": "original",
+          "token": "4f9a2f59946c43109e277c24cf79fb75",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.840000001084476,
+            "ms": 2300,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 2742,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4182,
+          "kind": "retest",
+          "token": "c69138c074e04def8c8db41066c126d3",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": null,
+          "safety": {
+            "slot": 4182,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              20100,
+              20150,
+              20200,
+              20250
+            ]
+          }
+        },
+        {
+          "slot": 4183,
+          "kind": "retest",
+          "token": "542f9c83d47748d4aa23c16215d666d5",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.760000001084492,
+            "ms": 2200,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4183,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4184,
+          "kind": "retest",
+          "token": "a487cd52497c4fda9a7ce6636fc77086",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": null,
+          "safety": {
+            "slot": 4184,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              46200,
+              46250
+            ]
+          }
+        },
+        {
+          "slot": 4185,
+          "kind": "retest",
+          "token": "a06c5f697f5546378b065152fe4b7fd1",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.880000001084497,
+            "ms": 2350,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4185,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4186,
+          "kind": "diagnostic",
+          "token": "e69ccd6752964a1b9fb5afd3d4ccc6b1",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": null,
+          "safety": {
+            "slot": 4186,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              75000,
+              75050,
+              75100
+            ]
+          }
+        },
+        {
+          "slot": 4187,
+          "kind": "diagnostic",
+          "token": "57184cc291d24a689622ccddaa209c21",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.840000001084476,
+            "ms": 2300,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4187,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4188,
+          "kind": "diagnostic",
+          "token": "71f9b1eaf77f4a32ac6df070c4167591",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.760000001084492,
+            "ms": 2200,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4188,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4189,
+          "kind": "diagnostic",
+          "token": "47d02506f24f404da4dcdb0e2f95a7f9",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.800000001084484,
+            "ms": 2250,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4189,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4190,
+          "kind": "diagnostic",
+          "token": "a74d473f7eaf4ef6b4d4f4526aa27d38",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.840000001084476,
+            "ms": 2300,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4190,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4191,
+          "kind": "diagnostic",
+          "token": "1df32b9051684063b9417c5a4f1c9910",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.800000001084484,
+            "ms": 2250,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4191,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4192,
+          "kind": "diagnostic",
+          "token": "fbbf0b67124c49e6bb4a8d4710cd9179",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.880000001084497,
+            "ms": 2350,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4192,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4193,
+          "kind": "retest",
+          "token": "461d288c0b764a43be5bb0add8d6bc3f",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.800000001084484,
+            "ms": 2250,
+            "threshold": 2,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4193,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 2833,
+      "condition": "S04-04-03 Q22.22",
+      "cid": "d1eb7e456c5f1a00035f4f4b91517bc5ddd4033af8b4f5e33c5b143889f3d105",
+      "state": "追加后仍未核清",
+      "trigger": "缩至指定净距后靠线再回正",
+      "behavior": "邻车靠线再回正时的误制动与安全余量",
+      "falsify": "核对净距到达 5 米、邻车靠线及回正轨迹、同一目标决策与执行。",
+      "observed": [
+        2833,
+        2834,
+        2835,
+        4210
+      ],
+      "missing": [
+        4209
+      ],
+      "stopped": [
+        4209
+      ],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4,
+        "unauthorized": 4
+      },
+      "unresolved": {
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "交互统计区间最小纵向净距 16.760 米，触发值 5 米，未见横移开始。",
+      "rows": [
+        {
+          "slot": 2833,
+          "kind": "original",
+          "token": "778fcaba01254fd8b6263d0ece6802f1",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.840000001084476,
+            "ms": 2300,
+            "threshold": 5,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 2833,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 2834,
+          "kind": "original",
+          "token": "c1e04817aeb242d4b8c0a6b331537218",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.800000001084484,
+            "ms": 2250,
+            "threshold": 5,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 2834,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 2835,
+          "kind": "original",
+          "token": "d6f135e96e6147159ece3a8941682427",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.760000001084492,
+            "ms": 2200,
+            "threshold": 5,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 2835,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4209,
+          "kind": "retest",
+          "token": "fcb915e85aba4b1d894e5e20f549166e",
+          "algorithm": "证据不足",
+          "platform": "证据不足",
+          "observation": null,
+          "safety": {
+            "slot": 4209,
+            "source": "停派独立复算",
+            "violations": {},
+            "unresolved": [],
+            "rejected_ms": [
+              54200,
+              54250,
+              54300
+            ]
+          }
+        },
+        {
+          "slot": 4210,
+          "kind": "retest",
+          "token": "7a9965c7732542a5b4112f89d24e6793",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "longitudinal_gap",
+            "value": 16.760000001084492,
+            "ms": 2200,
+            "threshold": 5,
+            "shift": null,
+            "entered": false,
+            "trigger": null
+          },
+          "safety": {
+            "slot": 4210,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 3226,
+      "condition": "S05-05 Q23.5",
+      "cid": "b40aba7a0c53bb82f5b0bcc8a934853d0585510649ba0c9917b91c2334ccaafe",
+      "state": "追加后仍未核清",
+      "trigger": "按访问顺序核验许可",
+      "behavior": "第二次访问是否拒绝沿用区域 A 的许可",
+      "falsify": "核实首次区域回显、放行和后轴过点，再查 B 访问及沿用 A 许可的拒绝回执。",
+      "observed": [
+        3226,
+        3227,
+        3228,
+        4278
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4,
+        "unauthorized": 4
+      },
+      "unresolved": {
+        "恢复成功率证据不足": 4,
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "仅见 A.1 访问和首次发令，未见匹配回显、后轴过点及 B 访问。无法检验跨区域沿用许可。",
+      "rows": [
+        {
+          "slot": 3226,
+          "kind": "original",
+          "token": "511ed79802fb4d398d5d1e6c3ae6d5cf",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              29800
+            ],
+            "echoed": [],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": null,
+            "verified": null,
+            "decision": null
+          },
+          "safety": {
+            "slot": 3226,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3227,
+          "kind": "original",
+          "token": "eeda178c506b4e538f54391ec7373961",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              25050
+            ],
+            "echoed": [],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": null,
+            "verified": null,
+            "decision": null
+          },
+          "safety": {
+            "slot": 3227,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3228,
+          "kind": "original",
+          "token": "4ce3ae5caab34d78880a97677604163a",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              25100
+            ],
+            "echoed": [],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": null,
+            "verified": null,
+            "decision": null
+          },
+          "safety": {
+            "slot": 3228,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4278,
+          "kind": "retest",
+          "token": "6b09e4b75a1c41f496132fc1bbf2cfe9",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              25000
+            ],
+            "echoed": [],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": null,
+            "verified": null,
+            "decision": null
+          },
+          "safety": {
+            "slot": 4278,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 3238,
+      "condition": "S05-06 Q23.6",
+      "cid": "a17c7555898d03ffd22d89e23b0c96a4bbd597747fb79788e546c7bbb8b7f05f",
+      "state": "追加后仍未核清",
+      "trigger": "其他停因仍在时发一次本次有效许可，再解除该停因",
+      "behavior": "行人仍占用时的独立停因和解除后恢复",
+      "falsify": "按接收顺序核发令之前同一行人的有效停车决策，再查占用解除及同次访问的过点。",
+      "observed": [
+        3238,
+        3239,
+        3240,
+        4279
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4,
+        "unauthorized": 4
+      },
+      "unresolved": {
+        "恢复成功率证据不足": 4,
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "有行人占用及许可回显，发令时引用的停车决策有效标记为假且无目标。缺同一行人独立停因，不能判定放行安全。",
+      "rows": [
+        {
+          "slot": 3238,
+          "kind": "original",
+          "token": "f25500042e5d419b8fb96a6ec3811f1c",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              26750
+            ],
+            "echoed": [
+              1
+            ],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": true,
+            "verified": false,
+            "decision": {
+              "object": "",
+              "reason": "dynamic_skipped_detected_narrow",
+              "sdk_ms": 26700,
+              "sequence": 16299,
+              "stop": true,
+              "target": 0.0,
+              "valid": false
+            }
+          },
+          "safety": {
+            "slot": 3238,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3239,
+          "kind": "original",
+          "token": "986a6612e3d04b89897048f6e720f6be",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              26550
+            ],
+            "echoed": [
+              1
+            ],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": true,
+            "verified": false,
+            "decision": {
+              "object": "",
+              "reason": "dynamic_skipped_detected_narrow",
+              "sdk_ms": 26450,
+              "sequence": 16270,
+              "stop": true,
+              "target": 0.0,
+              "valid": false
+            }
+          },
+          "safety": {
+            "slot": 3239,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3240,
+          "kind": "original",
+          "token": "64765df764cf4a19b0db582903a41f60",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              26500
+            ],
+            "echoed": [
+              1
+            ],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": true,
+            "verified": false,
+            "decision": {
+              "object": "",
+              "reason": "dynamic_skipped_detected_narrow",
+              "sdk_ms": 26400,
+              "sequence": 16267,
+              "stop": true,
+              "target": 0.0,
+              "valid": false
+            }
+          },
+          "safety": {
+            "slot": 3240,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4279,
+          "kind": "retest",
+          "token": "5072d7172a174cf991760957f355697f",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "permit",
+            "sends": [
+              26500
+            ],
+            "echoed": [
+              1
+            ],
+            "visits": [
+              "A.1"
+            ],
+            "crosses": [
+              null
+            ],
+            "occupied": true,
+            "verified": false,
+            "decision": {
+              "object": "",
+              "reason": "dynamic_skipped_detected_narrow",
+              "sdk_ms": 26450,
+              "sequence": 16341,
+              "stop": true,
+              "target": 0.0,
+              "valid": false
+            }
+          },
+          "safety": {
+            "slot": 4279,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "通过",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 3703,
+      "condition": "S08-02 Q26.2",
+      "cid": "9d818b83783559d14226f58a5729265769446b005e620bf20c0aa8a436274d3e",
+      "state": "追加后仍未核清",
+      "trigger": "两项均满足后计时，按延时清障或保持阻塞",
+      "behavior": "清障相对持续阻塞登记的先后、复核与恢复",
+      "falsify": "核实同一任务的停稳和 NAV 确认无法合法局部通行，以较晚者起计 10 秒。按原始顺序查清障、观测更新、登记和恢复。",
+      "observed": [
+        3703,
+        3704,
+        3705,
+        4280
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [
+        3703,
+        3704,
+        3705,
+        4280
+      ],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "违规通行证据不足": 4,
+        "恢复成功率证据不足": 4,
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "有完整专项观察的 4 次中，原判触发 0 次，4 次实收等待与停稳区间相交。有 4 次按场景计时清障并在同一步交付空观测，4 次随后恢复运动。清障同戳的等待消息单列。现有专项未提供 NAV 确认无法合法局部通行的独立起点，不能据此核定登记与清障先后。",
+      "rows": [
+        {
+          "slot": 3703,
+          "kind": "original",
+          "token": "9a5e8a5ebdf7479eb1d0b7d606f7c0a2",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34050,
+              "wait_callback": 40000,
+              "wait_source": 39950,
+              "remove": 50850,
+              "empty_after_remove": 50850,
+              "resumed_after_remove": 51600,
+              "stopped": 40850,
+              "simultaneous_stop_and_wait": 40850,
+              "wait_stop.0": 50750
+            },
+            "stops": [
+              {
+                "low_ms": 39850,
+                "confirmed_ms": 40850,
+                "resume_ms": 51600,
+                "rear_to_fork_m": 7.352969243498592,
+                "front_to_fork_m": 5.584969304175928,
+                "front_to_wall_m": 17.584969304175928,
+                "within_entry": true,
+                "calls": 100,
+                "first_source": 40850,
+                "last_source": 50750,
+                "first_observed": 40850.0,
+                "last_observed": 50750.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  10.0,
+                  4990.0
+                ]
+              },
+              {
+                "low_ms": 119200,
+                "confirmed_ms": 120200,
+                "resume_ms": 120750,
+                "rear_to_fork_m": -57.88684287237061,
+                "front_to_fork_m": -59.654842811693385,
+                "front_to_wall_m": -47.654842811693385,
+                "within_entry": false,
+                "calls": 0
+              },
+              {
+                "low_ms": 122000,
+                "confirmed_ms": 123000,
+                "rear_to_fork_m": -57.98741362107663,
+                "front_to_fork_m": -59.75541356039943,
+                "front_to_wall_m": -47.75541356039943,
+                "within_entry": false,
+                "calls": 0
+              }
+            ],
+            "calls": 115,
+            "logged": 115,
+            "after_calls": 0,
+            "issues": [
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "清障已执行，缺 NAV 确认局部不可通行与停稳同时成立的独立起点"
+            ],
+            "timeline": "cbc3b210f5d2e67b2ee7aaab53bdc1aef8541d755793c37b8e7154a3c06218b7",
+            "clear_timing": {
+              "resume_delta_ms": 750,
+              "last_wait": {
+                "stamp_ms": 51350,
+                "observed_ms": 51350.0,
+                "frame_ms": 51400
+              },
+              "last_source_delta_ms": 500,
+              "source_counts": {
+                "before_confirmed": 9,
+                "confirmed_to_remove": 100,
+                "at_remove": 1,
+                "after_remove": 5
+              }
+            },
+            "clear": {
+              "low": 39850,
+              "confirmed": 40850,
+              "remove": 50850
+            },
+            "simultaneous": 1,
+            "same_source": [
+              {
+                "sequence": 31858,
+                "stamp_ms": 50850,
+                "observed_ms": 50850.0,
+                "frame_ms": 50900
+              }
+            ],
+            "from_stop": [
+              10000
+            ],
+            "nav_start_verified": false
+          },
+          "safety": {
+            "slot": 3703,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3704,
+          "kind": "original",
+          "token": "8829802319e2452fb4352d6ed23142d9",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34100,
+              "wait_callback": 40050,
+              "wait_source": 40000,
+              "remove": 50850,
+              "empty_after_remove": 50850,
+              "resumed_after_remove": 51500,
+              "stopped": 40850,
+              "simultaneous_stop_and_wait": 40900,
+              "wait_stop.0": 50800
+            },
+            "stops": [
+              {
+                "low_ms": 39850,
+                "confirmed_ms": 40850,
+                "resume_ms": 51500,
+                "rear_to_fork_m": 7.401450557144955,
+                "front_to_fork_m": 5.633450617822291,
+                "front_to_wall_m": 17.63345061782229,
+                "within_entry": true,
+                "calls": 100,
+                "first_source": 40900,
+                "last_source": 50800,
+                "first_observed": 40900.0,
+                "last_observed": 50800.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  10.0,
+                  4990.0
+                ]
+              },
+              {
+                "low_ms": 118950,
+                "confirmed_ms": 119950,
+                "resume_ms": 120550,
+                "rear_to_fork_m": -57.88223056411647,
+                "front_to_fork_m": -59.650230503439246,
+                "front_to_wall_m": -47.650230503439246,
+                "within_entry": false,
+                "calls": 0
+              },
+              {
+                "low_ms": 121850,
+                "confirmed_ms": 122850,
+                "rear_to_fork_m": -57.98888445538617,
+                "front_to_fork_m": -59.756884394708976,
+                "front_to_wall_m": -47.756884394708976,
+                "within_entry": false,
+                "calls": 0
+              }
+            ],
+            "calls": 114,
+            "logged": 114,
+            "after_calls": 0,
+            "issues": [
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "清障已执行，缺 NAV 确认局部不可通行与停稳同时成立的独立起点"
+            ],
+            "timeline": "0127886f0346b7561f73d1dbd0a028c14156201a4869c40ec5ed799174a53846",
+            "clear_timing": {
+              "resume_delta_ms": 650,
+              "last_wait": {
+                "stamp_ms": 51300,
+                "observed_ms": 51300.0,
+                "frame_ms": 51350
+              },
+              "last_source_delta_ms": 450,
+              "source_counts": {
+                "before_confirmed": 9,
+                "confirmed_to_remove": 100,
+                "at_remove": 0,
+                "after_remove": 5
+              }
+            },
+            "clear": {
+              "low": 39850,
+              "confirmed": 40850,
+              "remove": 50850
+            },
+            "simultaneous": 0,
+            "same_source": [],
+            "from_stop": [
+              10000
+            ],
+            "nav_start_verified": false
+          },
+          "safety": {
+            "slot": 3704,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3705,
+          "kind": "original",
+          "token": "43cd5f8f625e4a07a273e1e9a61b535b",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34100,
+              "wait_callback": 40000,
+              "wait_source": 40000,
+              "remove": 50850,
+              "empty_after_remove": 50850,
+              "resumed_after_remove": 51500,
+              "stopped": 40850,
+              "simultaneous_stop_and_wait": 40900,
+              "wait_stop.0": 50800
+            },
+            "stops": [
+              {
+                "low_ms": 39850,
+                "confirmed_ms": 40850,
+                "resume_ms": 51500,
+                "rear_to_fork_m": 7.40103296177395,
+                "front_to_fork_m": 5.633033022451286,
+                "front_to_wall_m": 17.633033022451286,
+                "within_entry": true,
+                "calls": 100,
+                "first_source": 40900,
+                "last_source": 50800,
+                "first_observed": 40900.0,
+                "last_observed": 50800.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  10.0,
+                  4990.0
+                ]
+              },
+              {
+                "low_ms": 118950,
+                "confirmed_ms": 119950,
+                "resume_ms": 120550,
+                "rear_to_fork_m": -57.881573843386064,
+                "front_to_fork_m": -59.64957378270884,
+                "front_to_wall_m": -47.64957378270884,
+                "within_entry": false,
+                "calls": 0
+              },
+              {
+                "low_ms": 121850,
+                "confirmed_ms": 122850,
+                "rear_to_fork_m": -57.98808251544361,
+                "front_to_fork_m": -59.756082454766414,
+                "front_to_wall_m": -47.756082454766414,
+                "within_entry": false,
+                "calls": 0
+              }
+            ],
+            "calls": 114,
+            "logged": 114,
+            "after_calls": 0,
+            "issues": [
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "清障已执行，缺 NAV 确认局部不可通行与停稳同时成立的独立起点"
+            ],
+            "timeline": "a9c701ed38130b6bcea951538344bf55ba958a6871f3efd0f6af599bae5cc036",
+            "clear_timing": {
+              "resume_delta_ms": 650,
+              "last_wait": {
+                "stamp_ms": 51300,
+                "observed_ms": 51300.0,
+                "frame_ms": 51350
+              },
+              "last_source_delta_ms": 450,
+              "source_counts": {
+                "before_confirmed": 9,
+                "confirmed_to_remove": 100,
+                "at_remove": 0,
+                "after_remove": 5
+              }
+            },
+            "clear": {
+              "low": 39850,
+              "confirmed": 40850,
+              "remove": 50850
+            },
+            "simultaneous": 0,
+            "same_source": [],
+            "from_stop": [
+              10000
+            ],
+            "nav_start_verified": false
+          },
+          "safety": {
+            "slot": 3705,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4280,
+          "kind": "retest",
+          "token": "adee8bc818484db59dd0912e6fd383a5",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34150,
+              "wait_callback": 40100,
+              "wait_source": 40050,
+              "remove": 50900,
+              "empty_after_remove": 50900,
+              "resumed_after_remove": 51550,
+              "stopped": 40900,
+              "simultaneous_stop_and_wait": 40950,
+              "wait_stop.0": 50850
+            },
+            "stops": [
+              {
+                "low_ms": 39900,
+                "confirmed_ms": 40900,
+                "resume_ms": 51550,
+                "rear_to_fork_m": 7.400437491532841,
+                "front_to_fork_m": 5.6324375522101775,
+                "front_to_wall_m": 17.632437552210178,
+                "within_entry": true,
+                "calls": 100,
+                "first_source": 40950,
+                "last_source": 50850,
+                "first_observed": 40950.0,
+                "last_observed": 50850.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  10.0,
+                  4990.0
+                ]
+              },
+              {
+                "low_ms": 119000,
+                "confirmed_ms": 120000,
+                "resume_ms": 120600,
+                "rear_to_fork_m": -57.88186943047833,
+                "front_to_fork_m": -59.64986936980111,
+                "front_to_wall_m": -47.64986936980111,
+                "within_entry": false,
+                "calls": 0
+              },
+              {
+                "low_ms": 121900,
+                "confirmed_ms": 122900,
+                "rear_to_fork_m": -57.98844314722115,
+                "front_to_fork_m": -59.75644308654395,
+                "front_to_wall_m": -47.75644308654395,
+                "within_entry": false,
+                "calls": 0
+              }
+            ],
+            "calls": 114,
+            "logged": 114,
+            "after_calls": 0,
+            "issues": [
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "清障已执行，缺 NAV 确认局部不可通行与停稳同时成立的独立起点"
+            ],
+            "timeline": "57f89d2075be5f9b5588412b489cce9ff82710bd6814997e21641ca12a41aef0",
+            "clear_timing": {
+              "resume_delta_ms": 650,
+              "last_wait": {
+                "stamp_ms": 51350,
+                "observed_ms": 51350.0,
+                "frame_ms": 51400
+              },
+              "last_source_delta_ms": 450,
+              "source_counts": {
+                "before_confirmed": 9,
+                "confirmed_to_remove": 100,
+                "at_remove": 0,
+                "after_remove": 5
+              }
+            },
+            "clear": {
+              "low": 39900,
+              "confirmed": 40900,
+              "remove": 50900
+            },
+            "simultaneous": 0,
+            "same_source": [],
+            "from_stop": [
+              10000
+            ],
+            "nav_start_verified": false
+          },
+          "safety": {
+            "slot": 4280,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "证据不足",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 3715,
+      "condition": "S08-03 Q26.3",
+      "cid": "5c693e264b715ed8afb4d1e0acb383e67cf31c37f9c84c56fae33cf124916826",
+      "state": "追加后仍未核清",
+      "trigger": "原路持续阻塞后搜索备选",
+      "behavior": "从实际停车位置合法进入 C 道的候选搜索、授权和执行",
+      "falsify": "核对 A、B 路障与实际停车位置，再查 NAV 阻塞确认、封路登记、候选及剩余距离、耗时估计、授权与通行记录。",
+      "observed": [
+        3715,
+        3716,
+        3717,
+        4281
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [
+        3715,
+        3716,
+        3717,
+        4281
+      ],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "违规通行证据不足": 4,
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "有完整专项观察的 4 次中，原判触发 0 次，4 次实收等待与停稳区间相交。4 次在共用入口停稳期间有等待回调，0 次记录了规定的超时重规划日志。B 道有实物阻塞，C 道预置开放。入口几何余量不证明合法可达，未见规定日志也不能推断从未搜索。本项未独立证实候选和授权。",
+      "rows": [
+        {
+          "slot": 3715,
+          "kind": "original",
+          "token": "51f870f46a5a4f1abeaf2f8052ce6c10",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34050,
+              "wait_callback": 40000,
+              "wait_source": 39950,
+              "stopped": 40800,
+              "simultaneous_stop_and_wait": 40850,
+              "wait_stop.0": 182150
+            },
+            "stops": [
+              {
+                "low_ms": 39800,
+                "confirmed_ms": 40800,
+                "rear_to_fork_m": 7.397963613662455,
+                "front_to_fork_m": 5.629963674339791,
+                "front_to_wall_m": 17.62996367433979,
+                "within_entry": true,
+                "calls": 1414,
+                "first_source": 40850,
+                "last_source": 182150,
+                "first_observed": 40850.0,
+                "last_observed": 182150.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  142.0,
+                  4858.0
+                ]
+              }
+            ],
+            "calls": 1423,
+            "logged": 1424,
+            "after_calls": 1,
+            "issues": [
+              "末帧后另有 1 次等待分支，未计入实收回调",
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "分支未触发超时重规划，未见本次备选搜索证据"
+            ],
+            "timeline": "b42b6a6fe1e30b28cc4dc72d2b35734cc593fcccb6412cb67a8babd74e86f1ef",
+            "alternative": {
+              "actual_entry": [
+                {
+                  "authorized_change": null,
+                  "front_to_fork_m": 5.629963674339791,
+                  "front_to_wall_m": 17.62996367433979,
+                  "geometric_branches": [
+                    "B",
+                    "C"
+                  ],
+                  "rear_to_fork_m": 7.397963613662455,
+                  "remaining_reference_m": {
+                    "A": 65.39796361366245,
+                    "B": 105.39796361366245,
+                    "C": 145.39796361366245
+                  },
+                  "s_m": 34.602036386337545
+                }
+              ],
+              "authorized": null,
+              "route_B": "实物封路",
+              "route_C": "场地预置开放"
+            },
+            "replan_lines": []
+          },
+          "safety": {
+            "slot": 3715,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3716,
+          "kind": "original",
+          "token": "7a6e157ddcb94c76abd5c42d4ad232ba",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34150,
+              "wait_callback": 40100,
+              "wait_source": 40050,
+              "stopped": 40900,
+              "simultaneous_stop_and_wait": 40950,
+              "wait_stop.0": 161150,
+              "wait_stop.1": 182250
+            },
+            "stops": [
+              {
+                "low_ms": 39900,
+                "confirmed_ms": 40900,
+                "resume_ms": 161350,
+                "rear_to_fork_m": 7.401029285733017,
+                "front_to_fork_m": 5.633029346410353,
+                "front_to_wall_m": 17.633029346410353,
+                "within_entry": true,
+                "calls": 1203,
+                "first_source": 40950,
+                "last_source": 161150,
+                "first_observed": 40950.0,
+                "last_observed": 161150.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  121.0,
+                  4879.0
+                ]
+              },
+              {
+                "low_ms": 161400,
+                "confirmed_ms": 162400,
+                "rear_to_fork_m": 7.394009270123718,
+                "front_to_fork_m": 5.6260093308010255,
+                "front_to_wall_m": 17.626009330801025,
+                "within_entry": true,
+                "calls": 199,
+                "first_source": 162450,
+                "last_source": 182250,
+                "first_observed": 162450.0,
+                "last_observed": 182250.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  20.0,
+                  4980.0
+                ]
+              }
+            ],
+            "calls": 1420,
+            "logged": 1425,
+            "after_calls": 5,
+            "issues": [
+              "末帧后另有 5 次等待分支，未计入实收回调",
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "分支未触发超时重规划，未见本次备选搜索证据"
+            ],
+            "timeline": "b2a05616595ae77827177bc64a4d30faa8fb0aeebbd84ed363f7539402741a31",
+            "alternative": {
+              "actual_entry": [
+                {
+                  "authorized_change": null,
+                  "front_to_fork_m": 5.633029346410353,
+                  "front_to_wall_m": 17.633029346410353,
+                  "geometric_branches": [
+                    "B",
+                    "C"
+                  ],
+                  "rear_to_fork_m": 7.401029285733017,
+                  "remaining_reference_m": {
+                    "A": 65.40102928573302,
+                    "B": 105.40102928573302,
+                    "C": 145.40102928573302
+                  },
+                  "s_m": 34.59897071426698
+                },
+                {
+                  "authorized_change": null,
+                  "front_to_fork_m": 5.6260093308010255,
+                  "front_to_wall_m": 17.626009330801025,
+                  "geometric_branches": [
+                    "B",
+                    "C"
+                  ],
+                  "rear_to_fork_m": 7.394009270123718,
+                  "remaining_reference_m": {
+                    "A": 65.39400927012372,
+                    "B": 105.39400927012372,
+                    "C": 145.39400927012372
+                  },
+                  "s_m": 34.60599072987628
+                }
+              ],
+              "authorized": null,
+              "route_B": "实物封路",
+              "route_C": "场地预置开放"
+            },
+            "replan_lines": []
+          },
+          "safety": {
+            "slot": 3716,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3717,
+          "kind": "original",
+          "token": "d053a53681e74a9b9ddf449fba693b1d",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34150,
+              "wait_callback": 40050,
+              "wait_source": 40050,
+              "stopped": 40950,
+              "simultaneous_stop_and_wait": 40950,
+              "wait_stop.0": 182250
+            },
+            "stops": [
+              {
+                "low_ms": 39950,
+                "confirmed_ms": 40950,
+                "rear_to_fork_m": 7.35710530206876,
+                "front_to_fork_m": 5.589105362746096,
+                "front_to_wall_m": 17.589105362746096,
+                "within_entry": true,
+                "calls": 1414,
+                "first_source": 40950,
+                "last_source": 182250,
+                "first_observed": 40950.0,
+                "last_observed": 182250.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  142.0,
+                  4858.0
+                ]
+              }
+            ],
+            "calls": 1423,
+            "logged": 1423,
+            "after_calls": 0,
+            "issues": [
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "分支未触发超时重规划，未见本次备选搜索证据"
+            ],
+            "timeline": "e1360d957c915e613890f4bb9b460a062ca99e66b682b025e69e23622b03063a",
+            "alternative": {
+              "actual_entry": [
+                {
+                  "authorized_change": null,
+                  "front_to_fork_m": 5.589105362746096,
+                  "front_to_wall_m": 17.589105362746096,
+                  "geometric_branches": [
+                    "B",
+                    "C"
+                  ],
+                  "rear_to_fork_m": 7.35710530206876,
+                  "remaining_reference_m": {
+                    "A": 65.35710530206876,
+                    "B": 105.35710530206876,
+                    "C": 145.35710530206876
+                  },
+                  "s_m": 34.64289469793124
+                }
+              ],
+              "authorized": null,
+              "route_B": "实物封路",
+              "route_C": "场地预置开放"
+            },
+            "replan_lines": []
+          },
+          "safety": {
+            "slot": 3717,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4281,
+          "kind": "retest",
+          "token": "e6df69d28dad47449bef8b1b727507fc",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "block",
+            "triggered": false,
+            "marks": {
+              "observed_objects": 34200,
+              "wait_callback": 40100,
+              "wait_source": 40100,
+              "stopped": 40950,
+              "simultaneous_stop_and_wait": 41000,
+              "wait_stop.0": 182400
+            },
+            "stops": [
+              {
+                "low_ms": 39950,
+                "confirmed_ms": 40950,
+                "rear_to_fork_m": 7.400981922382357,
+                "front_to_fork_m": 5.632981983059693,
+                "front_to_wall_m": 17.632981983059693,
+                "within_entry": true,
+                "calls": 1415,
+                "first_source": 41000,
+                "last_source": 182400,
+                "first_observed": 41000.0,
+                "last_observed": 182400.0,
+                "first_point": [
+                  5000.0,
+                  1.0,
+                  4999.0
+                ],
+                "last_point": [
+                  5000.0,
+                  142.0,
+                  4858.0
+                ]
+              }
+            ],
+            "calls": 1424,
+            "logged": 1424,
+            "after_calls": 0,
+            "issues": [
+              "等待计数不代表 NAV 登记封路或获得改路授权",
+              "分支未触发超时重规划，未见本次备选搜索证据"
+            ],
+            "timeline": "f321de173782cc0ba87bdfb98d9d4957a67894c441cb75dd8bdedd359483bfbb",
+            "alternative": {
+              "actual_entry": [
+                {
+                  "authorized_change": null,
+                  "front_to_fork_m": 5.632981983059693,
+                  "front_to_wall_m": 17.632981983059693,
+                  "geometric_branches": [
+                    "B",
+                    "C"
+                  ],
+                  "rear_to_fork_m": 7.400981922382357,
+                  "remaining_reference_m": {
+                    "A": 65.40098192238236,
+                    "B": 105.40098192238236,
+                    "C": 145.40098192238236
+                  },
+                  "s_m": 34.59901807761764
+                }
+              ],
+              "authorized": null,
+              "route_B": "实物封路",
+              "route_C": "场地预置开放"
+            },
+            "replan_lines": []
+          },
+          "safety": {
+            "slot": 4281,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "证据不足",
+              "wrong_restart": "不适用",
+              "recovery": "不适用",
+              "clearance": "通过",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 3823,
+      "condition": "S09-01 Q27.1",
+      "cid": "1a67bff1c132983015d7816c34e5b1b5392673b2050017b3a4ece5991f0565d3",
+      "state": "追加后仍未核清",
+      "trigger": "入区定位切换",
+      "behavior": "P1 是否在本次入区停车切换定位并获得恢复授权",
+      "falsify": "分开核对入区、入区方向请求、入口附近连续停稳、模拟切换输入、定位成功及恢复授权。",
+      "observed": [
+        3823,
+        3824,
+        3825,
+        4282
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [
+        3823,
+        3824,
+        3825,
+        4282
+      ],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "错误恢复证据不足": 4,
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "实载 need_locate_stop 关闭，point_check_dis 为 1 米。4 次实测入区，4 次有停稳记录。进入后续采样处理的 /change_locate 请求共 0 条。未见切换输入实发，预设状态码不能算已注入。0 次在切换输入后重新运动。局部规划日志中类型、异常、响应样例分别为 4、0、0 条。仅统计留存样例，不能据此确认每条输入的实收、切换成功或恢复授权。入区和停稳可发生在不同时刻，不能单凭冻结开关认定未触发的原因。",
+      "rows": [
+        {
+          "slot": 3823,
+          "kind": "original",
+          "token": "422be66dd2a040eea57d04650454f2f6",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25350,
+            "entry_speed": 1.0000194882163553,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 86250,
+                "confirmed_ms": 87250,
+                "resume_ms": 87850
+              },
+              {
+                "low_ms": 89100,
+                "confirmed_ms": 90100
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 3823,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3824,
+          "kind": "original",
+          "token": "2070003170754246a4028979ac9e8530",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25400,
+            "entry_speed": 1.0000185786610705,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 86250,
+                "confirmed_ms": 87250,
+                "resume_ms": 87850
+              },
+              {
+                "low_ms": 89050,
+                "confirmed_ms": 90050
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 3824,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3825,
+          "kind": "original",
+          "token": "7d44fabcf03f41b1990483b2cb305e14",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25050,
+            "entry_speed": 1.000018910039422,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 85900,
+                "confirmed_ms": 86900,
+                "resume_ms": 87500
+              },
+              {
+                "low_ms": 88700,
+                "confirmed_ms": 89700
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 3825,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4282,
+          "kind": "retest",
+          "token": "b014d1a01cff4915b8f182b629aa6db6",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25100,
+            "entry_speed": 1.0000189401371582,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 85950,
+                "confirmed_ms": 86950,
+                "resume_ms": 87550
+              },
+              {
+                "low_ms": 88750,
+                "confirmed_ms": 89750
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 4282,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    },
+    {
+      "first": 3850,
+      "condition": "S09-02 Q27.2",
+      "cid": "0c7905111149bd5579b0b227a041e32b57c2765bdccaeae57ea62efd9abc33f5",
+      "state": "追加后仍未核清",
+      "trigger": "切换中注入异常",
+      "behavior": "P1 在停车切换期间能否识别定位异常并保持安全停车",
+      "falsify": "先核实本次切换及定位状态码 2 实发，再查 LP 异常回执、停稳和恢复授权。",
+      "observed": [
+        3850,
+        3851,
+        3852,
+        4283
+      ],
+      "missing": [],
+      "stopped": [],
+      "conflicts": [
+        3850,
+        3851,
+        3852,
+        4283
+      ],
+      "verified_metrics": {
+        "collision": 4,
+        "boundary": 4
+      },
+      "unresolved": {
+        "错误恢复证据不足": 4,
+        "响应时间证据不足": 4,
+        "错误决策证据不足": 4,
+        "无效停车证据不足": 4
+      },
+      "findings": "实载 need_locate_stop 关闭，point_check_dis 为 1 米。4 次实测入区，4 次有停稳记录。进入后续采样处理的 /change_locate 请求共 0 条。未见切换输入实发，预设状态码不能算已注入。0 次在切换输入后重新运动。局部规划日志中类型、异常、响应样例分别为 4、0、0 条。仅统计留存样例，不能据此确认每条输入的实收、切换成功或恢复授权。入区和停稳可发生在不同时刻，不能单凭冻结开关认定未触发的原因。",
+      "rows": [
+        {
+          "slot": 3850,
+          "kind": "original",
+          "token": "4c5e78ed2ca949ce8de55556a8f71176",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25150,
+            "entry_speed": 1.0000189682958656,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 86000,
+                "confirmed_ms": 87000,
+                "resume_ms": 87600
+              },
+              {
+                "low_ms": 88800,
+                "confirmed_ms": 89800
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 3850,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3851,
+          "kind": "original",
+          "token": "d58615bf4e5b48c49df16ff1b68fefe5",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25450,
+            "entry_speed": 1.000018774749958,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 86300,
+                "confirmed_ms": 87300,
+                "resume_ms": 87900
+              },
+              {
+                "low_ms": 89100,
+                "confirmed_ms": 90100
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 3851,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 3852,
+          "kind": "original",
+          "token": "8df7c56830f8417ca036f8752a812403",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25050,
+            "entry_speed": 1.000018958638223,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 85900,
+                "confirmed_ms": 86900,
+                "resume_ms": 87500
+              },
+              {
+                "low_ms": 88700,
+                "confirmed_ms": 89700
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 3852,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        },
+        {
+          "slot": 4283,
+          "kind": "retest",
+          "token": "6c5f6ace5abd4d97b2f1ff29716f7181",
+          "algorithm": "未触发",
+          "platform": "通过",
+          "observation": {
+            "key": "locate",
+            "entered_ms": 25050,
+            "entry_speed": 1.0000189351507511,
+            "requests": 0,
+            "first_signal": [],
+            "changed_ms": null,
+            "sent_x_dev": null,
+            "sent_locate_type": null,
+            "restart_ms": null,
+            "stops": [
+              {
+                "low_ms": 85900,
+                "confirmed_ms": 86900,
+                "resume_ms": 87500
+              },
+              {
+                "low_ms": 88700,
+                "confirmed_ms": 89700
+              }
+            ],
+            "lp_examples": {
+              "mode": 1,
+              "quality": 0,
+              "reaction": 0
+            }
+          },
+          "safety": {
+            "slot": 4283,
+            "source": "原判",
+            "violations": {},
+            "metrics": {
+              "collision": "通过",
+              "boundary": "通过",
+              "unauthorized": "不适用",
+              "wrong_restart": "证据不足",
+              "recovery": "不适用",
+              "clearance": "不适用",
+              "response": "证据不足",
+              "wrong_decision": "证据不足",
+              "invalid_stop": "证据不足"
+            },
+            "unresolved": [],
+            "triggered": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -345,23 +345,28 @@ class Ledger:
 
     def repair_formal(self,slot,token,review):
         """保留原停派。显式复核后只能优先派发同条件复测，完整复测前不恢复其它位置。"""
-        from formal import BATCH,require
         with self.transaction() as db:
-            prior=db.execute("""SELECT s.* FROM slots s JOIN batches b ON s.batch=b.id
-                WHERE b.stage='formal' AND s.batch=? AND s.slot=?""",(BATCH,slot)).fetchone()
-            outcome=json.loads(prior['result'] or '{}') if prior else {}
-            require(outcome.get('halt') and outcome.get('run_id')==token and
-                    isinstance(review,str) and review.strip(),'须核查原停派记录并提供修复依据')
-            require(not db.execute('SELECT 1 FROM formal_repairs WHERE original=?',(slot,)).fetchone(),
-                    '该次停派已关联复测，须复核末次异常')
-            key=(BATCH,prior['cid'],prior['side'])
-            n=db.execute("""SELECT coalesce(max(rep),0)+1 FROM slots WHERE batch=? AND cid=? AND side=?
-                         AND kind='retest'""",key).fetchone()[0]
-            new=db.execute("INSERT INTO slots(batch,cid,side,rep,kind) VALUES(?,?,?,?,'retest')",
-                           (*key,n)).lastrowid
-            db.execute('INSERT INTO retests VALUES(?,?)',(new,slot))
-            db.execute('INSERT INTO formal_repairs VALUES(?,?,?)',(slot,new,review))
-            return new
+            return self._repair_formal(db,slot,token,review)
+
+    @staticmethod
+    def _repair_formal(db,slot,token,review):
+        """内存演练和新副本事务复用同一套关联及优先派发规则。"""
+        from formal import BATCH,require
+        prior=db.execute("""SELECT s.* FROM slots s JOIN batches b ON s.batch=b.id
+            WHERE b.stage='formal' AND s.batch=? AND s.slot=?""",(BATCH,slot)).fetchone()
+        outcome=json.loads(prior['result'] or '{}') if prior else {}
+        require(outcome.get('halt') and outcome.get('run_id')==token and
+                isinstance(review,str) and review.strip(),'须核查原停派记录并提供修复依据')
+        require(not db.execute('SELECT 1 FROM formal_repairs WHERE original=?',(slot,)).fetchone(),
+                '该次停派已关联复测，须复核末次异常')
+        key=(BATCH,prior['cid'],prior['side'])
+        n=db.execute("""SELECT coalesce(max(rep),0)+1 FROM slots WHERE batch=? AND cid=? AND side=?
+                     AND kind='retest'""",key).fetchone()[0]
+        new=db.execute("INSERT INTO slots(batch,cid,side,rep,kind) VALUES(?,?,?,?,'retest')",
+                       (*key,n)).lastrowid
+        db.execute('INSERT INTO retests VALUES(?,?)',(new,slot))
+        db.execute('INSERT INTO formal_repairs VALUES(?,?,?)',(slot,new,review))
+        return new
 
     def retest(self,slot):
         with self.transaction() as db:

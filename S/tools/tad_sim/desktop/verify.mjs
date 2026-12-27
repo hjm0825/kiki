@@ -1,13 +1,20 @@
 // Desktop acceptance driver for the pinned official Electron renderer.
 import assert from 'node:assert/strict'
+import {createHash,randomUUID} from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 
 const [action='catalog',arg='',version='',control='',port='8791']=process.argv.slice(2)
+const formalReview=['formal-report','formal-sample','formal-gap','formal-evidence','formal-interruption'].includes(action)
 const targets=await (await fetch('http://127.0.0.1:'+Number(port)+'/json/list')).json()
 const target=targets.find(t=>t.url.includes('/resources/app/build/electron/index.html'))
 assert(target,'TAD Sim 场景编辑器未打开')
+if(formalReview){
+  assert(/^s-replay-[a-z0-9_]{8}$/.test(path.basename(process.cwd())))
+  assert.equal(fileURLToPath(target.url),path.resolve('S/runs/tad-sim/desktop/application/resources/app/build/electron/index.html'),'点验窗口与回放副本不符')
+}
 const ws=new WebSocket(target.webSocketDebuggerUrl)
 await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
 const calls=new Map();let seq=0
@@ -16,18 +23,41 @@ ws.onmessage=e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.consoleAPICal
 ws.onclose=()=>{for(const [,reject] of calls.values())reject(Error('TAD Sim 窗口已关闭'));calls.clear()}
 function cmd(method,params={}){return new Promise((ok,no)=>{calls.set(++seq,[ok,no]);ws.send(JSON.stringify({id:seq,method,params}))})}
 async function evaluate(expression){const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
-async function wait(expression,ms=30000){const end=Date.now()+ms;do{const r=await evaluate(expression);if(r)return r;await new Promise(f=>setTimeout(f,200))}while(Date.now()<end);throw Error('等待超时 '+expression)}
+async function wait(expression,ms=30000){const end=Date.now()+ms;do{const r=await evaluate(expression);if(r)return r;await new Promise(f=>setTimeout(f,formalReview?50:200))}while(Date.now()<end);throw Error('等待超时 '+expression)}
 const out=path.resolve('S/runs/tad-sim/desktop-verification')
+if(formalReview)assert.equal(await fs.realpath(path.dirname(out)),path.dirname(out))
 await fs.mkdir(out,{recursive:true})
+if(formalReview)assert.equal(await fs.realpath(out),out)
+const screenshots={}
+async function saveEvidence(file,data){
+  if(!formalReview)return fs.writeFile(file,data)
+  assert.equal(path.dirname(file),out)
+  const part=file+'.'+randomUUID()+'.part'
+  await fs.writeFile(part,data,{flag:'wx'})
+  await fs.rename(part,file)
+}
 async function screenshot(name){
-  if((action.startsWith('q18')||action==='pilot-replay')&&await evaluate('document.hidden'))await cmd('Page.bringToFront')
+  if((action.startsWith('q18')||action==='pilot-replay'||action.startsWith('formal-'))&&await evaluate('document.hidden'))await cmd('Page.bringToFront')
   const {data}=await cmd('Page.captureScreenshot',{format:'png'})
-  await fs.writeFile(path.join(out,name+'.png'),Buffer.from(data,'base64'))
+  const png=Buffer.from(data,'base64'),filename=name+'.png'
+  if(formalReview){
+    assert.equal(png.subarray(0,16).toString('hex'),'89504e470d0a1a0a0000000d49484452')
+    assert.equal(png.subarray(-12).toString('hex'),'0000000049454e44ae426082')
+    const width=png.readUInt32BE(16),height=png.readUInt32BE(20)
+    assert(width&&height&&!screenshots[filename])
+    screenshots[filename]={width,height,sha256:createHash('sha256').update(png).digest('hex')}
+  }
+  await saveEvidence(path.join(out,filename),png)
 }
 async function record(value){
   const run=(action==='drive'||action==='rerun')&&value.run?value.run.slice(0,8):''
   const filename=[action,arg.slice(0,8),version.slice(0,12),control,run].filter(Boolean).join('-')
-  await fs.writeFile(path.join(out,filename+'.json'),JSON.stringify(value,null,2))
+  if(formalReview){
+    assert.equal(Object.keys(screenshots).length,['formal-gap','formal-interruption'].includes(action)?1:2)
+    value.screenshots=screenshots
+    value.heapBytes=await evaluate('performance.memory?.usedJSHeapSize')
+  }
+  await saveEvidence(path.join(out,filename+'.json'),JSON.stringify(value,null,2))
   console.log(JSON.stringify(value))
 }
 const store="document.getElementById('app').__vue_app__.config.globalProperties.$store"
@@ -169,14 +199,56 @@ async function openScene(name){
 async function status(){
   return evaluate('({scene:'+state+'.currentScenario?.name,dirty:'+state+'.isDirty,scenes:'+state+'.scenarioList.map(s=>s.name),mission:'+store+'.state.mission?.currentMission,text:'+q('#t100-status')+'?.textContent,run_id:'+q('#t100-status')+'?.dataset.runId,sim_ms:'+q('#t100-status')+'?.dataset.sampleMs,controller:'+store+'.state.planners.plannerList.find(v=>v.variable==="T100")?.catalogParams?.[0].properties?.controller,player:window.t100Native?.player?.wrapper?.playerScene?.egoMap?.get("1")?.model?.position?.toArray(),view:!!document.querySelector(".stage.t100-player-visible"),dialogs:Array.from(document.querySelectorAll("dialog[open]"),d=>d.innerText)})')
 }
+// The v1 viewer places each recorded wall at its own geodetic anchor.
+// Compare native triangles in world coordinates against the archived faces.
+function measureWalls(scene,objects) {
+  const walls=objects.filter(o=>o.analytic_wall)
+  const meshes=scene.scene.children.filter(m=>m.userData?.recordedWall)
+  if(meshes.length!==walls.length)throw Error('回放墙体数量不符')
+  const ids=new Set(), triangles=[4,5,6,4,6,7,3,2,1,3,1,0]
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    triangles.push(i,j,4+j,i,4+j,4+i)
+  }
+  return walls.map(o=>{
+    const id=String(o.id)
+    const found=meshes.filter(m=>m.userData.recordedObjectId===id)
+    if(ids.has(id)||found.length!==1)throw Error('回放墙体编号不符 '+id)
+    ids.add(id)
+    const m=found[0],g=m.geometry
+    const p=g.getAttribute('position'), normals=g.getAttribute('normal')
+    const kind=o.analytic_wall.kind
+    const count=kind==='sector'?192:kind==='polygon'?1:0
+    if(!count||!m.visible||!m.material.visible||!g.isBufferGeometry||g.index!==null||
+       !p||p.itemSize!==3||p.count!==36*count||normals?.count!==p.count||
+       !(g.boundingSphere?.radius>0)||o.wall_faces?.length!==count||!(o.height>0))
+      throw Error('原生墙体或面数不符 '+id)
+    m.updateMatrixWorld(true)
+    const w=m.position.clone()
+    let worst=0, i=0
+    for(const face of o.wall_faces){
+      if(face.length!==4)throw Error('原始端面不完整 '+id)
+      const points=face.map(([lon,lat])=>scene.hadmap.ct.lonlat2xyz(lon,lat,0))
+      for(const k of triangles){
+        w.set(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(m.matrixWorld)
+        const [x,y]=points[k%4]
+        worst=Math.max(worst,Math.hypot(w.x-x,w.y-y,w.z-(k<4?0:o.height)))
+        i++
+      }
+    }
+    if(i!==p.count||!(worst<.02))throw Error('回放墙体顶点位置不符 '+id)
+    return {id,kind,parts:count,vertices:i,error_m:worst,visible:m.visible}
+  })
+}
 async function geometry(sceneExpr,runExpr,timeExpr) {
   return evaluate('(async()=>{const scene='+sceneExpr+',run='+runExpr+',t=Number('+timeExpr+');'+
     'const ego=Array.from(scene.egoMap.values())[0],position=ego.model.position.toArray();'+
     'const actors=[...scene.trafficVMap,...scene.trafficPMap,...scene.trafficOMap].map(([id,a])=>({id,position:a.model?.position?.toArray()}));'+
-    'for(const m of scene.scene.children)if(m.userData?.recordedObjectId!=null)actors.push({id:m.userData.recordedObjectId,position:m.position.toArray(),size:m.scale.toArray(),visible:m.visible,recordedBox:true});'+
+    'for(const m of scene.scene.children)if(m.userData?.recordedObjectId!=null)actors.push({id:m.userData.recordedObjectId,position:m.position.toArray(),size:m.scale.toArray(),visible:m.visible,recordedBox:!m.userData.recordedWall,recordedWall:!!m.userData.recordedWall});'+
     'const r=await(await fetch("http://127.0.0.1:8786/api/runs/"+run+"/frame?native=1&sim_ms="+t)).json();'+
     'const xyz=(lon,lat)=>scene.hadmap.ct.lonlat2xyz(lon,lat,0),delta=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);'+
-    'const expected=xyz(r.native.ego[0],r.native.ego[1]);const camera={position:scene.cameraTop.position.toArray(),rotation:scene.cameraTop.quaternion.toArray(),zoom:scene.topSceneZoomFactor};return {t,camera,sample:r.sample_ms,position,expected,error_m:delta(position,expected),objectIds:r.native.objects.map(o=>String(o.id)),actors:actors.map(a=>{const o=r.native.objects.find(x=>String(a.recordedBox?x.id:x.native_id??x.id)===String(a.id));if(!o||!a.position)return a;const p=a.recordedBox?xyz(o.lon,o.lat):xyz(o.native_lon??o.lon,o.native_lat??o.lat);return {...a,expected:p,error_m:delta(a.position,p),expectedSize:[o.length,o.width,o.height]}})}})()')
+    'const walls=('+measureWalls.toString()+')(scene,r.native.objects);'+
+    'const expected=xyz(r.native.ego[0],r.native.ego[1]);const camera={position:scene.cameraTop.position.toArray(),rotation:scene.cameraTop.quaternion.toArray(),zoom:scene.topSceneZoomFactor};return {t,camera,walls,sample:r.sample_ms,position,expected,error_m:delta(position,expected),objectIds:r.native.objects.map(o=>String(o.id)),actors:actors.map(a=>{const o=r.native.objects.find(x=>String(a.recordedBox||a.recordedWall?x.id:x.native_id??x.id)===String(a.id));if(!o||!a.position)return a;const p=a.recordedBox||a.recordedWall?xyz(o.lon,o.lat):xyz(o.native_lon??o.lon,o.native_lat??o.lat);return {...a,expected:p,error_m:delta(a.position,p),expectedSize:[o.length,o.width,o.height]}})}})()')
 }
 const algorithmItem=find('.element-title span','算法配置')
 async function openAlgorithms(){
@@ -240,6 +312,135 @@ try{
     assert.deepEqual(await runIds(),before)
     await screenshot('关闭新入口-旧版回放')
     await record({before,scene:(await status()).scene,run:arg,ms:4000,newEntry:false})
+  }else if(formalReview){
+    const sample=action==='formal-sample', gap=action==='formal-gap', evidence=action==='formal-evidence'
+    assert((gap?/^S0[1-9]$/:/^[a-f0-9]{32}$/).test(arg)&&/^\d+$/.test(version)&&/^\d+$/.test(control))
+    const at=Number(version)
+    if(await evaluate('!!'+q('#t100-batch'))){
+      await wait('!'+q('#t100-batch button:disabled'),90000)
+      if(await evaluate('!!'+q('#t100-batch[open]'))){
+        await evaluate(q('#bc-close')+'.scrollIntoView({block:"center"})')
+        await mouseClick(q('#bc-close'))
+      }
+      await wait('!'+q('#t100-batch'))
+    }
+    if(await evaluate('!!'+q('#t100-history'))){
+      await wait('!'+q('#t100-batch'),90000)
+      await mouseClick(find('.history-actions button','退出回放'))
+      await wait('!'+q('#t100-history')+'&&!window.t100HistoryPlayback')
+    }
+    if(!await evaluate('!!'+q('#t100-project-recordings')))await mouseClick(q('#shortcut-play'))
+    if(!await evaluate('!!'+q('#t100-batch'))){
+      // A read-only list hides the settings button and moves this control.
+      // Wait for the list response before sampling the mouse coordinates.
+      await wait(q('#t100-batches')+'?.textContent==="正式基线报告与回放"&&'+q('#t100-project-recordings [data-run-id]'))
+      await evaluate(q('#t100-batches')+'.scrollIntoView({block:"center"})')
+      await mouseClick(q('#t100-batches'))
+    }
+    await wait(q('#bc-type')+'?.options.length===6&&!'+q('#bc-load')+'?.disabled||'+q('#bc-message')+'?.textContent',90000)
+    assert.equal(await evaluate(q('#bc-message')+'.textContent'),'')
+    const review=await evaluate(q('#t100-batch')+'.dataset.review')
+    assert(/^[a-f0-9]{64}$/.test(review),'正式点验须使用 --snapshot 绑定快照')
+    if(process.argv[7])assert.equal(review,process.argv[7],'点验副本或报告摘要不同')
+    const binding={review,reused:await evaluate(q('#t100-batch')+'.dataset.reused==="true"')}
+    assert(await evaluate(q('#bc-resume')+'.hidden'))
+    for(const name of ['name','start','limit','choice']){
+      assert(await evaluate(q('#bc-'+name)+'.getClientRects().length===0'),name+' 应在正式回放中隐藏')
+    }
+    const batch=await evaluate(q('#bc-batch')+'.value')
+    assert.equal(batch,'Q28-formal-6da29a8093aa3406')
+    const types=await evaluate('Array.from('+q('#bc-type')+'.options,o=>o.value).sort()')
+    assert.deepEqual(types,['九类专项','基线总览','基线版本','失败用例','稳定性','能力缺口'].sort())
+    const key='#bc-results [data-slot="'+control+'"]'
+    const center=async expr=>{
+      await wait(expr)
+      await evaluate(expr+'.scrollIntoView({block:"center",inline:"nearest"})')
+    }
+    if(gap){
+      await set(q('#bc-type'),'能力缺口')
+      await center(q(key+' strong'))
+      const description=await evaluate(q(key)+'.innerText')
+      assert(description.includes(arg+' · 位置 '+control+' · ')&&description.includes('不支持')&&description.includes('未执行'))
+      assert(!await evaluate('!!'+q(key+' button[data-run]')))
+      await screenshot('正式缺口-'+control)
+      await record({batch,types,slot:Number(control),category:arg,description,...binding})
+    }else if(action==='formal-interruption'){
+      const expected={
+        '3943':['b1ce8fcbe04d4344a180e614390b39f0',1,1032,51550],
+        '3945':['48cb581621e84bc8875648d9d2b3d8eb',3,724,36150],
+        '4276':['1203a2c8e4204101a8d750908cf80d2e',2,763,38100,'补测',3945]
+      }
+      assert(Object.hasOwn(expected,control))
+      const [token,rep,frames,last,kind='原始',parent]=expected[control]
+      assert.equal(arg,token)
+      assert.equal(at,last)
+      await set(q('#bc-type'),'失败用例')
+      const marker=q(key+' [data-interruption="'+arg+'"]')
+      await center(marker)
+      const description=await evaluate(q(key)+'.innerText')
+      const origin=parent?' · 来源位置 '+parent:''
+      assert(description.includes('S09 · 位置 '+control+' · '+kind+' #'+rep+origin+' · 执行中断'))
+      assert.equal(await evaluate(marker+'.innerText'),'锁定中断前缀 · '+frames+' 帧 · 0–'+last+' ms · 缺失 '+(last+50)+' ms 末帧 · 无完整回放')
+      assert(!await evaluate('!!'+q(key+' button[data-run]')))
+      await screenshot('正式中断-'+control)
+      await record({batch,types,slot:Number(control),interruption:arg,lastMs:at,description,...binding})
+    }else{
+    await set(q('#bc-type'),sample?'九类专项':evidence?'能力缺口':'失败用例')
+    let section=''
+    if(sample){
+      const group='#bc-results details[data-positions~="'+control+'"]'
+      await wait(q(group))
+      assert.equal(await evaluate('document.querySelectorAll('+JSON.stringify(group)+').length'),1)
+      section=await evaluate(q(group)+'.closest("[data-section]").dataset.section')
+      assert(/^S0[1-9]$/.test(section))
+      for(const sel of ['#bc-results [data-section="'+section+'"]',group,key+' details[data-moments="'+arg+'"]']){
+        await wait(q(sel))
+        if(!await evaluate(q(sel)+'.open')){
+          const summary=q(sel+'>summary')
+          await center(summary)
+          await mouseClick(summary)
+          await wait(q(sel)+'.open')
+        }
+      }
+    }
+    const jump=q(key+(sample?' details[data-moments="'+arg+'"]':evidence?' >':'')+' button[data-run="'+arg+'"][data-at="'+at+'"]')
+    await wait(jump)
+    await evaluate(jump+'.scrollIntoView({block:"center"})')
+    const description=await evaluate(q(key)+'.innerText')
+    assert(description.includes('位置 '+control+' · '))
+    if(evidence){
+      const detail={
+        report:await evaluate(q('#bc-type')+'.value'),
+        heading:await evaluate(q(key+' > strong')+'.innerText'),
+        reason:await evaluate(q(key+' > p:first-of-type')+'.innerText'),
+        follow:await evaluate(q(key+' > p:last-of-type')+'.innerText'),
+        entry:await evaluate(jump+'.innerText')
+      }
+      assert.equal(detail.report,'能力缺口')
+      assert(detail.heading.includes(' · 位置 '+control+' · ')&&detail.heading.includes(' · 证据不足'))
+      assert(detail.reason.trim()&&detail.reason!=='缺少原因'&&detail.follow.startsWith('证据复查 · '))
+      assert(detail.entry==='回放判定帧'||(detail.entry==='查看原始录制'&&at===0))
+      binding.evidence=detail
+    }
+    const tag=sample?section+'-'+control+'-'+at:control
+    await screenshot((sample?'专项报告-':evidence?'缺证报告-':'正式报告-')+tag)
+    await mouseClick(jump)
+    await wait('!'+q('#t100-batch')+'||'+q('#bc-message')+'?.textContent',90000)
+    assert.equal(await evaluate(q('#bc-message')+'?.textContent||""'),'')
+    assert.equal(await evaluate(q('#t100-history .history-actions [role=alert]')+'?.textContent'),'')
+    await wait('!!window.t100HistoryPlayback&&'+q('#t100-baseline')+'?.value==='+JSON.stringify(arg),90000)
+    await wait(q('#t100-layers')+'?.dataset.time==="'+at+'" && '+q('#t100-history .identity')+'?.dataset.simMs==="'+at+'"',90000)
+    const observed=await evaluate('({identity:'+q('#t100-history .identity')+'.dataset.runId,status:'+
+      q('#t100-history .identity')+'.dataset.status,layers:'+q('#t100-layers')+'.dataset.run,readonly:'+q('#t100-rerun')+'.hidden})')
+    assert.deepEqual(observed,{identity:arg,status:'ok',layers:arg,readonly:true})
+    const measured=await geometry('t100Native.player.wrapper.playerScene',JSON.stringify(arg),String(at))
+    assert(Number.isFinite(measured.error_m)&&measured.error_m<.02&&measured.sample===at,JSON.stringify(measured))
+    await wait('!'+q('#t100-batch'),90000)
+    const egoCount=await evaluate('t100Native.player.wrapper.playerScene.egoMap.size')
+    assert.equal(egoCount,1)
+    await screenshot((sample?'专项回放-':evidence?'缺证回放-':'正式回放-')+tag)
+    await record({batch,types,section,slot:Number(control),run:arg,ms:at,description,measured,egoCount,observed,...binding})
+    }
   }else if(action==='batch-open'){
     assert(process.cwd().startsWith('/tmp/s-batch-'))
     if(!await evaluate('!!'+q('#t100-project-recordings')))await mouseClick(q('#shortcut-play'))

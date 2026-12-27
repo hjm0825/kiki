@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>P1 基线 · 逐位置复核</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f36;--sub:#49656f;--rule:#d6e0e2;--accent:#006c61;--bg:#f2f6f6;color:var(--ink);background:var(--bg);font:15px/1.64 system-ui,"Noto Sans CJK SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+body{max-width:1570px;margin:auto;padding:24px clamp(12px,3vw,46px) 44px}
+h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(23px,2.4vw,34px);font-weight:640;letter-spacing:.025em}
+h2{font-size:20px}h3{font-size:16px;margin:18px 0 6px}
+a{color:var(--accent);text-underline-offset:4px;cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c77916;outline-offset:2px}
+b{font-weight:620}
+small,.muted{color:var(--sub);font-size:13px}
+.top,.headline,.links,.pager,nav,.numbers,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.top,.headline,.pager{justify-content:space-between}
+.top{align-items:baseline;font-size:13px;letter-spacing:.06em}
+.top b{color:var(--accent)}
+#source{color:var(--sub);letter-spacing:0;overflow-wrap:anywhere}
+.headline{margin:5px 0 12px}
+.status{color:#704200;background:#ffefca;border-radius:5px;padding:4px 11px;font-size:13px}
+.numbers{border-top:2px solid var(--ink);padding:13px 0 9px;align-items:stretch}
+.numbers span{flex:1;min-width:92px;border-right:1px solid var(--rule);color:var(--sub);font-size:13px}
+.numbers span:last-child{border-right:0}
+.numbers strong{display:block;color:var(--ink);font-size:26px;font-weight:585;line-height:1.35}
+#breakdown{font-size:14px;display:flex;flex-wrap:wrap;gap:3px 14px}
+#breakdown span{white-space:nowrap}
+#breakdown span:last-child{border-left:1px solid #a5b9bd;padding-left:14px}
+nav{margin-top:10px;padding-top:11px;border-top:1px solid var(--rule);gap:5px 17px;font-size:14px}
+input,select,button{font:inherit;color:inherit;background:white;border:1px solid #a5b9bd;border-radius:5px;padding:7px 11px;min-width:0}
+button,select{cursor:pointer}
+button:hover,a:hover{text-decoration-thickness:2px;color:#004c47}
+button:hover{background:#eff9f8}
+button:disabled{opacity:.45;cursor:default}
+.filters{margin:21px 0 12px;gap:9px}
+input{flex:1;min-width:min(245px,100%)}
+.filters select{max-width:100%}
+main{display:grid;grid-template-columns:minmax(284px,32%) minmax(0,1fr);gap:14px;align-items:start}
+aside,article{background:#fff;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+aside{position:sticky;top:10px;display:flex;flex-direction:column;max-height:calc(100vh - 20px)}
+.pager{padding:10px 12px;gap:4px;font-size:13px;flex:none}
+.pager button{padding:3px 10px}
+#list{overflow:auto}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center;border-radius:0;width:100%;border:0;border-top:1px solid #e7edee;text-align:left;padding:10px 14px}
+.item b,.item small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{grid-column:1/-1}
+.item[aria-current=true]{background:#dcf2ee;box-shadow:inset 4px 0 var(--accent)}
+article{padding:clamp(14px,2.2vw,28px);overflow-wrap:anywhere}
+article header{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin-bottom:3px}
+.tag{border-radius:4px;background:#eff3f6;color:#355461;display:inline-block;font-size:13px;padding:1px 7px;white-space:nowrap}
+.bad{background:#fce5df;color:#93361e}.good{background:#daf4e9;color:#06684a}.warn{background:#fff0ce;color:#764d0a}
+.note{border-left:3px solid #5d818a;background:#f3f7f7;padding:10px 14px;margin:14px 0}
+code,pre{font:13px/1.62 ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{padding:10px;background:var(--bg)}
+.links{gap:7px 14px;font-size:14px;margin-top:6px}
+.links button{font-size:13px;padding:3px 9px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--accent)}
+.scroll{overflow-x:auto}
+table{font-size:13px;width:100%;border-collapse:collapse;margin:5px 0;text-align:right;white-space:nowrap}
+td,th{border-bottom:1px solid #e0e9eb;padding:6px 8px}
+th{font-weight:580;background:#eff5f6}
+td:last-child,th:last-child{text-align:left;white-space:normal;min-width:165px}
+tr.focus{background:#fff6de}
+footer{margin:15px 0;color:var(--sub);font-size:13px}
+@media(max-width:850px){
+main{grid-template-columns:100%}
+aside{position:static;max-height:300px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.numbers span{min-width:0}.numbers strong{font-size:23px}
+input{flex-basis:100%}
+.filters select{flex:1 0 120px}
+}
+@media print{
+body{padding:0}aside,nav,.filters,.links button{display:none}
+main{display:block}article{border:0;padding:0}.scroll{overflow:visible}table{font-size:10px}tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="top"><b>Q28-R1　/　T100　/　P1.0.0</b><span id="source"></span></div>
+<div class="headline"><h1>基线复核 · 九类专项</h1><span class="status">待用户实机确认</span></div>
+<div class="numbers" id="numbers"></div>
+<p id="breakdown"></p>
+<nav id="reports" aria-label="报告及凭证"></nav>
+<div class="filters" role="search">
+<input id="search" type="search" placeholder="查位置号、场景、条款、运行号或原因" aria-label="搜索位置或条件">
+<select id="category" aria-label="专项"><option value="">全部专项</option></select>
+<select id="kind" aria-label="记录类型"><option value="">全部记录</option></select>
+<select id="status" aria-label="判定或未执行原因"><option value="">全部状态</option></select>
+<select id="scope" aria-label="选样范围"><option value="">全部范围</option><option value="selected">311 个代表位置</option><option value="ran">有实录</option><option value="unrun">无实录</option></select>
+<button id="clear">清除筛选</button>
+</div>
+<main>
+<aside aria-label="位置列表">
+<div class="pager"><span id="count" role="status"></span><span><button id="prev">上页</button> <button id="next">下页</button></span></div>
+<div id="list"></div>
+</aside>
+<article id="detail" tabindex="-1" aria-label="所选位置"></article>
+</main>
+<noscript>请在本地允许 JavaScript 以浏览离线索引。原始结果可直接打开同一版本的六份 JSON 报告。</noscript>
+<footer>汇总只统计原始位置，诊断与补测单列。同条件每组三次。延期与待接入均没有能力结论。此页不连接服务，也不改动录制或签认状态。档案链接依赖采集机目录结构。</footer>
+<script type="application/json" id="data">__Q28_DATA__</script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const db = JSON.parse($('data').textContent)
+const rows = db.rows
+const filters = ['category','kind','status','scope','search']
+const PAGE = 36
+let matches = [], page = 0, current
+const pretty = n => n.toLocaleString('zh-CN')
+function elem(parent, name, value, cls) {
+  const x = document.createElement(name)
+  if (value != null) x.textContent = value
+  if (cls) x.className = cls
+  parent.append(x)
+  return x
+}
+function link(node, text, path) {
+  const a = elem(node,'a',text)
+  a.href = path
+  a.target = '_blank'
+  a.rel = 'noopener noreferrer'
+}
+function links(node, paths) {
+  for (const [title,url] of Object.entries(paths)) link(node,title,url)
+}
+function badge(node, status) {
+  const color = status === '失败' ? 'bad' : status === '通过' ? 'good' :
+    ['执行中断','证据不足','未触发','待接入','不支持'].includes(status) ? 'warn' : ''
+  return elem(node,'span',status,'tag '+color)
+}
+function option(id,key,name) {
+  elem($(id),'option',name || key).value = key
+}
+const counts = db.counts.original
+$('source').textContent = db.snapshot + '  /  ' + db.source
+for (const [key,label] of Object.entries({planned:'计划位置',executed:'原始实跑',valid:'平台有效',triggered:'实际触发',passed:'P1 通过',unexecuted:'已证不支持'})) {
+  const box = elem($('numbers'),'span',label)
+  elem(box,'strong',pretty(counts[key]))
+}
+const totals = []
+for (const key of ['失败','执行中断','证据不足','未触发','待采集','待接入','延期']) {
+  const n = rows.filter(r => r.kind === '原始' && r.status === key).length
+  if (n) totals.push(key+' '+pretty(n))
+}
+if (rows.some(r=>r.status==='待采集')) document.querySelector('.status').textContent='采集中 · 未签认'
+for (const label of ['原始',...totals,'另计诊断 '+db.counts.diagnostic.executed+'　补测 '+db.counts.retest.executed]) elem($('breakdown'),'span',label)
+links($('reports'), db.reports)
+for (const [key,name] of Object.entries(db.categories)) option('category',key,key+' '+name)
+for (const key of ['原始','诊断','补测']) option('kind',key)
+for (const key of new Set(rows.map(r=>r.status))) option('status',key)
+const catalog = rows.map(r => {
+  const c = db.conditions[r.cid]
+  return [c.id,c.name,c.cases.join(' '),c.clause,c.category,db.categories[c.category],r.cid,
+    r.token,r.interruption?.token,r.origin,r.status,r.reason,r.selection,r.recheck,...Object.keys(r.flags||{})].join(' ').toLowerCase()
+})
+function apply(target) {
+  const query = $('search').value.trim().toLowerCase()
+  const cat = $('category').value, kind = $('kind').value, status = $('status').value, scope = $('scope').value
+  matches = rows.filter((r,i) =>
+    (!cat || db.conditions[r.cid].category === cat) && (!kind || r.kind === kind) &&
+    (!status || r.status === status) && (!scope || (scope === 'selected' && r.selection) ||
+    (scope === 'ran' && (r.token || r.interruption)) || (scope === 'unrun' && !r.token && !r.interruption)) &&
+    (/^#?\d+$/.test(query) ? r.slot === Number(query.replace('#','')) : catalog[i].includes(query)))
+  const index = Math.max(0, matches.findIndex(r=>r.slot===target))
+  page = Math.floor(index/PAGE)
+  render(matches[index])
+}
+function reset(target) {
+  for (const id of filters) $(id).value=''
+  apply(target)
+}
+function go(slot) {
+  reset(slot)
+  $('detail').focus({preventScroll:true})
+}
+function render(row, missingLink=false) {
+  const start = page * PAGE
+  const visible = matches.slice(start,start+PAGE)
+  const list = $('list')
+  list.textContent = ''
+  $('prev').disabled = !page
+  $('next').disabled = start+PAGE >= matches.length
+  $('count').textContent = matches.length ? (start+1)+'–'+(start+visible.length)+' / '+pretty(matches.length) : '0 个位置'
+  for (const r of visible) {
+    const c = db.conditions[r.cid]
+    const item = elem(list,'button',null,'item')
+    item.dataset.slot = r.slot
+    elem(item,'b','#'+r.slot+'　'+c.cases.join(' · '))
+    badge(item,r.status)
+    elem(item,'small',r.kind+' '+r.rep+'　'+c.clause+'　'+db.categories[c.category])
+    item.onclick = () => { selectRow(r); if(innerWidth<=850) $('detail').scrollIntoView() }
+  }
+  list.scrollTop=0
+  selectRow(row,missingLink)
+  const chosen=list.querySelector('[aria-current=true]')
+  if (chosen) list.scrollTop += Math.max(0,chosen.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom)
+}
+function table(node, headings) {
+  const grid=elem(elem(node,'div',null,'scroll'),'table')
+  const top=elem(elem(grid,'thead'),'tr')
+  for (const title of headings) elem(top,'th',title)
+  return elem(grid,'tbody')
+}
+function show(n) {
+  if (n == null) return '—'
+  if (typeof n === 'boolean') return n?'是':'否'
+  return typeof n === 'number' ? String(Number(n.toFixed(4))) : String(n)
+}
+const titles = {
+  start:'首帧',last:'末帧',result:'判定帧','review.dispatch':'任务下发','review.started':'启动',
+  'review.stopped':'停稳','review.trigger':'触发','review.visible':'可见','review.forwarded':'转发',
+  'review.deceleration':'减速','review.effective':'生效','review.event_braking':'事件后实测减速',
+  'review.event_capture':'采集','review.event_motion':'运动响应','review.event_plan':'规划响应',
+  'review.entry':'车头进入','review.front_out':'车头驶出','review.rear_out':'整车驶出',
+  'review.ends_hidden':'两端均不可见','review.ends_hidden_last':'两端不可见末帧',
+  'review.actor_visible':'脚本目标首次可见','review.side_by_side':'并行','review.passed':'会车后错开',
+  'review.actor_out':'对向车退出','review.first_ego_cross':'主车进入冲突范围',
+  'review.first_rear_clear':'主车整车退出冲突范围','review.first_conflict':'目标进入冲突区',
+  'review.first_free':'目标清空','review.permit.valid':'有效许可发送','review.permit.echo':'区域回显',
+  'review.first_follow_ms':'首次跟随决策','review.first_shift':'目标开始横移',
+  'review.first_overlap':'横向轮廓首次重叠','review.first_out':'首次离开车道'
+}
+function recording(node,r) {
+  elem(node,'h3','实录与判定')
+  elem(node,'p','平台 '+r.platform+'　触发 '+(r.triggered == null ? '无法判定' : show(r.triggered))+
+    '　实录 '+pretty(r.count)+' 帧　参数回读 '+r.parameters+' 项')
+  elem(node,'code',r.origin+' / '+r.token)
+  links(elem(node,'div',null,'links'),r.links)
+  if (r.lease_review) {
+    const review=r.lease_review
+    elem(node,'p',review.halt?'原始记录已停派，拒控与补测分别核对。':
+      '平台时效异常。保留已封存原判，受影响时段的停车及恢复须独立核实。','note')
+    for (const s of review.spans) {
+      elem(node,'p',s.start+'–'+s.end+' ms 拒控。首个拒控步前后车速为 '+show(s.before)+' 和 '+
+        show(s.after)+' m/s。'+(s.accepted==null?'未见恢复接受。':s.accepted+' ms 恢复接受指令。'))
+    }
+    for (const s of review.stale) {
+      elem(node,'p','C1 上报状态过期 '+s.first+'–'+s.last+' ms。')
+    }
+    if (review.comparison && review.comparison.length) {
+      const div=elem(node,'div',null,'links')
+      elem(div,'span','同条件对照，未见过期或续租拒控')
+      for (const slot of review.comparison) {
+        const b=elem(div,'button','#'+slot)
+        b.onclick=()=>go(slot)
+      }
+    }
+  }
+  const a=r.brief
+  if (a.mode) elem(node,'p','模拟输入　'+a.mode+' · 具体参数见上方条件清单')
+  const motion=[]
+  if (a.meters != null) motion.push('行驶 '+show(a.meters)+' m')
+  if (a.arrived != null) motion.push(a.arrived?'已到达':'未到达')
+  if (r.outcome) motion.push(r.outcome)
+  if (motion.length) elem(node,'p','仿真实测　'+motion.join(' · '))
+  if (a.event) {
+    elem(node,'p','事件　'+a.event.status+(a.event.reason?' · '+a.event.reason:''))
+    if (a.event.planning_input_confirmed != null) {
+      elem(node,'p','事件回执　感知确认 '+show(a.event.sensor_confirmed)+'　规划输入确认 '+show(a.event.planning_input_confirmed))
+    }
+  }
+  if (a.objects && a.objects.length) {
+    const body=table(node,['仿真对象 ID','首次可见 ms','首次转发 ms','净距下界 m','碰撞'])
+    for (const vals of a.objects) {
+      const tr=elem(body,'tr')
+      for (const v of vals) elem(tr,'td',show(v))
+    }
+    elem(node,'p','横线表示无对应记录。对象转发只说明该时刻的输入，不能据此判断算法是否采取动作。','muted')
+  }
+  if (a.independent_authorization==='未通过') {
+    elem(node,'p','独立路权验证未通过。本项仅按获批静障条件复核，不能推断单侧借道授权能力。','muted')
+  }
+  if (a.observed != null) elem(node,'p','专项观测标记　'+show(a.observed)+'。空观测也可产生该标记。P1 是否收到须另核回调。')
+  if (a.issues && a.issues.length) elem(node,'p','复核备注　'+a.issues.join(' · '))
+  if (a.checks) {
+    const audit=elem(node,'details')
+    elem(audit,'summary','专项行为复核项')
+    elem(audit,'pre',JSON.stringify(a.checks,null,2))
+  }
+  if (Object.keys(r.safety).length) {
+    elem(node,'p','安全失败时刻（ms）　'+Object.entries(r.safety).map(([k,v])=>(db.metric_names[k]||k)+' '+v).join(' · '),'note')
+  }
+  if (Object.keys(r.flags).length) {
+    elem(node,'h3','未通过的指标')
+    const body=table(node,['仿真 ms','实测值','门限','单位','指标与口径'])
+    for (const [key,metric] of Object.entries(r.flags)) {
+      const tr=elem(body,'tr')
+      const rule=db.rules[key]
+      const limit=rule ? (rule.direction==='lower'?'≤ ':'≥ ')+rule.limit : '—'
+      for (const x of [metric.ms,metric.value,limit,metric.unit]) elem(tr,'td',show(x))
+      elem(tr,'td',(db.metric_names[key]||key)+(metric.method?' · '+metric.method:'')).title=key
+    }
+  }
+  elem(node,'h3','关键帧 · 共 '+r.frames.length+' 个时刻')
+  elem(node,'p','按仿真时间升序。米制平面坐标及速度显示至多四位小数。横线表示无回读值。','muted')
+  elem(node,'p','车速为仿真实测。S 按 P1 轨迹与相应时刻的车辆位姿复算目标速度，规划时刻可能早于此帧。','muted')
+  const body=table(node,['仿真 ms','X / m','Y / m','实测速度 m/s','复算目标 m/s','碰撞','凭证标签'])
+  for (const [ms,tags,x,y,speed,target,collision] of r.frames) {
+    const tr=elem(body,'tr',null,tags.includes('result')?'focus':'')
+    for (const v of [ms,x,y,speed,target,collision]) elem(tr,'td',show(v))
+    const td=elem(tr,'td',tags.map(t=>titles[t]||t).join(' · '))
+    td.title=tags.join(' · ')
+  }
+}
+function selectRow(r, missingLink=false) {
+  current = r ? r.slot : null
+  for (const b of $('list').children) b.setAttribute('aria-current',String(+b.dataset.slot===current))
+  const node=$('detail')
+  node.textContent=''
+  const hash = current ? '#slot='+current : '#'
+  if (!missingLink && location.hash !== hash) {
+    try { history.replaceState(null,'',hash) } catch (_) { /* local file with a restricted origin */ }
+  }
+  if (!r) {
+    elem(node,'h2',missingLink?'未找到链接中的位置':'没有匹配的记录')
+    elem(node,'p',missingLink?'请核对页首快照和链接中的位置号，或清除筛选查看全部位置。':
+      '请清除部分筛选条件，或输入精确的位置号。','muted')
+    return
+  }
+  const c=db.conditions[r.cid]
+  const header=elem(node,'header')
+  elem(header,'h2','#'+r.slot+'　'+c.name)
+  badge(header,r.status)
+  elem(node,'p',db.categories[c.category]+'　'+r.kind+' 第 '+r.rep+' 次　'+c.id,'muted')
+  const siblings=elem(node,'div',null,'links')
+  elem(siblings,'small','同条件')
+  for (const sibling of rows.filter(x=>x.cid===r.cid)) {
+    const b=elem(siblings,'button',(sibling.kind==='原始'?'':sibling.kind)+'#'+sibling.slot)
+    b.disabled=sibling===r
+    b.title=sibling.status
+    b.onclick=()=>go(sibling.slot)
+  }
+  if (r.parent) elem(node,'p','补测来源 #'+r.parent+'，原记录单独保留。','muted')
+  if (r.selection) elem(node,'p','选样依据　'+r.selection,'muted')
+  const reason=elem(node,'div',null,'note')
+  if (r.reason && r.reason.length>260) {
+    elem(reason,'p',r.reason.split('\n')[0].slice(0,180))
+    const evidence=elem(reason,'details')
+    elem(evidence,'summary','查看完整原判记录')
+    elem(evidence,'pre',r.reason)
+  } else elem(reason,'p',r.reason)
+  if (r.recheck) {
+    elem(reason,'p','补测优先级 '+r.priority+' · 补测条件　'+r.recheck)
+    const jumps=elem(reason,'div',null,'links')
+    elem(jumps,'small','关联代表组首（不推定条件等效）')
+    for (const first of r.related) {
+      const button=elem(jumps,'button','#'+first)
+      button.onclick=()=>go(first)
+    }
+  }
+  if (r.gap) elem(reason,'p',r.gap.target+'　'+r.gap.requirement)
+  if (r.proof) {
+    link(reason,'查看能力缺口原始依据',r.basis)
+    elem(reason,'p','依据摘要 '+r.proof,'muted')
+  }
+  for (const t of r.checks||[]) {
+    elem(reason,'p',t.requirement)
+    link(reason,'查看接入依据',t.link)
+  }
+  elem(node,'p','触发条件　'+c.trigger)
+  const params=elem(node,'details')
+  elem(params,'summary','条件参数与种子')
+  elem(params,'pre',JSON.stringify({seed:c.seed,sensor_seed:c.sensor_seed,params:c.params},null,2))
+  elem(params,'code','条件摘要 '+r.cid)
+  if (r.token) recording(node,r)
+  else if (r.interruption) {
+    const i=r.interruption
+    elem(node,'h3',r.kind+'执行中断 · 无完整回放')
+    elem(node,'code',r.origin+' / '+i.token)
+    elem(node,'p','锁定前缀 '+i.frames+' 帧，实录从 '+i.first_ms+' 至 '+i.last_ms+' ms。缺失 '+i.missing_ms+' ms 末帧和完成凭证，未计有效或通过。')
+    const retry=rows.find(item=>item.parent===r.slot)
+    if (retry) elem(node,'p','位置 '+retry.slot+' 为同一条件的独立补测，原始判定单独保留。')
+    links(elem(node,'div',null,'links'),r.links)
+  }
+  else elem(node,'p','该位置无实录，不提供回放入口。','muted')
+}
+for (const id of filters) $(id).addEventListener(id==='search'?'input':'change',()=>apply())
+$('clear').onclick=()=>reset()
+$('prev').onclick=()=>render(matches[--page*PAGE])
+$('next').onclick=()=>render(matches[++page*PAGE])
+function fromHash() {
+  const ids = new URLSearchParams(location.hash.slice(1)).getAll('slot')
+  if (!ids.length) return reset(259)
+  const slot = Number(ids[0])
+  if (ids.length===1 && /^\d+$/.test(ids[0]) && rows.some(r=>r.slot===slot)) return reset(slot)
+  // 保留原链接，避免在旧快照中误把首项当成目标位置。
+  for (const id of filters) $(id).value=''
+  matches=[]
+  page=0
+  render(null,true)
+}
+window.addEventListener('hashchange',fromHash)
+fromHash()
+</script>
+</body>
+</html>

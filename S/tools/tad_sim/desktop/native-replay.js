@@ -121,6 +121,55 @@ window.t100Replay = (() => {
     mesh.updateMatrixWorld(true)
     seen.add(key)
   }
+  function wallMesh(player,obj,seen) {
+    const scene=runtime(player),state=perPlayer(player),key=String(obj.id)
+    const kind=obj.analytic_wall.kind,count=kind==='sector'?192:kind==='polygon'?1:0
+    if(!count||!Array.isArray(obj.wall_faces)||obj.wall_faces.length!==count||
+       !valid(obj.lon,obj.lat,obj.height)||!(obj.height>0))throw Error('解析墙回放几何缺失')
+    seen.add(key)
+    const stamp=JSON.stringify([kind,obj.lon,obj.lat,obj.wall_faces,obj.height])
+    const prior=state.boxes.get(key)
+    if(prior){
+      if(prior.userData.stamp!==stamp)throw Error('同一墙面在回放中发生变化')
+      return
+    }
+    // Attribute coordinates are local to the archived entity, never a proxy box.
+    const [x0,y0]=scene.hadmap.ct.lonlat2xyz(obj.lon,obj.lat,0),vertices=[]
+    if(!valid(x0,y0))throw Error('解析墙回放原点错误')
+    for(const face of obj.wall_faces){
+      if(face.length!==4)throw Error('解析墙回放端面不完整')
+      const base=face.map(([lon,lat])=>{
+        const [x,y]=scene.hadmap.ct.lonlat2xyz(lon,lat,0)
+        if(!valid(x,y))throw Error('解析墙回放坐标错误')
+        return [x-x0,y-y0,0]
+      })
+      const top=base.map(([x,y])=>[x,y,obj.height])
+      function quad(a,b,c,d){vertices.push(...a,...b,...c,...a,...c,...d)}
+      quad(...top)
+      quad(...[...base].reverse())
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4
+        quad(base[i],base[j],top[j],top[i])
+      }
+    }
+    const mesh=window.t100Native.createRecordedWall(),g=mesh.geometry
+    if(!g?.isBufferGeometry||!g.getAttribute('position'))throw Error('解析墙缺少原生缓冲几何')
+    const Attribute=g.getAttribute('position').constructor
+    g.setIndex(null)
+    g.clearGroups()
+    g.deleteAttribute('normal')
+    g.deleteAttribute('uv')
+    g.setAttribute('position',new Attribute(new Float32Array(vertices),3))
+    g.computeVertexNormals()
+    g.computeBoundingSphere()
+    mesh.userData.recordedObjectId=key
+    mesh.userData.stamp=stamp
+    mesh.userData.recordedWall=true
+    mesh.position.set(x0,y0,0)
+    mesh.updateMatrixWorld(true)
+    scene.scene.add(mesh)
+    state.boxes.set(key,mesh)
+  }
   function drawTraffic(player,objects,run,time) {
     const scene=runtime(player), state=perPlayer(player), seen=new Set()
     const traffic={cars:[],obstacles:[],dynamicObstacles:[],lights:[],
@@ -130,6 +179,7 @@ window.t100Replay = (() => {
     // label is hidden. Preserve unknown historical quantities as a dash.
     const missingLabel={toFixed:()=>'—'}
     for (const obj of objects) {
+      if (obj.analytic_wall) {wallMesh(player,obj,seen);continue}
       const definition=inputs.find(item=>item.id === obj.id)
       const type=modelId(scene,obj,definition), names={
         vehicle:['cars','carMap','vehicleList'],static:['obstacles','obstacleMap','obstacleList'],
@@ -393,6 +443,9 @@ window.t100Replay = (() => {
       const data=await request(api,'/api/runs')
       if(closed)return
       runs=[...(data.runs||[])]
+      rerun.hidden=!!data.readonly
+      if(data.readonly&&baselineId&&!baseline.value&&!runs.some(r=>r.run_id===baselineId))
+        throw Error('所选录制不在已核验的正式档案中')
       if(job?.sample && !runs.some(r=>r.run_id===job.token))runs.push(job.sample)
       choice(baseline,(data.runs||[]).map(r=>[r.run_id,runLabel(r)]),baseline.value || baselineId)
       const children=candidates()

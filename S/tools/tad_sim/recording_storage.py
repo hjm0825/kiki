@@ -292,11 +292,11 @@ def _publish(path, folder, reserve):
         _sync(path)
 
 
-def seal(run, reserve):
+def seal(run, reserve, *, keep_sources=False):
     """Recheck the locked files locally, independent of any batch result dictionary."""
     path = run.path
     folder = path / STORE
-    if type(reserve) is not int or reserve < 0:
+    if type(reserve) is not int or reserve < 0 or type(keep_sources) is not bool:
         raise ValueError('预留空间无效')
     with retention.guard(path.parent), (path/'.writer').open('rb') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -321,10 +321,14 @@ def seal(run, reserve):
         if (not identities.keys() <= info['files'].keys() or not links.items() <= info['links'].items()
                 or any(_identity(sources[n]) != key for n,key in identities.items())):
             raise OSError('归档期间原件发生变化')
-        for name in [*links, *sources]:
-            _member(path, name).unlink()
-        for parent in {file.parent for file in sources.values()}:
-            _sync(parent)
+        if keep_sources:
+            # 停派事故补封时原件仍作为独立证据保留，重试也须逐字节核验。
+            _verify(path, folder, True)
+        else:
+            for name in [*links, *sources]:
+                _member(path, name).unlink()
+            for parent in {file.parent for file in sources.values()}:
+                _sync(parent)
         _sync(path)
         return dict(format='zstd-v1', source_bytes=info['source_bytes'],
                     stored_bytes=retention._usage(folder))

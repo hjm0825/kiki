@@ -13,6 +13,7 @@ import yaml
 from adapter.editable_world import schedule
 from editor_scenes import CapturedScene
 import formal_scene as formal
+import formal_stop
 from map_scenes import scene_documents
 from module_binding import digest
 from native_scene import scene_task, traffic_inputs
@@ -90,10 +91,11 @@ def test_geometry_drift(tmp_path,rows):
             formal.geometry(site,rows[i])
 
 
-@pytest.mark.parametrize('index',[0,2,3,4,70,*range(71,81),*range(84,90),90,160,206,*range(207,211)])
+@pytest.mark.parametrize('index',[0,2,3,4,70,*range(71,81),81,*range(84,90),90,160,206,*range(207,211)])
 def test_native_and_config(tmp_path,rows,index):
     row = rows[index]
-    site = SiteMap.publish(tmp_path,formal.model(row['params']['lane_m']))
+    model = formal_stop.model() if index==81 else formal.model(row['params']['lane_m'])
+    site = SiteMap.publish(tmp_path,model)
     scene = CapturedScene('test',formal.name(row),41,tmp_path,tmp_path/'formal.sim',
                           tmp_path/site.name,tmp_path/'formal_traffic.xml')
     shutil.copyfile(site.bundle.xodr_path,scene.map_path)
@@ -112,6 +114,7 @@ def test_native_and_config(tmp_path,rows,index):
     verified = formal.validate(snap,binding,row)
     assert verified['condition_sha256'] == digest(row)
     assert ('obstacle_trigger' in verified)==formal.event_supported(row)
+    assert verified.get('strict_stop',False)==(index==81)
     if formal.event_supported(row):
         assert verified['obstacle_trigger']['case']==row['cases'][0]
         assert verified['obstacle_trigger']['condition']==row['id']
@@ -141,3 +144,28 @@ def test_native_and_config(tmp_path,rows,index):
     scene.map_path.write_bytes(b'wrong')
     with pytest.raises(ValueError,match='地图'):
         formal.native_site(site,scene,row)
+
+
+def test_no_borrow_uses_distinct_business_map(tmp_path,rows):
+    import formal as campaign
+    _,candidates,_,_=campaign.stage_files(tmp_path,ROOT.parent)
+    strict=rows[81]
+    assert {i for i,r in enumerate(rows) if formal.eligible(r,candidates)
+            and not formal.implemented(r)}=={81}
+    assert not formal.eligible(strict,candidates|{digest(strict)})
+    assert formal.hashes(strict)==formal_stop.HASHES
+    assert formal.hashes(strict)[2]==formal.hashes(rows[0])[2]
+    assert formal.hashes(strict)[:2]!=formal.hashes(rows[0])[:2]
+    site=SiteMap.publish(tmp_path,formal_stop.model())
+    assert formal.geometry(site,strict) is site
+    for other in (rows[0],rows[1],rows[82]):
+        with pytest.raises(ValueError):
+            formal.geometry(site,other)
+    for name in formal_stop.DENY:
+        copy=deepcopy(site)
+        copy.source.references['static']['permissions']['forward'][name]=True
+        with pytest.raises(ValueError):
+            formal.geometry(copy,strict)
+    site.source.references['static']['obstype']=1
+    with pytest.raises(ValueError):
+        formal.geometry(site,strict)

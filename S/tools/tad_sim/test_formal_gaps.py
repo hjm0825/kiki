@@ -81,3 +81,31 @@ def test_conflict_is_atomic(ledger,proof,fault):
     with pytest.raises(ValueError):
         gaps.book(ledger,proof)
     assert before==ledger.positions(formal.BATCH)
+
+
+def test_direction_is_disjoint_and_cannot_override(ledger,proof):
+    import formal_direction as right
+    new=right.build(ROOT)
+    assert formal.digest(new)==right.PROOF
+    assert [r['slots'] for r in new['groups']]==[[4,5,6],[247,248,249]]
+    assert gaps.book(ledger,proof)==246
+    before=ledger.positions(formal.BATCH)
+    assert gaps.book(ledger,new)==6 and gaps.book(ledger,new)==0
+    rows=ledger.positions(formal.BATCH)
+    assert [row['slot'] for row,old in zip(rows,before) if row!=old]==[4,5,6,247,248,249]
+    assert all(not row['result'] for row in rows if 244<=row['slot']<=246)
+    assert gaps.book(ledger,proof)==0
+    new['groups'][1]['slots']=[244,245,246]
+    with pytest.raises(ValueError,match='依据'):
+        gaps.book(ledger,new)
+
+
+def test_direction_conflict_rolls_back_both_groups(ledger):
+    import formal_direction as right
+    new=right.build(ROOT)
+    with ledger.transaction() as db:
+        db.execute("INSERT INTO attempts(id,slot,result) VALUES('existing',249,'{}')")
+    before=ledger.positions(formal.BATCH)
+    with pytest.raises(ValueError,match='覆盖'):
+        gaps.book(ledger,new)
+    assert ledger.positions(formal.BATCH)==before

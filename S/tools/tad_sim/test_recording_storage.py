@@ -38,6 +38,20 @@ def snapshot(root):
             for p in root.rglob('*') if p.is_symlink() or p.is_file()}
 
 
+def test_supplemental_archive_keeps_every_source_and_verifies_retries(tmp_path):
+    run=drive(tmp_path)
+    before=snapshot(run.path)
+    stored=store.seal(run,1,keep_sources=True)
+    assert stored==store.seal(run,1,keep_sources=True)
+    after=snapshot(run.path)
+    assert {p:v for p,v in after.items() if p.parts[0]!=store.STORE}==before
+    stream=run.path/'native-planning.log'
+    stream.write_bytes(stream.read_bytes()[:-1])
+    with pytest.raises(OSError):
+        store.seal(run,1,keep_sources=True)
+    assert stream.is_file()
+
+
 def test_roundtrip_random_seek_and_compatibility(tmp_path,monkeypatch):
     monkeypatch.setattr(store,'CHUNK',271)
     run=drive(tmp_path)

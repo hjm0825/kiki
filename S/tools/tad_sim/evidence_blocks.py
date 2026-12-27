@@ -174,6 +174,10 @@ class Diagnostics:
     def close(self, error):
         try:
             self.append(dict(end=True,error=error))
+            # 正式队列排空后，在最后一个写连接关闭前请求合并。并发读者可能仍占用
+            # 日志，合并不成时保留 WAL，由 seal 在释放原块前再次检查并暂停。
+            if getattr(self, 'queued', False) and self.db and not self.failed and not error:
+                self.db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
         finally:
             try:
                 if self.db:
