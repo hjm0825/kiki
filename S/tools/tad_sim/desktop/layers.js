@@ -65,7 +65,7 @@ window.t100Layers=(()=>{
     s.cameraTop.updateMatrixWorld(true);s.renderScene()
     redraw()
   }
-  let host,inset,world,pane,prefs,latest,watch,zoom=1,forward=true
+  let host,inset,world,pane,prefs,prefsKey,latest,watch,zoom=1,forward=true
   const node=(tag,parent,text)=>{
     const el=document.createElement(tag)
     if(text)el.textContent=text
@@ -83,9 +83,12 @@ window.t100Layers=(()=>{
       const label=node('label',entries),check=node('input',label)
       check.type='checkbox';check.dataset.layer=group+'-'+k
       check.checked=prefs[group][k]??!['debug','business','events','safety','sparse','cloud','prediction'].includes(k)
+      if(host.dataset.p2&&group==='mini'&&['grid','sparse','cloud','prediction'].includes(k)){
+        check.checked=false;check.disabled=true
+      }
       check.onchange=()=>{
         prefs[group][k]=check.checked
-        try{localStorage.setItem('t100.layers.v1',JSON.stringify(prefs))}catch{}
+        try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}
         redraw()
       }
       node('span',label,name)
@@ -93,14 +96,16 @@ window.t100Layers=(()=>{
     }
     return {on:k=>controls[k][0].checked,note:(k,text)=>{controls[k][1].textContent=text}}
   }
-  function mount(){
+  function mount(p2){
     prefs={main:{},mini:{}}
+    prefsKey=p2?'t100.layers.p2.v1':'t100.layers.v1'
     try{
-      const saved=JSON.parse(localStorage.getItem('t100.layers.v1'))
+      const saved=JSON.parse(localStorage.getItem(prefsKey))
       if(saved?.main&&saved.mini)prefs=saved
     }catch{}
     const stage=document.querySelector('.stage')
     host=node('section',stage);host.id='t100-layers'
+    if(p2)host.dataset.p2='true'
     const canvas=node('canvas',host),tools=node('div',host)
     tools.className='world-tools'
     world={canvas,...menu(tools,'main',main),info:node('output',tools)}
@@ -111,7 +116,7 @@ window.t100Layers=(()=>{
       btn.dataset.mode=key
       btn.onclick=()=>setMode(key)
     }
-    decision=window.t100Decision.mount(host,highlight)
+    decision=p2?window.t100P2.decision(host):window.t100Decision.mount(host,highlight)
     inset=node('section',host);inset.id='t100-inset'
     const header=node('header',inset)
     const tag=node('strong',header,'主车感知')
@@ -190,7 +195,13 @@ window.t100Layers=(()=>{
     for(const [k,label] of Object.entries(mini)){
       const sensor=['grid','objects','cloud','prediction'].includes(k)
       let detail,problem
-      if(sensor){
+      if(f?.p2&&['sparse','cloud','grid','prediction'].includes(k)&&!d[k]){
+        detail='P2 MVP 未接入该图层';problem='未接入'
+      }else if(f?.p2&&k==='objects'){
+        problem=!d.objects?missing:stale?'过期':''
+        detail=d.objects?'感知输入 · '+d.objects.length+' 项 · 采样 '+sec(d.sample)+' / 截止 '+sec(d.expires):
+          '本帧无可核验的感知输入'
+      }else if(sensor){
         const data=k==='prediction'?d.objects:d[k]
         problem=!data?missing:stale?'过期':''
         detail=data?'S 发出 · 采样 '+sec(d.sample)+' / 交付 '+sec(d.delivered)+
@@ -205,11 +216,13 @@ window.t100Layers=(()=>{
         problem=detail.includes('缺失')?'缺失':detail.includes('过期')?'过期':''
       }
       pane.note(k,[sensor||k==='sparse'?problem:'',detail].filter(Boolean).join(' · '))
-      if(problem&&on(k))issues.push(label+' '+problem)
+      if(problem&&on(k)&&!(f?.p2&&k==='objects'))issues.push(label+' '+problem)
     }
     pane.tag.textContent='主车感知 '+sec(p.sample_ms)
-    info.textContent=[d.sample!=null?'S 发出 '+sec(d.sample):'感知 '+missing,
-      on('sparse')?'LD 输入 '+sec(s?.sample)+' · LP 未输出':'',...issues].filter(Boolean).join(' ｜ ')
+    const sensor=f?.p2?(d.objects?'感知输入 '+sec(d.sample)+' · '+d.objects.length+' 项'+(stale?' · 已过期':''):
+      '感知输入缺失'):(d.sample!=null?'S 发出 '+sec(d.sample):'感知 '+missing)
+    info.textContent=[sensor,on('sparse')&&!f?.p2?'LD 输入 '+sec(s?.sample)+' · LP 未输出':'',
+      ...issues].filter(Boolean).join(' ｜ ')
     info.title=info.textContent
     if(!f||!w||!h){host.dataset.highlight='';return}
     const scale=zoom*Math.min(w,h)/36
@@ -253,7 +266,14 @@ window.t100Layers=(()=>{
     ctx.lineTo(-length*.7,-length*.65);ctx.closePath();ctx.fill()
   }
   function trackNote(k,p,f,d,ok){
-    if(k==='gp')return d.gp?.points?.length?'move_base · GP '+sec(d.gp.sample):'GP 缺失'
+    if(k==='gp'){
+      if(f?.p2)return window.t100P2.routeNote(f.p2,d.gp)
+      return d.gp?.points?.length?'move_base · GP '+sec(d.gp.sample):'GP 缺失'
+    }
+    if(k==='lp'&&f?.p2&&!ok){
+      if(f.p2.decision?.origin==='independent_guard')return 'LP 缺测 · 独立保护'
+      if(f.p2.decision?.permission?.move===false&&!f.p2.decision.trajectory)return 'LP 未授权运动'
+    }
     if(k==='lp')return ok?'LP '+sec(f.plan_ms):f?.plan_status==='protective'?'保护状态 · 无有效轨迹':
       f?.plan_ms!=null&&p.sample_ms-f.plan_ms>500?'LP 过期':'LP 缺失'
     return !f||!p.actual_path?.length?'实驶轨迹缺失':p.gaps?.actual_path?'部分位置缺失':'仿真实测 · '+sec(p.sample_ms)
@@ -265,7 +285,7 @@ window.t100Layers=(()=>{
     const issues=[]
     const describe=(k,text)=>{
       note(k,text)
-      if(on(k)&&/缺失|过期|未输出|无有效/.test(text))issues.push(text)
+      if(on(k)&&(/缺失|过期|未输出|无有效/.test(text)||f?.p2&&/缺测|已拒绝/.test(text)))issues.push(text)
     }
     for(const k of ['gp','lp','path'])describe(k,trackNote(k,p,f,d,ok))
     describe('world',f?.objects?'SDK 与 S 同场实测':'世界对象缺失')
@@ -334,7 +354,7 @@ window.t100Layers=(()=>{
     }
     describe('debug',(ok&&snap.ego_geometry?'车体扫掠复算 · ':'扫掠缺失 · ')+'速度矢量与净距 · LP 原始参考 '+
       sec(d.reference?.sample)+' · 静态融合 '+sec(d.fused?.sample)+' · 候选轨迹与可通行边界缺失')
-    tracks(ctx,world,1,n.gp?.map(screen),ok?n.trajectory.map(screen):null,n.actual_path.map(screen))
+    tracks(ctx,world,1,n.gp?.map(screen),ok?n.trajectory?.map(screen):null,n.actual_path?.map(screen))
     if(on('markers'))n.markers?.forEach((pt,i,pts)=>dot(screen(pt),!i?'起':i===pts.length-1?'终':String(i),!i?'#71d2ff':'#ffbc66'))
     host.dataset.highlight=selection?.key||''
     if(selection){
@@ -345,9 +365,10 @@ window.t100Layers=(()=>{
       dot(pts[0],selection.name,'#ffcf50')
     }
     if(cameraMode==='route'&&!n.gp?.length){
-      const i=issues.indexOf('GP 缺失')
+      const i=issues.findIndex(v=>v.includes('GP '))
       if(i>=0)issues.splice(i,1)
-      issues.push('GP 缺失 · 仅定位导航点')
+      const reason=f?.p2?.gp?.ok===false?'GP 已拒绝':f?.p2?.gp?.ok===true?'GP 原生几何缺失':'GP 缺失'
+      issues.push(reason+' · 仅定位导航点')
     }
     info.textContent=issues.join(' ｜ ')
     info.title=info.textContent
@@ -355,7 +376,7 @@ window.t100Layers=(()=>{
   function redraw(){
     if(!latest)return
     positionCamera()
-    const p=latest.packet,f=p.frame,d=p.layers||{}
+    const p=latest.packet,f=p.frame,d=f?.p2?window.t100P2.layers(p):p.layers||{}
     const ok=f?.plan_valid&&['ok','valid'].includes(p.plan_status)
     host.dataset.time=String(p.sample_ms)
     host.dataset.run=latest.record.run_id
@@ -365,7 +386,7 @@ window.t100Layers=(()=>{
   }
   function frame(packet,record){
     if(latest&&latest.record.run_id!==record.run_id)close()
-    if(!host)mount()
+    if(!host)mount(record.snapshot?.p2_mvp)
     latest={packet,record}
     selection=decision.update(packet,record,selection)
     redraw()

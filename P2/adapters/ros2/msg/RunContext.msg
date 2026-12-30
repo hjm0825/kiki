@@ -1,0 +1,10 @@
+string<=128 ego
+string<=256 task
+uint64 epoch
+uint64 stage
+uint64 map_rev
+uint64 scene
+uint64 vehicle
+uint64 route
+uint64 segment
+uint64 composition

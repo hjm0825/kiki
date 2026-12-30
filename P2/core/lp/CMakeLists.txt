@@ -1,0 +1,5 @@
+p2_module(validator validator.cpp)
+p2_module(lp lp.cpp)
+target_link_libraries(p2_lp PUBLIC P2::validator)
+p2_test(lp test.cpp P2::lp)
+p2_test(validator test_validator.cpp P2::validator)

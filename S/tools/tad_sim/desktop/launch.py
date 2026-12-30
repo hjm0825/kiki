@@ -257,6 +257,7 @@ def main():
                               '<script src="./t100-elements.js"></script>'
                               '<script src="./t100-events.js"></script>'
                               '<script src="./t100-batches.js"></script>'
+                              '<script src="./t100-p2.js"></script>'
                               '<script src="./t100-entry.js"></script></body>')
 
     def extend_editor(source):
@@ -348,7 +349,7 @@ def main():
         (renderer / legacy).unlink(missing_ok=True)
     shutil.copyfile(HERE / 'native-replay.js', renderer / 't100-native-replay.js')
     shutil.copyfile(HERE / 'native-shell.css', renderer / 't100-native-shell.css')
-    for name in ('layers', 'decision', 'analysis', 'comparison', 'intervention', 'workspace', 'modules', 'map-editor', 'zones', 'elements', 'events', 'batches', 'entry'):
+    for name in ('layers', 'decision', 'analysis', 'comparison', 'intervention', 'workspace', 'modules', 'map-editor', 'zones', 'elements', 'events', 'batches', 'p2', 'entry'):
         (renderer / f't100-{name}.js').write_text((HERE / f'{name}.js').read_text().replace(
             "'@@API@@'", json.dumps(args.api.rstrip('/'))))
     os.environ['NO_PROXY'] = 'localhost,127.0.0.1,::1'

@@ -1,0 +1,29 @@
+# Local S SDK only. Each step carries a fresh, independently owned authority.
+uint32 version
+string<=96 profile
+string<=64 client_id
+uint64 request_seq
+uint64 deadline_ns
+int64 now_ms
+p2_control_interfaces/Ego ego
+p2_control_interfaces/Permission permission
+bool has_trajectory
+p2_control_interfaces/TrajectoryColumns trajectory
+bool has_stop_view
+p2_control_interfaces/StopView stop_view
+---
+uint32 version
+string<=64 client_id
+uint64 request_seq
+bool has_receipt
+p2_control_interfaces/Receipt receipt
+float64 throttle
+float64 brake
+float64 steer
+float64 target_speed
+bool has_cte
+float64 cte
+string<=64 state
+string<=512 reason
+# Diagnostics and provenance only. No commands or authority are decoded from JSON.
+string<=16384 diagnostics_json

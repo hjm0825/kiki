@@ -44,7 +44,10 @@ def add_t100(catalog, spec):
     document.write(catalog, encoding='utf-8', xml_declaration=True)
 
 
-def configure(root, app, profile):
+def configure(root, app, profile, *, internal_pair=None):
+    """Use the installed registry except for an explicitly isolated, fresh MVP profile."""
+    if internal_pair is not None and (profile.exists() or profile.parent == root/'runs/tad-sim'):
+        raise ValueError('内部候选必须使用新的独立调度目录')
     service = app / 'service'
     sysdir, data = profile / 'sys', profile / 'data'
     for directory in (sysdir, data, profile / 'log', sysdir / 'scenario/scene',
@@ -55,7 +58,13 @@ def configure(root, app, profile):
                         ('appDataPath', data / 'service_data')]:
         template = template.replace('@{' + name + '}', str(value))
     config = json.loads(template)
-    entries = registered(profile.parent/'modules')
+    launcher = root/'tools/tad_sim/run_module.sh'
+    if internal_pair is None:
+        entries = registered(profile.parent/'modules')
+    else:
+        entries, launcher = internal_pair
+        if len(entries)!=2 or not launcher.is_file():
+            raise ValueError('内部组合或接入入口缺失')
     traffic = next(c for c in config['configs'] if c['name'] == 'Traffic')
     traffic.update(execPeriod=50, responseTime=50, initArgs={'random_seed': '55'},
                    cmdTimeout=TRAFFIC_COMMAND_TIMEOUT_MS)
@@ -69,7 +78,7 @@ def configure(root, app, profile):
         config['configs'].append(dict(name=name, execPeriod=50, responseTime=50,
             endpoint='', initArgs={}, cmdTimeout=120000, stepTimeout=60000,
             autoLaunch=True, depPaths=[], soPath='', binPath='/bin/bash',
-            binArgs=[str(root/'tools/tad_sim/run_module.sh'), name],
+            binArgs=[str(launcher), name],
             category=103 if name.startswith('P') else 104))
     pairs = [(v['name'],c['name']) for v in entries if v['name'].startswith('P')
              for c in entries if c['name'].startswith('C') and (c['interface'],c['protocol_sha256'])==(v['interface'],v['protocol_sha256'])]
@@ -141,7 +150,13 @@ def configure(root, app, profile):
                     shutil.copytree(source, target)
     spec = yaml.safe_load((root / 'vehicle/t100.yaml').read_text())
     for base in (sysdir, data):
-        add_t100(base / 'scenario/Catalogs/Vehicles/default.xosc', spec)
+        catalog = base / 'scenario/Catalogs/Vehicles/default.xosc'
+        add_t100(catalog, spec)
+        if internal_pair is not None:
+            doc = ET.parse(catalog)
+            prop = doc.find(".//Vehicle[@name='T100']/Properties/Property[@name='controller']")
+            prop.set('value', schemes[0]['name'])
+            doc.write(catalog, encoding='utf-8', xml_declaration=True)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,163 @@
+场景编号,原始规格,场景,关联测试入口,须核对的证据与反例
+mission-execution/01,specs/mission-execution/spec.md#L12,到达月台前置点,navigator actions,核对停车证明与前置点访问，不能将到点认作货物动作完成
+mission-execution/02,specs/mission-execution/spec.md#L16,路线只剩短段,navigator,末段少点时仍以实测位置和朝向判定，检查段号与最终目标
+mission-execution/03,specs/mission-execution/spec.md#L23,取消后控制回执丢失,orders navigator,撤销旧授权，控制回执丢失时保留取消中或停稳未知，禁止派新任务
+mission-execution/04,specs/mission-execution/spec.md#L27,暂停后收到旧阶段成功消息,orders actions,暂停后注入上个阶段成功，阶段与载荷均不得推进
+mission-execution/05,specs/mission-execution/spec.md#L34,作业对位期间取消,orders actions,在月台对位中取消，复核设备撤权与运动停稳两条证据
+mission-execution/06,specs/mission-execution/spec.md#L38,挂接请求重发,actions,相同挂接事务重传不得重复驱动，异载荷重用编号须拒绝
+mission-execution/07,specs/mission-execution/spec.md#L42,叉取后外形改变,vehicle actions,叉取前后比较轮廓版本、旧扫掠失效与新姿态实收
+mission-execution/08,specs/mission-execution/spec.md#L49,从导航转为月台对位,actions navigator,验证导航交权、停稳和对位授权先后，核对底盘唯一写者
+mission-execution/09,specs/mission-execution/spec.md#L53,多个模块同时请求重规划,navigator routing,同拍多个来源提请重算，只允许一个当前请求提交
+mission-execution/10,specs/mission-execution/spec.md#L60,交通等待与持续阻塞,navigator diagnostics,区分交通等待与真实局部不可解，检查阻塞十秒起算和清零
+mission-execution/11,specs/mission-execution/spec.md#L64,心跳正常但局部规划结果过期,diagnostics execution,有心跳但 LP 结果过期，分别显示健康、业务失效与停车
+mission-execution/12,specs/mission-execution/spec.md#L68,事件回执丢失,diagnostics,事件未获确认时重发，消费端按来源、实例和序号去重
+mission-execution/13,specs/mission-execution/spec.md#L75,恢复预算耗尽且停稳未知,navigator orders,耗尽预算且无可靠控制回执，停止重试并保留未知停稳状态
+mission-execution/14,specs/mission-execution/spec.md#L82,空白环境构建和外部消费,contracts execution,Linux 与 Windows 原生无 ROS，移位后逐头编译、外部调用、逐值对照
+mission-execution/15,specs/mission-execution/spec.md#L86,同输入重放与多实例,pipeline execution,同源确定性对照，交错两独立上下文检查时钟、缓存与授权隔离
+mission-execution/16,specs/mission-execution/spec.md#L93,从零时刻开始失败,navigator orders,从时刻零开始计时，测试阈值前后及零值不丢失
+mission-execution/17,specs/mission-execution/spec.md#L97,更换任务后收到上一任务故障,orders diagnostics,上一任务故障不得锁定当前任务，历史故障保留来源
+mission-execution/18,specs/mission-execution/spec.md#L104,正常等待或短时计算失败,execution,对照业务等待与输入短时失败，检查分级、停稳和恢复稳定窗
+mission-execution/19,specs/mission-execution/spec.md#L108,探行达到距离上限后等待,execution motion,检查探行累计距离含制动，达到边界后无追加授权
+mission-execution/20,specs/mission-execution/spec.md#L112,到限停稳后超时仍无法确认,execution,可见度仍不足满等待窗，保留三级闭锁和下一步人工选择
+mission-execution/21,specs/mission-execution/spec.md#L116,规划进程重启,execution diagnostics,对照真实 LP 进程退出和重注册，验证重建停驻解、旧回执隔离
+mission-execution/22,specs/mission-execution/spec.md#L120,单纯红区侵入后自动续行,inspector execution,仅红区解除时验证连续清空证据、停稳和重新规划后再运动
+mission-execution/23,specs/mission-execution/spec.md#L124,保护解除时仍有其他停因,inspector execution,先清除一个保护来源，其他闭锁仍在时不得恢复
+mission-execution/24,specs/mission-execution/spec.md#L128,碰撞后收到恢复导航,orders execution,碰撞锁后尝试普通恢复，不能解除四级；复位与重新授权分开
+mission-execution/25,specs/mission-execution/spec.md#L135,更换部署布局,contracts diagnostics,不同进程布局消费相同业务对象，验证注册、时间和错误一致性
+mission-execution/26,specs/mission-execution/spec.md#L142,连续途经与中途停稳,orders navigator,一个连续途经点加一个必停点，逐个核对到位证据与授权代次
+mission-execution/27,specs/mission-execution/spec.md#L146,等待与作业交接,actions orders,等待条件、设备回执和交权在同阶段内分别核对
+mission-execution/28,specs/mission-execution/spec.md#L153,连续任务与抢占,orders,连续任务被高优先级任务抢占，核对排队、停稳和旧回执
+mission-execution/29,specs/mission-execution/spec.md#L157,挂接失败导致运输任务缺少前提,actions orders,挂接失败后运输依赖仍不可用，不能自动进入运输
+mission-execution/30,specs/mission-execution/spec.md#L161,取消与故障,orders diagnostics,同时取消与故障，保留两种事实且只有一条停车命令路径
+mission-execution/31,specs/mission-execution/spec.md#L168,原地接管后切回自动,orders execution,原地人工接管交回自动，客户未选择时保持停车
+mission-execution/32,specs/mission-execution/spec.md#L172,人工驾驶后返回自动,orders execution,接管期间有位移，恢复前核对新位置、客户请求、新授权与新轨迹
+mission-execution/33,specs/mission-execution/spec.md#L179,导航暂停期间有车辆横穿,execution motion,只暂停主车，横穿车辆时钟继续；恢复前重新核对横穿冲突
+mission-execution/34,specs/mission-execution/spec.md#L183,两种暂停叠加,orders execution,叠加导航暂停和平台冻结，单独解除一层不能释放另一层
+mission-execution/35,specs/mission-execution/spec.md#L190,第一辆车到达时另一辆仍在避让,execution diagnostics,同场双独立 P/C 主车，一车先到位不终止另一车闭环
+mission-execution/36,specs/mission-execution/spec.md#L194,仅暂停一车或整场提前结束,orders diagnostics,同场暂停单车与提前终止全场分别记录，逐车区分中断和到达
+mission-execution/37,specs/mission-execution/spec.md#L201,切换超时后收到旧回执,diagnostics navigator,切换已超时后旧实例回执到达，禁止旧授权复活
+route-planning/01,specs/route-planning/spec.md#L12,首次加载失败,road,显式路径缺失或文件损坏时无可用地图，恢复后按显式请求重载
+route-planning/02,specs/route-planning/spec.md#L16,运行中替换为损坏文件,road navigator,损坏候选不得覆盖已用地图，检查消费者版本一致和错误可见
+route-planning/03,specs/route-planning/spec.md#L23,结构化点列穿越封路,routing,外部点列跨有效封路时拒绝，不以自带路径绕过实时约束
+route-planning/04,specs/route-planning/spec.md#L27,双零附加车道,road routing,核对双零附加车道的显式语义及路权，禁止静默视为可用宽度
+route-planning/05,specs/route-planning/spec.md#L31,新段首帧,routing navigator,新段首帧重新确认上下文、初始点、版本、方向和可执行权限
+route-planning/06,specs/route-planning/spec.md#L35,途经点过滤,routing,途经点过滤后核对原索引、必达属性和拒绝原因
+route-planning/07,specs/route-planning/spec.md#L39,同点不同姿态,routing,相同位置不同朝向单独判定，不得仅按节点编号宣告到达
+route-planning/08,specs/route-planning/spec.md#L43,吸附同节点但仍有位置偏差,routing navigator,吸附同节点但实测偏差超限，要求真实连接或明确拒绝
+route-planning/09,specs/route-planning/spec.md#L50,重规划失败且原路受阻,routing navigator,重规划失败且原路失效时不执行旧路，确认停止与待选状态
+route-planning/10,specs/route-planning/spec.md#L54,原始观测过期但封路仍有效,routing navigator,原感知过期后持久封路仍有效，实时障碍与人工解除分开
+route-planning/11,specs/route-planning/spec.md#L58,路径断裂,routing,路径接缝断裂、方向不连通或点列无效均不得交付
+route-planning/12,specs/route-planning/spec.md#L65,新路径已到达但尚未生效,routing navigator,候选已到达但提交未完成时，核验各消费者旧版及新版本隔离
+route-planning/13,specs/route-planning/spec.md#L69,路线缺失或接收确认超时,navigator diagnostics,丢失交付或接收确认超时，回收本次请求，拒绝迟到确认
+route-planning/14,specs/route-planning/spec.md#L76,更换搜索算法,routing diagnostics,切换搜索策略后保留配置和来源，核对能力不匹配时拒绝
+route-planning/15,specs/route-planning/spec.md#L80,地图可用但本次搜索失败,road routing,地图有效但搜索无路，区分地图状态和请求终态
+route-planning/16,specs/route-planning/spec.md#L87,倒车上限低于配置,vehicle routing,规划倒车上限取车型、控制及任务共同允许的区间
+route-planning/17,specs/route-planning/spec.md#L91,路线拼接跨越能力变化,vehicle routing,拼接点前后构型或能力变化，旧能力不得沿用
+route-planning/18,specs/route-planning/spec.md#L95,相同输入来自不同路径,road routing,文件与显式接口给出同输入，核对图摘要、方向和路线
+route-planning/19,specs/route-planning/spec.md#L102,持续阻塞且备选可用,routing navigator,从真实停车点搜索可达分路，客户同意后复核并原子提交
+route-planning/20,specs/route-planning/spec.md#L106,原路恢复或候选发生变化,routing navigator,原路恢复或候选被替换，旧授权和旧摘要均不得生效
+route-planning/21,specs/route-planning/spec.md#L113,同图切换业务场景,road navigator,同图切换场景时保留图标识并更新业务版本，失效旧许可
+route-planning/22,specs/route-planning/spec.md#L117,两种格式表达同一路段,road routing,GeoJSON 与 OpenDRIVE 对照节点、方向、曲线、宽度和拓扑
+route-planning/23,specs/route-planning/spec.md#L124,命中两类历史插点条件,routing,构造两类旧插点条件，验证没有隐式插点和随机停车点
+route-planning/24,specs/route-planning/spec.md#L128,必达点和可选点不可达,routing,分别令必达点和可选点不可达，核对失败与可追溯跳过
+route-planning/25,specs/route-planning/spec.md#L132,指定顺序与自动排序,routing,锁定顺序与授权自动排序分开，检查每个原目标映射
+route-planning/26,specs/route-planning/spec.md#L139,清障提示后切换任务,routing navigator,已提示清障后切换任务，原封路保留且无自动解除
+route-planning/27,specs/route-planning/spec.md#L143,客户手动解除时仍有实时风险,routing inspector,客户解除后实时障碍仍在，核对独立制动及路权不自动授予
+route-planning/28,specs/route-planning/spec.md#L147,关机后再次启动,routing,重启重载初始封路、地图映射和解除历史，拒绝错误版本
+route-planning/29,specs/route-planning/spec.md#L154,多条道路与车型限制,vehicle routing,方向、路宽、车型和区域限制同时作用，验证不可行原因
+route-planning/30,specs/route-planning/spec.md#L158,修改已执行任务的策略,orders navigator,运行中改策略时区分当前提交与新候选，核对原授权失效
+route-planning/31,specs/route-planning/spec.md#L165,旧图区域用途不明,road rules,用途不明的旧区域不得推断路权，保留原始来源并要求配置
+scene-constraints/01,specs/scene-constraints/spec.md#L12,窄道内交通放行,rules motion,窄道获得许可后仍须独立验证净距、扫掠和会车条件
+scene-constraints/02,specs/scene-constraints/spec.md#L16,错区放行,rules,错误区域、请求、车辆、访问及过期原文逐一拒绝
+scene-constraints/03,specs/scene-constraints/spec.md#L20,月台与低能见度重叠,rules,月台限速与低能见度重叠，核对来源和两者共同约束
+scene-constraints/04,specs/scene-constraints/spec.md#L27,天气源中断,rules,断流、过期和无来源的天气输入不得默认晴天
+scene-constraints/05,specs/scene-constraints/spec.md#L31,窄道换路,rules navigator,窄道换路后重新判断窄道资格、边界、权限及旧访问
+scene-constraints/06,specs/scene-constraints/spec.md#L35,旧交叉检查放行不再生效,rules,旧交叉检查消息不能产生当前通行许可
+scene-constraints/07,specs/scene-constraints/spec.md#L42,月台、天气、窄道规则同时启用,rules,同时启用月台、天气和窄道，核对全部停因与最严限速
+scene-constraints/08,specs/scene-constraints/spec.md#L46,缺少任务所需的规则能力,rules,任务所需规则不可用时出示明确停因和当拍控制实收
+scene-constraints/09,specs/scene-constraints/spec.md#L53,窄道几何可通但运动学未评估,rules inspector,几何可通过但运动学未证实时不得授权运动
+scene-constraints/10,specs/scene-constraints/spec.md#L57,交通放行和定位切换交错,rules execution,定位切换与通行许可交错，分别核对实例及受理顺序
+scene-constraints/11,specs/scene-constraints/spec.md#L64,多入口、提前许可和二次进入,rules execution,双入口首访 A、B 与二访 A 分别绑定几何、原文和实收
+scene-constraints/12,specs/scene-constraints/spec.md#L71,车头与后挂净距不同,vehicle rules,车头与挂车净距不同，使用完整包络复核最危险部位
+scene-constraints/13,specs/scene-constraints/spec.md#L78,厂门侧方行人,rules inspector,侧方行人侵入，核对实际轮廓、规则命中与制动响应
+scene-constraints/14,specs/scene-constraints/spec.md#L85,不同路口先后通行,rules execution,相邻路口独立计时、许可和离开，防止跨路口继承
+scene-constraints/15,specs/scene-constraints/spec.md#L89,计时已满但通行条件不足,rules,计时已满足但人车冲突未消除时不得放行
+scene-constraints/16,specs/scene-constraints/spec.md#L96,无标签短门洞,rules motion,无标签短门洞按实际宽度、速度和转弯扫掠处理
+scene-constraints/17,specs/scene-constraints/spec.md#L100,单障碍与旧标签,rules,单障碍不能凭旧窄道标签伪造双侧通道
+scene-constraints/18,specs/scene-constraints/spec.md#L107,对方已进入单车通道,rules motion,对向车先入单通道时保持安全等待，查明驶离后再走
+scene-constraints/19,specs/scene-constraints/spec.md#L111,协商失联或双方意图不一致,rules diagnostics,协商断链或意图矛盾，保持可证安全边界且不得默认让行
+scene-constraints/20,specs/scene-constraints/spec.md#L118,无任务等待指令但经过适用点,rules,无显式等待指令经过适用点时仍执行当前区域规则
+scene-constraints/21,specs/scene-constraints/spec.md#L122,换配置后收到上一访问的反馈,rules navigator,切换业务版本后注入上次访问回执，拒绝放行
+scene-constraints/22,specs/scene-constraints/spec.md#L126,多项等待重叠,rules execution,多项等待叠加，逐个解除且无剩余停因后方可重验
+scene-constraints/23,specs/scene-constraints/spec.md#L133,停车切换与行驶中切换,execution,对照停车和带速定位切换，核验停稳、质量、到达与超时
+scene-constraints/24,specs/scene-constraints/spec.md#L140,绕障中天气变化,rules motion,绕行期间天气变化，检查本次授权下实时约束与再规划
+scene-constraints/25,specs/scene-constraints/spec.md#L144,天气恢复但仍有限速,rules,天气改善时独立道路限速仍生效
+scene-constraints/26,specs/scene-constraints/spec.md#L151,同一路段双向权限不同,road rules,同一道路正反向分别核对借道和通行授权
+scene-constraints/27,specs/scene-constraints/spec.md#L155,明确开放的无标线园区,road rules,园区须显式开放且边界可核，核验受限空间通行
+scene-constraints/28,specs/scene-constraints/spec.md#L159,标线缺失或边界未知,road rules,边界未知或标线缺失不能作为借道允许的证据
+local-motion/01,specs/local-motion/spec.md#L12,零速跟随,motion inspector,零速跟停仍有有效规划结果，实速与驱动请求均须停留
+local-motion/02,specs/local-motion/spec.md#L16,窄通道内有人横穿,rules motion,窄通道行人横穿，检查人车冲突、全车净距与解除证据
+local-motion/03,specs/local-motion/spec.md#L20,超车不能安全返回,motion inspector,没有可靠回归空间不得开始超车，途中失效须安全处理
+local-motion/04,specs/local-motion/spec.md#L27,求解超时,motion execution,求解超时不继续使用未复验的轨迹，独立停车并报告预算
+local-motion/05,specs/local-motion/spec.md#L31,接缝超限,motion inspector,接缝位置、方向或曲率超限时拒绝候选并记录原因
+local-motion/06,specs/local-motion/spec.md#L35,脱困没有倒车授权,vehicle motion,无倒车能力或授权不得生成脱困倒车指令
+local-motion/07,specs/local-motion/spec.md#L42,只替换速度算法,motion diagnostics,单独替换速度求解，核对路径来源不变和完整轨迹再校验
+local-motion/08,specs/local-motion/spec.md#L46,运行中从巡航切换至窄道求解,motion inspector,巡航转窄道时重新校验候选、边界和切换连续性
+local-motion/09,specs/local-motion/spec.md#L50,新算法超时且旧轨迹违反窄道边界,motion inspector,新算法超时且旧轨迹违规，停驻并报告两个独立原因
+local-motion/10,specs/local-motion/spec.md#L57,正常跟停时规划仍成功,motion,正常跟停保持规划成功，操作状态与求解错误分离
+local-motion/11,specs/local-motion/spec.md#L64,不同采样与速度限制,motion inspector,不同采样下复核绝对时刻、速度上限和加速度曲线
+local-motion/12,specs/local-motion/spec.md#L68,速度为零并有几何建议,motion inspector,几何建议可保留，目标速度为零时不允许驱动命令
+local-motion/13,specs/local-motion/spec.md#L72,多实例障碍恢复,motion execution,双实例分别记录障碍和恢复历史，交错更新不得串车
+local-motion/14,specs/local-motion/spec.md#L79,局部绕障与换路分界,rules navigator,局部可绕、不可绕和持续阻塞三种触发分别核查
+local-motion/15,specs/local-motion/spec.md#L83,横穿车辆和历史回放,rules motion,轨迹预测、实测占用和历史回放逐帧对齐，禁止未来真值输入
+local-motion/16,specs/local-motion/spec.md#L90,绕障或超车中的侧移,motion inspector,侧移时核对全扫掠、横向约束和安全回归条件
+local-motion/17,specs/local-motion/spec.md#L94,轻微或中度偏离,navigator motion,轻中度偏离重投影与接续，查验重新规划和位置跳变边界
+local-motion/18,specs/local-motion/spec.md#L98,严重偏离,navigator inspector,严重偏离拒绝旧轨迹，制动并要求定位及路线复核
+local-motion/19,specs/local-motion/spec.md#L105,双方已进入且无法会车,rules motion,两车已入窄道且无会车余量，验证停车与协商边界
+local-motion/20,specs/local-motion/spec.md#L109,倒车条件不足或途中状态变化,vehicle inspector,倒车途中权限或后向观测失效必须撤权，不能仅靠静态地图
+local-motion/21,specs/local-motion/spec.md#L116,两侧可行且代价接近,motion,两侧代价接近时核对保持侧别，避免来回切换
+local-motion/22,specs/local-motion/spec.md#L120,原侧失效,motion inspector,已选侧被封闭，重新核对候选和当前过渡空间
+local-motion/23,specs/local-motion/spec.md#L124,新任务首帧,motion,新任务首帧不能继承上一任务侧偏、等待或障碍历史
+local-motion/24,specs/local-motion/spec.md#L131,同一算法族的两种接入,motion diagnostics,同一算法族的两种接入分别登记来源与能力，逐项对照输出
+local-motion/25,specs/local-motion/spec.md#L135,对照算法未满足接入条件,diagnostics inspector,对照算法接入缺前提时明确拒绝并保留未验证项
+local-motion/26,specs/local-motion/spec.md#L142,错位障碍之间可短暂回正,motion,错位障碍间安全回正和连续绕行分别比较，避免多余反向转折
+local-motion/27,specs/local-motion/spec.md#L146,第一处可过但下游已封闭,motion inspector,当前障碍可过但下游已封，禁止进入无出口的不可停区域
+local-motion/28,specs/local-motion/spec.md#L153,等待超时且仍可能排队,rules motion,等待超时但无法排除排队，不能仅凭时间开始绕行
+local-motion/29,specs/local-motion/spec.md#L157,等待后允许自主绕行,rules motion,已独立排除排队等停因并获路权后才允许自主绕行
+local-motion/30,specs/local-motion/spec.md#L164,相同慢车在不同策略下,rules motion,同一慢车切换策略，核对跟随与超越前提及禁止条件
+local-motion/31,specs/local-motion/spec.md#L168,驶出前后条件变化,rules inspector,驶出前后分别注入冲突变化，检查取消、制动和回归
+local-motion/32,specs/local-motion/spec.md#L172,车头已通过但挂车尚在并行,vehicle motion,车头通过但挂车仍并行时不得提前并回
+local-motion/33,specs/local-motion/spec.md#L176,继续超越和中止并回均不可行,motion inspector,前行与并回均不可证，检查独立保护停车和人工接管提示
+local-motion/34,specs/local-motion/spec.md#L183,横穿时间变化,motion inspector,改变横穿时刻，核对预测冲突窗口、减速与恢复
+local-motion/35,specs/local-motion/spec.md#L187,已发现的横穿目标消失,rules motion,目标突然消失时不得将缺测解释为驶离
+local-motion/36,specs/local-motion/spec.md#L194,仓库出口有遮挡,rules execution,仓库出口遮挡，现场证据、授权、刹停距离和限额同时成立
+local-motion/37,specs/local-motion/spec.md#L198,反复进入同一探行状态,execution motion,反复进入同一事件，累计里程含制动且不能重置
+local-motion/38,specs/local-motion/spec.md#L202,提前刹停后仍有少量距离,execution motion,剩余距离不足以安全完成下一步时停止，核对剩余量
+local-motion/39,specs/local-motion/spec.md#L206,仿真区分视野受限与故障,rules execution,物理遮挡与感知故障分开，缺帧时不继续探行
+local-motion/40,specs/local-motion/spec.md#L213,绕障产生连续弯道,motion inspector,连续弯道复核曲率、横向加速度、Jerk 与扫掠下界
+local-motion/41,specs/local-motion/spec.md#L217,平滑与停因冲突,motion inspector,平滑后仍须保留停车约束，独立检测越过停车点
+local-motion/42,specs/local-motion/spec.md#L224,预测轨迹不相交的侧向接近,rules inspector,纵向路径不相交仍检查侧向接近和保护区
+local-motion/43,specs/local-motion/spec.md#L228,窄道墙体、月台与挂车共同影响,vehicle rules,窄道、月台和挂车共同约束，按最严可证边界执行
+local-motion/44,specs/local-motion/spec.md#L232,区域缩小或目标短暂消失,inspector execution,区域缩小或短暂缺测不等于恢复，核对稳定时间与重新授权
+trajectory-execution/01,specs/trajectory-execution/spec.md#L12,仅前进控制器接到泊车倒车请求,vehicle execution,仅前进的 C1 不能接受倒车，控制输出与拒绝回执一致
+trajectory-execution/02,specs/trajectory-execution/spec.md#L16,遥控接管,orders execution,接管当拍撤权，核查旧轨迹作废与制动实收
+trajectory-execution/03,specs/trajectory-execution/spec.md#L20,接管解除但客户未确认,orders execution,交回自动后无客户选择时继续停驻
+trajectory-execution/04,specs/trajectory-execution/spec.md#L24,切回自动时旧轨迹尚未过期,execution,即使旧轨迹尚未过期，权限代次变化后也须拒绝并复验新轨迹
+trajectory-execution/05,specs/trajectory-execution/spec.md#L31,规划无输出,execution inspector,规划无输出时独立停止，验证实际制动和停车时间
+trajectory-execution/06,specs/trajectory-execution/spec.md#L35,越过终点,navigator inspector,过冲后不得补写到位，核对位置、朝向和独立停稳
+trajectory-execution/07,specs/trajectory-execution/spec.md#L39,终点附近仍在运动,navigator execution,接近终点但未停稳时不得报到位
+trajectory-execution/08,specs/trajectory-execution/spec.md#L46,作业阶段改用精准对位控制,actions execution,精准对位需设备能力与独立交权，底盘保持单一命令源
+trajectory-execution/09,specs/trajectory-execution/spec.md#L50,交接过程中发生人工接管,orders actions,对位交接中人工接管，旧权限和迟到设备回执均无效
+trajectory-execution/10,specs/trajectory-execution/spec.md#L57,同一发布包内发生切换失败,diagnostics execution,切换失败保留旧实例来源，按可用状态停车或拒绝
+trajectory-execution/11,specs/trajectory-execution/spec.md#L61,重跑缺少原插件,diagnostics,原插件缺失时历史回放和重跑分开，不借用近似版本
+trajectory-execution/12,specs/trajectory-execution/spec.md#L68,独立回放与 ROS 接入,contracts execution,独立回放与 ROS 接入在统一业务输入和有效期下对照
+trajectory-execution/13,specs/trajectory-execution/spec.md#L72,仅使用模拟执行回执,execution diagnostics,单元模拟回执不能作为 S 真实停车、执行或设备证据
+trajectory-execution/14,specs/trajectory-execution/spec.md#L79,同系列两个规划模块搭配同一控制模块,diagnostics execution,两套规划版本分别搭配固定控制，核查来源与对照适用性
+trajectory-execution/15,specs/trajectory-execution/spec.md#L83,历史身份与不可用版本,diagnostics,历史版本身份完整保留，未安装版本不可启动
+trajectory-execution/16,specs/trajectory-execution/spec.md#L90,后挂越界或姿态缺失,vehicle inspector,后挂越界或姿态未知时禁止执行不完整包络
+trajectory-execution/17,specs/trajectory-execution/spec.md#L97,两车使用不同版本且任务编号相同,execution diagnostics,同场两主车同任务编号不同版本，按主车及实例隔离
+trajectory-execution/18,specs/trajectory-execution/spec.md#L101,交通脚本与独立主车,execution diagnostics,脚本交通车和独立主车按控制来源与闭环状态分列
+trajectory-execution/19,specs/trajectory-execution/spec.md#L108,LP 尚未返回时红区侵入,inspector execution,LP 未返回时独立保护能先行制动，核对执行器来源
+trajectory-execution/20,specs/trajectory-execution/spec.md#L112,自动恢复过程中收到旧回执,execution navigator,恢复中收到旧确认，检查来源、权限代次与当前停稳窗口
+trajectory-execution/21,specs/trajectory-execution/spec.md#L116,仲裁已受理但无停车实测,execution,仲裁受理但缺停车实测，保持未知且不开放运动
+trajectory-execution/22,specs/trajectory-execution/spec.md#L120,无法确认保护状态,inspector execution,保护状态缺失或过期时不默认安全，检查独立制动锁

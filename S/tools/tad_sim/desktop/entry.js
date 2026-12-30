@@ -236,7 +236,27 @@
     await old.component?.dispose()
     old.host.remove();visiblePlayer(false);refreshHistoryList()
   }
-  async function openHistory(id,at=0,candidateId=''){
+  async function openHistory(id,at=0,candidateId='',p2=null,live=null){
+    if(p2){
+      // A listening map service can still be importing this recording's site.
+      // Wait for the existing import before handing the map to PlayerScene.
+      const tip='正在初始化录制地图和车辆目录…'
+      if(!scenesSettled)report(tip)
+      const problem=await scenesReady
+      if(problem)throw Error(problem)
+      if(status.textContent===tip)report('')
+      if(live){
+        // Never present an old sample as live after a slow import.
+        const current=await request('/api/p2/live')
+        if(current.run?.run_id!==id||current.run.status!=='recording'||!current.packet)
+          throw Error('实况已结束或运行已切换，请重新选择')
+        const issue=window.t100P2.checkRun(current.run,p2,true)||
+          window.t100P2.checkFrame(current.packet,current.run)
+        if(issue)throw Error(issue)
+        if(current.packet.sample_ms<live.packet.sample_ms)throw Error('实况时钟回退，请重新选择')
+        live=current
+      }
+    }
     if(active)throw Error('请先停止导航')
     window.t100Workspace.cancelPick()
     if(store().state.scenario.playingStatus==='playing')throw Error('请先暂停原生播放')
@@ -244,12 +264,13 @@
     const host=el('section','','t100-history');host.id='t100-history';stage().append(host)
     history={host,id}
     try{
-      history.component=window.t100Replay.mount(host,{api,baselineId:id,candidateId,initialTime:at,setPlayerVisible:visiblePlayer,
+      history.component=window.t100Replay.mount(host,{api,baselineId:id,candidateId,initialTime:at,setPlayerVisible:visiblePlayer,p2,live,
         close:closeHistory,central:stage().querySelector('.player')})
       await history.component.ready
     }catch(err){await closeHistory();throw err}
   }
-  let listEpoch=0
+  let listEpoch=0,p2Enabled=Promise.resolve(false)
+  const renderedP2=new WeakMap()
   const retention='/api/v2/retention'
   async function lockRun(r){
     if(r.locked&&!await confirmAction('解锁录制','解锁后将立即检查保留期限和容量，超限时这条录制可能被清理。','解锁','t100-unlock-now'))return
@@ -284,21 +305,32 @@
     const list=document.querySelector('#t100-project-recordings')
     if(!list)return
     const version=++listEpoch
-    const {runs,readonly}=await request('/api/runs')
+    const data=await request('/api/runs')
+    const readonly=data.readonly
+    const runs=data.runs.some(r=>r.snapshot?.p2_mvp)&&!await p2Enabled?
+      data.runs.filter(r=>!r.snapshot?.p2_mvp):data.runs
     if(!list.isConnected||version!==listEpoch)return
     if(readonly){
       document.querySelector('#t100-retention-settings').hidden=true
-      document.querySelector('#t100-batches').textContent='正式基线报告与回放'
+      const batches=document.querySelector('#t100-batches')
+      if(!batches.hidden)batches.textContent='正式基线报告与回放'
     }
+    // Closing a replay can complete its refresh between pointerdown and click.
+    // Preserve focus and open event menus only for the same read-only P2 list.
+    const snapshot=readonly===true&&runs.length&&runs.every(r=>r.snapshot?.p2_mvp)?
+      JSON.stringify(runs):null
+    if(snapshot&&renderedP2.get(list)===snapshot&&list.childElementCount===runs.length)return
+    renderedP2.delete(list)
     list.replaceChildren()
     if(!runs.length){list.append(el('p','暂无录制'));return}
     for(const r of runs){
       const row=el('div','','t100-record-row'),open=el('button'),del=el('button','删除')
-      const name=r.snapshot?.scene_name||r.snapshot?.map_name||'录制'
+      const p2=r.snapshot?.p2_mvp
+      const name=p2?'P2 · '+window.t100P2.name(p2):r.snapshot?.scene_name||r.snapshot?.map_name||'录制'
       const state=({complete:r.outcome?.arrived?'到达':({failed:'失败',timeout:'超时'})[r.outcome?.status]||'结束',
         recording:'写入中',interrupted:'中断',unreadable:'无法读取'})[r.status]||r.status
       open.textContent='播放 · '+name+' · '+state+(r.created_utc?' · '+new Date(r.created_utc).toLocaleString('zh-CN'):'')
-      open.disabled=r.status==='unreadable'
+      open.disabled=p2?!!window.t100P2.checkRun(r,p2):r.status==='unreadable'
       open.title=[name,r.scheme_name||[r.version?.id,r.control?.id].filter(Boolean).join(' + '),r.run_id].join(' · ')
       const lock=el('button',r.locked?'🔒':'🔓')
       lock.dataset.lockRun=r.run_id
@@ -311,7 +343,7 @@
       lock.setAttribute('aria-label',r.campaign?'批量录制始终锁定':r.locked?'解锁录制':'锁定录制')
       lock.onclick=()=>guard(()=>lockRun(r))
       open.dataset.runId=r.run_id;del.dataset.deleteRun=r.run_id;del.disabled=r.status==='recording'||r.locked
-      open.onclick=()=>guard(()=>openHistory(r.run_id))
+      open.onclick=()=>guard(()=>openHistory(r.run_id,p2?r.first_ms??0:0,'',p2))
       del.onclick=()=>guard(async()=>{
         if(!await confirmAction('删除录制','删除「'+name+'」这次录制？','删除录制','t100-delete-now'))return
         await request('/api/runs/delete',{run_id:r.run_id})
@@ -322,8 +354,12 @@
         }
         await refreshHistoryList()
       })
-      row.append(open,lock,del);list.append(row)
-      if(r.baseline_id && runs.some(other=>other.run_id===r.baseline_id)){
+      if(p2){
+        row.append(open);open.style.gridColumn='1/-1'
+        if(open.disabled)open.textContent=name+' · '+state+' · 无完整回放'
+      }else row.append(open,lock,del)
+      list.append(row)
+      if(!p2 && r.baseline_id && runs.some(other=>other.run_id===r.baseline_id)){
         const compare=el('button','闭环对照 · '+r.baseline_id.slice(0,8)+' / '+r.run_id.slice(0,8))
         compare.dataset.compareRun=r.run_id
         compare.disabled=r.status==='recording'||open.disabled
@@ -342,7 +378,7 @@
             for(const {name,sim_ms} of markers){
               const jump=el('button',(sim_ms/1000).toFixed(2)+' s · '+name)
               jump.dataset.at=sim_ms
-              jump.onclick=()=>guard(()=>openHistory(r.run_id,sim_ms))
+              jump.onclick=()=>guard(()=>openHistory(r.run_id,sim_ms,'',p2))
               menu.append(jump)
             }
           }catch(e){status.textContent=e.message}
@@ -350,6 +386,7 @@
         row.append(menu)
       }
     }
+    if(snapshot)renderedP2.set(list,snapshot)
   }
   async function editForGoal(){
     if(active)throw Error('请先停止当前导航')
@@ -562,6 +599,8 @@
       batches.id='t100-batches'
       batches.onclick=()=>guard(()=>window.t100Batches(request,token,openHistory))
       list.id='t100-project-recordings';section.append(caption,settings,batches,list);playlist.prepend(section)
+      p2Enabled=window.t100P2.install({list,batches,request,guard,openHistory,
+        openLive:live=>openHistory(live.run.run_id,0,'',live.run.snapshot.p2_mvp,live)})
       refreshHistoryList().catch(e=>report(e.message,true))
     }
     for(const host of document.querySelectorAll('.module-management,#t100-ego-config'))
@@ -602,8 +641,8 @@
   const observer=new MutationObserver(install)
   observer.observe(document.body,{childList:true,subtree:true})
   status.hidden=true
-  install()
-  ;(async()=>{
+  let scenesSettled=false
+  const scenesReady=(async()=>{
     let failure
     for(let i=0;i<45;i++){
       try{
@@ -616,6 +655,9 @@
       }catch(e){failure=e}
       await sleep(600)
     }
-    report(failure?.message||'原生场景库未初始化',true)
-  })()
+    const reason=failure?.message||'原生场景库未初始化'
+    report(reason,true)
+    return reason
+  })().finally(()=>{scenesSettled=true})
+  install()
 })()

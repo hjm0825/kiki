@@ -99,7 +99,7 @@ window.t100Workspace = (() => {
     const {packet,record}=latest,f=packet.frame||{},snap=record?.snapshot||{}
     const egoId=native().player.wrapper.playerScene.egoMap.keys().next().value??'1'
     const objects=[{id:'ego',name:'自车 T100 · '+egoId,coords:packet.native?.ego,speed:f.speed,
-      acceleration:f.acceleration,goal:snap.goal_wgs84,goalLocal:snap.goal_pose,reason:f.tracker_reason}]
+      acceleration:f.acceleration,goal:snap.goal_wgs84,goalLocal:snap.goal_pose,reason:f.p2?.control?.reason||f.tracker_reason}]
     for(const o of packet.native?.objects||[]){
       if(o.kind!=='vehicle'&&o.kind!=='pedestrian')continue
       const def=snap.scene_objects?.find(x=>x.kind==='vehicle'&&x.id===o.id)

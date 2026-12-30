@@ -160,6 +160,22 @@ def analysis_sample(f, previous, step):
     values.update(target=plan.get('target'), lateral=plan.get('lateral'),
                   heading_error=plan.get('heading_error'), maximum=ld.get('maximum') if fresh else None,
                   throttle=control.get('throttle'), brake=control.get('brake'), steer=out.get('steer_deg'))
+    if f.get('p2'):
+        p2 = f['p2']
+        decision = p2.get('decision') or {}
+        guard = decision.get('origin') == 'independent_guard'
+        ctl = p2.get('control') or {}
+        gp_ok = (p2.get('gp') or {}).get('ok')
+        constraints = decision.get('constraints') or {}
+        states[2:] = [
+            None if guard else (decision.get('permission') or {}).get('phase'),
+            {True:'已规划',False:'已拒绝'}.get(gp_ok),
+            None if guard else constraints.get('reason'),
+            None if guard else (decision.get('trajectory') or {}).get('behavior'),
+            ctl.get('reason')]
+        values.update(target=ctl.get('target_speed'),lateral=ctl.get('cte'),
+                      maximum=None if guard else constraints.get('speed_limit'),
+                      steer=f.get('steer_deg'))
     speed, yaw_rate = values['speed'], values['yaw_rate']
     if speed is not None and yaw_rate is not None:
         values['lat_acc'] = speed*yaw_rate
@@ -265,6 +281,18 @@ def replay_markers(run):
                     continue
             for key,label in [('collision','碰撞'),('failed','任务失败'),('arrived','到达终点')]:
                 once(key,f.get(key),label)
+            if f.get('p2'):
+                p2=f['p2']
+                d=p2.get('decision') or {}
+                pg=d.get('permission') or {}
+                if d.get('origin')=='independent_guard':
+                    once('p2guard',True,'独立保护 · '+str(pg.get('reason')))
+                else:
+                    edge('p2nav',pg.get('phase'),'NAV · '+str(pg.get('reason')))
+                    for k,desc in [('constraints','LD'),('trajectory','LP')]:
+                        why=(d.get(k) or {}).get('reason')
+                        edge('p2'+k,why,desc+' · '+str(why))
+                once('p2stop',((p2.get('control') or {}).get('receipt') or {}).get('stopped'),'C1 实测停稳')
             for name in _q18_marks(f):
                 mark(t,name)
             obs = f.get('observation') or {}

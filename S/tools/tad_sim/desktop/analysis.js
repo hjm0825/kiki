@@ -44,7 +44,7 @@ window.t100Analysis=(()=>{
       wide.textContent=box.classList.toggle('wide')?'还原':'展开'
       draw()
     })
-    const back=button(bar,'返回实时',()=>seek(null))
+    const back=button(bar,'返回实时',()=>record?.p2_live?window.t100HistoryPlayback.follow():seek(null))
     const clock=el(panel,'strong'),message=el(panel,'output')
     const controls=el(panel,'div')
     const prev=button(controls,'上一帧',()=>seek(now-step)),next=button(controls,'下一帧',()=>seek(now+step))
@@ -91,7 +91,8 @@ window.t100Analysis=(()=>{
     function times(){
       const live=current()
       clock.textContent=(archive()?'单条回放':(nav().reviewing()?'历史事件帧':'实时')+' · 仿真 '+sec(live))+' · 查看 '+sec(now)
-      back.hidden=!nav().reviewing()
+      if(record.p2_live)clock.textContent=(record.following?'P2 实况':'P2 实况回看')+' · 查看 '+sec(now)
+      back.hidden=record.p2_live?record.following:!nav().reviewing()
       toggle.disabled=!back.hidden
       if(!archive())end=live
       cursor.step=step;cursor.max=end;if(!sliding)cursor.value=now
@@ -231,6 +232,11 @@ window.t100Analysis=(()=>{
       trace.replaceChildren()
       const f=packet.frame
       if(!f){el(trace,'output','该时刻缺帧');return}
+      if(record.snapshot?.p2_mvp){
+        window.t100P2.evidence(trace,f,expanded)
+        events()
+        return
+      }
       const out=f.outputs||{},ld=out.ld,c=f.control||{},p=packet.observed_plan||{}
       const sdk=t=>Number.isFinite(t)?t-f.sdk_ms+f.sim_ms:null
       function part(label,source,data,stamps,topics){
@@ -286,7 +292,7 @@ window.t100Analysis=(()=>{
         details()
         if(!rows.length||now<rows[0].t||now>rows.at(-1).t||(!archive()&&performance.now()-lastLoad>950)){
           offset=0
-          if(archive()||nav().reviewing()||performance.now()-lastLoad>500)load()
+          if(archive()&&!record.following||nav().reviewing()||performance.now()-lastLoad>500)load()
         }else if(now!==previous&&(archive()||nav().reviewing())){
           // A drag can return to the cached page while an intermediate seek is in flight.
           ++request
@@ -303,5 +309,5 @@ window.t100Analysis=(()=>{
     active.update(p,r)
   }
   window.addEventListener('t100-navigation',()=>active?.times())
-  return {frame,close,seek,fields,lanes,refresh:()=>active?.times()}
+  return {frame,close,seek,fields,lanes,open:()=>active?.open(),refresh:()=>active?.times()}
 })()

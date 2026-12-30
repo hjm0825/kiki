@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.16)
+project(P2External LANGUAGES CXX)
+set(CMAKE_CXX_EXTENSIONS OFF)
+enable_testing()
+find_package(P2 2.0.0 EXACT CONFIG REQUIRED PATHS "${P2_PREFIX}" NO_DEFAULT_PATH)
+
+# Every public header must compile as the first and only include.
+file(GLOB headers RELATIVE "${P2_PREFIX}/include" "${P2_PREFIX}/include/p2/*.hpp")
+foreach(name IN ITEMS contracts mission navigation operation map gp ld lp validator pipeline)
+  if(NOT TARGET P2::${name} OR NOT "p2/${name}.hpp" IN_LIST headers)
+    message(FATAL_ERROR "Missing installed target or header: ${name}")
+  endif()
+endforeach()
+foreach(header IN LISTS headers)
+  get_filename_component(name "${header}" NAME_WE)
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/header_${name}.cpp" "#include <${header}>\n")
+  add_library(header_${name} OBJECT "${CMAKE_CURRENT_BINARY_DIR}/header_${name}.cpp")
+  target_link_libraries(header_${name} PRIVATE P2::${name})
+endforeach()
+
+add_executable(p2_consume test_probe.cpp)
+target_link_libraries(p2_consume PRIVATE P2::pipeline)
+add_test(NAME relocated_pipeline COMMAND p2_consume)

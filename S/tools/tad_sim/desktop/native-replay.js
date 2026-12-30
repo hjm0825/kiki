@@ -57,6 +57,8 @@ window.t100Replay = (() => {
     state.models.clear()
     state.run = null
     if (!scene.hadmap.findHadmap(config.native_map)) await scene.hadmap.loadHadmapinfo()
+    if (run.snapshot?.p2_mvp && !scene.hadmap.findHadmap(config.native_map))
+      throw Error('原生地图目录缺少此录制对应的地图 '+config.native_map)
     if (!await scene.loadHadmap(config.native_map)) throw Error('腾讯地图服务无法打开 '+config.native_map)
     state.base=new Map(scene.scene.children.filter(m=>!m.isLight&&!m.isCamera).map(m=>[m,m.visible]))
     // The mutable editor library can be renamed/deleted after recording. The native
@@ -334,7 +336,7 @@ window.t100Replay = (() => {
     ('车态 '+sec(packet.sample_ms)+' · '+(packet.frame?.plan_valid?'规划 '+sec(packet.plan_ms):'规划轨迹缺数'))
   const runLabel = r=>[r.snapshot?.scene_name || r.snapshot?.map_name || '园区导航',
     label(r.version)+' / '+label(r.control), new Date(r.created_utc).toLocaleString('zh-CN')].join(' · ')
-  function mount(host,{api,close,central,setPlayerVisible,baselineId,candidateId,initialTime=0}) {
+  function mount(host,{api,close,central,setPlayerVisible,baselineId,candidateId,initialTime=0,p2=null,live=null}) {
     const shell=host.closest?.('#main')
     const outer=make('section',null,'t100-replay')
     host.append(outer)
@@ -386,6 +388,13 @@ window.t100Replay = (() => {
     cancel.onclick=()=>dialog.close()
     const rerun=make('button','闭环重跑'),exit=make('button','退出回放')
     rerun.id='t100-rerun';actions.append(rerun,exit)
+    const follow=make('button','暂停查看')
+    if(live){
+      document.body.classList.add('t100-p2-live')
+      follow.id='t100-p2-follow';actions.prepend(follow)
+      actions.append(make('span','P2 实况 · 只读 · 暂停查看不影响仿真'))
+      exit.textContent='退出实况'
+    }
     const play=make('button','播放'),slider=make('input'),at=make('output'),error=make('output')
     slider.type='range';slider.min='0';slider.step='50';slider.value='0';slider.setAttribute('aria-label','仿真时间轴')
     play.id='t100-replay-play';slider.id='t100-replay-time'
@@ -440,10 +449,14 @@ window.t100Replay = (() => {
     }
     function showError(e) {if(!closed)error.textContent=e?.message || String(e)}
     async function sources() {
-      const data=await request(api,'/api/runs')
+      const data=live?{runs:[live.run],readonly:true}:await request(api,'/api/runs')
       if(closed)return
       runs=[...(data.runs||[])]
-      rerun.hidden=!!data.readonly
+      if(p2){
+        const problem=window.t100P2.checkRun(runs.find(r=>r.run_id===baselineId),p2,!!live)
+        if(problem)throw Error(problem)
+      }
+      rerun.hidden=!!data.readonly||!!p2
       if(data.readonly&&baselineId&&!baseline.value&&!runs.some(r=>r.run_id===baselineId))
         throw Error('所选录制不在已核验的正式档案中')
       if(job?.sample && !runs.some(r=>r.run_id===job.token))runs.push(job.sample)
@@ -527,6 +540,7 @@ window.t100Replay = (() => {
     mode.onchange=plan.onchange=control.onchange=configure
     record.onchange=()=>preview()
     function candidates(){
+      if(p2)return []
       const a=runs.find(r=>r.run_id===baseline.value)?.campaign
       return runs.filter(r=>r.baseline_id===baseline.value||(a?.side===0&&a.kind==='original'&&
         r.campaign?.side===1&&['batch','cid','rep','kind'].every(k=>a[k]===r.campaign[k])))
@@ -542,6 +556,7 @@ window.t100Replay = (() => {
         control.value=base.selected?.control||''
       }
       title.textContent=selected.map(r=>[r.snapshot?.scene_name||'未命名录制',r.snapshot?.map_name||r.snapshot?.bundle_id,r.run_id.slice(0,8)].join(' · ')).join(' / ')
+      if(p2)title.textContent='P2 · '+window.t100P2.name(p2)+' · '+baselineId
       title.title=title.textContent
       const parent=selected[0]?.baseline_id
       const orphan=parent && !runs.some(r=>r.run_id===parent)
@@ -553,7 +568,7 @@ window.t100Replay = (() => {
       else if(!compare.origin().reason)slider.max=String(Math.max(0,...selected.map((r,i)=>r.last_ms-compare.origin().origins[i])))
       play.disabled=!selected.length || !!(pending&&!pending.keep) || !!compare?.origin().reason
       candidate.disabled=!!(pending&&!pending.keep)
-      rerun.disabled=!selected.length || selected[0]?.status==='recording' || !!pending
+      rerun.disabled=!!p2 || !selected.length || selected[0]?.status==='recording' || !!pending
       record.disabled=!!pending
       notifyTransport()
       identity[1].hidden=selected.length!==2
@@ -640,9 +655,17 @@ window.t100Replay = (() => {
       const version=++seq,key=epoch,t=Number(slider.value),ids=selected.map(r=>r.run_id)
       if(ids.length===2&&(!compare||compare.origin().reason))return
       const times=ids.map((_,i)=>t+(compare?.origin().origins[i]||0))
-      const packets=await Promise.all(ids.map((id,i)=>times[i]<0?{status:'before_start'}:
+      const packets=live&&playing&&live.packet.sample_ms===t?[live.packet]:
+        await Promise.all(ids.map((id,i)=>times[i]<0?{status:'before_start'}:
         request(api,'/api/runs/'+id+'/frame?native=1&sim_ms='+times[i])))
       if(closed || version!==seq || key!==epoch)return
+      if(p2){
+        const issue=window.t100P2.checkFrame(packets[0],selected[0])
+        if(issue||packets[0].sample_ms!==t){
+          packets[0]={sample_ms:t,status:'missing',frame:null}
+          error.textContent=issue||'实测帧与所选时刻不一致'
+        }else error.textContent=''
+      }
       // Both packets resolve before either scene is painted; an ended/missing side is cleared.
       const players=views.length===2?views.map(v=>v.player):[centralPlayer]
       if(players.length!==selected.length)return
@@ -659,7 +682,8 @@ window.t100Replay = (() => {
         identity[i].dataset.status=packets[i].status
         identity[i].dataset.simMs=String(times[i])
       }
-      if(players.length===1)window.t100Workspace.frame(packets[0],selected[0])
+      if(players.length===1)window.t100Workspace.frame(packets[0],live?
+        {...selected[0],p2_live:true,following:playing}:selected[0])
       at.textContent=sec(t);syncMarkers();notifyTransport()
       renders.dataset.time=String(t)
     }
@@ -709,11 +733,43 @@ window.t100Replay = (() => {
               onView:reset=>alignCameras({},0,reset),onOrigin,error:showError})
             if(closed||key!==epoch){panel.dispose();return}
             compare=panel;panel.reset()
+          }else if(live){
+            slider.max=String(live.packet.sample_ms);slider.value=slider.max
+            playingState(true)
+            await draw()
+            if(!closed)timer=setTimeout(pollP2,200)
           }else await Promise.all([draw(),readMetrics(key)])
-          if(targets.some(r=>r.status==='recording'))scheduleRefresh()
+          if(!live&&targets.some(r=>r.status==='recording'))scheduleRefresh()
         }catch(e){if(key===epoch)showError(e)}
       })
       return queue
+    }
+    // This transport only observes committed S samples. No play, pause or
+    // seek action below sends a command to the running simulation.
+    async function pollP2(){
+      if(closed)return
+      try{
+        const current=await request(api,'/api/p2/live')
+        if(closed)return
+        if(current.run?.run_id!==baselineId||!current.packet){
+          playingState(false)
+          follow.disabled=play.disabled=true
+          error.textContent='本次实况已结束或中断。请在项目录制中核查完整性。'
+          return
+        }
+        const problem=window.t100P2.checkRun(current.run,p2,true)||
+          window.t100P2.checkFrame(current.packet,current.run)
+        if(problem)throw Error(problem)
+        if(current.packet.sample_ms<live.packet.sample_ms)throw Error('实况时钟回退')
+        live=current
+        selected[0]=current.run
+        slider.max=String(live.packet.sample_ms)
+        if(playing&&Number(slider.value)!==live.packet.sample_ms){
+          slider.value=slider.max
+          await renderSeek()
+        }else notifyTransport()
+      }catch(e){showError('实况刷新失败，保留上次显示的帧 · '+e.message)}
+      if(!closed)timer=setTimeout(pollP2,200)
     }
     function scheduleRefresh(){
       clearTimeout(timer)
@@ -815,6 +871,7 @@ window.t100Replay = (() => {
       if(compare?.origin().reason)return
       slider.value=String(Math.max(Number(slider.min),Math.min(max,Math.round(value/step)*step)))
       playingState(false)
+      if(live)follow.textContent='返回实况'
       ++seq
       renderSeek()
     }
@@ -848,7 +905,20 @@ window.t100Replay = (() => {
       e.preventDefault();e.stopPropagation();seek(targets[e.key])
     }
     slider.onkeyup=e=>e.stopPropagation()
-    play.onclick=()=>{if(play.disabled)return;if(!playing && Number(slider.value)>=Number(slider.max))slider.value=0;playingState(!playing)}
+    follow.onclick=()=>{
+      if(closed||!live||follow.disabled)return
+      playingState(!playing)
+      follow.textContent=playing?'暂停查看':'返回实况'
+      if(playing)slider.value=slider.max
+      ++seq
+      renderSeek()
+    }
+    play.onclick=()=>{
+      if(play.disabled)return
+      if(live)return follow.onclick()
+      if(!playing && Number(slider.value)>=Number(slider.max))slider.value=0
+      playingState(!playing)
+    }
     async function cycle(now){
       if(closed)return
       tick=requestAnimationFrame(cycle)
@@ -863,6 +933,7 @@ window.t100Replay = (() => {
     let cleanup
     const transport={
       toggle:()=>play.onclick(),
+      follow:()=>{if(!playing)follow.onclick()},
       seek,
       speed(value){if([.25,.5,1,2,4].includes(value)){rate=value;playingState(playing)}},
       stop:()=>close?.()
@@ -874,6 +945,7 @@ window.t100Replay = (() => {
       if(window.t100HistoryPlayback===transport){delete window.t100HistoryPlayback;notifyTransport(false)}
       const released=job?request(api,'/api/release',{token:job.token}):Promise.resolve()
       clearTimeout(timer);cancelAnimationFrame(tick)
+      if(live)document.body.classList.remove('t100-p2-live')
       shell?.classList.remove('t100-compare-layout')
       compare?.dispose();heading.remove();outer.remove()
       // A map read may still be building geometry inside the native renderer.
@@ -887,14 +959,14 @@ window.t100Replay = (() => {
     exit.onclick=()=>{dispose();close?.()}
     const ready=(async()=>{
       await sources()
-      const cfg=await request(api,'/api/v2/modules',{action:'list'})
+      const cfg=p2?{versions:[]}:await request(api,'/api/v2/modules',{action:'list'})
       if(closed)return
       for(const [role,node] of [['planning',plan],['control',control]]){
         choice(node,[['','缺少版本'],...cfg.versions.filter(v=>v.role===role&&v.version).map(v=>[v.version,v.version])],'')
       }
       await load()
-      if(!closed)tick=requestAnimationFrame(cycle)
-    })().catch(showError)
+      if(!closed&&!live)tick=requestAnimationFrame(cycle)
+    })().catch(e=>{if(p2)throw e;showError(e)})
     async function refresh(){
       await sources()
       if(!closed)syncChoices()

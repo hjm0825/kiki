@@ -1,0 +1,64 @@
+/* Q16.5. Keep the tabs in the transport, and the evidence in normal flow. */
+#product-window-dialog .p2-window-tabs,
+#product-window-dialog .p2-decision-tabs,
+#product-window-dialog .p2-decision-tools,
+#product-window-dialog .p2-decision-sources {
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0
+}
+#product-window-dialog .p2-window-tabs {padding-block:3px;column-gap:12px}
+#product-window-dialog .p2-decision-tools {flex:1 1 auto}
+#product-window-dialog .p2-decision-clock {margin-right:auto;font-variant-numeric:tabular-nums;color:var(--p2-ink)}
+#product-window-dialog .p2-window-tabs :is(button,select),
+#product-window-dialog .p2-decision-panel button {
+  font-size:12px;min-height:26px;padding:3px 7px;margin:0
+}
+#product-window-dialog .p2-decision-tabs [role=tab] {font-weight:600}
+#product-window-dialog .p2-window-tabs :is([aria-selected=true],[aria-pressed=true]) {
+  color:var(--p2-accent);border-color:var(--p2-accent);background:#123f40
+}
+#product-window-dialog .p2-window-plot-tools[hidden],
+#product-window-dialog .p2-window-plots[hidden],
+#product-window-dialog .p2-decision-tools[hidden],
+#product-window-dialog .p2-decision-panel[hidden],
+#product-window-dialog .p2-decision-row[hidden] {display:none}
+#product-window-dialog .p2-decision-panel {font-size:12px;font-variant-numeric:tabular-nums}
+#product-window-dialog .p2-decision-panel :is(button,summary,canvas) {scroll-margin-block:118px 32px}
+#product-window-dialog :is(.p2-window-tabs,.p2-decision-panel) :focus-visible {
+  outline:2px solid var(--p2-accent);outline-offset:-2px
+}
+#product-window-dialog .p2-decision-row,
+#product-window-dialog .p2-decision-axis {
+  display:grid;grid-template-columns:8em 2em minmax(140px,1fr) minmax(12em,23%) 11.5em;
+  align-items:center;column-gap:6px;row-gap:1px;min-width:0;padding:2px 4px
+}
+#product-window-dialog .p2-decision-axis {background:#192d3e;color:var(--p2-muted);padding-block:4px}
+#product-window-dialog .p2-decision-axis>span:first-child {grid-column:1/3}
+#product-window-dialog .p2-decision-axis>div {display:flex;justify-content:space-between;gap:4px}
+#product-window-dialog .p2-decision-row {border-bottom:1px solid var(--p2-border)}
+#product-window-dialog .p2-decision-row>strong {grid-column:1;grid-row:1/3}
+#product-window-dialog .p2-decision-row>button {grid-column:5;grid-row:1/3;white-space:normal}
+#product-window-dialog .p2-decision-row[data-comparison=different]>button {color:#efc9ff;border-color:#ae7bdb}
+#product-window-dialog .p2-decision-row[data-comparison=aligned]>button {color:var(--p2-accent)}
+#product-window-dialog .p2-decision-row>canvas {
+  width:100%;height:19px;min-width:0;min-height:0;cursor:crosshair;touch-action:none;user-select:none;
+  border:0;border-radius:2px;background:#0b1724
+}
+#product-window-dialog .p2-decision-value {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#product-window-dialog .p2-decision-value[data-valid=false],
+#product-window-dialog .p2-decision-row[data-comparison=missing]>button {color:var(--p2-muted)}
+#product-window-dialog .p2-decision-p1 {color:#88caff}
+#product-window-dialog .p2-decision-p2 {color:#ffbd73}
+#product-window-dialog .p2-decision-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#product-window-dialog .p2-decision-pair article {min-width:0;overflow-wrap:anywhere;padding:5px 9px;background:#162636}
+#product-window-dialog .p2-decision-pair :is(p,small) {display:block;margin:3px 0;font-size:12px}
+#product-window-dialog .p2-decision-pair pre {margin:4px 0;max-height:clamp(140px,25vh,360px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#product-window-dialog .p2-decision-panel details {padding:4px 0;margin:0}
+#product-window-dialog .p2-decision-panel summary {cursor:pointer;padding:4px;color:var(--p2-ink)}
+#product-window-dialog .p2-decision-panel>details {border-bottom:1px solid var(--p2-border)}
+#product-window-dialog .p2-decision-delta {display:block;color:#dfb4ff;padding:6px 4px}
+@media(max-width:920px){
+  #product-window-dialog :is(.p2-decision-row,.p2-decision-axis) {
+    grid-template-columns:6em 1.5em minmax(108px,1fr) minmax(7em,20%) 8em;column-gap:3px
+  }
+  #product-window-dialog .p2-decision-axis>div>span:nth-child(2) {display:none}
+}
